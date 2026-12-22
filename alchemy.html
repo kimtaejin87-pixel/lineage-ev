@@ -908,7 +908,6 @@ html, body {
           <div id="matSockets"></div>
         </div>
 
-        <div class="pred-summary-bar" id="predSummaryBar"></div>
         <div class="status-line" id="statusLine"></div>
 
         <!-- Action Dock right under astrolabe, above inventory -->
@@ -1147,7 +1146,6 @@ html, body {
   const elAstro = document.getElementById('astroBox');
   const elSpokes = document.getElementById('spokesGroup');
   const elPredSockets = document.getElementById('predSockets');
-  const elPredSummaryBar = document.getElementById('predSummaryBar');
   const elMatSockets = document.getElementById('matSockets');
   const elStatus = document.getElementById('statusLine');
   const elInvGrid = document.getElementById('invGrid');
@@ -1459,18 +1457,6 @@ html, body {
         <span class="s-prob">${s.prob}%</span>
       </div>`;
     }).join('');
-
-    // Big readable 5-slot probability summary strip right under the astrolabe
-    if (!prediction) {
-      elPredSummaryBar.innerHTML = '';
-    } else {
-      elPredSummaryBar.innerHTML = prediction.map((s, i) => `
-        <div class="ps-chip ${i === cursorIdx || i === winIdx ? 'is-hit' : ''}" data-grade="${s.grade}" title="${s.name}">
-          <span class="pc-p">${s.prob}%</span>
-          <span class="pc-n">${s.name}</span>
-        </div>
-      `).join('');
-    }
 
     elSlotCountLbl.textContent = `${slots.length} / 5 등록됨`;
     elAdena.textContent = fmt(adena);
