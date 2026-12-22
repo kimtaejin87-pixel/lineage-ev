@@ -3,36 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>리니지W 연금술 시뮬레이터</title>
+<title>리니지W 연금술</title>
 <style>
 :root {
-  --ground: #F6F7F9;
-  --card: #FFFFFF;
-  --fill: #F3F4F6;
-  --text: #111214;
-  --quiet: #6B7078;
-  --faint: #9AA0A8;
-  --key: #000000;
-  --on-key: #FFFFFF;
+  --bg: #080607;
+  --mahogany: #221114;
+  --mahogany-2: #160B0D;
+  --brass-hi: #F0CFA0;
+  --brass: #B88B4A;
+  --brass-mid: #7F5C2C;
+  --brass-dark: #432E14;
+  --iron: #141416;
+  --iron-border: #3B3228;
+  --text: #F2E7D3;
+  --muted: #A99880;
+  --dim: #6C5F50;
 
   --g-common: #9CA3AF;
   --g-uncommon: #22C55E;
   --g-rare: #3B82F6;
   --g-hero: #EF4444;
   --g-legend: #A855F7;
-  --gold: #F59E0B;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #101114;
-    --card: #1B1D22;
-    --fill: rgb(255 255 255 / .07);
-    --text: #F4F5F7;
-    --quiet: #B6BAC4;
-    --faint: #7E8490;
-    --key: #F4F5F7;
-    --on-key: #111214;
-  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -40,39 +31,35 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--ground);
+  min-height: 100%;
+  background:
+    radial-gradient(900px 540px at 50% 0%, rgba(120, 62, 34, 0.22), transparent 62%),
+    radial-gradient(800px 600px at 50% 100%, rgba(72, 26, 40, 0.24), transparent 65%),
+    #080607;
   color: var(--text);
-  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
   word-break: keep-all;
   overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
 
-.wrap {
-  max-width: 920px;
+.page {
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 12px 16px calc(40px + env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
+  padding: 8px 10px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-@media (min-width: 720px) {
-  .wrap {
-    padding: 20px 24px calc(48px + env(safe-area-inset-bottom));
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    align-items: start;
-    gap: 16px;
-  }
-  .span-all { grid-column: 1 / -1; }
-}
-
+/* Top Site Nav */
 .nav-bar {
   display: flex;
   gap: 4px;
-  background: var(--card);
-  padding: 5px;
+  background: rgba(20, 12, 13, 0.92);
+  border: 1px solid rgba(184, 139, 74, 0.26);
+  padding: 4px;
   border-radius: 999px;
   width: fit-content;
   max-width: 100%;
@@ -81,514 +68,560 @@ html, body {
   scrollbar-width: none;
 }
 .nav-bar::-webkit-scrollbar { display: none; }
-
 .nav-link {
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
-  color: var(--quiet);
-  padding: 9px 14px;
+  color: var(--muted);
+  padding: 7px 13px;
   border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 .nav-link.active {
-  background: var(--key);
-  color: var(--on-key);
+  background: linear-gradient(180deg, #E8C384 0%, #9E7031 100%);
+  color: #160F06;
 }
 
-/* Stage */
-.stage {
+/* Main Game Shell (matches screenshot layout) */
+.shell {
   position: relative;
-  border-radius: 24px;
-  background: radial-gradient(125% 115% at 50% 6%, #2F1D3E 0%, #161822 58%, #0D0E14 100%);
-  color: #FFFFFF;
-  padding: 18px 16px 20px;
-  text-align: center;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(184, 139, 74, 0.42);
+  background:
+    repeating-radial-gradient(circle at 0 0, rgba(96, 36, 48, 0.08) 0 18px, transparent 18px 36px),
+    linear-gradient(180deg, #1A0E10 0%, #10090B 55%, #0B0708 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(240, 207, 160, 0.16);
+}
+
+/* Header bar like screenshot */
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, rgba(24, 16, 14, 0.96), rgba(14, 9, 9, 0.94));
+  border-bottom: 1px solid rgba(184, 139, 74, 0.30);
+  flex-wrap: wrap;
+}
+
+.mode-tabs {
+  display: flex;
+  gap: 2px;
+}
+.mode-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+  position: relative;
+}
+.mode-tab.active {
+  color: var(--brass-hi);
+}
+.mode-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 8px; right: 8px; bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--brass-hi), transparent);
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.adena-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #F4DEAE;
+  font-weight: 800;
+}
+.adena-coin {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFF3C4, #D99B26 70%, #7C4F0C);
+  border: 1px solid #F6D88B;
+  display: inline-block;
+}
+.sound-btn {
+  appearance: none;
+  border: 1px solid rgba(184, 139, 74, 0.36);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--brass-hi);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sound-btn.off { color: var(--dim); border-color: rgba(255,255,255,.14); }
+
+/* Two-column body: Astrolabe left, Inventory right on wide screens */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 820px) {
+  .main-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(272px, 0.55fr);
+  }
+}
+
+/* Astrolabe Stage */
+.stage-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px 12px;
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 48%, rgba(92, 50, 32, 0.28), transparent 72%),
+    linear-gradient(90deg, rgba(36, 15, 18, 0.92) 0%, rgba(16, 9, 12, 0.5) 14%, rgba(16, 9, 12, 0.5) 86%, rgba(36, 15, 18, 0.92) 100%);
   overflow: hidden;
 }
 
-.stage.flash-hero {
-  animation: heroGlow 1.1s ease-out;
-}
-.stage.flash-rare {
-  animation: rareGlow 0.6s ease-out;
-}
-@keyframes heroGlow {
-  0% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0.9); }
-  25% { box-shadow: inset 0 0 90px 24px rgba(239, 68, 68, 0.55), 0 0 40px 6px rgba(239, 68, 68, 0.45); }
-  100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
-}
-@keyframes rareGlow {
-  0% { box-shadow: inset 0 0 54px 14px rgba(59, 130, 246, 0.5); }
-  100% { box-shadow: inset 0 0 0 0 rgba(59, 130, 246, 0); }
-}
-
-.stage-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: rgb(255 255 255 / .75);
-  margin-bottom: 12px;
-}
-
-.stage-badge {
-  background: rgb(255 255 255 / .11);
-  padding: 4px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.sound-btn {
-  appearance: none;
-  border: 0;
-  background: rgb(255 255 255 / .12);
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.sound-btn.off {
-  color: rgb(255 255 255 / .45);
-}
-
-.stage-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-.stage-sub {
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  color: rgb(255 255 255 / .68);
-}
-
-/* Alchemy ring + input slots */
-.alchemy-board {
-  position: relative;
-  margin: 16px auto 14px;
-  padding: 14px 10px;
-  border-radius: 18px;
-  background: rgb(0 0 0 / .24);
-  border: 1px solid rgb(255 255 255 / .08);
-}
-
-.alchemy-board.is-predicting {
-  animation: boardPulse 0.65s ease-in-out infinite alternate;
-}
-@keyframes boardPulse {
-  from { box-shadow: inset 0 0 18px rgb(168 85 247 / .18); }
-  to { box-shadow: inset 0 0 36px rgb(245 158 11 / .35); }
-}
-
-.section-cap {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: rgb(255 255 255 / .62);
-  margin: 0 2px 8px;
-}
-
-.input-slots {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.mat-slot {
-  appearance: none;
-  border: 1.5px dashed rgb(255 255 255 / .22);
-  background: rgb(255 255 255 / .04);
-  border-radius: 12px;
-  min-height: 68px;
-  padding: 6px 4px;
-  color: rgb(255 255 255 / .42);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  cursor: pointer;
-  transition: transform .12s ease, border-color .15s ease, background .15s ease;
-  font-family: inherit;
-}
-.mat-slot:active { transform: scale(0.95); }
-.mat-slot.filled {
-  border-style: solid;
-  color: #FFFFFF;
-}
-.mat-slot .slot-grade {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-.mat-slot .slot-name {
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.15;
-}
-.mat-slot .slot-plus {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.mat-slot[data-grade="uncommon"] {
-  border-color: var(--g-uncommon);
-  background: linear-gradient(180deg, rgba(34,197,94,.26), rgba(34,197,94,.08));
-}
-.mat-slot[data-grade="uncommon"] .slot-grade { color: #86EFAC; }
-
-.mat-slot[data-grade="rare"] {
-  border-color: var(--g-rare);
-  background: linear-gradient(180deg, rgba(59,130,246,.30), rgba(59,130,246,.10));
-}
-.mat-slot[data-grade="rare"] .slot-grade { color: #93C5FD; }
-
-.mat-slot[data-grade="hero"] {
-  border-color: var(--g-hero);
-  background: linear-gradient(180deg, rgba(239,68,68,.30), rgba(239,68,68,.10));
-}
-.mat-slot[data-grade="hero"] .slot-grade { color: #FCA5A5; }
-
-.mat-slot[data-grade="legend"] {
-  border-color: var(--g-legend);
-  background: linear-gradient(180deg, rgba(168,85,247,.36), rgba(168,85,247,.12));
-  box-shadow: 0 0 12px rgba(168,85,247,.25);
-}
-.mat-slot[data-grade="legend"] .slot-grade { color: #D8B4FE; }
-
-/* Divider arrow */
-.alchemy-arrow {
-  margin: 10px 0 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: rgb(255 255 255 / .46);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.alchemy-arrow::before,
-.alchemy-arrow::after {
+/* Gothic side pillars */
+.stage-wrap::before,
+.stage-wrap::after {
   content: "";
-  height: 1px;
-  flex: 1;
-  background: rgb(255 255 255 / .12);
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 24px;
+  background:
+    linear-gradient(90deg, #16090B, #3A1D21 48%, #1A0B0D);
+  border-right: 1px solid rgba(184, 139, 74, 0.26);
+  pointer-events: none;
+  z-index: 1;
+}
+.stage-wrap::before { left: 0; }
+.stage-wrap::after {
+  right: 0;
+  border-right: 0;
+  border-left: 1px solid rgba(184, 139, 74, 0.26);
+}
+@media (max-width: 520px) {
+  .stage-wrap::before, .stage-wrap::after { width: 10px; }
 }
 
-/* Prediction 5 slots */
-.pred-slots {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+.stage-wrap.shake {
+  animation: altarShake 0.4s cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes altarShake {
+  10%, 90% { transform: translate3d(-2px, 1px, 0); }
+  20%, 80% { transform: translate3d(3px, -2px, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+  40%, 60% { transform: translate3d(4px, -1px, 0); }
+}
+.stage-wrap.flash-hero {
+  animation: heroFlash 1.2s ease-out;
+}
+.stage-wrap.flash-rare {
+  animation: rareFlash 0.65s ease-out;
+}
+@keyframes heroFlash {
+  0% { box-shadow: inset 0 0 130px 28px rgba(239, 68, 68, 0.58); }
+  40% { box-shadow: inset 0 0 70px 14px rgba(240, 207, 160, 0.34); }
+  100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+@keyframes rareFlash {
+  0% { box-shadow: inset 0 0 90px 18px rgba(59, 130, 246, 0.46); }
+  100% { box-shadow: inset 0 0 0 0 transparent; }
 }
 
-.pred-slot {
+#fxCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Astronomical Clock Container */
+.astro-box {
   position: relative;
-  border-radius: 12px;
-  min-height: 82px;
-  padding: 7px 4px;
-  background: rgb(255 255 255 / .05);
-  border: 1.5px solid rgb(255 255 255 / .10);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 3px;
-  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
-}
-.pred-slot.empty {
-  justify-content: center;
-  color: rgb(255 255 255 / .3);
-  font-size: 13px;
-}
-.pred-slot .p-grade {
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgb(0 0 0 / .35);
-}
-.pred-slot .p-name {
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #FFFFFF;
-}
-.pred-slot .p-prob {
-  font-size: 12px;
-  font-weight: 800;
-  color: #FDE68A;
-}
-
-.pred-slot[data-grade="hero"] {
-  border-color: rgba(239, 68, 68, 0.72);
-  background: linear-gradient(180deg, rgba(239,68,68,.30), rgba(127,29,29,.22));
-}
-.pred-slot[data-grade="hero"] .p-grade { color: #FCA5A5; }
-
-.pred-slot[data-grade="rare"] {
-  border-color: rgba(59, 130, 246, 0.65);
-  background: linear-gradient(180deg, rgba(59,130,246,.28), rgba(30,58,138,.22));
-}
-.pred-slot[data-grade="rare"] .p-grade { color: #93C5FD; }
-
-.pred-slot[data-grade="uncommon"] {
-  border-color: rgba(34, 197, 94, 0.55);
-  background: linear-gradient(180deg, rgba(34,197,94,.22), rgba(20,83,45,.20));
-}
-.pred-slot[data-grade="uncommon"] .p-grade { color: #86EFAC; }
-
-.pred-slot[data-grade="common"] {
-  border-color: rgba(156, 163, 175, 0.45);
-  background: linear-gradient(180deg, rgba(156,163,175,.18), rgba(55,65,81,.20));
-}
-.pred-slot[data-grade="common"] .p-grade { color: #E5E7EB; }
-
-.pred-slot.is-active {
-  transform: scale(1.07);
-  border-color: #FACC15 !important;
-  box-shadow: 0 0 0 2px #FACC15, 0 0 22px rgba(250, 204, 21, 0.65);
-  z-index: 2;
-}
-.pred-slot.is-winner {
-  transform: scale(1.08);
-  border-color: #FFFFFF !important;
-  box-shadow: 0 0 0 2.5px #FACC15, 0 0 30px rgba(250, 204, 21, 0.85);
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 480 / 430;
   z-index: 3;
 }
-.pred-slot.is-dim {
-  opacity: 0.42;
+
+.astro-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.result-banner {
-  margin-top: 12px;
-  min-height: 48px;
-  border-radius: 14px;
-  background: rgb(255 255 255 / .07);
-  padding: 10px 12px;
+.gear-spin-slow {
+  transform-origin: 240px 118px;
+  animation: spinCW 58s linear infinite;
+}
+.gear-spin-rev {
+  transform-origin: 240px 118px;
+  animation: spinCCW 42s linear infinite;
+}
+.center-gear {
+  transform-origin: 240px 218px;
+  animation: spinCW 34s linear infinite;
+}
+.astro-box.is-charging .gear-spin-slow { animation-duration: 5s; }
+.astro-box.is-charging .gear-spin-rev { animation-duration: 3.6s; }
+.astro-box.is-charging .center-gear { animation-duration: 2.2s; }
+.astro-box.is-spinning .center-gear { animation-duration: 1.4s; }
+.astro-box.is-spinning .gear-spin-slow { animation-duration: 4s; }
+
+@keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes spinCCW { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+/* Sockets (Shared brass circle aesthetic!) */
+.socket {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 13.8%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #1F1A18 0%, #0E0B0A 72%, #050404 100%);
+  border: 2.5px solid #8D6834;
+  box-shadow:
+    0 0 0 3px #2A1D10,
+    0 0 0 4.5px rgba(184, 139, 74, 0.45),
+    inset 0 2px 10px rgba(0, 0, 0, 0.85),
+    0 4px 14px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  cursor: pointer;
+  z-index: 4;
+  color: var(--text);
+  font-family: inherit;
+  transition: transform .13s ease, box-shadow .16s ease, border-color .16s ease, opacity .2s ease;
+}
+
+.socket.mat:active { transform: translate(-50%, -50%) scale(0.92); }
+.socket.mat.next-glow {
+  border-color: #F4D08B;
+  box-shadow:
+    0 0 0 3px #3E2811,
+    0 0 0 4.5px #F4D08B,
+    0 0 18px rgba(244, 208, 139, 0.65),
+    inset 0 0 14px rgba(244, 208, 139, 0.28);
+  animation: rimPulse 1.8s ease-in-out infinite;
+}
+@keyframes rimPulse {
+  0%, 100% { box-shadow: 0 0 0 3px #3E2811, 0 0 0 4.5px #E8C384, 0 0 12px rgba(244, 208, 139, 0.45), inset 0 0 10px rgba(244, 208, 139, 0.2); }
+  50% { box-shadow: 0 0 0 3px #3E2811, 0 0 0 4.5px #FFF0C8, 0 0 24px rgba(244, 208, 139, 0.85), inset 0 0 16px rgba(244, 208, 139, 0.36); }
+}
+
+.socket svg { width: 58%; height: 58%; }
+.socket .s-prob {
+  position: absolute;
+  bottom: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 800;
+  color: #F5DCA2;
+  background: rgba(12, 8, 8, 0.90);
+  border: 1px solid rgba(184, 139, 74, 0.42);
+  padding: 1px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+}
+.socket .s-lbl {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--brass-hi);
+  background: rgba(12, 8, 8, 0.88);
+  padding: 1px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.socket[data-grade="uncommon"] {
+  border-color: var(--g-uncommon);
+  box-shadow: 0 0 0 3px #14281B, 0 0 16px rgba(34, 197, 94, 0.45), inset 0 0 14px rgba(34, 197, 94, 0.3);
+}
+.socket[data-grade="rare"] {
+  border-color: var(--g-rare);
+  box-shadow: 0 0 0 3px #11223E, 0 0 18px rgba(59, 130, 246, 0.55), inset 0 0 16px rgba(59, 130, 246, 0.32);
+}
+.socket[data-grade="hero"] {
+  border-color: var(--g-hero);
+  box-shadow: 0 0 0 3px #381014, 0 0 22px rgba(239, 68, 68, 0.65), inset 0 0 18px rgba(239, 68, 68, 0.35);
+}
+.socket[data-grade="legend"] {
+  border-color: var(--g-legend);
+  box-shadow: 0 0 0 3px #2A133D, 0 0 24px rgba(168, 85, 247, 0.7), inset 0 0 18px rgba(168, 85, 247, 0.38);
+}
+
+.socket.pred { cursor: default; }
+.socket.pred.flip-in {
+  animation: popIn .35s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes popIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.socket.pred.is-cursor {
+  transform: translate(-50%, -50%) scale(1.16);
+  border-color: #FFF0B5 !important;
+  box-shadow: 0 0 0 3px #FACC15, 0 0 30px rgba(250, 204, 21, 0.95) !important;
+  z-index: 8;
+}
+.socket.pred.is-winner {
+  transform: translate(-50%, -50%) scale(1.22);
+  border-color: #FFFFFF !important;
+  box-shadow: 0 0 0 3.5px #FACC15, 0 0 42px rgba(250, 204, 21, 1) !important;
+  z-index: 9;
+}
+.socket.pred.is-dim {
+  opacity: 0.28;
+  filter: grayscale(0.4);
+}
+
+/* Status Line under astrolabe (just like screenshot) */
+.status-line {
+  position: relative;
+  z-index: 4;
+  margin-top: 8px;
+  min-height: 22px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #F4E7CF;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  padding: 0 12px;
+}
+.status-line.win-hero { color: #FF8E8E; }
+.status-line.win-rare { color: #8AC0FF; }
+
+/* Bottom Action Bar (matches screenshot dock!) */
+.action-dock {
+  display: grid;
+  grid-template-columns: 44px 1fr 1fr 1.15fr;
+  gap: 6px;
+  padding: 9px 10px;
+  background: linear-gradient(180deg, rgba(17, 13, 12, 0.98), rgba(9, 7, 7, 0.99));
+  border-top: 1px solid rgba(184, 139, 74, 0.34);
+}
+@media (max-width: 520px) {
+  .action-dock {
+    grid-template-columns: 42px 1fr 1fr;
+  }
+  .btn-start { grid-column: 1 / -1; }
+}
+
+.dock-btn {
+  appearance: none;
+  border: 1px solid rgba(184, 139, 74, 0.36);
+  background: linear-gradient(180deg, #2A241E 0%, #171411 100%);
+  color: #E7D6B5;
+  border-radius: 5px;
+  min-height: 40px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: filter .15s ease, transform .08s ease, opacity .15s ease;
+}
+.dock-btn:active:not(:disabled) { transform: scale(0.97); }
+.dock-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+.dock-btn.predict {
+  border-color: rgba(114, 159, 178, 0.58);
+  background: linear-gradient(180deg, #22323A 0%, #131D22 100%);
+  color: #D9EEF5;
+}
+.dock-btn.auto {
+  border-color: rgba(184, 139, 74, 0.48);
+  background: linear-gradient(180deg, #2D261C 0%, #19150F 100%);
+}
+.dock-btn.auto.running {
+  border-color: #FACC15;
+  color: #FDE68A;
+  box-shadow: inset 0 0 14px rgba(250, 204, 21, 0.25);
+}
+.dock-btn.start {
+  border-color: rgba(232, 195, 132, 0.75);
+  background: linear-gradient(180deg, #6E5125 0%, #3E2C12 100%);
+  color: #FFF2D0;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 188, 0.35);
+}
+.dock-cost {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #DFC285;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Right Inventory Panel (matches Lineage W grid!) */
+.inv-panel {
+  background: linear-gradient(180deg, #161313 0%, #0E0C0C 100%);
+  border-top: 1px solid rgba(184, 139, 74, 0.28);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 820px) {
+  .inv-panel {
+    border-top: 0;
+    border-left: 1px solid rgba(184, 139, 74, 0.30);
+  }
+}
+
+.inv-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brass-hi);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 6px;
+}
+.inv-title small { color: var(--dim); font-weight: 600; font-size: 10.5px; }
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.inv-cell {
+  appearance: none;
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  border: 1.5px solid var(--iron-border);
+  background: linear-gradient(180deg, #1E1C1A 0%, #111010 100%);
+  color: var(--text);
+  cursor: pointer;
+  padding: 4px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-}
-.result-banner .rb-main {
-  font-size: 15px;
-  font-weight: 800;
-}
-.result-banner .rb-sub {
-  font-size: 12px;
-  color: rgb(255 255 255 / .68);
-}
-
-.stage-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.btn {
-  appearance: none;
-  border: 0;
-  border-radius: 14px;
-  padding: 12px 14px;
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform .1s ease, opacity .15s ease;
+  transition: transform .08s ease, border-color .15s ease;
 }
-.btn:active:not(:disabled) { transform: scale(0.97); }
-.btn:disabled { opacity: 0.38; cursor: not-allowed; }
-
-.btn-predict {
-  background: #3B82F6;
-  color: #FFFFFF;
+.inv-cell:active { transform: scale(0.93); }
+.inv-cell svg { width: 52%; height: 52%; }
+.inv-cell .ic-name {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
 }
-.btn-start {
-  background: #F59E0B;
-  color: #111214;
+.inv-cell[data-grade="uncommon"] { border-color: rgba(34, 197, 94, 0.58); box-shadow: inset 0 0 12px rgba(34, 197, 94, 0.16); }
+.inv-cell[data-grade="rare"] { border-color: rgba(59, 130, 246, 0.65); box-shadow: inset 0 0 12px rgba(59, 130, 246, 0.18); }
+.inv-cell[data-grade="hero"] { border-color: rgba(239, 68, 68, 0.72); box-shadow: inset 0 0 14px rgba(239, 68, 68, 0.20); }
+.inv-cell[data-grade="legend"] { border-color: rgba(168, 85, 247, 0.76); box-shadow: inset 0 0 14px rgba(168, 85, 247, 0.24); }
+.inv-cell.slot-empty {
+  cursor: default;
+  opacity: 0.42;
 }
-.btn-sub {
-  background: rgb(255 255 255 / .12);
-  color: #FFFFFF;
-  font-size: 13px;
-  padding: 10px 12px;
+.inv-cell.sold-out {
+  opacity: 0.3;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
 }
-
-.sub-actions {
-  display: grid;
-  grid-template-columns: 1.3fr 0.7fr;
-  gap: 8px;
-  margin-top: 8px;
+.inv-cell .ic-qty {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #FFF6DC;
+  background: rgba(0, 0, 0, 0.72);
+  padding: 0 3px;
+  border-radius: 3px;
+  line-height: 1.25;
 }
-
-/* Cards */
-.card {
-  background: var(--card);
-  border-radius: 20px;
-  padding: 16px;
-}
-
-.card h2 {
-  margin: 0 0 10px;
-  font-size: 15px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.card h2 small {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--faint);
+.inv-cell .ic-name {
+  padding-bottom: 2px;
 }
 
-/* Preset buttons */
-.preset-grid {
+/* Preset Chips */
+.preset-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 5px;
 }
-.preset-btn {
+.preset-chip {
   appearance: none;
-  border: 1px solid transparent;
-  background: var(--fill);
+  border: 1px solid rgba(184, 139, 74, 0.26);
+  background: rgba(255, 255, 255, 0.03);
   color: var(--text);
-  border-radius: 13px;
-  padding: 9px 10px;
+  border-radius: 6px;
+  padding: 6px 7px;
   text-align: left;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color .15s ease, transform .1s ease;
 }
-.preset-btn:active { transform: scale(0.97); }
-.preset-btn.active {
-  border-color: var(--g-hero);
-  background: rgba(239, 68, 68, 0.08);
+.preset-chip.active {
+  border-color: var(--brass-hi);
+  background: rgba(184, 139, 74, 0.16);
 }
-.preset-btn .pt-title {
-  font-size: 12.5px;
-  font-weight: 800;
-  display: block;
-}
-.preset-btn .pt-sub {
-  font-size: 11px;
-  color: var(--quiet);
-  display: block;
-  margin-top: 2px;
-}
+.preset-chip .pc-t { font-size: 11px; font-weight: 800; color: #F5E1B8; display: block; }
+.preset-chip .pc-s { font-size: 9.5px; color: var(--muted); display: block; margin-top: 1px; }
 
-/* Material palette */
-.mat-palette {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-.pal-btn {
-  appearance: none;
-  border: 1.5px solid transparent;
-  background: var(--fill);
-  color: var(--text);
-  border-radius: 12px;
-  padding: 9px 6px;
-  cursor: pointer;
-  font-family: inherit;
-  text-align: center;
-  transition: transform .1s ease;
-}
-.pal-btn:active { transform: scale(0.95); }
-.pal-btn .pb-tag {
-  display: block;
-  font-size: 10px;
-  font-weight: 800;
-}
-.pal-btn .pb-name {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  margin-top: 2px;
-}
-.pal-btn[data-grade="uncommon"] { border-color: rgba(34,197,94,.45); }
-.pal-btn[data-grade="uncommon"] .pb-tag { color: #16A34A; }
-.pal-btn[data-grade="rare"] { border-color: rgba(59,130,246,.45); }
-.pal-btn[data-grade="rare"] .pb-tag { color: #2563EB; }
-.pal-btn[data-grade="hero"] { border-color: rgba(239,68,68,.5); }
-.pal-btn[data-grade="hero"] .pb-tag { color: #DC2626; }
-.pal-btn[data-grade="legend"] { border-color: rgba(168,85,247,.55); }
-.pal-btn[data-grade="legend"] .pb-tag { color: #9333EA; }
-
-@media (prefers-color-scheme: dark) {
-  .pal-btn[data-grade="uncommon"] .pb-tag { color: #4ADE80; }
-  .pal-btn[data-grade="rare"] .pb-tag { color: #60A5FA; }
-  .pal-btn[data-grade="hero"] .pb-tag { color: #F87171; }
-  .pal-btn[data-grade="legend"] .pb-tag { color: #C084FC; }
-}
-
-.hint-line {
-  margin: 9px 0 0;
-  font-size: 11.5px;
-  color: var(--quiet);
-  line-height: 1.45;
-}
-
-/* Stats */
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.stat-box {
-  background: var(--fill);
-  border-radius: 13px;
-  padding: 10px 12px;
-}
-.stat-box .sl {
-  font-size: 11px;
-  color: var(--quiet);
-  font-weight: 600;
-}
-.stat-box .sv {
-  font-size: 17px;
-  font-weight: 800;
-  margin-top: 2px;
-}
-.stat-box .sv.hero { color: var(--g-hero); }
-.stat-box .sv.rare { color: var(--g-rare); }
-
-.pool-list {
-  margin-top: 10px;
+/* Stats & Log Footer Strip */
+.stats-panel {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
   display: flex;
   flex-direction: column;
+  gap: 6px;
+}
+.stat-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 5px;
 }
-.pool-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  padding: 6px 9px;
-  border-radius: 10px;
-  background: var(--fill);
+.stat-mini {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 6px 8px;
 }
-.pool-row .dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  margin-right: 6px;
-}
+.stat-mini .sm-k { font-size: 9.5px; color: var(--muted); }
+.stat-mini .sm-v { font-size: 13.5px; font-weight: 800; color: #F4E7CF; margin-top: 1px; }
+.stat-mini .sm-v.hero { color: #FF7B7B; }
 
 .log-list {
   list-style: none;
@@ -596,298 +629,463 @@ html, body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 240px;
+  gap: 4px;
+  max-height: 150px;
   overflow-y: auto;
 }
 .log-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: var(--fill);
-  font-size: 12px;
-}
-.log-item .li-left {
-  display: flex;
-  align-items: center;
   gap: 6px;
-  min-width: 0;
+  font-size: 11px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.03);
 }
-.log-badge {
-  font-size: 10px;
+.log-tag {
+  font-size: 9px;
   font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 6px;
-  color: #FFFFFF;
-  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #FFF;
+  margin-right: 4px;
 }
-.log-badge.hero { background: var(--g-hero); }
-.log-badge.rare { background: var(--g-rare); }
-.log-badge.uncommon { background: var(--g-uncommon); }
-.log-badge.common { background: #6B7280; }
-.log-empty {
-  font-size: 12.5px;
-  color: var(--faint);
-  text-align: center;
-  padding: 16px 0;
-}
-
-.reset-link {
+.log-tag.hero { background: var(--g-hero); }
+.log-tag.rare { background: var(--g-rare); }
+.log-tag.uncommon { background: var(--g-uncommon); }
+.log-tag.common { background: #6B7280; }
+.log-empty { font-size: 11px; color: var(--dim); text-align: center; padding: 10px 0; }
+.link-reset {
   appearance: none;
   border: 0;
   background: transparent;
-  color: var(--faint);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--dim);
+  font-size: 10.5px;
   cursor: pointer;
-  padding: 2px 4px;
+}
+.link-reset:hover { color: var(--brass-hi); }
+
+.foot-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--dim);
+  margin: 2px 0 0;
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="span-all">
-    <nav class="nav-bar" aria-label="도구 전환">
-      <a class="nav-link" href="./">기댓값 계산기</a>
-      <a class="nav-link" href="./egg.html">황금알 까기</a>
-      <a class="nav-link" href="./mythic.html">신화 변신 합성</a>
-      <a class="nav-link" href="./draw.html">11연뽑</a>
-      <a class="nav-link active" href="./alchemy.html">연금술</a>
-    </nav>
-  </div>
+<div class="page">
+  <nav class="nav-bar" aria-label="도구 전환">
+    <a class="nav-link" href="./">기댓값 계산기</a>
+    <a class="nav-link" href="./egg.html">황금알 까기</a>
+    <a class="nav-link" href="./mythic.html">신화 변신 합성</a>
+    <a class="nav-link" href="./draw.html">11연뽑</a>
+    <a class="nav-link active" href="./alchemy.html">연금술</a>
+  </nav>
 
-  <!-- Left: Stage -->
-  <section class="stage" id="stage">
-    <div class="stage-top">
-      <span class="stage-badge" id="modeBadge">조합을 채워 주세요 (최소 3칸)</span>
-      <button type="button" class="sound-btn" id="soundToggle">🔊 효과음 켜짐</button>
-    </div>
-
-    <h1 class="stage-title">리니지W 연금술</h1>
-    <p class="stage-sub" id="stageSub">재료 3~5칸 (희귀 이상 2개 필수) · 예측하기 → 연금 시작</p>
-
-    <div class="alchemy-board" id="board">
-      <div class="section-cap">
-        <span>투입 재료 (<span id="slotCount">0</span>/5)</span>
-        <span id="ruleStatus">최소 3칸 필요</span>
+  <main class="shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab" data-mode="일반 연금">일반 연금</button>
+        <button type="button" class="mode-tab" data-mode="각인 연금">각인 연금</button>
+        <button type="button" class="mode-tab active" data-mode="비약 연금">비약 연금</button>
       </div>
-      <div class="input-slots" id="inputSlots"></div>
-
-      <div class="alchemy-arrow">예측 결과 슬롯</div>
-
-      <div class="pred-slots" id="predSlots"></div>
-    </div>
-
-    <div class="result-banner" id="resultBanner">
-      <span class="rb-main" id="rbMain">프리셋을 고르거나 재료를 채워 봐</span>
-      <span class="rb-sub" id="rbSub">탭한 재료 칸을 다시 누르면 빠져</span>
-    </div>
-
-    <div class="stage-actions">
-      <button type="button" class="btn btn-predict" id="predictBtn" disabled>🔮 예측하기</button>
-      <button type="button" class="btn btn-start" id="startBtn" disabled>✨ 연금 시작</button>
-    </div>
-    <div class="sub-actions">
-      <button type="button" class="btn btn-sub" id="tenBtn" disabled>같은 조합 10회 연속</button>
-      <button type="button" class="btn btn-sub" id="clearBtn">비우기</button>
-    </div>
-  </section>
-
-  <!-- Right: Controls & Stats -->
-  <div style="display:flex; flex-direction:column; gap:14px;">
-    <section class="card">
-      <h2>보장 조합 프리셋 <small>유저 기록 기반</small></h2>
-      <div class="preset-grid" id="presetGrid"></div>
-    </section>
-
-    <section class="card">
-      <h2>재료 직접 담기 <small>눌러서 빈칸에 추가</small></h2>
-      <div class="mat-palette" id="matPalette"></div>
-      <p class="hint-line">
-        유저 기록된 4개 보장 조합(4%+3%, 4%+4%, 4%+4.5%, 5%+5%)은 기록된 영웅 슬롯 확률을 그대로 쓰고, 그 외 조합은 재미용 시뮬레이션 확률로 예측해.
-      </p>
-    </section>
-
-    <section class="card">
-      <h2>
-        <span>누적 기록</span>
-        <button type="button" class="reset-link" id="resetBtn">초기화</button>
-      </h2>
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div class="sl">총 연금 횟수</div>
-          <div class="sv" id="stTotal">0회</div>
-        </div>
-        <div class="stat-box">
-          <div class="sl">영웅 획득</div>
-          <div class="sv hero" id="stHero">0개</div>
-        </div>
-        <div class="stat-box">
-          <div class="sl">희귀 획득</div>
-          <div class="sv rare" id="stRare">0개</div>
-        </div>
-        <div class="stat-box">
-          <div class="sl">실제 영웅률</div>
-          <div class="sv" id="stHeroRate">-</div>
-        </div>
+      <div class="top-right">
+        <span class="adena-pill"><span class="adena-coin"></span><span id="adenaVal">32,080,794</span></span>
+        <button type="button" class="sound-btn" id="soundBtn">🔊 효과음</button>
       </div>
+    </header>
 
-      <div class="pool-list" id="poolNote"></div>
-    </section>
+    <div class="main-grid">
+      <!-- Left: Astronomical Clock Alchemy Stage -->
+      <section class="stage-wrap" id="stageWrap">
+        <canvas id="fxCanvas"></canvas>
 
-    <section class="card">
-      <h2>최근 연금 결과 <small>최대 30개</small></h2>
-      <ul class="log-list" id="logList">
-        <li class="log-empty">아직 돌린 기록이 없어</li>
-      </ul>
-    </section>
-  </div>
+        <div class="astro-box" id="astroBox">
+          <!-- Ornate Celestial Astrolabe SVG -->
+          <svg class="astro-svg" viewBox="0 0 480 430" aria-hidden="true">
+            <defs>
+              <radialGradient id="skyDial" cx="50%" cy="48%" r="52%">
+                <stop offset="0%" stop-color="#223557"/>
+                <stop offset="68%" stop-color="#131B2E"/>
+                <stop offset="100%" stop-color="#090D16"/>
+              </radialGradient>
+              <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F2D29B"/>
+                <stop offset="48%" stop-color="#B88743"/>
+                <stop offset="100%" stop-color="#5E4019"/>
+              </linearGradient>
+              <linearGradient id="goldBar" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#F5D99F"/>
+                <stop offset="50%" stop-color="#9A6E31"/>
+                <stop offset="100%" stop-color="#4A3214"/>
+              </linearGradient>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#D9A85B" stop-opacity="0.45"/>
+                <stop offset="60%" stop-color="#6B4220" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- UPPER CELESTIAL WHEEL -->
+            <circle cx="240" cy="118" r="168" fill="#181211" stroke="url(#brassGrad)" stroke-width="5"/>
+            <circle cx="240" cy="118" r="154" fill="url(#skyDial)" stroke="#6C4B21" stroke-width="2"/>
+            <!-- Rotating brass rings inside upper dial -->
+            <g class="gear-spin-slow">
+              <circle cx="240" cy="118" r="142" fill="none" stroke="rgba(224,185,116,0.42)" stroke-width="1.4" stroke-dasharray="3 9"/>
+              <circle cx="240" cy="118" r="108" fill="none" stroke="rgba(224,185,116,0.36)" stroke-width="1.6"/>
+              <circle cx="240" cy="118" r="68" fill="none" stroke="rgba(224,185,116,0.28)" stroke-width="1.2" stroke-dasharray="8 6"/>
+            </g>
+            <!-- Stars & constellation lines -->
+            <g class="gear-spin-rev" opacity="0.72">
+              <circle cx="195" cy="64" r="1.8" fill="#FDE7B0"/>
+              <circle cx="268" cy="52" r="1.5" fill="#FFF3D1"/>
+              <circle cx="312" cy="88" r="1.9" fill="#FDE7B0"/>
+              <circle cx="164" cy="96" r="1.4" fill="#FFF3D1"/>
+              <circle cx="232" cy="40" r="1.7" fill="#FDE7B0"/>
+              <line x1="195" y1="64" x2="232" y2="40" stroke="rgba(253,231,176,0.26)" stroke-width="0.9"/>
+              <line x1="232" y1="40" x2="268" y2="52" stroke="rgba(253,231,176,0.26)" stroke-width="0.9"/>
+              <line x1="268" y1="52" x2="312" y2="88" stroke="rgba(253,231,176,0.22)" stroke-width="0.9"/>
+            </g>
+            <!-- Upper bezel cover masking top excess cleanly -->
+            <path d="M 56 146 A 188 188 0 0 0 424 146 L 424 226 L 56 226 Z" fill="rgba(22,12,13,0.48)"/>
+
+            <!-- LOWER BRONZE DIAL BACKPLATE -->
+            <circle cx="240" cy="240" r="172" fill="#171110" stroke="url(#brassGrad)" stroke-width="4.5"/>
+            <circle cx="240" cy="240" r="154" fill="#1D1214" stroke="#6E4C20" stroke-width="1.8" stroke-dasharray="5 6"/>
+            <circle cx="240" cy="240" r="120" fill="url(#coreGlow)"/>
+
+            <!-- 5 RADIATING BRASS ARMS (connecting center gear 240,218 to 5 bottom fan sockets) -->
+            <g id="spokesGroup"></g>
+
+            <!-- HORIZONTAL SUN & MOON CROSSBAR -->
+            <rect x="64" y="213" width="352" height="10" rx="5" fill="url(#goldBar)" stroke="#3B250C" stroke-width="1"/>
+            <rect x="88" y="216" width="304" height="4" rx="2" fill="rgba(255,232,175,0.26)"/>
+
+            <!-- LEFT: Crescent Moon Emblem -->
+            <g transform="translate(116, 218)">
+              <circle r="22" fill="#2A1F12" stroke="url(#brassGrad)" stroke-width="2.5"/>
+              <path d="M -3 -15 A 15 15 0 1 1 -3 15 A 11 11 0 1 0 -3 -15 Z" fill="#E8C784"/>
+              <circle cx="-1" cy="-2" r="1.4" fill="#5A3E1A"/>
+            </g>
+
+            <!-- RIGHT: Golden Sun Emblem -->
+            <g transform="translate(364, 218)">
+              <circle r="22" fill="#2A1F12" stroke="url(#brassGrad)" stroke-width="2.5"/>
+              <g stroke="#F0C978" stroke-width="2" stroke-linecap="round">
+                <line x1="0" y1="-19" x2="0" y2="-13"/>
+                <line x1="0" y1="13" x2="0" y2="19"/>
+                <line x1="-19" y1="0" x2="-13" y2="0"/>
+                <line x1="13" y1="0" x2="19" y2="0"/>
+                <line x1="-13" y1="-13" x2="-9" y2="-9"/>
+                <line x1="9" y1="9" x2="13" y2="13"/>
+                <line x1="13" y1="-13" x2="9" y2="-9"/>
+                <line x1="-9" y1="9" x2="-13" y2="13"/>
+              </g>
+              <circle r="10.5" fill="#F1C96D" stroke="#7A5219" stroke-width="1"/>
+              <circle cx="-3" cy="-2" r="1.2" fill="#6E4915"/>
+              <circle cx="3" cy="-2" r="1.2" fill="#6E4915"/>
+            </g>
+
+            <!-- CENTER ORNATE BRONZE GEAR MEDALLION -->
+            <g class="center-gear">
+              <circle cx="240" cy="218" r="37" fill="#22170E" stroke="url(#brassGrad)" stroke-width="3.5"/>
+              <circle cx="240" cy="218" r="28" fill="#160F0A" stroke="#C89A52" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <polygon points="240,192 258,208 258,228 240,244 222,228 222,208" fill="none" stroke="#E8C384" stroke-width="1.3"/>
+              <circle cx="240" cy="218" r="9" fill="url(#brassGrad)"/>
+            </g>
+          </svg>
+
+          <!-- 5 UPPER PREDICTION SOCKETS (positioned dynamically) -->
+          <div id="predSockets"></div>
+
+          <!-- 5 LOWER MATERIAL SOCKETS (positioned dynamically) -->
+          <div id="matSockets"></div>
+        </div>
+
+        <div class="status-line" id="statusLine">연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.</div>
+      </section>
+
+      <!-- Right: Lineage W Dark Inventory Grid & Presets -->
+      <aside class="inv-panel">
+        <div>
+          <div class="inv-title">
+            <span>연금 재료</span>
+            <small id="slotCountLbl">0 / 5 등록됨</small>
+          </div>
+          <div class="inv-grid" id="invGrid" style="margin-top:7px;"></div>
+        </div>
+
+        <div>
+          <div class="inv-title">
+            <span>보장 조합 프리셋</span>
+            <small>유저 기록</small>
+          </div>
+          <div class="preset-list" id="presetList" style="margin-top:7px;"></div>
+        </div>
+
+        <div class="stats-panel">
+          <div class="inv-title">
+            <span>누적 기록</span>
+            <button type="button" class="link-reset" id="resetStatsBtn">초기화</button>
+          </div>
+          <div class="stat-mini-grid">
+            <div class="stat-mini">
+              <div class="sm-k">시도 / 영웅</div>
+              <div class="sm-v hero" id="stHero">0 / 0</div>
+            </div>
+            <div class="stat-mini">
+              <div class="sm-k">내 영웅률</div>
+              <div class="sm-v" id="stRate">-</div>
+            </div>
+          </div>
+          <ul class="log-list" id="logList">
+            <li class="log-empty">아직 연금 기록이 없어</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Action Dock (matches screenshot!) -->
+    <div class="action-dock">
+      <button type="button" class="dock-btn" id="clearBtn" title="재료 비우기">↻</button>
+      <button type="button" class="dock-btn predict" id="predictBtn" disabled>
+        <span>예측하기</span>
+        <span class="dock-cost"><span class="adena-coin" style="width:10px;height:10px;"></span>10,000</span>
+      </button>
+      <button type="button" class="dock-btn auto" id="autoBtn" disabled>
+        <span id="autoLbl">자동 예측</span>
+      </button>
+      <button type="button" class="dock-btn start" id="startBtn" disabled>
+        <span>연금 시작</span>
+        <span class="dock-cost"><span class="adena-coin" style="width:10px;height:10px;"></span>20,000</span>
+      </button>
+    </div>
+  </main>
+
+  <p class="foot-note">기록된 보장 조합 4개(4%+3%, 4%+4%, 4%+4.5%, 5%+5%) 반영 · 아데나는 가상 시뮬레이션 재화야</p>
 </div>
 
 <script>
 (function() {
+  const ICONS = {
+    sword: (c) => `<svg viewBox="0 0 24 24" fill="none"><path d="M18.5 3.5L13 9l-2 2-5.5 5.5 2 2L13 13l2-2 5.5-5.5-2-2Z" fill="${c}" fill-opacity=".34" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 14l4 4M4.5 19.5l3-3" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    armor: (c) => `<svg viewBox="0 0 24 24" fill="none"><path d="M7.5 4.5L4 7.5 6 11l2-1v9.5h8V10l2 1 2-3.5-3.5-3c-1 1.4-2.5 2-4.5 2s-3.5-.6-4.5-2Z" fill="${c}" fill-opacity=".3" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+    ring: (c) => `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="14" r="5.8" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.9"/><path d="M12 4l2.7 3.2L12 9 9.3 7.2 12 4Z" fill="${c}"/></svg>`,
+    crystal: (c) => `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8L18.2 9 12 21.2 5.8 9 12 2.8Z" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2.8v18.4M5.8 9h12.4" stroke="${c}" stroke-width="1.2" stroke-opacity=".75"/></svg>`,
+    scroll: (c) => `<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="4" width="12" height="16" rx="2" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="1.7"/><path d="M9 9h6M9 12.5h6M9 16h4" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    pouch: (c) => `<svg viewBox="0 0 24 24" fill="none"><path d="M9 6h6l-1 3c3 1.4 4.5 4.2 4.5 7.2 0 2.7-2 4.3-6.5 4.3s-6.5-1.6-6.5-4.3C5.5 13.2 7 10.4 10 9L9 6Z" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+    elixir: (c) => `<svg viewBox="0 0 32 32" fill="none">
+      <defs>
+        <radialGradient id="eg-${c.replace('#','')}" cx="45%" cy="42%" r="52%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+          <stop offset="35%" stop-color="${c}" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="${c}" stop-opacity="0.35"/>
+        </radialGradient>
+      </defs>
+      <!-- stopper & neck -->
+      <path d="M14 4h4l-0.6 3.5h-2.8L14 4Z" fill="#E8C784"/>
+      <rect x="13.2" y="7.2" width="5.6" height="3.2" rx="1" fill="#B88743" stroke="#F4D79A" stroke-width="0.7"/>
+      <!-- ornate side handle -->
+      <path d="M19.2 9.2c3.5-.8 5.2 1.2 4.2 4.2" stroke="#E8C784" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <!-- diamond glass body -->
+      <path d="M16 10.5L24.5 19.2L16 27.8L7.5 19.2L16 10.5Z" fill="url(#eg-${c.replace('#','')})" stroke="#F0CFA0" stroke-width="1.3" stroke-linejoin="round"/>
+      <!-- gold filigree outer frame -->
+      <path d="M16 9.5C21.5 11.2 26 15.2 26 19.2C26 23.2 21.5 27.2 16 28.8C10.5 27.2 6 23.2 6 19.2C6 15.2 10.5 11.2 16 9.5Z" stroke="#E2B96F" stroke-width="1.15" stroke-dasharray="3 2" fill="none"/>
+      <path d="M12.5 16.5L16 13L18.2 15.2" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>`
+  };
+
+  const GRADE_KO = { common: '일반', uncommon: '고급', rare: '희귀', hero: '영웅', legend: '전설' };
+  const GRADE_COLOR = { common: '#9CA3AF', uncommon: '#22C55E', rare: '#3B82F6', hero: '#EF4444', legend: '#A855F7' };
+
   const MATERIALS = [
-    { id: 'u_wpn', grade: 'uncommon', gradeKo: '고급', name: '고급 장비', short: '고급' },
-    { id: 'r_wpn', grade: 'rare',     gradeKo: '희귀', name: '희귀 무기', short: '희귀 무기' },
-    { id: 'h_eq',  grade: 'hero',     gradeKo: '영웅', name: '영웅 장비', short: '영웅 장비' },
-    { id: 'l_wpn', grade: 'legend',   gradeKo: '전설', name: '전설 무기', short: '+7 전설무기' },
-    { id: 'l_arm', grade: 'legend',   gradeKo: '전설', name: '전설 방어구', short: '전설 방어구' },
-    { id: 'l_acc', grade: 'legend',   gradeKo: '전설', name: '전설 장신구', short: '+1 장신구' },
-    { id: 'l_mat', grade: 'legend',   gradeKo: '전설', name: '전설 재료', short: '전설 재료' }
+    { id: 'h_elixir', grade: 'hero',     short: '영웅 비약',   icon: 'elixir', initialStock: 5 },
+    { id: 'r_elixir', grade: 'rare',     short: '희귀 비약',   icon: 'elixir', initialStock: 10 },
+    { id: 'u_wpn',    grade: 'uncommon', short: '고급 장비',   icon: 'sword',  initialStock: null },
+    { id: 'r_wpn',    grade: 'rare',     short: '희귀 무기',   icon: 'sword',  initialStock: null },
+    { id: 'h_eq',     grade: 'hero',     short: '영웅 장비',   icon: 'armor',  initialStock: null },
+    { id: 'l_wpn',    grade: 'legend',   short: '+7 전설무기', icon: 'sword',  initialStock: null },
+    { id: 'l_arm',    grade: 'legend',   short: '전설 방어구', icon: 'armor',  initialStock: null },
+    { id: 'l_acc',    grade: 'legend',   short: '+1 장신구',   icon: 'ring',   initialStock: null },
+    { id: 'l_mat',    grade: 'legend',   short: '전설 재료',   icon: 'crystal',initialStock: null }
   ];
   const MAT_MAP = Object.fromEntries(MATERIALS.map(m => [m.id, m]));
 
-  const HERO_POOL_3 = ['1단계 영웅 무기', '1단계 영웅 방어구', '신념 팔 장비'];
-  const HERO_POOL_10 = [
-    '1단계 영웅 무기', '1단계 영웅 방어구', '타이탄 경갑', '신념 팔 장비',
-    '칼툴란 팔 장비', '테클 팔 장비', '화염 마력포', '알스카리아 목걸이',
-    '제니스 반지', '칼툴란 허리띠'
+  const HERO_POOL_3 = [
+    { name: '1단계 영웅 무기', icon: 'sword' },
+    { name: '1단계 영웅 방어구', icon: 'armor' },
+    { name: '신념 팔 장비', icon: 'armor' }
   ];
-  const RARE_POOL = ['희귀 무기 상자', '희귀 방어구', '희귀 장신구', '희귀 제작 비법서 조각', '상급 각인 장비'];
-  const UNCOMMON_POOL = ['고급 무기', '고급 방어구', '고급 장신구', '축복의 가루 묶음'];
-  const COMMON_POOL = ['일반 장비', '아데나 주머니', '강화 주문서 상자'];
+  const HERO_POOL_10 = [
+    { name: '1단계 영웅 무기', icon: 'sword' },
+    { name: '1단계 영웅 방어구', icon: 'armor' },
+    { name: '타이탄 경갑', icon: 'armor' },
+    { name: '신념 팔 장비', icon: 'armor' },
+    { name: '칼툴란 팔 장비', icon: 'armor' },
+    { name: '테클 팔 장비', icon: 'armor' },
+    { name: '화염 마력포', icon: 'sword' },
+    { name: '알스카리아 목걸이', icon: 'ring' },
+    { name: '제니스 반지', icon: 'ring' },
+    { name: '칼툴란 허리띠', icon: 'armor' }
+  ];
+  const RARE_POOL = [
+    { name: '희귀 무기 상자', icon: 'sword' },
+    { name: '희귀 방어구', icon: 'armor' },
+    { name: '희귀 장신구', icon: 'ring' },
+    { name: '희귀 비법서 조각', icon: 'scroll' },
+    { name: '상급 각인 장비', icon: 'crystal' }
+  ];
+  const UNCOMMON_POOL = [
+    { name: '고급 무기', icon: 'sword' },
+    { name: '고급 방어구', icon: 'armor' },
+    { name: '고급 장신구', icon: 'ring' },
+    { name: '축복의 가루', icon: 'pouch' }
+  ];
+  const COMMON_POOL = [
+    { name: '일반 장비', icon: 'armor' },
+    { name: '아데나 주머니', icon: 'pouch' },
+    { name: '강화 주문서', icon: 'scroll' }
+  ];
 
   const PRESETS = [
-    {
-      id: 'basic',
-      title: '기본 보장 (4%+3%)',
-      sub: '전설 3 · 희귀 2 · 영웅 7%',
-      items: ['l_arm', 'l_arm', 'l_arm', 'r_wpn', 'r_wpn'],
-      badge: '유저 기록 · 기본 보장',
-      heroSlots: [4, 3],
-      heroPool: HERO_POOL_3
-    },
-    {
-      id: 'acc1',
-      title: '장신구 +1 (4%+4%)',
-      sub: '전설 3 · 희귀 2 · 영웅 8%',
-      items: ['l_wpn', 'l_acc', 'l_arm', 'r_wpn', 'r_wpn'],
-      badge: '유저 기록 · 장신구 +1',
-      heroSlots: [4, 4],
-      heroPool: HERO_POOL_3
-    },
-    {
-      id: 'adv',
-      title: '고급 보장 (4%+4.5%)',
-      sub: '전설 3 · 희귀 2 · 영웅 8.5%',
-      items: ['l_wpn', 'l_wpn', 'l_mat', 'r_wpn', 'r_wpn'],
-      badge: '유저 기록 · 고급 보장',
-      heroSlots: [4, 4.5],
-      heroPool: HERO_POOL_10
-    },
-    {
-      id: 'max5',
-      title: '전설 5칸 (5%+5%)',
-      sub: '전설 5칸 · 영웅 10%',
-      items: ['l_wpn', 'l_wpn', 'l_mat', 'l_arm', 'l_arm'],
-      badge: '유저 기록 · 전설 5칸',
-      heroSlots: [5, 5],
-      heroPool: HERO_POOL_10
-    },
-    {
-      id: 'hero_mix',
-      title: '영웅 3 + 희귀 2',
-      sub: '재미용 시뮬 배합',
-      items: ['h_eq', 'h_eq', 'h_eq', 'r_wpn', 'r_wpn'],
-      badge: '시뮬 배합 · 영웅 섞기',
-      heroSlots: null
-    },
-    {
-      id: 'min3',
-      title: '최소 3칸 (희귀2+고급1)',
-      sub: '재미용 입문 배합',
-      items: ['r_wpn', 'r_wpn', 'u_wpn'],
-      badge: '시뮬 배합 · 최소 3칸',
-      heroSlots: null
-    }
+    { id: 'basic', title: '기본 보장 7%', sub: '4%+3% · 전설3 희귀2', items: ['l_arm','l_arm','l_arm','r_wpn','r_wpn'], heroSlots: [4, 3], heroPool: HERO_POOL_3 },
+    { id: 'acc1',  title: '장신구+1 8%', sub: '4%+4% · 전설3 희귀2', items: ['l_wpn','l_acc','l_arm','r_wpn','r_wpn'], heroSlots: [4, 4], heroPool: HERO_POOL_3 },
+    { id: 'adv',   title: '고급 보장 8.5%', sub: '4%+4.5% · 전설3 희귀2', items: ['l_wpn','l_wpn','l_mat','r_wpn','r_wpn'], heroSlots: [4, 4.5], heroPool: HERO_POOL_10 },
+    { id: 'max5',  title: '전설 5칸 10%', sub: '5%+5% · 풀전설', items: ['l_wpn','l_wpn','l_mat','l_arm','l_arm'], heroSlots: [5, 5], heroPool: HERO_POOL_10 },
+    { id: 'hero3', title: '영웅3 + 희귀2', sub: '시뮬 배합', items: ['h_eq','h_eq','h_eq','r_wpn','r_wpn'], heroSlots: null },
+    { id: 'min3',  title: '희귀2 + 고급1', sub: '최소 3칸 입문', items: ['r_wpn','r_wpn','u_wpn'], heroSlots: null }
   ];
 
-  const GRADE_KO = {
-    common: '일반',
-    uncommon: '고급',
-    rare: '희귀',
-    hero: '영웅',
-    legend: '전설'
-  };
-  const GRADE_COLOR = {
-    common: '#9CA3AF',
-    uncommon: '#22C55E',
-    rare: '#3B82F6',
-    hero: '#EF4444',
-    legend: '#A855F7'
-  };
+  // Exact geometry inside 480x430 astro-box matching screenshot!
+  // Upper 5 result sockets arc along bottom curve of upper celestial wheel
+  const PRED_POS = [
+    { x: 100, y: 122 },
+    { x: 162, y: 150 },
+    { x: 240, y: 156 },
+    { x: 318, y: 150 },
+    { x: 380, y: 122 }
+  ];
+  // Lower 5 material sockets radiate from central gear (240, 218) in a fan
+  const GEAR_CX = 240, GEAR_CY = 218;
+  const MAT_POS = [168, 129, 90, 51, 12].map(deg => {
+    const rad = deg * (Math.PI / 180);
+    return {
+      x: +(GEAR_CX + Math.cos(rad) * 136).toFixed(1),
+      y: +(GEAR_CY + Math.sin(rad) * 136).toFixed(1)
+    };
+  });
 
-  let slots = []; // array of material ids (max 5)
+  // State
+  let slots = [];
   let activePresetId = null;
-  let prediction = null; // array of 5 { grade, name, prob }
-  let predMeta = null;   // { badge, note, pool }
-  let winnerIdx = -1;
+  let prediction = null;
+  let predMeta = null;
   let busy = false;
+  let autoRunning = false;
   let soundOn = true;
   let audioCtx = null;
+  let adena = 32080794;
+  let invStock = { h_elixir: 5, r_elixir: 10 };
+  const stats = { total: 0, hero: 0, logs: [] };
 
-  const stats = {
-    total: 0,
-    hero: 0,
-    rare: 0,
-    uncommon: 0,
-    common: 0,
-    expectedHeroSum: 0,
-    logs: []
-  };
-
-  // Elements
-  const elStage = document.getElementById('stage');
-  const elBoard = document.getElementById('board');
-  const elModeBadge = document.getElementById('modeBadge');
-  const elSoundBtn = document.getElementById('soundToggle');
-  const elSlotCount = document.getElementById('slotCount');
-  const elRuleStatus = document.getElementById('ruleStatus');
-  const elInputSlots = document.getElementById('inputSlots');
-  const elPredSlots = document.getElementById('predSlots');
-  const elRbMain = document.getElementById('rbMain');
-  const elRbSub = document.getElementById('rbSub');
-  const elPredictBtn = document.getElementById('predictBtn');
-  const elStartBtn = document.getElementById('startBtn');
-  const elTenBtn = document.getElementById('tenBtn');
-  const elClearBtn = document.getElementById('clearBtn');
-  const elPresetGrid = document.getElementById('presetGrid');
-  const elMatPalette = document.getElementById('matPalette');
-  const elStTotal = document.getElementById('stTotal');
-  const elStHero = document.getElementById('stHero');
-  const elStRare = document.getElementById('stRare');
-  const elStHeroRate = document.getElementById('stHeroRate');
-  const elPoolNote = document.getElementById('poolNote');
-  const elLogList = document.getElementById('logList');
-  const elResetBtn = document.getElementById('resetBtn');
-
-  function pick(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
+  function getAvail(id) {
+    const m = MAT_MAP[id];
+    if (m.initialStock == null) return Infinity;
+    const used = slots.filter(x => x === id).length;
+    return Math.max(0, (invStock[id] ?? 0) - used);
   }
 
+  // DOM
+  const elStage = document.getElementById('stageWrap');
+  const elAstro = document.getElementById('astroBox');
+  const elSpokes = document.getElementById('spokesGroup');
+  const elPredSockets = document.getElementById('predSockets');
+  const elMatSockets = document.getElementById('matSockets');
+  const elStatus = document.getElementById('statusLine');
+  const elInvGrid = document.getElementById('invGrid');
+  const elPresetList = document.getElementById('presetList');
+  const elSlotCountLbl = document.getElementById('slotCountLbl');
+  const elAdena = document.getElementById('adenaVal');
+  const elSoundBtn = document.getElementById('soundBtn');
+  const elClearBtn = document.getElementById('clearBtn');
+  const elPredictBtn = document.getElementById('predictBtn');
+  const elAutoBtn = document.getElementById('autoBtn');
+  const elAutoLbl = document.getElementById('autoLbl');
+  const elStartBtn = document.getElementById('startBtn');
+  const elStHero = document.getElementById('stHero');
+  const elStRate = document.getElementById('stRate');
+  const elLogList = document.getElementById('logList');
+  const elResetStats = document.getElementById('resetStatsBtn');
+
+  // --- Particle FX ---
+  const canvas = document.getElementById('fxCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let rings = [];
+  let fxW = 0, fxH = 0;
+
+  function resizeFx() {
+    const r = elStage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxW = r.width; fxH = r.height;
+    canvas.width = fxW * dpr; canvas.height = fxH * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeFx);
+  setTimeout(resizeFx, 50);
+
+  function burst(color, count = 42, yRatio = 0.45, speed = 4.6) {
+    const ox = fxW * 0.5, oy = fxH * yRatio;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = (0.35 + Math.random() * 0.9) * speed;
+      particles.push({
+        x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.5,
+        life: 1, decay: 0.016 + Math.random() * 0.02,
+        size: 1.6 + Math.random() * 3,
+        color: i % 3 === 0 ? '#FFF2C6' : color
+      });
+    }
+    rings.push({ x: ox, y: oy, r: 10, maxR: Math.max(fxW, 260) * 0.55, color, life: 1 });
+  }
+
+  function tickFx() {
+    ctx.clearRect(0, 0, fxW, fxH);
+    if (Math.random() < 0.22 && particles.length < 70) {
+      particles.push({
+        x: Math.random() * fxW, y: fxH * (0.2 + Math.random() * 0.7),
+        vx: (Math.random() - 0.5) * 0.2, vy: -0.25 - Math.random() * 0.45,
+        life: 1, decay: 0.005 + Math.random() * 0.005,
+        size: 1 + Math.random() * 1.6, color: '#E8C476'
+      });
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i];
+      rg.r += (rg.maxR - rg.r) * 0.13 + 2.5;
+      rg.life -= 0.036;
+      if (rg.life <= 0) { rings.splice(i, 1); continue; }
+      ctx.globalAlpha = rg.life * 0.8;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 2.8 * rg.life;
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tickFx);
+  }
+  requestAnimationFrame(tickFx);
+
+  // --- Audio ---
   function ensureAudio() {
     if (!soundOn) return null;
     if (!audioCtx) {
@@ -898,93 +1096,65 @@ html, body {
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
-
-  function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const t0 = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+  function tone(freq, dur, type = 'sine', vol = 0.075, delay = 0, slideTo = null) {
+    const ac = ensureAudio(); if (!ac) return;
+    const t0 = ac.currentTime + delay;
+    const osc = ac.createOscillator(), g = ac.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(vol, t0 + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
   }
-
-  function playPredictSound() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-      tone(f, 0.22, 'triangle', 0.075, i * 0.065);
-    });
-  }
-
-  function playTick(step, total) {
-    const ratio = step / total;
-    const freq = 340 + (1 - ratio) * 280;
-    tone(freq, 0.045, 'square', 0.032, 0);
-  }
-
-  function playResultSound(grade) {
-    if (grade === 'hero') {
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-        tone(f, 0.42, 'triangle', 0.095, i * 0.07);
-      });
-    } else if (grade === 'rare') {
-      tone(587.33, 0.18, 'triangle', 0.08, 0);
-      tone(880, 0.28, 'triangle', 0.08, 0.09);
+  const playPlace = (n) => tone([392,440,493.88,587.33,659.25][Math.min(n-1,4)], 0.14, 'triangle', 0.07);
+  const playRemove = () => tone(310, 0.08, 'sine', 0.05, 0, 200);
+  const playPredict = () => {
+    tone(196, 0.55, 'sawtooth', 0.025, 0, 392);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.3, 'triangle', 0.06, 0.06 + i * 0.06));
+  };
+  const playTick = (p) => tone(520 - p * 220, 0.04, 'square', 0.026);
+  const playResult = (g) => {
+    if (g === 'hero') {
+      tone(130.81, 0.85, 'sawtooth', 0.05);
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.5, 'triangle', 0.088, i * 0.065));
+    } else if (g === 'rare') {
+      tone(440, 0.22, 'triangle', 0.07, 0);
+      tone(659.25, 0.3, 'triangle', 0.075, 0.08);
     } else {
-      tone(280, 0.14, 'sawtooth', 0.055, 0);
-      tone(210, 0.24, 'triangle', 0.06, 0.07);
+      tone(205, 0.18, 'triangle', 0.068, 0, 140);
     }
-  }
+  };
 
-  function isValidSlots() {
+  // --- Helpers ---
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const fmt = (n) => n.toLocaleString('ko-KR');
+
+  function isValid() {
     if (slots.length < 3) return false;
-    const highCount = slots.filter(id => {
-      const g = MAT_MAP[id].grade;
-      return g === 'rare' || g === 'hero' || g === 'legend';
-    }).length;
-    return highCount >= 2;
+    return slots.filter(id => ['rare','hero','legend'].includes(MAT_MAP[id].grade)).length >= 2;
   }
 
-  function evaluateRecipe() {
+  function evalRecipe() {
     const sorted = [...slots].sort().join(',');
     const cnt = { uncommon: 0, rare: 0, hero: 0, legend: 0 };
     slots.forEach(id => cnt[MAT_MAP[id].grade]++);
 
-    // Exact preset check first
     if (activePresetId) {
       const p = PRESETS.find(x => x.id === activePresetId);
       if (p && p.heroSlots && [...p.items].sort().join(',') === sorted) {
-        return {
-          heroSlots: p.heroSlots,
-          heroPool: p.heroPool,
-          badge: p.badge,
-          isRecorded: true
-        };
+        return { heroSlots: p.heroSlots, heroPool: p.heroPool, isRecorded: true };
       }
     }
-
-    // Also auto-match the 4 documented recipe shapes by grade counts
-    if (slots.length === 5 && cnt.legend === 5) {
-      return { heroSlots: [5, 5], heroPool: HERO_POOL_10, badge: '유저 기록 · 전설 5칸 (10%)', isRecorded: true };
-    }
+    if (slots.length === 5 && cnt.legend === 5) return { heroSlots: [5, 5], heroPool: HERO_POOL_10, isRecorded: true };
     if (slots.length === 5 && cnt.legend === 3 && cnt.rare === 2) {
-      const hasWpnOrMat = slots.includes('l_wpn') && slots.includes('l_mat');
-      const hasAcc = slots.includes('l_acc');
-      if (hasWpnOrMat) {
-        return { heroSlots: [4, 4.5], heroPool: HERO_POOL_10, badge: '유저 기록 · 고급 보장 (8.5%)', isRecorded: true };
-      }
-      if (hasAcc) {
-        return { heroSlots: [4, 4], heroPool: HERO_POOL_3, badge: '유저 기록 · 장신구 +1 (8%)', isRecorded: true };
-      }
-      return { heroSlots: [4, 3], heroPool: HERO_POOL_3, badge: '유저 기록 · 기본 보장 (7%)', isRecorded: true };
+      if (slots.includes('l_wpn') && slots.includes('l_mat')) return { heroSlots: [4, 4.5], heroPool: HERO_POOL_10, isRecorded: true };
+      if (slots.includes('l_acc')) return { heroSlots: [4, 4], heroPool: HERO_POOL_3, isRecorded: true };
+      return { heroSlots: [4, 3], heroPool: HERO_POOL_3, isRecorded: true };
     }
 
-    // Custom fun simulation curve
     const score = cnt.legend * 2.1 + cnt.hero * 1.15 + cnt.rare * 0.35 + cnt.uncommon * 0.1;
     let h1 = 0, h2 = 0;
     if (score >= 5.5) {
@@ -993,182 +1163,143 @@ html, body {
     } else if (score >= 3.0) {
       h1 = +(Math.min(3.0, score * 0.45)).toFixed(1);
     }
-    const heroSlots = [h1, h2].filter(v => v > 0);
-    return {
-      heroSlots,
-      heroPool: HERO_POOL_10,
-      badge: '시뮬레이션 배합 (재미용)',
-      isRecorded: false
-    };
+    return { heroSlots: [h1, h2].filter(v => v > 0), heroPool: HERO_POOL_10, isRecorded: false };
   }
 
   function buildPrediction() {
-    const ev = evaluateRecipe();
-    const result = [];
-    const poolUsed = ev.heroPool || HERO_POOL_10;
-    const hSlots = ev.heroSlots || [];
-
-    hSlots.forEach(prob => {
-      result.push({
-        grade: 'hero',
-        name: pick(poolUsed),
-        prob
-      });
+    const ev = evalRecipe();
+    const out = [];
+    ev.heroSlots.forEach(prob => {
+      const it = pick(ev.heroPool);
+      out.push({ grade: 'hero', name: it.name, icon: it.icon, prob });
     });
-
-    const remainPct = +(100 - hSlots.reduce((a, b) => a + b, 0)).toFixed(1);
-    const remainCount = 5 - result.length;
-
-    // Distribute remaining probability across rare / uncommon / common
-    let lowerGrades;
-    if (remainCount === 3) {
-      lowerGrades = ['rare', 'rare', 'uncommon'];
-    } else if (remainCount === 4) {
-      lowerGrades = ['rare', 'rare', 'uncommon', 'common'];
-    } else {
-      lowerGrades = ['rare', 'rare', 'uncommon', 'uncommon', 'common'];
-    }
-
-    const weights = lowerGrades.map(g => g === 'rare' ? 1.3 : g === 'uncommon' ? 2.0 : 2.6);
-    const wSum = weights.reduce((a, b) => a + b, 0);
-    let allocated = 0;
-
-    lowerGrades.forEach((g, idx) => {
-      const isLast = idx === lowerGrades.length - 1;
-      const p = isLast
-        ? +(remainPct - allocated).toFixed(1)
-        : +((remainPct * weights[idx]) / wSum).toFixed(1);
-      allocated += p;
-      const name = g === 'rare' ? pick(RARE_POOL) : g === 'uncommon' ? pick(UNCOMMON_POOL) : pick(COMMON_POOL);
-      result.push({ grade: g, name, prob: Math.max(0.1, p) });
+    const remPct = +(100 - ev.heroSlots.reduce((a, b) => a + b, 0)).toFixed(1);
+    const remCnt = 5 - out.length;
+    const lower = remCnt === 3 ? ['rare','rare','uncommon'] : remCnt === 4 ? ['rare','rare','uncommon','common'] : ['rare','rare','uncommon','uncommon','common'];
+    const ws = lower.map(g => g === 'rare' ? 1.3 : g === 'uncommon' ? 2.0 : 2.6);
+    const wSum = ws.reduce((a, b) => a + b, 0);
+    let acc = 0;
+    lower.forEach((g, idx) => {
+      const p = idx === lower.length - 1 ? +(remPct - acc).toFixed(1) : +((remPct * ws[idx]) / wSum).toFixed(1);
+      acc += p;
+      const pool = g === 'rare' ? RARE_POOL : g === 'uncommon' ? UNCOMMON_POOL : COMMON_POOL;
+      const it = pick(pool);
+      out.push({ grade: g, name: it.name, icon: it.icon, prob: Math.max(0.1, p) });
     });
-
-    predMeta = {
-      badge: ev.badge,
-      isRecorded: ev.isRecorded,
-      heroSum: +(hSlots.reduce((a, b) => a + b, 0)).toFixed(1),
-      pool: poolUsed
-    };
-    return result;
+    predMeta = { isRecorded: ev.isRecorded, heroSum: +(ev.heroSlots.reduce((a, b) => a + b, 0)).toFixed(1) };
+    return out;
   }
 
-  function renderPresets() {
-    elPresetGrid.innerHTML = PRESETS.map(p => `
-      <button type="button" class="preset-btn ${activePresetId === p.id ? 'active' : ''}" data-preset="${p.id}">
-        <span class="pt-title">${p.title}</span>
-        <span class="pt-sub">${p.sub}</span>
-      </button>
-    `).join('');
-  }
-
-  function renderPalette() {
-    elMatPalette.innerHTML = MATERIALS.map(m => `
-      <button type="button" class="pal-btn" data-grade="${m.grade}" data-mat="${m.id}">
-        <span class="pb-tag">${m.gradeKo}</span>
-        <span class="pb-name">${m.name}</span>
-      </button>
-    `).join('');
-  }
-
-  function renderSlots() {
-    let html = '';
-    for (let i = 0; i < 5; i++) {
+  // --- Rendering ---
+  function renderSpokes() {
+    elSpokes.innerHTML = MAT_POS.map((pos, i) => {
       const id = slots[i];
-      if (id) {
-        const m = MAT_MAP[id];
-        html += `
-          <button type="button" class="mat-slot filled" data-idx="${i}" data-grade="${m.grade}" title="눌러서 빼기">
-            <span class="slot-grade">${m.gradeKo}</span>
-            <span class="slot-name">${m.short}</span>
-          </button>`;
-      } else {
-        html += `
-          <button type="button" class="mat-slot" data-idx="${i}" disabled>
-            <span class="slot-plus">+</span>
-          </button>`;
-      }
-    }
-    elInputSlots.innerHTML = html;
-    elSlotCount.textContent = String(slots.length);
-
-    const highCount = slots.filter(id => ['rare', 'hero', 'legend'].includes(MAT_MAP[id].grade)).length;
-    if (slots.length < 3) {
-      elRuleStatus.textContent = `최소 3칸 필요 (${3 - slots.length}칸 더)`;
-    } else if (highCount < 2) {
-      elRuleStatus.textContent = '희귀 이상 2개 필요';
-    } else {
-      elRuleStatus.textContent = '예측 가능 ✓';
-    }
-
-    const canPredict = isValidSlots() && !busy;
-    elPredictBtn.disabled = !canPredict;
-    elStartBtn.disabled = !(prediction && !busy);
-    elTenBtn.disabled = !(prediction && !busy);
-    elClearBtn.disabled = busy || slots.length === 0;
-  }
-
-  function renderPrediction(activeIdx = -1, winIdx = -1) {
-    if (!prediction) {
-      elPredSlots.innerHTML = Array.from({ length: 5 }, () => `<div class="pred-slot empty">?</div>`).join('');
-      return;
-    }
-    elPredSlots.innerHTML = prediction.map((slot, i) => {
-      const cls = ['pred-slot'];
-      if (i === activeIdx) cls.push('is-active');
-      if (i === winIdx) cls.push('is-winner');
-      if (winIdx !== -1 && i !== winIdx) cls.push('is-dim');
+      const stroke = id ? GRADE_COLOR[MAT_MAP[id].grade] : '#6B4C23';
       return `
-        <div class="${cls.join(' ')}" data-grade="${slot.grade}">
-          <span class="p-grade">${GRADE_KO[slot.grade]}</span>
-          <span class="p-name">${slot.name}</span>
-          <span class="p-prob">${slot.prob}%</span>
-        </div>`;
+        <line x1="${GEAR_CX}" y1="${GEAR_CY}" x2="${pos.x}" y2="${pos.y}" stroke="#2B1C0E" stroke-width="16" stroke-linecap="round"/>
+        <line x1="${GEAR_CX}" y1="${GEAR_CY}" x2="${pos.x}" y2="${pos.y}" stroke="${stroke}" stroke-width="${id ? 3.5 : 2}" stroke-opacity="${id ? 0.9 : 0.65}" stroke-linecap="round"/>`;
     }).join('');
   }
 
-  function renderPoolNote() {
-    if (!prediction || !predMeta) {
-      elPoolNote.innerHTML = '';
-      return;
-    }
-    elPoolNote.innerHTML = `
-      <div class="pool-row">
-        <span><span class="dot" style="background:${GRADE_COLOR.hero}"></span>예측 영웅 합계</span>
-        <strong>${predMeta.heroSum}%</strong>
-      </div>
-      <div class="pool-row">
-        <span><span class="dot" style="background:${predMeta.isRecorded ? '#10B981' : '#6B7280'}"></span>기준</span>
-        <strong>${predMeta.isRecorded ? '유저 기록 보장 조합' : '시뮬레이션 배합'}</strong>
-      </div>
-    `;
+  function renderSockets(cursorIdx = -1, winIdx = -1, flip = false) {
+    renderSpokes();
+    // Lower 5 material sockets
+    const nextIdx = slots.length < 5 ? slots.length : -1;
+    elMatSockets.innerHTML = MAT_POS.map((pos, i) => {
+      const id = slots[i];
+      const left = (pos.x / 480) * 100;
+      const top = (pos.y / 430) * 100;
+      if (id) {
+        const m = MAT_MAP[id];
+        return `<button type="button" class="socket mat" data-idx="${i}" data-grade="${m.grade}"
+          style="left:${left}%; top:${top}%;" title="눌러서 빼기">
+          ${ICONS[m.icon](GRADE_COLOR[m.grade])}
+          <span class="s-lbl">${m.short}</span>
+        </button>`;
+      }
+      return `<button type="button" class="socket mat ${i === nextIdx ? 'next-glow' : ''}"
+        style="left:${left}%; top:${top}%;" disabled></button>`;
+    }).join('');
+
+    // Upper 5 prediction sockets
+    elPredSockets.innerHTML = PRED_POS.map((pos, i) => {
+      const left = (pos.x / 480) * 100;
+      const top = (pos.y / 430) * 100;
+      if (!prediction) {
+        return `<div class="socket pred" style="left:${left}%; top:${top}%;"></div>`;
+      }
+      const s = prediction[i];
+      const cls = ['socket', 'pred'];
+      if (flip) cls.push('flip-in');
+      if (i === cursorIdx) cls.push('is-cursor');
+      if (i === winIdx) cls.push('is-winner');
+      if (winIdx !== -1 && i !== winIdx) cls.push('is-dim');
+      const delay = flip ? `animation-delay:${i * 55}ms;` : '';
+      return `<div class="${cls.join(' ')}" data-grade="${s.grade}" style="left:${left}%; top:${top}%; ${delay}" title="${s.name}">
+        ${ICONS[s.icon](GRADE_COLOR[s.grade])}
+        <span class="s-prob">${s.prob}%</span>
+      </div>`;
+    }).join('');
+
+    elSlotCountLbl.textContent = `${slots.length} / 5 등록됨`;
+    elAdena.textContent = fmt(adena);
+    elPredictBtn.disabled = !(isValid() && !busy && !autoRunning);
+    elAutoBtn.disabled = !(isValid() && (!busy || autoRunning));
+    elStartBtn.disabled = !(prediction && !busy && !autoRunning);
+    elClearBtn.disabled = busy || autoRunning || slots.length === 0;
+  }
+
+  function renderInv() {
+    const cells = MATERIALS.map(m => {
+      const hasLimit = m.initialStock != null;
+      const avail = getAvail(m.id);
+      const soldOut = hasLimit && avail <= 0;
+      const qtyHtml = hasLimit ? `<span class="ic-qty">${avail}</span>` : '';
+      return `
+        <button type="button" class="inv-cell ${soldOut ? 'sold-out' : ''}" data-grade="${m.grade}" data-mat="${m.id}" ${soldOut ? 'disabled' : ''}>
+          ${ICONS[m.icon](GRADE_COLOR[m.grade])}
+          <span class="ic-name">${m.short}</span>
+          ${qtyHtml}
+        </button>
+      `;
+    });
+    const padCount = (4 - (cells.length % 4)) % 4;
+    for (let i = 0; i < padCount; i++) cells.push(`<div class="inv-cell slot-empty"></div>`);
+    elInvGrid.innerHTML = cells.join('');
+  }
+
+  function renderPresets() {
+    elPresetList.innerHTML = PRESETS.map(p => `
+      <button type="button" class="preset-chip ${activePresetId === p.id ? 'active' : ''}" data-preset="${p.id}">
+        <span class="pc-t">${p.title}</span>
+        <span class="pc-s">${p.sub}</span>
+      </button>
+    `).join('');
   }
 
   function renderStats() {
-    elStTotal.textContent = `${stats.total}회`;
-    elStHero.textContent = `${stats.hero}개`;
-    elStRare.textContent = `${stats.rare}개`;
-    elStHeroRate.textContent = stats.total > 0
-      ? `${((stats.hero / stats.total) * 100).toFixed(1)}%`
-      : '-';
-
+    elStHero.textContent = `${stats.total} / ${stats.hero}`;
+    elStRate.textContent = stats.total > 0 ? `${((stats.hero / stats.total) * 100).toFixed(1)}%` : '-';
     if (stats.logs.length === 0) {
-      elLogList.innerHTML = `<li class="log-empty">아직 돌린 기록이 없어</li>`;
+      elLogList.innerHTML = `<li class="log-empty">아직 연금 기록이 없어</li>`;
       return;
     }
     elLogList.innerHTML = stats.logs.map(l => `
       <li class="log-item">
-        <span class="li-left">
-          <span class="log-badge ${l.grade}">${GRADE_KO[l.grade]}</span>
-          <span>${l.name}</span>
-        </span>
-        <span style="color:var(--faint); font-size:11px;">#${l.no} · ${l.prob}%</span>
+        <span><span class="log-tag ${l.grade}">${GRADE_KO[l.grade]}</span>${l.name}</span>
+        <span style="color:var(--dim);">${l.prob}%</span>
       </li>
     `).join('');
   }
 
-  function rollIndex() {
-    const totalW = prediction.reduce((a, s) => a + s.prob, 0);
-    let r = Math.random() * totalW;
+  function setStatus(txt, cls = '') {
+    elStatus.className = 'status-line' + (cls ? ' ' + cls : '');
+    elStatus.textContent = txt;
+  }
+
+  function rollIdx() {
+    const w = prediction.reduce((a, s) => a + s.prob, 0);
+    let r = Math.random() * w;
     for (let i = 0; i < prediction.length; i++) {
       r -= prediction[i].prob;
       if (r <= 0) return i;
@@ -1176,226 +1307,223 @@ html, body {
     return prediction.length - 1;
   }
 
-  function recordOutcome(slot) {
-    stats.total++;
-    stats[slot.grade]++;
-    stats.expectedHeroSum += predMeta ? predMeta.heroSum : 0;
-    stats.logs.unshift({
-      no: stats.total,
-      grade: slot.grade,
-      name: slot.name,
-      prob: slot.prob
-    });
-    if (stats.logs.length > 30) stats.logs.pop();
-    renderStats();
-  }
-
-  function flashStage(grade) {
-    elStage.classList.remove('flash-hero', 'flash-rare');
-    void elStage.offsetWidth;
-    if (grade === 'hero') elStage.classList.add('flash-hero');
-    else if (grade === 'rare') elStage.classList.add('flash-rare');
-  }
-
-  async function doPredict() {
-    if (!isValidSlots() || busy) return;
+  async function doPredict(silentCharge = false) {
+    if (!isValid() || busy) return;
     busy = true;
-    winnerIdx = -1;
-    renderSlots();
-    elBoard.classList.add('is-predicting');
-    elRbMain.textContent = '연금 기운 예측 중...';
-    elRbSub.textContent = '5개 결과 슬롯을 불러오는 중';
-    playPredictSound();
-
-    // Quick scramble preview
-    for (let t = 0; t < 4; t++) {
-      elPredSlots.innerHTML = Array.from({ length: 5 }, (_, i) => {
-        const g = ['common', 'uncommon', 'rare', 'hero'][(t + i) % 4];
-        return `<div class="pred-slot" data-grade="${g}"><span class="p-grade">?</span><span class="p-name">분석 중</span><span class="p-prob">--%</span></div>`;
-      }).join('');
-      await new Promise(r => setTimeout(r, 95));
+    adena = Math.max(0, adena - 10000);
+    renderSockets();
+    elAstro.classList.add('is-charging');
+    if (!silentCharge) {
+      setStatus('연금 기운을 예측하는 중...');
+      playPredict();
+      burst('#E8C476', 22, 0.36, 3.0);
     }
-
+    await new Promise(r => setTimeout(r, silentCharge ? 190 : 420));
     prediction = buildPrediction();
-    elBoard.classList.remove('is-predicting');
-    elModeBadge.textContent = predMeta.badge;
-    elRbMain.textContent = predMeta.heroSum > 0
-      ? `영웅 슬롯 합계 ${predMeta.heroSum}% 떴어!`
-      : `예측 완료! 연금 시작 눌러 봐`;
-    elRbSub.textContent = predMeta.isRecorded
-      ? '유저 기록 보장 조합 수치 반영됨'
-      : '원하는 조합이면 바로 시작해 봐';
-
-    renderPrediction();
-    renderPoolNote();
+    elAstro.classList.remove('is-charging');
     busy = false;
-    renderSlots();
+    renderSockets(-1, -1, true);
+    setStatus(
+      predMeta.heroSum > 0
+        ? `예측 완료 · 영웅 합계 ${predMeta.heroSum}% (${predMeta.isRecorded ? '유저 기록 조합' : '시뮬레이션'})`
+        : '예측 완료 · 연금 시작을 눌러 주세요'
+    );
+  }
+
+  async function toggleAutoPredict() {
+    if (autoRunning) {
+      autoRunning = false;
+      elAutoBtn.classList.remove('running');
+      elAutoLbl.textContent = '자동 예측';
+      renderSockets();
+      return;
+    }
+    if (!isValid() || busy) return;
+    autoRunning = true;
+    elAutoBtn.classList.add('running');
+    elAutoLbl.textContent = '중지';
+    let tries = 0;
+    while (autoRunning && tries < 8) {
+      tries++;
+      await doPredict(true);
+      if (predMeta && predMeta.heroSum >= 7) {
+        playPredict();
+        burst('#EF4444', 24, 0.35, 3.2);
+        setStatus(`자동 예측 ${tries}회째에 영웅 ${predMeta.heroSum}% 떴어!`, 'win-hero');
+        break;
+      }
+      await new Promise(r => setTimeout(r, 120));
+    }
+    autoRunning = false;
+    elAutoBtn.classList.remove('running');
+    elAutoLbl.textContent = '자동 예측';
+    renderSockets();
   }
 
   async function doStart() {
     if (!prediction || busy) return;
     busy = true;
-    winnerIdx = -1;
-    renderSlots();
-    renderPrediction();
-    elRbMain.textContent = '연금 시작!';
-    elRbSub.textContent = '어디에 멈출까...';
+    adena = Math.max(0, adena - 20000);
+    elAstro.classList.add('is-spinning');
+    renderSockets();
+    setStatus('연금 시작! 천문시계가 돌아갑니다...');
 
-    const target = rollIndex();
-    const loops = 2; // full passes before landing
-    const totalSteps = loops * 5 + target + 1;
-    let delay = 52;
+    const target = rollIdx();
+    const total = 15 + target + 1;
+    let delay = 44;
 
-    for (let s = 0; s < totalSteps; s++) {
-      const idx = s % 5;
-      renderPrediction(idx, -1);
-      playTick(s, totalSteps);
+    for (let s = 0; s < total; s++) {
+      renderSockets(s % 5, -1, false);
+      playTick(s / total);
       await new Promise(r => setTimeout(r, delay));
-      if (s > totalSteps - 8) delay += 32;
-      else if (s > totalSteps - 12) delay += 12;
+      const rem = total - s;
+      if (rem <= 3) delay += 95;
+      else if (rem <= 6) delay += 42;
+      else if (rem <= 10) delay += 16;
     }
 
-    winnerIdx = target;
-    const winSlot = prediction[target];
-    renderPrediction(-1, winnerIdx);
-    playResultSound(winSlot.grade);
-    flashStage(winSlot.grade);
-    recordOutcome(winSlot);
+    elAstro.classList.remove('is-spinning');
+    const win = prediction[target];
+    renderSockets(-1, target, false);
+    playResult(win.grade);
 
-    if (winSlot.grade === 'hero') {
-      elRbMain.textContent = `🎉 영웅 대박! [${winSlot.name}]`;
-      elRbSub.textContent = `${winSlot.prob}% 뚫었다 ㄷㄷ`;
-    } else if (winSlot.grade === 'rare') {
-      elRbMain.textContent = `희귀 [${winSlot.name}] 획득`;
-      elRbSub.textContent = `슬롯 확률 ${winSlot.prob}%`;
+    elStage.classList.remove('flash-hero', 'flash-rare', 'shake');
+    void elStage.offsetWidth;
+    if (win.grade === 'hero') {
+      elStage.classList.add('flash-hero', 'shake');
+      burst('#EF4444', 56, 0.34, 5.8);
+      burst('#FACC15', 30, 0.34, 4.0);
+      navigator.vibrate?.([35, 30, 65]);
+      setStatus(`🎉 영웅 [${win.name}] 획득! (${win.prob}%)`, 'win-hero');
+    } else if (win.grade === 'rare') {
+      elStage.classList.add('flash-rare');
+      burst('#3B82F6', 26, 0.36, 3.6);
+      setStatus(`희귀 [${win.name}] 획득 (${win.prob}%)`, 'win-rare');
     } else {
-      elRbMain.textContent = `${GRADE_KO[winSlot.grade]} [${winSlot.name}]`;
-      elRbSub.textContent = `슬롯 확률 ${winSlot.prob}% · 다시 예측해서 도전해 봐`;
+      burst('#9CA3AF', 12, 0.38, 2.1);
+      setStatus(`${GRADE_KO[win.grade]} [${win.name}] 획득 (${win.prob}%)`);
+    }
+
+    stats.total++;
+    if (win.grade === 'hero') stats.hero++;
+    stats.logs.unshift({ grade: win.grade, name: win.name, prob: win.prob });
+    if (stats.logs.length > 25) stats.logs.pop();
+    renderStats();
+
+    // Consume limited elixirs placed in slots
+    const consumed = [];
+    slots.forEach(id => {
+      if (MAT_MAP[id].initialStock != null && invStock[id] > 0) {
+        invStock[id]--;
+        consumed.push(id);
+      }
+    });
+    if (consumed.length > 0) {
+      // Remove consumed items if stock ran short so slots stay accurate
+      const tempCounts = { ...invStock };
+      slots = slots.filter(id => {
+        if (MAT_MAP[id].initialStock == null) return true;
+        if (tempCounts[id] > 0) { tempCounts[id]--; return true; }
+        return false;
+      });
+      if (!isValid()) prediction = null;
     }
 
     busy = false;
-    renderSlots();
-  }
-
-  function doTen() {
-    if (!prediction || busy) return;
-    let heroes = 0;
-    let lastIdx = 0;
-    for (let i = 0; i < 10; i++) {
-      const idx = rollIndex();
-      lastIdx = idx;
-      const s = prediction[idx];
-      if (s.grade === 'hero') heroes++;
-      recordOutcome(s);
-    }
-    winnerIdx = lastIdx;
-    renderPrediction(-1, winnerIdx);
-    if (heroes > 0) {
-      playResultSound('hero');
-      flashStage('hero');
-      elRbMain.textContent = `10회 중 영웅 ${heroes}개 떴어! 🎉`;
-      elRbSub.textContent = `마지막 결과: ${prediction[lastIdx].name}`;
-    } else {
-      playResultSound('common');
-      elRbMain.textContent = `10회 연속 완료 (영웅 0개)`;
-      elRbSub.textContent = `마지막 결과: ${prediction[lastIdx].name}`;
-    }
-  }
-
-  function clearAll() {
-    if (busy) return;
-    slots = [];
-    activePresetId = null;
-    prediction = null;
-    predMeta = null;
-    winnerIdx = -1;
-    elModeBadge.textContent = '조합을 채워 주세요 (최소 3칸)';
-    elRbMain.textContent = '프리셋을 고르거나 재료를 채워 봐';
-    elRbSub.textContent = '탭한 재료 칸을 다시 누르면 빠져';
-    renderPresets();
-    renderSlots();
-    renderPrediction();
-    renderPoolNote();
+    renderInv();
+    renderSockets(-1, target, false);
   }
 
   // Events
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
   elSoundBtn.addEventListener('click', () => {
     soundOn = !soundOn;
-    elSoundBtn.textContent = soundOn ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐';
+    elSoundBtn.textContent = soundOn ? '🔊 효과음' : '🔇 음소거';
     elSoundBtn.classList.toggle('off', !soundOn);
   });
 
-  elPresetGrid.addEventListener('click', (e) => {
+  elInvGrid.addEventListener('click', e => {
+    const btn = e.target.closest('[data-mat]');
+    if (!btn || busy || autoRunning) return;
+    const matId = btn.dataset.mat;
+    if (getAvail(matId) <= 0) {
+      setStatus(`${MAT_MAP[matId].short} 수량이 부족해.`);
+      return;
+    }
+    if (slots.length >= 5) {
+      setStatus('재료는 최대 5칸까지 등록할 수 있어.');
+      return;
+    }
+    slots.push(matId);
+    activePresetId = null;
+    prediction = null;
+    playPlace(slots.length);
+    burst(GRADE_COLOR[MAT_MAP[matId].grade], 10, 0.72, 2.2);
+    setStatus(isValid() ? '예측하기를 눌러 결과 슬롯을 확인해 봐.' : '연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.');
+    renderInv();
+    renderPresets();
+    renderSockets();
+  });
+
+  elMatSockets.addEventListener('click', e => {
+    const btn = e.target.closest('.socket.mat[data-idx]');
+    if (!btn || busy || autoRunning) return;
+    slots.splice(Number(btn.dataset.idx), 1);
+    activePresetId = null;
+    prediction = null;
+    playRemove();
+    setStatus(isValid() ? '예측하기를 눌러 결과 슬롯을 확인해 봐.' : '연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.');
+    renderInv();
+    renderPresets();
+    renderSockets();
+  });
+
+  elPresetList.addEventListener('click', e => {
     const btn = e.target.closest('[data-preset]');
-    if (!btn || busy) return;
+    if (!btn || busy || autoRunning) return;
     const p = PRESETS.find(x => x.id === btn.dataset.preset);
     if (!p) return;
     activePresetId = p.id;
     slots = [...p.items];
     prediction = null;
-    winnerIdx = -1;
-    elModeBadge.textContent = p.title;
-    elRbMain.textContent = `${p.title} 세팅 완료`;
-    elRbSub.textContent = '🔮 예측하기 눌러서 결과 슬롯 띄워 봐';
+    playPlace(5);
+    burst('#E8C476', 18, 0.52, 2.8);
+    setStatus(`${p.title} 등록됨 · 예측하기를 눌러 봐`);
+    renderInv();
     renderPresets();
-    renderSlots();
-    renderPrediction();
-    renderPoolNote();
+    renderSockets();
   });
 
-  elMatPalette.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-mat]');
-    if (!btn || busy) return;
-    if (slots.length >= 5) {
-      elRbMain.textContent = '재료는 최대 5칸까지야';
-      elRbSub.textContent = '위 칸 하나 눌러서 빼고 넣어 봐';
-      return;
-    }
-    slots.push(btn.dataset.mat);
-    activePresetId = null;
-    prediction = null;
-    winnerIdx = -1;
+  elClearBtn.addEventListener('click', () => {
+    if (busy || autoRunning) return;
+    slots = []; activePresetId = null; prediction = null;
+    setStatus('연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.');
+    renderInv();
     renderPresets();
-    renderSlots();
-    renderPrediction();
-    renderPoolNote();
+    renderSockets();
   });
 
-  elInputSlots.addEventListener('click', (e) => {
-    const btn = e.target.closest('.mat-slot.filled');
-    if (!btn || busy) return;
-    const idx = Number(btn.dataset.idx);
-    slots.splice(idx, 1);
-    activePresetId = null;
-    prediction = null;
-    winnerIdx = -1;
-    renderPresets();
-    renderSlots();
-    renderPrediction();
-    renderPoolNote();
-  });
-
-  elPredictBtn.addEventListener('click', doPredict);
+  elPredictBtn.addEventListener('click', () => doPredict(false));
+  elAutoBtn.addEventListener('click', toggleAutoPredict);
   elStartBtn.addEventListener('click', doStart);
-  elTenBtn.addEventListener('click', doTen);
-  elClearBtn.addEventListener('click', clearAll);
-
-  elResetBtn.addEventListener('click', () => {
-    stats.total = 0;
-    stats.hero = 0;
-    stats.rare = 0;
-    stats.uncommon = 0;
-    stats.common = 0;
-    stats.expectedHeroSum = 0;
-    stats.logs = [];
+  elResetStats.addEventListener('click', () => {
+    stats.total = 0; stats.hero = 0; stats.logs = []; adena = 32080794;
+    invStock = { h_elixir: 5, r_elixir: 10 };
+    renderInv();
     renderStats();
+    renderSockets();
   });
 
-  // Initial render
+  // Init
+  renderInv();
   renderPresets();
-  renderPalette();
-  renderSlots();
-  renderPrediction();
+  renderSockets();
   renderStats();
 })();
 </script>
