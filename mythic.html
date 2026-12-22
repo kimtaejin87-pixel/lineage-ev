@@ -165,13 +165,30 @@ html, body {
 }
 
 .slot-card.merging {
-  animation: mergePulse 0.42s ease-in-out;
+  animation: mergeCharge 1.35s cubic-bezier(.4,0,.2,1) forwards;
 }
 
-@keyframes mergePulse {
-  0% { transform: translateY(0) scale(1); }
-  45% { transform: translateY(-6px) scale(0.86); opacity: 0.7; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+@keyframes mergeCharge {
+  0% { transform: translateY(0) scale(1); filter: brightness(1); }
+  30% { transform: translateY(-6px) scale(0.95); filter: brightness(1.3); }
+  65% { transform: translateY(2px) scale(0.84) rotate(4deg); filter: brightness(1.8); }
+  88% { transform: translateY(0) scale(0.76) rotate(-3deg); filter: brightness(2.3); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+}
+
+.result-box.is-charging {
+  background: linear-gradient(135deg, rgba(168,85,247,.22) 0%, rgba(239,68,68,.18) 100%);
+  animation: chargePulse 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes chargePulse {
+  from { box-shadow: inset 0 0 12px rgba(192,132,252,.18); }
+  to { box-shadow: inset 0 0 38px rgba(245,158,11,.36); }
+}
+
+.btn-mythic:disabled, .btn-glass:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .slot-diamond {
@@ -652,6 +669,7 @@ html, body {
   const historyStrip = document.getElementById('historyStrip');
 
   let state = loadState();
+  let isRolling = false;
 
   function emptyState() {
     return {
@@ -741,51 +759,85 @@ html, body {
   }
 
   function doOneSynth() {
-    if (state.usePity && state.pityPoints >= PITY_MAX) {
-      const card = pick(MYTHIC_CARDS);
-      state.pityPoints -= PITY_MAX;
-      state.pitySuccess += 1;
-      state.failStreak = 0;
-      state.dex[card] = (state.dex[card] || 0) + 1;
-      state.recent.unshift({ name: card, kind: 'pity' });
-      state.recent = state.recent.slice(0, 18);
-      saveState();
-      showResult('pity', '천장 100% 확정!', card, '실패 20회 포인트로 신화 카드 획득');
-      return 'pity';
-    }
+    if (isRolling) return;
+    isRolling = true;
+    synthBtn.disabled = true;
+    untilBtn.disabled = true;
+    resetBtn.disabled = true;
 
-    const p = Math.min(100, Math.max(0.1, state.rate)) / 100;
-    const ok = Math.random() < p;
-    state.tries += 1;
+    resultBox.className = 'result-box is-charging';
+    resultGrade.className = 'result-grade';
+    resultGrade.textContent = state.usePity && state.pityPoints >= PITY_MAX ? '천장 개방 중...' : '합성 중...';
+    resultName.textContent = '기운을 모으는 중';
+    resultSub.textContent = '잠시 후 결과가 공개됩니다';
 
-    if (ok) {
-      const card = pick(MYTHIC_CARDS);
-      state.synthSuccess += 1;
-      state.consumedLegend += 4;
-      const streak = state.failStreak;
-      state.failStreak = 0;
-      state.dex[card] = (state.dex[card] || 0) + 1;
-      state.recent.unshift({ name: card, kind: 'mythic' });
-      state.recent = state.recent.slice(0, 18);
-      saveState();
-      showResult('mythic', '신화 성공!', card, streak > 0 ? `${streak}연속 실패 끝에 성공!` : '한 번에 신화 대성공!');
-      return 'mythic';
-    } else {
-      const card = pick(LEGEND_CARDS);
-      state.consumedLegend += 3;
-      state.failStreak += 1;
-      if (state.usePity) state.pityPoints += 1;
-      state.recent.unshift({ name: card, kind: 'legend' });
-      state.recent = state.recent.slice(0, 18);
-      saveState();
-      showResult(
-        'legend',
-        '합성 실패 (전설 반환)',
-        card,
-        `${state.failStreak}연속 실패 중${state.usePity ? ` · 천장 ${state.pityPoints}/${PITY_MAX}` : ''}`
-      );
-      return 'legend';
-    }
+    slots.forEach(s => {
+      s.classList.remove('merging');
+      void s.offsetWidth;
+      s.classList.add('merging');
+    });
+
+    const isPity = state.usePity && state.pityPoints >= PITY_MAX;
+    const flickNames = ['신화?', '전설?', '빛이 번쩍!', '두근두근...'];
+    let tick = 0;
+    const flicker = setInterval(() => {
+      tick += 1;
+      resultName.textContent = isPity
+        ? (tick % 2 === 0 ? '천장 확정 신화!' : '빛이 터집니다!')
+        : flickNames[tick % flickNames.length];
+    }, 260);
+
+    setTimeout(() => {
+      clearInterval(flicker);
+      isRolling = false;
+      synthBtn.disabled = false;
+      untilBtn.disabled = false;
+      resetBtn.disabled = false;
+
+      if (state.usePity && state.pityPoints >= PITY_MAX) {
+        const card = pick(MYTHIC_CARDS);
+        state.pityPoints -= PITY_MAX;
+        state.pitySuccess += 1;
+        state.failStreak = 0;
+        state.dex[card] = (state.dex[card] || 0) + 1;
+        state.recent.unshift({ name: card, kind: 'pity' });
+        state.recent = state.recent.slice(0, 18);
+        saveState();
+        showResult('pity', '천장 100% 확정!', card, '실패 20회 포인트로 신화 카드 획득');
+        return;
+      }
+
+      const p = Math.min(100, Math.max(0.1, state.rate)) / 100;
+      const ok = Math.random() < p;
+      state.tries += 1;
+
+      if (ok) {
+        const card = pick(MYTHIC_CARDS);
+        state.synthSuccess += 1;
+        state.consumedLegend += 4;
+        const streak = state.failStreak;
+        state.failStreak = 0;
+        state.dex[card] = (state.dex[card] || 0) + 1;
+        state.recent.unshift({ name: card, kind: 'mythic' });
+        state.recent = state.recent.slice(0, 18);
+        saveState();
+        showResult('mythic', '신화 성공!', card, streak > 0 ? `${streak}연속 실패 끝에 성공!` : '한 번에 신화 대성공!');
+      } else {
+        const card = pick(LEGEND_CARDS);
+        state.consumedLegend += 3;
+        state.failStreak += 1;
+        if (state.usePity) state.pityPoints += 1;
+        state.recent.unshift({ name: card, kind: 'legend' });
+        state.recent = state.recent.slice(0, 18);
+        saveState();
+        showResult(
+          'legend',
+          '합성 실패 (전설 반환)',
+          card,
+          `${state.failStreak}연속 실패 중${state.usePity ? ` · 천장 ${state.pityPoints}/${PITY_MAX}` : ''}`
+        );
+      }
+    }, 1350);
   }
 
   function doUntilMythic() {
