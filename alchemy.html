@@ -948,9 +948,14 @@ html, body {
             <small id="slotCountLbl">0 / 5 등록됨</small>
           </div>
           <div class="inv-grid" id="invGrid" style="margin-top:7px;"></div>
-          <button type="button" class="dock-btn" id="refillBtn" style="width:100%; margin-top:8px; min-height:36px; font-size:12px;">
-            🧪 비약 충전 (영웅 5 / 희귀 10)
-          </button>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+            <button type="button" class="dock-btn" id="buyHeroBtn" style="min-height:38px; font-size:11.5px; border-color:rgba(239,68,68,0.65); color:#FFE4E4;">
+              영웅 비약 💎1,000
+            </button>
+            <button type="button" class="dock-btn" id="buyRareBtn" style="min-height:38px; font-size:11.5px; border-color:rgba(59,130,246,0.65); color:#E0F2FE;">
+              희귀 비약 💎200
+            </button>
+          </div>
         </div>
 
         <div class="stats-panel">
@@ -992,7 +997,7 @@ html, body {
     </div>
   </main>
 
-  <p class="foot-note">영웅 비약 5개 · 희귀 비약 10개 · 아데나는 가상 시뮬레이션 재화야</p>
+  <p class="foot-note">10,000 다이아로 시작 · 영웅 비약 1,000다이아 / 희귀 비약 200다이아 (가상 재화)</p>
 </div>
 
 <script>
@@ -1153,13 +1158,11 @@ html, body {
     };
   });
 
-  // State: individual inventory items (elixirs + won equipment!)
+  // State: starts EMPTY — buy elixirs with diamonds!
   let nextWonUid = 1;
+  let nextBuyUid = 1;
   function createInitialInventory() {
-    const items = [];
-    for (let i = 0; i < 5; i++) items.push({ uid: `h-${i}`, id: 'h_elixir', grade: 'hero', short: '영웅 비약', icon: 'elixir', consumed: false });
-    for (let i = 0; i < 10; i++) items.push({ uid: `r-${i}`, id: 'r_elixir', grade: 'rare', short: '희귀 비약', icon: 'elixir', consumed: false });
-    return items;
+    return [];
   }
   let invItems = createInitialInventory();
   let slotUids = []; // uids currently placed in the 5 alchemy sockets
@@ -1185,7 +1188,8 @@ html, body {
   const elMatSockets = document.getElementById('matSockets');
   const elStatus = document.getElementById('statusLine');
   const elInvGrid = document.getElementById('invGrid');
-  const elRefillBtn = document.getElementById('refillBtn');
+  const elBuyHeroBtn = document.getElementById('buyHeroBtn');
+  const elBuyRareBtn = document.getElementById('buyRareBtn');
   const elSlotCountLbl = document.getElementById('slotCountLbl');
   const elDia = document.getElementById('diaVal');
   const elRestartBtn = document.getElementById('restartBtn');
@@ -1527,12 +1531,8 @@ html, body {
     while (cells.length < targetLen) cells.push(`<div class="inv-cell slot-empty"></div>`);
     elInvGrid.innerHTML = cells.join('');
 
-    const elixirLeft = activeItems.filter(x => x.id === 'h_elixir' || x.id === 'r_elixir').length;
-    const allEmpty = activeItems.length === 0;
-    if (elRefillBtn) {
-      elRefillBtn.classList.toggle('start', allEmpty || elixirLeft === 0);
-      elRefillBtn.textContent = allEmpty ? '⚡ 인벤토리 비었음! 비약 충전 (영웅 5 / 희귀 10)' : '🧪 비약 충전 (+ 영웅 5 / 희귀 10)';
-    }
+    if (elBuyHeroBtn) elBuyHeroBtn.disabled = busy || diamonds < 1000;
+    if (elBuyRareBtn) elBuyRareBtn.disabled = busy || diamonds < 200;
   }
 
   function renderPresets() {}
@@ -1773,21 +1773,32 @@ html, body {
     renderSockets();
   });
 
-  elRefillBtn.addEventListener('click', () => {
+  function buyElixir(kind) {
     if (busy) return;
-    // Keep won trophy equipment and add fresh 5 hero + 10 rare elixirs!
-    const kept = invItems.filter(x => !x.consumed && x.id.startsWith('won_'));
-    invItems = [...createInitialInventory(), ...kept];
-    slotUids = [];
-    syncSlotsFromUids();
-    prediction = null;
-    playPlace(5);
-    burst('#3B82F6', 14, 0.72, 2.6);
-    burst('#EF4444', 14, 0.72, 2.6);
-    setStatus('영웅 비약 5개 · 희귀 비약 10개가 충전됐어!');
+    const isHero = kind === 'hero';
+    const cost = isHero ? 1000 : 200;
+    if (diamonds < cost) {
+      setStatus(`다이아가 부족해! (필요: ${fmt(cost)}💎)`);
+      return;
+    }
+    diamonds -= cost;
+    invItems.push({
+      uid: `b-${nextBuyUid++}`,
+      id: isHero ? 'h_elixir' : 'r_elixir',
+      grade: isHero ? 'hero' : 'rare',
+      short: isHero ? '영웅 비약' : '희귀 비약',
+      icon: 'elixir',
+      consumed: false
+    });
+    playPlace(isHero ? 5 : 2);
+    burst(isHero ? '#EF4444' : '#3B82F6', 12, 0.72, 2.4);
+    setStatus(`${isHero ? '영웅 비약' : '희귀 비약'} 구매 완료! (-💎${fmt(cost)})`);
     renderInv();
     renderSockets();
-  });
+  }
+
+  elBuyHeroBtn.addEventListener('click', () => buyElixir('hero'));
+  elBuyRareBtn.addEventListener('click', () => buyElixir('rare'));
 
   elClearBtn.addEventListener('click', () => {
     if (busy) return;
