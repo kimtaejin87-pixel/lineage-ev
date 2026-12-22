@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>운빨 랜덤 디펜스</title>
+<title>곳간 수호 고양이 — 운빨 랜덤 디펜스</title>
 <style>
 :root {
-  --bg: #0b0e17;
-  --panel: #131927;
-  --panel-2: #1b2336;
-  --line: rgba(148, 163, 184, 0.2);
-  --text: #f8fafc;
-  --muted: #94a3b8;
+  --bg: #1a1410;
+  --panel: #261e17;
+  --panel-2: #33271e;
+  --line: rgba(235, 200, 140, 0.22);
+  --text: #fff8ec;
+  --muted: #cbb89d;
   --gold: #facc15;
-  --c-common: #cbd5e1;
+  --c-common: #e2e8f0;
   --c-uncommon: #4ade80;
   --c-rare: #38bdf8;
-  --c-hero: #f43f5e;
-  --c-mythic: #facc15;
+  --c-hero: #fb7185;
+  --c-mythic: #fde047;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
 html, body {
   margin: 0; padding: 0;
-  background: radial-gradient(circle at 50% 0%, #1d243b 0%, var(--bg) 58%);
+  background: radial-gradient(circle at 50% 0%, #3a2b1d 0%, var(--bg) 62%);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
   min-height: 100dvh;
@@ -56,11 +56,11 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 .stat.gold { color: var(--gold); }
-.stat.wave { color: #7dd3fc; }
+.stat.wave { color: #93c5fd; }
 .stat.mob { color: #fda4af; }
 .stat.mob.danger {
-  border-color: rgba(244, 63, 94, 0.8);
-  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.85);
+  background: rgba(244, 63, 94, 0.2);
   animation: pulse 0.8s infinite alternate;
 }
 @keyframes pulse { from { opacity: 0.78; } to { opacity: 1; } }
@@ -77,29 +77,29 @@ html, body {
   font-weight: 800;
   cursor: pointer;
 }
-.icon-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(250, 204, 21, 0.12); }
+.icon-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(250, 204, 21, 0.14); }
 
 .board-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 400 / 380;
-  border-radius: 14px;
+  border-radius: 15px;
   overflow: hidden;
-  border: 1.5px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
-  background: #0f1726;
+  border: 2px solid rgba(217, 179, 114, 0.38);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  background: #2b3523;
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .board-wrap.jackpot {
-  border-color: #ef4444;
-  box-shadow: 0 0 34px rgba(239, 68, 68, 0.65), 0 0 70px rgba(250, 204, 21, 0.35);
+  border-color: #fde047;
+  box-shadow: 0 0 36px rgba(239, 68, 68, 0.65), 0 0 70px rgba(250, 204, 21, 0.45);
 }
 canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
 
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(7, 10, 18, 0.8);
+  background: rgba(20, 14, 10, 0.82);
   backdrop-filter: blur(5px);
   display: flex;
   flex-direction: column;
@@ -111,8 +111,8 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
   z-index: 10;
 }
 .overlay.hidden { display: none; }
-.overlay h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
-.overlay p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.overlay h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; color: #fde68a; }
+.overlay p { margin: 0; font-size: 13px; color: #e2d4bd; line-height: 1.5; }
 .big-btn {
   margin-top: 6px;
   border: none;
@@ -120,9 +120,9 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
   padding: 12px 28px;
   font-size: 15px;
   font-weight: 900;
-  color: #0b0e17;
+  color: #24170c;
   background: linear-gradient(135deg, #fde047, #f59e0b);
-  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.38);
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.4);
   cursor: pointer;
 }
 
@@ -157,17 +157,17 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
   gap: 2px;
 }
 .summon-btn {
-  background: linear-gradient(135deg, #fde047, #f59e0b);
-  color: #111827;
-  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+  background: linear-gradient(135deg, #fde047, #ea980f);
+  color: #26160a;
+  box-shadow: 0 6px 18px rgba(234, 152, 15, 0.28);
 }
 .summon-btn:disabled { opacity: 0.45; }
 .merge-btn {
-  background: linear-gradient(135deg, #38bdf8, #2563eb);
-  color: #fff;
+  background: linear-gradient(135deg, #fb923c, #d97706);
+  color: #fff8ec;
 }
-.merge-btn:disabled { background: #263044; color: #64748b; }
-.sub { font-size: 10.5px; font-weight: 700; opacity: 0.85; }
+.merge-btn:disabled { background: #3b2f24; color: #8c7a66; }
+.sub { font-size: 10.5px; font-weight: 700; opacity: 0.88; }
 
 .gambles {
   display: grid;
@@ -189,15 +189,15 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
 .gamble-btn:active { transform: scale(0.96); }
 .gamble-btn:disabled { opacity: 0.45; }
 .gamble-btn.rare { border-color: rgba(56, 189, 248, 0.55); }
-.gamble-btn.hero { border-color: rgba(244, 63, 94, 0.6); }
-.gamble-btn.mythic { border-color: rgba(250, 204, 21, 0.72); background: rgba(250, 204, 21, 0.08); }
+.gamble-btn.hero { border-color: rgba(251, 113, 133, 0.65); }
+.gamble-btn.mythic { border-color: rgba(250, 204, 21, 0.78); background: rgba(250, 204, 21, 0.1); }
 .g-title { font-size: 12px; font-weight: 900; }
 .g-prob { font-size: 10.5px; font-weight: 700; color: var(--muted); }
 .g-cost { font-size: 11px; font-weight: 800; color: var(--gold); }
 
 .inspector {
   background: var(--panel-2);
-  border: 1px solid rgba(250, 204, 21, 0.35);
+  border: 1px solid rgba(250, 204, 21, 0.38);
   border-radius: 12px;
   padding: 8px 11px;
   display: flex;
@@ -219,9 +219,9 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
   cursor: pointer;
   white-space: nowrap;
 }
-.act-btn.mrg { background: #38bdf8; color: #082f49; }
-.act-btn.mrg:disabled { background: #263044; color: #64748b; }
-.act-btn.sell { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+.act-btn.mrg { background: #fb923c; color: #26160a; }
+.act-btn.mrg:disabled { background: #3f3126; color: #8c7a66; }
+.act-btn.sell { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
 
 .rates {
   text-align: center;
@@ -234,9 +234,9 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
 <body>
 <div class="app">
   <div class="hud">
-    <div class="stat gold">💰 <span id="goldVal">120</span></div>
-    <div class="stat wave">🌊 <span id="waveVal">1/20</span></div>
-    <div class="stat mob" id="mobBox">👾 <span id="mobVal">0/50</span></div>
+    <div class="stat gold">🪙 <span id="goldVal">120</span></div>
+    <div class="stat wave">🌾 <span id="waveVal">1/20</span></div>
+    <div class="stat mob" id="mobBox">🐭 <span id="mobVal">0/50</span></div>
     <button type="button" class="icon-btn" id="speedBtn">1x</button>
     <button type="button" class="icon-btn active" id="soundBtn">🔊</button>
   </div>
@@ -244,55 +244,58 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
   <div class="board-wrap" id="boardWrap">
     <canvas id="game" width="400" height="380"></canvas>
     <div class="overlay" id="overlay">
-      <h2 id="ovTitle">🎲 운빨 랜덤 디펜스</h2>
-      <p id="ovDesc">유닛을 소환하고 같은 등급·종류 2개를 합쳐<br><strong>신화</strong>까지 띄워 보세요! 필드 몹 50마리 넘으면 패배!</p>
-      <button type="button" class="big-btn" id="startBtn">게임 시작</button>
+      <h2 id="ovTitle">🌾 곳간 수호 고양이</h2>
+      <p id="ovDesc">고양이들을 불러모아 곳간을 노리는 들쥐·까마귀·대왕 멧돼지를 막아라!<br>같은 고양이 2마리를 합쳐 <strong>신화 호랑냥</strong>까지 띄워 봐!</p>
+      <button type="button" class="big-btn" id="startBtn">곳간 지키기 시작</button>
     </div>
   </div>
 
-  <div class="status-line" id="statusLine">유닛 소환으로 시작해 보세요!</div>
+  <div class="status-line" id="statusLine">고양이 부르기로 곳간을 지켜 봐!</div>
 
   <div class="actions-top">
     <button type="button" class="summon-btn" id="summonBtn">
-      <span>✨ 유닛 소환</span>
-      <span class="sub">20G · 빈 자리 랜덤 소환</span>
+      <span>🐾 고양이 부르기</span>
+      <span class="sub">20엽전 · 빈 자리에 랜덤 소환</span>
     </button>
     <button type="button" class="merge-btn" id="autoMergeBtn" disabled>
-      <span>🔄 자동 합성</span>
-      <span class="sub" id="mergeCountSub">가능 조합 0개</span>
+      <span>🔄 자동 합체</span>
+      <span class="sub" id="mergeCountSub">가능 조합 0쌍</span>
     </button>
   </div>
 
   <div class="gambles">
     <button type="button" class="gamble-btn rare" data-g="rare">
-      <span class="g-title" style="color:var(--c-rare)">희귀 도박</span>
+      <span class="g-title" style="color:var(--c-rare)">희귀 츄르</span>
       <span class="g-prob">성공 35%</span>
-      <span class="g-cost">💰 60G</span>
+      <span class="g-cost">🪙 60</span>
     </button>
     <button type="button" class="gamble-btn hero" data-g="hero">
-      <span class="g-title" style="color:var(--c-hero)">영웅 도박</span>
+      <span class="g-title" style="color:var(--c-hero)">영웅 츄르</span>
       <span class="g-prob">성공 18%</span>
-      <span class="g-cost">💰 100G</span>
+      <span class="g-cost">🪙 100</span>
     </button>
     <button type="button" class="gamble-btn mythic" data-g="mythic">
-      <span class="g-title" style="color:var(--c-mythic)">신화 도박</span>
+      <span class="g-title" style="color:var(--c-mythic)">신화 츄르</span>
       <span class="g-prob">성공 7%</span>
-      <span class="g-cost">💰 180G</span>
+      <span class="g-cost">🪙 180</span>
     </button>
   </div>
 
   <div class="inspector hidden" id="inspector">
-    <div class="insp-meta">
-      <strong id="inspName">일반 검사</strong>
-      <span id="inspStat">공격 14 · 사거리 125 · 1.4/s</span>
+    <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+      <img id="inspImg" src="./assets/cats/tux.jpg" alt="" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #facc15; flex-shrink:0;" />
+      <div class="insp-meta">
+        <strong id="inspName">길냥이 치즈냥</strong>
+        <span id="inspStat">공격 18 · 사거리 135 · 1.4/s</span>
+      </div>
     </div>
     <div class="insp-acts">
-      <button type="button" class="act-btn mrg" id="mrgBtn">합성</button>
-      <button type="button" class="act-btn sell" id="sellBtn">판매</button>
+      <button type="button" class="act-btn mrg" id="mrgBtn">합체</button>
+      <button type="button" class="act-btn sell" id="sellBtn">보내기</button>
     </div>
   </div>
 
-  <div class="rates">소환 확률: 일반 70% · 고급 22% · 희귀 6.5% · 영웅 1.5% · 신화는 합성/도박!</div>
+  <div class="rates">일반(길냥이) 70% · 고급(집냥이) 22% · 희귀(대장냥) 6.5% · 영웅(영웅냥) 1.5% · 신화(호랑냥)는 합체/츄르!</div>
 </div>
 
 <script>
@@ -340,20 +343,20 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     osc.start(t0); osc.stop(t0 + dur + 0.03);
   }
   const sfx = {
-    summon: () => { tone(360, 0.07, 'triangle', 0.05, 520); tone(540, 0.09, 'sine', 0.04, 700, 0.045); },
+    meow: () => { tone(520, 0.08, 'triangle', 0.055, 760); tone(760, 0.11, 'sine', 0.045, 580, 0.06); },
     merge: () => { tone(440, 0.09, 'triangle', 0.06, 660); tone(660, 0.14, 'sine', 0.06, 990, 0.06); },
     sell: () => tone(780, 0.08, 'sine', 0.05, 1040),
-    fail: () => { tone(220, 0.16, 'sawtooth', 0.055, 120); },
+    fail: () => tone(210, 0.16, 'sawtooth', 0.055, 115),
     hero: () => { [523, 659, 784].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, null, i * 0.06)); },
-    mythic: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.25, 'triangle', 0.08, null, i * 0.075)); },
-    shot: () => tone(560 + Math.random()*90, 0.035, 'triangle', 0.014, 280),
-    bolt: () => tone(720, 0.05, 'square', 0.012, 180),
-    boss: () => { tone(150, 0.28, 'sawtooth', 0.07, 70); tone(120, 0.3, 'sawtooth', 0.06, 55, 0.15); },
+    mythic: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.26, 'triangle', 0.085, null, i * 0.075)); },
+    shot: () => tone(540 + Math.random()*110, 0.035, 'triangle', 0.013, 290),
+    bolt: () => tone(740, 0.05, 'square', 0.012, 190),
+    boss: () => { tone(135, 0.28, 'sawtooth', 0.07, 65); tone(110, 0.3, 'sawtooth', 0.06, 52, 0.15); },
     win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.26, 'triangle', 0.075, null, i * 0.1)); },
     lose: () => { [330, 294, 247, 196].forEach((f, i) => tone(f, 0.24, 'sawtooth', 0.055, null, i * 0.12)); }
   };
 
-  // Looping square perimeter track
+  // Courtyard dirt road looping around the granary
   const TRACK = [
     { x: 42, y: 42 },
     { x: 358, y: 42 },
@@ -380,7 +383,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     return { x: 42, y: 42 };
   }
 
-  // 4×3 inner summon grid (12 pads)
+  // 4×3 wooden pads inside the granary courtyard
   const PADS = [];
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 4; c++) {
@@ -388,29 +391,57 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     }
   }
 
-  // Grades & Units
   const TIERS = ['common', 'uncommon', 'rare', 'hero', 'mythic'];
-  const TIER_KO = { common: '일반', uncommon: '고급', rare: '희귀', hero: '영웅', mythic: '신화' };
-  const TIER_COL = { common: '#cbd5e1', uncommon: '#4ade80', rare: '#38bdf8', hero: '#f43f5e', mythic: '#facc15' };
+  const TIER_KO = { common: '길냥이', uncommon: '집냥이', rare: '대장냥', hero: '영웅냥', mythic: '호랑냥' };
+  const TIER_SHORT = { common: '일반', uncommon: '고급', rare: '희귀', hero: '영웅', mythic: '신화' };
+  const TIER_COL = { common: '#e2e8f0', uncommon: '#4ade80', rare: '#38bdf8', hero: '#fb7185', mythic: '#fde047' };
   const TIER_SELL = { common: 10, uncommon: 22, rare: 48, hero: 110, mythic: 260 };
   const TIER_MUL = { common: 1, uncommon: 1.95, rare: 3.7, hero: 7.4, mythic: 16.5 };
 
-  const ARCHETYPES = {
-    sword: { name: '검사', icon: '⚔️', baseDmg: 18, range: 135, rate: 1.35, color: '#e2e8f0' },
-    bow:   { name: '궁수', icon: '🏹', baseDmg: 13, range: 195, rate: 1.85, color: '#86efac' },
-    frost: { name: '얼음법사', icon: '❄️', baseDmg: 12, range: 155, rate: 1.0, slow: 0.55, splash: 42, color: '#7dd3fc' },
-    bolt:  { name: '번개법사', icon: '⚡', baseDmg: 16, range: 165, rate: 0.95, chain: 3, color: '#d8b4fe' }
+  // Preload 3D cute clay cat portraits
+  const CAT_IMGS = {};
+  const CAT_IMG_SRCS = {
+    cheese: './assets/cats/cheese.jpg?v=1',
+    tux:    './assets/cats/tux.jpg?v=1',
+    calico: './assets/cats/calico.jpg?v=1',
+    black:  './assets/cats/black.jpg?v=1',
+    tiger:  './assets/cats/tiger.jpg?v=1'
   };
-  const ARCH_KEYS = ['sword', 'bow', 'frost', 'bolt'];
+  for (const [k, src] of Object.entries(CAT_IMG_SRCS)) {
+    const img = new Image();
+    img.src = src;
+    CAT_IMGS[k] = img;
+  }
+
+  // Decorative autumn leaves scattered around the courtyard
+  const LEAVES = [
+    { x: 16, y: 18, c: '#f97316', r: 4.5, a: 0.4 },
+    { x: 382, y: 20, c: '#eab308', r: 4, a: 1.1 },
+    { x: 15, y: 196, c: '#ef4444', r: 4.2, a: 2.0 },
+    { x: 385, y: 165, c: '#f59e0b', r: 4.5, a: 0.8 },
+    { x: 18, y: 360, c: '#f59e0b', r: 4, a: 1.7 },
+    { x: 382, y: 358, c: '#ef4444', r: 4.6, a: 2.5 },
+    { x: 140, y: 15, c: '#eab308', r: 3.8, a: 0.6 },
+    { x: 266, y: 14, c: '#f97316', r: 4.2, a: 1.4 },
+    { x: 192, y: 366, c: '#f97316', r: 4, a: 2.1 }
+  ];
+
+  // 4 Cat Archetypes
+  const CATS = {
+    cheese: { name: '치즈냥', skill: '냥냥펀치', icon: '🐱', baseDmg: 18, range: 135, rate: 1.35, proj: '🐾', color: '#fbbf24' },
+    tux:    { name: '턱시도냥', skill: '생선가시', icon: '🐟', baseDmg: 13, range: 195, rate: 1.85, proj: '🦴', color: '#e2e8f0' },
+    calico: { name: '삼색냥', skill: '골골송', icon: '🎶', baseDmg: 12, range: 155, rate: 1.0, slow: 0.55, splash: 42, proj: '💫', color: '#f9a8d4' },
+    black:  { name: '까만냥', skill: '우다다번개', icon: '🐈‍⬛', baseDmg: 16, range: 165, rate: 0.95, chain: 3, proj: '⚡', color: '#c4b5fd' }
+  };
+  const CAT_KEYS = ['cheese', 'tux', 'calico', 'black'];
 
   const GAMBLES = {
-    rare:   { cost: 60,  prob: 0.35, tier: 'rare',   ko: '희귀' },
-    hero:   { cost: 100, prob: 0.18, tier: 'hero',   ko: '영웅' },
-    mythic: { cost: 180, prob: 0.07, tier: 'mythic', ko: '신화' }
+    rare:   { cost: 60,  prob: 0.35, tier: 'rare',   ko: '희귀 츄르' },
+    hero:   { cost: 100, prob: 0.18, tier: 'hero',   ko: '영웅 츄르' },
+    mythic: { cost: 180, prob: 0.07, tier: 'mythic', ko: '신화 츄르' }
   };
 
-  // State
-  let state = 'idle'; // idle | playing | won | lost
+  let state = 'idle';
   let gold = 120;
   let wave = 1;
   let waveTimer = 20;
@@ -430,7 +461,6 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
   let lastTs = 0;
   let uidSeq = 1;
 
-  // DOM
   const elGold = document.getElementById('goldVal');
   const elWave = document.getElementById('waveVal');
   const elMob = document.getElementById('mobVal');
@@ -447,6 +477,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
   const elAutoMerge = document.getElementById('autoMergeBtn');
   const elMergeSub = document.getElementById('mergeCountSub');
   const elInsp = document.getElementById('inspector');
+  const elInspImg = document.getElementById('inspImg');
   const elInspName = document.getElementById('inspName');
   const elInspStat = document.getElementById('inspStat');
   const elMrgBtn = document.getElementById('mrgBtn');
@@ -458,7 +489,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
   }
 
   function unitStats(u) {
-    const a = ARCHETYPES[u.arch];
+    const a = CATS[u.arch];
     const m = TIER_MUL[u.tier];
     const ti = TIERS.indexOf(u.tier);
     return {
@@ -508,32 +539,32 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     }
   }
   function floater(x, y, text, color) {
-    floaters.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+    floaters.push({ x, y, text, color, life: 0.92, maxLife: 0.92 });
   }
 
-  function spawnUnit(tier, arch = null, padIdx = null, showFx = true) {
+  function spawnCat(tier, arch = null, padIdx = null, showFx = true) {
     const empties = emptyPadIndices();
     const targetPad = padIdx != null ? padIdx : (empties.length ? empties[Math.floor(Math.random() * empties.length)] : null);
     if (targetPad == null) return null;
-    const pickedArch = arch || ARCH_KEYS[Math.floor(Math.random() * ARCH_KEYS.length)];
+    const pickedArch = arch || CAT_KEYS[Math.floor(Math.random() * CAT_KEYS.length)];
     const p = PADS[targetPad];
     const u = { uid: uidSeq++, padIdx: targetPad, x: p.x, y: p.y, tier, arch: pickedArch, cd: 0, recoil: 0 };
     units.push(u);
     if (showFx) {
-      burst(p.x, p.y, TIER_COL[tier], tier === 'mythic' ? 28 : tier === 'hero' ? 18 : 10, tier === 'mythic' ? 130 : 80);
-      floater(p.x, p.y - 20, `${TIER_KO[tier]} ${ARCHETYPES[pickedArch].name}!`, TIER_COL[tier]);
+      burst(p.x, p.y, TIER_COL[tier], tier === 'mythic' ? 30 : tier === 'hero' ? 18 : 10, tier === 'mythic' ? 130 : 80);
+      floater(p.x, p.y - 22, `${TIER_KO[tier]} ${CATS[pickedArch].name}!`, TIER_COL[tier]);
       if (tier === 'mythic') {
         sfx.mythic();
         shake = 10;
         elWrap.classList.add('jackpot');
-        setTimeout(() => elWrap.classList.remove('jackpot'), 900);
-        setStatus(`🎉 대박!! 신화 ${ARCHETYPES[pickedArch].name} 등장!!`, 'win');
+        setTimeout(() => elWrap.classList.remove('jackpot'), 950);
+        setStatus(`🐯 어흥!! 신화 호랑냥 ${CATS[pickedArch].name} 강림!!`, 'win');
       } else if (tier === 'hero') {
         sfx.hero();
         shake = 5;
-        setStatus(`✨ 영웅 ${ARCHETYPES[pickedArch].name} 획득!`, 'win');
+        setStatus(`✨ 영웅냥 ${CATS[pickedArch].name} 합류!`, 'win');
       } else {
-        sfx.summon();
+        sfx.meow();
       }
     }
     return u;
@@ -546,10 +577,10 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     const pad = u1.padIdx;
     units = units.filter(u => u !== u1 && u !== u2);
     if (selectedUnit === u1 || selectedUnit === u2) selectedUnit = null;
-    const nu = spawnUnit(nextTier, null, pad, true);
+    const nu = spawnCat(nextTier, null, pad, true);
     if (nextTier !== 'mythic' && nextTier !== 'hero') {
       sfx.merge();
-      setStatus(`합성 성공 → ${TIER_KO[nextTier]} ${ARCHETYPES[nu.arch].name}!`);
+      setStatus(`합체 완료 → ${TIER_KO[nextTier]} ${CATS[nu.arch].name}!`);
     }
     selectedUnit = nu;
     renderUI();
@@ -566,7 +597,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
 
     const pairs = getMergePairs();
     elAutoMerge.disabled = state !== 'playing' || pairs.length === 0;
-    elMergeSub.textContent = `가능 조합 ${pairs.length}개`;
+    elMergeSub.textContent = `가능 조합 ${pairs.length}쌍`;
 
     document.querySelectorAll('.gamble-btn').forEach(btn => {
       const g = GAMBLES[btn.dataset.g];
@@ -578,9 +609,12 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       return;
     }
     const st = unitStats(selectedUnit);
-    const a = ARCHETYPES[selectedUnit.arch];
+    const a = CATS[selectedUnit.arch];
     elInsp.classList.remove('hidden');
-    elInspName.innerHTML = `<span style="color:${TIER_COL[selectedUnit.tier]}">${TIER_KO[selectedUnit.tier]}</span> ${a.icon} ${a.name}`;
+    const imgKey = selectedUnit.tier === 'mythic' ? 'tiger' : selectedUnit.arch;
+    elInspImg.src = CAT_IMG_SRCS[imgKey];
+    elInspImg.style.borderColor = TIER_COL[selectedUnit.tier];
+    elInspName.innerHTML = `<span style="color:${TIER_COL[selectedUnit.tier]}">${TIER_KO[selectedUnit.tier]}</span> ${a.name} (${a.skill})`;
     let extra = '';
     if (st.splash) extra = ` · 범위 ${st.splash}`;
     if (st.chain) extra = ` · 연쇄 ${st.chain}`;
@@ -588,8 +622,8 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
 
     const mate = units.find(u => u !== selectedUnit && u.tier === selectedUnit.tier && u.arch === selectedUnit.arch);
     elMrgBtn.disabled = selectedUnit.tier === 'mythic' || !mate;
-    elMrgBtn.textContent = selectedUnit.tier === 'mythic' ? '최고등급' : '합성';
-    elSellBtn.textContent = `판매 +${TIER_SELL[selectedUnit.tier]}G`;
+    elMrgBtn.textContent = selectedUnit.tier === 'mythic' ? '최고냥' : '합체';
+    elSellBtn.textContent = `보내기 +${TIER_SELL[selectedUnit.tier]}`;
   }
 
   function startWave(num) {
@@ -604,13 +638,13 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       mobs.push({
         dist: 0, x: p.x, y: p.y, hp, maxHp: hp,
         speed: 44, gold: 120 + num * 10, color: '#ef4444', r: 16,
-        slowFactor: 1, slowTimer: 0, hitFlash: 0, boss: true
+        emoji: '🐗', slowFactor: 1, slowTimer: 0, hitFlash: 0, boss: true
       });
       sfx.boss();
-      floater(200, 62, `⚠️ 보스 드래곤 출현!`, '#fda4af');
-      setStatus(`웨이브 ${num}: 보스 드래곤 등장!`, 'bad');
+      floater(200, 62, `⚠️ 대왕 멧돼지 습격!`, '#fda4af');
+      setStatus(`웨이브 ${num}: 대왕 멧돼지 출현!!`, 'bad');
     } else {
-      setStatus(`웨이브 ${num} 시작!`);
+      setStatus(`웨이브 ${num} · 곳간 도둑들 몰려온다!`);
     }
     renderUI();
   }
@@ -635,13 +669,11 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     selectedUnit = null;
     shake = 0;
     elOverlay.classList.add('hidden');
-    // Starter unit so action begins immediately
-    spawnUnit('common', 'bow', 0, false);
+    spawnCat('common', 'tux', 0, false);
     startWave(1);
     renderUI();
   }
 
-  // Events
   elStartBtn.addEventListener('click', () => { ac(); resetGame(); });
   elSpeed.addEventListener('click', () => {
     speedMul = speedMul === 1 ? 2 : 1;
@@ -656,11 +688,10 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
 
   elSummon.addEventListener('click', () => {
     if (state !== 'playing' || gold < SUMMON_COST) return;
-    if (!emptyPadIndices().length) { setStatus('빈 자리가 없어! 합성하거나 판매해 줘.', 'bad'); return; }
+    if (!emptyPadIndices().length) { setStatus('마당이 꽉 찼어! 합체하거나 보내 줘.', 'bad'); return; }
     ac();
     gold -= SUMMON_COST;
-    const t = rollSummonTier();
-    spawnUnit(t);
+    spawnCat(rollSummonTier());
     renderUI();
   });
 
@@ -676,16 +707,16 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       if (state !== 'playing') return;
       const g = GAMBLES[btn.dataset.g];
       if (gold < g.cost) return;
-      if (!emptyPadIndices().length) { setStatus('빈 자리가 없어! 합성하거나 판매해 줘.', 'bad'); return; }
+      if (!emptyPadIndices().length) { setStatus('마당이 꽉 찼어! 합체하거나 보내 줘.', 'bad'); return; }
       ac();
       gold -= g.cost;
       if (Math.random() < g.prob) {
-        spawnUnit(g.tier);
+        spawnCat(g.tier);
       } else {
         sfx.fail();
         shake = 3.5;
-        floater(200, 190, `💥 ${g.ko} 도박 실패...`, '#fda4af');
-        setStatus(`아쉽다! ${g.ko} 도박 실패 (${Math.round(g.prob * 100)}%)`, 'bad');
+        floater(200, 190, `💥 ${g.ko} 꽝...`, '#fda4af');
+        setStatus(`아쉽다! ${g.ko} 실패 (${Math.round(g.prob * 100)}%)`, 'bad');
       }
       renderUI();
     });
@@ -705,8 +736,8 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     const val = TIER_SELL[selectedUnit.tier];
     gold += val;
     sfx.sell();
-    floater(selectedUnit.x, selectedUnit.y - 16, `+${val}G`, '#facc15');
-    burst(selectedUnit.x, selectedUnit.y, '#94a3b8', 8, 60);
+    floater(selectedUnit.x, selectedUnit.y - 16, `+${val}엽전`, '#facc15');
+    burst(selectedUnit.x, selectedUnit.y, '#cbb89d', 8, 60);
     units = units.filter(u => u !== selectedUnit);
     selectedUnit = null;
     renderUI();
@@ -736,10 +767,10 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     if (m.hp <= 0) {
       m.dead = true;
       gold += m.gold;
-      burst(m.x, m.y, m.color, m.boss ? 26 : 6, m.boss ? 120 : 55);
+      burst(m.x, m.y, m.boss ? '#fde047' : '#d6c19e', m.boss ? 26 : 5, m.boss ? 120 : 52);
       if (m.boss) {
-        floater(m.x, m.y - 16, `보스 처치 +${m.gold}G!`, '#fde047');
-        setStatus(`🎉 보스 처치! +${m.gold}G 획득!`, 'win');
+        floater(m.x, m.y - 18, `대왕 멧돼지 퇴치 +${m.gold}!`, '#fde047');
+        setStatus(`🎉 대왕 멧돼지 퇴치! +${m.gold}엽전!`, 'win');
       }
       renderUI();
     }
@@ -750,27 +781,26 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     const sdt = dt * speedMul;
     if (shake > 0) shake = Math.max(0, shake - dt * 20);
 
-    // Spawn loop
     if (spawnLeft > 0) {
       spawnTimer -= sdt;
       if (spawnTimer <= 0) {
         spawnLeft--;
         const p = posOnLoop(0);
         const hp = Math.round(52 * Math.pow(1.25, wave - 1));
+        const emoji = wave >= 13 ? '🦝' : wave >= 7 ? '🐦‍⬛' : '🐭';
         mobs.push({
           dist: 0, x: p.x, y: p.y, hp, maxHp: hp,
           speed: 56 + Math.min(28, wave * 1.3),
           gold: 6 + Math.floor(wave * 0.6),
-          color: wave >= 12 ? '#c084fc' : wave >= 7 ? '#fb7185' : '#86efac',
-          r: 9, slowFactor: 1, slowTimer: 0, hitFlash: 0, boss: false
+          emoji, r: 10, slowFactor: 1, slowTimer: 0, hitFlash: 0, boss: false
         });
         spawnTimer = Math.max(0.32, 0.92 - wave * 0.028);
         if (mobs.length >= MAX_MOBS) {
           state = 'lost';
           sfx.lose();
-          elOvTitle.textContent = '💀 필드 포화 패배!';
-          elOvDesc.innerHTML = `${wave}웨이브에서 몹이 ${MAX_MOBS}마리를 넘었어!<br>도박과 합성 타이밍을 노려 다시 도전해 봐.`;
-          elStartBtn.textContent = '다시 도전';
+          elOvTitle.textContent = '😭 곳간이 털렸다...';
+          elOvDesc.innerHTML = `${wave}웨이브에서 도둑이 ${MAX_MOBS}마리를 넘었어!<br>츄르 도박과 합체로 다시 지켜 보자!`;
+          elStartBtn.textContent = '다시 지키기';
           elOverlay.classList.remove('hidden');
           return;
         }
@@ -778,14 +808,13 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       }
     }
 
-    // Wave progression
     waveTimer -= sdt;
     if (waveTimer <= 0 || (spawnLeft === 0 && mobs.length === 0)) {
       if (wave >= MAX_WAVE && spawnLeft === 0 && mobs.length === 0) {
         state = 'won';
         sfx.win();
-        elOvTitle.textContent = '👑 승리! 20웨이브 클리어!';
-        elOvDesc.innerHTML = `보유 골드 💰 ${gold}G · 유닛 ${units.length}기<br>진짜 운빨의 신이네!`;
+        elOvTitle.textContent = '🌾 곳간 수호 대성공!';
+        elOvDesc.innerHTML = `20웨이브 완벽 방어! 쌀가마니 무사해 🐱<br>남은 엽전 🪙 ${gold}`;
         elStartBtn.textContent = '한 판 더 하기';
         elOverlay.classList.remove('hidden');
         return;
@@ -794,7 +823,6 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       }
     }
 
-    // Move mobs
     for (const m of mobs) {
       if (m.slowTimer > 0) {
         m.slowTimer -= sdt;
@@ -806,13 +834,11 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       m.x = p.x; m.y = p.y;
     }
 
-    // Units attack
     for (const u of units) {
       if (u.recoil > 0) u.recoil = Math.max(0, u.recoil - sdt * 5);
       u.cd -= sdt;
       if (u.cd > 0) continue;
       const st = unitStats(u);
-      // pick boss first or closest mob
       let target = null, bestScore = -1;
       for (const m of mobs) {
         if (m.dead) continue;
@@ -826,7 +852,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       u.cd = 1 / st.rate;
       u.recoil = 1;
 
-      if (u.arch === 'bolt') {
+      if (u.arch === 'black') {
         sfx.bolt();
         const hitSet = new Set();
         let cur = target, px = u.x, py = u.y, dmg = st.dmg;
@@ -848,13 +874,12 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
         sfx.shot();
         bullets.push({
           arch: u.arch, x: u.x, y: u.y, target, tx: target.x, ty: target.y,
-          speed: u.arch === 'bow' ? 370 : 280,
+          speed: u.arch === 'tux' ? 370 : 285,
           dmg: st.dmg, splash: st.splash, slow: st.slow, color: TIER_COL[u.tier]
         });
       }
     }
 
-    // Bullets
     for (const b of bullets) {
       if (b.target && !b.target.dead) { b.tx = b.target.x; b.ty = b.target.y; }
       const dx = b.tx - b.x, dy = b.ty - b.y;
@@ -863,7 +888,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       if (d <= step + 5) {
         b.done = true;
         if (b.splash > 0) {
-          burst(b.tx, b.ty, '#7dd3fc', 6, 48);
+          burst(b.tx, b.ty, '#f9a8d4', 6, 48);
           for (const m of mobs) {
             if (!m.dead && Math.hypot(m.x - b.tx, m.y - b.ty) <= b.splash) {
               m.slowFactor = Math.min(m.slowFactor, b.slow);
@@ -882,7 +907,6 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     bullets = bullets.filter(b => !b.done);
     mobs = mobs.filter(m => !m.dead);
 
-    // VFX
     for (const bm of beams) bm.life -= sdt;
     beams = beams.filter(bm => bm.life > 0);
     for (const p of particles) { p.x += p.vx*sdt; p.y += p.vy*sdt; p.vx *= 0.92; p.vy *= 0.92; p.life -= sdt; }
@@ -895,125 +919,181 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     ctx.save();
     if (shake > 0) ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
 
-    // Backdrop
+    // Warm autumn grass courtyard
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#141e33');
-    bg.addColorStop(1, '#0b1120');
+    bg.addColorStop(0, '#3a4a2c');
+    bg.addColorStop(1, '#26331c');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Outer loop road
+    // Subtle autumn grass tufts & leaves around the outer courtyard
+    for (const lf of LEAVES) {
+      ctx.save();
+      ctx.translate(lf.x, lf.y);
+      ctx.rotate(lf.a);
+      ctx.fillStyle = lf.c;
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, lf.r, lf.r * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Subtle dirt path around the granary
     ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.moveTo(TRACK[0].x, TRACK[0].y);
     for (let i = 1; i < TRACK.length; i++) ctx.lineTo(TRACK[i].x, TRACK[i].y);
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 40;
+    ctx.strokeStyle = '#5c4228';
+    ctx.lineWidth = 44;
     ctx.stroke();
-    ctx.strokeStyle = '#2c3b54';
-    ctx.lineWidth = 30;
+    ctx.strokeStyle = '#9c7850';
+    ctx.lineWidth = 32;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(226,232,240,0.14)';
+    ctx.strokeStyle = 'rgba(255, 244, 214, 0.22)';
     ctx.lineWidth = 2;
     ctx.setLineDash([7, 9]);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Inner arena card
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-    ctx.lineWidth = 1.5;
+    // Inner wooden granary floor (곳간 마루)
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.38)';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#4b3421';
+    ctx.strokeStyle = '#a07243';
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.roundRect(72, 76, 256, 228, 16);
+    ctx.roundRect(70, 74, 260, 232, 18);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
 
-    // Pads
+    // Wood plank lines
+    ctx.strokeStyle = 'rgba(22, 14, 8, 0.32)';
+    ctx.lineWidth = 1;
+    for (let y = 98; y < 300; y += 26) {
+      ctx.beginPath(); ctx.moveTo(74, y); ctx.lineTo(326, y); ctx.stroke();
+    }
+
+    // Cozy header inside granary
+    ctx.font = '800 11px sans-serif';
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.72)';
+    ctx.textAlign = 'center';
+    ctx.fillText('🌾 황금 쌀 곳간 🌾', 200, 88);
+
+    // Woven straw mats (방석)
     for (let i = 0; i < PADS.length; i++) {
       const p = PADS[i];
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 23, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+      ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(186, 142, 79, 0.26)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(235, 200, 140, 0.36)';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
     }
 
-    // Selected unit range
+    // Selected cat range
     if (selectedUnit) {
       const st = unitStats(selectedUnit);
       ctx.beginPath();
       ctx.arc(selectedUnit.x, selectedUnit.y, st.range, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.06)';
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.56)';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     }
 
-    // Units
+    // Cats with adorable 3D clay portraits + gentle bob animation
+    const nowSec = performance.now() / 1000;
     for (const u of units) {
       const col = TIER_COL[u.tier];
+      const bob = Math.sin(nowSec * 3.6 + u.uid) * 1.4;
       const sc = 1 - u.recoil * 0.09;
       ctx.save();
-      ctx.translate(u.x, u.y);
+      ctx.translate(u.x, u.y + bob);
       ctx.scale(sc, sc);
+
+      // Soft drop shadow
       ctx.beginPath();
-      ctx.arc(0, 0, 21, 0, Math.PI * 2);
-      ctx.fillStyle = '#0f172a';
+      ctx.arc(0, 3, 22, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
       ctx.fill();
-      ctx.lineWidth = u === selectedUnit ? 3.5 : (u.tier === 'mythic' ? 3 : 2.3);
+
+      // Portrait glow for mythic/hero
+      if (u.tier === 'mythic' || u.tier === 'hero') {
+        ctx.shadowColor = col;
+        ctx.shadowBlur = u.tier === 'mythic' ? 16 : 9;
+      }
+
+      // Clipped circular portrait
+      const imgKey = u.tier === 'mythic' ? 'tiger' : u.arch;
+      const img = CAT_IMGS[imgKey];
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, 21.5, 0, Math.PI * 2);
+      ctx.clip();
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, -22, -22, 44, 44);
+      } else {
+        ctx.fillStyle = '#241a12';
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Outer tier ring
+      ctx.beginPath();
+      ctx.arc(0, 0, 21.5, 0, Math.PI * 2);
+      ctx.lineWidth = u === selectedUnit ? 3.5 : (u.tier === 'mythic' ? 3.2 : 2.5);
       ctx.strokeStyle = u === selectedUnit ? '#ffffff' : col;
       ctx.stroke();
-
-      if (u.tier === 'mythic') {
-        ctx.shadowColor = '#facc15';
-        ctx.shadowBlur = 12;
-      }
-      ctx.font = '19px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(ARCHETYPES[u.arch].icon, 0, 1);
       ctx.shadowBlur = 0;
 
-      // Tier pill
+      // Grade pill
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.roundRect(-14, 15, 28, 10, 4);
+      ctx.roundRect(-14.5, 14.5, 29, 10.5, 4);
       ctx.fill();
-      ctx.fillStyle = '#0b1019';
+      ctx.strokeStyle = 'rgba(26, 17, 10, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#1f150c';
       ctx.font = '900 7.5px sans-serif';
-      ctx.fillText(TIER_KO[u.tier], 0, 20.5);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(TIER_SHORT[u.tier], 0, 20);
       ctx.restore();
     }
 
-    // Mobs
+    // Mobs (mice, crows, raccoons, boss boar)
     for (const m of mobs) {
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-      ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : (m.slowTimer > 0 ? '#7dd3fc' : m.color);
-      ctx.fill();
-      ctx.lineWidth = m.boss ? 2.8 : 1.5;
-      ctx.strokeStyle = m.boss ? '#fde047' : 'rgba(15,23,42,0.85)';
-      ctx.stroke();
-      if (m.boss) {
-        ctx.font = '15px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🐉', m.x, m.y + 1);
+      if (m.slowTimer > 0) {
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r + 3, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(249, 168, 212, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
+      ctx.font = m.boss ? '26px sans-serif' : '16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = m.hitFlash > 0 ? 0.45 : 1;
+      ctx.fillText(m.emoji, m.x, m.y + 1);
+      ctx.globalAlpha = 1;
+
       if (m.hp < m.maxHp || m.boss) {
-        const bw = m.boss ? 34 : 18;
-        ctx.fillStyle = 'rgba(15,23,42,0.85)';
-        ctx.fillRect(m.x - bw/2, m.y - m.r - 6, bw, 3.5);
+        const bw = m.boss ? 36 : 20;
+        ctx.fillStyle = 'rgba(20, 14, 10, 0.85)';
+        ctx.fillRect(m.x - bw/2, m.y - m.r - 8, bw, 3.5);
         const pct = Math.max(0, m.hp / m.maxHp);
         ctx.fillStyle = pct > 0.5 ? '#4ade80' : pct > 0.25 ? '#facc15' : '#f43f5e';
-        ctx.fillRect(m.x - bw/2, m.y - m.r - 6, bw * pct, 3.5);
+        ctx.fillRect(m.x - bw/2, m.y - m.r - 8, bw * pct, 3.5);
       }
     }
 
-    // Lightning beams
+    // Udada lightning beams
     for (const bm of beams) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, bm.life / 0.12);
@@ -1030,7 +1110,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
     // Bullets
     for (const b of bullets) {
       ctx.beginPath();
-      ctx.arc(b.x, b.y, 3.3, 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, 3.5, 0, Math.PI * 2);
       ctx.fillStyle = b.color;
       ctx.fill();
     }
@@ -1052,7 +1132,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; 
       ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
       ctx.font = '900 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#090d16';
+      ctx.fillStyle = '#1a120b';
       ctx.fillText(f.text, f.x + 1, f.y + 1);
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, f.x, f.y);
