@@ -354,18 +354,67 @@ html, body {
 }
 .socket .s-prob {
   position: absolute;
-  bottom: -17px;
+  bottom: -22px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 10px;
-  font-weight: 800;
-  color: #F5DCA2;
-  background: rgba(12, 8, 8, 0.90);
-  border: 1px solid rgba(184, 139, 74, 0.42);
-  padding: 1px 5px;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #FFF4CC;
+  background: rgba(8, 5, 5, 0.96);
+  border: 1.5px solid rgba(232, 195, 132, 0.85);
+  padding: 2px 7px;
   border-radius: 999px;
   white-space: nowrap;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 1px 3px #000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+  z-index: 7;
+}
+.socket[data-grade="legend"] .s-prob { border-color: #C084FC; color: #F3E8FF; }
+.socket[data-grade="hero"] .s-prob { border-color: #F87171; color: #FFE4E4; }
+.socket[data-grade="rare"] .s-prob { border-color: #60A5FA; color: #E0F2FE; }
+.socket[data-grade="uncommon"] .s-prob { border-color: #4ADE80; color: #DCFCE7; }
+
+.pred-summary-bar {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0 8px;
+  margin: 6px 0 2px;
+}
+.ps-chip {
+  background: rgba(14, 10, 10, 0.92);
+  border: 1px solid rgba(184, 139, 74, 0.3);
+  border-radius: 8px;
+  padding: 5px 3px;
+  text-align: center;
+  line-height: 1.2;
+}
+.ps-chip[data-grade="legend"] { border-color: rgba(168, 85, 247, 0.85); background: rgba(48, 20, 68, 0.7); }
+.ps-chip[data-grade="hero"] { border-color: rgba(239, 68, 68, 0.85); background: rgba(66, 16, 20, 0.7); }
+.ps-chip[data-grade="rare"] { border-color: rgba(59, 130, 246, 0.8); background: rgba(16, 36, 68, 0.65); }
+.ps-chip[data-grade="uncommon"] { border-color: rgba(34, 197, 94, 0.75); background: rgba(14, 42, 24, 0.65); }
+.ps-chip[data-grade="common"] { border-color: rgba(156, 163, 175, 0.6); background: rgba(30, 32, 38, 0.7); }
+.ps-chip .pc-p {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #FFF6D6;
+}
+.ps-chip .pc-n {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  color: #E2D5BE;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-chip.is-hit {
+  box-shadow: 0 0 0 1.5px #FACC15, 0 0 12px rgba(250, 204, 21, 0.6);
 }
 .socket .s-lbl {
   position: absolute;
@@ -859,6 +908,7 @@ html, body {
           <div id="matSockets"></div>
         </div>
 
+        <div class="pred-summary-bar" id="predSummaryBar"></div>
         <div class="status-line" id="statusLine"></div>
 
         <!-- Action Dock right under astrolabe, above inventory -->
@@ -1097,6 +1147,7 @@ html, body {
   const elAstro = document.getElementById('astroBox');
   const elSpokes = document.getElementById('spokesGroup');
   const elPredSockets = document.getElementById('predSockets');
+  const elPredSummaryBar = document.getElementById('predSummaryBar');
   const elMatSockets = document.getElementById('matSockets');
   const elStatus = document.getElementById('statusLine');
   const elInvGrid = document.getElementById('invGrid');
@@ -1408,6 +1459,18 @@ html, body {
         <span class="s-prob">${s.prob}%</span>
       </div>`;
     }).join('');
+
+    // Big readable 5-slot probability summary strip right under the astrolabe
+    if (!prediction) {
+      elPredSummaryBar.innerHTML = '';
+    } else {
+      elPredSummaryBar.innerHTML = prediction.map((s, i) => `
+        <div class="ps-chip ${i === cursorIdx || i === winIdx ? 'is-hit' : ''}" data-grade="${s.grade}" title="${s.name}">
+          <span class="pc-p">${s.prob}%</span>
+          <span class="pc-n">${s.name}</span>
+        </div>
+      `).join('');
+    }
 
     elSlotCountLbl.textContent = `${slots.length} / 5 등록됨`;
     elAdena.textContent = fmt(adena);
