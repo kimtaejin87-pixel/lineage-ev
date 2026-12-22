@@ -385,6 +385,18 @@ html, body {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
+.socket.pred.is-cursor-red {
+  transform: translate(-50%, -50%) scale(1.19);
+  border-color: #FF4D4D !important;
+  box-shadow: 0 0 0 3px #EF4444, 0 0 36px rgba(239, 68, 68, 1) !important;
+  z-index: 9;
+}
+.stage-wrap.fakeout-red {
+  box-shadow: inset 0 0 150px 34px rgba(220, 38, 38, 0.72) !important;
+  transition: box-shadow 0.2s ease;
+}
+.astro-box.is-respin .center-gear { animation-duration: 0.65s; }
+.astro-box.is-respin .gear-spin-slow { animation-duration: 1.8s; }
 .socket.pred.is-cursor {
   transform: translate(-50%, -50%) scale(1.16);
   border-color: #FFF0B5 !important;
@@ -1316,7 +1328,7 @@ html, body {
     }).join('');
   }
 
-  function renderSockets(cursorIdx = -1, winIdx = -1, flip = false) {
+  function renderSockets(cursorIdx = -1, winIdx = -1, flip = false, redCursor = false) {
     renderSpokes();
     // Lower 5 material sockets
     const nextIdx = slots.length < 5 ? slots.length : -1;
@@ -1346,7 +1358,7 @@ html, body {
       const s = prediction[i];
       const cls = ['socket', 'pred'];
       if (flip) cls.push('flip-in');
-      if (i === cursorIdx) cls.push('is-cursor');
+      if (i === cursorIdx) cls.push(redCursor ? 'is-cursor-red' : 'is-cursor');
       if (i === winIdx) cls.push('is-winner');
       if (winIdx !== -1 && i !== winIdx) cls.push('is-dim');
       const delay = flip ? `animation-delay:${i * 55}ms;` : '';
@@ -1457,11 +1469,26 @@ html, body {
     setStatus('연금 시작! 천문시계가 돌아갑니다...');
 
     const target = rollIdx();
-    const total = 15 + target + 1;
+    const win = prediction[target];
+    const isLowProbJackpot = (win.grade === 'legend' || win.grade === 'hero') && win.prob <= 10;
+
+    // Pick a trash slot for the dramatic fake-out pause!
+    let fakeIdx = -1;
+    if (isLowProbJackpot) {
+      const rank = { common: 0, uncommon: 1, rare: 2, hero: 3, legend: 4 };
+      const candidates = prediction
+        .map((s, i) => ({ i, r: rank[s.grade], p: s.prob }))
+        .filter(c => c.i !== target)
+        .sort((a, b) => a.r - b.r || b.p - a.p);
+      if (candidates.length > 0) fakeIdx = candidates[0].i;
+    }
+
+    const firstStop = fakeIdx !== -1 ? fakeIdx : target;
+    const total = 15 + firstStop + 1;
     let delay = 44;
 
     for (let s = 0; s < total; s++) {
-      renderSockets(s % 5, -1, false);
+      renderSockets(s % 5, -1, false, false);
       playTick(s / total);
       await new Promise(r => setTimeout(r, delay));
       const rem = total - s;
@@ -1470,9 +1497,43 @@ html, body {
       else if (rem <= 10) delay += 16;
     }
 
+    // Dramatic Fake-Out Re-Spin when a low-probability jackpot hits!
+    if (fakeIdx !== -1) {
+      renderSockets(-1, fakeIdx, false, false);
+      tone(165, 0.28, 'triangle', 0.08, 0, 120);
+      setStatus(`${GRADE_KO[prediction[fakeIdx].grade]} [${prediction[fakeIdx].name}]... 어?`);
+      await new Promise(r => setTimeout(r, 760));
+
+      // CRIMSON AWAKENING!
+      elStage.classList.add('fakeout-red', 'shake');
+      elAstro.classList.add('is-respin');
+      burst('#EF4444', 44, 0.38, 5.4);
+      navigator.vibrate?.([40, 25, 40]);
+      tone(110, 0.6, 'sawtooth', 0.075, 0, 290);
+      tone(440, 0.35, 'triangle', 0.08, 0.08, 880);
+      setStatus('붉은 기운이 깨어납니다...!!', 'win-hero');
+      await new Promise(r => setTimeout(r, 340));
+
+      // Red blazing re-spin from fakeIdx -> target!
+      const delta = (target - fakeIdx + 5) % 5;
+      const reSteps = 10 + (delta === 0 ? 5 : delta);
+      let rDelay = 48;
+      for (let rs = 1; rs <= reSteps; rs++) {
+        const idx = (fakeIdx + rs) % 5;
+        renderSockets(idx, -1, false, true);
+        tone(680 - (rs / reSteps) * 200, 0.045, 'sawtooth', 0.04);
+        await new Promise(r => setTimeout(r, rDelay));
+        const rem = reSteps - rs;
+        if (rem <= 3) rDelay += 90;
+        else if (rem <= 5) rDelay += 36;
+      }
+
+      elStage.classList.remove('fakeout-red');
+      elAstro.classList.remove('is-respin');
+    }
+
     elAstro.classList.remove('is-spinning');
-    const win = prediction[target];
-    renderSockets(-1, target, false);
+    renderSockets(-1, target, false, false);
     playResult(win.grade);
 
     elStage.classList.remove('flash-hero', 'flash-rare', 'shake');
