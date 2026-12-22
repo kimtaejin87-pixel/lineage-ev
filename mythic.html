@@ -14,8 +14,8 @@
   --faint: #9AA0A8;
   --key: #000000;
   --on-key: #FFFFFF;
-  --mythic: #A855F7;
-  --legend: #EF4444;
+  --mythic: #FACC15;
+  --legend: #A855F7;
   --gold: #F59E0B;
 }
 @media (prefers-color-scheme: dark) {
@@ -96,7 +96,7 @@ html, body {
 .stage {
   position: relative;
   border-radius: 24px;
-  background: radial-gradient(120% 110% at 50% 8%, #34194A 0%, #171225 54%, #0E0F15 100%);
+  background: radial-gradient(120% 110% at 50% 8%, #3B2F0E 0%, #1C1626 56%, #0E0F15 100%);
   color: #FFFFFF;
   padding: 20px;
   text-align: center;
@@ -111,14 +111,14 @@ html, body {
 }
 
 @keyframes mythicGlow {
-  0% { box-shadow: inset 0 0 0 0 rgba(192, 132, 252, 0.9); }
-  25% { box-shadow: inset 0 0 96px 26px rgba(168, 85, 247, 0.65), 0 0 40px 6px rgba(245, 158, 11, 0.35); }
-  100% { box-shadow: inset 0 0 0 0 rgba(168, 85, 247, 0); }
+  0% { box-shadow: inset 0 0 0 0 rgba(250, 204, 21, 0.92); }
+  25% { box-shadow: inset 0 0 96px 26px rgba(250, 204, 21, 0.58), 0 0 42px 8px rgba(245, 158, 11, 0.42); }
+  100% { box-shadow: inset 0 0 0 0 rgba(250, 204, 21, 0); }
 }
 
 @keyframes legendGlow {
-  0% { box-shadow: inset 0 0 46px 10px rgba(239, 68, 68, 0.38); }
-  100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
+  0% { box-shadow: inset 0 0 46px 10px rgba(168, 85, 247, 0.42); }
+  100% { box-shadow: inset 0 0 0 0 rgba(168, 85, 247, 0); }
 }
 
 .stage-top {
@@ -152,15 +152,15 @@ html, body {
   width: 56px;
   height: 76px;
   border-radius: 12px;
-  background: linear-gradient(155deg, rgba(239,68,68,.28) 0%, rgba(127,29,29,.45) 100%);
-  border: 1.5px solid rgba(252,165,165,.45);
+  background: linear-gradient(155deg, rgba(168,85,247,.32) 0%, rgba(88,28,135,.52) 100%);
+  border: 1.5px solid rgba(216,180,254,.55);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   font-size: 11px;
   font-weight: 700;
-  color: #FECACA;
+  color: #F3E8FF;
   transition: transform 200ms ease-out;
 }
 
@@ -177,13 +177,13 @@ html, body {
 }
 
 .result-box.is-charging {
-  background: linear-gradient(135deg, rgba(168,85,247,.22) 0%, rgba(239,68,68,.18) 100%);
+  background: linear-gradient(135deg, rgba(168,85,247,.22) 0%, rgba(250,204,21,.22) 100%);
   animation: chargePulse 0.45s ease-in-out infinite alternate;
 }
 
 @keyframes chargePulse {
-  from { box-shadow: inset 0 0 12px rgba(192,132,252,.18); }
-  to { box-shadow: inset 0 0 38px rgba(245,158,11,.36); }
+  from { box-shadow: inset 0 0 12px rgba(168,85,247,.25); }
+  to { box-shadow: inset 0 0 38px rgba(250,204,21,.42); }
 }
 
 .btn-mythic:disabled, .btn-glass:disabled {
@@ -194,7 +194,7 @@ html, body {
 .slot-diamond {
   width: 14px;
   height: 14px;
-  background: #FCA5A5;
+  background: #D8B4FE;
   transform: rotate(45deg);
   margin-bottom: 8px;
   border-radius: 2px;
@@ -215,7 +215,7 @@ html, body {
 }
 
 .result-box.is-mythic {
-  background: linear-gradient(135deg, rgba(168,85,247,.32) 0%, rgba(245,158,11,.22) 100%);
+  background: linear-gradient(135deg, rgba(250,204,21,.34) 0%, rgba(245,158,11,.22) 100%);
 }
 
 .result-grade {
@@ -227,9 +227,9 @@ html, body {
   color: rgb(255 255 255 / .86);
   margin-bottom: 6px;
 }
-.result-grade.mythic { background: rgba(168,85,247,.48); color: #F3E8FF; }
-.result-grade.legend { background: rgba(239,68,68,.38); color: #FECACA; }
-.result-grade.pity { background: rgba(245,158,11,.48); color: #FEF3C7; }
+.result-grade.mythic { background: rgba(250,204,21,.44); color: #FEF9C3; }
+.result-grade.legend { background: rgba(168,85,247,.42); color: #F3E8FF; }
+.result-grade.pity { background: rgba(245,158,11,.5); color: #FEF3C7; }
 
 .result-name {
   font-size: 26px;
@@ -280,7 +280,7 @@ html, body {
 .pity-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #A855F7 0%, #F59E0B 100%);
+  background: linear-gradient(90deg, #A855F7 0%, #FACC15 100%);
   transition: width 180ms ease-out;
 }
 
@@ -295,8 +295,8 @@ html, body {
 .btn-mythic {
   appearance: none;
   border: 0;
-  background: linear-gradient(135deg, #C084FC 0%, #7C3AED 100%);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);
+  color: #1F1503;
   font-family: inherit;
   font-size: 15px;
   font-weight: 800;
@@ -306,7 +306,7 @@ html, body {
   transition: transform 120ms ease-out;
 }
 .btn-mythic.is-pity-ready {
-  background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+  background: linear-gradient(135deg, #FEF9C3 0%, #EAB308 100%);
   color: #1F1503;
 }
 .btn-mythic:active { transform: scale(.96); }
@@ -475,7 +475,7 @@ html, body {
   color: var(--quiet);
 }
 .dex-item.owned {
-  background: rgba(168, 85, 247, 0.14);
+  background: rgba(250, 204, 21, 0.2);
   color: var(--text);
   font-weight: 700;
 }
@@ -484,10 +484,10 @@ html, body {
   font-weight: 700;
 }
 .dex-item.owned .dex-count {
-  color: #9333EA;
+  color: #A16207;
 }
 @media (prefers-color-scheme: dark) {
-  .dex-item.owned .dex-count { color: #D8B4FE; }
+  .dex-item.owned .dex-count { color: #FDE047; }
 }
 
 .history-strip {
@@ -504,16 +504,21 @@ html, body {
   background: var(--fill);
   color: var(--quiet);
 }
-.pill.mythic {
-  background: rgba(168, 85, 247, 0.18);
+.pill.legend {
+  background: rgba(168, 85, 247, 0.14);
   color: #7E22CE;
 }
+.pill.mythic {
+  background: rgba(250, 204, 21, 0.26);
+  color: #A16207;
+}
 .pill.pity {
-  background: rgba(245, 158, 11, 0.22);
+  background: rgba(245, 158, 11, 0.26);
   color: #B45309;
 }
 @media (prefers-color-scheme: dark) {
-  .pill.mythic { color: #E9D5FF; }
+  .pill.legend { color: #E9D5FF; }
+  .pill.mythic { color: #FEF08A; }
   .pill.pity { color: #FDE68A; }
 }
 
@@ -841,12 +846,12 @@ html, body {
     if (kind === 'mythic' || kind === 'pity') {
       playSuccessSound(kind === 'pity');
       stage.classList.add('flash-mythic');
-      spawnParticles(['#E9D5FF', '#A855F7', '#FDE68A', '#F59E0B'], 28);
+      spawnParticles(['#FEF9C3', '#FACC15', '#F59E0B', '#FDE047'], 28);
       if (navigator.vibrate) try { navigator.vibrate([40, 30, 90]); } catch (_) {}
     } else {
       playFailSound();
       stage.classList.add('flash-legend');
-      spawnParticles(['#FCA5A5', '#EF4444'], 8);
+      spawnParticles(['#E9D5FF', '#A855F7'], 10);
     }
   }
 
