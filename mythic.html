@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>리니지W 신화 변신 합성</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #000000;
+  --on-key: #FFFFFF;
+  --mythic: #A855F7;
+  --legend: #EF4444;
+  --gold: #F59E0B;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 16px calc(36px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .wrap {
+    padding: 20px 24px calc(44px + env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .span-all { grid-column: 1 / -1; }
+}
+
+.nav-bar {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  padding: 5px;
+  border-radius: 999px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0 auto;
+  scrollbar-width: none;
+}
+.nav-bar::-webkit-scrollbar { display: none; }
+
+.nav-link {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--quiet);
+  padding: 9px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.nav-link.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.stage {
+  position: relative;
+  border-radius: 24px;
+  background: radial-gradient(120% 110% at 50% 8%, #34194A 0%, #171225 54%, #0E0F15 100%);
+  color: #FFFFFF;
+  padding: 20px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.stage.flash-mythic {
+  animation: mythicGlow 1.15s ease-out;
+}
+.stage.flash-legend {
+  animation: legendGlow 0.55s ease-out;
+}
+
+@keyframes mythicGlow {
+  0% { box-shadow: inset 0 0 0 0 rgba(192, 132, 252, 0.9); }
+  25% { box-shadow: inset 0 0 96px 26px rgba(168, 85, 247, 0.65), 0 0 40px 6px rgba(245, 158, 11, 0.35); }
+  100% { box-shadow: inset 0 0 0 0 rgba(168, 85, 247, 0); }
+}
+
+@keyframes legendGlow {
+  0% { box-shadow: inset 0 0 46px 10px rgba(239, 68, 68, 0.38); }
+  100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.stage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: rgb(255 255 255 / .72);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stage-badge {
+  background: rgb(255 255 255 / .12);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.slots-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.slot-card {
+  width: 56px;
+  height: 76px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(239,68,68,.28) 0%, rgba(127,29,29,.45) 100%);
+  border: 1.5px solid rgba(252,165,165,.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FECACA;
+  transition: transform 200ms ease-out;
+}
+
+.slot-card.merging {
+  animation: mergePulse 0.42s ease-in-out;
+}
+
+@keyframes mergePulse {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-6px) scale(0.86); opacity: 0.7; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.slot-diamond {
+  width: 14px;
+  height: 14px;
+  background: #FCA5A5;
+  transform: rotate(45deg);
+  margin-bottom: 8px;
+  border-radius: 2px;
+}
+
+.result-box {
+  min-height: 92px;
+  background: rgb(255 255 255 / .08);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.result-box.is-mythic {
+  background: linear-gradient(135deg, rgba(168,85,247,.32) 0%, rgba(245,158,11,.22) 100%);
+}
+
+.result-grade {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .14);
+  color: rgb(255 255 255 / .86);
+  margin-bottom: 6px;
+}
+.result-grade.mythic { background: rgba(168,85,247,.48); color: #F3E8FF; }
+.result-grade.legend { background: rgba(239,68,68,.38); color: #FECACA; }
+.result-grade.pity { background: rgba(245,158,11,.48); color: #FEF3C7; }
+
+.result-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.result-sub {
+  font-size: 12px;
+  color: rgb(255 255 255 / .68);
+  margin-top: 4px;
+}
+
+.pop-in {
+  animation: popIn 0.25s cubic-bezier(.22,1,.36,1);
+}
+@keyframes popIn {
+  0% { transform: scale(0.84); opacity: 0.35; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.pity-wrap {
+  background: rgb(255 255 255 / .08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  text-align: left;
+  position: relative;
+  z-index: 2;
+}
+
+.pity-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 6px;
+  color: rgb(255 255 255 / .82);
+}
+
+.pity-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .16);
+  overflow: hidden;
+}
+
+.pity-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #A855F7 0%, #F59E0B 100%);
+  transition: width 180ms ease-out;
+}
+
+.stage-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.btn-mythic {
+  appearance: none;
+  border: 0;
+  background: linear-gradient(135deg, #C084FC 0%, #7C3AED 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  min-height: 48px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.btn-mythic.is-pity-ready {
+  background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+  color: #1F1503;
+}
+.btn-mythic:active { transform: scale(.96); }
+
+.btn-glass {
+  appearance: none;
+  border: 0;
+  background: rgb(255 255 255 / .14);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 48px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.btn-glass:active { transform: scale(.96); }
+
+.btn-icon-dark {
+  appearance: none;
+  border: 0;
+  background: rgb(255 255 255 / .12);
+  color: #FFFFFF;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.btn-icon-dark:active { transform: scale(.95); }
+
+.particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  animation: burst 0.78s cubic-bezier(.15,.7,.25,1) forwards;
+}
+@keyframes burst {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-title-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-tile {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-bottom: 4px;
+}
+
+.stat-val {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+
+.setting-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rate-input {
+  width: 72px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+  padding: 0 10px;
+}
+
+.toggle-btn {
+  appearance: none;
+  border: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.toggle-btn.on {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.dex-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.dex-item {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--quiet);
+}
+.dex-item.owned {
+  background: rgba(168, 85, 247, 0.14);
+  color: var(--text);
+  font-weight: 700;
+}
+.dex-count {
+  font-size: 12px;
+  font-weight: 700;
+}
+.dex-item.owned .dex-count {
+  color: #9333EA;
+}
+@media (prefers-color-scheme: dark) {
+  .dex-item.owned .dex-count { color: #D8B4FE; }
+}
+
+.history-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+}
+.pill.mythic {
+  background: rgba(168, 85, 247, 0.18);
+  color: #7E22CE;
+}
+.pill.pity {
+  background: rgba(245, 158, 11, 0.22);
+  color: #B45309;
+}
+@media (prefers-color-scheme: dark) {
+  .pill.mythic { color: #E9D5FF; }
+  .pill.pity { color: #FDE68A; }
+}
+
+.note-line {
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.5;
+  margin-top: 12px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="span-all">
+    <nav class="nav-bar" aria-label="도구 전환">
+      <a class="nav-link" href="./">기댓값 계산기</a>
+      <a class="nav-link" href="./egg.html">황금알 까기</a>
+      <a class="nav-link active" href="./mythic.html">신화 변신 합성</a>
+    </nav>
+  </div>
+
+  <section class="stage span-all" id="stage">
+    <div class="stage-top">
+      <span>아슈르 신화 변신 합성 · 전설 4장</span>
+      <span class="stage-badge" id="rateBadge">성공 10% · 천장 20회</span>
+    </div>
+
+    <div class="slots-row" id="slotsRow" aria-hidden="true">
+      <div class="slot-card"><span class="slot-diamond"></span>전설</div>
+      <div class="slot-card"><span class="slot-diamond"></span>전설</div>
+      <div class="slot-card"><span class="slot-diamond"></span>전설</div>
+      <div class="slot-card"><span class="slot-diamond"></span>전설</div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-grade" id="resultGrade">도전 대기</div>
+      <div class="result-name" id="resultName">신화 변신 합성</div>
+      <div class="result-sub" id="resultSub">성공 시 신화 7종 중 1장 · 실패 시 전설 16종 중 1장 반환</div>
+    </div>
+
+    <div class="pity-wrap" id="pityWrap">
+      <div class="pity-top">
+        <span>합성 포인트 (천장)</span>
+        <strong id="pityText">0 / 20</strong>
+      </div>
+      <div class="pity-track">
+        <div class="pity-fill" id="pityFill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="stage-actions">
+      <button type="button" class="btn-mythic" id="synthBtn">합성하기</button>
+      <button type="button" class="btn-glass" id="untilBtn">신화 뜰 때까지</button>
+      <button type="button" class="btn-icon-dark" id="resetBtn" aria-label="기록 초기화">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>합성 기록</span>
+      <span class="card-title-sub" id="realRateLabel">실제 성공률 -</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <div class="stat-label">총 합성 도전</div>
+        <div class="stat-val" id="totalTriesText">0회</div>
+        <div class="stat-sub" id="consumedCardsText">순 소모 전설 0장</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">신화 획득</div>
+        <div class="stat-val" id="mythicCountText">0장</div>
+        <div class="stat-sub" id="pityCountText">천장 확정 0회</div>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">합성 성공 확률 (%)</span>
+      <input type="number" class="rate-input" id="rateInput" min="0.1" max="100" step="0.5" value="10" aria-label="합성 성공 확률">
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">20회 실패 천장 적용</span>
+      <button type="button" class="toggle-btn on" id="pityToggle">켜짐</button>
+    </div>
+
+    <div class="note-line">
+      기준: NC 공식 리니지W 확률정보(데포로쥬-아슈르, 2026-12-18 공개 TJ 변신 복구 표 기준). 성공 10%(7종 균등)·실패 90%(16종 균등), 실패 시 전설 1장이 돌아와 도전당 전설 3장 순 소모로 계산합니다.
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>신화 도감</span>
+      <span class="card-title-sub" id="dexProgress">0 / 7</span>
+    </div>
+    <div class="dex-list" id="dexList"></div>
+
+    <div class="card-title" style="margin-top: 20px; margin-bottom: 10px;">
+      <span>최근 결과</span>
+      <span class="card-title-sub">최근 18회</span>
+    </div>
+    <div class="history-strip" id="historyStrip">
+      <div class="note-line" style="margin-top: 0;">아직 합성을 시도하지 않았어!</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const MYTHIC_CARDS = [
+    '신화 변신 카드',
+    '샤스키',
+    '불멸의 리치',
+    '얼음 여왕',
+    '명법군왕 헬바인',
+    '발록',
+    '라프 드루가'
+  ];
+
+  const LEGEND_CARDS = [
+    '베레스', '전투 군주 첼로스', '타락자 디아르', '타락',
+    '일리아', '데몬', '페일러', '스키아',
+    '아스타로테', '케레니스', '심연의 베레스', '오웬',
+    '전투 군주 아테발트', '공허의 하딘', '단테스', '드래곤 슬레이어'
+  ];
+
+  const PITY_MAX = 20;
+  const LS_KEY = 'lw_mythic_synth_v1';
+
+  const stage = document.getElementById('stage');
+  const slots = Array.from(document.querySelectorAll('.slot-card'));
+  const resultBox = document.getElementById('resultBox');
+  const resultGrade = document.getElementById('resultGrade');
+  const resultName = document.getElementById('resultName');
+  const resultSub = document.getElementById('resultSub');
+  const pityWrap = document.getElementById('pityWrap');
+  const pityText = document.getElementById('pityText');
+  const pityFill = document.getElementById('pityFill');
+  const synthBtn = document.getElementById('synthBtn');
+  const untilBtn = document.getElementById('untilBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const rateBadge = document.getElementById('rateBadge');
+  const rateInput = document.getElementById('rateInput');
+  const pityToggle = document.getElementById('pityToggle');
+  const totalTriesText = document.getElementById('totalTriesText');
+  const consumedCardsText = document.getElementById('consumedCardsText');
+  const mythicCountText = document.getElementById('mythicCountText');
+  const pityCountText = document.getElementById('pityCountText');
+  const realRateLabel = document.getElementById('realRateLabel');
+  const dexProgress = document.getElementById('dexProgress');
+  const dexList = document.getElementById('dexList');
+  const historyStrip = document.getElementById('historyStrip');
+
+  let state = loadState();
+
+  function emptyState() {
+    return {
+      tries: 0,
+      synthSuccess: 0,
+      pitySuccess: 0,
+      failStreak: 0,
+      pityPoints: 0,
+      consumedLegend: 0,
+      dex: {},
+      recent: [],
+      rate: 10,
+      usePity: true
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj.tries === 'number') {
+          return { ...emptyState(), ...obj, dex: obj.dex || {}, recent: Array.isArray(obj.recent) ? obj.recent : [] };
+        }
+      }
+    } catch (_) {}
+    return emptyState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function spawnParticles(colors, count) {
+    const rect = stage.getBoundingClientRect();
+    const boxRect = resultBox.getBoundingClientRect();
+    const cx = boxRect.left - rect.left + boxRect.width / 2;
+    const cy = boxRect.top - rect.top + boxRect.height / 2;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = 'particle';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const dist = 55 + Math.random() * 120;
+      el.style.left = `${cx}px`;
+      el.style.top = `${cy}px`;
+      el.style.background = colors[i % colors.length];
+      el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      el.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+  }
+
+  function triggerAnim(kind) {
+    slots.forEach(s => {
+      s.classList.remove('merging');
+      void s.offsetWidth;
+      s.classList.add('merging');
+    });
+    stage.classList.remove('flash-mythic', 'flash-legend');
+    void stage.offsetWidth;
+    if (kind === 'mythic' || kind === 'pity') {
+      stage.classList.add('flash-mythic');
+      spawnParticles(['#E9D5FF', '#A855F7', '#FDE68A', '#F59E0B'], 28);
+      if (navigator.vibrate) try { navigator.vibrate([40, 30, 90]); } catch (_) {}
+    } else {
+      stage.classList.add('flash-legend');
+      spawnParticles(['#FCA5A5', '#EF4444'], 8);
+    }
+  }
+
+  function showResult(kind, gradeLabel, name, sub) {
+    resultBox.className = 'result-box' + (kind === 'mythic' || kind === 'pity' ? ' is-mythic' : '');
+    resultGrade.className = `result-grade ${kind}`;
+    resultGrade.textContent = gradeLabel;
+    resultName.textContent = name;
+    resultSub.textContent = sub;
+    resultName.classList.remove('pop-in');
+    void resultName.offsetWidth;
+    resultName.classList.add('pop-in');
+    triggerAnim(kind);
+    render();
+  }
+
+  function doOneSynth() {
+    if (state.usePity && state.pityPoints >= PITY_MAX) {
+      const card = pick(MYTHIC_CARDS);
+      state.pityPoints -= PITY_MAX;
+      state.pitySuccess += 1;
+      state.failStreak = 0;
+      state.dex[card] = (state.dex[card] || 0) + 1;
+      state.recent.unshift({ name: card, kind: 'pity' });
+      state.recent = state.recent.slice(0, 18);
+      saveState();
+      showResult('pity', '천장 100% 확정!', card, '실패 20회 포인트로 신화 카드 획득');
+      return 'pity';
+    }
+
+    const p = Math.min(100, Math.max(0.1, state.rate)) / 100;
+    const ok = Math.random() < p;
+    state.tries += 1;
+
+    if (ok) {
+      const card = pick(MYTHIC_CARDS);
+      state.synthSuccess += 1;
+      state.consumedLegend += 4;
+      const streak = state.failStreak;
+      state.failStreak = 0;
+      state.dex[card] = (state.dex[card] || 0) + 1;
+      state.recent.unshift({ name: card, kind: 'mythic' });
+      state.recent = state.recent.slice(0, 18);
+      saveState();
+      showResult('mythic', '신화 성공!', card, streak > 0 ? `${streak}연속 실패 끝에 성공!` : '한 번에 신화 대성공!');
+      return 'mythic';
+    } else {
+      const card = pick(LEGEND_CARDS);
+      state.consumedLegend += 3;
+      state.failStreak += 1;
+      if (state.usePity) state.pityPoints += 1;
+      state.recent.unshift({ name: card, kind: 'legend' });
+      state.recent = state.recent.slice(0, 18);
+      saveState();
+      showResult(
+        'legend',
+        '합성 실패 (전설 반환)',
+        card,
+        `${state.failStreak}연속 실패 중${state.usePity ? ` · 천장 ${state.pityPoints}/${PITY_MAX}` : ''}`
+      );
+      return 'legend';
+    }
+  }
+
+  function doUntilMythic() {
+    let steps = 0;
+    let lastKind = 'legend';
+    let gotCard = '';
+    const cap = 500;
+    while (steps < cap) {
+      if (state.usePity && state.pityPoints >= PITY_MAX) {
+        const card = pick(MYTHIC_CARDS);
+        state.pityPoints -= PITY_MAX;
+        state.pitySuccess += 1;
+        state.failStreak = 0;
+        state.dex[card] = (state.dex[card] || 0) + 1;
+        state.recent.unshift({ name: card, kind: 'pity' });
+        lastKind = 'pity';
+        gotCard = card;
+        break;
+      }
+      steps += 1;
+      state.tries += 1;
+      const p = Math.min(100, Math.max(0.1, state.rate)) / 100;
+      if (Math.random() < p) {
+        const card = pick(MYTHIC_CARDS);
+        state.synthSuccess += 1;
+        state.consumedLegend += 4;
+        state.failStreak = 0;
+        state.dex[card] = (state.dex[card] || 0) + 1;
+        state.recent.unshift({ name: card, kind: 'mythic' });
+        lastKind = 'mythic';
+        gotCard = card;
+        break;
+      } else {
+        const card = pick(LEGEND_CARDS);
+        state.consumedLegend += 3;
+        state.failStreak += 1;
+        if (state.usePity) state.pityPoints += 1;
+        state.recent.unshift({ name: card, kind: 'legend' });
+      }
+    }
+    state.recent = state.recent.slice(0, 18);
+    saveState();
+
+    if (lastKind === 'pity') {
+      showResult('pity', `${steps}회 후 천장 확정!`, gotCard, `누적 전설 소모 ${state.consumedLegend.toLocaleString('ko-KR')}장`);
+    } else if (lastKind === 'mythic') {
+      showResult('mythic', `${steps}회 만에 신화 성공!`, gotCard, `이번 도전 순 소모 약 ${Math.max(4, steps * 3 + 1)}장`);
+    } else {
+      showResult('legend', `${cap}회 도전 실패`, '신화 미등장', '잠깐 숨 고르고 다시 눌러 봐!');
+    }
+  }
+
+  function render() {
+    rateInput.value = state.rate;
+    rateBadge.textContent = `성공 ${state.rate}%${state.usePity ? ` · 천장 ${PITY_MAX}회` : ''}`;
+    pityWrap.style.display = state.usePity ? 'block' : 'none';
+    pityToggle.className = 'toggle-btn' + (state.usePity ? ' on' : '');
+    pityToggle.textContent = state.usePity ? '켜짐' : '꺼짐';
+
+    const pct = Math.min(100, (state.pityPoints / PITY_MAX) * 100);
+    pityText.textContent = `${state.pityPoints} / ${PITY_MAX}`;
+    pityFill.style.width = `${pct}%`;
+
+    const pityReady = state.usePity && state.pityPoints >= PITY_MAX;
+    synthBtn.className = 'btn-mythic' + (pityReady ? ' is-pity-ready' : '');
+    synthBtn.textContent = pityReady ? '천장 신화 받기' : '합성하기';
+
+    totalTriesText.textContent = `${state.tries.toLocaleString('ko-KR')}회`;
+    consumedCardsText.textContent = `순 소모 전설 ${state.consumedLegend.toLocaleString('ko-KR')}장`;
+    const totalMythic = state.synthSuccess + state.pitySuccess;
+    mythicCountText.textContent = `${totalMythic.toLocaleString('ko-KR')}장`;
+    pityCountText.textContent = `천장 확정 ${state.pitySuccess.toLocaleString('ko-KR')}회`;
+
+    realRateLabel.textContent = state.tries > 0
+      ? `합성 성공률 ${((state.synthSuccess / state.tries) * 100).toFixed(1)}%`
+      : '실제 성공률 -';
+
+    let owned = 0;
+    dexList.innerHTML = '';
+    MYTHIC_CARDS.forEach(name => {
+      const cnt = state.dex[name] || 0;
+      if (cnt > 0) owned += 1;
+      const el = document.createElement('div');
+      el.className = 'dex-item' + (cnt > 0 ? ' owned' : '');
+      const nm = document.createElement('span');
+      nm.textContent = name;
+      const ct = document.createElement('span');
+      ct.className = 'dex-count';
+      ct.textContent = cnt > 0 ? `${cnt}장` : '-';
+      el.append(nm, ct);
+      dexList.appendChild(el);
+    });
+    dexProgress.textContent = `${owned} / ${MYTHIC_CARDS.length}`;
+
+    historyStrip.innerHTML = '';
+    if (state.recent.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'note-line';
+      empty.style.marginTop = '0';
+      empty.textContent = '아직 합성을 시도하지 않았어!';
+      historyStrip.appendChild(empty);
+    } else {
+      state.recent.forEach(item => {
+        const p = document.createElement('span');
+        p.className = `pill ${item.kind}`;
+        p.textContent = item.kind === 'pity' ? `천장·${item.name}` : item.name;
+        historyStrip.appendChild(p);
+      });
+    }
+  }
+
+  synthBtn.addEventListener('click', doOneSynth);
+  untilBtn.addEventListener('click', doUntilMythic);
+  resetBtn.addEventListener('click', () => {
+    const keepRate = state.rate;
+    const keepPity = state.usePity;
+    state = emptyState();
+    state.rate = keepRate;
+    state.usePity = keepPity;
+    saveState();
+    resultBox.className = 'result-box';
+    resultGrade.className = 'result-grade';
+    resultGrade.textContent = '초기화 완료';
+    resultName.textContent = '신화 변신 합성';
+    resultSub.textContent = '성공 시 신화 7종 중 1장 · 실패 시 전설 16종 중 1장 반환';
+    render();
+  });
+
+  rateInput.addEventListener('input', () => {
+    const v = parseFloat(rateInput.value);
+    if (Number.isFinite(v) && v >= 0.1 && v <= 100) {
+      state.rate = v;
+      saveState();
+      rateBadge.textContent = `성공 ${state.rate}%${state.usePity ? ` · 천장 ${PITY_MAX}회` : ''}`;
+    }
+  });
+
+  pityToggle.addEventListener('click', () => {
+    state.usePity = !state.usePity;
+    saveState();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
