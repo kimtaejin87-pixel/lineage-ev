@@ -542,13 +542,11 @@ html, body {
 
   <section class="stage span-all" id="stage">
     <div class="stage-top">
-      <span>아슈르 신화 변신 합성 · 전설 4장</span>
+      <span>아슈르 신화 변신 합성 · 전설 2장</span>
       <span class="stage-badge" id="rateBadge">성공 10% · 천장 20회</span>
     </div>
 
     <div class="slots-row" id="slotsRow" aria-hidden="true">
-      <div class="slot-card"><span class="slot-diamond"></span>전설</div>
-      <div class="slot-card"><span class="slot-diamond"></span>전설</div>
       <div class="slot-card"><span class="slot-diamond"></span>전설</div>
       <div class="slot-card"><span class="slot-diamond"></span>전설</div>
     </div>
@@ -610,7 +608,7 @@ html, body {
     </div>
 
     <div class="note-line">
-      기준: NC 공식 리니지W 확률정보(데포로쥬-아슈르, 2026-12-18 공개 TJ 변신 복구 표 기준). 성공 10%(7종 균등)·실패 90%(16종 균등), 실패 시 전설 1장이 돌아와 도전당 전설 3장 순 소모로 계산합니다.
+      기준: NC 공식 리니지W 확률정보(데포로쥬-아슈르, 2026-12-18 공개 표 기준). 전설 2장 합성 · 성공 10%(7종 균등)·실패 90%(16종 균등), 실패 시 전설 1장이 돌아와 도전당 전설 1장 순 소모(성공 시 2장 소모)로 계산합니다.
     </div>
   </section>
 
@@ -925,7 +923,7 @@ html, body {
       if (ok) {
         const card = pick(MYTHIC_CARDS);
         state.synthSuccess += 1;
-        state.consumedLegend += 4;
+        state.consumedLegend += 2;
         const streak = state.failStreak;
         state.failStreak = 0;
         state.dex[card] = (state.dex[card] || 0) + 1;
@@ -935,7 +933,7 @@ html, body {
         showResult('mythic', '신화 성공!', card, streak > 0 ? `${streak}연속 실패 끝에 성공!` : '한 번에 신화 대성공!');
       } else {
         const card = pick(LEGEND_CARDS);
-        state.consumedLegend += 3;
+        state.consumedLegend += 1;
         state.failStreak += 1;
         if (state.usePity) state.pityPoints += 1;
         state.recent.unshift({ name: card, kind: 'legend' });
@@ -974,7 +972,7 @@ html, body {
       if (Math.random() < p) {
         const card = pick(MYTHIC_CARDS);
         state.synthSuccess += 1;
-        state.consumedLegend += 4;
+        state.consumedLegend += 2;
         state.failStreak = 0;
         state.dex[card] = (state.dex[card] || 0) + 1;
         state.recent.unshift({ name: card, kind: 'mythic' });
@@ -983,7 +981,7 @@ html, body {
         break;
       } else {
         const card = pick(LEGEND_CARDS);
-        state.consumedLegend += 3;
+        state.consumedLegend += 1;
         state.failStreak += 1;
         if (state.usePity) state.pityPoints += 1;
         state.recent.unshift({ name: card, kind: 'legend' });
@@ -995,7 +993,7 @@ html, body {
     if (lastKind === 'pity') {
       showResult('pity', `${steps}회 후 천장 확정!`, gotCard, `누적 전설 소모 ${state.consumedLegend.toLocaleString('ko-KR')}장`);
     } else if (lastKind === 'mythic') {
-      showResult('mythic', `${steps}회 만에 신화 성공!`, gotCard, `이번 도전 순 소모 약 ${Math.max(4, steps * 3 + 1)}장`);
+      showResult('mythic', `${steps}회 만에 신화 성공!`, gotCard, `이번 도전 순 소모 전설 ${steps + 1}장`);
     } else {
       showResult('legend', `${cap}회 도전 실패`, '신화 미등장', '잠깐 숨 고르고 다시 눌러 봐!');
     }
