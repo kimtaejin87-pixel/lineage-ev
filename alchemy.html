@@ -557,22 +557,25 @@ html, body {
   cursor: default;
   opacity: 0.42;
 }
-.inv-cell.sold-out {
-  opacity: 0.3;
-  cursor: not-allowed;
-  filter: grayscale(0.6);
+.inv-cell.in-slot {
+  opacity: 0.34;
+  border-style: dashed;
 }
-.inv-cell .ic-qty {
+.inv-cell.in-slot::after {
+  content: "등록";
   position: absolute;
-  right: 3px;
-  bottom: 2px;
-  font-size: 9.5px;
+  top: 2px;
+  right: 2px;
+  font-size: 8px;
   font-weight: 900;
   color: #FFF6DC;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(184, 139, 74, 0.85);
   padding: 0 3px;
   border-radius: 3px;
-  line-height: 1.25;
+}
+.inv-cell.consumed {
+  visibility: hidden;
+  pointer-events: none;
 }
 .inv-cell .ic-name {
   padding-bottom: 2px;
@@ -807,7 +810,7 @@ html, body {
           <div id="matSockets"></div>
         </div>
 
-        <div class="status-line" id="statusLine">연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.</div>
+        <div class="status-line" id="statusLine"></div>
 
         <!-- Action Dock right under astrolabe, above inventory -->
         <div class="action-dock">
@@ -965,8 +968,16 @@ html, body {
     };
   });
 
-  // State
-  let slots = [];
+  // State: individual 15 inventory items (5 hero + 10 rare elixirs)
+  function createInitialInventory() {
+    const items = [];
+    for (let i = 0; i < 5; i++) items.push({ uid: `h-${i}`, id: 'h_elixir', consumed: false });
+    for (let i = 0; i < 10; i++) items.push({ uid: `r-${i}`, id: 'r_elixir', consumed: false });
+    return items;
+  }
+  let invItems = createInitialInventory();
+  let slotUids = []; // uids currently placed in the 5 alchemy sockets
+  let slots = [];    // material ids matching slotUids (kept in sync)
   let activePresetId = null;
   let prediction = null;
   let predMeta = null;
@@ -974,14 +985,13 @@ html, body {
   let soundOn = true;
   let audioCtx = null;
   let adena = 32080794;
-  let invStock = { h_elixir: 5, r_elixir: 10 };
   const stats = { total: 0, hero: 0, logs: [] };
 
-  function getAvail(id) {
-    const m = MAT_MAP[id];
-    if (m.initialStock == null) return Infinity;
-    const used = slots.filter(x => x === id).length;
-    return Math.max(0, (invStock[id] ?? 0) - used);
+  function syncSlotsFromUids() {
+    slots = slotUids.map(uid => {
+      const it = invItems.find(x => x.uid === uid);
+      return it ? it.id : null;
+    }).filter(Boolean);
   }
 
   // DOM
@@ -1228,28 +1238,30 @@ html, body {
     elSlotCountLbl.textContent = `${slots.length} / 5 등록됨`;
     elAdena.textContent = fmt(adena);
     elPredictBtn.disabled = !(isValid() && !busy);
-    elStartBtn.disabled = !(prediction && !busy);
+    elStartBtn.disabled = !(prediction && isValid() && !busy);
     elClearBtn.disabled = busy || slots.length === 0;
   }
 
   function renderInv() {
-    const cells = MATERIALS.map(m => {
-      const hasLimit = m.initialStock != null;
-      const avail = getAvail(m.id);
-      const soldOut = hasLimit && avail <= 0;
-      const qtyHtml = hasLimit ? `<span class="ic-qty">${avail}</span>` : '';
+    const cells = invItems.map(item => {
+      const m = MAT_MAP[item.id];
+      const inSlot = slotUids.includes(item.uid);
+      if (item.consumed) {
+        return `<div class="inv-cell slot-empty"></div>`;
+      }
       return `
-        <button type="button" class="inv-cell ${soldOut ? 'sold-out' : ''}" data-grade="${m.grade}" data-mat="${m.id}" ${soldOut ? 'disabled' : ''}>
+        <button type="button" class="inv-cell ${inSlot ? 'in-slot' : ''}" data-grade="${m.grade}" data-uid="${item.uid}" ${inSlot ? 'disabled' : ''}>
           ${ICONS[m.icon](GRADE_COLOR[m.grade])}
           <span class="ic-name">${m.short}</span>
-          ${qtyHtml}
         </button>
       `;
     });
-    for (let i = 0; i < 6; i++) cells.push(`<div class="inv-cell slot-empty"></div>`);
+    // Pad to 16 (4x4 clean grid)
+    while (cells.length < 16) cells.push(`<div class="inv-cell slot-empty"></div>`);
     elInvGrid.innerHTML = cells.join('');
 
-    const allEmpty = (invStock.h_elixir || 0) <= 0 && (invStock.r_elixir || 0) <= 0;
+    const remaining = invItems.filter(x => !x.consumed).length;
+    const allEmpty = remaining === 0;
     if (elRefillBtn) {
       elRefillBtn.classList.toggle('start', allEmpty);
       elRefillBtn.textContent = allEmpty ? '⚡ 비약 모두 소진! 지금 충전 (영웅 5 / 희귀 10)' : '🧪 비약 충전 (영웅 5 / 희귀 10)';
@@ -1361,25 +1373,14 @@ html, body {
     if (stats.logs.length > 25) stats.logs.pop();
     renderStats();
 
-    // Consume limited elixirs placed in slots
-    const consumed = [];
-    slots.forEach(id => {
-      if (MAT_MAP[id].initialStock != null && invStock[id] > 0) {
-        invStock[id]--;
-        consumed.push(id);
-      }
+    // Permanently consume the exact placed elixir tiles
+    slotUids.forEach(uid => {
+      const it = invItems.find(x => x.uid === uid);
+      if (it) it.consumed = true;
     });
-    if (consumed.length > 0) {
-      // Remove consumed items if stock ran short so slots stay accurate
-      const tempCounts = { ...invStock };
-      slots = slots.filter(id => {
-        if (MAT_MAP[id].initialStock == null) return true;
-        if (tempCounts[id] > 0) { tempCounts[id]--; return true; }
-        return false;
-      });
-      if (!isValid()) prediction = null;
-    }
-
+    slotUids = [];
+    syncSlotsFromUids();
+    // Keep prediction displayed on upper wheel to showcase the winning slot!
     busy = false;
     renderInv();
     renderSockets(-1, target, false);
@@ -1400,44 +1401,45 @@ html, body {
   });
 
   elInvGrid.addEventListener('click', e => {
-    const btn = e.target.closest('[data-mat]');
+    const btn = e.target.closest('[data-uid]');
     if (!btn || busy) return;
-    const matId = btn.dataset.mat;
-    if (getAvail(matId) <= 0) {
-      setStatus(`${MAT_MAP[matId].short} 수량이 부족해.`);
-      return;
-    }
-    if (slots.length >= 5) {
+    const uid = btn.dataset.uid;
+    const item = invItems.find(x => x.uid === uid);
+    if (!item || item.consumed || slotUids.includes(uid)) return;
+    if (slotUids.length >= 5) {
       setStatus('재료는 최대 5칸까지 등록할 수 있어.');
       return;
     }
-    slots.push(matId);
+    slotUids.push(uid);
+    syncSlotsFromUids();
     activePresetId = null;
     prediction = null;
-    playPlace(slots.length);
-    burst(GRADE_COLOR[MAT_MAP[matId].grade], 10, 0.72, 2.2);
-    setStatus(isValid() ? '예측하기를 눌러 결과 슬롯을 확인해 봐.' : '연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.');
+    playPlace(slotUids.length);
+    burst(GRADE_COLOR[MAT_MAP[item.id].grade], 10, 0.72, 2.2);
+    setStatus(isValid() ? '예측하기를 눌러 결과 슬롯을 확인해 봐.' : '');
     renderInv();
-    renderPresets();
     renderSockets();
   });
 
   elMatSockets.addEventListener('click', e => {
     const btn = e.target.closest('.socket.mat[data-idx]');
     if (!btn || busy) return;
-    slots.splice(Number(btn.dataset.idx), 1);
+    slotUids.splice(Number(btn.dataset.idx), 1);
+    syncSlotsFromUids();
     activePresetId = null;
     prediction = null;
     playRemove();
-    setStatus(isValid() ? '예측하기를 눌러 결과 슬롯을 확인해 봐.' : '연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.');
+    setStatus(isValid() ? '예측하기를 눌러 결과 슬롯을 확인해 봐.' : '');
     renderInv();
-    renderPresets();
     renderSockets();
   });
 
   elRefillBtn.addEventListener('click', () => {
     if (busy) return;
-    invStock = { h_elixir: 5, r_elixir: 10 };
+    invItems = createInitialInventory();
+    slotUids = [];
+    syncSlotsFromUids();
+    prediction = null;
     playPlace(5);
     burst('#3B82F6', 14, 0.72, 2.6);
     burst('#EF4444', 14, 0.72, 2.6);
@@ -1448,10 +1450,12 @@ html, body {
 
   elClearBtn.addEventListener('click', () => {
     if (busy) return;
-    slots = []; activePresetId = null; prediction = null;
-    setStatus('연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.');
+    slotUids = [];
+    syncSlotsFromUids();
+    activePresetId = null;
+    prediction = null;
+    setStatus('');
     renderInv();
-    renderPresets();
     renderSockets();
   });
 
@@ -1459,7 +1463,10 @@ html, body {
   elStartBtn.addEventListener('click', doStart);
   elResetStats.addEventListener('click', () => {
     stats.total = 0; stats.hero = 0; stats.logs = []; adena = 32080794;
-    invStock = { h_elixir: 5, r_elixir: 10 };
+    invItems = createInitialInventory();
+    slotUids = [];
+    syncSlotsFromUids();
+    prediction = null;
     renderInv();
     renderStats();
     renderSockets();
