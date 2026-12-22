@@ -823,22 +823,17 @@ html, body {
         </div>
       </section>
 
-      <!-- Right: Lineage W Dark Inventory Grid & Presets -->
+      <!-- Right: Lineage W Dark Inventory Grid (Elixirs Only!) -->
       <aside class="inv-panel">
         <div>
           <div class="inv-title">
-            <span>연금 재료</span>
+            <span>연금술 비약</span>
             <small id="slotCountLbl">0 / 5 등록됨</small>
           </div>
           <div class="inv-grid" id="invGrid" style="margin-top:7px;"></div>
-        </div>
-
-        <div>
-          <div class="inv-title">
-            <span>보장 조합 프리셋</span>
-            <small>유저 기록</small>
-          </div>
-          <div class="preset-list" id="presetList" style="margin-top:7px;"></div>
+          <button type="button" class="dock-btn" id="refillBtn" style="width:100%; margin-top:8px; min-height:36px; font-size:12px;">
+            🧪 비약 충전 (영웅 5 / 희귀 10)
+          </button>
         </div>
 
         <div class="stats-panel">
@@ -864,7 +859,7 @@ html, body {
     </div>
   </main>
 
-  <p class="foot-note">기록된 보장 조합 4개(4%+3%, 4%+4%, 4%+4.5%, 5%+5%) 반영 · 아데나는 가상 시뮬레이션 재화야</p>
+  <p class="foot-note">영웅 비약 5개 · 희귀 비약 10개 · 아데나는 가상 시뮬레이션 재화야</p>
 </div>
 
 <script>
@@ -901,15 +896,8 @@ html, body {
   const GRADE_COLOR = { common: '#9CA3AF', uncommon: '#22C55E', rare: '#3B82F6', hero: '#EF4444', legend: '#A855F7' };
 
   const MATERIALS = [
-    { id: 'h_elixir', grade: 'hero',     short: '영웅 비약',   icon: 'elixir', initialStock: 5 },
-    { id: 'r_elixir', grade: 'rare',     short: '희귀 비약',   icon: 'elixir', initialStock: 10 },
-    { id: 'u_wpn',    grade: 'uncommon', short: '고급 장비',   icon: 'sword',  initialStock: null },
-    { id: 'r_wpn',    grade: 'rare',     short: '희귀 무기',   icon: 'sword',  initialStock: null },
-    { id: 'h_eq',     grade: 'hero',     short: '영웅 장비',   icon: 'armor',  initialStock: null },
-    { id: 'l_wpn',    grade: 'legend',   short: '+7 전설무기', icon: 'sword',  initialStock: null },
-    { id: 'l_arm',    grade: 'legend',   short: '전설 방어구', icon: 'armor',  initialStock: null },
-    { id: 'l_acc',    grade: 'legend',   short: '+1 장신구',   icon: 'ring',   initialStock: null },
-    { id: 'l_mat',    grade: 'legend',   short: '전설 재료',   icon: 'crystal',initialStock: null }
+    { id: 'h_elixir', grade: 'hero', short: '영웅 비약', icon: 'elixir', initialStock: 5 },
+    { id: 'r_elixir', grade: 'rare', short: '희귀 비약', icon: 'elixir', initialStock: 10 }
   ];
   const MAT_MAP = Object.fromEntries(MATERIALS.map(m => [m.id, m]));
 
@@ -1004,7 +992,7 @@ html, body {
   const elMatSockets = document.getElementById('matSockets');
   const elStatus = document.getElementById('statusLine');
   const elInvGrid = document.getElementById('invGrid');
-  const elPresetList = document.getElementById('presetList');
+  const elRefillBtn = document.getElementById('refillBtn');
   const elSlotCountLbl = document.getElementById('slotCountLbl');
   const elAdena = document.getElementById('adenaVal');
   const elSoundBtn = document.getElementById('soundBtn');
@@ -1258,19 +1246,17 @@ html, body {
         </button>
       `;
     });
-    const padCount = (4 - (cells.length % 4)) % 4;
-    for (let i = 0; i < padCount; i++) cells.push(`<div class="inv-cell slot-empty"></div>`);
+    for (let i = 0; i < 6; i++) cells.push(`<div class="inv-cell slot-empty"></div>`);
     elInvGrid.innerHTML = cells.join('');
+
+    const allEmpty = (invStock.h_elixir || 0) <= 0 && (invStock.r_elixir || 0) <= 0;
+    if (elRefillBtn) {
+      elRefillBtn.classList.toggle('start', allEmpty);
+      elRefillBtn.textContent = allEmpty ? '⚡ 비약 모두 소진! 지금 충전 (영웅 5 / 희귀 10)' : '🧪 비약 충전 (영웅 5 / 희귀 10)';
+    }
   }
 
-  function renderPresets() {
-    elPresetList.innerHTML = PRESETS.map(p => `
-      <button type="button" class="preset-chip ${activePresetId === p.id ? 'active' : ''}" data-preset="${p.id}">
-        <span class="pc-t">${p.title}</span>
-        <span class="pc-s">${p.sub}</span>
-      </button>
-    `).join('');
-  }
+  function renderPresets() {}
 
   function renderStats() {
     elStHero.textContent = `${stats.total} / ${stats.hero}`;
@@ -1449,19 +1435,14 @@ html, body {
     renderSockets();
   });
 
-  elPresetList.addEventListener('click', e => {
-    const btn = e.target.closest('[data-preset]');
-    if (!btn || busy) return;
-    const p = PRESETS.find(x => x.id === btn.dataset.preset);
-    if (!p) return;
-    activePresetId = p.id;
-    slots = [...p.items];
-    prediction = null;
+  elRefillBtn.addEventListener('click', () => {
+    if (busy) return;
+    invStock = { h_elixir: 5, r_elixir: 10 };
     playPlace(5);
-    burst('#E8C476', 18, 0.52, 2.8);
-    setStatus(`${p.title} 등록됨 · 예측하기를 눌러 봐`);
+    burst('#3B82F6', 14, 0.72, 2.6);
+    burst('#EF4444', 14, 0.72, 2.6);
+    setStatus('영웅 비약 5개 · 희귀 비약 10개가 충전됐어!');
     renderInv();
-    renderPresets();
     renderSockets();
   });
 
