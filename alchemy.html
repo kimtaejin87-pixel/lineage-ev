@@ -923,39 +923,77 @@ html, body {
   const MAT_MAP = Object.fromEntries(MATERIALS.map(m => [m.id, m]));
 
   const LEGEND_POOL = [
-    { name: '전설 무기', icon: 'sword' },
-    { name: '전설 방어구', icon: 'armor' },
-    { name: '전설 장신구', icon: 'ring' }
+    { name: '하딘의 지팡이', icon: 'sword' },
+    { name: '데몬의 지팡이', icon: 'sword' },
+    { name: '제로스의 지팡이', icon: 'sword' },
+    { name: '수정 결정체 지팡이', icon: 'sword' },
+    { name: '케레니스의 로브', icon: 'armor' },
+    { name: '네크로맨서의 로브', icon: 'armor' },
+    { name: '케레니스의 서클릿', icon: 'armor' },
+    { name: '샌드웜의 투구', icon: 'armor' },
+    { name: '케레니스의 장갑', icon: 'armor' },
+    { name: '베레스의 각반', icon: 'armor' },
+    { name: '시어의 심안', icon: 'scroll' },
+    { name: '마프르의 망토', icon: 'armor' },
+    { name: '제니스 퀸의 망토', icon: 'armor' },
+    { name: '제니스 퀸의 반지', icon: 'ring' },
+    { name: '빛나는 마프르의 반지', icon: 'ring' },
+    { name: '빛나는 마프르 목걸이', icon: 'ring' },
+    { name: '알스카리아의 목걸이', icon: 'ring' }
   ];
   const HERO_POOL = [
-    { name: '1단계 영웅 무기', icon: 'sword' },
-    { name: '1단계 영웅 방어구', icon: 'armor' },
-    { name: '타이탄 경갑', icon: 'armor' },
-    { name: '신념 팔 장비', icon: 'armor' },
-    { name: '칼툴란 팔 장비', icon: 'armor' },
-    { name: '테클 팔 장비', icon: 'armor' },
-    { name: '화염 마력포', icon: 'sword' },
-    { name: '알스카리아 목걸이', icon: 'ring' },
-    { name: '제니스 반지', icon: 'ring' },
-    { name: '칼툴란 허리띠', icon: 'armor' }
+    { name: '바포메트의 지팡이', icon: 'sword' },
+    { name: '악마왕의 지팡이', icon: 'sword' },
+    { name: '라돈의 지팡이', icon: 'sword' },
+    { name: '대흑장로의 지팡이', icon: 'sword' },
+    { name: '테베 오시리스의 지팡이', icon: 'sword' },
+    { name: '천사의 지팡이', icon: 'sword' },
+    { name: '베레스의 마력서', icon: 'scroll' },
+    { name: '아르피어의 투구', icon: 'armor' },
+    { name: '거대개미 여왕의 망토', icon: 'armor' },
+    { name: '빛나는 마력의 장갑', icon: 'armor' },
+    { name: '악마의 반지', icon: 'ring' },
+    { name: '현자의 목걸이', icon: 'ring' },
+    { name: '지식의 벨트', icon: 'armor' }
   ];
   const RARE_POOL = [
-    { name: '희귀 무기 상자', icon: 'sword' },
-    { name: '희귀 방어구', icon: 'armor' },
-    { name: '희귀 장신구', icon: 'ring' },
-    { name: '희귀 비법서 조각', icon: 'scroll' },
-    { name: '상급 각인 장비', icon: 'crystal' }
+    { name: '신관의 지팡이', icon: 'sword' },
+    { name: '흑장로의 지팡이', icon: 'sword' },
+    { name: '강철 마나 지팡이', icon: 'sword' },
+    { name: '신관의 로브', icon: 'armor' },
+    { name: '발터자르의 모자', icon: 'armor' },
+    { name: '신관의 장갑', icon: 'armor' },
+    { name: '신관의 마력서', icon: 'scroll' },
+    { name: '메르키오르의 마력서', icon: 'scroll' },
+    { name: '세마의 망토', icon: 'armor' },
+    { name: '카스파의 샌들', icon: 'armor' },
+    { name: '현자의 티셔츠', icon: 'armor' },
+    { name: '지식의 반지', icon: 'ring' },
+    { name: '지혜의 귀걸이', icon: 'ring' }
   ];
   const UNCOMMON_POOL = [
-    { name: '고급 무기', icon: 'sword' },
-    { name: '고급 방어구', icon: 'armor' },
-    { name: '고급 장신구', icon: 'ring' },
-    { name: '축복의 가루', icon: 'pouch' }
+    { name: '마나 지팡이', icon: 'sword' },
+    { name: '수정 지팡이', icon: 'sword' },
+    { name: '힘의 지팡이', icon: 'sword' },
+    { name: '마력의 지팡이', icon: 'sword' },
+    { name: '마법 방어 투구', icon: 'armor' },
+    { name: '마법 방어 사슬갑옷', icon: 'armor' },
+    { name: '마나 망토', icon: 'armor' },
+    { name: '마력서', icon: 'scroll' },
+    { name: '마법 방어 각반', icon: 'armor' },
+    { name: '낡은 현자의 티셔츠', icon: 'armor' },
+    { name: '수호의 반지', icon: 'ring' },
+    { name: '영혼의 귀걸이', icon: 'ring' }
   ];
   const COMMON_POOL = [
-    { name: '일반 장비', icon: 'armor' },
-    { name: '아데나 주머니', icon: 'pouch' },
-    { name: '강화 주문서', icon: 'scroll' }
+    { name: '마법사의 지팡이', icon: 'sword' },
+    { name: '성수 지팡이', icon: 'sword' },
+    { name: '해골 투구', icon: 'armor' },
+    { name: '무명 로브', icon: 'armor' },
+    { name: '무명 신발', icon: 'armor' },
+    { name: '강철 장갑', icon: 'armor' },
+    { name: '강철 부츠', icon: 'armor' },
+    { name: '일반 벨트', icon: 'armor' }
   ];
 
   // Exact geometry inside 480x430 astro-box matching screenshot!
