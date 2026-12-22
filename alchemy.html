@@ -604,6 +604,9 @@ html, body {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
+  max-width: 280px;
+  margin-left: auto;
+  margin-right: auto;
 }
 .inv-cell {
   appearance: none;
@@ -947,15 +950,15 @@ html, body {
             <span>연금술 비약</span>
             <small id="slotCountLbl">0 / 5 등록됨</small>
           </div>
-          <div class="inv-grid" id="invGrid" style="margin-top:7px;"></div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
-            <button type="button" class="dock-btn" id="buyHeroBtn" style="min-height:38px; font-size:11.5px; border-color:rgba(239,68,68,0.65); color:#FFE4E4;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px;">
+            <button type="button" class="dock-btn" id="buyHeroBtn" style="min-height:34px; font-size:11px; border-color:rgba(239,68,68,0.65); color:#FFE4E4;">
               영웅 비약 💎1,000
             </button>
-            <button type="button" class="dock-btn" id="buyRareBtn" style="min-height:38px; font-size:11.5px; border-color:rgba(59,130,246,0.65); color:#E0F2FE;">
+            <button type="button" class="dock-btn" id="buyRareBtn" style="min-height:34px; font-size:11px; border-color:rgba(59,130,246,0.65); color:#E0F2FE;">
               희귀 비약 💎200
             </button>
           </div>
+          <div class="inv-grid" id="invGrid" style="margin-top:7px;"></div>
         </div>
 
         <div class="stats-panel">
@@ -1526,8 +1529,8 @@ html, body {
         </button>
       `;
     });
-    // Pad to clean multiple of 4 (minimum 16 slots = 4x4)
-    const targetLen = Math.max(16, Math.ceil(cells.length / 4) * 4);
+    // Compact grid: start at 8 slots (4x2), grow by rows of 4 as items fill in
+    const targetLen = Math.max(8, Math.ceil(cells.length / 4) * 4);
     while (cells.length < targetLen) cells.push(`<div class="inv-cell slot-empty"></div>`);
     elInvGrid.innerHTML = cells.join('');
 
