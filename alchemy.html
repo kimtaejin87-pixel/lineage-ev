@@ -1022,6 +1022,28 @@ html, body {
   ];
   const MAT_MAP = Object.fromEntries(MATERIALS.map(m => [m.id, m]));
 
+  // Hidden internal score for any item (elixirs + won equipment)
+  function getItemScore(item) {
+    if (item.id === 'h_elixir') return 10;
+    if (item.id === 'r_elixir') return 2;
+    if (item.grade === 'legend') return 12;
+    if (item.grade === 'hero') return 10;
+    if (item.grade === 'rare') return 2;
+    if (item.grade === 'uncommon') return 1;
+    return 0.5;
+  }
+
+  function getItemMeta(item) {
+    if (MAT_MAP[item.id]) return { ...MAT_MAP[item.id], plus: null };
+    return {
+      id: item.id,
+      grade: item.grade,
+      short: item.short || item.name,
+      icon: item.icon || 'armor',
+      plus: item.plus ?? null
+    };
+  }
+
   const LEGEND_POOL = [
     { name: '하딘의 지팡이', icon: 'sword' },
     { name: '데몬의 지팡이', icon: 'sword' },
@@ -1115,16 +1137,17 @@ html, body {
     };
   });
 
-  // State: individual 15 inventory items (5 hero + 10 rare elixirs)
+  // State: individual inventory items (elixirs + won equipment!)
+  let nextWonUid = 1;
   function createInitialInventory() {
     const items = [];
-    for (let i = 0; i < 5; i++) items.push({ uid: `h-${i}`, id: 'h_elixir', consumed: false });
-    for (let i = 0; i < 10; i++) items.push({ uid: `r-${i}`, id: 'r_elixir', consumed: false });
+    for (let i = 0; i < 5; i++) items.push({ uid: `h-${i}`, id: 'h_elixir', grade: 'hero', short: '영웅 비약', icon: 'elixir', consumed: false });
+    for (let i = 0; i < 10; i++) items.push({ uid: `r-${i}`, id: 'r_elixir', grade: 'rare', short: '희귀 비약', icon: 'elixir', consumed: false });
     return items;
   }
   let invItems = createInitialInventory();
   let slotUids = []; // uids currently placed in the 5 alchemy sockets
-  let slots = [];    // material ids matching slotUids (kept in sync)
+  let slots = [];    // item snapshots matching slotUids
   let activePresetId = null;
   let prediction = null;
   let predMeta = null;
@@ -1135,10 +1158,7 @@ html, body {
   const stats = { total: 0, legend: 0, hero: 0, rare: 0, uncommon: 0, common: 0, logs: [] };
 
   function syncSlotsFromUids() {
-    slots = slotUids.map(uid => {
-      const it = invItems.find(x => x.uid === uid);
-      return it ? it.id : null;
-    }).filter(Boolean);
+    slots = slotUids.map(uid => invItems.find(x => x.uid === uid)).filter(Boolean);
   }
 
   // DOM
@@ -1286,7 +1306,7 @@ html, body {
 
   // Hidden internal scoring (never shown in UI)
   function calcInternalScore() {
-    return slots.reduce((sum, id) => sum + (id === 'h_elixir' ? 10 : id === 'r_elixir' ? 2 : 0), 0);
+    return slots.reduce((sum, item) => sum + getItemScore(item), 0);
   }
 
   function randTowardCap(min, max, ratio01) {
@@ -1395,7 +1415,7 @@ html, body {
     const out = spec.map(s => {
       const it = pickItem(s.grade);
       const plus = rollEnhancement(it);
-      return { grade: s.grade, name: `+${plus} ${it.name}`, icon: it.icon, plus, prob: s.prob };
+      return { grade: s.grade, rawName: it.name, name: `+${plus} ${it.name}`, icon: it.icon, plus, prob: s.prob };
     });
 
     predMeta = {
@@ -1409,11 +1429,11 @@ html, body {
   // --- Rendering ---
   function renderSpokes() {
     elSpokes.innerHTML = MAT_POS.map((pos, i) => {
-      const id = slots[i];
-      const stroke = id ? GRADE_COLOR[MAT_MAP[id].grade] : '#6B4C23';
+      const item = slots[i];
+      const stroke = item ? GRADE_COLOR[getItemMeta(item).grade] : '#6B4C23';
       return `
         <line x1="${GEAR_CX}" y1="${GEAR_CY}" x2="${pos.x}" y2="${pos.y}" stroke="#2B1C0E" stroke-width="16" stroke-linecap="round"/>
-        <line x1="${GEAR_CX}" y1="${GEAR_CY}" x2="${pos.x}" y2="${pos.y}" stroke="${stroke}" stroke-width="${id ? 3.5 : 2}" stroke-opacity="${id ? 0.9 : 0.65}" stroke-linecap="round"/>`;
+        <line x1="${GEAR_CX}" y1="${GEAR_CY}" x2="${pos.x}" y2="${pos.y}" stroke="${stroke}" stroke-width="${item ? 3.5 : 2}" stroke-opacity="${item ? 0.9 : 0.65}" stroke-linecap="round"/>`;
     }).join('');
   }
 
@@ -1422,14 +1442,16 @@ html, body {
     // Lower 5 material sockets
     const nextIdx = slots.length < 5 ? slots.length : -1;
     elMatSockets.innerHTML = MAT_POS.map((pos, i) => {
-      const id = slots[i];
+      const item = slots[i];
       const left = (pos.x / 480) * 100;
       const top = (pos.y / 430) * 100;
-      if (id) {
-        const m = MAT_MAP[id];
+      if (item) {
+        const m = getItemMeta(item);
+        const plusHtml = m.plus != null ? `<span class="s-plus">+${m.plus}</span>` : '';
         return `<button type="button" class="socket mat" data-idx="${i}" data-grade="${m.grade}"
           style="left:${left}%; top:${top}%;" title="눌러서 빼기">
           ${ICONS[m.icon](GRADE_COLOR[m.grade])}
+          ${plusHtml}
           <span class="s-lbl">${m.short}</span>
         </button>`;
       }
@@ -1466,28 +1488,31 @@ html, body {
   }
 
   function renderInv() {
-    const cells = invItems.map(item => {
-      const m = MAT_MAP[item.id];
+    const activeItems = invItems.filter(x => !x.consumed);
+    const cells = activeItems.map(item => {
+      const m = getItemMeta(item);
       const inSlot = slotUids.includes(item.uid);
-      if (item.consumed) {
-        return `<div class="inv-cell slot-empty"></div>`;
-      }
+      const plusHtml = m.plus != null
+        ? `<span style="position:absolute;top:2px;left:2px;font-size:8.5px;font-weight:900;color:#FFF6DC;background:rgba(20,14,8,0.88);border:1px solid rgba(240,207,160,0.55);padding:0 3px;border-radius:4px;">+${m.plus}</span>`
+        : '';
       return `
-        <button type="button" class="inv-cell ${inSlot ? 'in-slot' : ''}" data-grade="${m.grade}" data-uid="${item.uid}" ${inSlot ? 'disabled' : ''}>
+        <button type="button" class="inv-cell ${inSlot ? 'in-slot' : ''}" data-grade="${m.grade}" data-uid="${item.uid}" ${inSlot ? 'disabled' : ''} title="${item.name || m.short}">
           ${ICONS[m.icon](GRADE_COLOR[m.grade])}
+          ${plusHtml}
           <span class="ic-name">${m.short}</span>
         </button>
       `;
     });
-    // Pad to 16 (4x4 clean grid)
-    while (cells.length < 16) cells.push(`<div class="inv-cell slot-empty"></div>`);
+    // Pad to clean multiple of 4 (minimum 16 slots = 4x4)
+    const targetLen = Math.max(16, Math.ceil(cells.length / 4) * 4);
+    while (cells.length < targetLen) cells.push(`<div class="inv-cell slot-empty"></div>`);
     elInvGrid.innerHTML = cells.join('');
 
-    const remaining = invItems.filter(x => !x.consumed).length;
-    const allEmpty = remaining === 0;
+    const elixirLeft = activeItems.filter(x => x.id === 'h_elixir' || x.id === 'r_elixir').length;
+    const allEmpty = activeItems.length === 0;
     if (elRefillBtn) {
-      elRefillBtn.classList.toggle('start', allEmpty);
-      elRefillBtn.textContent = allEmpty ? '⚡ 비약 모두 소진! 지금 충전 (영웅 5 / 희귀 10)' : '🧪 비약 충전 (영웅 5 / 희귀 10)';
+      elRefillBtn.classList.toggle('start', allEmpty || elixirLeft === 0);
+      elRefillBtn.textContent = allEmpty ? '⚡ 인벤토리 비었음! 비약 충전 (영웅 5 / 희귀 10)' : '🧪 비약 충전 (+ 영웅 5 / 희귀 10)';
     }
   }
 
@@ -1655,10 +1680,21 @@ html, body {
     if (stats.logs.length > 25) stats.logs.pop();
     renderStats();
 
-    // Permanently consume the exact placed elixir tiles
+    // Permanently consume the exact placed items
     slotUids.forEach(uid => {
       const it = invItems.find(x => x.uid === uid);
       if (it) it.consumed = true;
+    });
+    // Add the won item directly into the inventory so it can be reused in alchemy!
+    invItems.push({
+      uid: `w-${nextWonUid++}`,
+      id: `won_${win.grade}`,
+      grade: win.grade,
+      name: win.name,
+      short: win.rawName || win.name.replace(/^\+\d+\s*/, ''),
+      icon: win.icon,
+      plus: win.plus,
+      consumed: false
     });
     slotUids = [];
     syncSlotsFromUids();
@@ -1697,7 +1733,7 @@ html, body {
     activePresetId = null;
     prediction = null;
     playPlace(slotUids.length);
-    burst(GRADE_COLOR[MAT_MAP[item.id].grade], 10, 0.72, 2.2);
+    burst(GRADE_COLOR[getItemMeta(item).grade], 10, 0.72, 2.2);
     setStatus(isValid() ? '예측하기를 눌러 결과 슬롯을 확인해 봐.' : '');
     renderInv();
     renderSockets();
@@ -1718,7 +1754,9 @@ html, body {
 
   elRefillBtn.addEventListener('click', () => {
     if (busy) return;
-    invItems = createInitialInventory();
+    // Keep won trophy equipment and add fresh 5 hero + 10 rare elixirs!
+    const kept = invItems.filter(x => !x.consumed && x.id.startsWith('won_'));
+    invItems = [...createInitialInventory(), ...kept];
     slotUids = [];
     syncSlotsFromUids();
     prediction = null;
