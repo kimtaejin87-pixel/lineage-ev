@@ -811,7 +811,8 @@ html, body {
     <header class="top-header">
       <div style="font-size:13px; font-weight:800; color:var(--brass-hi); padding:4px 2px;">연금술</div>
       <div class="top-right">
-        <span class="adena-pill"><span class="adena-coin"></span><span id="adenaVal">32,080,794</span></span>
+        <span class="adena-pill" title="보유 다이아"><span style="font-size:13px;line-height:1;">💎</span><span id="diaVal">10,000</span></span>
+        <button type="button" class="sound-btn" id="restartBtn" title="처음부터 다시 시작">처음부터</button>
         <button type="button" class="sound-btn" id="soundBtn">🔊 효과음</button>
       </div>
     </header>
@@ -1169,7 +1170,7 @@ html, body {
   let busy = false;
   let soundOn = true;
   let audioCtx = null;
-  let adena = 32080794;
+  let diamonds = 10000;
   const stats = { total: 0, legend: 0, hero: 0, rare: 0, uncommon: 0, common: 0, logs: [] };
 
   function syncSlotsFromUids() {
@@ -1186,7 +1187,8 @@ html, body {
   const elInvGrid = document.getElementById('invGrid');
   const elRefillBtn = document.getElementById('refillBtn');
   const elSlotCountLbl = document.getElementById('slotCountLbl');
-  const elAdena = document.getElementById('adenaVal');
+  const elDia = document.getElementById('diaVal');
+  const elRestartBtn = document.getElementById('restartBtn');
   const elSoundBtn = document.getElementById('soundBtn');
   const elClearBtn = document.getElementById('clearBtn');
   const elPredictBtn = document.getElementById('predictBtn');
@@ -1496,7 +1498,7 @@ html, body {
     }).join('');
 
     elSlotCountLbl.textContent = `${slots.length} / 5 등록됨`;
-    elAdena.textContent = fmt(adena);
+    elDia.textContent = fmt(diamonds);
     elPredictBtn.disabled = !(isValid() && !busy);
     elStartBtn.disabled = !(prediction && isValid() && !busy);
     elClearBtn.disabled = busy || slots.length === 0;
@@ -1572,7 +1574,6 @@ html, body {
   async function doPredict(silentCharge = false) {
     if (!isValid() || busy) return;
     busy = true;
-    adena = Math.max(0, adena - 10000);
     renderSockets();
     elAstro.classList.add('is-charging');
     if (!silentCharge) {
@@ -1595,7 +1596,6 @@ html, body {
   async function doStart() {
     if (!prediction || busy) return;
     busy = true;
-    adena = Math.max(0, adena - 20000);
     elAstro.classList.add('is-spinning');
     renderSockets();
     setStatus('연금 시작! 천문시계가 돌아갑니다...');
@@ -1802,17 +1802,23 @@ html, body {
 
   elPredictBtn.addEventListener('click', () => doPredict(false));
   elStartBtn.addEventListener('click', doStart);
-  elResetStats.addEventListener('click', () => {
+  function fullRestart() {
+    if (busy) return;
+    diamonds = 10000;
     stats.total = 0; stats.legend = 0; stats.hero = 0; stats.rare = 0; stats.uncommon = 0; stats.common = 0;
-    stats.logs = []; adena = 32080794;
+    stats.logs = [];
     invItems = createInitialInventory();
     slotUids = [];
     syncSlotsFromUids();
     prediction = null;
+    setStatus('');
     renderInv();
     renderStats();
     renderSockets();
-  });
+  }
+
+  elRestartBtn.addEventListener('click', fullRestart);
+  elResetStats.addEventListener('click', fullRestart);
 
   // Init
   renderInv();
