@@ -418,20 +418,22 @@ html, body {
 .status-line.win-hero { color: #FF8E8E; }
 .status-line.win-rare { color: #8AC0FF; }
 
-/* Bottom Action Bar (matches screenshot dock!) */
+/* Action Dock (sits directly under astrolabe, above inventory on mobile!) */
 .action-dock {
+  position: relative;
+  z-index: 4;
+  width: 100%;
   display: grid;
-  grid-template-columns: 44px 1fr 1fr 1.15fr;
+  grid-template-columns: 44px 1fr 1.15fr;
   gap: 6px;
-  padding: 9px 10px;
-  background: linear-gradient(180deg, rgba(17, 13, 12, 0.98), rgba(9, 7, 7, 0.99));
-  border-top: 1px solid rgba(184, 139, 74, 0.34);
+  padding: 9px 10px 4px;
+  margin-top: 6px;
+  border-top: 1px solid rgba(184, 139, 74, 0.28);
 }
 @media (max-width: 520px) {
   .action-dock {
-    grid-template-columns: 42px 1fr 1fr;
+    grid-template-columns: 42px 1fr 1.1fr;
   }
-  .btn-start { grid-column: 1 / -1; }
 }
 
 .dock-btn {
@@ -806,6 +808,19 @@ html, body {
         </div>
 
         <div class="status-line" id="statusLine">연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.</div>
+
+        <!-- Action Dock right under astrolabe, above inventory -->
+        <div class="action-dock">
+          <button type="button" class="dock-btn" id="clearBtn" title="재료 비우기">↻</button>
+          <button type="button" class="dock-btn predict" id="predictBtn" disabled>
+            <span>예측하기</span>
+            <span class="dock-cost"><span class="adena-coin" style="width:10px;height:10px;"></span>10,000</span>
+          </button>
+          <button type="button" class="dock-btn start" id="startBtn" disabled>
+            <span>연금 시작</span>
+            <span class="dock-cost"><span class="adena-coin" style="width:10px;height:10px;"></span>20,000</span>
+          </button>
+        </div>
       </section>
 
       <!-- Right: Lineage W Dark Inventory Grid & Presets -->
@@ -846,22 +861,6 @@ html, body {
           </ul>
         </div>
       </aside>
-    </div>
-
-    <!-- Bottom Action Dock (matches screenshot!) -->
-    <div class="action-dock">
-      <button type="button" class="dock-btn" id="clearBtn" title="재료 비우기">↻</button>
-      <button type="button" class="dock-btn predict" id="predictBtn" disabled>
-        <span>예측하기</span>
-        <span class="dock-cost"><span class="adena-coin" style="width:10px;height:10px;"></span>10,000</span>
-      </button>
-      <button type="button" class="dock-btn auto" id="autoBtn" disabled>
-        <span id="autoLbl">자동 예측</span>
-      </button>
-      <button type="button" class="dock-btn start" id="startBtn" disabled>
-        <span>연금 시작</span>
-        <span class="dock-cost"><span class="adena-coin" style="width:10px;height:10px;"></span>20,000</span>
-      </button>
     </div>
   </main>
 
@@ -984,7 +983,6 @@ html, body {
   let prediction = null;
   let predMeta = null;
   let busy = false;
-  let autoRunning = false;
   let soundOn = true;
   let audioCtx = null;
   let adena = 32080794;
@@ -1012,8 +1010,6 @@ html, body {
   const elSoundBtn = document.getElementById('soundBtn');
   const elClearBtn = document.getElementById('clearBtn');
   const elPredictBtn = document.getElementById('predictBtn');
-  const elAutoBtn = document.getElementById('autoBtn');
-  const elAutoLbl = document.getElementById('autoLbl');
   const elStartBtn = document.getElementById('startBtn');
   const elStHero = document.getElementById('stHero');
   const elStRate = document.getElementById('stRate');
@@ -1243,10 +1239,9 @@ html, body {
 
     elSlotCountLbl.textContent = `${slots.length} / 5 등록됨`;
     elAdena.textContent = fmt(adena);
-    elPredictBtn.disabled = !(isValid() && !busy && !autoRunning);
-    elAutoBtn.disabled = !(isValid() && (!busy || autoRunning));
-    elStartBtn.disabled = !(prediction && !busy && !autoRunning);
-    elClearBtn.disabled = busy || autoRunning || slots.length === 0;
+    elPredictBtn.disabled = !(isValid() && !busy);
+    elStartBtn.disabled = !(prediction && !busy);
+    elClearBtn.disabled = busy || slots.length === 0;
   }
 
   function renderInv() {
@@ -1328,36 +1323,6 @@ html, body {
         ? `예측 완료 · 영웅 합계 ${predMeta.heroSum}% (${predMeta.isRecorded ? '유저 기록 조합' : '시뮬레이션'})`
         : '예측 완료 · 연금 시작을 눌러 주세요'
     );
-  }
-
-  async function toggleAutoPredict() {
-    if (autoRunning) {
-      autoRunning = false;
-      elAutoBtn.classList.remove('running');
-      elAutoLbl.textContent = '자동 예측';
-      renderSockets();
-      return;
-    }
-    if (!isValid() || busy) return;
-    autoRunning = true;
-    elAutoBtn.classList.add('running');
-    elAutoLbl.textContent = '중지';
-    let tries = 0;
-    while (autoRunning && tries < 8) {
-      tries++;
-      await doPredict(true);
-      if (predMeta && predMeta.heroSum >= 7) {
-        playPredict();
-        burst('#EF4444', 24, 0.35, 3.2);
-        setStatus(`자동 예측 ${tries}회째에 영웅 ${predMeta.heroSum}% 떴어!`, 'win-hero');
-        break;
-      }
-      await new Promise(r => setTimeout(r, 120));
-    }
-    autoRunning = false;
-    elAutoBtn.classList.remove('running');
-    elAutoLbl.textContent = '자동 예측';
-    renderSockets();
   }
 
   async function doStart() {
@@ -1450,7 +1415,7 @@ html, body {
 
   elInvGrid.addEventListener('click', e => {
     const btn = e.target.closest('[data-mat]');
-    if (!btn || busy || autoRunning) return;
+    if (!btn || busy) return;
     const matId = btn.dataset.mat;
     if (getAvail(matId) <= 0) {
       setStatus(`${MAT_MAP[matId].short} 수량이 부족해.`);
@@ -1473,7 +1438,7 @@ html, body {
 
   elMatSockets.addEventListener('click', e => {
     const btn = e.target.closest('.socket.mat[data-idx]');
-    if (!btn || busy || autoRunning) return;
+    if (!btn || busy) return;
     slots.splice(Number(btn.dataset.idx), 1);
     activePresetId = null;
     prediction = null;
@@ -1486,7 +1451,7 @@ html, body {
 
   elPresetList.addEventListener('click', e => {
     const btn = e.target.closest('[data-preset]');
-    if (!btn || busy || autoRunning) return;
+    if (!btn || busy) return;
     const p = PRESETS.find(x => x.id === btn.dataset.preset);
     if (!p) return;
     activePresetId = p.id;
@@ -1501,7 +1466,7 @@ html, body {
   });
 
   elClearBtn.addEventListener('click', () => {
-    if (busy || autoRunning) return;
+    if (busy) return;
     slots = []; activePresetId = null; prediction = null;
     setStatus('연금 재료로 최소 희귀 2개 고급 1개 이상을 등록해주세요.');
     renderInv();
@@ -1510,7 +1475,6 @@ html, body {
   });
 
   elPredictBtn.addEventListener('click', () => doPredict(false));
-  elAutoBtn.addEventListener('click', toggleAutoPredict);
   elStartBtn.addEventListener('click', doStart);
   elResetStats.addEventListener('click', () => {
     stats.total = 0; stats.hero = 0; stats.logs = []; adena = 32080794;
