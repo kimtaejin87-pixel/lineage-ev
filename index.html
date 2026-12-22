@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>리니지 기댓값 계산기</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #000000;
+  --on-key: #FFFFFF;
+  --green: #16A34A;
+  --amber: #D97706;
+  --red: #DC2626;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --green: #4ADE80;
+    --amber: #FBBF24;
+    --red: #F87171;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .wrap {
+    padding: 24px 24px calc(40px + env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .span-all {
+    grid-column: 1 / -1;
+  }
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.hero {
+  background: radial-gradient(120% 140% at 15% 10%, #4C3DB8 0%, #1F2557 52%, #11131D 100%);
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 22px 20px 20px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.hero-label {
+  font-size: 13px;
+  color: rgb(255 255 255 / .72);
+}
+
+.hero-formula {
+  font-size: 12px;
+  color: rgb(255 255 255 / .72);
+  background: rgb(255 255 255 / .12);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.hero-value {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 18px;
+  word-break: break-all;
+}
+
+.hero-value .unit {
+  font-size: 20px;
+  font-weight: 500;
+  color: rgb(255 255 255 / .72);
+  flex-shrink: 0;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hero-stat {
+  background: rgb(255 255 255 / .12);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.hero-stat-label {
+  font-size: 12px;
+  color: rgb(255 255 255 / .72);
+  margin-bottom: 4px;
+}
+
+.hero-stat-num {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hero-stat-sub {
+  font-size: 12px;
+  color: rgb(255 255 255 / .72);
+  margin-top: 2px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 14px;
+  text-wrap: balance;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-title-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.field-group {
+  margin-bottom: 16px;
+}
+.field-group:last-child {
+  margin-bottom: 0;
+}
+
+.field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-box {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  background: var(--fill);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  transition: box-shadow 140ms ease-out;
+}
+
+.input-box:focus-within {
+  box-shadow: 0 0 0 2px var(--key);
+}
+
+.input-box input[type="number"],
+.input-box input[type="text"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+
+.input-box input::placeholder {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.input-unit {
+  font-size: 14px;
+  color: var(--quiet);
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.unit-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--fill);
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.unit-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out, background 120ms ease-out;
+}
+
+.unit-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.unit-btn:active {
+  transform: scale(.96);
+}
+
+.chip-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.chip-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.chip:active {
+  transform: scale(.96);
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.step-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+.step-btn:active {
+  transform: scale(.96);
+}
+
+.btn-main {
+  appearance: none;
+  border: 0;
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.btn-main:active {
+  transform: scale(.97);
+}
+
+.btn-sub {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 120ms ease-out;
+}
+
+.btn-sub:active {
+  transform: scale(.97);
+}
+
+.btn-icon {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 120ms ease-out;
+}
+
+.btn-icon:active {
+  transform: scale(.95);
+}
+
+.glyph {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 36px;
+  background: transparent;
+  margin: 4px 0 0;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--key);
+  margin-top: -9px;
+  transition: transform 120ms ease-out;
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.cum-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cum-big {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.cum-big .unit {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--quiet);
+  margin-left: 2px;
+}
+
+.cum-cost {
+  font-size: 14px;
+  color: var(--quiet);
+  text-align: right;
+}
+
+.bar-track {
+  width: 100%;
+  height: 10px;
+  background: var(--fill);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--key);
+  transition: width 180ms ease-out;
+}
+
+.table-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 120ms ease-out, transform 120ms ease-out;
+}
+
+.table-row:active {
+  transform: scale(.99);
+}
+
+.table-row.is-avg {
+  background: var(--fill);
+  font-weight: 700;
+}
+
+.table-pct {
+  font-weight: 600;
+}
+
+.table-tries {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.table-row.is-avg .table-tries {
+  color: var(--text);
+}
+
+.table-cost {
+  font-weight: 700;
+  text-align: right;
+}
+
+.sim-display {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+
+.sim-status {
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+  flex-shrink: 0;
+}
+.sim-dot.ok { background: var(--green); }
+.sim-dot.fail { background: var(--red); }
+
+.sim-meta {
+  font-size: 13px;
+  color: var(--quiet);
+  margin-top: 2px;
+}
+
+.sim-cost {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.sim-cost-num {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sim-cost-sub {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.sim-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 6px 6px 6px 14px;
+}
+
+.saved-tap {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.saved-name {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-detail {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 1px;
+}
+
+.saved-add {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.saved-empty {
+  font-size: 13px;
+  color: var(--quiet);
+  padding: 6px 2px;
+}
+
+.note-line {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero span-all" aria-live="polite">
+    <div class="hero-top">
+      <div class="hero-label">평균 필요 재화</div>
+      <div class="hero-formula" id="formulaPill">100 ÷ 40 = 2.5회</div>
+    </div>
+    <div class="hero-value">
+      <span id="avgCostText">1,250</span>
+      <span class="unit" id="heroUnit">개</span>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-label">평균 시행횟수</div>
+        <div class="hero-stat-num" id="avgTriesText">2.50회</div>
+        <div class="hero-stat-sub" id="avgTriesFormula">1 ÷ 0.4</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">평균 횟수 안에 성공</div>
+        <div class="hero-stat-num" id="avgChanceText">78.4%</div>
+        <div class="hero-stat-sub" id="avgChanceSub">3회 기준 (1,500개)</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="col">
+    <section class="card">
+      <div class="card-title">
+        <span>확률 · 재화 입력</span>
+        <div class="unit-toggle" role="group" aria-label="단위 선택">
+          <button type="button" class="unit-btn active" data-unit="개">개</button>
+          <button type="button" class="unit-btn" data-unit="다이아">다이아</button>
+          <button type="button" class="unit-btn" data-unit="아데나">아데나</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="chip-strip" id="presetStrip">
+          <button type="button" class="chip" data-p="40" data-c="500">40% · 500</button>
+          <button type="button" class="chip" data-p="30" data-c="50">30% · 50</button>
+          <button type="button" class="chip" data-p="20" data-c="100">20% · 100</button>
+          <button type="button" class="chip" data-p="10" data-c="100">10% · 100</button>
+          <button type="button" class="chip" data-p="5" data-c="100">5% · 100</button>
+          <button type="button" class="chip" data-p="1" data-c="100">1% · 100</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-header">
+          <label class="field-label" for="probInput">성공 확률</label>
+          <span class="field-label" id="probRatioText">약 2.5번 중 1번</span>
+        </div>
+        <div class="input-box">
+          <input id="probInput" type="number" inputmode="decimal" min="0.01" max="100" step="0.1" value="40">
+          <span class="input-unit">%</span>
+        </div>
+        <input id="probRange" type="range" min="1" max="100" step="1" value="40" aria-label="성공 확률 조절">
+      </div>
+
+      <div class="field-group">
+        <div class="field-header">
+          <label class="field-label" for="costInput">1회 필요 재화</label>
+        </div>
+        <div class="input-box">
+          <input id="costInput" type="number" inputmode="numeric" min="0" step="1" value="500">
+          <span class="input-unit" id="costUnit">개</span>
+        </div>
+        <div class="step-row">
+          <button type="button" class="step-btn" data-add="10">+10</button>
+          <button type="button" class="step-btn" data-add="50">+50</button>
+          <button type="button" class="step-btn" data-add="100">+100</button>
+          <button type="button" class="step-btn" data-add="1000">+1,000</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>직접 눌러보기</span>
+        <span class="card-title-sub" id="simRateLabel">40% · 1회 500개</span>
+      </div>
+      <div class="sim-display">
+        <div>
+          <div class="sim-status">
+            <span class="sim-dot" id="simDot"></span>
+            <span id="simStatusText">시도 전</span>
+          </div>
+          <div class="sim-meta" id="simMetaText">누르면 확률대로 굴려 봐요</div>
+        </div>
+        <div class="sim-cost">
+          <div class="sim-cost-num" id="simCostText">0</div>
+          <div class="sim-cost-sub" id="simTriesText">0회</div>
+        </div>
+      </div>
+      <div class="sim-actions">
+        <button type="button" class="btn-main" id="simOnceBtn">1회 시도</button>
+        <button type="button" class="btn-sub" id="simUntilBtn">성공할 때까지</button>
+        <button type="button" class="btn-icon" id="simResetBtn" aria-label="초기화">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <div class="card-title">
+        <span>n번 안에 성공할 확률</span>
+        <span class="card-title-sub" id="nLabelSub">3회 기준</span>
+      </div>
+      <div class="cum-summary">
+        <div class="cum-big"><span id="cumPctText">78.4</span><span class="unit">%</span></div>
+        <div class="cum-cost" id="cumCostText">총 1,500개</div>
+      </div>
+      <div class="bar-track" aria-hidden="true">
+        <div class="bar-fill" id="cumBar" style="width: 78.4%;"></div>
+      </div>
+      <div class="field-group">
+        <div class="field-header">
+          <label class="field-label" for="triesInput">시도 횟수 (n)</label>
+          <span class="field-label" id="failPctText">연속 실패 21.6%</span>
+        </div>
+        <div class="input-box">
+          <input id="triesInput" type="number" inputmode="numeric" min="1" max="10000" step="1" value="3">
+          <span class="input-unit">회</span>
+        </div>
+        <input id="triesRange" type="range" min="1" max="20" step="1" value="3" aria-label="시도 횟수 조절">
+      </div>
+
+      <div class="card-title" style="margin-top: 18px; margin-bottom: 8px;">
+        <span>목표 확률별 필요 재화</span>
+        <span class="card-title-sub">줄 탭하면 적용</span>
+      </div>
+      <div class="table-list" id="targetTable"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>자주 쓰는 계산</span>
+        <span class="card-title-sub" id="savedCount">0개</span>
+      </div>
+      <div class="saved-add">
+        <div class="input-box" style="height: 44px;">
+          <input id="saveNameInput" type="text" maxlength="20" placeholder="이름 (예: 무기 7강)" style="font-size: 14px; font-weight: 500;">
+        </div>
+        <button type="button" class="btn-main" id="saveBtn" style="min-height: 44px; font-size: 14px; flex-shrink: 0;">저장</button>
+      </div>
+      <div class="saved-list" id="savedList"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LS_KEY_PREFIX = 'ev_preset_';
+  const LS_LAST_PROB = 'ev_last_prob';
+  const LS_LAST_COST = 'ev_last_cost';
+  const LS_LAST_UNIT = 'ev_last_unit';
+
+  const probInput = document.getElementById('probInput');
+  const probRange = document.getElementById('probRange');
+  const costInput = document.getElementById('costInput');
+  const triesInput = document.getElementById('triesInput');
+  const triesRange = document.getElementById('triesRange');
+  const unitBtns = Array.from(document.querySelectorAll('.unit-btn'));
+  const presetBtns = Array.from(document.querySelectorAll('#presetStrip .chip'));
+  const stepBtns = Array.from(document.querySelectorAll('.step-btn'));
+
+  const formulaPill = document.getElementById('formulaPill');
+  const avgCostText = document.getElementById('avgCostText');
+  const heroUnit = document.getElementById('heroUnit');
+  const avgTriesText = document.getElementById('avgTriesText');
+  const avgTriesFormula = document.getElementById('avgTriesFormula');
+  const avgChanceText = document.getElementById('avgChanceText');
+  const avgChanceSub = document.getElementById('avgChanceSub');
+  const probRatioText = document.getElementById('probRatioText');
+  const costUnit = document.getElementById('costUnit');
+
+  const nLabelSub = document.getElementById('nLabelSub');
+  const cumPctText = document.getElementById('cumPctText');
+  const cumCostText = document.getElementById('cumCostText');
+  const cumBar = document.getElementById('cumBar');
+  const failPctText = document.getElementById('failPctText');
+  const targetTable = document.getElementById('targetTable');
+
+  const simRateLabel = document.getElementById('simRateLabel');
+  const simDot = document.getElementById('simDot');
+  const simStatusText = document.getElementById('simStatusText');
+  const simMetaText = document.getElementById('simMetaText');
+  const simCostText = document.getElementById('simCostText');
+  const simTriesText = document.getElementById('simTriesText');
+  const simOnceBtn = document.getElementById('simOnceBtn');
+  const simUntilBtn = document.getElementById('simUntilBtn');
+  const simResetBtn = document.getElementById('simResetBtn');
+
+  const saveNameInput = document.getElementById('saveNameInput');
+  const saveBtn = document.getElementById('saveBtn');
+  const savedList = document.getElementById('savedList');
+  const savedCount = document.getElementById('savedCount');
+
+  let state = {
+    prob: 40,
+    cost: 500,
+    unit: '개',
+    tries: 3,
+    simTries: 0,
+    simDone: false,
+    simLastOk: null
+  };
+
+  function safeGet(k) {
+    try { return localStorage.getItem(k); } catch (_) { return null; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch (_) {}
+  }
+  function safeRemove(k) {
+    try { localStorage.removeItem(k); } catch (_) {}
+  }
+
+  function loadInitial() {
+    const lp = parseFloat(safeGet(LS_LAST_PROB));
+    const lc = parseFloat(safeGet(LS_LAST_COST));
+    const lu = safeGet(LS_LAST_UNIT);
+    if (Number.isFinite(lp) && lp > 0 && lp <= 100) state.prob = lp;
+    if (Number.isFinite(lc) && lc >= 0) state.cost = lc;
+    if (lu && ['개', '다이아', '아데나'].includes(lu)) state.unit = lu;
+
+    probInput.value = state.prob;
+    probRange.value = Math.min(100, Math.max(1, Math.round(state.prob)));
+    costInput.value = state.cost;
+    state.tries = Math.max(1, Math.ceil(100 / state.prob));
+    triesInput.value = state.tries;
+    syncTriesRange();
+    syncUnitButtons();
+  }
+
+  function fmtNum(n) {
+    if (!Number.isFinite(n)) return '-';
+    if (Math.abs(n) >= 100) return Math.round(n).toLocaleString('ko-KR');
+    return (Math.round(n * 100) / 100).toLocaleString('ko-KR');
+  }
+
+  function fmtInt(n) {
+    return Math.round(n).toLocaleString('ko-KR');
+  }
+
+  function fmtPct(p) {
+    const v = p * 100;
+    if (v >= 99.95 && p < 1) return '99.9';
+    if (v < 0.1 && v > 0) return v.toFixed(2);
+    return (Math.round(v * 10) / 10).toFixed(1);
+  }
+
+  function syncUnitButtons() {
+    unitBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.unit === state.unit);
+    });
+    heroUnit.textContent = state.unit;
+    costUnit.textContent = state.unit;
+  }
+
+  function syncPresetActive() {
+    presetBtns.forEach(btn => {
+      const p = parseFloat(btn.dataset.p);
+      const c = parseFloat(btn.dataset.c);
+      btn.classList.toggle('active', p === state.prob && c === state.cost);
+    });
+  }
+
+  function syncTriesRange() {
+    const avg = 100 / Math.max(0.01, state.prob);
+    const maxR = Math.min(500, Math.max(10, Math.ceil(avg * 4)));
+    triesRange.max = String(maxR);
+    triesRange.value = String(Math.min(maxR, Math.max(1, state.tries)));
+  }
+
+  function updateAll() {
+    const pPct = Math.min(100, Math.max(0.01, state.prob));
+    const p = pPct / 100;
+    const cost = Math.max(0, state.cost);
+    const avgTries = 1 / p;
+    const avgCost = avgTries * cost;
+
+    formulaPill.textContent = `100 ÷ ${fmtNum(pPct)} = ${fmtNum(avgTries)}회`;
+    avgCostText.textContent = fmtInt(avgCost);
+    avgTriesText.textContent = `${avgTries >= 100 ? fmtInt(avgTries) : avgTries.toFixed(2)}회`;
+    avgTriesFormula.textContent = `1 ÷ ${Number(p.toFixed(4))}`;
+    probRatioText.textContent = pPct >= 100 ? '무조건 성공' : `약 ${fmtNum(avgTries)}번 중 1번`;
+
+    const avgCeil = Math.max(1, Math.ceil(avgTries));
+    const avgChance = 1 - Math.pow(1 - p, avgCeil);
+    avgChanceText.textContent = `${fmtPct(avgChance)}%`;
+    avgChanceSub.textContent = `${fmtInt(avgCeil)}회 기준 (${fmtInt(avgCeil * cost)}${state.unit})`;
+
+    const n = Math.max(1, Math.round(state.tries));
+    const failProb = p >= 1 ? 0 : Math.pow(1 - p, n);
+    const succProb = 1 - failProb;
+    const pctStr = fmtPct(succProb);
+    nLabelSub.textContent = `${fmtInt(n)}회 기준`;
+    cumPctText.textContent = pctStr;
+    cumCostText.textContent = `총 ${fmtInt(n * cost)}${state.unit}`;
+    cumBar.style.width = `${Math.min(100, Math.max(0, succProb * 100))}%`;
+    failPctText.textContent = `연속 실패 ${fmtPct(failProb)}%`;
+
+    simRateLabel.textContent = `${fmtNum(pPct)}% · 1회 ${fmtInt(cost)}${state.unit}`;
+    updateSimView();
+    renderTargetTable(p, cost, avgTries);
+    syncPresetActive();
+  }
+
+  function renderTargetTable(p, cost, avgTries) {
+    const targets = [
+      { label: '50%', prob: 0.5 },
+      { label: '평균', tries: Math.max(1, Math.ceil(avgTries)), isAvg: true },
+      { label: '80%', prob: 0.8 },
+      { label: '90%', prob: 0.9 },
+      { label: '95%', prob: 0.95 },
+      { label: '99%', prob: 0.99 }
+    ];
+
+    targetTable.innerHTML = '';
+    targets.forEach(t => {
+      let tries;
+      if (t.isAvg) {
+        tries = t.tries;
+      } else if (p >= 1) {
+        tries = 1;
+      } else {
+        tries = Math.max(1, Math.ceil(Math.log(1 - t.prob) / Math.log(1 - p)));
+      }
+      const actualPct = 1 - Math.pow(1 - p, tries);
+      const row = document.createElement('div');
+      row.className = 'table-row' + (t.isAvg ? ' is-avg' : '');
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+
+      const c1 = document.createElement('div');
+      c1.className = 'table-pct';
+      c1.textContent = t.isAvg ? `평균` : `${t.label} 이상`;
+
+      const c2 = document.createElement('div');
+      c2.className = 'table-tries';
+      c2.textContent = t.isAvg
+        ? `${fmtInt(tries)}회 (${fmtPct(actualPct)}%)`
+        : `${fmtInt(tries)}회`;
+
+      const c3 = document.createElement('div');
+      c3.className = 'table-cost';
+      c3.textContent = `${fmtInt(tries * cost)}${state.unit}`;
+
+      row.append(c1, c2, c3);
+      const apply = () => {
+        state.tries = tries;
+        triesInput.value = String(tries);
+        syncTriesRange();
+        updateAll();
+      };
+      row.addEventListener('click', apply);
+      row.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          apply();
+        }
+      });
+      targetTable.appendChild(row);
+    });
+  }
+
+  function updateSimView() {
+    const spent = state.simTries * state.cost;
+    simCostText.textContent = `${fmtInt(spent)}${state.unit}`;
+    simTriesText.textContent = `${fmtInt(state.simTries)}회`;
+    simDot.className = 'sim-dot';
+
+    if (state.simTries === 0) {
+      simStatusText.textContent = '시도 전';
+      simMetaText.textContent = '버튼 눌러서 확률대로 굴려 봐요';
+    } else if (state.simLastOk) {
+      simDot.classList.add('ok');
+      const avg = 100 / Math.max(0.01, state.prob);
+      const diff = state.simTries <= Math.round(avg) ? '평균보다 잘 뜸' : '평균보다 좀 더 씀';
+      simStatusText.textContent = `${fmtInt(state.simTries)}회 만에 성공`;
+      simMetaText.textContent = `${diff} (평균 ${fmtNum(avg)}회)`;
+    } else {
+      simDot.classList.add('fail');
+      simStatusText.textContent = '실패';
+      simMetaText.textContent = `${fmtInt(state.simTries)}연속 실패 중`;
+    }
+  }
+
+  function resetSim() {
+    state.simTries = 0;
+    state.simDone = false;
+    state.simLastOk = null;
+    updateSimView();
+  }
+
+  function rollOnce() {
+    if (state.simDone) {
+      state.simTries = 0;
+      state.simDone = false;
+    }
+    const ok = Math.random() < (Math.min(100, Math.max(0.01, state.prob)) / 100);
+    state.simTries += 1;
+    state.simLastOk = ok;
+    if (ok) state.simDone = true;
+    updateSimView();
+  }
+
+  function rollUntilSuccess() {
+    if (state.simDone) {
+      state.simTries = 0;
+      state.simDone = false;
+    }
+    const p = Math.min(100, Math.max(0.01, state.prob)) / 100;
+    const cap = 100000;
+    let tries = state.simTries;
+    let ok = false;
+    for (let i = 0; i < cap; i++) {
+      tries += 1;
+      if (Math.random() < p) {
+        ok = true;
+        break;
+      }
+    }
+    state.simTries = tries;
+    state.simLastOk = ok;
+    state.simDone = ok;
+    updateSimView();
+  }
+
+  function listSaved() {
+    const items = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(LS_KEY_PREFIX)) {
+          try {
+            const obj = JSON.parse(localStorage.getItem(k));
+            if (obj && Number.isFinite(obj.prob) && Number.isFinite(obj.cost)) {
+              items.push({ key: k, ...obj });
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return items;
+  }
+
+  function renderSaved() {
+    const items = listSaved();
+    savedCount.textContent = `${items.length}개`;
+    savedList.innerHTML = '';
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'saved-empty';
+      empty.textContent = '아직 저장한 계산이 없어. 자주 보는 확률을 저장해 둬!';
+      savedList.appendChild(empty);
+      return;
+    }
+    items.forEach(item => {
+      const avg = (100 / Math.max(0.01, item.prob)) * item.cost;
+      const unit = item.unit || '개';
+      const wrap = document.createElement('div');
+      wrap.className = 'saved-item';
+
+      const tap = document.createElement('button');
+      tap.type = 'button';
+      tap.className = 'saved-tap';
+      const nm = document.createElement('div');
+      nm.className = 'saved-name';
+      nm.textContent = item.name || `${fmtNum(item.prob)}% · ${fmtInt(item.cost)}${unit}`;
+      const dt = document.createElement('div');
+      dt.className = 'saved-detail';
+      dt.textContent = `${fmtNum(item.prob)}% · 1회 ${fmtInt(item.cost)}${unit} → 평균 ${fmtInt(avg)}${unit}`;
+      tap.append(nm, dt);
+      tap.addEventListener('click', () => {
+        state.prob = item.prob;
+        state.cost = item.cost;
+        state.unit = unit;
+        probInput.value = String(item.prob);
+        probRange.value = String(Math.min(100, Math.max(1, Math.round(item.prob))));
+        costInput.value = String(item.cost);
+        state.tries = Math.max(1, Math.ceil(100 / item.prob));
+        triesInput.value = String(state.tries);
+        syncUnitButtons();
+        syncTriesRange();
+        safeSet(LS_LAST_PROB, state.prob);
+        safeSet(LS_LAST_COST, state.cost);
+        safeSet(LS_LAST_UNIT, state.unit);
+        resetSim();
+        updateAll();
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn-icon';
+      del.style.background = 'transparent';
+      del.setAttribute('aria-label', '삭제');
+      del.innerHTML = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+      del.addEventListener('click', () => {
+        safeRemove(item.key);
+        renderSaved();
+      });
+
+      wrap.append(tap, del);
+      savedList.appendChild(wrap);
+    });
+  }
+
+  probInput.addEventListener('input', () => {
+    const v = parseFloat(probInput.value);
+    if (Number.isFinite(v) && v > 0) {
+      state.prob = Math.min(100, Math.max(0.01, v));
+      probRange.value = String(Math.min(100, Math.max(1, Math.round(state.prob))));
+      safeSet(LS_LAST_PROB, state.prob);
+      syncTriesRange();
+      resetSim();
+      updateAll();
+    }
+  });
+
+  probRange.addEventListener('input', () => {
+    state.prob = parseFloat(probRange.value);
+    probInput.value = String(state.prob);
+    safeSet(LS_LAST_PROB, state.prob);
+    syncTriesRange();
+    resetSim();
+    updateAll();
+  });
+
+  costInput.addEventListener('input', () => {
+    const v = parseFloat(costInput.value);
+    if (Number.isFinite(v) && v >= 0) {
+      state.cost = v;
+      safeSet(LS_LAST_COST, state.cost);
+      updateAll();
+    }
+  });
+
+  triesInput.addEventListener('input', () => {
+    const v = parseInt(triesInput.value, 10);
+    if (Number.isFinite(v) && v >= 1) {
+      state.tries = Math.min(10000, v);
+      syncTriesRange();
+      updateAll();
+    }
+  });
+
+  triesRange.addEventListener('input', () => {
+    state.tries = parseInt(triesRange.value, 10);
+    triesInput.value = String(state.tries);
+    updateAll();
+  });
+
+  unitBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.unit = btn.dataset.unit;
+      safeSet(LS_LAST_UNIT, state.unit);
+      syncUnitButtons();
+      updateAll();
+    });
+  });
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.prob = parseFloat(btn.dataset.p);
+      state.cost = parseFloat(btn.dataset.c);
+      probInput.value = String(state.prob);
+      probRange.value = String(Math.min(100, Math.max(1, Math.round(state.prob))));
+      costInput.value = String(state.cost);
+      state.tries = Math.max(1, Math.ceil(100 / state.prob));
+      triesInput.value = String(state.tries);
+      safeSet(LS_LAST_PROB, state.prob);
+      safeSet(LS_LAST_COST, state.cost);
+      syncTriesRange();
+      resetSim();
+      updateAll();
+    });
+  });
+
+  stepBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const add = parseInt(btn.dataset.add, 10);
+      state.cost = Math.max(0, state.cost + add);
+      costInput.value = String(state.cost);
+      safeSet(LS_LAST_COST, state.cost);
+      updateAll();
+    });
+  });
+
+  simOnceBtn.addEventListener('click', rollOnce);
+  simUntilBtn.addEventListener('click', rollUntilSuccess);
+  simResetBtn.addEventListener('click', resetSim);
+
+  saveBtn.addEventListener('click', () => {
+    const rawName = saveNameInput.value.trim();
+    const name = rawName || `${fmtNum(state.prob)}% · ${fmtInt(state.cost)}${state.unit}`;
+    const key = LS_KEY_PREFIX + Date.now();
+    safeSet(key, JSON.stringify({
+      name,
+      prob: state.prob,
+      cost: state.cost,
+      unit: state.unit,
+      ts: Date.now()
+    }));
+    saveNameInput.value = '';
+    renderSaved();
+  });
+
+  loadInitial();
+  updateAll();
+  renderSaved();
+})();
+</script>
+</body>
+</html>
