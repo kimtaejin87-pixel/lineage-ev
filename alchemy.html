@@ -615,18 +615,23 @@ html, body {
 }
 .stat-mini-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 5px;
 }
 .stat-mini {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 6px;
-  padding: 6px 8px;
+  padding: 6px 6px;
+  text-align: center;
 }
 .stat-mini .sm-k { font-size: 9.5px; color: var(--muted); }
 .stat-mini .sm-v { font-size: 13.5px; font-weight: 800; color: #F4E7CF; margin-top: 1px; }
+.stat-mini .sm-v.legend { color: #C084FC; }
 .stat-mini .sm-v.hero { color: #FF7B7B; }
+.stat-mini .sm-v.rare { color: #60A5FA; }
+.stat-mini .sm-v.uncommon { color: #4ADE80; }
+.stat-mini .sm-v.common { color: #D1D5DB; }
 
 .log-list {
   list-style: none;
@@ -656,6 +661,7 @@ html, body {
   color: #FFF;
   margin-right: 4px;
 }
+.log-tag.legend { background: var(--g-legend); }
 .log-tag.hero { background: var(--g-hero); }
 .log-tag.rare { background: var(--g-rare); }
 .log-tag.uncommon { background: var(--g-uncommon); }
@@ -846,12 +852,28 @@ html, body {
           </div>
           <div class="stat-mini-grid">
             <div class="stat-mini">
-              <div class="sm-k">시도 / 영웅</div>
-              <div class="sm-v hero" id="stHero">0 / 0</div>
+              <div class="sm-k">총 시도</div>
+              <div class="sm-v" id="stTotal">0</div>
             </div>
             <div class="stat-mini">
-              <div class="sm-k">내 영웅률</div>
-              <div class="sm-v" id="stRate">-</div>
+              <div class="sm-k">전설</div>
+              <div class="sm-v legend" id="stLegend">0</div>
+            </div>
+            <div class="stat-mini">
+              <div class="sm-k">영웅</div>
+              <div class="sm-v hero" id="stHero">0</div>
+            </div>
+            <div class="stat-mini">
+              <div class="sm-k">희귀</div>
+              <div class="sm-v rare" id="stRare">0</div>
+            </div>
+            <div class="stat-mini">
+              <div class="sm-k">고급</div>
+              <div class="sm-v uncommon" id="stUncommon">0</div>
+            </div>
+            <div class="stat-mini">
+              <div class="sm-k">일반</div>
+              <div class="sm-v common" id="stCommon">0</div>
             </div>
           </div>
           <ul class="log-list" id="logList">
@@ -985,7 +1007,7 @@ html, body {
   let soundOn = true;
   let audioCtx = null;
   let adena = 32080794;
-  const stats = { total: 0, hero: 0, logs: [] };
+  const stats = { total: 0, legend: 0, hero: 0, rare: 0, uncommon: 0, common: 0, logs: [] };
 
   function syncSlotsFromUids() {
     slots = slotUids.map(uid => {
@@ -1009,8 +1031,12 @@ html, body {
   const elClearBtn = document.getElementById('clearBtn');
   const elPredictBtn = document.getElementById('predictBtn');
   const elStartBtn = document.getElementById('startBtn');
+  const elStTotal = document.getElementById('stTotal');
+  const elStLegend = document.getElementById('stLegend');
   const elStHero = document.getElementById('stHero');
-  const elStRate = document.getElementById('stRate');
+  const elStRare = document.getElementById('stRare');
+  const elStUncommon = document.getElementById('stUncommon');
+  const elStCommon = document.getElementById('stCommon');
   const elLogList = document.getElementById('logList');
   const elResetStats = document.getElementById('resetStatsBtn');
 
@@ -1111,7 +1137,10 @@ html, body {
   };
   const playTick = (p) => tone(520 - p * 220, 0.04, 'square', 0.026);
   const playResult = (g) => {
-    if (g === 'hero') {
+    if (g === 'legend') {
+      tone(146.83, 1.0, 'sawtooth', 0.06);
+      [587.33, 739.99, 880, 1174.66, 1479.98, 1760].forEach((f, i) => tone(f, 0.55, 'triangle', 0.095, i * 0.065));
+    } else if (g === 'hero') {
       tone(130.81, 0.85, 'sawtooth', 0.05);
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.5, 'triangle', 0.088, i * 0.065));
     } else if (g === 'rare') {
@@ -1271,8 +1300,12 @@ html, body {
   function renderPresets() {}
 
   function renderStats() {
-    elStHero.textContent = `${stats.total} / ${stats.hero}`;
-    elStRate.textContent = stats.total > 0 ? `${((stats.hero / stats.total) * 100).toFixed(1)}%` : '-';
+    elStTotal.textContent = stats.total;
+    elStLegend.textContent = stats.legend;
+    elStHero.textContent = stats.hero;
+    elStRare.textContent = stats.rare;
+    elStUncommon.textContent = stats.uncommon;
+    elStCommon.textContent = stats.common;
     if (stats.logs.length === 0) {
       elLogList.innerHTML = `<li class="log-empty">아직 연금 기록이 없어</li>`;
       return;
@@ -1352,7 +1385,13 @@ html, body {
 
     elStage.classList.remove('flash-hero', 'flash-rare', 'shake');
     void elStage.offsetWidth;
-    if (win.grade === 'hero') {
+    if (win.grade === 'legend') {
+      elStage.classList.add('flash-hero', 'shake');
+      burst('#A855F7', 65, 0.34, 6.2);
+      burst('#FACC15', 36, 0.34, 4.4);
+      navigator.vibrate?.([45, 30, 80]);
+      setStatus(`👑 전설 [${win.name}] 획득!! (${win.prob}%)`, 'win-hero');
+    } else if (win.grade === 'hero') {
       elStage.classList.add('flash-hero', 'shake');
       burst('#EF4444', 56, 0.34, 5.8);
       burst('#FACC15', 30, 0.34, 4.0);
@@ -1368,7 +1407,7 @@ html, body {
     }
 
     stats.total++;
-    if (win.grade === 'hero') stats.hero++;
+    if (stats[win.grade] !== undefined) stats[win.grade]++;
     stats.logs.unshift({ grade: win.grade, name: win.name, prob: win.prob });
     if (stats.logs.length > 25) stats.logs.pop();
     renderStats();
@@ -1462,7 +1501,8 @@ html, body {
   elPredictBtn.addEventListener('click', () => doPredict(false));
   elStartBtn.addEventListener('click', doStart);
   elResetStats.addEventListener('click', () => {
-    stats.total = 0; stats.hero = 0; stats.logs = []; adena = 32080794;
+    stats.total = 0; stats.legend = 0; stats.hero = 0; stats.rare = 0; stats.uncommon = 0; stats.common = 0;
+    stats.logs = []; adena = 32080794;
     invItems = createInitialInventory();
     slotUids = [];
     syncSlotsFromUids();
