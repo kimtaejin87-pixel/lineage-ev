@@ -330,6 +330,28 @@ html, body {
 }
 
 .socket svg { width: 58%; height: 58%; }
+.socket img.item-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.socket .s-plus {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #FFF6DC;
+  background: linear-gradient(180deg, #3B2814, #1A1108);
+  border: 1px solid rgba(240, 207, 160, 0.72);
+  padding: 0 4px;
+  border-radius: 999px;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px #000;
+  z-index: 5;
+}
 .socket .s-prob {
   position: absolute;
   bottom: -17px;
@@ -554,12 +576,25 @@ html, body {
 }
 .inv-cell:active { transform: scale(0.93); }
 .inv-cell svg { width: 52%; height: 52%; }
+.inv-cell img.item-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  display: block;
+}
 .inv-cell .ic-name {
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1.05;
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.2;
   text-align: center;
   white-space: nowrap;
+  padding: 2px 1px;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.88) 45%);
+  color: #FFF6DC;
+  border-radius: 0 0 4px 4px;
 }
 .inv-cell[data-grade="uncommon"] { border-color: rgba(34, 197, 94, 0.58); box-shadow: inset 0 0 12px rgba(34, 197, 94, 0.16); }
 .inv-cell[data-grade="rare"] { border-color: rgba(59, 130, 246, 0.65); box-shadow: inset 0 0 12px rgba(59, 130, 246, 0.18); }
@@ -897,33 +932,37 @@ html, body {
 
 <script>
 (function() {
-  const ICONS = {
-    sword: (c) => `<svg viewBox="0 0 24 24" fill="none"><path d="M18.5 3.5L13 9l-2 2-5.5 5.5 2 2L13 13l2-2 5.5-5.5-2-2Z" fill="${c}" fill-opacity=".34" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 14l4 4M4.5 19.5l3-3" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    armor: (c) => `<svg viewBox="0 0 24 24" fill="none"><path d="M7.5 4.5L4 7.5 6 11l2-1v9.5h8V10l2 1 2-3.5-3.5-3c-1 1.4-2.5 2-4.5 2s-3.5-.6-4.5-2Z" fill="${c}" fill-opacity=".3" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
-    ring: (c) => `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="14" r="5.8" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.9"/><path d="M12 4l2.7 3.2L12 9 9.3 7.2 12 4Z" fill="${c}"/></svg>`,
-    crystal: (c) => `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8L18.2 9 12 21.2 5.8 9 12 2.8Z" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2.8v18.4M5.8 9h12.4" stroke="${c}" stroke-width="1.2" stroke-opacity=".75"/></svg>`,
-    scroll: (c) => `<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="4" width="12" height="16" rx="2" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="1.7"/><path d="M9 9h6M9 12.5h6M9 16h4" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-    pouch: (c) => `<svg viewBox="0 0 24 24" fill="none"><path d="M9 6h6l-1 3c3 1.4 4.5 4.2 4.5 7.2 0 2.7-2 4.3-6.5 4.3s-6.5-1.6-6.5-4.3C5.5 13.2 7 10.4 10 9L9 6Z" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
-    elixir: (c) => `<svg viewBox="0 0 32 32" fill="none">
-      <defs>
-        <radialGradient id="eg-${c.replace('#','')}" cx="45%" cy="42%" r="52%">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-          <stop offset="35%" stop-color="${c}" stop-opacity="0.95"/>
-          <stop offset="100%" stop-color="${c}" stop-opacity="0.35"/>
-        </radialGradient>
-      </defs>
-      <!-- stopper & neck -->
-      <path d="M14 4h4l-0.6 3.5h-2.8L14 4Z" fill="#E8C784"/>
-      <rect x="13.2" y="7.2" width="5.6" height="3.2" rx="1" fill="#B88743" stroke="#F4D79A" stroke-width="0.7"/>
-      <!-- ornate side handle -->
-      <path d="M19.2 9.2c3.5-.8 5.2 1.2 4.2 4.2" stroke="#E8C784" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-      <!-- diamond glass body -->
-      <path d="M16 10.5L24.5 19.2L16 27.8L7.5 19.2L16 10.5Z" fill="url(#eg-${c.replace('#','')})" stroke="#F0CFA0" stroke-width="1.3" stroke-linejoin="round"/>
-      <!-- gold filigree outer frame -->
-      <path d="M16 9.5C21.5 11.2 26 15.2 26 19.2C26 23.2 21.5 27.2 16 28.8C10.5 27.2 6 23.2 6 19.2C6 15.2 10.5 11.2 16 9.5Z" stroke="#E2B96F" stroke-width="1.15" stroke-dasharray="3 2" fill="none"/>
-      <path d="M12.5 16.5L16 13L18.2 15.2" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.2" stroke-linecap="round"/>
-    </svg>`
+  // Painterly RPG item artwork (256x256 fast JPEGs)
+  const ART_IMG = {
+    hero_elixir: './assets/hero_elixir.jpg',
+    rare_elixir: './assets/rare_elixir.jpg',
+    sword: './assets/staff.jpg',
+    armor: './assets/robe.jpg',
+    ring: './assets/ring.jpg',
+    scroll: './assets/grimoire.jpg'
   };
+  const renderArt = (key, alt = '') => `<img class="item-art" src="${ART_IMG[key] || ART_IMG.armor}" alt="${alt}" loading="lazy">`;
+
+  const ICONS = {
+    sword: () => renderArt('sword', '지팡이'),
+    armor: () => renderArt('armor', '방어구'),
+    ring: () => renderArt('ring', '장신구'),
+    scroll: () => renderArt('scroll', '마력서'),
+    elixir: (c) => c === '#EF4444' ? renderArt('hero_elixir', '영웅 비약') : renderArt('rare_elixir', '희귀 비약')
+  };
+
+  function rollEnhancement(item) {
+    // Accessories (ring, 목걸이, 반지, 귀걸이, 벨트): +1 ~ +3
+    if (item.icon === 'ring' || /반지|목걸이|귀걸이|벨트/.test(item.name)) {
+      return 1 + Math.floor(Math.random() * 3);
+    }
+    // Weapons (sword / 지팡이): +1 ~ +8
+    if (item.icon === 'sword' || /지팡이/.test(item.name)) {
+      return 1 + Math.floor(Math.random() * 8);
+    }
+    // Armor & Grimoire: +1 ~ +7
+    return 1 + Math.floor(Math.random() * 7);
+  }
 
   const GRADE_KO = { common: '일반', uncommon: '고급', rare: '희귀', hero: '영웅', legend: '전설' };
   const GRADE_COLOR = { common: '#9CA3AF', uncommon: '#22C55E', rare: '#3B82F6', hero: '#EF4444', legend: '#A855F7' };
@@ -1306,7 +1345,8 @@ html, body {
 
     const out = spec.map(s => {
       const it = pickItem(s.grade);
-      return { grade: s.grade, name: it.name, icon: it.icon, prob: s.prob };
+      const plus = rollEnhancement(it);
+      return { grade: s.grade, name: `+${plus} ${it.name}`, icon: it.icon, plus, prob: s.prob };
     });
 
     predMeta = {
@@ -1364,6 +1404,7 @@ html, body {
       const delay = flip ? `animation-delay:${i * 55}ms;` : '';
       return `<div class="${cls.join(' ')}" data-grade="${s.grade}" style="left:${left}%; top:${top}%; ${delay}" title="${s.name}">
         ${ICONS[s.icon](GRADE_COLOR[s.grade])}
+        <span class="s-plus">+${s.plus}</span>
         <span class="s-prob">${s.prob}%</span>
       </div>`;
     }).join('');
