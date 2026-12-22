@@ -656,6 +656,23 @@ html, body {
   cursor: default;
   opacity: 0.42;
 }
+.inv-cell.sell-mode {
+  border-color: rgba(250, 204, 21, 0.85) !important;
+  box-shadow: inset 0 0 14px rgba(250, 204, 21, 0.25);
+}
+.inv-cell.sell-mode::after {
+  content: attr(data-sell-lbl);
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 7px;
+  font-weight: 900;
+  color: #FEF08A;
+  background: rgba(15, 10, 4, 0.9);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  padding: 0 2px;
+  border-radius: 3px;
+}
 .inv-cell.locked-grade {
   cursor: not-allowed;
 }
@@ -947,8 +964,8 @@ html, body {
       <aside class="inv-panel">
         <div>
           <div class="inv-title">
-            <span>연금술 비약</span>
-            <small id="slotCountLbl">0 / 5 등록됨</small>
+            <span>인벤토리</span>
+            <button type="button" class="sound-btn" id="sellModeBtn" style="padding:3px 8px; font-size:10.5px;">💰 판매 OFF</button>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px;">
             <button type="button" class="dock-btn" id="buyHeroBtn" style="min-height:34px; font-size:11px; border-color:rgba(239,68,68,0.65); color:#FFE4E4;">
@@ -1000,7 +1017,7 @@ html, body {
     </div>
   </main>
 
-  <p class="foot-note">10,000 다이아로 시작 · 영웅 비약 1,000다이아 / 희귀 비약 200다이아 (가상 재화)</p>
+  <p class="foot-note">10,000💎 시작 · 구매: 영웅 1,000 / 희귀 200 · 판매: 전 42,000 / 영 2,400 / 희 450 / 고 100 / 일 30</p>
 </div>
 
 <script>
@@ -1167,9 +1184,24 @@ html, body {
   function createInitialInventory() {
     return [];
   }
+  // EV-balanced sell prices (+3.5% ~ +8.1% EV on smart 26~50pt alchemy!)
+  const SELL_PRICE = {
+    legend: 42000,
+    hero: 2400,
+    rare: 450,
+    uncommon: 100,
+    common: 30
+  };
+  function getSellPrice(item) {
+    if (item.id === 'h_elixir') return 1000;
+    if (item.id === 'r_elixir') return 200;
+    return SELL_PRICE[item.grade] || 30;
+  }
+
   let invItems = createInitialInventory();
   let slotUids = []; // uids currently placed in the 5 alchemy sockets
   let slots = [];    // item snapshots matching slotUids
+  let sellMode = false;
   let activePresetId = null;
   let prediction = null;
   let predMeta = null;
@@ -1191,9 +1223,9 @@ html, body {
   const elMatSockets = document.getElementById('matSockets');
   const elStatus = document.getElementById('statusLine');
   const elInvGrid = document.getElementById('invGrid');
+  const elSellModeBtn = document.getElementById('sellModeBtn');
   const elBuyHeroBtn = document.getElementById('buyHeroBtn');
   const elBuyRareBtn = document.getElementById('buyRareBtn');
-  const elSlotCountLbl = document.getElementById('slotCountLbl');
   const elDia = document.getElementById('diaVal');
   const elRestartBtn = document.getElementById('restartBtn');
   const elSoundBtn = document.getElementById('soundBtn');
@@ -1504,7 +1536,6 @@ html, body {
       </div>`;
     }).join('');
 
-    elSlotCountLbl.textContent = `${slots.length} / 5 등록됨`;
     elDia.textContent = fmt(diamonds);
     elPredictBtn.disabled = !(isValid() && !busy);
     elStartBtn.disabled = !(prediction && isValid() && !busy);
@@ -1517,12 +1548,18 @@ html, body {
       const m = getItemMeta(item);
       const inSlot = slotUids.includes(item.uid);
       const usable = m.grade === 'hero' || m.grade === 'rare';
-      const locked = !usable;
+      const locked = !sellMode && !usable;
+      const sellVal = getSellPrice(item);
+      const sellLbl = sellVal >= 1000 ? `${Math.round(sellVal/100)/10}k` : `${sellVal}`;
       const plusHtml = m.plus != null
         ? `<span style="position:absolute;top:2px;left:2px;font-size:8.5px;font-weight:900;color:#FFF6DC;background:rgba(20,14,8,0.88);border:1px solid rgba(240,207,160,0.55);padding:0 3px;border-radius:4px;">+${m.plus}</span>`
         : '';
+      const cls = ['inv-cell'];
+      if (inSlot) cls.push('in-slot');
+      if (sellMode && !inSlot) cls.push('sell-mode');
+      else if (locked) cls.push('locked-grade');
       return `
-        <button type="button" class="inv-cell ${inSlot ? 'in-slot' : ''} ${locked ? 'locked-grade' : ''}" data-grade="${m.grade}" data-uid="${item.uid}" ${(inSlot || locked) ? 'disabled' : ''} title="${locked ? '사용 불가 · ' : ''}${item.name || m.short}">
+        <button type="button" class="${cls.join(' ')}" data-grade="${m.grade}" data-uid="${item.uid}" data-sell-lbl="${sellLbl}" ${(inSlot || locked) ? 'disabled' : ''} title="${sellMode ? `판매 (+💎${fmt(sellVal)}) · ` : (locked ? '사용 불가 · ' : '')}${item.name || m.short}">
           ${ICONS[m.icon](GRADE_COLOR[m.grade])}
           ${plusHtml}
           <span class="ic-name">${m.short}</span>
@@ -1744,6 +1781,18 @@ html, body {
     const uid = btn.dataset.uid;
     const item = invItems.find(x => x.uid === uid);
     if (!item || item.consumed || slotUids.includes(uid)) return;
+    if (sellMode) {
+      const price = getSellPrice(item);
+      item.consumed = true;
+      diamonds += price;
+      tone(660, 0.08, 'triangle', 0.06, 0, 990);
+      tone(990, 0.14, 'sine', 0.06, 0.06, 1320);
+      burst('#FACC15', 14, 0.72, 2.5);
+      setStatus(`${item.name || getItemMeta(item).short} 판매 완료! (+💎${fmt(price)})`, 'win-rare');
+      renderInv();
+      renderSockets();
+      return;
+    }
     if (item.grade !== 'hero' && item.grade !== 'rare') {
       setStatus(`${GRADE_KO[item.grade]} 등급 아이템은 연금 재료로 사용할 수 없어.`);
       return;
@@ -1816,9 +1865,23 @@ html, body {
 
   elPredictBtn.addEventListener('click', () => doPredict(false));
   elStartBtn.addEventListener('click', doStart);
+  elSellModeBtn.addEventListener('click', () => {
+    if (busy) return;
+    sellMode = !sellMode;
+    elSellModeBtn.textContent = sellMode ? '💰 판매 ON' : '💰 판매 OFF';
+    elSellModeBtn.style.borderColor = sellMode ? '#FACC15' : '';
+    elSellModeBtn.style.color = sellMode ? '#FEF08A' : '';
+    setStatus(sellMode ? '판매 모드 ON — 팔고 싶은 템을 눌러 줘!' : '');
+    renderInv();
+  });
+
   function fullRestart() {
     if (busy) return;
     diamonds = 10000;
+    sellMode = false;
+    elSellModeBtn.textContent = '💰 판매 OFF';
+    elSellModeBtn.style.borderColor = '';
+    elSellModeBtn.style.color = '';
     stats.total = 0; stats.legend = 0; stats.hero = 0; stats.rare = 0; stats.uncommon = 0; stats.common = 0;
     stats.logs = [];
     invItems = createInitialInventory();
