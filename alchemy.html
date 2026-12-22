@@ -983,12 +983,12 @@ html, body {
 (function() {
   // Painterly RPG item artwork (256x256 fast JPEGs)
   const ART_IMG = {
-    hero_elixir: './assets/hero_elixir.jpg',
-    rare_elixir: './assets/rare_elixir.jpg',
-    sword: './assets/staff.jpg',
-    armor: './assets/robe.jpg',
-    ring: './assets/ring.jpg',
-    scroll: './assets/grimoire.jpg'
+    hero_elixir: './assets/hero_elixir.jpg?v=2',
+    rare_elixir: './assets/rare_elixir.jpg?v=2',
+    sword: './assets/staff.jpg?v=2',
+    armor: './assets/robe.jpg?v=2',
+    ring: './assets/ring.jpg?v=2',
+    scroll: './assets/grimoire.jpg?v=2'
   };
   const renderArt = (key, alt = '') => `<img class="item-art" src="${ART_IMG[key] || ART_IMG.armor}" alt="${alt}" loading="lazy">`;
 
