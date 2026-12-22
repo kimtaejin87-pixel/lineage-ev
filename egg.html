@@ -157,22 +157,99 @@ html, body {
 }
 
 .egg-svg {
-  width: 148px;
-  height: 176px;
+  width: 168px;
+  height: 184px;
+  overflow: visible;
   filter: drop-shadow(0 16px 26px rgba(251, 191, 36, 0.28));
   transform-origin: center 75%;
 }
 
-.egg-svg.shaking {
-  animation: eggShake 0.36s ease-in-out;
+.egg-half {
+  transform-box: fill-box;
+  transform-origin: center 78%;
+  transition: transform 0.52s cubic-bezier(.16,.84,.32,1), opacity 0.52s ease-out;
 }
 
-@keyframes eggShake {
+.egg-svg.is-broken .egg-left {
+  transform: translate(-52px, 16px) rotate(-38deg);
+  opacity: 0.22;
+}
+.egg-svg.is-broken .egg-right {
+  transform: translate(52px, 16px) rotate(38deg);
+  opacity: 0.22;
+}
+
+.egg-core {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.35);
+  transition: transform 0.4s cubic-bezier(.22,1,.36,1), opacity 0.3s ease-out;
+}
+.egg-svg.is-broken .egg-core {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.egg-svg.shaking-1 {
+  animation: eggShake1 0.44s ease-in-out;
+}
+.egg-svg.shaking-2 {
+  animation: eggShake2 0.48s ease-in-out;
+}
+
+@keyframes eggShake1 {
   0% { transform: rotate(0deg) scale(1); }
-  20% { transform: rotate(-11deg) scale(1.05); }
-  45% { transform: rotate(10deg) scale(1.08); }
-  70% { transform: rotate(-6deg) scale(1.05); }
+  25% { transform: rotate(-9deg) scale(1.03); }
+  55% { transform: rotate(9deg) scale(1.05); }
+  80% { transform: rotate(-5deg) scale(1.03); }
   100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes eggShake2 {
+  0% { transform: rotate(0deg) scale(1.04); }
+  15% { transform: rotate(-14deg) scale(1.08); }
+  35% { transform: rotate(14deg) scale(1.1); }
+  55% { transform: rotate(-12deg) scale(1.11); }
+  75% { transform: rotate(12deg) scale(1.12); }
+  100% { transform: rotate(0deg) scale(1.08); }
+}
+
+.btn-gold:disabled, .btn-glass:disabled, .egg-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+.setting-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.toggle-btn {
+  appearance: none;
+  border: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.toggle-btn.on {
+  background: var(--key);
+  color: var(--on-key);
 }
 
 .result-area {
@@ -472,16 +549,42 @@ html, body {
             <stop offset="68%" stop-color="#D97706"/>
             <stop offset="100%" stop-color="#78350F"/>
           </radialGradient>
+          <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="38%" stop-color="#FEF08A"/>
+            <stop offset="72%" stop-color="#F59E0B" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+          </radialGradient>
           <linearGradient id="eggRim" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.9"/>
             <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.1"/>
             <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.5"/>
           </linearGradient>
+          <clipPath id="clipLeft">
+            <path d="M0 0 H80 L78 46 L70 76 L92 94 L68 122 L90 150 L80 192 H0 Z"/>
+          </clipPath>
+          <clipPath id="clipRight">
+            <path d="M160 0 H80 L78 46 L70 76 L92 94 L68 122 L90 150 L80 192 H160 Z"/>
+          </clipPath>
         </defs>
-        <path d="M80 12 C42 12 16 74 16 118 C16 158 44 180 80 180 C116 180 144 158 144 118 C144 74 118 12 80 12 Z" fill="url(#goldEgg)" stroke="url(#eggRim)" stroke-width="2.5"/>
-        <ellipse cx="56" cy="64" rx="16" ry="28" transform="rotate(-18 56 64)" fill="#FFFFFF" opacity="0.28"/>
-        <path id="crackPath" d="M80 46 L72 74 L92 92 L70 116 L96 138" fill="none" stroke="#451A03" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
-        <path id="crackGlow" d="M80 46 L72 74 L92 92 L70 116 L96 138" fill="none" stroke="#FFFBEB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+
+        <g class="egg-core" id="eggCore">
+          <circle cx="80" cy="108" r="56" fill="url(#coreGlow)"/>
+          <circle cx="80" cy="108" r="24" fill="#FDE047" stroke="#FFFFFF" stroke-width="2.5"/>
+          <text x="80" y="114" text-anchor="middle" font-size="18" font-weight="900" fill="#78350F">A</text>
+        </g>
+
+        <g class="egg-half egg-left" clip-path="url(#clipLeft)">
+          <path d="M80 12 C42 12 16 74 16 118 C16 158 44 180 80 180 C116 180 144 158 144 118 C144 74 118 12 80 12 Z" fill="url(#goldEgg)" stroke="url(#eggRim)" stroke-width="2.5"/>
+          <ellipse cx="56" cy="64" rx="16" ry="28" transform="rotate(-18 56 64)" fill="#FFFFFF" opacity="0.28"/>
+        </g>
+
+        <g class="egg-half egg-right" clip-path="url(#clipRight)">
+          <path d="M80 12 C42 12 16 74 16 118 C16 158 44 180 80 180 C116 180 144 158 144 118 C144 74 118 12 80 12 Z" fill="url(#goldEgg)" stroke="url(#eggRim)" stroke-width="2.5"/>
+        </g>
+
+        <path id="crackPath" d="M78 46 L70 76 L92 94 L68 122 L90 150" fill="none" stroke="#451A03" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+        <path id="crackGlow" d="M78 46 L70 76 L92 94 L68 122 L90 150" fill="none" stroke="#FFFBEB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
       </svg>
     </button>
 
@@ -519,6 +622,11 @@ html, body {
         <div class="stat-val" id="totalAdenaText">0</div>
         <div class="stat-sub" id="avgPerEggText">알당 평균 0</div>
       </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">효과음</span>
+      <button type="button" class="toggle-btn on" id="soundToggle">켜짐</button>
     </div>
 
     <div class="card-title" style="margin-top: 20px; margin-bottom: 10px;">
@@ -572,11 +680,14 @@ html, body {
   const open10Btn = document.getElementById('open10Btn');
   const openJackpotBtn = document.getElementById('openJackpotBtn');
   const resetBtn = document.getElementById('resetBtn');
+  const soundToggle = document.getElementById('soundToggle');
 
   let stats = loadStats();
+  let isOpening = false;
+  let audioCtx = null;
 
   function emptyStats() {
-    return { total: 0, adena: 0, counts: [0, 0, 0, 0, 0], firstJackpot: null, recent: [] };
+    return { total: 0, adena: 0, counts: [0, 0, 0, 0, 0], firstJackpot: null, recent: [], useSound: true };
   }
 
   function loadStats() {
@@ -590,11 +701,93 @@ html, body {
           adena: obj.adena || 0,
           counts: obj.counts,
           firstJackpot: obj.firstJackpot || null,
-          recent: Array.isArray(obj.recent) ? obj.recent : []
+          recent: Array.isArray(obj.recent) ? obj.recent : [],
+          useSound: obj.useSound !== false
         };
       }
     } catch (_) {}
     return emptyStats();
+  }
+
+  function getAudio() {
+    if (!stats.useSound) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      try { audioCtx = new AC(); } catch (_) { return null; }
+    }
+    if (audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (_) {}
+    }
+    return audioCtx;
+  }
+
+  function playCrackSound(stageNum) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(stageNum === 1 ? 380 : 540, now);
+      osc.frequency.exponentialRampToValueAtTime(stageNum === 1 ? 120 : 160, now + 0.08);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(stageNum === 1 ? 0.08 : 0.13, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    } catch (_) {}
+  }
+
+  function playBreakSound(tierIdx) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    try {
+      // shell pop noise burst
+      const bufSize = Math.floor(ctx.sampleRate * 0.14);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.28));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.16, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      noise.connect(ng);
+      ng.connect(ctx.destination);
+      noise.start(now);
+
+      // reward chime
+      const chord = tierIdx === 4
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+        : tierIdx === 3
+          ? [493.88, 659.25, 987.77]
+          : tierIdx === 2
+            ? [440, 659.25, 880]
+            : tierIdx === 1
+              ? [587.33, 880]
+              : [659.25, 783.99];
+      chord.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = tierIdx >= 3 ? 'triangle' : 'sine';
+        const t = now + 0.04 + i * 0.065;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(tierIdx >= 3 ? 0.14 : 0.09, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + (tierIdx >= 4 ? 0.72 : 0.35));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.75);
+      });
+    } catch (_) {}
   }
 
   function saveStats() {
@@ -643,36 +836,43 @@ html, body {
     }
   }
 
-  function triggerEggAnim(tierIdx) {
-    eggSvg.classList.remove('shaking');
-    void eggSvg.offsetWidth;
-    eggSvg.classList.add('shaking');
+  function setBusy(busy) {
+    isOpening = busy;
+    eggBtn.disabled = busy;
+    open1Btn.disabled = busy;
+    open10Btn.disabled = busy;
+    openJackpotBtn.disabled = busy;
+    resetBtn.disabled = busy;
+  }
 
-    const showCrack = tierIdx >= 2;
-    crackPath.setAttribute('opacity', showCrack ? '0.75' : '0.35');
-    crackGlow.setAttribute('opacity', tierIdx >= 3 ? '0.95' : '0');
+  function shatterReveal(tierIdx) {
+    crackPath.setAttribute('opacity', '0');
+    crackGlow.setAttribute('opacity', '0');
+    eggSvg.classList.remove('shaking-1', 'shaking-2');
+    eggSvg.classList.add('is-broken');
+    playBreakSound(tierIdx);
 
     stage.classList.remove('flash-jackpot', 'flash-big');
     void stage.offsetWidth;
     if (tierIdx === 4) {
       stage.classList.add('flash-jackpot');
-      spawnParticles('#FDE68A', 26);
-      spawnParticles('#F59E0B', 14);
-      if (navigator.vibrate) try { navigator.vibrate([40, 30, 80]); } catch (_) {}
+      spawnParticles('#FDE68A', 28);
+      spawnParticles('#F59E0B', 16);
+      if (navigator.vibrate) try { navigator.vibrate([40, 30, 90]); } catch (_) {}
     } else if (tierIdx === 3) {
       stage.classList.add('flash-big');
-      spawnParticles('#FCA5A5', 18);
-      if (navigator.vibrate) try { navigator.vibrate(35); } catch (_) {}
+      spawnParticles('#FCA5A5', 20);
+      if (navigator.vibrate) try { navigator.vibrate(40); } catch (_) {}
     } else if (tierIdx === 2) {
-      spawnParticles('#C4B5FD', 12);
+      spawnParticles('#C4B5FD', 14);
     } else if (tierIdx === 1) {
-      spawnParticles('#93C5FD', 8);
+      spawnParticles('#93C5FD', 10);
     } else {
-      spawnParticles('#FCD34D', 6);
+      spawnParticles('#FCD34D', 8);
     }
   }
 
-  function applyResult(indices, tagText, amountText, subText, bestIdx) {
+  function applyResult(tagText, amountText, subText, bestIdx) {
     resultTag.className = `result-tag ${TIERS[bestIdx].id}`;
     resultTag.textContent = tagText;
     resultAmount.textContent = amountText;
@@ -680,85 +880,118 @@ html, body {
     resultAmount.classList.remove('pop-in');
     void resultAmount.offsetWidth;
     resultAmount.classList.add('pop-in');
-    triggerEggAnim(bestIdx);
+    shatterReveal(bestIdx);
     renderStats();
   }
 
-  function openEggs(count) {
-    let sum = 0;
-    let best = 0;
-    const picked = [];
-    for (let i = 0; i < count; i++) {
-      const idx = rollIndex();
-      picked.push(idx);
-      const gain = BASE + TIERS[idx].bonus;
-      sum += gain;
-      stats.total += 1;
-      stats.adena += gain;
-      stats.counts[idx] += 1;
-      if (idx === 4 && stats.firstJackpot === null) {
-        stats.firstJackpot = stats.total;
-      }
-      stats.recent.unshift(idx);
-      if (idx > best) best = idx;
-    }
-    stats.recent = stats.recent.slice(0, 20);
-    saveStats();
+  function runCrackSequence(onFinish) {
+    if (isOpening) return;
+    setBusy(true);
 
-    if (count === 1) {
-      const t = TIERS[best];
-      const gain = BASE + t.bonus;
-      applyResult(
-        picked,
-        best === 4 ? '10억 대박!' : `${t.pctLabel} 당첨`,
-        `+${fmtAdena(gain)} 아데나`,
-        `확정 1,000만 + 확률 ${t.label}`,
-        best
-      );
-    } else {
-      applyResult(
-        picked,
-        `${count}개 개봉 · 최고 ${TIERS[best].label}`,
-        `+${fmtAdena(sum)} 아데나`,
-        `평균 ${fmtAdena(Math.round(sum / count))} / 알`,
-        best
-      );
-    }
+    // reset egg whole for new shake
+    eggSvg.classList.remove('is-broken', 'shaking-1', 'shaking-2');
+    crackPath.setAttribute('opacity', '0.45');
+    crackGlow.setAttribute('opacity', '0');
+    resultTag.className = 'result-tag';
+    resultTag.textContent = '뚝... 금 가는 중';
+    resultAmount.textContent = '황금알 흔들리는 중';
+    resultSub.textContent = '과연 얼마가 들어 있을까?';
+    void eggSvg.offsetWidth;
+    eggSvg.classList.add('shaking-1');
+    playCrackSound(1);
+
+    setTimeout(() => {
+      crackPath.setAttribute('opacity', '0.9');
+      crackGlow.setAttribute('opacity', '0.95');
+      eggSvg.classList.remove('shaking-1');
+      void eggSvg.offsetWidth;
+      eggSvg.classList.add('shaking-2');
+      resultTag.textContent = '쩍...! 빛이 새어 나온다!';
+      playCrackSound(2);
+    }, 460);
+
+    setTimeout(() => {
+      onFinish();
+      setBusy(false);
+    }, 980);
+  }
+
+  function openEggs(count) {
+    runCrackSequence(() => {
+      let sum = 0;
+      let best = 0;
+      for (let i = 0; i < count; i++) {
+        const idx = rollIndex();
+        const gain = BASE + TIERS[idx].bonus;
+        sum += gain;
+        stats.total += 1;
+        stats.adena += gain;
+        stats.counts[idx] += 1;
+        if (idx === 4 && stats.firstJackpot === null) {
+          stats.firstJackpot = stats.total;
+        }
+        stats.recent.unshift(idx);
+        if (idx > best) best = idx;
+      }
+      stats.recent = stats.recent.slice(0, 20);
+      saveStats();
+
+      if (count === 1) {
+        const t = TIERS[best];
+        const gain = BASE + t.bonus;
+        applyResult(
+          best === 4 ? '10억 대박!' : `${t.pctLabel} 당첨`,
+          `+${fmtAdena(gain)} 아데나`,
+          `확정 1,000만 + 확률 ${t.label}`,
+          best
+        );
+      } else {
+        applyResult(
+          `${count}개 개봉 · 최고 ${TIERS[best].label}`,
+          `+${fmtAdena(sum)} 아데나`,
+          `평균 ${fmtAdena(Math.round(sum / count))} / 알`,
+          best
+        );
+      }
+    });
   }
 
   function openUntilJackpot() {
-    let tries = 0;
-    let sum = 0;
-    let hit = false;
-    const cap = 5000;
-    while (tries < cap) {
-      tries += 1;
-      const idx = rollIndex();
-      const gain = BASE + TIERS[idx].bonus;
-      sum += gain;
-      stats.total += 1;
-      stats.adena += gain;
-      stats.counts[idx] += 1;
-      stats.recent.unshift(idx);
-      if (idx === 4) {
-        if (stats.firstJackpot === null) stats.firstJackpot = stats.total;
-        hit = true;
-        break;
+    runCrackSequence(() => {
+      let tries = 0;
+      let sum = 0;
+      let hit = false;
+      const cap = 5000;
+      while (tries < cap) {
+        tries += 1;
+        const idx = rollIndex();
+        const gain = BASE + TIERS[idx].bonus;
+        sum += gain;
+        stats.total += 1;
+        stats.adena += gain;
+        stats.counts[idx] += 1;
+        stats.recent.unshift(idx);
+        if (idx === 4) {
+          if (stats.firstJackpot === null) stats.firstJackpot = stats.total;
+          hit = true;
+          break;
+        }
       }
-    }
-    stats.recent = stats.recent.slice(0, 20);
-    saveStats();
+      stats.recent = stats.recent.slice(0, 20);
+      saveStats();
 
-    applyResult(
-      [],
-      hit ? `${tries.toLocaleString('ko-KR')}개 만에 10억 당첨` : `${cap}개 까도 안 뜸`,
-      `+${fmtAdena(sum)} 아데나`,
-      hit ? `이번 도전 알당 평균 ${fmtAdena(Math.round(sum / tries))}` : '잠깐 쉬고 다시 까 보세요',
-      hit ? 4 : 0
-    );
+      applyResult(
+        hit ? `${tries.toLocaleString('ko-KR')}개 만에 10억 당첨` : `${cap}개 까도 안 뜸`,
+        `+${fmtAdena(sum)} 아데나`,
+        hit ? `이번 도전 알당 평균 ${fmtAdena(Math.round(sum / tries))}` : '잠깐 쉬고 다시 까 보세요',
+        hit ? 4 : 0
+      );
+    });
   }
 
   function renderStats() {
+    soundToggle.className = 'toggle-btn' + (stats.useSound ? ' on' : '');
+    soundToggle.textContent = stats.useSound ? '켜짐' : '꺼짐';
     totalEggsText.textContent = `${stats.total.toLocaleString('ko-KR')}개`;
     totalAdenaText.textContent = fmtAdena(stats.adena);
     const avg = stats.total > 0 ? stats.adena / stats.total : 0;
@@ -833,8 +1066,11 @@ html, body {
   open10Btn.addEventListener('click', () => openEggs(10));
   openJackpotBtn.addEventListener('click', openUntilJackpot);
   resetBtn.addEventListener('click', () => {
+    const keepSound = stats.useSound;
     stats = emptyStats();
+    stats.useSound = keepSound;
     saveStats();
+    eggSvg.classList.remove('is-broken', 'shaking-1', 'shaking-2');
     crackPath.setAttribute('opacity', '0');
     crackGlow.setAttribute('opacity', '0');
     resultTag.className = 'result-tag';
@@ -842,6 +1078,13 @@ html, body {
     resultAmount.textContent = '황금알 대기 중';
     resultSub.textContent = '최소 2,000만 ~ 최대 10억 1,000만 아데나';
     renderStats();
+  });
+
+  soundToggle.addEventListener('click', () => {
+    stats.useSound = !stats.useSound;
+    saveStats();
+    renderStats();
+    if (stats.useSound) playBreakSound(4);
   });
 
   renderStats();
