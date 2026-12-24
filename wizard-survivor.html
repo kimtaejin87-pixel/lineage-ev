@@ -381,11 +381,12 @@
   .char-nick {
     font-size: 10.5px;
     font-weight: 900;
-    color: #fff;
+    color: #0ea5e9;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 2px #000;
     white-space: nowrap;
     letter-spacing: -0.03em;
   }
-  .char-card.active .char-nick { color: var(--gold); }
+  .char-card.active .char-nick { color: #38bdf8; }
   .char-card img {
     width: 56px;
     height: 68px;
@@ -753,18 +754,33 @@
   }
   renderRankList("rankList", loadRanks());
 
-  // 8 Upgrades (3 Items + 5 Skills), each Lv.1 ~ Lv.5 (MAX = 40 picks -> Lv.41)
-  const UPGRADES = [
-    { id: "angel_staff", kind: "item", short: "천사지팡이", name: "천사의 지팡이", icon: "지팡이", desc: () => "턴언데드 2회 시전 확률 상승" },
-    { id: "mage_robe",   kind: "item", short: "마법사로브", name: "마법사의 로브", icon: "로브",   desc: () => "회피 확률 상승" },
-    { id: "blood_ring",  kind: "item", short: "피의반지",   name: "피의 반지",     icon: "반지",   desc: () => "턴언데드 성공률 상승" },
-    { id: "enchant_acc", kind: "skill", short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: () => "턴언데드 성공률 상승" },
-    { id: "adv_spirit",  kind: "skill", short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: () => "시전 속도 상승" },
-    { id: "holy_walk",   kind: "skill", short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
-    { id: "immune_harm", kind: "skill", short: "이뮨투함",  name: "이뮨 투 함",      icon: "회피", desc: () => "회피 확률 상승" },
-    { id: "rec_barrier", kind: "skill", short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 확률 상승" },
-    { id: "chain_turn",  kind: "skill", short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: () => "턴 성공 시 주변 적 2명 연쇄" },
+  // 8-Tier Turn Undead Grade System (color + VFX scale + hidden +2% per upgrade!)
+  const TU_TIERS = [
+    { lv: 1, name: "일반", color: "#f8fafc", glow: "#e2e8f0", scale: 1.00 },
+    { lv: 2, name: "고급", color: "#4ade80", glow: "#bbf7d0", scale: 1.10 },
+    { lv: 3, name: "희귀", color: "#60a5fa", glow: "#bfdbfe", scale: 1.20 },
+    { lv: 4, name: "영웅", color: "#f87171", glow: "#fecaca", scale: 1.32 },
+    { lv: 5, name: "전설", color: "#c084fc", glow: "#e9d5ff", scale: 1.44 },
+    { lv: 6, name: "신화", color: "#fde047", glow: "#fef08a", scale: 1.56 },
+    { lv: 7, name: "초월", color: "#f472b6", glow: "#fbcfe8", scale: 1.68 },
+    { lv: 8, name: "유일", color: "#2dd4bf", glow: "#99f6e4", scale: 1.82 },
   ];
+  const curTuTier = () => TU_TIERS[Math.max(0, Math.min(7, (upgLv.turn_undead || 1) - 1))];
+
+  // Items (3) + Skills (6) + Turn Undead (8-tier!)
+  const UPGRADES = [
+    { id: "turn_undead", kind: "skill", maxLv: 8, short: "턴언데드", name: "턴 언데드", icon: "턴", desc: () => "턴언데드 등급·이펙트·성공률 상승" },
+    { id: "angel_staff", kind: "item",  maxLv: 5, short: "천사지팡이", name: "천사의 지팡이", icon: "지팡이", desc: () => "턴언데드 2회 시전 확률 상승" },
+    { id: "mage_robe",   kind: "item",  maxLv: 5, short: "마법사로브", name: "마법사의 로브", icon: "로브",   desc: () => "회피 확률 상승" },
+    { id: "blood_ring",  kind: "item",  maxLv: 5, short: "피의반지",   name: "피의 반지",     icon: "반지",   desc: () => "턴언데드 성공률 상승" },
+    { id: "enchant_acc", kind: "skill", maxLv: 5, short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: () => "턴언데드 성공률 상승" },
+    { id: "adv_spirit",  kind: "skill", maxLv: 5, short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: () => "시전 속도 상승" },
+    { id: "holy_walk",   kind: "skill", maxLv: 5, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
+    { id: "immune_harm", kind: "skill", maxLv: 5, short: "이뮨투함",  name: "이뮨 투 함",      icon: "회피", desc: () => "회피 확률 상승" },
+    { id: "rec_barrier", kind: "skill", maxLv: 5, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 확률 상승" },
+    { id: "chain_turn",  kind: "skill", maxLv: 5, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: () => "턴 성공 시 주변 적 2명 연쇄" },
+  ];
+  const gMaxLv = u => u.maxLv || 5;
 
   // Boss schedule: 3, 6, 9, 12 min mini-bosses + 15 min final boss
   const BOSS_SCHEDULE = [
@@ -961,9 +977,10 @@
   const tCost = curLv => [1, 1, 2, 2, 3, 3, 4, 4, 5, 6][curLv] || 6; // 기댓값 1종목당 약 106조각
   const tSuccessRate = curLv => [0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.28, 0.22, 0.16][curLv] || 0.16;
 
-  // Derived stats (EXACT user spec + Character perk + Talisman 1~10단!)
+  // Derived stats (EXACT user spec + Character perk + Turn Undead tier +2% + Talisman 1~10단!)
   const gLv = id => upgLv[id] || 0;
-  const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + curChar().accBonus;
+  const turnTierBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.02; // Lv.1=+0%, Lv.8 유일=+14%
+  const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + curChar().accBonus + turnTierBonus();
   const doubleChance = () => gLv("angel_staff") * 0.10;
   const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + curChar().evadeBonus;
   const blockChance = () => gLv("rec_barrier") * 0.10;
@@ -1004,6 +1021,30 @@
     document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("hud").style.display = "flex";
     document.getElementById("taliFab").classList.add("show");
+    // Guaranteed opening 1-card selection: [일반] 턴 언데드!
+    showStarterTurnUndeadModal();
+  }
+
+  function showStarterTurnUndeadModal() {
+    mode = "level";
+    sfx.lvup();
+    const t = TU_TIERS[0];
+    document.getElementById("lvHeading").textContent = "시작 스킬 습득";
+    const wrap = document.getElementById("choicesWrap");
+    wrap.innerHTML = `<button class="choice-card skill" type="button" id="starterTuBtn" style="border-color:${t.color};">
+      <div class="c-badge"><span>스킬</span><span style="font-size:12px;color:${t.color};font-weight:900;">턴</span></div>
+      <div class="c-body">
+        <div class="c-title"><span style="color:${t.color};">[${t.name}] 턴 언데드</span><span class="c-lv">필수</span></div>
+        <div class="c-desc">언데드를 성불시키는 기본 주문</div>
+      </div>
+    </button>`;
+    document.getElementById("starterTuBtn").addEventListener("click", () => {
+      upgLv.turn_undead = 1;
+      document.getElementById("levelScreen").classList.remove("open");
+      syncHUD();
+      mode = "play";
+    });
+    document.getElementById("levelScreen").classList.add("open");
   }
 
   function finishGame(isClear) {
@@ -1066,7 +1107,7 @@
   }
 
   function triggerUpgradeModal(onlySkills = false) {
-    const pool = UPGRADES.filter(u => (!onlySkills || u.kind === "skill") && gLv(u.id) < 5);
+    const pool = UPGRADES.filter(u => (!onlySkills || u.kind === "skill") && gLv(u.id) < gMaxLv(u));
     if (!pool.length) {
       texts.push({ x: player.x, y: player.y - 44, txt: onlySkills ? "스킬 MAX!" : "ALL MAX!", color: "#fde047", life: 0.9, maxLife: 0.9, size: 15 });
       return;
@@ -1083,11 +1124,21 @@
     wrap.innerHTML = picks.map(u => {
       const cur = gLv(u.id);
       const next = cur + 1;
-      const lvLabel = cur === 0 ? "NEW → Lv.1" : `Lv.${cur} → Lv.${next}${next === 5 ? " (MAX)" : ""}`;
-      return `<button class="choice-card ${u.kind}" type="button" data-id="${u.id}">
+      const mx = gMaxLv(u);
+      let titleHtml = u.name;
+      let lvLabel = cur === 0 ? "NEW → Lv.1" : `Lv.${cur} → Lv.${next}${next === mx ? " (MAX)" : ""}`;
+      let extraStyle = "";
+      if (u.id === "turn_undead") {
+        const curT = TU_TIERS[Math.max(0, cur - 1)];
+        const nxtT = TU_TIERS[Math.max(0, Math.min(7, next - 1))];
+        titleHtml = `<span style="color:${nxtT.color};">[${nxtT.name}] 턴 언데드</span>`;
+        lvLabel = `[${curT.name}] → [${nxtT.name}]${next === 8 ? " (MAX)" : ""}`;
+        extraStyle = ` style="border-color:${nxtT.color};"`;
+      }
+      return `<button class="choice-card ${u.kind}" type="button" data-id="${u.id}"${extraStyle}>
         <div class="c-badge"><span>${u.kind === "item" ? "아이템" : "스킬"}</span><span style="font-size:12px;color:#fff;">${u.icon}</span></div>
         <div class="c-body">
-          <div class="c-title"><span>${u.name}</span><span class="c-lv">${lvLabel}</span></div>
+          <div class="c-title"><span>${titleHtml}</span><span class="c-lv">${lvLabel}</span></div>
           <div class="c-desc">${u.desc(next)}</div>
         </div>
       </button>`;
@@ -1095,7 +1146,8 @@
     wrap.querySelectorAll(".choice-card").forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.id;
-        upgLv[id] = Math.min(5, gLv(id) + 1);
+        const meta = UPGRADES.find(x => x.id === id);
+        upgLv[id] = Math.min(gMaxLv(meta), gLv(id) + 1);
         document.getElementById("levelScreen").classList.remove("open");
         syncHUD();
         if (pendingSkillBooks > 0) {
@@ -1168,8 +1220,8 @@
       .slice(0, 2);
     for (const { m } of cands) {
       const hit = Math.random() < turnChance();
-      // Short crisp golden bolt flash from popped mob to chained target
-      pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.18, maxLife: 0.18, color: "#fde047" });
+      // Short crisp tier-colored bolt flash from popped mob to chained target
+      pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.18, maxLife: 0.18, color: curTuTier().color });
       whips.push({
         tx: m.x, ty: m.y - 14,
         targetId: m.id,
@@ -1191,22 +1243,24 @@
     const m = mobs[idx];
     if (w.hit) {
       sfx.pop();
-      // Crisp pixel burst ("팡!" — gold, white, and mob body color chunks!)
+      const tier = curTuTier();
+      const sc = tier.scale;
+      // Crisp pixel burst scaled & colored by Turn Undead tier!
       const bodyCol = m.kind === "zombie" ? "#86efac" : m.isBoss ? "#fca5a5" : "#e5e7eb";
-      const burstCnt = m.isBoss ? 14 : 11;
+      const burstCnt = Math.round((m.isBoss ? 14 : 11) * (0.85 + sc * 0.25));
       for (let i = 0; i < burstCnt; i++) {
         const ang = (Math.PI * 2 * i) / burstCnt + Math.random() * 0.3;
-        const sp = 68 + Math.random() * 78;
+        const sp = (68 + Math.random() * 78) * (0.85 + sc * 0.22);
         pops.push({
           x: m.x, y: m.y - 16,
           vx: Math.cos(ang) * sp,
           vy: Math.sin(ang) * sp,
-          size: i % 3 === 0 ? 6 : i % 3 === 1 ? 5 : 4,
-          color: i % 3 === 0 ? "#fef08a" : i % 3 === 1 ? "#ffffff" : bodyCol,
+          size: Math.round((i % 3 === 0 ? 6 : i % 3 === 1 ? 5 : 4) * (0.8 + sc * 0.22)),
+          color: i % 3 === 0 ? tier.color : i % 3 === 1 ? "#ffffff" : bodyCol,
           life: 0.28 + Math.random() * 0.1, maxLife: 0.38,
         });
       }
-      pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8, maxR: m.isBoss ? 48 : 34, life: 0.2, maxLife: 0.2, color: "#fde047" });
+      pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8 * sc, maxR: (m.isBoss ? 48 : 34) * sc, life: 0.22, maxLife: 0.22, color: tier.color });
 
       m.hp -= 1;
       m.hitFlash = 0.16;
@@ -1230,7 +1284,7 @@
           }
           // 1% chance to drop a Skill Book (choose 1 of 3 skills!)
           if (Math.random() < 0.01) {
-            const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < 5);
+            const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
             if (availSkills.length) {
               texts.push({ x: mx, y: my - 30, txt: "스킬북!", color: "#67e8f9", life: 0.9, maxLife: 0.9, size: 13 });
               if (mode === "level") pendingSkillBooks++;
@@ -1587,14 +1641,14 @@
           ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
           ctx.restore();
         }
-        // Character nickname floating above head
+        // Character nickname floating above head (black outline + deep sky blue!)
         ctx.save();
-        ctx.font = `900 10.5px "Noto Sans KR", sans-serif`;
+        ctx.font = `900 11px "Noto Sans KR", sans-serif`;
         ctx.textAlign = "center";
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "rgba(0,0,0,0.88)";
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = "#000000";
         ctx.strokeText(ch.name, player.x, player.y - 59);
-        ctx.fillStyle = ch.aura ? "#fef08a" : "#f8fafc";
+        ctx.fillStyle = "#0ea5e9";
         ctx.fillText(ch.name, player.x, player.y - 59);
         ctx.restore();
       } else {
@@ -1619,10 +1673,12 @@
 
     // Golden Coil Lines directly on monster body ("휘리릭 → 잠깐 텀 → 팡!")
     for (const w of whips) {
+      const tier = curTuTier();
+      const sc = tier.scale;
       const tm = mobs.find(m => m.id === w.targetId);
       const isBossT = tm && tm.isBoss;
-      const rad = isBossT ? 30 : 18;
-      const hSpan = isBossT ? 58 : 38;
+      const rad = (isBossT ? 30 : 18) * sc;
+      const hSpan = (isBossT ? 58 : 38) * sc;
       const cx = w.tx;
       const cy = w.ty;
       const inWrap = w.t < w.wrapDur;
@@ -1634,15 +1690,15 @@
       ctx.globalAlpha = fade;
       // Tremble slightly during suspense beat ("잠깐의 텀")
       const jitter = inHold ? Math.sin(w.t * 95) * 1.6 : 0;
-      ctx.lineWidth = inHold ? 3.5 : 3;
+      ctx.lineWidth = (inHold ? 3.5 : 3) * (0.85 + sc * 0.25);
       ctx.lineCap = "square";
       ctx.strokeStyle = !w.hit && w.t >= w.holdEnd
         ? "#f87171"
         : inHold
-          ? "#fffbeb"
-          : "#fde047";
+          ? tier.glow
+          : tier.color;
 
-      // Draw crisp helical golden coil wrapping tightly from bottom to top of the mob!
+      // Draw crisp helical coil wrapping tightly from bottom to top of the mob!
       const totalPts = 22;
       const drawPts = Math.max(2, Math.floor(totalPts * wrapP));
       ctx.beginPath();
@@ -1651,17 +1707,17 @@
         const ang = u * Math.PI * 4.2 + w.seed + (inHold ? (w.t - w.wrapDur) * 6 : 0);
         const rx = rad * (1.0 - 0.14 * Math.abs(u - 0.5));
         const px = cx + jitter + Math.cos(ang) * rx;
-        const py = cy + (hSpan * 0.45) - u * hSpan + Math.sin(ang) * 4.5;
+        const py = cy + (hSpan * 0.45) - u * hSpan + Math.sin(ang) * 4.5 * sc;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
-      // Tiny golden outline glow during hold beat
+      // Tier-colored outline glow during hold beat
       if (inHold) {
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = tier.color;
+        ctx.lineWidth = 1.8 * (0.85 + sc * 0.2);
         ctx.beginPath();
-        ctx.arc(cx, cy, rad + 3, 0, Math.PI * 2);
+        ctx.arc(cx, cy, rad + 3 * sc, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
