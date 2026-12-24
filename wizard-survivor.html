@@ -2320,7 +2320,7 @@
             pops.push({ x: m.x, y: m.y - 20, t: 0, dur: 0.28, color: dCols[ti] || "#fde047", r: 34 });
             m.x += (dx / d) * step;
             m.y += (dy / d) * step;
-            pushOutOfObs(m, m.radius);
+            resolveObstacles(m, m.radius);
             pops.push({ x: m.x, y: m.y - 20, t: 0, dur: 0.28, color: dCols[ti] || "#fde047", r: 42 });
             shake = Math.max(shake, 5);
             texts.push({ x: m.x, y: m.y - 62, txt: "점멸!", color: dCols[ti] || "#fde047", life: 0.55, maxLife: 0.55, size: 13 });
