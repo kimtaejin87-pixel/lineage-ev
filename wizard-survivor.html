@@ -234,6 +234,13 @@
   }
   .fab-btn:active:not(:disabled) { transform: translateY(1px); }
   .fab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .king-fab {
+    border: 2px solid #fef08a;
+    background: linear-gradient(180deg, rgba(202, 138, 4, 0.96), rgba(113, 63, 18, 0.98));
+    color: #fef9c3;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  }
+  .king-fab:not(:disabled) { box-shadow: 0 0 14px rgba(253, 224, 71, 0.55), 0 3px 0 #713f12; }
   .spec-fab {
     border: 2px solid #93c5fd;
     background: linear-gradient(180deg, rgba(30, 58, 138, 0.94), rgba(15, 23, 66, 0.96));
@@ -624,6 +631,9 @@
   </div>
   <div class="alert-toast" id="toast"></div>
   <div class="fab-stack" id="fabStack">
+    <button class="fab-btn king-fab" id="kingFab" type="button">
+      <span id="kingFabTxt">⚡ 왕 턴 언데드</span>
+    </button>
     <button class="fab-btn spec-fab" id="specFab" type="button">
       <span>📋 내 스펙보기</span>
     </button>
@@ -1044,6 +1054,8 @@
   let potions = []; // dropped Clear White Potions (1% drop, heals +1 HP)
   let ebolts = [];  // ranged Skeleton Mage dark-purple magic orbs
   let nextMageAt = 12;
+  let kingTuCd = 0; // 60s cooldown map-wide ultimate Turn Undead
+  let kingFlash = 0;
   let texts = [];   // floating text
   let nextId = 1;
 
@@ -1125,7 +1137,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; ebolts = []; nextMageAt = 12;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; kingFlash = 0;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -1605,6 +1617,17 @@
     const skTxt = document.getElementById("skillFabTxt");
     if (skTxt) skTxt.textContent = `스킬배우기 (${pendingSkillBooks})`;
     if (skFab) skFab.disabled = pendingSkillBooks <= 0;
+    const kf = document.getElementById("kingFab");
+    const kt = document.getElementById("kingFabTxt");
+    if (kf && kt) {
+      if (kingTuCd > 0) {
+        kf.disabled = true;
+        kt.textContent = `⚡ 왕 턴 (${Math.ceil(kingTuCd)}초)`;
+      } else {
+        kf.disabled = false;
+        kt.textContent = "⚡ 왕 턴 언데드";
+      }
+    }
     document.getElementById("killTxt").textContent = `${kills}킬`;
     document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
 
@@ -1726,6 +1749,31 @@
       `<div class="spec-row"><span>${k}</span><span>${v}</span></div>`
     ).join("");
   }
+  document.getElementById("kingFab").addEventListener("click", () => {
+    if (mode !== "play" || kingTuCd > 0) return;
+    kingTuCd = 60;
+    kingFlash = 0.45;
+    shake = 14;
+    sfx.lvup();
+    sfx.whip();
+    showToast("왕 턴 언데드!!");
+    // Cast Turn Undead simultaneously on EVERY mob currently on the map!
+    const snapshot = [...mobs];
+    for (const m of snapshot) {
+      const hit = Math.random() < turnChance();
+      whips.push({
+        tx: m.x, ty: m.y - 18,
+        targetId: m.id,
+        hit,
+        t: 0,
+        wrapDur: 0.16,
+        holdEnd: 0.30,
+        resolved: false,
+        isChain: true, // prevent runaway chain lag across 200+ mobs
+      });
+    }
+    syncHUD();
+  });
   document.getElementById("specFab").addEventListener("click", () => {
     if (mode !== "play") return;
     mode = "pause";
@@ -1838,6 +1886,8 @@
 
     // Timers
     if (invuln > 0) invuln = Math.max(0, invuln - dt);
+    if (kingTuCd > 0) kingTuCd = Math.max(0, kingTuCd - dt);
+    if (kingFlash > 0) kingFlash = Math.max(0, kingFlash - dt);
     if (player.castAnim > 0) player.castAnim = Math.max(0, player.castAnim - dt);
     if (player.hurtFlash > 0) player.hurtFlash = Math.max(0, player.hurtFlash - dt);
     if (player.blockGlow > 0) player.blockGlow = Math.max(0, player.blockGlow - dt);
@@ -2301,6 +2351,13 @@
       ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 44, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "rgba(255,255,255,0.34)";
       ctx.beginPath(); ctx.arc(joy.sx + joy.dx * 34, joy.sy + joy.dy * 34, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // Dramatic golden flash overlay on King Turn Undead!
+    if (kingFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(0.45, kingFlash)})`;
+      ctx.fillRect(0, 0, VW, VH);
       ctx.restore();
     }
     ctx.restore();
