@@ -954,16 +954,16 @@
     return true;
   };
   const sfx = {
-    // Pure thin breathy whisper ("얇게 스르륵..." — NO pew sine sweep!)
+    // Silky wind-thread whisper ("수르루루룩..." — pure filtered noise, zero pew!)
     whip: () => {
-      if (!canPlaySfx("whip", 90)) return;
-      darkNoise(0.16, 0.11, "bandpass", 1100, 1900, 0);
+      if (!canPlaySfx("whip", 100)) return;
+      darkNoise(0.22, 0.12, "bandpass", 950, 1650, 0);
     },
-    // Tight, dry, punchy boom ("...펑!" — throttled so multi-kills never clip!)
+    // Dry, tight, satisfying thump ("...퍽!" — throttled so multi-kills never clip!)
     pop: () => {
-      if (!canPlaySfx("pop", 70)) return;
-      darkTone(108, 0.17, "sine", 0.30, 36, 260, 0);
-      darkNoise(0.12, 0.18, "bandpass", 680, 160, 0);
+      if (!canPlaySfx("pop", 75)) return;
+      darkTone(96, 0.10, "sine", 0.32, 34, 220, 0);
+      darkNoise(0.08, 0.20, "bandpass", 520, 120, 0);
     },
     // Dull hollow fizzle / heavy stone thud ("삑" — throttled!)
     resist: () => {
