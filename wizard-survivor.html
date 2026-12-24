@@ -1578,13 +1578,16 @@
     const cands = mobs
       .filter(m => m.id !== excludeId)
       .map(m => ({ m, d: Math.hypot(m.x - ox, m.y - oy) }))
-      .filter(x => x.d < 210)
+      .filter(x => x.d < 270)
       .sort((a, b) => a.d - b.d)
       .slice(0, chainCnt);
+    if (cands.length > 0) {
+      texts.push({ x: ox, y: oy - 38, txt: `CHAIN x${cands.length}!`, color: "#fde047", life: 0.65, maxLife: 0.65, size: 15 });
+    }
     for (const { m } of cands) {
       const hit = Math.random() < turnChance();
-      // Short crisp tier-colored bolt flash from popped mob to chained target
-      pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.18, maxLife: 0.18, color: curTuTier().color });
+      // Longer, clearer tier-colored bolt flash from popped mob to chained target
+      pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.32, maxLife: 0.32, color: curTuTier().color });
       whips.push({
         tx: m.x, ty: m.y - 14,
         targetId: m.id,
