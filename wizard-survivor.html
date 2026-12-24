@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>마법사 서바이버</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #111319;
+    --panel: rgba(20, 22, 30, 0.94);
+    --line: rgba(246, 211, 101, 0.38);
+    --gold: #f6d365;
+    --green: #4ade80;
+    --red: #f87171;
+    --cyan: #67e8f9;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0d0f14;
+    color: var(--text);
+    font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    touch-action: none;
+  }
+  .app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-width: 520px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #14171f;
+    box-shadow: 0 0 40px rgba(0,0,0,0.7);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* In-game HUD */
+  .hud {
+    position: absolute;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    padding: 8px 10px 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 5;
+  }
+  .exp-bar {
+    position: relative;
+    height: 16px;
+    background: rgba(10,12,18,0.82);
+    border: 2px solid rgba(255,255,255,0.28);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .exp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7e22ce, #c084fc);
+    transition: width 0.12s ease-out;
+  }
+  .exp-txt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 900;
+    text-shadow: 0 1px 2px #000;
+    letter-spacing: 0.02em;
+  }
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .hearts {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 16px;
+    text-shadow: 0 2px 3px rgba(0,0,0,0.8);
+  }
+  .hearts .lost { opacity: 0.24; filter: grayscale(1); }
+  .timer-pill {
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    background: rgba(0,0,0,0.52);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    padding: 2px 10px;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 2px #000;
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: auto;
+  }
+  .kill-pill {
+    font-size: 12px;
+    font-weight: 900;
+    background: rgba(0,0,0,0.55);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+  }
+  .tiny-btn {
+    border: 1.5px solid rgba(255,255,255,0.22);
+    background: rgba(15,18,26,0.78);
+    color: #fff;
+    border-radius: 7px;
+    width: 30px;
+    height: 28px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .build-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-height: 18px;
+  }
+  .b-chip {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(10,12,18,0.72);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #e2e8f0;
+  }
+  .b-chip.item { border-color: rgba(246,211,101,0.55); color: #fef08a; }
+  .b-chip.skill { border-color: rgba(103,232,249,0.55); color: #cffafe; }
+  .boss-bar-wrap {
+    display: none;
+    background: rgba(12,8,18,0.86);
+    border: 2px solid #f59e0b;
+    border-radius: 7px;
+    padding: 3px 6px 5px;
+  }
+  .boss-bar-wrap.show { display: block; }
+  .boss-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #fde68a;
+    margin-bottom: 2px;
+  }
+  .boss-track {
+    height: 9px;
+    background: #1f142b;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .boss-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626, #f59e0b);
+    width: 100%;
+    transition: width 0.08s;
+  }
+  .alert-toast {
+    position: absolute;
+    top: 122px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20,10,10,0.9);
+    border: 2px solid #f59e0b;
+    color: #fef08a;
+    font-size: 12.5px;
+    font-weight: 900;
+    padding: 5px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 6;
+  }
+  .alert-toast.show { opacity: 1; }
+
+  /* Overlays: Title / Level-up / Result */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 16, 0.82);
+    backdrop-filter: blur(2px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px;
+    z-index: 20;
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; }
+
+  /* Title Screen */
+  .title-card {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .title-logo {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--gold);
+    text-shadow: 0 4px 0 #5b3b09, 0 8px 20px rgba(0,0,0,0.8);
+    line-height: 1.1;
+  }
+  .title-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: #bbf7d0;
+    background: rgba(34,197,94,0.16);
+    border: 1.5px solid rgba(74,222,128,0.45);
+    border-radius: 999px;
+    padding: 3px 12px;
+  }
+  .hero-preview {
+    width: 108px;
+    height: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .hero-preview img {
+    width: 96px;
+    height: 120px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    animation: bob 1.1s steps(2, end) infinite;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.7));
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .play-btn {
+    width: 100%;
+    max-width: 260px;
+    padding: 13px 20px;
+    font-size: 18px;
+    font-weight: 900;
+    font-family: inherit;
+    color: #142214;
+    background: linear-gradient(180deg, #86efac, #22c55e);
+    border: 3px solid #dcfce7;
+    border-radius: 12px;
+    box-shadow: 0 5px 0 #14532d, 0 10px 24px rgba(0,0,0,0.5);
+    cursor: pointer;
+  }
+  .play-btn:active { transform: translateY(2px); box-shadow: 0 3px 0 #14532d; }
+  .rank-box {
+    width: 100%;
+    background: rgba(18, 22, 32, 0.92);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .rank-title {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 56px 52px;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 4px 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-variant-numeric: tabular-nums;
+  }
+  .rank-row:last-child { border-bottom: 0; }
+  .rank-row.empty { color: rgba(203,213,225,0.42); font-size: 11px; }
+  .rank-num { font-weight: 900; color: var(--gold); }
+  .rank-time { text-align: left; font-weight: 800; }
+  .rank-kill { text-align: right; color: #fde68a; }
+  .rank-lv { text-align: right; color: #d8b4fe; }
+  .title-hint {
+    font-size: 10.5px;
+    color: var(--muted);
+    opacity: 0.78;
+  }
+
+  /* Level-up modal */
+  .lv-card-wrap {
+    width: 100%;
+    max-width: 390px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lv-heading {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 3px 0 #5b3b09;
+  }
+  .lv-sub {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: -6px;
+  }
+  .choice-card {
+    background: linear-gradient(180deg, #25293a, #171a26);
+    border: 2.5px solid rgba(255,255,255,0.22);
+    border-radius: 12px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    color: var(--text);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+  }
+  .choice-card.item { border-color: rgba(246,211,101,0.72); }
+  .choice-card.skill { border-color: rgba(103,232,249,0.72); }
+  .choice-card:active { transform: translateY(2px); }
+  .c-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 900;
+    background: rgba(0,0,0,0.36);
+    border: 1.5px solid currentColor;
+  }
+  .choice-card.item .c-badge { color: var(--gold); }
+  .choice-card.skill .c-badge { color: var(--cyan); }
+  .c-body { flex: 1; min-width: 0; }
+  .c-title {
+    font-size: 15px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .c-lv { font-size: 11.5px; color: #fde68a; }
+  .c-desc { font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.3; }
+
+  /* Result screen */
+  .res-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--panel);
+    border: 2.5px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .res-title {
+    font-size: 28px;
+    font-weight: 900;
+  }
+  .res-title.win { color: var(--gold); }
+  .res-title.lose { color: var(--red); }
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .res-stat {
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 8px 4px;
+  }
+  .res-stat span { display: block; font-size: 10px; color: var(--muted); }
+  .res-stat strong { font-size: 16px; color: #fff; font-variant-numeric: tabular-nums; }
+  .res-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sec-btn {
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <canvas id="game"></canvas>
+
+  <!-- In-game HUD -->
+  <div class="hud" id="hud" style="display:none;">
+    <div class="exp-bar">
+      <div class="exp-fill" id="expFill"></div>
+      <div class="exp-txt" id="expTxt">LV.1 · 0%</div>
+    </div>
+    <div class="hud-row">
+      <div class="hearts" id="hearts"></div>
+      <div class="timer-pill" id="timerTxt">00:00</div>
+      <div class="hud-right">
+        <span class="kill-pill" id="killTxt">0</span>
+        <button class="tiny-btn" id="soundBtn" type="button">🔊</button>
+        <button class="tiny-btn" id="pauseBtn" type="button">⏸</button>
+      </div>
+    </div>
+    <div class="build-strip" id="buildStrip"></div>
+    <div class="boss-bar-wrap" id="bossBar">
+      <div class="boss-head"><span id="bossName">미니보스</span><span id="bossHpTxt">10 / 10</span></div>
+      <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
+    </div>
+  </div>
+  <div class="alert-toast" id="toast"></div>
+
+  <!-- Title Screen -->
+  <div class="overlay open" id="titleScreen">
+    <div class="title-card">
+      <div class="title-sub">TURN UNDEAD SURVIVOR</div>
+      <div class="title-logo">마법사 서바이버</div>
+      <div class="hero-preview">
+        <img id="titleWizImg" src="./assets/ws/wiz_idle.png" alt="녹색 로브 마법사" />
+      </div>
+      <button class="play-btn" id="startBtn" type="button">게임 시작</button>
+      <div class="rank-box">
+        <div class="rank-title">순위표 TOP 5</div>
+        <div id="rankList"></div>
+      </div>
+      <div class="title-hint">화면 터치 드래그로 이동 (PC: 방향키 / WASD) · 15분 최종보스 처치 시 클리어!</div>
+    </div>
+  </div>
+
+  <!-- Level-up Modal -->
+  <div class="overlay" id="levelScreen">
+    <div class="lv-card-wrap">
+      <div class="lv-heading" id="lvHeading">LEVEL UP!</div>
+      <div class="lv-sub">강화 1개를 골라 주세요</div>
+      <div id="choicesWrap" style="display:flex;flex-direction:column;gap:9px;"></div>
+    </div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div class="overlay" id="pauseScreen">
+    <div class="res-card">
+      <div class="res-title" style="color:var(--gold);">일시정지</div>
+      <div class="res-btns">
+        <button class="play-btn" id="resumeBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">계속하기</button>
+        <button class="sec-btn" id="quitBtn" type="button">타이틀로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over / Clear -->
+  <div class="overlay" id="resultScreen">
+    <div class="res-card">
+      <div class="res-title" id="resTitle">GAME OVER</div>
+      <div class="res-grid">
+        <div class="res-stat"><span>생존 시간</span><strong id="resTime">00:00</strong></div>
+        <div class="res-stat"><span>처치 수</span><strong id="resKills">0</strong></div>
+        <div class="res-stat"><span>최종 레벨</span><strong id="resLv">LV.1</strong></div>
+      </div>
+      <div class="rank-box">
+        <div class="rank-title">순위표 TOP 5</div>
+        <div id="resRankList"></div>
+      </div>
+      <div class="res-btns">
+        <button class="play-btn" id="retryBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">다시 시작</button>
+        <button class="sec-btn" id="toTitleBtn" type="button">타이틀로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const RANK_KEY = "wizard_survivor_top5_v1";
+  const app = document.getElementById("app");
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  let VW = 390, VH = 780;
+  function resize() {
+    const r = app.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    VW = Math.max(300, Math.round(r.width));
+    VH = Math.max(400, Math.round(r.height));
+    canvas.width = Math.round(VW * dpr);
+    canvas.height = Math.round(VH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // Load sprites
+  const imgs = {};
+  const srcs = {
+    floor: "./assets/ws/floor.jpg",
+    wizIdle: "./assets/ws/wiz_idle.png",
+    wizCast: "./assets/ws/wiz_cast.png",
+    skel: "./assets/ws/skel.png",
+    zombie: "./assets/ws/zombie.png",
+    boss: "./assets/ws/boss.png",
+  };
+  let floorPattern = null;
+  Object.entries(srcs).forEach(([k, s]) => {
+    const im = new Image();
+    im.onload = () => {
+      if (k === "floor") floorPattern = ctx.createPattern(im, "repeat");
+    };
+    im.src = s;
+    imgs[k] = im;
+  });
+
+  // Leaderboard Top 5
+  function loadRanks() {
+    try {
+      const a = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveRank(entry) {
+    const arr = loadRanks();
+    arr.push(entry);
+    arr.sort((a, b) => (b.clear - a.clear) || (b.time - a.time) || (b.kills - a.kills));
+    const top = arr.slice(0, 5);
+    try { localStorage.setItem(RANK_KEY, JSON.stringify(top)); } catch (e) {}
+    return top;
+  }
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const ss = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+  }
+  function renderRankList(id, list) {
+    const el = document.getElementById(id);
+    const rows = [];
+    for (let i = 0; i < 5; i++) {
+      const r = list[i];
+      if (!r) {
+        rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>기록 없음</span><span>-</span><span>-</span></div>`);
+      } else {
+        rows.push(`<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-time">${r.clear ? "👑 " : ""}${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
+      }
+    }
+    el.innerHTML = rows.join("");
+  }
+  renderRankList("rankList", loadRanks());
+
+  // 8 Upgrades (3 Items + 5 Skills), each Lv.1 ~ Lv.5 (MAX = 40 picks -> Lv.41)
+  const UPGRADES = [
+    { id: "angel_staff", kind: "item", short: "천사지팡이", name: "천사의 지팡이", icon: "지팡이", desc: lv => `턴언데드 2회 시전 확률 ${lv * 10}%` },
+    { id: "mage_robe",   kind: "item", short: "마법사로브", name: "마법사의 로브", icon: "로브",   desc: lv => `회피 확률 ${lv * 5}%` },
+    { id: "blood_ring",  kind: "item", short: "피의반지",   name: "피의 반지",     icon: "반지",   desc: lv => `턴언데드 성공률 +${lv * 5}%` },
+    { id: "enchant_acc", kind: "skill", short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: lv => `턴언데드 성공률 +${lv * 5}%` },
+    { id: "adv_spirit",  kind: "skill", short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: lv => `시전 속도 +${lv * 10}%` },
+    { id: "holy_walk",   kind: "skill", short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: lv => `이동 속도 +${lv * 10}%` },
+    { id: "immune_harm", kind: "skill", short: "이뮨투함",  name: "이뮨 투 함",      icon: "회피", desc: lv => `회피 확률 ${lv * 5}%` },
+    { id: "rec_barrier", kind: "skill", short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: lv => `피해 무효 확률 ${lv * 10}%` },
+  ];
+
+  // Boss schedule: 3, 6, 9, 12 min mini-bosses + 15 min final boss
+  const BOSS_SCHEDULE = [
+    { time: 180, hp: 10, name: "해골 군주",     final: false },
+    { time: 360, hp: 15, name: "부패의 리치",   final: false },
+    { time: 540, hp: 20, name: "심연의 리치",   final: false },
+    { time: 720, hp: 30, name: "오만의 대군주", final: false },
+    { time: 900, hp: 50, name: "불멸의 리치 킹", final: true },
+  ];
+
+  // Retro Web Audio
+  let actx = null;
+  let soundOn = true;
+  function ensureAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(freq, dur, type = "triangle", vol = 0.08, endF = null, delay = 0) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx) return;
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (endF) o.frequency.exponentialRampToValueAtTime(Math.max(40, endF), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.01);
+  }
+  const sfx = {
+    whip: () => beep(640, 0.07, "sine", 0.04, 1280, 0),
+    pop: () => {
+      beep(880, 0.08, "triangle", 0.09, 1320, 0);
+      beep(1320, 0.11, "sine", 0.07, 1760, 0.04);
+    },
+    resist: () => beep(170, 0.06, "sawtooth", 0.035, 110, 0),
+    miss: () => beep(520, 0.07, "sine", 0.05, 760, 0),
+    block: () => beep(360, 0.1, "triangle", 0.07, 540, 0),
+    hurt: () => beep(150, 0.2, "sawtooth", 0.11, 55, 0),
+    lvup: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.13, "triangle", 0.08, null, i * 0.06)),
+    boss: () => [180, 140, 110].forEach((f, i) => beep(f, 0.22, "sawtooth", 0.09, f * 0.7, i * 0.12)),
+    clear: () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, 0.22, "triangle", 0.1, null, i * 0.09)),
+  };
+
+  // Game state
+  let mode = "title"; // title | play | level | pause | result
+  let elapsed = 0;
+  let hp = 5;
+  let lv = 1;
+  let exp = 0;
+  let kills = 0;
+  let invuln = 0;
+  let castCd = 0;
+  let spawnTimer = 0.2;
+  let bossIdx = 0;
+  let pendingLevelUps = 0;
+  let toastTimer = null;
+
+  const upgLv = {};
+  const player = { x: 0, y: 0, facing: 1, castAnim: 0, walkBob: 0, hurtFlash: 0, blockGlow: 0 };
+  let mobs = [];
+  let whips = [];   // "휘리릭~ 팡!" golden swirling lines
+  let pops = [];    // crisp pixel pop bursts
+  let texts = [];   // floating text
+  let nextId = 1;
+
+  // Input (touch joystick anywhere + keyboard)
+  const keys = {};
+  const joy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
+  window.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
+  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+  canvas.addEventListener("pointerdown", e => {
+    if (mode !== "play") return;
+    ensureAudio();
+    const r = canvas.getBoundingClientRect();
+    joy.active = true;
+    joy.id = e.pointerId;
+    joy.sx = joy.cx = e.clientX - r.left;
+    joy.sy = joy.cy = e.clientY - r.top;
+    joy.dx = 0; joy.dy = 0;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!joy.active || e.pointerId !== joy.id) return;
+    const r = canvas.getBoundingClientRect();
+    joy.cx = e.clientX - r.left;
+    joy.cy = e.clientY - r.top;
+    const vx = joy.cx - joy.sx;
+    const vy = joy.cy - joy.sy;
+    const d = Math.hypot(vx, vy);
+    const maxR = 46;
+    if (d > 4) {
+      joy.dx = (vx / d) * Math.min(1, d / maxR);
+      joy.dy = (vy / d) * Math.min(1, d / maxR);
+    } else {
+      joy.dx = 0; joy.dy = 0;
+    }
+  });
+  function endJoy(e) {
+    if (e.pointerId !== joy.id) return;
+    joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+  }
+  canvas.addEventListener("pointerup", endJoy);
+  canvas.addEventListener("pointercancel", endJoy);
+
+  // Derived stats (EXACT user spec!)
+  const gLv = id => upgLv[id] || 0;
+  const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05; // 30% -> max 80%
+  const doubleChance = () => gLv("angel_staff") * 0.10;                                // 0% -> max 50%
+  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05;       // 0% -> max 50%
+  const blockChance = () => gLv("rec_barrier") * 0.10;                                 // 0% -> max 50%
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10);                    // 2.0/s -> max 3.0/s
+  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10);                         // +10% ~ +50%
+  const expNeed = level => Math.floor(8 + (level - 1) * 4.4 + Math.pow(level - 1, 1.25) * 1.1);
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function resetGame() {
+    elapsed = 0; hp = 5; lv = 1; exp = 0; kills = 0;
+    invuln = 0; castCd = 0.15; spawnTimer = 0.1; bossIdx = 0; pendingLevelUps = 0;
+    UPGRADES.forEach(u => { upgLv[u.id] = 0; });
+    player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
+    mobs = []; whips = []; pops = []; texts = [];
+    joy.active = false; joy.dx = 0; joy.dy = 0;
+    // Initial gentle ring of undead
+    for (let i = 0; i < 6; i++) spawnRegular();
+    syncHUD();
+  }
+
+  function startGame() {
+    ensureAudio();
+    resetGame();
+    mode = "play";
+    document.getElementById("titleScreen").classList.remove("open");
+    document.getElementById("resultScreen").classList.remove("open");
+    document.getElementById("levelScreen").classList.remove("open");
+    document.getElementById("pauseScreen").classList.remove("open");
+    document.getElementById("hud").style.display = "flex";
+  }
+
+  function finishGame(isClear) {
+    mode = "result";
+    if (isClear) sfx.clear(); else sfx.hurt();
+    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0 });
+    const rt = document.getElementById("resTitle");
+    rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
+    rt.className = `res-title ${isClear ? "win" : "lose"}`;
+    document.getElementById("resTime").textContent = fmtTime(elapsed);
+    document.getElementById("resKills").textContent = kills;
+    document.getElementById("resLv").textContent = `LV.${lv}`;
+    renderRankList("resRankList", top);
+    renderRankList("rankList", top);
+    document.getElementById("resultScreen").classList.add("open");
+  }
+
+  function spawnRegular() {
+    const mins = elapsed / 60;
+    const ang = Math.random() * Math.PI * 2;
+    const dist = Math.max(VW, VH) * 0.56 + 34 + Math.random() * 42;
+    const isZombie = Math.random() < Math.min(0.55, 0.25 + mins * 0.025);
+    mobs.push({
+      id: nextId++,
+      kind: isZombie ? "zombie" : "skel",
+      isBoss: false,
+      x: player.x + Math.cos(ang) * dist,
+      y: player.y + Math.sin(ang) * dist,
+      speed: (isZombie ? 54 : 66) + Math.min(44, mins * 2.9) + (Math.random() - 0.5) * 10,
+      radius: 17,
+      hp: 1,
+      maxHp: 1,
+      exp: 1,
+      hitFlash: 0,
+      bobOff: Math.random() * Math.PI * 2,
+    });
+  }
+
+  function spawnBoss(cfg) {
+    const ang = Math.random() * Math.PI * 2;
+    const dist = Math.max(VW, VH) * 0.54 + 45;
+    mobs.push({
+      id: nextId++,
+      kind: "boss",
+      name: cfg.name,
+      isBoss: true,
+      isFinal: cfg.final,
+      x: player.x + Math.cos(ang) * dist,
+      y: player.y + Math.sin(ang) * dist,
+      speed: cfg.final ? 76 : 62 + bossIdx * 3.5,
+      radius: 30,
+      hp: cfg.hp,
+      maxHp: cfg.hp,
+      exp: cfg.final ? 0 : 8,
+      hitFlash: 0,
+      bobOff: 0,
+    });
+    sfx.boss();
+    showToast(`${cfg.final ? "최종보스" : "미니보스"} [${cfg.name}] 출현! (턴 ${cfg.hp}방)`);
+  }
+
+  function triggerLevelUp() {
+    const pool = UPGRADES.filter(u => gLv(u.id) < 5);
+    if (!pool.length) {
+      texts.push({ x: player.x, y: player.y - 44, txt: "ALL MAX!", color: "#fde047", life: 0.9, maxLife: 0.9, size: 15 });
+      return;
+    }
+    mode = "level";
+    sfx.lvup();
+    // Shuffle & pick up to 3
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const picks = pool.slice(0, 3);
+    document.getElementById("lvHeading").textContent = `LEVEL ${lv}!`;
+    const wrap = document.getElementById("choicesWrap");
+    wrap.innerHTML = picks.map(u => {
+      const cur = gLv(u.id);
+      const next = cur + 1;
+      const lvLabel = cur === 0 ? "NEW → Lv.1" : `Lv.${cur} → Lv.${next}${next === 5 ? " (MAX)" : ""}`;
+      return `<button class="choice-card ${u.kind}" type="button" data-id="${u.id}">
+        <div class="c-badge"><span>${u.kind === "item" ? "아이템" : "스킬"}</span><span style="font-size:12px;color:#fff;">${u.icon}</span></div>
+        <div class="c-body">
+          <div class="c-title"><span>${u.name}</span><span class="c-lv">${lvLabel}</span></div>
+          <div class="c-desc">${u.desc(next)}</div>
+        </div>
+      </button>`;
+    }).join("");
+    wrap.querySelectorAll(".choice-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        upgLv[id] = Math.min(5, gLv(id) + 1);
+        document.getElementById("levelScreen").classList.remove("open");
+        syncHUD();
+        if (pendingLevelUps > 0) {
+          pendingLevelUps--;
+          triggerLevelUp();
+        } else {
+          mode = "play";
+        }
+      });
+    });
+    document.getElementById("levelScreen").classList.add("open");
+  }
+
+  function addExp(amt) {
+    exp += amt;
+    while (exp >= expNeed(lv)) {
+      exp -= expNeed(lv);
+      lv++;
+      if (mode === "level") pendingLevelUps++;
+      else triggerLevelUp();
+    }
+  }
+
+  // Cast single Turn Undead whip ("휘리릭~ 팡!" golden line)
+  function castOneTurn(excludeId = null) {
+    if (!mobs.length) return false;
+    // Choose nearest enemy in range (generous so it always feels active!)
+    let best = null, bestD = 340;
+    for (const m of mobs) {
+      if (excludeId != null && m.id === excludeId && mobs.length > 1) continue;
+      const d = Math.hypot(m.x - player.x, m.y - player.y);
+      if (d < bestD) { bestD = d; best = m; }
+    }
+    if (!best) return false;
+
+    player.facing = best.x >= player.x ? 1 : -1;
+    player.castAnim = 0.22;
+    const hit = Math.random() < turnChance();
+    sfx.whip();
+
+    // Staff tip world pos
+    const sx = player.x + player.facing * 20;
+    const sy = player.y - 26;
+    whips.push({
+      sx, sy,
+      tx: best.x, ty: best.y - 14,
+      targetId: best.id,
+      hit,
+      t: 0,
+      dur: 0.28,
+      resolved: false,
+      seed: Math.random() * Math.PI * 2,
+    });
+    return best.id;
+  }
+
+  function resolveWhip(w) {
+    const idx = mobs.findIndex(m => m.id === w.targetId);
+    if (idx === -1) return;
+    const m = mobs[idx];
+    if (w.hit) {
+      sfx.pop();
+      // Crisp pixel gold-white pop burst ("팡!")
+      for (let i = 0; i < 8; i++) {
+        const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.2;
+        pops.push({
+          x: m.x, y: m.y - 12,
+          vx: Math.cos(ang) * (58 + Math.random() * 48),
+          vy: Math.sin(ang) * (58 + Math.random() * 48),
+          size: i % 2 === 0 ? 5 : 4,
+          color: i % 2 === 0 ? "#fef08a" : "#ffffff",
+          life: 0.24, maxLife: 0.24,
+        });
+      }
+      pops.push({ ring: true, x: m.x, y: m.y - 12, r: 8, maxR: 34, life: 0.18, maxLife: 0.18, color: "#fde047" });
+
+      m.hp -= 1;
+      m.hitFlash = 0.16;
+      if (m.hp <= 0) {
+        mobs.splice(idx, 1);
+        kills++;
+        if (m.isBoss) {
+          texts.push({ x: m.x, y: m.y - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+          if (m.isFinal) {
+            finishGame(true);
+            return;
+          }
+          addExp(m.exp);
+        } else {
+          addExp(m.exp);
+        }
+      } else {
+        texts.push({ x: m.x, y: m.y - 32, txt: `TURN!`, color: "#fef08a", life: 0.45, maxLife: 0.45, size: 12 });
+      }
+    } else {
+      sfx.resist();
+      m.hitFlash = 0.08;
+      texts.push({ x: m.x, y: m.y - 26, txt: "RESIST", color: "#f87171", life: 0.36, maxLife: 0.36, size: 10 });
+    }
+  }
+
+  function syncHUD() {
+    const need = expNeed(lv);
+    const pct = Math.min(100, Math.floor((exp / need) * 100));
+    document.getElementById("expFill").style.width = `${pct}%`;
+    document.getElementById("expTxt").textContent = `LV.${lv} · ${pct}% (턴 ${Math.round(turnChance() * 100)}%)`;
+    document.getElementById("hearts").innerHTML = Array.from({ length: 5 }, (_, i) =>
+      `<span class="${i < hp ? "" : "lost"}">❤️</span>`
+    ).join("");
+    document.getElementById("timerTxt").textContent = fmtTime(elapsed);
+    document.getElementById("killTxt").textContent = `${kills}킬`;
+    document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+
+    const chips = UPGRADES.filter(u => gLv(u.id) > 0).map(u =>
+      `<span class="b-chip ${u.kind}">${u.short} ${gLv(u.id)}</span>`
+    );
+    document.getElementById("buildStrip").innerHTML = chips.join("");
+
+    const activeBoss = mobs.find(m => m.isBoss);
+    const bb = document.getElementById("bossBar");
+    if (activeBoss) {
+      bb.classList.add("show");
+      document.getElementById("bossName").textContent = activeBoss.name;
+      document.getElementById("bossHpTxt").textContent = `${activeBoss.hp} / ${activeBoss.maxHp}방`;
+      document.getElementById("bossFill").style.width = `${Math.max(0, activeBoss.hp / activeBoss.maxHp * 100)}%`;
+    } else {
+      bb.classList.remove("show");
+    }
+  }
+
+  // Controls
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("retryBtn").addEventListener("click", startGame);
+  document.getElementById("toTitleBtn").addEventListener("click", () => {
+    mode = "title";
+    document.getElementById("resultScreen").classList.remove("open");
+    document.getElementById("hud").style.display = "none";
+    document.getElementById("titleScreen").classList.add("open");
+  });
+  document.getElementById("soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    if (soundOn) ensureAudio();
+    syncHUD();
+  });
+  document.getElementById("pauseBtn").addEventListener("click", () => {
+    if (mode !== "play") return;
+    mode = "pause";
+    document.getElementById("pauseScreen").classList.add("open");
+  });
+  document.getElementById("resumeBtn").addEventListener("click", () => {
+    mode = "play";
+    document.getElementById("pauseScreen").classList.remove("open");
+  });
+  document.getElementById("quitBtn").addEventListener("click", () => {
+    mode = "title";
+    document.getElementById("pauseScreen").classList.remove("open");
+    document.getElementById("hud").style.display = "none";
+    document.getElementById("titleScreen").classList.add("open");
+  });
+
+  // Update
+  function update(dt) {
+    elapsed += dt;
+    // Boss spawn check (3, 6, 9, 12, 15 min)
+    if (bossIdx < BOSS_SCHEDULE.length && elapsed >= BOSS_SCHEDULE[bossIdx].time) {
+      spawnBoss(BOSS_SCHEDULE[bossIdx]);
+      bossIdx++;
+    }
+
+    // Player movement
+    let mx = joy.dx, my = joy.dy;
+    if (keys.w || keys.arrowup) my -= 1;
+    if (keys.s || keys.arrowdown) my += 1;
+    if (keys.a || keys.arrowleft) mx -= 1;
+    if (keys.d || keys.arrowright) mx += 1;
+    const len = Math.hypot(mx, my);
+    if (len > 1) { mx /= len; my /= len; }
+    if (len > 0.08) {
+      const sp = moveSpeed();
+      player.x += mx * sp * dt;
+      player.y += my * sp * dt;
+      if (Math.abs(mx) > 0.15 && player.castAnim <= 0) player.facing = mx >= 0 ? 1 : -1;
+      player.walkBob += dt * 13;
+    }
+
+    // Timers
+    if (invuln > 0) invuln = Math.max(0, invuln - dt);
+    if (player.castAnim > 0) player.castAnim = Math.max(0, player.castAnim - dt);
+    if (player.hurtFlash > 0) player.hurtFlash = Math.max(0, player.hurtFlash - dt);
+    if (player.blockGlow > 0) player.blockGlow = Math.max(0, player.blockGlow - dt);
+
+    // Monster spawning (smoothly ramps up across 15 min!)
+    const mins = elapsed / 60;
+    const maxMobs = Math.min(130, Math.floor(14 + mins * 7.8));
+    const spawnGap = Math.max(0.11, 0.72 - mins * 0.044);
+    spawnTimer -= dt;
+    if (spawnTimer <= 0 && mobs.length < maxMobs) {
+      const burstCount = mins >= 9 ? 3 : mins >= 4 ? 2 : 1;
+      for (let i = 0; i < burstCount && mobs.length < maxMobs; i++) spawnRegular();
+      spawnTimer = spawnGap;
+    }
+
+    // Auto Turn Undead (base 2.0/s -> max 3.0/s!)
+    castCd -= dt;
+    if (castCd <= 0 && mobs.length > 0) {
+      const firstId = castOneTurn(null);
+      if (firstId !== false) {
+        castCd = castInterval();
+        // 천사의 지팡이: chance for 2nd simultaneous cast!
+        if (Math.random() < doubleChance()) {
+          castOneTurn(firstId);
+        }
+      }
+    }
+
+    // Update whips ("휘리릭~ 팡!")
+    for (const w of whips) {
+      w.t += dt;
+      const tm = mobs.find(m => m.id === w.targetId);
+      if (tm) { w.tx = tm.x; w.ty = tm.y - 14; }
+      w.sx = player.x + player.facing * 20;
+      w.sy = player.y - 26;
+      if (!w.resolved && w.t >= 0.14) {
+        w.resolved = true;
+        resolveWhip(w);
+        if (mode !== "play") break;
+      }
+    }
+    whips = whips.filter(w => w.t < w.dur);
+    if (mode !== "play") return;
+
+    // Update mobs + light separation + player contact check
+    for (let i = 0; i < mobs.length; i++) {
+      const m = mobs[i];
+      if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+      const dx = player.x - m.x;
+      const dy = player.y - m.y;
+      const d = Math.hypot(dx, dy) || 1;
+      m.x += (dx / d) * m.speed * dt;
+      m.y += (dy / d) * m.speed * dt;
+
+      // Soft separation with a few neighbors (keeps hordes chunky and readable)
+      if (!m.isBoss && i % 2 === 0) {
+        for (let j = i + 1; j < Math.min(mobs.length, i + 7); j++) {
+          const o = mobs[j];
+          const sx = m.x - o.x, sy = m.y - o.y;
+          const sd = Math.hypot(sx, sy);
+          if (sd > 0.5 && sd < 24) {
+            const push = (24 - sd) * 0.4;
+            m.x += (sx / sd) * push * dt * 4;
+            m.y += (sy / sd) * push * dt * 4;
+          }
+        }
+      }
+
+      // Hit player?
+      if (d < m.radius + 14 && invuln <= 0) {
+        if (Math.random() < evadeChance()) {
+          sfx.miss();
+          invuln = 0.45;
+          texts.push({ x: player.x, y: player.y - 40, txt: "MISS", color: "#bbf7d0", life: 0.55, maxLife: 0.55, size: 13 });
+        } else if (Math.random() < blockChance()) {
+          sfx.block();
+          invuln = 0.55;
+          player.blockGlow = 0.45;
+          texts.push({ x: player.x, y: player.y - 40, txt: "BLOCK!", color: "#67e8f9", life: 0.55, maxLife: 0.55, size: 13 });
+        } else {
+          sfx.hurt();
+          hp--;
+          invuln = 1.1;
+          player.hurtFlash = 0.35;
+          texts.push({ x: player.x, y: player.y - 42, txt: "-1 ♥", color: "#f87171", life: 0.65, maxLife: 0.65, size: 15 });
+          // Small knockback on nearby mobs so one touch doesn't trap you
+          for (const k of mobs) {
+            const kx = k.x - player.x, ky = k.y - player.y;
+            const kd = Math.hypot(kx, ky) || 1;
+            if (kd < 80) { k.x += (kx / kd) * 34; k.y += (ky / kd) * 34; }
+          }
+          if (hp <= 0) {
+            finishGame(false);
+            return;
+          }
+        }
+      }
+    }
+
+    // Pops & floating text
+    pops.forEach(p => {
+      p.life -= dt;
+      if (p.ring) p.r = p.maxR * (1 - p.life / p.maxLife);
+      else { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
+    });
+    pops = pops.filter(p => p.life > 0);
+    texts.forEach(t => { t.life -= dt; t.y -= 28 * dt; });
+    texts = texts.filter(t => t.life > 0);
+  }
+
+  // Render
+  function draw(now) {
+    ctx.save();
+    ctx.fillStyle = "#161922";
+    ctx.fillRect(0, 0, VW, VH);
+
+    const camX = player.x - VW / 2;
+    const camY = player.y - VH / 2;
+
+    // Infinite tiled mossy stone floor
+    ctx.save();
+    ctx.translate(-camX, -camY);
+    if (floorPattern) {
+      ctx.fillStyle = floorPattern;
+      ctx.fillRect(camX - 192, camY - 192, VW + 384, VH + 384);
+    }
+
+    // Subtle procedural stone props (bones/moss/torch marks) on fixed grid
+    const cell = 220;
+    const gx0 = Math.floor(camX / cell) - 1;
+    const gx1 = Math.floor((camX + VW) / cell) + 1;
+    const gy0 = Math.floor(camY / cell) - 1;
+    const gy1 = Math.floor((camY + VH) / cell) + 1;
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const h = Math.abs(Math.sin(gx * 127.1 + gy * 311.7) * 43758.5453) % 1;
+        if (h < 0.28) {
+          const px = gx * cell + ((h * 513) % 150) + 35;
+          const py = gy * cell + ((h * 977) % 150) + 35;
+          // tiny flickering ground brazier ember
+          const fl = 0.78 + Math.sin(now * 0.01 + gx + gy) * 0.22;
+          const g = ctx.createRadialGradient(px, py, 2, px, py, 42 * fl);
+          g.addColorStop(0, "rgba(255, 196, 86, 0.22)");
+          g.addColorStop(1, "rgba(255, 120, 20, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(px, py, 42 * fl, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#57534e"; ctx.fillRect(px - 6, py - 2, 12, 6);
+          ctx.fillStyle = "#f97316"; ctx.fillRect(px - 4, py - 8, 8, 6);
+          ctx.fillStyle = "#fde047"; ctx.fillRect(px - 2, py - 6, 4, 4);
+        }
+      }
+    }
+
+    // Depth-sorted entities
+    const list = [{ type: "p", y: player.y }, ...mobs.map(m => ({ type: "m", y: m.y, m }))];
+    list.sort((a, b) => a.y - b.y);
+    for (const it of list) {
+      if (it.type === "p") {
+        // Shadow
+        ctx.fillStyle = "rgba(0,0,0,0.42)";
+        ctx.beginPath(); ctx.ellipse(player.x, player.y + 4, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+        // Recovery Barrier cyan glow
+        if (player.blockGlow > 0) {
+          ctx.strokeStyle = `rgba(103,232,249,${player.blockGlow * 2})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(player.x, player.y - 18, 28, 0, Math.PI * 2); ctx.stroke();
+        }
+        const casting = player.castAnim > 0;
+        const im = casting ? imgs.wizCast : imgs.wizIdle;
+        if (im && im.complete && im.naturalWidth > 0) {
+          ctx.save();
+          if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52;
+          if (player.hurtFlash > 0) ctx.filter = "brightness(2.2) sepia(1) hue-rotate(-50deg) saturate(4)";
+          const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
+          const dw = casting ? 60 : 46;
+          const dh = 58;
+          ctx.translate(player.x, player.y + bob);
+          ctx.scale(player.facing, 1);
+          ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
+          ctx.restore();
+        }
+      } else {
+        const m = it.m;
+        const im = imgs[m.kind];
+        const dw = m.isBoss ? 78 : 42;
+        const dh = m.isBoss ? 84 : 48;
+        const face = player.x < m.x ? 1 : -1; // sprites face left by default
+        const bob = Math.sin(now * 0.008 + m.bobOff) * (m.isBoss ? 3.5 : 2);
+        ctx.fillStyle = "rgba(0,0,0,0.38)";
+        ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, m.isBoss ? 28 : 15, m.isBoss ? 10 : 5, 0, 0, Math.PI * 2); ctx.fill();
+        if (im && im.complete && im.naturalWidth > 0) {
+          ctx.save();
+          if (m.hitFlash > 0) ctx.filter = "brightness(3)";
+          ctx.translate(m.x, m.y + bob);
+          ctx.scale(face, 1);
+          ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Golden Whip Lines ("휘리릭~ 팡!")
+    for (const w of whips) {
+      const p = Math.min(1, w.t / 0.14);
+      const fade = w.t <= 0.14 ? 1 : Math.max(0, 1 - (w.t - 0.14) / 0.14);
+      ctx.save();
+      ctx.globalAlpha = fade;
+      // 1) Crisp golden curving arc from staff tip to target
+      ctx.strokeStyle = w.hit ? "#fde047" : "#fca5a5";
+      ctx.lineWidth = w.hit ? 3.5 : 2;
+      ctx.lineCap = "square";
+      ctx.beginPath();
+      const segs = 12;
+      const maxS = Math.max(1, Math.floor(segs * p));
+      for (let i = 0; i <= maxS; i++) {
+        const u = i / segs;
+        const lx = w.sx + (w.tx - w.sx) * u;
+        const ly = w.sy + (w.ty - w.sy) * u;
+        // Swirl amplitude peaks near the target!
+        const sw = Math.sin(u * Math.PI) * 16 * (u > 0.5 ? 1.2 : 0.7);
+        const px = lx + Math.cos(u * 10 + w.seed) * sw;
+        const py = ly + Math.sin(u * 10 + w.seed) * sw - Math.sin(u * Math.PI) * 18;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 2) Swirling golden ring wrapping target ("휘리릭")
+      if (p > 0.5) {
+        const rp = (p - 0.5) * 2;
+        ctx.strokeStyle = w.hit ? "#fffbeb" : "#f87171";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(w.tx, w.ty, 22 - rp * 4, w.seed + rp * 5.2, w.seed + rp * 5.2 + Math.PI * 1.45);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Crisp pixel pop bursts ("팡!")
+    for (const p of pops) {
+      const a = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a;
+      if (p.ring) {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.round(p.x - p.size / 2), Math.round(p.y - p.size / 2), p.size, p.size);
+      }
+      ctx.restore();
+    }
+
+    // Floating combat texts
+    ctx.textAlign = "center";
+    for (const t of texts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
+      ctx.font = `900 ${t.size}px "Noto Sans KR", sans-serif`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(0,0,0,0.85)";
+      ctx.strokeText(t.txt, t.x, t.y);
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.txt, t.x, t.y);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Subtle touch joystick overlay
+    if (joy.active && mode === "play") {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 44, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.34)";
+      ctx.beginPath(); ctx.arc(joy.sx + joy.dx * 34, joy.sy + joy.dy * 34, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  let lastT = performance.now();
+  let hudClock = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (mode === "play") {
+      update(dt);
+      hudClock += dt;
+      if (hudClock >= 0.09) { hudClock = 0; syncHUD(); }
+    }
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
