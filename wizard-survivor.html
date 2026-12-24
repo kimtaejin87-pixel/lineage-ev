@@ -946,22 +946,30 @@
     src.connect(f); f.connect(g); g.connect(actx.destination);
     src.start(t); src.stop(t + dur + 0.02);
   }
+  const lastSfx = { whip: 0, pop: 0, resist: 0 };
+  const canPlaySfx = (key, gapMs) => {
+    const t = performance.now();
+    if (t - lastSfx[key] < gapMs) return false;
+    lastSfx[key] = t;
+    return true;
+  };
   const sfx = {
-    // Thin silky whispering wrap ("얇게 스르륵...")
+    // Pure thin breathy whisper ("얇게 스르륵..." — NO pew sine sweep!)
     whip: () => {
-      darkNoise(0.16, 0.13, "bandpass", 1500, 2600, 0);
-      darkTone(640, 0.14, "sine", 0.05, 1180, 2400, 0);
+      if (!canPlaySfx("whip", 90)) return;
+      darkNoise(0.16, 0.11, "bandpass", 1100, 1900, 0);
     },
-    // Crisp, punchy, unmistakable boom ("...펑!")
+    // Tight, dry, punchy boom ("...펑!" — throttled so multi-kills never clip!)
     pop: () => {
-      darkTone(195, 0.20, "sine", 0.34, 42, 420, 0);
-      darkTone(120, 0.16, "triangle", 0.22, 34, 280, 0);
-      darkNoise(0.14, 0.20, "bandpass", 920, 180, 0);
+      if (!canPlaySfx("pop", 70)) return;
+      darkTone(108, 0.17, "sine", 0.30, 36, 260, 0);
+      darkNoise(0.12, 0.18, "bandpass", 680, 160, 0);
     },
-    // Dull hollow fizzle / heavy stone thud ("삑")
+    // Dull hollow fizzle / heavy stone thud ("삑" — throttled!)
     resist: () => {
-      darkTone(96, 0.10, "square", 0.08, 48, 210, 0);
-      darkNoise(0.07, 0.06, "lowpass", 260, 95, 0);
+      if (!canPlaySfx("resist", 90)) return;
+      darkTone(90, 0.08, "square", 0.07, 46, 180, 0);
+      darkNoise(0.06, 0.05, "lowpass", 220, 90, 0);
     },
     // Shadowy low swoosh evade
     miss: () => {
