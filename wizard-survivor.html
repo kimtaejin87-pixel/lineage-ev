@@ -1731,10 +1731,19 @@
   function renderSpecModal() {
     const ch = curChar();
     const tuTier = curTuTier();
+    const pct = v => `${Math.round(v * 100)}%`;
+    const castSpdPct = Math.round((0.50 / castInterval()) * 100);
+    const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
     const rows = [
       ["캐릭터", `${ch.name} (${ch.perk})`],
       ["체력", `${hp} / ${maxHp}`],
       ["턴 언데드", `[${tuTier.name}]`],
+      ["턴 성공률", `${pct(turnChance())}`],
+      ["시전 속도", `${castSpdPct}% (초당 ${(1 / castInterval()).toFixed(2)}회)`],
+      ["이동 속도", `${moveSpdPct}%`],
+      ["회피 확률", `${pct(evadeChance())}`],
+      ["피해 무효", `${pct(blockChance())}`],
+      ["체인 턴 확률", `${pct(chainChance())}`],
       ["생존 / 처치", `${fmtTime(elapsed)} / ${kills}킬`],
       ["재화", `조각 ${talismanFrags} · 스킬북 ${pendingSkillBooks}`],
     ];
@@ -1821,6 +1830,41 @@
     const r = kind === "pillar" ? 20 : kind === "tomb" ? 16 : 14;
     return { x, y, r, kind, seed: gx + gy * 7 };
   }
+  // Big Crypt Maze Walls (sprawling gothic labyrinth with wide doorways!)
+  const WALL_CELL = 520;
+  function getMazeWall(wx, wy) {
+    if (wx === 0 && wy === 0) return null; // keep starting hall open
+    const h = Math.abs(Math.sin(wx * 91.7 + wy * 213.3) * 19283.45) % 1;
+    if (h > 0.56) return null;
+    const h2 = Math.abs(Math.sin(wx * 311.1 + wy * 149.9) * 31415.92) % 1;
+    const horiz = h2 < 0.5;
+    const len = 210 + Math.floor(h * 110);
+    const thick = 34;
+    const cx = wx * WALL_CELL + WALL_CELL * 0.5;
+    const cy = wy * WALL_CELL + WALL_CELL * 0.5;
+    const w = horiz ? len : thick;
+    const ht = horiz ? thick : len;
+    return { x: cx - w / 2, y: cy - ht / 2, w, h: ht, horiz };
+  }
+  function pushOutRect(ent, r, rect) {
+    const cx = Math.max(rect.x, Math.min(ent.x, rect.x + rect.w));
+    const cy = Math.max(rect.y, Math.min(ent.y, rect.y + rect.h));
+    const dx = ent.x - cx;
+    const dy = ent.y - cy;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < r * r) {
+      if (d2 > 0.0001) {
+        const d = Math.sqrt(d2);
+        const push = r - d;
+        ent.x += (dx / d) * push;
+        ent.y += (dy / d) * push;
+      } else {
+        ent.y -= r;
+      }
+      return true;
+    }
+    return false;
+  }
   function resolveObstacles(ent, entR) {
     const gx0 = Math.floor(ent.x / OBS_CELL);
     const gy0 = Math.floor(ent.y / OBS_CELL);
@@ -1838,6 +1882,14 @@
           ent.x += (dx / d) * push;
           ent.y += (dy / d) * push;
         }
+      }
+    }
+    const wx0 = Math.floor(ent.x / WALL_CELL);
+    const wy0 = Math.floor(ent.y / WALL_CELL);
+    for (let wy = wy0 - 1; wy <= wy0 + 1; wy++) {
+      for (let wx = wx0 - 1; wx <= wx0 + 1; wx++) {
+        const w = getMazeWall(wx, wy);
+        if (w) pushOutRect(ent, entR, w);
       }
     }
   }
@@ -1961,6 +2013,15 @@
         for (let gx = bgx - 1; gx <= bgx + 1 && !blocked; gx++) {
           const ob = getCellObstacle(gx, gy);
           if (ob && Math.hypot(b.x - ob.x, b.y - ob.y) < ob.r + 6) blocked = true;
+        }
+      }
+      if (blocked) { ebolts.splice(i, 1); continue; }
+      const bwx = Math.floor(b.x / WALL_CELL);
+      const bwy = Math.floor(b.y / WALL_CELL);
+      for (let wy = bwy - 1; wy <= bwy + 1 && !blocked; wy++) {
+        for (let wx = bwx - 1; wx <= bwx + 1 && !blocked; wx++) {
+          const w = getMazeWall(wx, wy);
+          if (w && b.x > w.x - 5 && b.x < w.x + w.w + 5 && b.y > w.y - 5 && b.y < w.y + w.h + 5) blocked = true;
         }
       }
       if (blocked) { ebolts.splice(i, 1); continue; }
@@ -2105,6 +2166,43 @@
     if (floorPattern) {
       ctx.fillStyle = floorPattern;
       ctx.fillRect(camX - 192, camY - 192, VW + 384, VH + 384);
+    }
+
+    // Draw big gothic maze walls in view
+    const wx0 = Math.floor(camX / WALL_CELL) - 1;
+    const wx1 = Math.floor((camX + VW) / WALL_CELL) + 1;
+    const wy0 = Math.floor(camY / WALL_CELL) - 1;
+    const wy1 = Math.floor((camY + VH) / WALL_CELL) + 1;
+    for (let wy = wy0; wy <= wy1; wy++) {
+      for (let wx = wx0; wx <= wx1; wx++) {
+        const w = getMazeWall(wx, wy);
+        if (!w) continue;
+        // Ground drop shadow
+        ctx.fillStyle = "rgba(0,0,0,0.48)";
+        ctx.fillRect(w.x + 4, w.y + 8, w.w, w.h);
+        // Dark outer stone body
+        ctx.fillStyle = "#1f2937";
+        ctx.fillRect(w.x, w.y - 14, w.w, w.h + 14);
+        // Raised brick top face
+        ctx.fillStyle = "#374151";
+        ctx.fillRect(w.x + 2, w.y - 12, w.w - 4, w.h - 4);
+        // Top highlight trim
+        ctx.fillStyle = "#4b5563";
+        ctx.fillRect(w.x + 2, w.y - 12, w.w - 4, 6);
+        // Cracked stone mortar lines
+        ctx.fillStyle = "#111827";
+        if (w.horiz) {
+          for (let bx = w.x + 28; bx < w.x + w.w - 10; bx += 32) {
+            ctx.fillRect(bx, w.y - 12, 2, w.h + 12);
+          }
+          ctx.fillRect(w.x, w.y + 6, w.w, 2);
+        } else {
+          for (let by = w.y + 18; by < w.y + w.h - 8; by += 30) {
+            ctx.fillRect(w.x, by, w.w, 2);
+          }
+          ctx.fillRect(w.x + 16, w.y - 12, 2, w.h + 12);
+        }
+      }
     }
 
     // Draw blocking obstacles in view
