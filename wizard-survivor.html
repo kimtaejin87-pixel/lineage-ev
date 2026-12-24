@@ -2002,12 +2002,12 @@
     sigSpellCd = 100;
     sfx.lvup();
     if (ch.id === "lib") {
-      // 분주한도서관: 미러 이미지 (3초간 3분신 · 3배 턴언데드 동시 시전!)
-      mirrorTimer = 3.0;
+      // 분주한도서관: 미러 이미지 (5초간 3분신 · 3배 턴언데드 동시 시전!)
+      mirrorTimer = 5.0;
       shake = Math.max(shake, 7);
       pops.push({ ring: true, x: player.x - 48, y: player.y - 16, r: 8, maxR: 48, life: 0.38, maxLife: 0.38, color: "#c084fc" });
       pops.push({ ring: true, x: player.x + 48, y: player.y - 16, r: 8, maxR: 48, life: 0.38, maxLife: 0.38, color: "#c084fc" });
-      showToast("미러 이미지!! (3초 3분신)");
+      showToast("미러 이미지!! (5초 3분신)");
     } else if (ch.id === "kwon") {
       // 권진아: 스톱 (5초간 몹·보스·탄막 완전 정지!)
       stopTimer = 5.0;
