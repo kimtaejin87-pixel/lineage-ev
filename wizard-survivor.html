@@ -661,15 +661,6 @@
     <button class="fab-btn spec-fab" id="specFab" type="button">
       <span>📋 내 스펙보기</span>
     </button>
-    <button class="fab-btn skill-fab" id="skillFab" type="button">
-      <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
-        <path d="M1 0h6v8H1V0z" fill="#7f1d1d"/>
-        <path d="M2 1h4v5H2V1z" fill="#ef4444"/>
-        <path d="M2 1h1v5H2V1z" fill="#fca5a5"/>
-        <path d="M2 6h5v1H2V6z" fill="#fef2f2"/>
-      </svg>
-      <span id="skillFabTxt">스킬배우기 (0)</span>
-    </button>
     <button class="fab-btn tali-fab" id="taliFab" type="button">
       <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
         <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
@@ -903,7 +894,7 @@
     { id: "rec_barrier", kind: "skill", maxLv: 5, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 확률 상승" },
     { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴가속", name: "왕 턴 가속",     icon: "쿨감", desc: lv => `왕 턴 쿨타임 -${lv}초 감소` },
     { id: "telekinesis", kind: "skill", maxLv: 5, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
-    { id: "chain_turn",  kind: "skill", maxLv: 5, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => `턴 성공 시 주변 1~${lv + 1}명 연쇄` },
+    { id: "chain_turn",  kind: "skill", maxLv: 20, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => `턴 성공 시 주변 1~${lv + 1}명 연쇄` },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -1173,7 +1164,7 @@
   // Derived stats (EXACT user spec + Character perk + Turn Undead tier +3%/+3% + Talisman 1~10단!)
   const gLv = id => upgLv[id] || 0;
   const turnTierBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.03; // Lv.1=+0%, Lv.8 유일=+21%
-  const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + curChar().accBonus + turnTierBonus();
+  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + curChar().accBonus + turnTierBonus());
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + curChar().evadeBonus;
   const blockChance = () => gLv("rec_barrier") * 0.10;
@@ -1457,7 +1448,10 @@
         upgLv[id] = Math.min(gMaxLv(meta), gLv(id) + 1);
         document.getElementById("levelScreen").classList.remove("open");
         syncHUD();
-        if (pendingLevelUps > 0) {
+        if (pendingSkillBooks > 0) {
+          pendingSkillBooks--;
+          triggerUpgradeModal(true);
+        } else if (pendingLevelUps > 0) {
           pendingLevelUps--;
           triggerUpgradeModal(false);
         } else {
@@ -1865,7 +1859,8 @@
     document.getElementById("specScreen").classList.remove("open");
     mode = "play";
   });
-  document.getElementById("skillFab").addEventListener("click", () => {
+  const _skFab = document.getElementById("skillFab");
+  if (_skFab) _skFab.addEventListener("click", () => {
     if (mode !== "play" || pendingSkillBooks <= 0) return;
     const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
     if (!availSkills.length) {
@@ -2007,9 +2002,16 @@
           talismanFrags++;
           texts.push({ x: player.x, y: player.y - 42, txt: "조각 +1", color: "#4ade80", life: 0.55, maxLife: 0.55, size: 13 });
         } else {
-          pendingSkillBooks++;
           sfx.taliOk();
-          texts.push({ x: player.x, y: player.y - 46, txt: "스킬북 +1!", color: "#fca5a5", life: 0.85, maxLife: 0.85, size: 15 });
+          const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
+          if (availSkills.length) {
+            if (mode === "play" && lvDelayTimer <= 0) {
+              triggerUpgradeModal(true);
+            } else {
+              pendingSkillBooks++;
+            }
+          }
+          texts.push({ x: player.x, y: player.y - 46, txt: "스킬북!", color: "#fca5a5", life: 0.85, maxLife: 0.85, size: 15 });
         }
         syncHUD();
       }
