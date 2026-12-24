@@ -845,7 +845,7 @@
   function sortTop5(arr) {
     return arr
       .filter(r => r && typeof r.time === "number" && typeof r.kills === "number")
-      .sort((a, b) => ((b.clear || 0) - (a.clear || 0)) || (b.time - a.time) || (b.kills - a.kills))
+      .sort((a, b) => ((b.clear || 0) - (a.clear || 0)) || (b.kills - a.kills) || (b.time - a.time))
       .slice(0, 100);
   }
   function loadRanks() {
