@@ -847,7 +847,7 @@
   // Items (3) + Skills (6) + Turn Undead (8-tier!)
   const UPGRADES = [
     { id: "turn_undead", kind: "skill", maxLv: 8, short: "턴언데드", name: "턴 언데드", icon: "턴", desc: () => "턴언데드 등급·이펙트·성공률 상승" },
-    { id: "angel_staff", kind: "item",  maxLv: 5, short: "천사지팡이", name: "천사의 지팡이", icon: "지팡이", desc: () => "턴언데드 2회 시전 확률 상승" },
+    { id: "angel_staff", kind: "item",  maxLv: 5, short: "천사지팡이", name: "천사의 지팡이", icon: "지팡이", desc: lv => `턴언데드 1~${lv + 1}마리 랜덤 시전` },
     { id: "mage_robe",   kind: "item",  maxLv: 5, short: "마법사로브", name: "마법사의 로브", icon: "로브",   desc: () => "회피 확률 상승" },
     { id: "blood_ring",  kind: "item",  maxLv: 5, short: "피의반지",   name: "피의 반지",     icon: "반지",   desc: () => "턴언데드 성공률 상승" },
     { id: "enchant_acc", kind: "skill", maxLv: 5, short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: () => "턴언데드 성공률 상승" },
@@ -855,7 +855,7 @@
     { id: "holy_walk",   kind: "skill", maxLv: 5, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
     { id: "immune_harm", kind: "skill", maxLv: 5, short: "이뮨투함",  name: "이뮨 투 함",      icon: "회피", desc: () => "회피 확률 상승" },
     { id: "rec_barrier", kind: "skill", maxLv: 5, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 확률 상승" },
-    { id: "chain_turn",  kind: "skill", maxLv: 5, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: () => "턴 성공 시 주변 적 2명 연쇄" },
+    { id: "chain_turn",  kind: "skill", maxLv: 5, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => `턴 성공 시 주변 1~${lv + 1}명 연쇄` },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -1099,7 +1099,7 @@
   const gLv = id => upgLv[id] || 0;
   const turnTierBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.03; // Lv.1=+0%, Lv.8 유일=+21%
   const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + curChar().accBonus + turnTierBonus();
-  const doubleChance = () => gLv("angel_staff") * 0.10;
+  const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + curChar().evadeBonus;
   const blockChance = () => gLv("rec_barrier") * 0.10;
   const chainChance = () => gLv("chain_turn") * 0.05;
@@ -1406,13 +1406,15 @@
   }
 
   function triggerChainTurn(ox, oy, excludeId) {
-    // Pick up to 2 closest enemies near the popped mob
+    // Pick 1~(lv+1) closest enemies near the popped mob
+    const maxChain = 1 + gLv("chain_turn");
+    const chainCnt = maxChain <= 1 ? 1 : 1 + Math.floor(Math.random() * maxChain);
     const cands = mobs
       .filter(m => m.id !== excludeId)
       .map(m => ({ m, d: Math.hypot(m.x - ox, m.y - oy) }))
       .filter(x => x.d < 210)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 2);
+      .slice(0, chainCnt);
     for (const { m } of cands) {
       const hit = Math.random() < turnChance();
       // Short crisp tier-colored bolt flash from popped mob to chained target
@@ -1751,12 +1753,16 @@
     // Auto Turn Undead (base 2.0/s -> max 3.0/s!)
     castCd -= dt;
     if (castCd <= 0 && mobs.length > 0) {
+      const maxT = maxStaffTargets();
+      const totalCasts = maxT <= 1 ? 1 : 1 + Math.floor(Math.random() * maxT);
       const firstId = castOneTurn(null);
       if (firstId !== false) {
         castCd = castInterval();
-        // 천사의 지팡이: chance for 2nd simultaneous cast!
-        if (Math.random() < doubleChance()) {
-          castOneTurn(firstId);
+        const usedIds = [firstId];
+        for (let k = 1; k < totalCasts; k++) {
+          const nextId = castOneTurn(usedIds[usedIds.length - 1]);
+          if (nextId === false) break;
+          usedIds.push(nextId);
         }
       }
     }
