@@ -893,12 +893,9 @@
   ];
   const curTuTier = () => TU_TIERS[Math.max(0, Math.min(7, (upgLv.turn_undead || 1) - 1))];
 
-  // Items (3) + Skills (6) + Turn Undead (8-tier!)
+  // Pure Skills (9 total, including 8-tier Turn Undead!)
   const UPGRADES = [
     { id: "turn_undead", kind: "skill", maxLv: 8, short: "턴언데드", name: "턴 언데드", icon: "턴", desc: () => "턴언데드 등급·이펙트·성공률 상승" },
-    { id: "angel_staff", kind: "item",  maxLv: 5, short: "천사지팡이", name: "천사의 지팡이", icon: "지팡이", desc: lv => `턴언데드 1~${lv + 1}마리 랜덤 시전` },
-    { id: "mage_robe",   kind: "item",  maxLv: 5, short: "마법사로브", name: "마법사의 로브", icon: "로브",   desc: () => "회피 확률 상승" },
-    { id: "blood_ring",  kind: "item",  maxLv: 5, short: "피의반지",   name: "피의 반지",     icon: "반지",   desc: () => "턴언데드 성공률 상승" },
     { id: "enchant_acc", kind: "skill", maxLv: 5, short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: () => "턴언데드 성공률 상승" },
     { id: "adv_spirit",  kind: "skill", maxLv: 5, short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: () => "시전 속도 상승" },
     { id: "holy_walk",   kind: "skill", maxLv: 5, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
