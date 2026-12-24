@@ -212,7 +212,7 @@
   .fab-stack {
     position: absolute;
     right: 10px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 46px);
     z-index: 8;
     display: none;
     flex-direction: column;
@@ -262,6 +262,35 @@
     50%      { box-shadow: 0 0 20px rgba(74, 222, 128, 0.98), 0 0 30px rgba(187, 247, 208, 0.72), 0 3px 0 rgba(0,0,0,0.55); border-color: #ffffff; filter: brightness(1.22); }
   }
   .tali-fab.ready { animation: taliPulse 0.95s ease-in-out infinite; }
+  @keyframes kingPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(250, 204, 21, 0.55), 0 3px 0 rgba(0,0,0,0.55); border-color: #fde047; }
+    50%      { box-shadow: 0 0 22px rgba(250, 204, 21, 1.0), 0 0 32px rgba(254, 240, 138, 0.82), 0 3px 0 rgba(0,0,0,0.55); border-color: #ffffff; filter: brightness(1.22); }
+  }
+  .king-fab.ready { animation: kingPulse 0.9s ease-in-out infinite; }
+  .spec-bar {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+    z-index: 8;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(9, 13, 24, 0.72);
+    backdrop-filter: blur(4px);
+    font-size: 11px;
+    font-weight: 800;
+    color: #e2e8f0;
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+  }
+  .spec-bar.show { display: flex; }
+  .spec-bar b { color: #fde047; }
   .spec-grid {
     display: flex;
     flex-direction: column;
@@ -675,9 +704,6 @@
     <button class="fab-btn king-fab" id="kingFab" type="button">
       <span id="kingFabTxt">⚡ 왕 턴 언데드</span>
     </button>
-    <button class="fab-btn spec-fab" id="specFab" type="button">
-      <span>📋 내 스펙보기</span>
-    </button>
     <button class="fab-btn tali-fab" id="taliFab" type="button">
       <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
         <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
@@ -687,6 +713,7 @@
       <span>탈리스만 강화</span>
     </button>
   </div>
+  <div class="spec-bar" id="specBar"></div>
 
   <!-- Spec Overview Modal -->
   <div class="overlay" id="specScreen">
@@ -1228,9 +1255,12 @@
     { id: "evade", name: "회피 확률", sub: "회피 확률 상승" },
   ];
   const taliLv = { acc: 0, spd: 0, move: 0, evade: 0 };
+  const taliFail = { acc: 0, spd: 0, move: 0, evade: 0 };
   const tLv = id => taliLv[id] || 0;
-  const tCost = curLv => [1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24][curLv] || 24;
-  const tSuccessRate = curLv => [0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.28, 0.22, 0.16, 0.14, 0.12, 0.10, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03][curLv] || 0.03;
+  const tFail = id => taliFail[id] || 0;
+  const tCost = curLv => (curLv + 1) * 10;
+  const tSuccessRate = curLv => [1.00, 0.90, 0.80, 0.70, 0.60, 0.50, 0.45, 0.40, 0.35, 0.30, 0.26, 0.23, 0.20, 0.18, 0.16, 0.14, 0.13, 0.12, 0.11, 0.10][curLv] || 0.10;
+  const tFinalRate = (id, curLv) => Math.min(1.0, tSuccessRate(curLv) + tFail(id) * 0.01);
 
   // Derived stats (EXACT user spec + Character perk + Turn Undead tier +3%/+3% + Talisman 1~10단!)
   const gLv = id => upgLv[id] || 0;
@@ -1257,7 +1287,7 @@
 
   function resetGame() {
     elapsed = 0; hp = 5; maxHp = 5; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
-    TALISMANS.forEach(t => { taliLv[t.id] = 0; });
+    TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
@@ -1280,6 +1310,7 @@
     document.getElementById("specScreen").classList.remove("open");
     document.getElementById("hud").style.display = "flex";
     document.getElementById("fabStack").classList.add("show");
+    document.getElementById("specBar").classList.add("show");
     // Guaranteed opening 1-card selection: [일반] 턴 언데드!
     showStarterTurnUndeadModal();
   }
@@ -1779,14 +1810,24 @@
     if (kf && kt) {
       if (gLv("king_cd") <= 0) {
         kf.disabled = true;
+        kf.classList.remove("ready");
         kt.textContent = "🔒 왕 턴 (미습득)";
       } else if (kingTuCd > 0) {
         kf.disabled = true;
+        kf.classList.remove("ready");
         kt.textContent = `⚡ 왕 턴 (${Math.ceil(kingTuCd)}초)`;
       } else {
         kf.disabled = false;
+        kf.classList.add("ready");
         kt.textContent = "⚡ 왕 턴 언데드";
       }
+    }
+    const sb = document.getElementById("specBar");
+    if (sb) {
+      const pct = v => `${Math.round(v * 100)}%`;
+      const castSpdPct = Math.round((0.50 / castInterval()) * 100);
+      const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
+      sb.innerHTML = `<span>턴 <b>${pct(turnChance())}</b></span><span>시속 <b>${castSpdPct}%</b></span><span>이속 <b>${moveSpdPct}%</b></span><span>회피 <b>${pct(evadeChance())}</b></span><span>무효 <b>${pct(blockChance())}</b></span><span>체인 <b>${pct(chainChance())}</b></span>`;
     }
     document.getElementById("killTxt").textContent = `${kills}킬`;
     document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
@@ -1816,6 +1857,7 @@
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
+    document.getElementById("specBar").classList.remove("show");
     document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("specScreen").classList.remove("open");
     document.getElementById("titleScreen").classList.add("open");
@@ -1840,6 +1882,7 @@
     document.getElementById("pauseScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
+    document.getElementById("specBar").classList.remove("show");
     document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("specScreen").classList.remove("open");
     document.getElementById("titleScreen").classList.add("open");
@@ -1856,11 +1899,13 @@
       const isMax = cur >= 20;
       const cost = tCost(cur);
       const ratePct = Math.round(tSuccessRate(cur) * 100);
+      const bonusPct = tFail(t.id);
+      const rateTxt = isMax ? "-" : bonusPct > 0 ? `${ratePct}% <span style="color:#fde047;">(+${bonusPct}%)</span>` : `${ratePct}%`;
       return `<div class="tali-card">
         <div class="tali-name">${t.name}</div>
         <div class="tali-stage">${cur}단 / 20단</div>
         <div class="tali-sub">${t.sub}</div>
-        <div style="font-size:12px;font-weight:900;color:#7dd3fc;">성공률 ${isMax ? "-" : `${ratePct}%`}</div>
+        <div style="font-size:12px;font-weight:900;color:#7dd3fc;">성공률 ${rateTxt}</div>
         <button class="tali-btn" type="button" data-tid="${t.id}" ${isMax || talismanFrags < cost ? "disabled" : ""}>
           ${isMax ? "MAX" : `강화 (조각 ${cost})`}
         </button>
@@ -1874,16 +1919,18 @@
         const cost = tCost(cur);
         if (cur >= 20 || talismanFrags < cost) return;
         talismanFrags -= cost;
-        const ok = Math.random() < tSuccessRate(cur);
+        const ok = Math.random() < tFinalRate(id, cur);
         if (ok) {
           taliLv[id] = cur + 1;
+          taliFail[id] = 0;
           sfx.taliOk();
           syncHUD();
           renderTalismanModal(`성공! ${meta.name} ${taliLv[id]}단 달성`, "#4ade80");
         } else {
+          taliFail[id] = tFail(id) + 1;
           sfx.taliFail();
           syncHUD();
-          renderTalismanModal(`실패... ${meta.name} ${cur}단 유지`, "#ff6b6b");
+          renderTalismanModal(`실패... 보정 +${taliFail[id]}% 누적 (${meta.name} ${cur}단)`, "#ff6b6b");
         }
       });
     });
@@ -1942,12 +1989,6 @@
       });
     }
     syncHUD();
-  });
-  document.getElementById("specFab").addEventListener("click", () => {
-    if (mode !== "play") return;
-    mode = "pause";
-    renderSpecModal();
-    document.getElementById("specScreen").classList.add("open");
   });
   document.getElementById("closeSpecBtn").addEventListener("click", () => {
     document.getElementById("specScreen").classList.remove("open");
