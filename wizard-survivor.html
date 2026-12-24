@@ -353,12 +353,59 @@
     margin-bottom: 6px;
     text-align: center;
   }
-  .rank-row {
+  .char-grid {
+    width: 100%;
     display: grid;
-    grid-template-columns: 28px 1fr 56px 52px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .char-card {
+    background: rgba(20, 24, 34, 0.92);
+    border: 2px solid rgba(255,255,255,0.16);
+    border-radius: 11px;
+    padding: 7px 4px 8px;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 4px;
-    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    transition: transform 0.08s;
+  }
+  .char-card.active {
+    border-color: var(--gold);
+    background: rgba(246, 211, 101, 0.14);
+    box-shadow: 0 0 14px rgba(246, 211, 101, 0.28);
+  }
+  .char-nick {
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #fff;
+    white-space: nowrap;
+    letter-spacing: -0.03em;
+  }
+  .char-card.active .char-nick { color: var(--gold); }
+  .char-card img {
+    width: 56px;
+    height: 68px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.65));
+  }
+  .char-card.active img { animation: bob 1.0s steps(2, end) infinite; }
+  .char-perk {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #bbf7d0;
+    white-space: nowrap;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 22px 1fr 48px 42px 42px;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.2px;
     padding: 4px 2px;
     border-bottom: 1px solid rgba(255,255,255,0.07);
     font-variant-numeric: tabular-nums;
@@ -366,7 +413,8 @@
   .rank-row:last-child { border-bottom: 0; }
   .rank-row.empty { color: rgba(203,213,225,0.42); font-size: 11px; }
   .rank-num { font-weight: 900; color: var(--gold); }
-  .rank-time { text-align: left; font-weight: 800; }
+  .rank-char { text-align: left; font-weight: 800; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank-time { text-align: right; font-weight: 800; }
   .rank-kill { text-align: right; color: #fde68a; }
   .rank-lv { text-align: right; color: #d8b4fe; }
   .title-hint {
@@ -545,9 +593,7 @@
     <div class="title-card">
       <div class="title-sub">TURN UNDEAD SURVIVOR</div>
       <div class="title-logo">마법사 서바이버</div>
-      <div class="hero-preview">
-        <img id="titleWizImg" src="./assets/ws/wiz_idle.png?v=2" alt="녹색 로브 마법사" />
-      </div>
+      <div class="char-grid" id="charGrid"></div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
       <div class="rank-box">
         <div class="rank-title">순위표 TOP 5</div>
@@ -619,12 +665,43 @@
   window.addEventListener("resize", resize);
   resize();
 
+  // 3 Playable Characters
+  const CHARS = [
+    { id: "lib",  name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "턴 성공률 ↑", accBonus: 0.05, spdBonus: 0.00, evadeBonus: 0.00, aura: false, img: "./assets/ws/wiz_idle.png?v=2" },
+    { id: "kwon", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "시전 속도 ↑", accBonus: 0.00, spdBonus: 0.05, evadeBonus: 0.00, aura: true,  img: "./assets/ws/kwon_idle.png?v=1" },
+    { id: "ae",   name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "회피 확률 ↑", accBonus: 0.00, spdBonus: 0.00, evadeBonus: 0.05, aura: false, img: "./assets/ws/ae_idle.png?v=1" },
+  ];
+  let selectedCharId = "lib";
+  const curChar = () => CHARS.find(c => c.id === selectedCharId) || CHARS[0];
+
+  function renderCharGrid() {
+    const g = document.getElementById("charGrid");
+    g.innerHTML = CHARS.map(c => `
+      <button class="char-card ${c.id === selectedCharId ? "active" : ""}" type="button" data-cid="${c.id}">
+        <span class="char-nick">${c.name}</span>
+        <img src="${c.img}" alt="${c.name}" />
+        <span class="char-perk">${c.perk}</span>
+      </button>
+    `).join("");
+    g.querySelectorAll(".char-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedCharId = btn.dataset.cid;
+        renderCharGrid();
+      });
+    });
+  }
+  renderCharGrid();
+
   // Load sprites
   const imgs = {};
   const srcs = {
     floor: "./assets/ws/floor.jpg",
     wizIdle: "./assets/ws/wiz_idle.png?v=2",
     wizCast: "./assets/ws/wiz_cast.png?v=2",
+    kwonIdle: "./assets/ws/kwon_idle.png?v=1",
+    kwonCast: "./assets/ws/kwon_cast.png?v=1",
+    aeIdle: "./assets/ws/ae_idle.png?v=1",
+    aeCast: "./assets/ws/ae_cast.png?v=1",
     skel: "./assets/ws/skel.png",
     zombie: "./assets/ws/zombie.png",
     boss: "./assets/ws/boss.png",
@@ -666,9 +743,10 @@
     for (let i = 0; i < 5; i++) {
       const r = list[i];
       if (!r) {
-        rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>기록 없음</span><span>-</span><span>-</span></div>`);
+        rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>기록 없음</span><span>-</span><span>-</span><span>-</span></div>`);
       } else {
-        rows.push(`<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-time">${r.clear ? "👑 " : ""}${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
+        const cn = r.charName || "분주한도서관";
+        rows.push(`<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-char">${r.clear ? "👑 " : ""}${cn}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
       }
     }
     el.innerHTML = rows.join("");
@@ -883,14 +961,14 @@
   const tCost = curLv => [1, 1, 2, 2, 3, 3, 4, 4, 5, 6][curLv] || 6; // 기댓값 1종목당 약 106조각
   const tSuccessRate = curLv => [0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.28, 0.22, 0.16][curLv] || 0.16;
 
-  // Derived stats (EXACT user spec + Talisman 1~10단!)
+  // Derived stats (EXACT user spec + Character perk + Talisman 1~10단!)
   const gLv = id => upgLv[id] || 0;
-  const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01;
+  const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + curChar().accBonus;
   const doubleChance = () => gLv("angel_staff") * 0.10;
-  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01;
+  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + curChar().evadeBonus;
   const blockChance = () => gLv("rec_barrier") * 0.10;
   const chainChance = () => gLv("chain_turn") * 0.05;
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01);
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + curChar().spdBonus);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01);
   const expNeed = level => Math.floor(8 + (level - 1) * 4.4 + Math.pow(level - 1, 1.25) * 1.1);
 
@@ -931,7 +1009,7 @@
   function finishGame(isClear) {
     mode = "result";
     if (isClear) sfx.clear(); else sfx.hurt();
-    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0 });
+    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().name });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
@@ -1480,6 +1558,15 @@
         // Shadow
         ctx.fillStyle = "rgba(0,0,0,0.42)";
         ctx.beginPath(); ctx.ellipse(player.x, player.y + 4, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+        const ch = curChar();
+        // Mythic yellow aura sparkles for 권진아
+        if (ch.aura) {
+          const g = ctx.createRadialGradient(player.x, player.y - 22, 6, player.x, player.y - 22, 38);
+          g.addColorStop(0, "rgba(253, 224, 71, 0.36)");
+          g.addColorStop(1, "rgba(253, 224, 71, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(player.x, player.y - 22, 38, 0, Math.PI * 2); ctx.fill();
+        }
         // Recovery Barrier cyan glow
         if (player.blockGlow > 0) {
           ctx.strokeStyle = `rgba(103,232,249,${player.blockGlow * 2})`;
@@ -1487,7 +1574,7 @@
           ctx.beginPath(); ctx.arc(player.x, player.y - 18, 28, 0, Math.PI * 2); ctx.stroke();
         }
         const casting = player.castAnim > 0;
-        const im = casting ? imgs.wizCast : imgs.wizIdle;
+        const im = casting ? imgs[ch.cast] : imgs[ch.idle];
         if (im && im.complete && im.naturalWidth > 0) {
           ctx.save();
           if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52;
@@ -1500,6 +1587,16 @@
           ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
           ctx.restore();
         }
+        // Character nickname floating above head
+        ctx.save();
+        ctx.font = `900 10.5px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(0,0,0,0.88)";
+        ctx.strokeText(ch.name, player.x, player.y - 59);
+        ctx.fillStyle = ch.aura ? "#fef08a" : "#f8fafc";
+        ctx.fillText(ch.name, player.x, player.y - 59);
+        ctx.restore();
       } else {
         const m = it.m;
         const im = imgs[m.kind];
