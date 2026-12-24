@@ -1213,7 +1213,7 @@
       isFinal: cfg.final,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: cfg.final ? 222 : 148 + bossIdx * 16,
+      speed: cfg.final ? 245 : 168 + bossIdx * 18,
       radius: 30,
       hp: cfg.hp,
       maxHp: cfg.hp,
@@ -1743,8 +1743,10 @@
     const mins = elapsed / 60;
     const maxMobs = Math.min(260, Math.floor(22 + mins * 14 + Math.max(0, mins - 6) * 10));
     const spawnGap = Math.max(0.045, 0.56 - mins * 0.042);
+    // Pause regular mob spawning while ANY boss (mini-boss or final boss) is alive!
+    const hasBoss = mobs.some(m => m.isBoss);
     spawnTimer -= dt;
-    if (spawnTimer <= 0 && mobs.length < maxMobs) {
+    if (!hasBoss && spawnTimer <= 0 && mobs.length < maxMobs) {
       const burstCount = mins >= 12 ? 9 : mins >= 9 ? 7 : mins >= 6 ? 5 : mins >= 3 ? 3 : 2;
       for (let i = 0; i < burstCount && mobs.length < maxMobs; i++) spawnRegular();
       spawnTimer = spawnGap;
