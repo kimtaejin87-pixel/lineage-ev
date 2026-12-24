@@ -207,28 +207,70 @@
   }
   .alert-toast.show { opacity: 1; }
 
-  /* Floating Talisman Enhance Button */
-  .tali-fab {
+  /* Right-side stacked floating buttons: 내 스펙보기 / 스킬배우기 / 탈리스만 강화 */
+  .fab-stack {
     position: absolute;
     right: 10px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
     z-index: 8;
-    border: 2px solid #86efac;
-    background: linear-gradient(180deg, rgba(22, 101, 52, 0.94), rgba(14, 52, 32, 0.96));
-    color: #dcfce7;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .fab-stack.show { display: flex; }
+  .fab-btn {
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 900;
     padding: 8px 11px;
     border-radius: 10px;
-    display: none;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     cursor: pointer;
-    box-shadow: 0 4px 0 #052e16, 0 8px 18px rgba(0,0,0,0.55);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 6px 14px rgba(0,0,0,0.45);
   }
-  .tali-fab.show { display: inline-flex; }
-  .tali-fab:active { transform: translateY(2px); }
+  .fab-btn:active:not(:disabled) { transform: translateY(1px); }
+  .fab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .spec-fab {
+    border: 2px solid #93c5fd;
+    background: linear-gradient(180deg, rgba(30, 58, 138, 0.94), rgba(15, 23, 66, 0.96));
+    color: #dbeafe;
+  }
+  .skill-fab {
+    border: 2px solid #fca5a5;
+    background: linear-gradient(180deg, rgba(185, 28, 28, 0.94), rgba(127, 29, 29, 0.96));
+    color: #fee2e2;
+  }
+  .tali-fab {
+    border: 2px solid #86efac;
+    background: linear-gradient(180deg, rgba(22, 101, 52, 0.94), rgba(14, 52, 32, 0.96));
+    color: #dcfce7;
+  }
+  .spec-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    text-align: left;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  .spec-row {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #e2e8f0;
+  }
+  .spec-row span:last-child { color: #fde047; font-weight: 900; }
   .tali-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -560,6 +602,15 @@
           </svg>
           <span id="fragNum">0</span>
         </span>
+        <span class="kill-pill" id="bookTxt" style="color:#fca5a5;display:inline-flex;align-items:center;gap:3px;">
+          <svg width="11" height="11" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
+            <path d="M1 0h6v8H1V0z" fill="#7f1d1d"/>
+            <path d="M2 1h4v5H2V1z" fill="#ef4444"/>
+            <path d="M2 1h1v5H2V1z" fill="#fca5a5"/>
+            <path d="M2 6h5v1H2V6z" fill="#fef2f2"/>
+          </svg>
+          <span id="bookNum">0</span>
+        </span>
         <span class="kill-pill" id="killTxt">0</span>
         <button class="tiny-btn" id="soundBtn" type="button">🔊</button>
         <button class="tiny-btn" id="pauseBtn" type="button">⏸</button>
@@ -572,14 +623,37 @@
     </div>
   </div>
   <div class="alert-toast" id="toast"></div>
-  <button class="tali-fab" id="taliFab" type="button">
-    <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
-      <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
-      <path d="M3 1h2v1h1v3H5v1H3V5H2V2h1z" fill="#22c55e"/>
-      <path d="M3 1h1v1H3v1H2V2h1z" fill="#86efac"/>
-    </svg>
-    <span>탈리스만 강화</span>
-  </button>
+  <div class="fab-stack" id="fabStack">
+    <button class="fab-btn spec-fab" id="specFab" type="button">
+      <span>📋 내 스펙보기</span>
+    </button>
+    <button class="fab-btn skill-fab" id="skillFab" type="button">
+      <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
+        <path d="M1 0h6v8H1V0z" fill="#7f1d1d"/>
+        <path d="M2 1h4v5H2V1z" fill="#ef4444"/>
+        <path d="M2 1h1v5H2V1z" fill="#fca5a5"/>
+        <path d="M2 6h5v1H2V6z" fill="#fef2f2"/>
+      </svg>
+      <span id="skillFabTxt">스킬배우기 (0)</span>
+    </button>
+    <button class="fab-btn tali-fab" id="taliFab" type="button">
+      <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
+        <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
+        <path d="M3 1h2v1h1v3H5v1H3V5H2V2h1z" fill="#22c55e"/>
+        <path d="M3 1h1v1H3v1H2V2h1z" fill="#86efac"/>
+      </svg>
+      <span>탈리스만 강화</span>
+    </button>
+  </div>
+
+  <!-- Spec Overview Modal -->
+  <div class="overlay" id="specScreen">
+    <div class="res-card" style="max-width:390px;border-color:rgba(147,197,253,0.75);">
+      <div class="res-title" style="color:#93c5fd;font-size:22px;">내 스펙보기</div>
+      <div class="spec-grid" id="specGrid"></div>
+      <button class="play-btn" id="closeSpecBtn" type="button" style="max-width:none;font-size:14px;padding:10px;">닫기 (계속 사냥)</button>
+    </div>
+  </div>
 
   <!-- Talisman Enhancement Modal -->
   <div class="overlay" id="taliScreen">
@@ -890,6 +964,31 @@
       darkTone(210, 0.18, "sawtooth", 0.075, 125, 620, 0);
       darkTone(98, 0.22, "triangle", 0.11, 58, 220, 0);
     },
+    // Unmistakable bright golden crystal success chime for Talisman!
+    taliOk: () => {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!actx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        const t = actx.currentTime + i * 0.065;
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t); o.stop(t + 0.30);
+      });
+    },
+    // Heavy metallic shatter failure thud for Talisman!
+    taliFail: () => {
+      darkTone(110, 0.32, "sawtooth", 0.19, 44, 240, 0);
+      darkTone(82, 0.36, "square", 0.12, 36, 180, 0.05);
+      darkNoise(0.24, 0.14, "lowpass", 420, 80, 0);
+    },
     // Brutal heavy impact on player hurt
     hurt: () => {
       darkTone(88, 0.34, "sawtooth", 0.18, 28, 280, 0);
@@ -993,8 +1092,8 @@
   ];
   const taliLv = { acc: 0, spd: 0, move: 0, evade: 0 };
   const tLv = id => taliLv[id] || 0;
-  const tCost = curLv => [1, 1, 2, 2, 3, 3, 4, 4, 5, 6][curLv] || 6; // 기댓값 1종목당 약 106조각
-  const tSuccessRate = curLv => [0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.28, 0.22, 0.16][curLv] || 0.16;
+  const tCost = curLv => [1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24][curLv] || 24;
+  const tSuccessRate = curLv => [0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.28, 0.22, 0.16, 0.14, 0.12, 0.10, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03][curLv] || 0.03;
 
   // Derived stats (EXACT user spec + Character perk + Turn Undead tier +3%/+3% + Talisman 1~10단!)
   const gLv = id => upgLv[id] || 0;
@@ -1038,8 +1137,9 @@
     document.getElementById("levelScreen").classList.remove("open");
     document.getElementById("pauseScreen").classList.remove("open");
     document.getElementById("taliScreen").classList.remove("open");
+    document.getElementById("specScreen").classList.remove("open");
     document.getElementById("hud").style.display = "flex";
-    document.getElementById("taliFab").classList.add("show");
+    document.getElementById("fabStack").classList.add("show");
     // Guaranteed opening 1-card selection: [일반] 턴 언데드!
     showStarterTurnUndeadModal();
   }
@@ -1137,9 +1237,11 @@
     immune: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2.2"/><path d="M12 7v10M8 11h8" stroke="#fde047" stroke-width="2.2"/></svg>`,
     rec_barrier: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><polygon points="12,2 20,7 20,17 12,22 4,17 4,7" fill="rgba(34,211,238,0.28)" stroke="#67e8f9" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#e0f2fe"/></svg>`,
   };
-  function upgradeIconHtml(u, color) {
+  const SKILL_BOOK_SVG = `<svg viewBox="0 0 24 24" width="32" height="32" fill="none" style="image-rendering:pixelated;"><path d="M5 2h14v20H5V2z" fill="#7f1d1d"/><path d="M7 4h10v13H7V4z" fill="#ef4444"/><path d="M7 4h2.5v13H7V4z" fill="#fca5a5"/><path d="M11 7h5v2h-5V7zm0 3.5h5v2h-5v-2z" fill="#fef08a"/><path d="M7 17h12v3H7v-3z" fill="#fef2f2"/><path d="M7 19h12v1H7v-1z" fill="#cbd5e1"/></svg>`;
+  function upgradeIconHtml(u) {
+    if (u.kind === "skill") return SKILL_BOOK_SVG;
     const fn = UPGRADE_SVG[u.id];
-    return fn ? fn(color) : UPGRADE_SVG.turn_undead(color);
+    return fn ? fn() : SKILL_BOOK_SVG;
   }
   function triggerUpgradeModal(onlySkills = false) {
     const pool = UPGRADES.filter(u => (!onlySkills || u.kind === "skill") && gLv(u.id) < gMaxLv(u));
@@ -1203,10 +1305,7 @@
         upgLv[id] = Math.min(gMaxLv(meta), gLv(id) + 1);
         document.getElementById("levelScreen").classList.remove("open");
         syncHUD();
-        if (pendingSkillBooks > 0) {
-          pendingSkillBooks--;
-          triggerUpgradeModal(true);
-        } else if (pendingLevelUps > 0) {
+        if (pendingLevelUps > 0) {
           pendingLevelUps--;
           triggerUpgradeModal(false);
         } else {
@@ -1245,13 +1344,13 @@
         if (rid === "hp") { maxHp++; hp = maxHp; }
         else if (rid === "spd") { bossSpdBonus += 0.20; }
         else if (rid === "move") { bossMoveBonus += 0.20; }
-        else if (rid === "books3") { pendingSkillBooks += 3; }
+        else if (rid === "books3") {
+          pendingSkillBooks += 3;
+          texts.push({ x: player.x, y: player.y - 44, txt: "스킬북 +3", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 15 });
+        }
         document.getElementById("levelScreen").classList.remove("open");
         syncHUD();
-        if (pendingSkillBooks > 0) {
-          pendingSkillBooks--;
-          triggerUpgradeModal(true);
-        } else if (pendingLevelUps > 0) {
+        if (pendingLevelUps > 0) {
           pendingLevelUps--;
           triggerUpgradeModal(false);
         } else {
@@ -1374,19 +1473,15 @@
           if (!m.isFinal) showBossRewardModal();
         } else {
           addExp(m.exp);
-          // 10% chance to gain a green stone Talisman Fragment
-          if (Math.random() < 0.10) {
+          // 22% chance to gain a green stone Talisman Fragment (boosted!)
+          if (Math.random() < 0.22) {
             talismanFrags++;
-            texts.push({ x: mx, y: my - 16, txt: "탈리스만 조각 +1", color: "#4ade80", life: 0.6, maxLife: 0.6, size: 10 });
+            texts.push({ x: mx, y: my - 16, txt: "탈리스만 조각 +1", color: "#4ade80", life: 0.65, maxLife: 0.65, size: 11 });
           }
-          // 1% chance to drop a Skill Book (choose 1 of 3 skills!)
+          // 1% chance to drop a red Skill Book currency (stored, no popup interruption!)
           if (Math.random() < 0.01) {
-            const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
-            if (availSkills.length) {
-              texts.push({ x: mx, y: my - 30, txt: "스킬북!", color: "#67e8f9", life: 0.9, maxLife: 0.9, size: 13 });
-              if (mode === "level") pendingSkillBooks++;
-              else triggerUpgradeModal(true);
-            }
+            pendingSkillBooks++;
+            texts.push({ x: mx, y: my - 32, txt: "스킬북 +1", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 14 });
           }
         }
         // 체인 턴 언데드: chance to chain to 2 nearby enemies on success!
@@ -1416,6 +1511,11 @@
     ).join("");
     document.getElementById("timerTxt").textContent = fmtTime(elapsed);
     document.getElementById("fragNum").textContent = `${talismanFrags}`;
+    document.getElementById("bookNum").textContent = `${pendingSkillBooks}`;
+    const skFab = document.getElementById("skillFab");
+    const skTxt = document.getElementById("skillFabTxt");
+    if (skTxt) skTxt.textContent = `스킬배우기 (${pendingSkillBooks})`;
+    if (skFab) skFab.disabled = pendingSkillBooks <= 0;
     document.getElementById("killTxt").textContent = `${kills}킬`;
     document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
 
@@ -1443,8 +1543,9 @@
     mode = "title";
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
-    document.getElementById("taliFab").classList.remove("show");
+    document.getElementById("fabStack").classList.remove("show");
     document.getElementById("taliScreen").classList.remove("open");
+    document.getElementById("specScreen").classList.remove("open");
     document.getElementById("titleScreen").classList.add("open");
   });
   document.getElementById("soundBtn").addEventListener("click", () => {
@@ -1466,8 +1567,9 @@
     mode = "title";
     document.getElementById("pauseScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
-    document.getElementById("taliFab").classList.remove("show");
+    document.getElementById("fabStack").classList.remove("show");
     document.getElementById("taliScreen").classList.remove("open");
+    document.getElementById("specScreen").classList.remove("open");
     document.getElementById("titleScreen").classList.add("open");
   });
 
@@ -1479,12 +1581,14 @@
     const grid = document.getElementById("taliGrid");
     grid.innerHTML = TALISMANS.map(t => {
       const cur = tLv(t.id);
-      const isMax = cur >= 10;
+      const isMax = cur >= 20;
       const cost = tCost(cur);
+      const ratePct = Math.round(tSuccessRate(cur) * 100);
       return `<div class="tali-card">
         <div class="tali-name">${t.name}</div>
-        <div class="tali-stage">${cur}단 / 10단</div>
+        <div class="tali-stage">${cur}단 / 20단</div>
         <div class="tali-sub">${t.sub}</div>
+        <div style="font-size:12px;font-weight:900;color:#7dd3fc;">성공률 ${isMax ? "-" : `${ratePct}%`}</div>
         <button class="tali-btn" type="button" data-tid="${t.id}" ${isMax || talismanFrags < cost ? "disabled" : ""}>
           ${isMax ? "MAX" : `강화 (조각 ${cost})`}
         </button>
@@ -1496,22 +1600,64 @@
         const meta = TALISMANS.find(x => x.id === id);
         const cur = tLv(id);
         const cost = tCost(cur);
-        if (cur >= 10 || talismanFrags < cost) return;
+        if (cur >= 20 || talismanFrags < cost) return;
         talismanFrags -= cost;
         const ok = Math.random() < tSuccessRate(cur);
         if (ok) {
           taliLv[id] = cur + 1;
-          sfx.block();
+          sfx.taliOk();
           syncHUD();
           renderTalismanModal(`성공! ${meta.name} ${taliLv[id]}단 달성`, "#4ade80");
         } else {
-          sfx.resist();
+          sfx.taliFail();
           syncHUD();
-          renderTalismanModal(`실패... ${meta.name} ${cur}단 유지`, "#f87171");
+          renderTalismanModal(`실패... ${meta.name} ${cur}단 유지`, "#ff6b6b");
         }
       });
     });
   }
+  function renderSpecModal() {
+    const ch = curChar();
+    const tuTier = curTuTier();
+    const rows = [
+      ["캐릭터", `${ch.name} (${ch.perk})`],
+      ["체력", `${hp} / ${maxHp}`],
+      ["턴 언데드", `[${tuTier.name}]`],
+      ["생존 / 처치", `${fmtTime(elapsed)} / ${kills}킬`],
+      ["재화", `조각 ${talismanFrags} · 스킬북 ${pendingSkillBooks}`],
+    ];
+    for (const u of UPGRADES) {
+      if (u.id === "turn_undead") continue;
+      rows.push([u.name, gLv(u.id) > 0 ? `Lv.${gLv(u.id)} / ${gMaxLv(u)}` : "미습득"]);
+    }
+    for (const t of TALISMANS) {
+      rows.push([`탈리스만 · ${t.name}`, `${tLv(t.id)}단 / 20단`]);
+    }
+    document.getElementById("specGrid").innerHTML = rows.map(([k, v]) =>
+      `<div class="spec-row"><span>${k}</span><span>${v}</span></div>`
+    ).join("");
+  }
+  document.getElementById("specFab").addEventListener("click", () => {
+    if (mode !== "play") return;
+    mode = "pause";
+    renderSpecModal();
+    document.getElementById("specScreen").classList.add("open");
+  });
+  document.getElementById("closeSpecBtn").addEventListener("click", () => {
+    document.getElementById("specScreen").classList.remove("open");
+    mode = "play";
+  });
+  document.getElementById("skillFab").addEventListener("click", () => {
+    if (mode !== "play" || pendingSkillBooks <= 0) return;
+    const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
+    if (!availSkills.length) {
+      showToast("모든 스킬이 MAX입니다!");
+      return;
+    }
+    pendingSkillBooks--;
+    syncHUD();
+    triggerUpgradeModal(true);
+  });
   document.getElementById("taliFab").addEventListener("click", () => {
     if (mode !== "play") return;
     ensureAudio();
