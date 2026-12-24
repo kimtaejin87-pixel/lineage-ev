@@ -871,10 +871,10 @@
     el.innerHTML = rows.join("");
   }
   const DIFFS = {
-    easy:    { name: "쉬움",   spawnMul: 0.78, mobSpdMul: 0.85, bossSpdMul: 0.85 },
+    easy:    { name: "쉬움",   spawnMul: 1.00, mobSpdMul: 1.00, bossSpdMul: 1.00 },
     normal:  { name: "보통",   spawnMul: 1.00, mobSpdMul: 1.00, bossSpdMul: 1.00 },
-    hell:    { name: "지옥",   spawnMul: 1.30, mobSpdMul: 1.14, bossSpdMul: 1.12 },
-    inferno: { name: "불지옥", spawnMul: 1.65, mobSpdMul: 1.28, bossSpdMul: 1.25 },
+    hell:    { name: "지옥",   spawnMul: 1.00, mobSpdMul: 1.00, bossSpdMul: 1.00 },
+    inferno: { name: "불지옥", spawnMul: 1.00, mobSpdMul: 1.00, bossSpdMul: 1.00 },
   };
   let selectedDiff = "normal";
   const curDiff = () => DIFFS[selectedDiff] || DIFFS.normal;
