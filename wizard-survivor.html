@@ -207,6 +207,60 @@
   }
   .alert-toast.show { opacity: 1; }
 
+  /* Floating Talisman Enhance Button */
+  .tali-fab {
+    position: absolute;
+    right: 10px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+    z-index: 8;
+    border: 2px solid #86efac;
+    background: linear-gradient(180deg, rgba(22, 101, 52, 0.94), rgba(14, 52, 32, 0.96));
+    color: #dcfce7;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 8px 11px;
+    border-radius: 10px;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #052e16, 0 8px 18px rgba(0,0,0,0.55);
+  }
+  .tali-fab.show { display: inline-flex; }
+  .tali-fab:active { transform: translateY(2px); }
+  .tali-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .tali-card {
+    background: rgba(24, 34, 28, 0.95);
+    border: 2px solid rgba(74, 222, 128, 0.42);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .tali-name { font-size: 13px; font-weight: 900; color: #bbf7d0; }
+  .tali-stage { font-size: 12px; font-weight: 900; color: var(--gold); }
+  .tali-sub { font-size: 10.5px; color: #cbd5e1; }
+  .tali-btn {
+    border: 1.5px solid #4ade80;
+    background: rgba(34, 197, 94, 0.22);
+    color: #dcfce7;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 6px 4px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .tali-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
   /* Overlays: Title / Level-up / Result */
   .overlay {
     position: absolute;
@@ -466,6 +520,24 @@
     </div>
   </div>
   <div class="alert-toast" id="toast"></div>
+  <button class="tali-fab" id="taliFab" type="button">
+    <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
+      <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
+      <path d="M3 1h2v1h1v3H5v1H3V5H2V2h1z" fill="#22c55e"/>
+      <path d="M3 1h1v1H3v1H2V2h1z" fill="#86efac"/>
+    </svg>
+    <span>탈리스만 강화</span>
+  </button>
+
+  <!-- Talisman Enhancement Modal -->
+  <div class="overlay" id="taliScreen">
+    <div class="res-card" style="max-width:390px;border-color:rgba(74,222,128,0.65);">
+      <div class="res-title" style="color:#4ade80;font-size:22px;">탈리스만 강화</div>
+      <div style="font-size:12.5px;font-weight:800;color:#bbf7d0;">보유 탈리스만 조각: <span id="taliModalFrag" style="color:var(--gold);">0</span>개</div>
+      <div class="tali-grid" id="taliGrid"></div>
+      <button class="play-btn" id="closeTaliBtn" type="button" style="max-width:none;font-size:14px;padding:10px;">닫기 (계속 사냥)</button>
+    </div>
+  </div>
 
   <!-- Title Screen -->
   <div class="overlay open" id="titleScreen">
@@ -798,15 +870,26 @@
   canvas.addEventListener("pointerup", endJoy);
   canvas.addEventListener("pointercancel", endJoy);
 
-  // Derived stats (EXACT user spec!)
+  // 4 Talisman Enhancement stats (each 0 -> 10단, +1% per stage under the hood!)
+  const TALISMANS = [
+    { id: "acc",   name: "마법 명중", sub: "턴언데드 성공률 상승" },
+    { id: "spd",   name: "시전 속도", sub: "시전 속도 상승" },
+    { id: "move",  name: "이동 속도", sub: "이동 속도 상승" },
+    { id: "evade", name: "회피 확률", sub: "회피 확률 상승" },
+  ];
+  const taliLv = { acc: 0, spd: 0, move: 0, evade: 0 };
+  const tLv = id => taliLv[id] || 0;
+  const tCost = curLv => curLv + 1; // 1, 2, 3, ..., 10 fragments per stage
+
+  // Derived stats (EXACT user spec + Talisman 1~10단!)
   const gLv = id => upgLv[id] || 0;
-  const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05; // 30% -> max 80%
-  const doubleChance = () => gLv("angel_staff") * 0.10;                                // 0% -> max 50%
-  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05;       // 0% -> max 50%
-  const blockChance = () => gLv("rec_barrier") * 0.10;                                 // 0% -> max 50%
-  const chainChance = () => gLv("chain_turn") * 0.05;                                  // 0% -> max 25% (2 targets)
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10);                    // 2.0/s -> max 3.0/s
-  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10);                         // +10% ~ +50%
+  const turnChance = () => 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01;
+  const doubleChance = () => gLv("angel_staff") * 0.10;
+  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01;
+  const blockChance = () => gLv("rec_barrier") * 0.10;
+  const chainChance = () => gLv("chain_turn") * 0.05;
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01);
+  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01);
   const expNeed = level => Math.floor(8 + (level - 1) * 4.4 + Math.pow(level - 1, 1.25) * 1.1);
 
   function showToast(msg) {
@@ -819,6 +902,7 @@
 
   function resetGame() {
     elapsed = 0; hp = 5; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
+    TALISMANS.forEach(t => { taliLv[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
@@ -837,7 +921,9 @@
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("levelScreen").classList.remove("open");
     document.getElementById("pauseScreen").classList.remove("open");
+    document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("hud").style.display = "flex";
+    document.getElementById("taliFab").classList.add("show");
   }
 
   function finishGame(isClear) {
@@ -1126,6 +1212,8 @@
     mode = "title";
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
+    document.getElementById("taliFab").classList.remove("show");
+    document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("titleScreen").classList.add("open");
   });
   document.getElementById("soundBtn").addEventListener("click", () => {
@@ -1146,7 +1234,51 @@
     mode = "title";
     document.getElementById("pauseScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
+    document.getElementById("taliFab").classList.remove("show");
+    document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("titleScreen").classList.add("open");
+  });
+
+  function renderTalismanModal() {
+    document.getElementById("taliModalFrag").textContent = talismanFrags;
+    const grid = document.getElementById("taliGrid");
+    grid.innerHTML = TALISMANS.map(t => {
+      const cur = tLv(t.id);
+      const isMax = cur >= 10;
+      const cost = tCost(cur);
+      return `<div class="tali-card">
+        <div class="tali-name">${t.name}</div>
+        <div class="tali-stage">${cur}단 / 10단</div>
+        <div class="tali-sub">${t.sub}</div>
+        <button class="tali-btn" type="button" data-tid="${t.id}" ${isMax || talismanFrags < cost ? "disabled" : ""}>
+          ${isMax ? "MAX" : `강화 (조각 ${cost})`}
+        </button>
+      </div>`;
+    }).join("");
+    grid.querySelectorAll(".tali-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.tid;
+        const cur = tLv(id);
+        const cost = tCost(cur);
+        if (cur >= 10 || talismanFrags < cost) return;
+        talismanFrags -= cost;
+        taliLv[id] = cur + 1;
+        sfx.block();
+        syncHUD();
+        renderTalismanModal();
+      });
+    });
+  }
+  document.getElementById("taliFab").addEventListener("click", () => {
+    if (mode !== "play") return;
+    ensureAudio();
+    mode = "tali";
+    renderTalismanModal();
+    document.getElementById("taliScreen").classList.add("open");
+  });
+  document.getElementById("closeTaliBtn").addEventListener("click", () => {
+    document.getElementById("taliScreen").classList.remove("open");
+    mode = "play";
   });
 
   // Update
