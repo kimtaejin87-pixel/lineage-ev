@@ -883,13 +883,13 @@
   // 8-Tier Turn Undead Grade System (color + VFX scale + hidden +2% per upgrade!)
   const TU_TIERS = [
     { lv: 1, name: "일반", color: "#f8fafc", glow: "#e2e8f0", scale: 1.00 },
-    { lv: 2, name: "고급", color: "#4ade80", glow: "#bbf7d0", scale: 1.10 },
-    { lv: 3, name: "희귀", color: "#60a5fa", glow: "#bfdbfe", scale: 1.20 },
-    { lv: 4, name: "영웅", color: "#f87171", glow: "#fecaca", scale: 1.32 },
-    { lv: 5, name: "전설", color: "#c084fc", glow: "#e9d5ff", scale: 1.44 },
-    { lv: 6, name: "신화", color: "#fde047", glow: "#fef08a", scale: 1.56 },
-    { lv: 7, name: "초월", color: "#f472b6", glow: "#fbcfe8", scale: 1.68 },
-    { lv: 8, name: "유일", color: "#2dd4bf", glow: "#99f6e4", scale: 1.82 },
+    { lv: 2, name: "고급", color: "#4ade80", glow: "#bbf7d0", scale: 1.22 },
+    { lv: 3, name: "희귀", color: "#60a5fa", glow: "#bfdbfe", scale: 1.46 },
+    { lv: 4, name: "영웅", color: "#f87171", glow: "#fecaca", scale: 1.74 },
+    { lv: 5, name: "전설", color: "#c084fc", glow: "#e9d5ff", scale: 2.04 },
+    { lv: 6, name: "신화", color: "#fde047", glow: "#fef08a", scale: 2.36 },
+    { lv: 7, name: "초월", color: "#f472b6", glow: "#fbcfe8", scale: 2.68 },
+    { lv: 8, name: "유일", color: "#2dd4bf", glow: "#99f6e4", scale: 3.05 },
   ];
   const curTuTier = () => TU_TIERS[Math.max(0, Math.min(7, (upgLv.turn_undead || 1) - 1))];
 
