@@ -886,7 +886,7 @@
       bobOff: 0,
     });
     sfx.boss();
-    showToast(`${cfg.final ? "최종보스" : "미니보스"} [${cfg.name}] 출현! (턴 ${cfg.hp}방)`);
+    showToast(`${cfg.final ? "최종보스" : "미니보스"} [${cfg.name}] 출현!`);
   }
 
   function triggerLevelUp() {
@@ -1083,7 +1083,7 @@
     if (activeBoss) {
       bb.classList.add("show");
       document.getElementById("bossName").textContent = activeBoss.name;
-      document.getElementById("bossHpTxt").textContent = `${activeBoss.hp} / ${activeBoss.maxHp}방`;
+      document.getElementById("bossHpTxt").textContent = "";
       document.getElementById("bossFill").style.width = `${Math.max(0, activeBoss.hp / activeBoss.maxHp * 100)}%`;
     } else {
       bb.classList.remove("show");
