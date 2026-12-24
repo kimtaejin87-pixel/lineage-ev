@@ -534,6 +534,7 @@
     <div class="res-card" style="max-width:390px;border-color:rgba(74,222,128,0.65);">
       <div class="res-title" style="color:#4ade80;font-size:22px;">탈리스만 강화</div>
       <div style="font-size:12.5px;font-weight:800;color:#bbf7d0;">보유 탈리스만 조각: <span id="taliModalFrag" style="color:var(--gold);">0</span>개</div>
+      <div id="taliResultMsg" style="min-height:18px;font-size:12.5px;font-weight:900;color:var(--gold);"></div>
       <div class="tali-grid" id="taliGrid"></div>
       <button class="play-btn" id="closeTaliBtn" type="button" style="max-width:none;font-size:14px;padding:10px;">닫기 (계속 사냥)</button>
     </div>
@@ -879,7 +880,8 @@
   ];
   const taliLv = { acc: 0, spd: 0, move: 0, evade: 0 };
   const tLv = id => taliLv[id] || 0;
-  const tCost = curLv => curLv + 1; // 1, 2, 3, ..., 10 fragments per stage
+  const tCost = curLv => [1, 2, 3, 4, 5, 7, 9, 11, 13, 15][curLv] || 15; // 조각 필요 수 점진 증가
+  const tSuccessRate = curLv => [0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.25, 0.18, 0.12][curLv] || 0.12;
 
   // Derived stats (EXACT user spec + Talisman 1~10단!)
   const gLv = id => upgLv[id] || 0;
@@ -1239,8 +1241,11 @@
     document.getElementById("titleScreen").classList.add("open");
   });
 
-  function renderTalismanModal() {
+  function renderTalismanModal(resultText = "", resultColor = "#f6d365") {
     document.getElementById("taliModalFrag").textContent = talismanFrags;
+    const msgEl = document.getElementById("taliResultMsg");
+    msgEl.textContent = resultText;
+    msgEl.style.color = resultColor;
     const grid = document.getElementById("taliGrid");
     grid.innerHTML = TALISMANS.map(t => {
       const cur = tLv(t.id);
@@ -1258,14 +1263,22 @@
     grid.querySelectorAll(".tali-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.tid;
+        const meta = TALISMANS.find(x => x.id === id);
         const cur = tLv(id);
         const cost = tCost(cur);
         if (cur >= 10 || talismanFrags < cost) return;
         talismanFrags -= cost;
-        taliLv[id] = cur + 1;
-        sfx.block();
-        syncHUD();
-        renderTalismanModal();
+        const ok = Math.random() < tSuccessRate(cur);
+        if (ok) {
+          taliLv[id] = cur + 1;
+          sfx.block();
+          syncHUD();
+          renderTalismanModal(`성공! ${meta.name} ${taliLv[id]}단 달성`, "#4ade80");
+        } else {
+          sfx.resist();
+          syncHUD();
+          renderTalismanModal(`실패... ${meta.name} ${cur}단 유지`, "#f87171");
+        }
       });
     });
   }
