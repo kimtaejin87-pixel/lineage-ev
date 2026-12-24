@@ -1192,7 +1192,13 @@
     elapsed = 0; hp = 5; maxHp = 5; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
-    if (selectedDiff === "hell") {
+    if (selectedDiff === "easy") {
+      talismanFrags = 200;
+      pendingSkillBooks = 20;
+    } else if (selectedDiff === "normal") {
+      talismanFrags = 100;
+      pendingSkillBooks = 10;
+    } else if (selectedDiff === "hell") {
       talismanFrags = 50;
       pendingSkillBooks = 5;
     }
