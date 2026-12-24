@@ -1030,6 +1030,7 @@
   let invuln = 0;
   let castCd = 0;
   let spawnTimer = 0.2;
+  let nextPatternAt = 75;
   let bossIdx = 0;
   let pendingLevelUps = 0;
   let pendingSkillBooks = 0;
@@ -1118,7 +1119,7 @@
   function resetGame() {
     elapsed = 0; hp = 5; maxHp = 5; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; });
-    invuln = 0; castCd = 0.15; spawnTimer = 0.1; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
+    invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = [];
@@ -1181,17 +1182,15 @@
     document.getElementById("resultScreen").classList.add("open");
   }
 
-  function spawnRegular() {
+  function spawnMobAt(x, y) {
     const mins = elapsed / 60;
-    const ang = Math.random() * Math.PI * 2;
-    const dist = Math.max(VW, VH) * 0.56 + 34 + Math.random() * 42;
     const isZombie = Math.random() < Math.min(0.55, 0.25 + mins * 0.025);
     mobs.push({
       id: nextId++,
       kind: isZombie ? "zombie" : "skel",
       isBoss: false,
-      x: player.x + Math.cos(ang) * dist,
-      y: player.y + Math.sin(ang) * dist,
+      x,
+      y,
       speed: (isZombie ? 72 : 86) + Math.min(115, mins * 5.2 + Math.max(0, mins - 6) * 4.8) + (Math.random() - 0.5) * 14,
       radius: 17,
       hp: 1,
@@ -1200,6 +1199,65 @@
       hitFlash: 0,
       bobOff: Math.random() * Math.PI * 2,
     });
+  }
+  function spawnWavePattern() {
+    const mins = elapsed / 60;
+    const baseR = Math.max(VW, VH) * 0.58 + 55;
+    const pat = Math.floor(Math.random() * 4);
+    if (pat === 0) {
+      // 원형 포위진 (Circle ring)
+      const cnt = Math.min(44, Math.floor(24 + mins * 1.6));
+      for (let i = 0; i < cnt; i++) {
+        const a = (i / cnt) * Math.PI * 2;
+        spawnMobAt(player.x + Math.cos(a) * baseR, player.y + Math.sin(a) * baseR);
+      }
+      showToast("언데드 원형 포위진!");
+    } else if (pat === 1) {
+      // 네모 감옥 (Square perimeter)
+      const side = Math.min(11, Math.floor(6 + mins * 0.45));
+      for (let i = 0; i < side; i++) {
+        const t = -baseR + (i / (side - 1)) * baseR * 2;
+        spawnMobAt(player.x + t, player.y - baseR);
+        spawnMobAt(player.x + t, player.y + baseR);
+        if (i > 0 && i < side - 1) {
+          spawnMobAt(player.x - baseR, player.y + t);
+          spawnMobAt(player.x + baseR, player.y + t);
+        }
+      }
+      showToast("언데드 사각 봉쇄진!");
+    } else if (pat === 2) {
+      // 십자 돌격 (4-direction pincer squads)
+      const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      const per = Math.min(10, Math.floor(5 + mins * 0.4));
+      for (const [dx, dy] of dirs) {
+        for (let i = 0; i < per; i++) {
+          const jitter = (i - (per - 1) / 2) * 28;
+          spawnMobAt(player.x + dx * baseR + dy * jitter, player.y + dy * baseR + dx * jitter);
+        }
+      }
+      showToast("사방 언데드 기습!");
+    } else {
+      // 양면 협공 (Dual marching walls)
+      const horiz = Math.random() < 0.5;
+      const per = Math.min(18, Math.floor(10 + mins * 0.6));
+      for (let i = 0; i < per; i++) {
+        const off = (i - (per - 1) / 2) * 34;
+        if (horiz) {
+          spawnMobAt(player.x - baseR, player.y + off);
+          spawnMobAt(player.x + baseR, player.y + off);
+        } else {
+          spawnMobAt(player.x + off, player.y - baseR);
+          spawnMobAt(player.x + off, player.y + baseR);
+        }
+      }
+      showToast("양면 언데드 협공!");
+    }
+    sfx.boss();
+  }
+  function spawnRegular() {
+    const ang = Math.random() * Math.PI * 2;
+    const dist = Math.max(VW, VH) * 0.56 + 34 + Math.random() * 42;
+    spawnMobAt(player.x + Math.cos(ang) * dist, player.y + Math.sin(ang) * dist);
   }
 
   function spawnBoss(cfg) {
@@ -1745,6 +1803,10 @@
     const spawnGap = Math.max(0.045, 0.56 - mins * 0.042);
     // Pause regular mob spawning while ANY boss (mini-boss or final boss) is alive!
     const hasBoss = mobs.some(m => m.isBoss);
+    if (!hasBoss && elapsed >= nextPatternAt) {
+      nextPatternAt += 75;
+      spawnWavePattern();
+    }
     spawnTimer -= dt;
     if (!hasBoss && spawnTimer <= 0 && mobs.length < maxMobs) {
       const burstCount = mins >= 12 ? 9 : mins >= 9 ? 7 : mins >= 6 ? 5 : mins >= 3 ? 3 : 2;
