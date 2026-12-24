@@ -31,6 +31,8 @@
   html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    max-width: 100%;
     background: radial-gradient(circle at 50% 0%, #241b13 0%, #0c0a09 58%, #070606 100%);
     color: var(--text);
     font-family: var(--font);
@@ -169,6 +171,12 @@
     display: grid;
     grid-template-columns: 224px minmax(0, 1fr) 236px;
     min-height: 590px;
+    width: 100%;
+    min-width: 0;
+  }
+  .left-panel, .center-stage, .right-panel {
+    min-width: 0;
+    max-width: 100%;
   }
 
   /* Left Panel: 계약의 장 */
@@ -896,38 +904,203 @@
   .prob-table th { color: var(--gold); font-size: 11.5px; }
   .prob-table td:last-child, .prob-table th:last-child { text-align: right; }
 
-  /* Responsive Mobile */
+  /* Responsive Mobile (iPhone Safari safe) */
   @media (max-width: 900px) {
+    .page {
+      padding: 6px 6px 24px;
+      gap: 8px;
+      width: 100%;
+    }
+    .nav-bar {
+      width: 100%;
+      justify-content: space-between;
+      padding: 3px;
+      gap: 2px;
+    }
+    .nav-link {
+      font-size: 11px;
+      padding: 6px 7px;
+      letter-spacing: -0.02em;
+    }
+    .shell {
+      border-radius: 12px;
+      width: 100%;
+      max-width: 100%;
+    }
+    .top-header {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .title-wrap {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .title-wrap h1 { font-size: 17px; }
+    .res-bar {
+      width: 100%;
+      gap: 4px;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+    }
+    .res-pill {
+      padding: 4px 7px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .icon-btn {
+      padding: 4px 6px;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
     .board {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
     }
     .left-panel {
       border-right: 0;
       border-bottom: 1px solid var(--line);
-      padding: 8px 10px;
+      padding: 8px 8px 7px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .chapter-banner {
+      padding: 4px 8px;
+      font-size: 12px;
+      margin-bottom: 2px;
     }
     .chapter-list {
       flex-direction: row;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       gap: 6px;
       padding-bottom: 2px;
+      width: 100%;
+      max-width: 100%;
     }
     .chapter-list::-webkit-scrollbar { display: none; }
     .chapter-item {
-      flex: none;
-      min-width: 110px;
+      flex: 0 0 auto;
+      min-width: 104px;
     }
+    .chapter-head {
+      padding: 6px 7px;
+      gap: 4px;
+    }
+    .chapter-diamond {
+      width: 20px;
+      height: 20px;
+    }
+    .chapter-diamond span { font-size: 8.5px; }
+    .chapter-name { font-size: 12px; }
     .chapter-detail { display: none !important; }
     .center-stage {
-      min-height: 520px;
-      padding: 12px 10px 14px;
+      min-height: 0;
+      padding: 10px 8px 12px;
+      justify-content: flex-start;
+      gap: 8px;
     }
-    .eye-spacer { height: 175px; }
+    .parchment-bg {
+      background-size: 100% auto;
+      background-repeat: no-repeat;
+      background-position: center -48px;
+      background-color: #0a0807;
+    }
+    .eye-aura {
+      top: 138px;
+      width: 190px;
+      height: 190px;
+    }
+    .stage-top-meta {
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .stage-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+    }
+    .status-badge {
+      font-size: 10.5px;
+      padding: 3px 8px;
+    }
+    .eye-spacer {
+      height: 195px;
+    }
+    .rune-slots {
+      gap: 6px;
+    }
+    .rune-card {
+      padding: 8px 4px 7px;
+      min-height: 124px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .rune-sigil, .rune-sigil svg {
+      width: 36px;
+      height: 31px;
+    }
+    .rune-dragon-tag { font-size: 10px; }
+    .rune-grade-tag { font-size: 9.5px; padding: 1px 5px; }
+    .rune-stat-text {
+      font-size: 10.8px;
+      line-height: 1.24;
+      min-height: 28px;
+      padding: 0 2px;
+    }
+    .lock-btn {
+      font-size: 10px;
+      padding: 4px 2px;
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      width: 100%;
+    }
+    .btn-open {
+      grid-column: 1 / -1;
+      max-width: none;
+      min-width: 0;
+      width: 100%;
+      padding: 10px 10px;
+      font-size: 13.5px;
+    }
+    .btn-confirm {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+    .btn-prob {
+      display: none;
+    }
+    .btn-auto {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .mobile-prob-btn {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+    }
     .right-panel {
       border-left: 0;
       border-top: 1px solid var(--line);
+      padding: 10px 9px 14px;
     }
+  }
+  .mobile-prob-btn {
+    display: none;
+    border: 1px solid rgba(196,159,98,0.34);
+    background: rgba(24,20,16,0.9);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
   }
 </style>
 </head>
@@ -1000,6 +1173,7 @@
             <div class="stats-strip">
               <span>시도 <strong id="triesCount">0</strong>회</span>
               <span>잠금 <strong id="lockCount">0</strong>개</span>
+              <button class="mobile-prob-btn" id="mobileProbBtn" type="button">% 확률표</button>
               <button class="btn-reset-stage" id="resetStageBtn" type="button" style="display:none;">현재 단계 초기화</button>
             </div>
 
@@ -1909,6 +2083,10 @@
     });
   });
   document.getElementById("probBtn").addEventListener("click", () => {
+    renderProbModal();
+    document.getElementById("probModal").classList.add("open");
+  });
+  document.getElementById("mobileProbBtn").addEventListener("click", () => {
     renderProbModal();
     document.getElementById("probModal").classList.add("open");
   });
