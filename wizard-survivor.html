@@ -257,6 +257,11 @@
     background: linear-gradient(180deg, rgba(22, 101, 52, 0.94), rgba(14, 52, 32, 0.96));
     color: #dcfce7;
   }
+  @keyframes taliPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(74, 222, 128, 0.45), 0 3px 0 rgba(0,0,0,0.55); border-color: #86efac; }
+    50%      { box-shadow: 0 0 20px rgba(74, 222, 128, 0.98), 0 0 30px rgba(187, 247, 208, 0.72), 0 3px 0 rgba(0,0,0,0.55); border-color: #ffffff; filter: brightness(1.22); }
+  }
+  .tali-fab.ready { animation: taliPulse 0.95s ease-in-out infinite; }
   .spec-grid {
     display: flex;
     flex-direction: column;
@@ -1691,6 +1696,11 @@
     const skTxt = document.getElementById("skillFabTxt");
     if (skTxt) skTxt.textContent = `스킬배우기 (${pendingSkillBooks})`;
     if (skFab) skFab.disabled = pendingSkillBooks <= 0;
+    const tf = document.getElementById("taliFab");
+    if (tf) {
+      const canEnhance = TALISMANS.some(t => tLv(t.id) < 20 && talismanFrags >= tCost(tLv(t.id)));
+      tf.classList.toggle("ready", canEnhance);
+    }
     const kf = document.getElementById("kingFab");
     const kt = document.getElementById("kingFabTxt");
     if (kf && kt) {
