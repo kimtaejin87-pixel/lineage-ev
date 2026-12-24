@@ -446,7 +446,14 @@
       <div class="hearts" id="hearts"></div>
       <div class="timer-pill" id="timerTxt">00:00</div>
       <div class="hud-right">
-        <span class="kill-pill" id="fragTxt" style="color:#c4b5fd;">조각 0</span>
+        <span class="kill-pill" id="fragTxt" style="color:#4ade80;display:inline-flex;align-items:center;gap:3px;">
+          <svg width="11" height="11" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
+            <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
+            <path d="M3 1h2v1h1v3H5v1H3V5H2V2h1z" fill="#22c55e"/>
+            <path d="M3 1h1v1H3v1H2V2h1z" fill="#86efac"/>
+          </svg>
+          <span id="fragNum">0</span>
+        </span>
         <span class="kill-pill" id="killTxt">0</span>
         <button class="tiny-btn" id="soundBtn" type="button">🔊</button>
         <button class="tiny-btn" id="pauseBtn" type="button">⏸</button>
@@ -1050,10 +1057,10 @@
           addExp(m.exp);
         } else {
           addExp(m.exp);
-          // 10% chance to gain a Talisman Fragment
+          // 10% chance to gain a green stone Talisman Fragment
           if (Math.random() < 0.10) {
             talismanFrags++;
-            texts.push({ x: mx, y: my - 16, txt: "조각 +1", color: "#c4b5fd", life: 0.55, maxLife: 0.55, size: 10 });
+            texts.push({ x: mx, y: my - 16, txt: "탈리스만 조각 +1", color: "#4ade80", life: 0.6, maxLife: 0.6, size: 10 });
           }
           // 1% chance to drop a Skill Book (choose 1 of 3 skills!)
           if (Math.random() < 0.01) {
@@ -1091,7 +1098,7 @@
       `<span class="${i < hp ? "" : "lost"}">❤️</span>`
     ).join("");
     document.getElementById("timerTxt").textContent = fmtTime(elapsed);
-    document.getElementById("fragTxt").textContent = `조각 ${talismanFrags}`;
+    document.getElementById("fragNum").textContent = `${talismanFrags}`;
     document.getElementById("killTxt").textContent = `${kills}킬`;
     document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
 
