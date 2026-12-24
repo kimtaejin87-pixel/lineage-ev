@@ -2226,6 +2226,47 @@
       } else {
         m.x += (dx / d) * m.speed * dt;
         m.y += (dy / d) * m.speed * dt;
+        if (m.isBoss) {
+          // Raid Boss Skill 1: Themed fan barrage (3 -> 5 -> Final 7 orbs!)
+          m.bossBoltCd = (m.bossBoltCd ?? 2.2) - dt;
+          if (m.bossBoltCd <= 0 && d < 560) {
+            m.bossBoltCd = m.isFinal ? 2.4 : 3.2;
+            const ti = m.stageTheme ?? 0;
+            const bCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd"];
+            const col = bCols[ti] || "#f87171";
+            const cnt = m.isFinal ? 7 : ti >= 2 ? 5 : 3;
+            const baseAng = Math.atan2(dy, dx);
+            const spread = 0.22;
+            const bspd = m.isFinal ? 245 : 215;
+            for (let bi = 0; bi < cnt; bi++) {
+              const ang = baseAng + (bi - (cnt - 1) / 2) * spread;
+              ebolts.push({
+                x: m.x, y: m.y - 24,
+                vx: Math.cos(ang) * bspd,
+                vy: Math.sin(ang) * bspd,
+                life: 3.0,
+                col,
+              });
+            }
+            sfx.whip();
+            texts.push({ x: m.x, y: m.y - 62, txt: "탄막!", color: col, life: 0.55, maxLife: 0.55, size: 13 });
+          }
+          // Raid Boss Skill 2: Blink/Dash leap toward player (safe >= 105px gap so it's intense & fair!)
+          m.bossDashCd = (m.bossDashCd ?? 4.8) - dt;
+          if (m.bossDashCd <= 0 && d > 165 && d < 620) {
+            m.bossDashCd = m.isFinal ? 4.6 : 6.0;
+            const step = Math.min(m.isFinal ? 165 : 130, d - 105);
+            const ti = m.stageTheme ?? 0;
+            const dCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd"];
+            pops.push({ x: m.x, y: m.y - 20, t: 0, dur: 0.28, color: dCols[ti] || "#fde047", r: 34 });
+            m.x += (dx / d) * step;
+            m.y += (dy / d) * step;
+            pushOutOfObs(m, m.radius);
+            pops.push({ x: m.x, y: m.y - 20, t: 0, dur: 0.28, color: dCols[ti] || "#fde047", r: 42 });
+            shake = Math.max(shake, 5);
+            texts.push({ x: m.x, y: m.y - 62, txt: "점멸!", color: dCols[ti] || "#fde047", life: 0.55, maxLife: 0.55, size: 13 });
+          }
+        }
       }
       resolveObstacles(m, m.isBoss ? 24 : 13);
 
