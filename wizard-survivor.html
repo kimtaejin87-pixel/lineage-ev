@@ -903,7 +903,7 @@
     { id: "rec_barrier", kind: "skill", maxLv: 5, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 확률 상승" },
     { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴가속", name: "왕 턴 가속",     icon: "쿨감", desc: lv => `왕 턴 쿨타임 -${lv}초 감소` },
     { id: "telekinesis", kind: "skill", maxLv: 5, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
-    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => `턴 성공 시 주변 1~${Math.min(25, 1 + Math.round((lv / 50) * 24))}명 연쇄` },
+    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 1 + Math.floor(((lv - 1) / 49) * 4); const mx = 2 + Math.round(((lv - 1) / 49) * 28); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -1179,7 +1179,7 @@
   const blockChance = () => gLv("rec_barrier") * 0.10;
   const chainChance = () => {
     const lv = gLv("chain_turn");
-    return lv <= 0 ? 0 : 0.10 + ((lv - 1) / 49) * 0.40; // Lv.1: 10% -> Lv.50: 50%
+    return lv <= 0 ? 0 : 0.10 + ((lv - 1) / 49) * 0.60; // Lv.1: 10% -> Lv.50: 70%
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + curChar().spdBonus + turnTierBonus() + bossSpdBonus);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus);
@@ -1578,9 +1578,11 @@
   }
 
   function triggerChainTurn(ox, oy, excludeId) {
-    // Pick 1~maxChain closest enemies near the popped mob (capped at 25 at Lv.50!)
-    const maxChain = Math.min(25, 1 + Math.round((gLv("chain_turn") / 50) * 24));
-    const chainCnt = maxChain <= 1 ? 1 : 1 + Math.floor(Math.random() * maxChain);
+    // Pick min~max closest enemies near the popped mob (Lv.1: 1~2 -> Lv.50: 5~30!)
+    const clv = Math.max(1, gLv("chain_turn"));
+    const minChain = 1 + Math.floor(((clv - 1) / 49) * 4);
+    const maxChain = 2 + Math.round(((clv - 1) / 49) * 28);
+    const chainCnt = minChain + Math.floor(Math.random() * (maxChain - minChain + 1));
     const cands = mobs
       .filter(m => m.id !== excludeId)
       .map(m => ({ m, d: Math.hypot(m.x - ox, m.y - oy) }))
