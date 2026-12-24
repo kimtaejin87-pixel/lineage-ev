@@ -267,6 +267,16 @@
     50%      { box-shadow: 0 0 22px rgba(250, 204, 21, 1.0), 0 0 32px rgba(254, 240, 138, 0.82), 0 3px 0 rgba(0,0,0,0.55); border-color: #ffffff; filter: brightness(1.22); }
   }
   .king-fab.ready { animation: kingPulse 0.9s ease-in-out infinite; }
+  .sig-fab {
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.95), rgba(76, 29, 149, 0.96));
+    border-color: #c4b5fd;
+    color: #f5f3ff;
+  }
+  @keyframes sigPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(167, 139, 250, 0.55), 0 3px 0 rgba(0,0,0,0.55); border-color: #c4b5fd; }
+    50%      { box-shadow: 0 0 22px rgba(192, 132, 252, 1.0), 0 0 32px rgba(233, 213, 255, 0.85), 0 3px 0 rgba(0,0,0,0.55); border-color: #ffffff; filter: brightness(1.22); }
+  }
+  .sig-fab.ready { animation: sigPulse 0.92s ease-in-out infinite; }
   .spec-bar {
     position: absolute;
     left: 6px;
@@ -701,6 +711,9 @@
   </div>
   <div class="alert-toast" id="toast"></div>
   <div class="fab-stack" id="fabStack">
+    <button class="fab-btn sig-fab" id="sigFab" type="button">
+      <span id="sigFabTxt">✨ 특수 스펠</span>
+    </button>
     <button class="fab-btn king-fab" id="kingFab" type="button">
       <span id="kingFabTxt">⚡ 왕 턴 언데드</span>
     </button>
@@ -815,9 +828,9 @@
 
   // 3 Playable Characters
   const CHARS = [
-    { id: "lib",  name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "턴 성공률 ↑", accBonus: 0.05, spdBonus: 0.00, evadeBonus: 0.00, aura: false, img: "./assets/ws/wiz_idle.png?v=2" },
-    { id: "kwon", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "시전 속도 ↑", accBonus: 0.00, spdBonus: 0.05, evadeBonus: 0.00, aura: true,  img: "./assets/ws/kwon_idle.png?v=2" },
-    { id: "ae",   name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "회피 확률 ↑", accBonus: 0.00, spdBonus: 0.00, evadeBonus: 0.05, aura: false, img: "./assets/ws/ae_idle.png?v=1" },
+    { id: "lib",  name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "연쇄 턴언데드", sigName: "연쇄 턴언데드", sigIcon: "🔗", aura: false, img: "./assets/ws/wiz_idle.png?v=2" },
+    { id: "kwon", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  img: "./assets/ws/kwon_idle.png?v=2" },
+    { id: "ae",   name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, img: "./assets/ws/ae_idle.png?v=1" },
   ];
   let selectedCharId = "lib";
   const curChar = () => CHARS.find(c => c.id === selectedCharId) || CHARS[0];
@@ -1202,7 +1215,10 @@
   let drops = [];   // ground drops: Talisman Fragment (green) & Skill Book (red)
   let ebolts = [];  // ranged Skeleton Mage dark-purple magic orbs
   let nextMageAt = 12;
-  let kingTuCd = 0; // 60s cooldown map-wide ultimate Turn Undead
+  let kingTuCd = 0; // map-wide ultimate Turn Undead
+  let sigSpellCd = 0; // 100s cooldown character signature spell
+  let stopTimer = 0;  // 권진아: 5s time stop
+  let barrierTimer = 0; // 애: 7s absolute barrier invulnerability
   let kingFlash = 0;
   let texts = [];   // floating text
   let nextId = 1;
@@ -1265,15 +1281,15 @@
   // Derived stats (EXACT user spec + Character perk + Turn Undead tier +3%/+3% + Talisman 1~10단!)
   const gLv = id => upgLv[id] || 0;
   const turnTierBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.03; // Lv.1=+0%, Lv.8 유일=+21%
-  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + curChar().accBonus + turnTierBonus());
+  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + turnTierBonus());
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
-  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + curChar().evadeBonus;
+  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01;
   const blockChance = () => gLv("rec_barrier") * 0.10;
   const chainChance = () => {
     const lv = gLv("chain_turn");
     return lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40; // Lv.1: 30% -> Lv.50: 70%
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + curChar().spdBonus + turnTierBonus() + bossSpdBonus);
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus);
   const expNeed = level => Math.floor(4 + (level - 1) * 2.0 + Math.pow(level - 1, 1.12) * 0.45);
 
@@ -1291,7 +1307,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -1805,6 +1821,20 @@
       const canEnhance = TALISMANS.some(t => tLv(t.id) < 20 && talismanFrags >= tCost(tLv(t.id)));
       tf.classList.toggle("ready", canEnhance);
     }
+    const sf = document.getElementById("sigFab");
+    const st = document.getElementById("sigFabTxt");
+    if (sf && st) {
+      const ch = curChar();
+      if (sigSpellCd > 0) {
+        sf.disabled = true;
+        sf.classList.remove("ready");
+        st.textContent = `${ch.sigIcon} ${ch.sigName} (${Math.ceil(sigSpellCd)}초)`;
+      } else {
+        sf.disabled = false;
+        sf.classList.add("ready");
+        st.textContent = `${ch.sigIcon} ${ch.sigName}`;
+      }
+    }
     const kf = document.getElementById("kingFab");
     const kt = document.getElementById("kingFabTxt");
     if (kf && kt) {
@@ -1965,6 +1995,54 @@
       `<div class="spec-row"><span>${k}</span><span>${v}</span></div>`
     ).join("");
   }
+  document.getElementById("sigFab").addEventListener("click", () => {
+    if (mode !== "play" || sigSpellCd > 0) return;
+    const ch = curChar();
+    sigSpellCd = 100;
+    sfx.lvup();
+    if (ch.id === "lib") {
+      // 분주한도서관: 연쇄 턴언데드 (최대 30마리 연쇄 · 턴 확률 100%!)
+      showToast("연쇄 턴언데드!! (30마리 100%)");
+      shake = Math.max(shake, 12);
+      const picked = new Set();
+      let ox = player.x, oy = player.y;
+      for (let step = 0; step < 30; step++) {
+        let best = null, bestD = Infinity;
+        for (const m of mobs) {
+          if (picked.has(m.id)) continue;
+          const d = Math.hypot(m.x - ox, m.y - oy);
+          if (d < bestD) { bestD = d; best = m; }
+        }
+        if (!best) break;
+        picked.add(best.id);
+        pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: best.x, y2: best.y - 14, life: 0.42, maxLife: 0.42, color: "#c084fc" });
+        whips.push({
+          tx: best.x, ty: best.y - 18,
+          targetId: best.id,
+          t: 0, wrapDur: 0.14, holdEnd: 0.24, dur: 0.40,
+          hit: true,
+          seed: Math.random() * Math.PI * 2,
+          color: "#c084fc",
+          scale: Math.max(1.3, curTuTier().scale),
+        });
+        ox = best.x; oy = best.y;
+      }
+      sfx.whip();
+    } else if (ch.id === "kwon") {
+      // 권진아: 스톱 (5초간 몹·보스·탄막 완전 정지!)
+      stopTimer = 5.0;
+      shake = Math.max(shake, 8);
+      pops.push({ ring: true, x: player.x, y: player.y - 16, r: 16, maxR: 260, life: 0.45, maxLife: 0.45, color: "#a78bfa" });
+      showToast("스톱!! (5초 정지)");
+    } else {
+      // 애: 앱솔루트 배리어 (7초간 완전 무적!)
+      barrierTimer = 7.0;
+      invuln = Math.max(invuln, 7.0);
+      pops.push({ ring: true, x: player.x, y: player.y - 16, r: 12, maxR: 88, life: 0.42, maxLife: 0.42, color: "#e9d5ff" });
+      showToast("앱솔루트 배리어!! (7초 무적)");
+    }
+    syncHUD();
+  });
   document.getElementById("kingFab").addEventListener("click", () => {
     if (mode !== "play" || gLv("king_cd") <= 0 || kingTuCd > 0) return;
     kingTuCd = kingMaxCd();
@@ -2176,6 +2254,12 @@
     // Timers
     if (invuln > 0) invuln = Math.max(0, invuln - dt);
     if (kingTuCd > 0) kingTuCd = Math.max(0, kingTuCd - dt);
+    if (sigSpellCd > 0) sigSpellCd = Math.max(0, sigSpellCd - dt);
+    if (stopTimer > 0) stopTimer = Math.max(0, stopTimer - dt);
+    if (barrierTimer > 0) {
+      barrierTimer = Math.max(0, barrierTimer - dt);
+      invuln = Math.max(invuln, 0.2);
+    }
     if (kingFlash > 0) kingFlash = Math.max(0, kingFlash - dt);
     if (lvDelayTimer > 0) {
       lvDelayTimer = Math.max(0, lvDelayTimer - dt);
@@ -2233,8 +2317,8 @@
       }
     }
 
-    // Update Skeleton Mage purple magic orbs (blocked by obstacles!)
-    for (let i = ebolts.length - 1; i >= 0; i--) {
+    // Update Skeleton Mage purple magic orbs (blocked by obstacles & frozen during Stop!)
+    if (stopTimer <= 0) for (let i = ebolts.length - 1; i >= 0; i--) {
       const b = ebolts[i];
       b.x += b.vx * dt;
       b.y += b.vy * dt;
@@ -2302,6 +2386,7 @@
     for (let i = 0; i < mobs.length; i++) {
       const m = mobs[i];
       if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+      if (stopTimer > 0) continue;
       const dx = player.x - m.x;
       const dy = player.y - m.y;
       const d = Math.hypot(dx, dy) || 1;
@@ -2865,6 +2950,32 @@
       ctx.save();
       ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(0.45, kingFlash)})`;
       ctx.fillRect(0, 0, VW, VH);
+      ctx.restore();
+    }
+    if (stopTimer > 0) {
+      ctx.save();
+      ctx.fillStyle = "rgba(139, 92, 246, 0.16)";
+      ctx.fillRect(0, 0, VW, VH);
+      ctx.font = "900 22px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(0,0,0,0.85)";
+      ctx.strokeText(`STOP ${stopTimer.toFixed(1)}s`, VW / 2, 118);
+      ctx.fillStyle = "#e9d5ff";
+      ctx.fillText(`STOP ${stopTimer.toFixed(1)}s`, VW / 2, 118);
+      ctx.restore();
+    }
+    if (barrierTimer > 0) {
+      ctx.save();
+      const bx = VW / 2, by = VH / 2 - 14;
+      const pulse = 36 + Math.sin(now * 0.012) * 3;
+      ctx.strokeStyle = "rgba(216, 180, 254, 0.92)";
+      ctx.fillStyle = "rgba(167, 139, 250, 0.18)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(bx, by, pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
     ctx.restore();
