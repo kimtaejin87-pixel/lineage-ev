@@ -19,7 +19,8 @@
     --text: #f8fafc;
     --muted: #cbd5e1;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
   html, body {
     margin: 0;
     padding: 0;
@@ -2713,6 +2714,19 @@
     draw(now);
     requestAnimationFrame(loop);
   }
+  // Block iOS Safari pinch-zoom & double-tap zoom completely
+  document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+  document.addEventListener("gesturechange", e => e.preventDefault(), { passive: false });
+  document.addEventListener("gestureend", e => e.preventDefault(), { passive: false });
+  let _lastTouchEnd = 0;
+  document.addEventListener("touchend", e => {
+    const now = Date.now();
+    if (now - _lastTouchEnd <= 300 && !e.target.closest("button")) {
+      e.preventDefault();
+    }
+    _lastTouchEnd = now;
+  }, { passive: false });
+
   requestAnimationFrame(loop);
 })();
 </script>
