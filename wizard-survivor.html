@@ -917,13 +917,25 @@
   ];
   const gMaxLv = u => u.maxLv || 5;
 
-  // Boss schedule: 3, 6, 9, 12 min mini-bosses + 15 min final boss
+  // 5-Stage Dungeon Themes (every 3 minutes: map tint + mob species + mini-boss/final boss!)
+  const STAGES = [
+    { name: "지하감옥",      mob: "ghost",        tint: "rgba(18, 42, 62, 0.36)",  wallTop: "#334155", wallMid: "#1e293b" },
+    { name: "오만한 탑 4층", mob: "skel",         tint: "rgba(58, 42, 18, 0.22)",  wallTop: "#57534e", wallMid: "#292524" },
+    { name: "상한 탑 8층",   mob: "armed_skel",   tint: "rgba(74, 28, 16, 0.28)",  wallTop: "#7c2d12", wallMid: "#431407" },
+    { name: "오만한 탑 6층", mob: "zombie",       tint: "rgba(22, 54, 24, 0.34)",  wallTop: "#365314", wallMid: "#1a2e05" },
+    { name: "얼음동굴",      mob: "yeti",         tint: "rgba(56, 150, 210, 0.32)", wallTop: "#7dd3fc", wallMid: "#0c4a6e" },
+  ];
+  const curStageIdx = () => Math.min(4, Math.floor(elapsed / 180));
+  const curStage = () => STAGES[curStageIdx()];
+  let lastStageIdx = -1;
+
+  // Boss schedule: 3, 6, 9, 12 min themed mini-bosses + 15 min final boss
   const BOSS_SCHEDULE = [
-    { time: 180, hp: 10, name: "해골 군주",     final: false },
-    { time: 360, hp: 15, name: "부패의 리치",   final: false },
-    { time: 540, hp: 20, name: "심연의 리치",   final: false },
-    { time: 720, hp: 30, name: "오만의 대군주", final: false },
-    { time: 900, hp: 50, name: "불멸의 리치 킹", final: true },
+    { time: 180, hp: 10, name: "지하감옥의 원혼",        stage: 0, final: false },
+    { time: 360, hp: 15, name: "오만한 탑 4층 해골 기사", stage: 1, final: false },
+    { time: 540, hp: 20, name: "상한 탑 8층 처형인",     stage: 2, final: false },
+    { time: 720, hp: 30, name: "오만한 탑 6층 부패의 군주", stage: 3, final: false },
+    { time: 900, hp: 50, name: "얼음동굴의 여왕",        stage: 4, final: true },
   ];
 
   // Dark, heavy, eerie Gothic Web Audio SFX
@@ -1204,7 +1216,7 @@
     }
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; kingFlash = 0; lvDelayTimer = 0;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -1266,10 +1278,12 @@
 
   function spawnMobAt(x, y) {
     const mins = elapsed / 60;
-    const isZombie = Math.random() < Math.min(0.55, 0.25 + mins * 0.025);
+    const st = curStage();
+    const isZombie = st.mob === "zombie";
     mobs.push({
       id: nextId++,
       kind: isZombie ? "zombie" : "skel",
+      species: st.mob,
       isBoss: false,
       x,
       y,
@@ -1368,6 +1382,7 @@
       name: cfg.name,
       isBoss: true,
       isFinal: cfg.final,
+      stageTheme: cfg.stage ?? curStageIdx(),
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
       speed: (cfg.final ? 245 : 168 + bossIdx * 18) * curDiff().bossSpdMul,
@@ -1679,7 +1694,12 @@
     document.getElementById("hearts").innerHTML = Array.from({ length: maxHp }, (_, i) =>
       `<span class="${i < hp ? "" : "lost"}">❤️</span>`
     ).join("");
-    document.getElementById("timerTxt").textContent = fmtTime(elapsed);
+    const sIdx = curStageIdx();
+    if (sIdx !== lastStageIdx) {
+      lastStageIdx = sIdx;
+      showToast(`${STAGES[sIdx].name} 진입!`);
+    }
+    document.getElementById("timerTxt").textContent = `${curStage().name} · ${fmtTime(elapsed)}`;
     document.getElementById("fragNum").textContent = `${talismanFrags}`;
     document.getElementById("bookNum").textContent = `${pendingSkillBooks}`;
     const skFab = document.getElementById("skillFab");
@@ -2256,6 +2276,9 @@
     if (floorPattern) {
       ctx.fillStyle = floorPattern;
       ctx.fillRect(camX - 192, camY - 192, VW + 384, VH + 384);
+      // Dynamic dungeon biome floor tint!
+      ctx.fillStyle = curStage().tint;
+      ctx.fillRect(camX - 192, camY - 192, VW + 384, VH + 384);
     }
 
     // Draw big gothic maze walls in view
@@ -2489,18 +2512,52 @@
         ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, m.isBoss ? 28 : 15, m.isBoss ? 10 : 5, 0, 0, Math.PI * 2); ctx.fill();
         if (im && im.complete && im.naturalWidth > 0) {
           ctx.save();
+          const sp = m.species;
           if (m.hitFlash > 0) ctx.filter = "brightness(3)";
           else if (m.isMage) ctx.filter = "hue-rotate(240deg) saturate(2.6) brightness(1.15)";
+          else if (sp === "ghost") {
+            ctx.globalAlpha = 0.68;
+            ctx.filter = "hue-rotate(175deg) saturate(1.8) brightness(1.38)";
+          } else if (sp === "yeti") {
+            ctx.filter = "hue-rotate(165deg) saturate(1.25) brightness(1.52) contrast(1.08)";
+          } else if (m.isBoss) {
+            if (m.stageTheme === 0) ctx.filter = "hue-rotate(180deg) saturate(1.8) brightness(1.35)";
+            else if (m.stageTheme === 1) ctx.filter = "contrast(1.18) brightness(1.12)";
+            else if (m.stageTheme === 2) ctx.filter = "hue-rotate(-22deg) saturate(1.8) brightness(1.15)";
+            else if (m.stageTheme === 3) ctx.filter = "hue-rotate(92deg) saturate(2.1) brightness(1.1)";
+            else if (m.stageTheme === 4) ctx.filter = "hue-rotate(175deg) saturate(2.2) brightness(1.55)";
+          }
           if (m.isMage) {
             const mg = ctx.createRadialGradient(m.x, m.y - 20, 4, m.x, m.y - 20, 30);
             mg.addColorStop(0, "rgba(192, 132, 252, 0.42)");
             mg.addColorStop(1, "rgba(147, 51, 234, 0)");
             ctx.fillStyle = mg;
             ctx.beginPath(); ctx.arc(m.x, m.y - 20, 30, 0, Math.PI * 2); ctx.fill();
+          } else if (m.isBoss) {
+            const bCol = m.stageTheme === 0 ? "rgba(56,189,248,0.42)"
+              : m.stageTheme === 2 ? "rgba(249,115,22,0.42)"
+              : m.stageTheme === 3 ? "rgba(74,222,128,0.42)"
+              : m.stageTheme === 4 ? "rgba(125,211,252,0.58)"
+              : "rgba(248,113,113,0.42)";
+            const bg = ctx.createRadialGradient(m.x, m.y - 28, 6, m.x, m.y - 28, 48);
+            bg.addColorStop(0, bCol);
+            bg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(m.x, m.y - 28, 48, 0, Math.PI * 2); ctx.fill();
           }
           ctx.translate(m.x, m.y + bob);
           ctx.scale(face, 1);
           ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
+          // Steel sword/halberd overlay for armed skeletons (상한 탑 8층) & themed bosses!
+          if (sp === "armed_skel" || (m.isBoss && (m.stageTheme === 1 || m.stageTheme === 2))) {
+            const sc = m.isBoss ? 1.65 : 1.0;
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillRect(-16 * sc, -30 * sc, 4 * sc, 20 * sc);
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(-20 * sc, -13 * sc, 12 * sc, 3 * sc);
+            ctx.fillStyle = "#78350f";
+            ctx.fillRect(-15 * sc, -10 * sc, 3 * sc, 8 * sc);
+          }
           ctx.restore();
         }
       }
