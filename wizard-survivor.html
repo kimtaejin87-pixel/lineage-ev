@@ -828,7 +828,7 @@
 
   // 3 Playable Characters
   const CHARS = [
-    { id: "lib",  name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "연쇄 턴언데드", sigName: "연쇄 턴언데드", sigIcon: "🔗", aura: false, img: "./assets/ws/wiz_idle.png?v=2" },
+    { id: "lib",  name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, img: "./assets/ws/ae_idle.png?v=1" },
   ];
@@ -1219,6 +1219,7 @@
   let sigSpellCd = 0; // 100s cooldown character signature spell
   let stopTimer = 0;  // 권진아: 5s time stop
   let barrierTimer = 0; // 애: 7s absolute barrier invulnerability
+  let mirrorTimer = 0;  // 분주한도서관: 3s 3-clone mirror image
   let kingFlash = 0;
   let texts = [];   // floating text
   let nextId = 1;
@@ -1307,7 +1308,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -2001,35 +2002,12 @@
     sigSpellCd = 100;
     sfx.lvup();
     if (ch.id === "lib") {
-      // 분주한도서관: 연쇄 턴언데드 (최대 30마리 연쇄 · 턴 확률 100%!)
-      showToast("연쇄 턴언데드!! (30마리 100%)");
-      shake = Math.max(shake, 12);
-      const picked = new Set();
-      let ox = player.x, oy = player.y;
-      for (let step = 0; step < 30; step++) {
-        let best = null, bestD = Infinity;
-        for (const m of mobs) {
-          if (picked.has(m.id)) continue;
-          const d = Math.hypot(m.x - ox, m.y - oy);
-          if (d < bestD) { bestD = d; best = m; }
-        }
-        if (!best) break;
-        picked.add(best.id);
-        pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: best.x, y2: best.y - 14, life: 0.55, maxLife: 0.55, color: "#e879f9" });
-        whips.push({
-          tx: best.x, ty: best.y - 18,
-          targetId: best.id,
-          t: 0, wrapDur: 0.12, holdEnd: 0.22, dur: 0.40,
-          resolved: false,
-          hit: true,
-          seed: Math.random() * Math.PI * 2,
-          color: "#e879f9",
-          scale: Math.max(1.35, curTuTier().scale),
-        });
-        ox = best.x; oy = best.y;
-      }
-      texts.push({ x: player.x, y: player.y - 54, txt: `연쇄 x${picked.size}!`, color: "#e879f9", life: 0.95, maxLife: 0.95, size: 19 });
-      sfx.whip();
+      // 분주한도서관: 미러 이미지 (3초간 3분신 · 3배 턴언데드 동시 시전!)
+      mirrorTimer = 3.0;
+      shake = Math.max(shake, 7);
+      pops.push({ ring: true, x: player.x - 48, y: player.y - 16, r: 8, maxR: 48, life: 0.38, maxLife: 0.38, color: "#c084fc" });
+      pops.push({ ring: true, x: player.x + 48, y: player.y - 16, r: 8, maxR: 48, life: 0.38, maxLife: 0.38, color: "#c084fc" });
+      showToast("미러 이미지!! (3초 3분신)");
     } else if (ch.id === "kwon") {
       // 권진아: 스톱 (5초간 몹·보스·탄막 완전 정지!)
       stopTimer = 5.0;
@@ -2258,6 +2236,7 @@
     if (kingTuCd > 0) kingTuCd = Math.max(0, kingTuCd - dt);
     if (sigSpellCd > 0) sigSpellCd = Math.max(0, sigSpellCd - dt);
     if (stopTimer > 0) stopTimer = Math.max(0, stopTimer - dt);
+    if (mirrorTimer > 0) mirrorTimer = Math.max(0, mirrorTimer - dt);
     if (barrierTimer > 0) {
       barrierTimer = Math.max(0, barrierTimer - dt);
       invuln = Math.max(invuln, 0.2);
@@ -2306,7 +2285,8 @@
     castCd -= dt;
     if (castCd <= 0 && mobs.length > 0) {
       const maxT = maxStaffTargets();
-      const totalCasts = maxT <= 1 ? 1 : 1 + Math.floor(Math.random() * maxT);
+      const baseCasts = maxT <= 1 ? 1 : 1 + Math.floor(Math.random() * maxT);
+      const totalCasts = mirrorTimer > 0 ? baseCasts * 3 : baseCasts;
       const firstId = castOneTurn(null);
       if (firstId !== false) {
         castCd = castInterval();
@@ -2757,6 +2737,17 @@
           const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
           const dw = casting ? 60 : 46;
           const dh = 58;
+          // Mirror Image: 2 glowing translucent flanking clones!
+          if (mirrorTimer > 0) {
+            for (const ox of [-48, 48]) {
+              ctx.save();
+              ctx.globalAlpha = 0.62 + Math.sin(now * 0.015 + ox) * 0.12;
+              ctx.translate(player.x + ox, player.y + bob);
+              ctx.scale(player.facing, 1);
+              ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
+              ctx.restore();
+            }
+          }
           ctx.translate(player.x, player.y + bob);
           ctx.scale(player.facing, 1);
           ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
@@ -2964,6 +2955,17 @@
       ctx.strokeText(`STOP ${stopTimer.toFixed(1)}s`, VW / 2, 118);
       ctx.fillStyle = "#e9d5ff";
       ctx.fillText(`STOP ${stopTimer.toFixed(1)}s`, VW / 2, 118);
+      ctx.restore();
+    }
+    if (mirrorTimer > 0) {
+      ctx.save();
+      ctx.font = "900 20px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(0,0,0,0.85)";
+      ctx.strokeText(`MIRROR ${mirrorTimer.toFixed(1)}s`, VW / 2, 146);
+      ctx.fillStyle = "#e879f9";
+      ctx.fillText(`MIRROR ${mirrorTimer.toFixed(1)}s`, VW / 2, 146);
       ctx.restore();
     }
     if (barrierTimer > 0) {
