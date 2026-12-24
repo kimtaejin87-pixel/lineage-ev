@@ -901,7 +901,7 @@
     { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
     { id: "immune_harm", kind: "skill", maxLv: 5, short: "이뮨투함",  name: "이뮨 투 함",      icon: "회피", desc: () => "회피 확률 상승" },
     { id: "rec_barrier", kind: "skill", maxLv: 5, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 확률 상승" },
-    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴가속", name: "왕 턴 가속",     icon: "쿨감", desc: lv => `왕 턴 쿨타임 -${lv}초 감소` },
+    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: lv => lv <= 1 ? "맵 전체 즉사 습득 (쿨 55초)" : `왕 턴 쿨타임 ${Math.max(6, 55 - (lv - 1))}초` },
     { id: "telekinesis", kind: "skill", maxLv: 5, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 1 + Math.floor(((lv - 1) / 49) * 4); const mx = 2 + Math.round(((lv - 1) / 49) * 28); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
   ];
@@ -1526,7 +1526,7 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => Math.max(10, 60 - gLv("king_cd"));
+  const kingMaxCd = () => Math.max(6, 55 - Math.max(0, gLv("king_cd") - 1));
   const pickupRadius = () => 44 + gLv("telekinesis") * 52; // Lv.0=44 -> Lv.5=304px huge vacuum!
   function addExp(amt) {
     exp += amt;
@@ -1715,7 +1715,10 @@
     const kf = document.getElementById("kingFab");
     const kt = document.getElementById("kingFabTxt");
     if (kf && kt) {
-      if (kingTuCd > 0) {
+      if (gLv("king_cd") <= 0) {
+        kf.disabled = true;
+        kt.textContent = "🔒 왕 턴 (미습득)";
+      } else if (kingTuCd > 0) {
         kf.disabled = true;
         kt.textContent = `⚡ 왕 턴 (${Math.ceil(kingTuCd)}초)`;
       } else {
@@ -1854,7 +1857,7 @@
     ).join("");
   }
   document.getElementById("kingFab").addEventListener("click", () => {
-    if (mode !== "play" || kingTuCd > 0) return;
+    if (mode !== "play" || gLv("king_cd") <= 0 || kingTuCd > 0) return;
     kingTuCd = kingMaxCd();
     kingFlash = 0.42;
     shake = 14;
