@@ -795,6 +795,18 @@
   let actx = null;
   let noiseBuf = null;
   let soundOn = true;
+  // Eerie Gothic Dungeon BGM (MP3 loop, unlocked on first user gesture)
+  const bgm = new Audio("assets/ws/bgm_eerie.mp3");
+  bgm.loop = true;
+  bgm.volume = 0.42;
+  bgm.preload = "auto";
+  function syncBgm() {
+    if (!soundOn || mode === "title" || mode === "gameover") {
+      bgm.pause();
+      return;
+    }
+    bgm.play().catch(() => {});
+  }
   function ensureAudio() {
     if (!actx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -808,6 +820,7 @@
       }
     }
     if (actx && actx.state === "suspended") actx.resume();
+    syncBgm();
   }
   function darkTone(freq, dur, type = "sawtooth", vol = 0.08, endF = null, lpFreq = 420, delay = 0) {
     if (!soundOn) return;
@@ -1097,7 +1110,7 @@
       isFinal: cfg.final,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: cfg.final ? 164 : 134 + bossIdx * 6,
+      speed: cfg.final ? 222 : 148 + bossIdx * 16,
       radius: 30,
       hp: cfg.hp,
       maxHp: cfg.hp,
@@ -1416,6 +1429,7 @@
   document.getElementById("soundBtn").addEventListener("click", () => {
     soundOn = !soundOn;
     if (soundOn) ensureAudio();
+    else bgm.pause();
     syncHUD();
   });
   document.getElementById("pauseBtn").addEventListener("click", () => {
@@ -1490,6 +1504,41 @@
   });
 
   // Update
+  // Procedural blocking dungeon obstacles (stone pillars, tombstones, braziers)
+  const OBS_CELL = 260;
+  function getCellObstacle(gx, gy) {
+    if (gx === 0 && gy === 0) return null; // keep spawn center clear
+    const h = Math.abs(Math.sin(gx * 127.1 + gy * 311.7) * 43758.5453) % 1;
+    if (h > 0.42) return null;
+    const h2 = Math.abs(Math.sin(gx * 269.5 + gy * 183.3) * 29413.123) % 1;
+    const h3 = Math.abs(Math.sin(gx * 419.2 + gy * 371.9) * 19341.789) % 1;
+    const x = gx * OBS_CELL + 65 + h2 * (OBS_CELL - 130);
+    const y = gy * OBS_CELL + 65 + h3 * (OBS_CELL - 130);
+    const kind = h < 0.16 ? "pillar" : h < 0.30 ? "tomb" : "brazier";
+    const r = kind === "pillar" ? 20 : kind === "tomb" ? 16 : 14;
+    return { x, y, r, kind, seed: gx + gy * 7 };
+  }
+  function resolveObstacles(ent, entR) {
+    const gx0 = Math.floor(ent.x / OBS_CELL);
+    const gy0 = Math.floor(ent.y / OBS_CELL);
+    for (let gy = gy0 - 1; gy <= gy0 + 1; gy++) {
+      for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) {
+        const ob = getCellObstacle(gx, gy);
+        if (!ob) continue;
+        const dx = ent.x - ob.x;
+        const dy = ent.y - ob.y;
+        const minD = ob.r + entR;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minD * minD) {
+          const d = Math.sqrt(d2) || 0.01;
+          const push = minD - d;
+          ent.x += (dx / d) * push;
+          ent.y += (dy / d) * push;
+        }
+      }
+    }
+  }
+
   function update(dt) {
     elapsed += dt;
     // Boss spawn check (3, 6, 9, 12, 15 min)
@@ -1510,6 +1559,7 @@
       const sp = moveSpeed();
       player.x += mx * sp * dt;
       player.y += my * sp * dt;
+      resolveObstacles(player, 15);
       if (Math.abs(mx) > 0.15 && player.castAnim <= 0) player.facing = mx >= 0 ? 1 : -1;
       player.walkBob += dt * 13;
     }
@@ -1567,6 +1617,7 @@
       const d = Math.hypot(dx, dy) || 1;
       m.x += (dx / d) * m.speed * dt;
       m.y += (dy / d) * m.speed * dt;
+      resolveObstacles(m, m.isBoss ? 24 : 13);
 
       // Soft separation with a few neighbors (keeps hordes chunky and readable)
       if (!m.isBoss && i % 2 === 0) {
@@ -1641,36 +1692,61 @@
       ctx.fillRect(camX - 192, camY - 192, VW + 384, VH + 384);
     }
 
-    // Subtle procedural stone props (bones/moss/torch marks) on fixed grid
-    const cell = 220;
-    const gx0 = Math.floor(camX / cell) - 1;
-    const gx1 = Math.floor((camX + VW) / cell) + 1;
-    const gy0 = Math.floor(camY / cell) - 1;
-    const gy1 = Math.floor((camY + VH) / cell) + 1;
-    for (let gy = gy0; gy <= gy1; gy++) {
-      for (let gx = gx0; gx <= gx1; gx++) {
-        const h = Math.abs(Math.sin(gx * 127.1 + gy * 311.7) * 43758.5453) % 1;
-        if (h < 0.28) {
-          const px = gx * cell + ((h * 513) % 150) + 35;
-          const py = gy * cell + ((h * 977) % 150) + 35;
-          // tiny flickering ground brazier ember
-          const fl = 0.78 + Math.sin(now * 0.01 + gx + gy) * 0.22;
-          const g = ctx.createRadialGradient(px, py, 2, px, py, 42 * fl);
-          g.addColorStop(0, "rgba(255, 196, 86, 0.22)");
-          g.addColorStop(1, "rgba(255, 120, 20, 0)");
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(px, py, 42 * fl, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#57534e"; ctx.fillRect(px - 6, py - 2, 12, 6);
-          ctx.fillStyle = "#f97316"; ctx.fillRect(px - 4, py - 8, 8, 6);
-          ctx.fillStyle = "#fde047"; ctx.fillRect(px - 2, py - 6, 4, 4);
-        }
+    // Draw blocking obstacles in view
+    const obsList = [];
+    const ogx0 = Math.floor(camX / OBS_CELL) - 1;
+    const ogx1 = Math.floor((camX + VW) / OBS_CELL) + 1;
+    const ogy0 = Math.floor(camY / OBS_CELL) - 1;
+    const ogy1 = Math.floor((camY + VH) / OBS_CELL) + 1;
+    for (let gy = ogy0; gy <= ogy1; gy++) {
+      for (let gx = ogx0; gx <= ogx1; gx++) {
+        const ob = getCellObstacle(gx, gy);
+        if (ob) obsList.push(ob);
       }
     }
 
-    // Depth-sorted entities
-    const list = [{ type: "p", y: player.y }, ...mobs.map(m => ({ type: "m", y: m.y, m }))];
+    // Depth-sorted entities + blocking obstacles
+    const list = [
+      { type: "p", y: player.y },
+      ...mobs.map(m => ({ type: "m", y: m.y, m })),
+      ...obsList.map(ob => ({ type: "ob", y: ob.y + 4, ob })),
+    ];
     list.sort((a, b) => a.y - b.y);
     for (const it of list) {
+      if (it.type === "ob") {
+        const ob = it.ob;
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.beginPath(); ctx.ellipse(ob.x, ob.y + 6, ob.r + 5, 9, 0, 0, Math.PI * 2); ctx.fill();
+        if (ob.kind === "pillar") {
+          // Cracked broken gothic stone pillar
+          ctx.fillStyle = "#374151"; ctx.fillRect(ob.x - 16, ob.y - 42, 32, 48);
+          ctx.fillStyle = "#4b5563"; ctx.fillRect(ob.x - 14, ob.y - 40, 20, 44);
+          ctx.fillStyle = "#1f2937"; ctx.fillRect(ob.x - 20, ob.y - 4, 40, 10);
+          ctx.fillStyle = "#6b7280"; ctx.fillRect(ob.x - 19, ob.y - 46, 38, 8);
+          ctx.fillStyle = "#111827"; ctx.fillRect(ob.x - 4, ob.y - 30, 3, 18);
+          ctx.fillRect(ob.x - 1, ob.y - 22, 6, 3);
+        } else if (ob.kind === "tomb") {
+          // Mossy crooked tombstone
+          ctx.fillStyle = "#4b5563"; ctx.fillRect(ob.x - 14, ob.y - 26, 28, 30);
+          ctx.fillStyle = "#6b7280"; ctx.fillRect(ob.x - 11, ob.y - 32, 22, 8);
+          ctx.fillStyle = "#374151"; ctx.fillRect(ob.x - 17, ob.y - 1, 34, 7);
+          ctx.fillStyle = "#1f2937"; ctx.fillRect(ob.x - 2, ob.y - 24, 4, 14);
+          ctx.fillRect(ob.x - 6, ob.y - 20, 12, 4);
+        } else {
+          // Blocking iron brazier with flickering firelight
+          const fl = 0.8 + Math.sin(now * 0.011 + ob.seed) * 0.2;
+          const g = ctx.createRadialGradient(ob.x, ob.y - 16, 4, ob.x, ob.y - 16, 58 * fl);
+          g.addColorStop(0, "rgba(255, 196, 86, 0.30)");
+          g.addColorStop(1, "rgba(255, 110, 20, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(ob.x, ob.y - 16, 58 * fl, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#292524"; ctx.fillRect(ob.x - 13, ob.y - 12, 26, 16);
+          ctx.fillStyle = "#57534e"; ctx.fillRect(ob.x - 15, ob.y - 16, 30, 6);
+          ctx.fillStyle = "#f97316"; ctx.fillRect(ob.x - 9, ob.y - 26, 18, 11);
+          ctx.fillStyle = "#fde047"; ctx.fillRect(ob.x - 5, ob.y - 30 + (fl > 0.9 ? -2 : 0), 10, 10);
+        }
+        continue;
+      }
       if (it.type === "p") {
         // Shadow
         ctx.fillStyle = "rgba(0,0,0,0.42)";
