@@ -1231,16 +1231,15 @@
     const baseR = Math.max(VW, VH) * 0.58 + 55;
     const pat = Math.floor(Math.random() * 4);
     if (pat === 0) {
-      // 원형 포위진 (Circle ring)
-      const cnt = Math.min(44, Math.floor(24 + mins * 1.6));
+      // 원형 포위진 (Circle ring — dense & silent!)
+      const cnt = Math.min(72, Math.floor(38 + mins * 2.6));
       for (let i = 0; i < cnt; i++) {
         const a = (i / cnt) * Math.PI * 2;
         spawnMobAt(player.x + Math.cos(a) * baseR, player.y + Math.sin(a) * baseR);
       }
-      showToast("언데드 원형 포위진!");
     } else if (pat === 1) {
-      // 네모 감옥 (Square perimeter)
-      const side = Math.min(11, Math.floor(6 + mins * 0.45));
+      // 네모 감옥 (Square perimeter — dense & silent!)
+      const side = Math.min(20, Math.floor(11 + mins * 0.7));
       for (let i = 0; i < side; i++) {
         const t = -baseR + (i / (side - 1)) * baseR * 2;
         spawnMobAt(player.x + t, player.y - baseR);
@@ -1250,24 +1249,22 @@
           spawnMobAt(player.x + baseR, player.y + t);
         }
       }
-      showToast("언데드 사각 봉쇄진!");
     } else if (pat === 2) {
-      // 십자 돌격 (4-direction pincer squads)
+      // 십자 돌격 (4-direction pincer squads — dense & silent!)
       const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-      const per = Math.min(10, Math.floor(5 + mins * 0.4));
+      const per = Math.min(18, Math.floor(10 + mins * 0.6));
       for (const [dx, dy] of dirs) {
         for (let i = 0; i < per; i++) {
-          const jitter = (i - (per - 1) / 2) * 28;
+          const jitter = (i - (per - 1) / 2) * 24;
           spawnMobAt(player.x + dx * baseR + dy * jitter, player.y + dy * baseR + dx * jitter);
         }
       }
-      showToast("사방 언데드 기습!");
     } else {
-      // 양면 협공 (Dual marching walls)
+      // 양면 협공 (Dual marching walls — dense & silent!)
       const horiz = Math.random() < 0.5;
-      const per = Math.min(18, Math.floor(10 + mins * 0.6));
+      const per = Math.min(34, Math.floor(18 + mins * 1.1));
       for (let i = 0; i < per; i++) {
-        const off = (i - (per - 1) / 2) * 34;
+        const off = (i - (per - 1) / 2) * 28;
         if (horiz) {
           spawnMobAt(player.x - baseR, player.y + off);
           spawnMobAt(player.x + baseR, player.y + off);
@@ -1276,7 +1273,6 @@
           spawnMobAt(player.x + off, player.y + baseR);
         }
       }
-      showToast("양면 언데드 협공!");
     }
     sfx.boss();
   }
