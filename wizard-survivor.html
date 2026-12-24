@@ -706,12 +706,6 @@
       <div class="title-sub">TURN UNDEAD SURVIVOR</div>
       <div class="title-logo">마법사 서바이버</div>
       <div class="char-grid" id="charGrid"></div>
-      <div class="diff-row" id="diffRow">
-        <button class="diff-btn" type="button" data-diff="easy">쉬움</button>
-        <button class="diff-btn active" type="button" data-diff="normal">보통</button>
-        <button class="diff-btn" type="button" data-diff="hell">지옥</button>
-        <button class="diff-btn" type="button" data-diff="inferno">불지옥</button>
-      </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
       <div class="rank-box">
         <div class="rank-title">순위표 TOP 5</div>
@@ -864,8 +858,7 @@
         rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>기록 없음</span><span>-</span><span>-</span><span>-</span></div>`);
       } else {
         const cn = r.charName || "분주한도서관";
-        const dn = r.diffName ? `[${r.diffName}] ` : "";
-        rows.push(`<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-char">${r.clear ? "👑 " : ""}${dn}${cn}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
+        rows.push(`<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-char">${r.clear ? "👑 " : ""}${cn}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
       }
     }
     el.innerHTML = rows.join("");
@@ -1204,16 +1197,6 @@
     elapsed = 0; hp = 5; maxHp = 5; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
-    if (selectedDiff === "easy") {
-      talismanFrags = 200;
-      pendingSkillBooks = 20;
-    } else if (selectedDiff === "normal") {
-      talismanFrags = 100;
-      pendingSkillBooks = 10;
-    } else if (selectedDiff === "hell") {
-      talismanFrags = 50;
-      pendingSkillBooks = 5;
-    }
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
@@ -1264,7 +1247,7 @@
   function finishGame(isClear) {
     mode = "result";
     if (isClear) sfx.clear(); else sfx.hurt();
-    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().name, diffName: curDiff().name });
+    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().name });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
@@ -1654,17 +1637,20 @@
           if (!m.isFinal) showBossRewardModal();
         } else {
           addExp(m.exp);
-          // 22% chance to drop a green stone Talisman Fragment on ground!
-          if (Math.random() < 0.22 && drops.length < 40) {
+          // 22% chance to drop a green stone Talisman Fragment on ground! (evict oldest so late-game drops never stall!)
+          if (Math.random() < 0.22) {
+            if (drops.length >= 45) drops.shift();
             drops.push({ type: "frag", x: mx + (Math.random() - 0.5) * 14, y: my + (Math.random() - 0.5) * 10, bob: Math.random() * 6.28 });
           }
           // 1% chance to drop a red Skill Book on ground!
-          if (Math.random() < 0.01 && drops.length < 48) {
+          if (Math.random() < 0.01) {
+            if (drops.length >= 48) drops.shift();
             drops.push({ type: "book", x: mx + (Math.random() - 0.5) * 16, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 32, txt: "스킬북 드랍!", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 13 });
           }
           // 1% chance to drop a Clear White Potion on ground (heals +1 HP on pickup!)
-          if (Math.random() < 0.01 && potions.length < 12) {
+          if (Math.random() < 0.01) {
+            if (potions.length >= 14) potions.shift();
             potions.push({ x: mx, y: my, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 46, txt: "하얀 물약!", color: "#f8fafc", life: 0.85, maxLife: 0.85, size: 13 });
           }
