@@ -1168,7 +1168,10 @@
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + curChar().evadeBonus;
   const blockChance = () => gLv("rec_barrier") * 0.10;
-  const chainChance = () => gLv("chain_turn") * 0.05;
+  const chainChance = () => {
+    const lv = gLv("chain_turn");
+    return lv <= 0 ? 0 : 0.10 + ((lv - 1) / 19) * 0.20; // Lv.1: 10% -> Lv.20: 30%
+  };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + curChar().spdBonus + turnTierBonus() + bossSpdBonus);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus);
   const expNeed = level => Math.floor(6 + (level - 1) * 3.1 + Math.pow(level - 1, 1.18) * 0.72);
