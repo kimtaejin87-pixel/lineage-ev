@@ -1179,7 +1179,7 @@
   const blockChance = () => gLv("rec_barrier") * 0.10;
   const chainChance = () => {
     const lv = gLv("chain_turn");
-    return lv <= 0 ? 0 : 0.10 + ((lv - 1) / 49) * 0.60; // Lv.1: 10% -> Lv.50: 70%
+    return lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40; // Lv.1: 30% -> Lv.50: 70%
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + curChar().spdBonus + turnTierBonus() + bossSpdBonus);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus);
