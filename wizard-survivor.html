@@ -1183,7 +1183,7 @@
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + curChar().spdBonus + turnTierBonus() + bossSpdBonus);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus);
-  const expNeed = level => Math.floor(6 + (level - 1) * 3.1 + Math.pow(level - 1, 1.18) * 0.72);
+  const expNeed = level => Math.floor(4 + (level - 1) * 2.0 + Math.pow(level - 1, 1.12) * 0.45);
 
   function showToast(msg) {
     const el = document.getElementById("toast");
