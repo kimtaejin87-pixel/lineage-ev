@@ -877,7 +877,7 @@
       isFinal: cfg.final,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: cfg.final ? 76 : 62 + bossIdx * 3.5,
+      speed: cfg.final ? 128 : 108 + bossIdx * 4.5,
       radius: 30,
       hp: cfg.hp,
       maxHp: cfg.hp,
@@ -1043,6 +1043,17 @@
           addExp(m.exp);
         } else {
           addExp(m.exp);
+          // 1% chance to drop a Skill Book (instant random skill +1!)
+          if (Math.random() < 0.01) {
+            const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < 5);
+            if (availSkills.length) {
+              const sk = availSkills[Math.floor(Math.random() * availSkills.length)];
+              upgLv[sk.id] = gLv(sk.id) + 1;
+              sfx.lvup();
+              texts.push({ x: mx, y: my - 30, txt: "스킬북!", color: "#67e8f9", life: 0.9, maxLife: 0.9, size: 13 });
+              showToast(`스킬북 획득! [${sk.name}] Lv.${upgLv[sk.id]}`);
+            }
+          }
         }
         // 체인 턴 언데드: chance to chain to 2 nearby enemies on success!
         if (!w.isChain && Math.random() < chainChance()) {
