@@ -883,9 +883,9 @@
   let noiseBuf = null;
   let soundOn = true;
   // Eerie Gothic Dungeon BGM (MP3 loop, unlocked on first user gesture)
-  const bgm = new Audio("assets/ws/bgm_eerie.mp3");
+  const bgm = new Audio("assets/ws/bgm_eerie.mp3?v=2");
   bgm.loop = true;
-  bgm.volume = 0.16;
+  bgm.volume = 0.25;
   bgm.preload = "auto";
   function syncBgm() {
     if (!soundOn || mode === "title" || mode === "gameover") {
@@ -947,32 +947,31 @@
     src.start(t); src.stop(t + dur + 0.02);
   }
   const sfx = {
-    // Low eerie whip hiss + dark resonance
+    // Thin silky whispering wrap ("얇게 스르륵...")
     whip: () => {
-      darkNoise(0.11, 0.045, "bandpass", 520, 180, 0);
-      darkTone(135, 0.13, "sawtooth", 0.032, 62, 260, 0);
+      darkNoise(0.16, 0.13, "bandpass", 1500, 2600, 0);
+      darkTone(640, 0.14, "sine", 0.05, 1180, 2400, 0);
     },
-    // Heavy bone-shatter pop + deep sub impact
+    // Crisp, punchy, unmistakable boom ("...펑!")
     pop: () => {
-      darkTone(115, 0.18, "sine", 0.18, 32, 180, 0);
-      darkTone(165, 0.14, "sawtooth", 0.06, 48, 340, 0);
-      darkNoise(0.16, 0.095, "bandpass", 780, 130, 0);
-      darkTone(247, 0.12, "triangle", 0.035, 110, 480, 0.02);
+      darkTone(195, 0.20, "sine", 0.34, 42, 420, 0);
+      darkTone(120, 0.16, "triangle", 0.22, 34, 280, 0);
+      darkNoise(0.14, 0.20, "bandpass", 920, 180, 0);
     },
     // Dull hollow fizzle / heavy stone thud ("삑")
     resist: () => {
-      darkTone(92, 0.09, "square", 0.04, 48, 190, 0);
-      darkNoise(0.06, 0.03, "lowpass", 240, 90, 0);
+      darkTone(96, 0.10, "square", 0.08, 48, 210, 0);
+      darkNoise(0.07, 0.06, "lowpass", 260, 95, 0);
     },
     // Shadowy low swoosh evade
     miss: () => {
-      darkNoise(0.12, 0.055, "bandpass", 650, 220, 0);
-      darkTone(180, 0.09, "triangle", 0.035, 95, 320, 0);
+      darkNoise(0.13, 0.12, "bandpass", 720, 260, 0);
+      darkTone(210, 0.10, "triangle", 0.08, 105, 380, 0);
     },
     // Deep iron clang shield block
     block: () => {
-      darkTone(210, 0.18, "sawtooth", 0.075, 125, 620, 0);
-      darkTone(98, 0.22, "triangle", 0.11, 58, 220, 0);
+      darkTone(230, 0.20, "sawtooth", 0.16, 130, 680, 0);
+      darkTone(105, 0.24, "triangle", 0.22, 62, 260, 0);
     },
     // Unmistakable bright golden crystal success chime for Talisman!
     taliOk: () => {
@@ -2255,6 +2254,14 @@
         ctx.fillStyle = "#14532d"; ctx.fillRect(dr.x - 5, dr.y - 10 + by, 10, 10);
         ctx.fillStyle = "#22c55e"; ctx.fillRect(dr.x - 4, dr.y - 9 + by, 8, 8);
         ctx.fillStyle = "#86efac"; ctx.fillRect(dr.x - 3, dr.y - 8 + by, 3, 3);
+        ctx.save();
+        ctx.font = `900 10px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.strokeText("탈리스만 조각", dr.x, dr.y - 16 + by);
+        ctx.fillStyle = "#86efac";
+        ctx.fillText("탈리스만 조각", dr.x, dr.y - 16 + by);
+        ctx.restore();
       } else {
         const g = ctx.createRadialGradient(dr.x, dr.y - 7 + by, 2, dr.x, dr.y - 7 + by, 20);
         g.addColorStop(0, "rgba(248, 113, 113, 0.65)");
@@ -2267,6 +2274,14 @@
         ctx.fillStyle = "#fef08a"; ctx.fillRect(dr.x - 1, dr.y - 9 + by, 5, 2);
         ctx.fillRect(dr.x - 1, dr.y - 6 + by, 5, 2);
         ctx.fillStyle = "#fef2f2"; ctx.fillRect(dr.x - 5, dr.y - 1 + by, 11, 2);
+        ctx.save();
+        ctx.font = `900 10.5px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.strokeText("스킬북", dr.x, dr.y - 20 + by);
+        ctx.fillStyle = "#fca5a5";
+        ctx.fillText("스킬북", dr.x, dr.y - 20 + by);
+        ctx.restore();
       }
     }
 
@@ -2287,6 +2302,14 @@
       ctx.fillStyle = "#f8fafc"; ctx.fillRect(pt.x - 5, pt.y - 10 + by, 10, 9);
       ctx.fillStyle = "#bae6fd"; ctx.fillRect(pt.x - 4, pt.y - 6 + by, 8, 4);
       ctx.fillStyle = "#ffffff"; ctx.fillRect(pt.x - 4, pt.y - 9 + by, 2, 4);
+      ctx.save();
+      ctx.font = `900 10.5px "Noto Sans KR", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+      ctx.strokeText("맑은 하얀 물약", pt.x, pt.y - 25 + by);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText("맑은 하얀 물약", pt.x, pt.y - 25 + by);
+      ctx.restore();
     }
 
     // Depth-sorted entities + blocking obstacles
