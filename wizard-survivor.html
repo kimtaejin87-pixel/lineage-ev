@@ -465,7 +465,7 @@
       <div class="title-sub">TURN UNDEAD SURVIVOR</div>
       <div class="title-logo">마법사 서바이버</div>
       <div class="hero-preview">
-        <img id="titleWizImg" src="./assets/ws/wiz_idle.png" alt="녹색 로브 마법사" />
+        <img id="titleWizImg" src="./assets/ws/wiz_idle.png?v=2" alt="녹색 로브 마법사" />
       </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
       <div class="rank-box">
@@ -542,8 +542,8 @@
   const imgs = {};
   const srcs = {
     floor: "./assets/ws/floor.jpg",
-    wizIdle: "./assets/ws/wiz_idle.png",
-    wizCast: "./assets/ws/wiz_cast.png",
+    wizIdle: "./assets/ws/wiz_idle.png?v=2",
+    wizCast: "./assets/ws/wiz_cast.png?v=2",
     skel: "./assets/ws/skel.png",
     zombie: "./assets/ws/zombie.png",
     boss: "./assets/ws/boss.png",
@@ -889,16 +889,16 @@
     const hit = Math.random() < turnChance();
     sfx.whip();
 
-    // Staff tip world pos
-    const sx = player.x + player.facing * 20;
-    const sy = player.y - 26;
+    // Whip directly wraps the monster's body:
+    // 0 ~ 0.16s "휘리릭" spiral climb, 0.16 ~ 0.30s suspense beat, 0.30s "팡!" burst
     whips.push({
-      sx, sy,
       tx: best.x, ty: best.y - 14,
       targetId: best.id,
       hit,
       t: 0,
-      dur: 0.28,
+      wrapDur: 0.16,
+      holdEnd: 0.30,
+      dur: 0.42,
       resolved: false,
       seed: Math.random() * Math.PI * 2,
     });
@@ -911,19 +911,22 @@
     const m = mobs[idx];
     if (w.hit) {
       sfx.pop();
-      // Crisp pixel gold-white pop burst ("팡!")
-      for (let i = 0; i < 8; i++) {
-        const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.2;
+      // Crisp pixel burst ("팡!" — gold, white, and mob body color chunks!)
+      const bodyCol = m.kind === "zombie" ? "#86efac" : m.isBoss ? "#fca5a5" : "#e5e7eb";
+      const burstCnt = m.isBoss ? 14 : 11;
+      for (let i = 0; i < burstCnt; i++) {
+        const ang = (Math.PI * 2 * i) / burstCnt + Math.random() * 0.3;
+        const sp = 68 + Math.random() * 78;
         pops.push({
-          x: m.x, y: m.y - 12,
-          vx: Math.cos(ang) * (58 + Math.random() * 48),
-          vy: Math.sin(ang) * (58 + Math.random() * 48),
-          size: i % 2 === 0 ? 5 : 4,
-          color: i % 2 === 0 ? "#fef08a" : "#ffffff",
-          life: 0.24, maxLife: 0.24,
+          x: m.x, y: m.y - 16,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp,
+          size: i % 3 === 0 ? 6 : i % 3 === 1 ? 5 : 4,
+          color: i % 3 === 0 ? "#fef08a" : i % 3 === 1 ? "#ffffff" : bodyCol,
+          life: 0.28 + Math.random() * 0.1, maxLife: 0.38,
         });
       }
-      pops.push({ ring: true, x: m.x, y: m.y - 12, r: 8, maxR: 34, life: 0.18, maxLife: 0.18, color: "#fde047" });
+      pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8, maxR: m.isBoss ? 48 : 34, life: 0.2, maxLife: 0.2, color: "#fde047" });
 
       m.hp -= 1;
       m.hitFlash = 0.16;
@@ -1064,14 +1067,12 @@
       }
     }
 
-    // Update whips ("휘리릭~ 팡!")
+    // Update whips ("몹 몸에 금색선 휘리릭 → 잠깐 텀 → 팡!")
     for (const w of whips) {
       w.t += dt;
       const tm = mobs.find(m => m.id === w.targetId);
-      if (tm) { w.tx = tm.x; w.ty = tm.y - 14; }
-      w.sx = player.x + player.facing * 20;
-      w.sy = player.y - 26;
-      if (!w.resolved && w.t >= 0.14) {
+      if (tm) { w.tx = tm.x; w.ty = tm.y - 18; }
+      if (!w.resolved && w.t >= w.holdEnd) {
         w.resolved = true;
         resolveWhip(w);
         if (mode !== "play") break;
@@ -1237,38 +1238,51 @@
       }
     }
 
-    // Golden Whip Lines ("휘리릭~ 팡!")
+    // Golden Coil Lines directly on monster body ("휘리릭 → 잠깐 텀 → 팡!")
     for (const w of whips) {
-      const p = Math.min(1, w.t / 0.14);
-      const fade = w.t <= 0.14 ? 1 : Math.max(0, 1 - (w.t - 0.14) / 0.14);
+      const tm = mobs.find(m => m.id === w.targetId);
+      const isBossT = tm && tm.isBoss;
+      const rad = isBossT ? 30 : 18;
+      const hSpan = isBossT ? 58 : 38;
+      const cx = w.tx;
+      const cy = w.ty;
+      const inWrap = w.t < w.wrapDur;
+      const inHold = w.t >= w.wrapDur && w.t < w.holdEnd;
+      const wrapP = Math.min(1, w.t / w.wrapDur);
+      const fade = inWrap || inHold ? 1 : Math.max(0, 1 - (w.t - w.holdEnd) / (w.dur - w.holdEnd));
+
       ctx.save();
       ctx.globalAlpha = fade;
-      // 1) Crisp golden curving arc from staff tip to target
-      ctx.strokeStyle = w.hit ? "#fde047" : "#fca5a5";
-      ctx.lineWidth = w.hit ? 3.5 : 2;
+      // Tremble slightly during suspense beat ("잠깐의 텀")
+      const jitter = inHold ? Math.sin(w.t * 95) * 1.6 : 0;
+      ctx.lineWidth = inHold ? 3.5 : 3;
       ctx.lineCap = "square";
+      ctx.strokeStyle = !w.hit && w.t >= w.holdEnd
+        ? "#f87171"
+        : inHold
+          ? "#fffbeb"
+          : "#fde047";
+
+      // Draw crisp helical golden coil wrapping tightly from bottom to top of the mob!
+      const totalPts = 22;
+      const drawPts = Math.max(2, Math.floor(totalPts * wrapP));
       ctx.beginPath();
-      const segs = 12;
-      const maxS = Math.max(1, Math.floor(segs * p));
-      for (let i = 0; i <= maxS; i++) {
-        const u = i / segs;
-        const lx = w.sx + (w.tx - w.sx) * u;
-        const ly = w.sy + (w.ty - w.sy) * u;
-        // Swirl amplitude peaks near the target!
-        const sw = Math.sin(u * Math.PI) * 16 * (u > 0.5 ? 1.2 : 0.7);
-        const px = lx + Math.cos(u * 10 + w.seed) * sw;
-        const py = ly + Math.sin(u * 10 + w.seed) * sw - Math.sin(u * Math.PI) * 18;
+      for (let i = 0; i <= drawPts; i++) {
+        const u = i / totalPts; // 0 (feet) -> 1 (head)
+        const ang = u * Math.PI * 4.2 + w.seed + (inHold ? (w.t - w.wrapDur) * 6 : 0);
+        const rx = rad * (1.0 - 0.14 * Math.abs(u - 0.5));
+        const px = cx + jitter + Math.cos(ang) * rx;
+        const py = cy + (hSpan * 0.45) - u * hSpan + Math.sin(ang) * 4.5;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
-      // 2) Swirling golden ring wrapping target ("휘리릭")
-      if (p > 0.5) {
-        const rp = (p - 0.5) * 2;
-        ctx.strokeStyle = w.hit ? "#fffbeb" : "#f87171";
-        ctx.lineWidth = 2.5;
+      // Tiny golden outline glow during hold beat
+      if (inHold) {
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(w.tx, w.ty, 22 - rp * 4, w.seed + rp * 5.2, w.seed + rp * 5.2 + Math.PI * 1.45);
+        ctx.arc(cx, cy, rad + 3, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
