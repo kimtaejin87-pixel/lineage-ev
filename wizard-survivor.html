@@ -1181,7 +1181,7 @@
     const lv = gLv("chain_turn");
     return lv <= 0 ? 0 : 0.10 + ((lv - 1) / 49) * 0.40; // Lv.1: 10% -> Lv.50: 50%
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + curChar().spdBonus + turnTierBonus() + bossSpdBonus);
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + curChar().spdBonus + turnTierBonus() + bossSpdBonus);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus);
   const expNeed = level => Math.floor(4 + (level - 1) * 2.0 + Math.pow(level - 1, 1.12) * 0.45);
 
