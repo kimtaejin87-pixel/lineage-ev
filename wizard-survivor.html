@@ -232,34 +232,37 @@
   .tali-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
   }
   .tali-card {
-    background: rgba(24, 34, 28, 0.95);
-    border: 2px solid rgba(74, 222, 128, 0.42);
-    border-radius: 10px;
-    padding: 10px 8px;
+    background: #102018;
+    border: 2.5px solid #4ade80;
+    border-radius: 12px;
+    padding: 13px 10px;
     text-align: center;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 7px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
   }
-  .tali-name { font-size: 13px; font-weight: 900; color: #bbf7d0; }
-  .tali-stage { font-size: 12px; font-weight: 900; color: var(--gold); }
-  .tali-sub { font-size: 10.5px; color: #cbd5e1; }
+  .tali-name { font-size: 15px; font-weight: 900; color: #ffffff; letter-spacing: -0.02em; }
+  .tali-stage { font-size: 14px; font-weight: 900; color: #fde047; }
+  .tali-sub { font-size: 12px; font-weight: 700; color: #e2e8f0; }
   .tali-btn {
-    border: 1.5px solid #4ade80;
-    background: rgba(34, 197, 94, 0.22);
-    color: #dcfce7;
+    border: 2px solid #86efac;
+    background: #16a34a;
+    color: #ffffff;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 900;
-    padding: 6px 4px;
-    border-radius: 7px;
+    padding: 8px 6px;
+    border-radius: 8px;
     cursor: pointer;
+    box-shadow: 0 3px 0 #14532d;
   }
-  .tali-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .tali-btn:active:not(:disabled) { transform: translateY(1px); }
+  .tali-btn:disabled { opacity: 0.42; background: #334155; border-color: #64748b; box-shadow: none; cursor: not-allowed; }
 
   /* Overlays: Title / Level-up / Result */
   .overlay {
@@ -1122,6 +1125,22 @@
     showToast(`${cfg.final ? "최종보스" : "미니보스"} [${cfg.name}] 출현!`);
   }
 
+  const UPGRADE_SVG = {
+    turn_undead: (c = "#f8fafc") => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M12 2v20M5 9h14" stroke="${c}" stroke-width="3.5" stroke-linecap="square"/><circle cx="12" cy="9" r="3.2" fill="${c}" opacity="0.55"/></svg>`,
+    angel_staff: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M12 22V8" stroke="#fde68a" stroke-width="2.8"/><path d="M12 7L5 4l2 5 5 1 5-1 2-5-7 3z" fill="#fef08a"/><circle cx="12" cy="6" r="2.6" fill="#67e8f9"/></svg>`,
+    wizard_robe: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M8 4h8l3 5-2 2v10H7V11L5 9l3-5z" fill="#16a34a" stroke="#bbf7d0" stroke-width="1.6"/><path d="M12 8v13" stroke="#fde047" stroke-width="2"/></svg>`,
+    blood_ring: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><circle cx="12" cy="14" r="6" stroke="#fde047" stroke-width="2.8"/><path d="M12 3l3.5 4.5L12 10 8.5 7.5 12 3z" fill="#ef4444" stroke="#fca5a5" stroke-width="1"/></svg>`,
+    chain_turn: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M13 2L4 13h6l-1 9 9-11h-6l1-9z" fill="#fde047" stroke="#fef9c3" stroke-width="1.2"/></svg>`,
+    enc_acc: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><circle cx="12" cy="12" r="7" stroke="#67e8f9" stroke-width="2.4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="#67e8f9" stroke-width="2.4"/><circle cx="12" cy="12" r="2.6" fill="#fde047"/></svg>`,
+    adv_spirit: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M4 9c3-4 13-4 16 0" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/><path d="M4 15c3 4 13 4 16 0" stroke="#67e8f9" stroke-width="2.5" stroke-linecap="round"/><path d="M13 7l4 4-4 4" stroke="#fff" stroke-width="2.4" fill="none"/></svg>`,
+    holy_walk: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M6 15l3-8h5l-1 5 5 2 1 4H5l1-3z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/><path d="M15 6l4-2-2 5" stroke="#fde047" stroke-width="2"/></svg>`,
+    immune: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2.2"/><path d="M12 7v10M8 11h8" stroke="#fde047" stroke-width="2.2"/></svg>`,
+    rec_barrier: () => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none"><polygon points="12,2 20,7 20,17 12,22 4,17 4,7" fill="rgba(34,211,238,0.28)" stroke="#67e8f9" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#e0f2fe"/></svg>`,
+  };
+  function upgradeIconHtml(u, color) {
+    const fn = UPGRADE_SVG[u.id];
+    return fn ? fn(color) : UPGRADE_SVG.turn_undead(color);
+  }
   function triggerUpgradeModal(onlySkills = false) {
     const pool = UPGRADES.filter(u => (!onlySkills || u.kind === "skill") && gLv(u.id) < gMaxLv(u));
     if (!pool.length) {
@@ -1160,15 +1179,17 @@
       let titleHtml = u.name;
       let lvLabel = cur === 0 ? "NEW → Lv.1" : `Lv.${cur} → Lv.${next}${next === mx ? " (MAX)" : ""}`;
       let extraStyle = "";
+      let iconColor = "#f8fafc";
       if (u.id === "turn_undead") {
         const curT = TU_TIERS[Math.max(0, cur - 1)];
         const nxtT = TU_TIERS[Math.max(0, Math.min(7, next - 1))];
+        iconColor = nxtT.color;
         titleHtml = `<span style="color:${nxtT.color};">[${nxtT.name}] 턴 언데드</span>`;
         lvLabel = `[${curT.name}] → [${nxtT.name}]${next === 8 ? " (MAX)" : ""}`;
         extraStyle = ` style="border-color:${nxtT.color};"`;
       }
       return `<button class="choice-card ${u.kind}" type="button" data-id="${u.id}"${extraStyle}>
-        <div class="c-badge"><span>${u.kind === "item" ? "아이템" : "스킬"}</span><span style="font-size:12px;color:#fff;">${u.icon}</span></div>
+        <div class="c-badge">${upgradeIconHtml(u, iconColor)}</div>
         <div class="c-body">
           <div class="c-title"><span>${titleHtml}</span><span class="c-lv">${lvLabel}</span></div>
           <div class="c-desc">${u.desc(next)}</div>
@@ -1381,7 +1402,7 @@
     } else {
       sfx.resist();
       m.hitFlash = 0.08;
-      texts.push({ x: m.x, y: m.y - 26, txt: "삑", color: "#f87171", life: 0.36, maxLife: 0.36, size: 12 });
+      texts.push({ x: m.x, y: m.y - 30, txt: "삑", color: "#ff4d4d", life: 0.56, maxLife: 0.56, size: 17 });
     }
   }
 
@@ -1638,12 +1659,12 @@
         if (Math.random() < evadeChance()) {
           sfx.miss();
           invuln = 0.85;
-          texts.push({ x: player.x, y: player.y - 40, txt: "MISS", color: "#bbf7d0", life: 0.55, maxLife: 0.55, size: 13 });
+          texts.push({ x: player.x, y: player.y - 46, txt: "MISS", color: "#4ade80", life: 0.72, maxLife: 0.72, size: 18 });
         } else if (Math.random() < blockChance()) {
           sfx.block();
           invuln = 0.85;
           player.blockGlow = 0.45;
-          texts.push({ x: player.x, y: player.y - 40, txt: "BLOCK!", color: "#67e8f9", life: 0.55, maxLife: 0.55, size: 13 });
+          texts.push({ x: player.x, y: player.y - 46, txt: "BLOCK!", color: "#22d3ee", life: 0.72, maxLife: 0.72, size: 18 });
         } else {
           sfx.hurt();
           hp--;
@@ -1896,8 +1917,8 @@
       ctx.save();
       ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
       ctx.font = `900 ${t.size}px "Noto Sans KR", sans-serif`;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(0,0,0,0.85)";
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = "#000000";
       ctx.strokeText(t.txt, t.x, t.y);
       ctx.fillStyle = t.color;
       ctx.fillText(t.txt, t.x, t.y);
