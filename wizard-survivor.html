@@ -615,44 +615,114 @@
     { time: 900, hp: 50, name: "불멸의 리치 킹", final: true },
   ];
 
-  // Retro Web Audio
+  // Dark, heavy, eerie Gothic Web Audio SFX
   let actx = null;
+  let noiseBuf = null;
   let soundOn = true;
   function ensureAudio() {
     if (!actx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) actx = new AC();
+      if (AC) {
+        actx = new AC();
+        // Reusable dark noise buffer for heavy thuds/crackle/whip hiss
+        const len = Math.floor(actx.sampleRate * 0.4);
+        noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
     }
     if (actx && actx.state === "suspended") actx.resume();
   }
-  function beep(freq, dur, type = "triangle", vol = 0.08, endF = null, delay = 0) {
+  function darkTone(freq, dur, type = "sawtooth", vol = 0.08, endF = null, lpFreq = 420, delay = 0) {
     if (!soundOn) return;
     ensureAudio();
     if (!actx) return;
     const t = actx.currentTime + delay;
     const o = actx.createOscillator();
+    const f = actx.createBiquadFilter();
     const g = actx.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
-    if (endF) o.frequency.exponentialRampToValueAtTime(Math.max(40, endF), t + dur);
+    if (endF) o.frequency.exponentialRampToValueAtTime(Math.max(24, endF), t + dur);
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(lpFreq, t);
+    f.Q.setValueAtTime(2.5, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(f); f.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function darkNoise(dur, vol = 0.08, filterType = "lowpass", freq = 360, endFreq = 90, delay = 0) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !noiseBuf) return;
+    const t = actx.currentTime + delay;
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = actx.createBiquadFilter();
+    f.type = filterType;
+    f.frequency.setValueAtTime(freq, t);
+    if (endFreq) f.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+    const g = actx.createGain();
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(actx.destination);
-    o.start(t); o.stop(t + dur + 0.01);
+    src.connect(f); f.connect(g); g.connect(actx.destination);
+    src.start(t); src.stop(t + dur + 0.02);
   }
   const sfx = {
-    whip: () => beep(640, 0.07, "sine", 0.04, 1280, 0),
-    pop: () => {
-      beep(880, 0.08, "triangle", 0.09, 1320, 0);
-      beep(1320, 0.11, "sine", 0.07, 1760, 0.04);
+    // Low eerie whip hiss + dark resonance
+    whip: () => {
+      darkNoise(0.11, 0.045, "bandpass", 520, 180, 0);
+      darkTone(135, 0.13, "sawtooth", 0.032, 62, 260, 0);
     },
-    resist: () => beep(170, 0.06, "sawtooth", 0.035, 110, 0),
-    miss: () => beep(520, 0.07, "sine", 0.05, 760, 0),
-    block: () => beep(360, 0.1, "triangle", 0.07, 540, 0),
-    hurt: () => beep(150, 0.2, "sawtooth", 0.11, 55, 0),
-    lvup: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.13, "triangle", 0.08, null, i * 0.06)),
-    boss: () => [180, 140, 110].forEach((f, i) => beep(f, 0.22, "sawtooth", 0.09, f * 0.7, i * 0.12)),
-    clear: () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, 0.22, "triangle", 0.1, null, i * 0.09)),
+    // Heavy bone-shatter pop + deep sub impact
+    pop: () => {
+      darkTone(115, 0.18, "sine", 0.18, 32, 180, 0);
+      darkTone(165, 0.14, "sawtooth", 0.06, 48, 340, 0);
+      darkNoise(0.16, 0.095, "bandpass", 780, 130, 0);
+      darkTone(247, 0.12, "triangle", 0.035, 110, 480, 0.02);
+    },
+    // Dull hollow fizzle / heavy stone thud ("삑")
+    resist: () => {
+      darkTone(92, 0.09, "square", 0.04, 48, 190, 0);
+      darkNoise(0.06, 0.03, "lowpass", 240, 90, 0);
+    },
+    // Shadowy low swoosh evade
+    miss: () => {
+      darkNoise(0.12, 0.055, "bandpass", 650, 220, 0);
+      darkTone(180, 0.09, "triangle", 0.035, 95, 320, 0);
+    },
+    // Deep iron clang shield block
+    block: () => {
+      darkTone(210, 0.18, "sawtooth", 0.075, 125, 620, 0);
+      darkTone(98, 0.22, "triangle", 0.11, 58, 220, 0);
+    },
+    // Brutal heavy impact on player hurt
+    hurt: () => {
+      darkTone(88, 0.34, "sawtooth", 0.18, 28, 280, 0);
+      darkNoise(0.28, 0.14, "lowpass", 420, 70, 0);
+    },
+    // Dark cathedral organ minor chord on level-up
+    lvup: () => {
+      [146.8, 174.6, 220, 293.7].forEach((fr, i) =>
+        darkTone(fr, 0.38, "sawtooth", 0.055, fr * 0.99, 520, i * 0.075)
+      );
+      darkTone(73.4, 0.5, "triangle", 0.09, 73.4, 180, 0);
+    },
+    // Ominous low tritone boss horn
+    boss: () => {
+      darkTone(73.4, 0.62, "sawtooth", 0.13, 55, 310, 0);
+      darkTone(103.8, 0.62, "sawtooth", 0.10, 78, 340, 0.04);
+      darkNoise(0.45, 0.09, "lowpass", 260, 70, 0.05);
+    },
+    // Solemn dark victorious brass/organ cadence on clear
+    clear: () => {
+      [146.8, 220, 293.7, 369.9].forEach((fr, i) =>
+        darkTone(fr, 0.55, "sawtooth", 0.065, null, 680, i * 0.12)
+      );
+      darkTone(73.4, 0.8, "triangle", 0.12, 73.4, 220, 0.12);
+    },
   };
 
   // Game state
