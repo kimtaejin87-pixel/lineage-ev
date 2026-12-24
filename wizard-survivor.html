@@ -1041,6 +1041,9 @@
   let mobs = [];
   let whips = [];   // "휘리릭~ 팡!" golden swirling lines
   let pops = [];    // crisp pixel pop bursts
+  let potions = []; // dropped Clear White Potions (1% drop, heals +1 HP)
+  let ebolts = [];  // ranged Skeleton Mage dark-purple magic orbs
+  let nextMageAt = 12;
   let texts = [];   // floating text
   let nextId = 1;
 
@@ -1122,7 +1125,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = [];
+    mobs = []; whips = []; pops = []; texts = []; potions = []; ebolts = []; nextMageAt = 12;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -1260,6 +1263,27 @@
     spawnMobAt(player.x + Math.cos(ang) * dist, player.y + Math.sin(ang) * dist);
   }
 
+  function spawnSkelMage() {
+    const mins = elapsed / 60;
+    const ang = Math.random() * Math.PI * 2;
+    const dist = Math.max(VW, VH) * 0.56 + 40;
+    mobs.push({
+      id: nextId++,
+      kind: "skel",
+      isBoss: false,
+      isMage: true,
+      shootCd: 1.6,
+      x: player.x + Math.cos(ang) * dist,
+      y: player.y + Math.sin(ang) * dist,
+      speed: 82 + Math.min(80, mins * 4.5),
+      radius: 17,
+      hp: 1,
+      maxHp: 1,
+      exp: 2,
+      hitFlash: 0,
+      bobOff: Math.random() * Math.PI * 2,
+    });
+  }
   function spawnBoss(cfg) {
     const ang = Math.random() * Math.PI * 2;
     const dist = Math.max(VW, VH) * 0.54 + 45;
@@ -1543,6 +1567,11 @@
             pendingSkillBooks++;
             texts.push({ x: mx, y: my - 32, txt: "스킬북 +1", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 14 });
           }
+          // 1% chance to drop a Clear White Potion on ground (heals +1 HP on pickup!)
+          if (Math.random() < 0.01 && potions.length < 12) {
+            potions.push({ x: mx, y: my, bob: Math.random() * 6.28 });
+            texts.push({ x: mx, y: my - 46, txt: "하얀 물약!", color: "#f8fafc", life: 0.85, maxLife: 0.85, size: 13 });
+          }
         }
         // 체인 턴 언데드: chance to chain to 2 nearby enemies on success!
         if (!w.isChain && Math.random() < chainChance()) {
@@ -1791,6 +1820,22 @@
       player.walkBob += dt * 13;
     }
 
+    // Pick up dropped Clear White Potions (+1 HP)
+    for (let i = potions.length - 1; i >= 0; i--) {
+      const pt = potions[i];
+      if (Math.hypot(player.x - pt.x, player.y - pt.y) < 34) {
+        potions.splice(i, 1);
+        if (hp < maxHp) {
+          hp++;
+          texts.push({ x: player.x, y: player.y - 48, txt: "HP +1", color: "#e0f2fe", life: 0.85, maxLife: 0.85, size: 18 });
+        } else {
+          texts.push({ x: player.x, y: player.y - 48, txt: "MAX HP", color: "#cbd5e1", life: 0.65, maxLife: 0.65, size: 14 });
+        }
+        sfx.taliOk();
+        syncHUD();
+      }
+    }
+
     // Timers
     if (invuln > 0) invuln = Math.max(0, invuln - dt);
     if (player.castAnim > 0) player.castAnim = Math.max(0, player.castAnim - dt);
@@ -1806,6 +1851,10 @@
     if (!hasBoss && elapsed >= nextPatternAt) {
       nextPatternAt += 75;
       spawnWavePattern();
+    }
+    if (!hasBoss && elapsed >= nextMageAt) {
+      nextMageAt = elapsed + 10 + Math.random() * 10; // every 10~20 seconds
+      spawnSkelMage();
     }
     spawnTimer -= dt;
     if (!hasBoss && spawnTimer <= 0 && mobs.length < maxMobs) {
@@ -1831,6 +1880,48 @@
       }
     }
 
+    // Update Skeleton Mage purple magic orbs (blocked by obstacles!)
+    for (let i = ebolts.length - 1; i >= 0; i--) {
+      const b = ebolts[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+      if (b.life <= 0) { ebolts.splice(i, 1); continue; }
+      // Check obstacle block
+      const bgx = Math.floor(b.x / OBS_CELL);
+      const bgy = Math.floor(b.y / OBS_CELL);
+      let blocked = false;
+      for (let gy = bgy - 1; gy <= bgy + 1 && !blocked; gy++) {
+        for (let gx = bgx - 1; gx <= bgx + 1 && !blocked; gx++) {
+          const ob = getCellObstacle(gx, gy);
+          if (ob && Math.hypot(b.x - ob.x, b.y - ob.y) < ob.r + 6) blocked = true;
+        }
+      }
+      if (blocked) { ebolts.splice(i, 1); continue; }
+      // Check player hit
+      if (invuln <= 0 && Math.hypot(b.x - player.x, b.y - (player.y - 16)) < 21) {
+        ebolts.splice(i, 1);
+        if (Math.random() < evadeChance()) {
+          invuln = 0.85;
+          sfx.miss();
+          texts.push({ x: player.x, y: player.y - 46, txt: "MISS", color: "#4ade80", life: 0.72, maxLife: 0.72, size: 18 });
+        } else if (Math.random() < blockChance()) {
+          invuln = 0.85;
+          player.blockGlow = 0.45;
+          sfx.block();
+          texts.push({ x: player.x, y: player.y - 46, txt: "BLOCK!", color: "#22d3ee", life: 0.72, maxLife: 0.72, size: 18 });
+        } else {
+          hp--;
+          invuln = 1.0;
+          player.hurtFlash = 0.25;
+          shake = 9;
+          sfx.hurt();
+          syncHUD();
+          if (hp <= 0) { finishGame(false); return; }
+        }
+      }
+    }
+
     // Update whips ("몹 몸에 금색선 휘리릭 → 잠깐 텀 → 팡!")
     for (const w of whips) {
       w.t += dt;
@@ -1852,8 +1943,29 @@
       const dx = player.x - m.x;
       const dy = player.y - m.y;
       const d = Math.hypot(dx, dy) || 1;
-      m.x += (dx / d) * m.speed * dt;
-      m.y += (dy / d) * m.speed * dt;
+      if (m.isMage) {
+        if (d > 215) {
+          m.x += (dx / d) * m.speed * dt;
+          m.y += (dy / d) * m.speed * dt;
+        } else if (d < 130) {
+          m.x -= (dx / d) * m.speed * 0.65 * dt;
+          m.y -= (dy / d) * m.speed * 0.65 * dt;
+        }
+        m.shootCd -= dt;
+        if (m.shootCd <= 0 && d < 420) {
+          m.shootCd = 2.4;
+          const bspd = 195;
+          ebolts.push({
+            x: m.x, y: m.y - 18,
+            vx: (dx / d) * bspd,
+            vy: (dy / d) * bspd,
+            life: 2.6,
+          });
+        }
+      } else {
+        m.x += (dx / d) * m.speed * dt;
+        m.y += (dy / d) * m.speed * dt;
+      }
       resolveObstacles(m, m.isBoss ? 24 : 13);
 
       // Soft separation with a few neighbors (keeps hordes chunky and readable)
@@ -1940,6 +2052,25 @@
         const ob = getCellObstacle(gx, gy);
         if (ob) obsList.push(ob);
       }
+    }
+
+    // Draw dropped Clear White Potions on ground (glowing white-silver bottle)
+    for (const pt of potions) {
+      const by = Math.sin(now * 0.006 + pt.bob) * 3;
+      const g = ctx.createRadialGradient(pt.x, pt.y - 8 + by, 2, pt.x, pt.y - 8 + by, 22);
+      g.addColorStop(0, "rgba(224, 242, 254, 0.55)");
+      g.addColorStop(1, "rgba(186, 230, 253, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y - 8 + by, 22, 0, Math.PI * 2); ctx.fill();
+      // Cork
+      ctx.fillStyle = "#92400e"; ctx.fillRect(pt.x - 3, pt.y - 19 + by, 6, 4);
+      // Neck & glass outline
+      ctx.fillStyle = "#94a3b8"; ctx.fillRect(pt.x - 4, pt.y - 15 + by, 8, 3);
+      ctx.fillStyle = "#334155"; ctx.fillRect(pt.x - 7, pt.y - 12 + by, 14, 13);
+      // Clear white glowing liquid
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(pt.x - 5, pt.y - 10 + by, 10, 9);
+      ctx.fillStyle = "#bae6fd"; ctx.fillRect(pt.x - 4, pt.y - 6 + by, 8, 4);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(pt.x - 4, pt.y - 9 + by, 2, 4);
     }
 
     // Depth-sorted entities + blocking obstacles
@@ -2039,12 +2170,32 @@
         if (im && im.complete && im.naturalWidth > 0) {
           ctx.save();
           if (m.hitFlash > 0) ctx.filter = "brightness(3)";
+          else if (m.isMage) ctx.filter = "hue-rotate(240deg) saturate(2.6) brightness(1.15)";
+          if (m.isMage) {
+            const mg = ctx.createRadialGradient(m.x, m.y - 20, 4, m.x, m.y - 20, 30);
+            mg.addColorStop(0, "rgba(192, 132, 252, 0.42)");
+            mg.addColorStop(1, "rgba(147, 51, 234, 0)");
+            ctx.fillStyle = mg;
+            ctx.beginPath(); ctx.arc(m.x, m.y - 20, 30, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.translate(m.x, m.y + bob);
           ctx.scale(face, 1);
           ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
           ctx.restore();
         }
       }
+    }
+
+    // Draw Skeleton Mage purple magic orbs
+    for (const b of ebolts) {
+      const g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, 13);
+      g.addColorStop(0, "#fdf4ff");
+      g.addColorStop(0.45, "#c084fc");
+      g.addColorStop(1, "rgba(147, 51, 234, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(b.x, b.y, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fae8ff";
+      ctx.beginPath(); ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2); ctx.fill();
     }
 
     // Golden Coil Lines directly on monster body ("휘리릭 → 잠깐 텀 → 팡!")
