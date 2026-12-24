@@ -625,6 +625,7 @@
   }
   .nick-input::placeholder { color: #94a3b8; font-weight: 700; }
   .nick-input:focus { border-color: #fde047; box-shadow: 0 0 12px rgba(253, 224, 71, 0.35); }
+  #rankList, #resRankList { max-height: 158px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 4px; }
 </style>
 </head>
 <body>
@@ -716,7 +717,7 @@
       <input class="nick-input" id="playerNameInput" type="text" maxlength="10" placeholder="랭킹 닉네임 입력 (선택)" autocomplete="off" />
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
       <div class="rank-box">
-        <div class="rank-title">순위표 TOP 5</div>
+        <div class="rank-title">순위표 TOP 100</div>
         <div id="rankList"></div>
       </div>
       <div class="title-hint">화면 터치 드래그로 이동 (PC: 방향키 / WASD)</div>
@@ -753,7 +754,7 @@
         <div class="res-stat"><span>최종 레벨</span><strong id="resLv">LV.1</strong></div>
       </div>
       <div class="rank-box">
-        <div class="rank-title">순위표 TOP 5</div>
+        <div class="rank-title">순위표 TOP 100</div>
         <div id="resRankList"></div>
       </div>
       <div class="res-btns">
@@ -845,7 +846,7 @@
     return arr
       .filter(r => r && typeof r.time === "number" && typeof r.kills === "number")
       .sort((a, b) => ((b.clear || 0) - (a.clear || 0)) || (b.time - a.time) || (b.kills - a.kills))
-      .slice(0, 5);
+      .slice(0, 100);
   }
   function loadRanks() {
     try {
@@ -853,7 +854,7 @@
       return Array.isArray(a) ? a : [];
     } catch (e) { return []; }
   }
-  async function syncGlobalRanks(targetIds = ["titleRanks"]) {
+  async function syncGlobalRanks(targetIds = ["rankList"]) {
     try {
       const res = await fetch(FB_RANKS_URL, { cache: "no-store" });
       if (!res.ok) return;
@@ -869,18 +870,18 @@
     arr.push(entry);
     const top = sortTop5(arr);
     try { localStorage.setItem(RANK_KEY, JSON.stringify(top)); } catch (e) {}
-    // Push live to shared Firebase Realtime Database & refresh global TOP 5!
+    // Push live to shared Firebase Realtime Database & refresh global TOP 100!
     fetch(FB_RANKS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...entry, ts: Date.now() }),
     })
-      .then(() => syncGlobalRanks(["titleRanks", "endRanks"]))
+      .then(() => syncGlobalRanks(["rankList", "resRankList"]))
       .catch(() => {});
     return top;
   }
   // Load latest global rankings immediately on page open!
-  syncGlobalRanks(["titleRanks"]);
+  syncGlobalRanks(["rankList"]);
   function fmtTime(sec) {
     const s = Math.max(0, Math.floor(sec));
     const m = Math.floor(s / 60);
@@ -908,8 +909,10 @@
 
   function renderRankList(id, list) {
     const el = document.getElementById(id);
+    if (!el) return;
     const rows = [];
-    for (let i = 0; i < 5; i++) {
+    const total = Math.max(5, Math.min(100, list.length));
+    for (let i = 0; i < total; i++) {
       const r = list[i];
       if (!r) {
         rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>기록 없음</span><span>-</span><span>-</span><span>-</span></div>`);
