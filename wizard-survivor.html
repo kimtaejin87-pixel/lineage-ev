@@ -604,6 +604,7 @@
     { id: "holy_walk",   kind: "skill", short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
     { id: "immune_harm", kind: "skill", short: "이뮨투함",  name: "이뮨 투 함",      icon: "회피", desc: () => "회피 확률 상승" },
     { id: "rec_barrier", kind: "skill", short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 확률 상승" },
+    { id: "chain_turn",  kind: "skill", short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: () => "턴 성공 시 주변 적 2명 연쇄" },
   ];
 
   // Boss schedule: 3, 6, 9, 12 min mini-bosses + 15 min final boss
@@ -793,6 +794,7 @@
   const doubleChance = () => gLv("angel_staff") * 0.10;                                // 0% -> max 50%
   const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05;       // 0% -> max 50%
   const blockChance = () => gLv("rec_barrier") * 0.10;                                 // 0% -> max 50%
+  const chainChance = () => gLv("chain_turn") * 0.05;                                  // 0% -> max 25% (2 targets)
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10);                    // 2.0/s -> max 3.0/s
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10);                         // +10% ~ +50%
   const expNeed = level => Math.floor(8 + (level - 1) * 4.4 + Math.pow(level - 1, 1.25) * 1.1);
@@ -970,9 +972,37 @@
       holdEnd: 0.30,
       dur: 0.42,
       resolved: false,
+      isChain: false,
       seed: Math.random() * Math.PI * 2,
     });
     return best.id;
+  }
+
+  function triggerChainTurn(ox, oy, excludeId) {
+    // Pick up to 2 closest enemies near the popped mob
+    const cands = mobs
+      .filter(m => m.id !== excludeId)
+      .map(m => ({ m, d: Math.hypot(m.x - ox, m.y - oy) }))
+      .filter(x => x.d < 210)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2);
+    for (const { m } of cands) {
+      const hit = Math.random() < turnChance();
+      // Short crisp golden bolt flash from popped mob to chained target
+      pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.18, maxLife: 0.18, color: "#fde047" });
+      whips.push({
+        tx: m.x, ty: m.y - 14,
+        targetId: m.id,
+        hit,
+        t: 0,
+        wrapDur: 0.14,
+        holdEnd: 0.25,
+        dur: 0.36,
+        resolved: false,
+        isChain: true,
+        seed: Math.random() * Math.PI * 2,
+      });
+    }
   }
 
   function resolveWhip(w) {
@@ -1001,10 +1031,11 @@
       m.hp -= 1;
       m.hitFlash = 0.16;
       if (m.hp <= 0) {
+        const mx = m.x, my = m.y, mid = m.id;
         mobs.splice(idx, 1);
         kills++;
         if (m.isBoss) {
-          texts.push({ x: m.x, y: m.y - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+          texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
           if (m.isFinal) {
             finishGame(true);
             return;
@@ -1013,8 +1044,15 @@
         } else {
           addExp(m.exp);
         }
+        // 체인 턴 언데드: chance to chain to 2 nearby enemies on success!
+        if (!w.isChain && Math.random() < chainChance()) {
+          triggerChainTurn(mx, my, mid);
+        }
       } else {
         texts.push({ x: m.x, y: m.y - 32, txt: `TURN!`, color: "#fef08a", life: 0.45, maxLife: 0.45, size: 12 });
+        if (!w.isChain && Math.random() < chainChance()) {
+          triggerChainTurn(m.x, m.y, m.id);
+        }
       }
     } else {
       sfx.resist();
@@ -1358,12 +1396,22 @@
       ctx.restore();
     }
 
-    // Crisp pixel pop bursts ("팡!")
+    // Crisp pixel pop bursts ("팡!") + chain lightning links
     for (const p of pops) {
       const a = Math.max(0, p.life / p.maxLife);
       ctx.save();
       ctx.globalAlpha = a;
-      if (p.ring) {
+      if (p.bolt) {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x1, p.y1);
+        const mx = (p.x1 + p.x2) / 2 + (Math.random() - 0.5) * 14;
+        const my = (p.y1 + p.y2) / 2 + (Math.random() - 0.5) * 14;
+        ctx.lineTo(mx, my);
+        ctx.lineTo(p.x2, p.y2);
+        ctx.stroke();
+      } else if (p.ring) {
         ctx.strokeStyle = p.color;
         ctx.lineWidth = 3;
         ctx.beginPath();
