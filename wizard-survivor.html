@@ -885,7 +885,7 @@
   // Eerie Gothic Dungeon BGM (MP3 loop, unlocked on first user gesture)
   const bgm = new Audio("assets/ws/bgm_eerie.mp3");
   bgm.loop = true;
-  bgm.volume = 0.42;
+  bgm.volume = 0.16;
   bgm.preload = "auto";
   function syncBgm() {
     if (!soundOn || mode === "title" || mode === "gameover") {
@@ -1052,6 +1052,7 @@
   let whips = [];   // "휘리릭~ 팡!" golden swirling lines
   let pops = [];    // crisp pixel pop bursts
   let potions = []; // dropped Clear White Potions (1% drop, heals +1 HP)
+  let drops = [];   // ground drops: Talisman Fragment (green) & Skill Book (red)
   let ebolts = [];  // ranged Skeleton Mage dark-purple magic orbs
   let nextMageAt = 12;
   let kingTuCd = 0; // 60s cooldown map-wide ultimate Turn Undead
@@ -1137,7 +1138,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; kingFlash = 0;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; kingFlash = 0;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -1569,15 +1570,14 @@
           if (!m.isFinal) showBossRewardModal();
         } else {
           addExp(m.exp);
-          // 22% chance to gain a green stone Talisman Fragment (boosted!)
-          if (Math.random() < 0.22) {
-            talismanFrags++;
-            texts.push({ x: mx, y: my - 16, txt: "탈리스만 조각 +1", color: "#4ade80", life: 0.65, maxLife: 0.65, size: 11 });
+          // 22% chance to drop a green stone Talisman Fragment on ground!
+          if (Math.random() < 0.22 && drops.length < 40) {
+            drops.push({ type: "frag", x: mx + (Math.random() - 0.5) * 14, y: my + (Math.random() - 0.5) * 10, bob: Math.random() * 6.28 });
           }
-          // 1% chance to drop a red Skill Book currency (stored, no popup interruption!)
-          if (Math.random() < 0.01) {
-            pendingSkillBooks++;
-            texts.push({ x: mx, y: my - 32, txt: "스킬북 +1", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 14 });
+          // 1% chance to drop a red Skill Book on ground!
+          if (Math.random() < 0.01 && drops.length < 48) {
+            drops.push({ type: "book", x: mx + (Math.random() - 0.5) * 16, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+            texts.push({ x: mx, y: my - 32, txt: "스킬북 드랍!", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 13 });
           }
           // 1% chance to drop a Clear White Potion on ground (heals +1 HP on pickup!)
           if (Math.random() < 0.01 && potions.length < 12) {
@@ -1757,14 +1757,13 @@
     sfx.lvup();
     sfx.whip();
     showToast("왕 턴 언데드!!");
-    // Cast Turn Undead simultaneously on EVERY mob currently on the map!
+    // Cast Turn Undead simultaneously on EVERY mob currently on the map (100% guaranteed!)
     const snapshot = [...mobs];
     for (const m of snapshot) {
-      const hit = Math.random() < turnChance();
       whips.push({
         tx: m.x, ty: m.y - 18,
         targetId: m.id,
-        hit,
+        hit: true,
         t: 0,
         wrapDur: 0.16,
         holdEnd: 0.30,
@@ -1866,6 +1865,23 @@
       resolveObstacles(player, 15);
       if (Math.abs(mx) > 0.15 && player.castAnim <= 0) player.facing = mx >= 0 ? 1 : -1;
       player.walkBob += dt * 13;
+    }
+
+    // Pick up dropped Talisman Fragments & red Skill Books (generous 44px radius!)
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const dr = drops[i];
+      if (Math.hypot(player.x - dr.x, player.y - dr.y) < 44) {
+        drops.splice(i, 1);
+        if (dr.type === "frag") {
+          talismanFrags++;
+          texts.push({ x: player.x, y: player.y - 42, txt: "조각 +1", color: "#4ade80", life: 0.55, maxLife: 0.55, size: 13 });
+        } else {
+          pendingSkillBooks++;
+          sfx.taliOk();
+          texts.push({ x: player.x, y: player.y - 46, txt: "스킬북 +1!", color: "#fca5a5", life: 0.85, maxLife: 0.85, size: 15 });
+        }
+        syncHUD();
+      }
     }
 
     // Pick up dropped Clear White Potions (+1 HP)
@@ -2101,6 +2117,33 @@
       for (let gx = ogx0; gx <= ogx1; gx++) {
         const ob = getCellObstacle(gx, gy);
         if (ob) obsList.push(ob);
+      }
+    }
+
+    // Draw dropped Talisman Fragments (green gem) & red Skill Books on ground
+    for (const dr of drops) {
+      const by = Math.sin(now * 0.006 + dr.bob) * 2.5;
+      if (dr.type === "frag") {
+        const g = ctx.createRadialGradient(dr.x, dr.y - 6 + by, 1, dr.x, dr.y - 6 + by, 14);
+        g.addColorStop(0, "rgba(74, 222, 128, 0.55)");
+        g.addColorStop(1, "rgba(34, 197, 94, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(dr.x, dr.y - 6 + by, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#14532d"; ctx.fillRect(dr.x - 5, dr.y - 10 + by, 10, 10);
+        ctx.fillStyle = "#22c55e"; ctx.fillRect(dr.x - 4, dr.y - 9 + by, 8, 8);
+        ctx.fillStyle = "#86efac"; ctx.fillRect(dr.x - 3, dr.y - 8 + by, 3, 3);
+      } else {
+        const g = ctx.createRadialGradient(dr.x, dr.y - 7 + by, 2, dr.x, dr.y - 7 + by, 20);
+        g.addColorStop(0, "rgba(248, 113, 113, 0.65)");
+        g.addColorStop(1, "rgba(220, 38, 38, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(dr.x, dr.y - 7 + by, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#7f1d1d"; ctx.fillRect(dr.x - 7, dr.y - 14 + by, 14, 16);
+        ctx.fillStyle = "#ef4444"; ctx.fillRect(dr.x - 5, dr.y - 12 + by, 10, 11);
+        ctx.fillStyle = "#fca5a5"; ctx.fillRect(dr.x - 5, dr.y - 12 + by, 3, 11);
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(dr.x - 1, dr.y - 9 + by, 5, 2);
+        ctx.fillRect(dr.x - 1, dr.y - 6 + by, 5, 2);
+        ctx.fillStyle = "#fef2f2"; ctx.fillRect(dr.x - 5, dr.y - 1 + by, 11, 2);
       }
     }
 
