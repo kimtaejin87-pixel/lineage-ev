@@ -738,6 +738,7 @@
   let spawnTimer = 0.2;
   let bossIdx = 0;
   let pendingLevelUps = 0;
+  let pendingSkillBooks = 0;
   let toastTimer = null;
 
   const upgLv = {};
@@ -809,7 +810,7 @@
 
   function resetGame() {
     elapsed = 0; hp = 5; lv = 1; exp = 0; kills = 0;
-    invuln = 0; castCd = 0.15; spawnTimer = 0.1; bossIdx = 0; pendingLevelUps = 0;
+    invuln = 0; castCd = 0.15; spawnTimer = 0.1; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = [];
@@ -889,21 +890,20 @@
     showToast(`${cfg.final ? "최종보스" : "미니보스"} [${cfg.name}] 출현!`);
   }
 
-  function triggerLevelUp() {
-    const pool = UPGRADES.filter(u => gLv(u.id) < 5);
+  function triggerUpgradeModal(onlySkills = false) {
+    const pool = UPGRADES.filter(u => (!onlySkills || u.kind === "skill") && gLv(u.id) < 5);
     if (!pool.length) {
-      texts.push({ x: player.x, y: player.y - 44, txt: "ALL MAX!", color: "#fde047", life: 0.9, maxLife: 0.9, size: 15 });
+      texts.push({ x: player.x, y: player.y - 44, txt: onlySkills ? "스킬 MAX!" : "ALL MAX!", color: "#fde047", life: 0.9, maxLife: 0.9, size: 15 });
       return;
     }
     mode = "level";
     sfx.lvup();
-    // Shuffle & pick up to 3
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     const picks = pool.slice(0, 3);
-    document.getElementById("lvHeading").textContent = `LEVEL ${lv}!`;
+    document.getElementById("lvHeading").textContent = onlySkills ? "스킬북 획득!" : `LEVEL ${lv}!`;
     const wrap = document.getElementById("choicesWrap");
     wrap.innerHTML = picks.map(u => {
       const cur = gLv(u.id);
@@ -923,9 +923,12 @@
         upgLv[id] = Math.min(5, gLv(id) + 1);
         document.getElementById("levelScreen").classList.remove("open");
         syncHUD();
-        if (pendingLevelUps > 0) {
+        if (pendingSkillBooks > 0) {
+          pendingSkillBooks--;
+          triggerUpgradeModal(true);
+        } else if (pendingLevelUps > 0) {
           pendingLevelUps--;
-          triggerLevelUp();
+          triggerUpgradeModal(false);
         } else {
           mode = "play";
         }
@@ -933,6 +936,8 @@
     });
     document.getElementById("levelScreen").classList.add("open");
   }
+
+  function triggerLevelUp() { triggerUpgradeModal(false); }
 
   function addExp(amt) {
     exp += amt;
@@ -1043,15 +1048,13 @@
           addExp(m.exp);
         } else {
           addExp(m.exp);
-          // 1% chance to drop a Skill Book (instant random skill +1!)
+          // 1% chance to drop a Skill Book (choose 1 of 3 skills!)
           if (Math.random() < 0.01) {
             const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < 5);
             if (availSkills.length) {
-              const sk = availSkills[Math.floor(Math.random() * availSkills.length)];
-              upgLv[sk.id] = gLv(sk.id) + 1;
-              sfx.lvup();
               texts.push({ x: mx, y: my - 30, txt: "스킬북!", color: "#67e8f9", life: 0.9, maxLife: 0.9, size: 13 });
-              showToast(`스킬북 획득! [${sk.name}] Lv.${upgLv[sk.id]}`);
+              if (mode === "level") pendingSkillBooks++;
+              else triggerUpgradeModal(true);
             }
           }
         }
