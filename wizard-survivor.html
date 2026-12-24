@@ -1032,7 +1032,7 @@
       isBoss: false,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: (isZombie ? 54 : 66) + Math.min(44, mins * 2.9) + (Math.random() - 0.5) * 10,
+      speed: (isZombie ? 72 : 86) + Math.min(62, mins * 4.4) + (Math.random() - 0.5) * 12,
       radius: 17,
       hp: 1,
       maxHp: 1,
@@ -1053,7 +1053,7 @@
       isFinal: cfg.final,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: cfg.final ? 128 : 108 + bossIdx * 4.5,
+      speed: cfg.final ? 164 : 134 + bossIdx * 6,
       radius: 30,
       hp: cfg.hp,
       maxHp: cfg.hp,
@@ -1403,13 +1403,13 @@
     if (player.hurtFlash > 0) player.hurtFlash = Math.max(0, player.hurtFlash - dt);
     if (player.blockGlow > 0) player.blockGlow = Math.max(0, player.blockGlow - dt);
 
-    // Monster spawning (smoothly ramps up across 15 min!)
+    // Hardcore hell-mode spawning ("하루종일해도 마지막 보스 겨우 볼까말까")
     const mins = elapsed / 60;
-    const maxMobs = Math.min(130, Math.floor(14 + mins * 7.8));
-    const spawnGap = Math.max(0.11, 0.72 - mins * 0.044);
+    const maxMobs = Math.min(180, Math.floor(22 + mins * 11.5));
+    const spawnGap = Math.max(0.08, 0.56 - mins * 0.038);
     spawnTimer -= dt;
     if (spawnTimer <= 0 && mobs.length < maxMobs) {
-      const burstCount = mins >= 9 ? 3 : mins >= 4 ? 2 : 1;
+      const burstCount = mins >= 10 ? 5 : mins >= 6 ? 4 : mins >= 3 ? 3 : 2;
       for (let i = 0; i < burstCount && mobs.length < maxMobs; i++) spawnRegular();
       spawnTimer = spawnGap;
     }
