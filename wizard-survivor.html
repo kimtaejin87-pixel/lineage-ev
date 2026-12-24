@@ -1400,7 +1400,13 @@
     return fn ? fn() : SKILL_BOOK_SVG;
   }
   function triggerUpgradeModal(onlySkills = false) {
-    const pool = UPGRADES.filter(u => (!onlySkills || u.kind === "skill") && gLv(u.id) < gMaxLv(u));
+    const pool = UPGRADES.filter(u => {
+      if (onlySkills && u.kind !== "skill") return false;
+      if (gLv(u.id) >= gMaxLv(u)) return false;
+      // Gate [턴 언데드] tier upgrades strictly by every 10 character levels (Lv.10=고급, 20=희귀, ..., 70=유일!)
+      if (u.id === "turn_undead" && lv < gLv("turn_undead") * 10) return false;
+      return true;
+    });
     if (!pool.length) {
       texts.push({ x: player.x, y: player.y - 44, txt: onlySkills ? "스킬 MAX!" : "ALL MAX!", color: "#fde047", life: 0.9, maxLife: 0.9, size: 15 });
       return;
@@ -1415,7 +1421,7 @@
       const j = Math.floor(Math.random() * (i + 1));
       [others[i], others[j]] = [others[j], others[i]];
     }
-    if (tuMeta && Math.random() < 0.55) {
+    if (tuMeta) {
       picks = [tuMeta, ...others.slice(0, 3)];
       for (let i = picks.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
