@@ -2320,11 +2320,12 @@
             const step = Math.min(m.isFinal ? 165 : 130, d - 105);
             const ti = m.stageTheme ?? 0;
             const dCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd"];
-            pops.push({ x: m.x, y: m.y - 20, t: 0, dur: 0.28, color: dCols[ti] || "#fde047", r: 34 });
+            const dCol = dCols[ti] || "#fde047";
+            pops.push({ ring: true, x: m.x, y: m.y - 20, r: 10, maxR: 46, life: 0.28, maxLife: 0.28, color: dCol });
             m.x += (dx / d) * step;
             m.y += (dy / d) * step;
             resolveObstacles(m, m.radius);
-            pops.push({ x: m.x, y: m.y - 20, t: 0, dur: 0.28, color: dCols[ti] || "#fde047", r: 42 });
+            pops.push({ ring: true, x: m.x, y: m.y - 20, r: 12, maxR: 54, life: 0.30, maxLife: 0.30, color: dCol });
             shake = Math.max(shake, 5);
             texts.push({ x: m.x, y: m.y - 62, txt: "점멸!", color: dCols[ti] || "#fde047", life: 0.55, maxLife: 0.55, size: 13 });
           }
@@ -2833,12 +2834,16 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
-    if (mode === "play") {
-      update(dt);
-      hudClock += dt;
-      if (hudClock >= 0.09) { hudClock = 0; syncHUD(); }
+    try {
+      if (mode === "play") {
+        update(dt);
+        hudClock += dt;
+        if (hudClock >= 0.09) { hudClock = 0; syncHUD(); }
+      }
+      draw(now);
+    } catch (err) {
+      console.error("loop error:", err);
     }
-    draw(now);
     requestAnimationFrame(loop);
   }
   // Block iOS Safari pinch-zoom & double-tap zoom completely
