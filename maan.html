@@ -1,0 +1,1933 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<title>리니지W 마안 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #0c0a09;
+    --panel: rgba(20, 17, 15, 0.90);
+    --panel-2: rgba(28, 24, 20, 0.92);
+    --line: rgba(196, 159, 98, 0.28);
+    --line-strong: rgba(220, 184, 118, 0.58);
+    --gold: #e0bd7d;
+    --gold-bright: #f5db9f;
+    --text: #f3ece0;
+    --muted: #a69984;
+    --dim: #736857;
+    --vala: #e5484d;    /* 발라카스 - 빨강 */
+    --lind: #30a46c;    /* 린드비오르 - 초록 */
+    --fafu: #3b82f6;    /* 파푸리온 - 파랑 */
+    --anta: #eab308;    /* 안타라스 - 노랑 */
+    --grade-high: #f59e0b;
+    --grade-mid: #38bdf8;
+    --grade-low: #b5aa99;
+    --danger: #ef4444;
+    --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 50% 0%, #241b13 0%, #0c0a09 58%, #070606 100%);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 10px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Top Site Nav */
+  .nav-bar {
+    display: flex;
+    gap: 4px;
+    background: rgba(20, 12, 13, 0.92);
+    border: 1px solid rgba(184, 139, 74, 0.26);
+    padding: 4px;
+    border-radius: 999px;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 0 auto;
+    scrollbar-width: none;
+  }
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-link {
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background .16s, color .16s;
+  }
+  .nav-link:hover { color: var(--gold-bright); }
+  .nav-link.active {
+    background: linear-gradient(180deg, rgba(196,159,98,0.28), rgba(120,88,42,0.34));
+    color: var(--gold-bright);
+    box-shadow: inset 0 0 0 1px rgba(220,184,118,0.45);
+  }
+
+  /* Shell */
+  .shell {
+    background: rgba(13, 11, 10, 0.92);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,230,180,0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(38,29,20,0.92), rgba(20,16,13,0.92));
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .title-wrap h1 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: 0.14em;
+    color: var(--gold-bright);
+    text-shadow: 0 1px 8px rgba(224,189,125,0.28);
+  }
+  .title-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .res-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .res-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(10, 9, 8, 0.85);
+    border: 1px solid rgba(196,159,98,0.3);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .res-pill .stone-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #f5d0fe, #a855f7 52%, #4c1d95 100%);
+    box-shadow: 0 0 8px rgba(168,85,247,0.65);
+    flex: none;
+  }
+  .res-pill .spent-label {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .icon-btn {
+    border: 1px solid rgba(196,159,98,0.32);
+    background: rgba(28, 22, 17, 0.9);
+    color: var(--gold);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .icon-btn:hover { background: rgba(54, 42, 30, 0.95); border-color: var(--line-strong); }
+  .icon-btn:active { transform: scale(0.96); }
+
+  /* 3-Column Game Grid */
+  .board {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr) 236px;
+    min-height: 590px;
+  }
+
+  /* Left Panel: 계약의 장 */
+  .left-panel {
+    background: linear-gradient(180deg, rgba(22,18,14,0.96), rgba(14,12,10,0.98));
+    border-right: 1px solid var(--line);
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chapter-banner {
+    background: linear-gradient(90deg, rgba(138,112,73,0.42), rgba(74,60,39,0.22) 85%, transparent);
+    border-left: 3px solid var(--gold);
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+    border-radius: 0 6px 6px 0;
+  }
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .chapter-item {
+    border: 1px solid rgba(196,159,98,0.14);
+    border-radius: 9px;
+    background: rgba(24,20,16,0.65);
+    overflow: hidden;
+    transition: border-color .16s, background .16s;
+  }
+  .chapter-item.active {
+    border-color: var(--line-strong);
+    background: linear-gradient(180deg, rgba(64,50,32,0.52), rgba(28,22,16,0.88));
+    box-shadow: inset 0 0 18px rgba(224,189,125,0.08);
+  }
+  .chapter-head {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    padding: 8px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+  }
+  .chapter-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .chapter-diamond {
+    width: 24px;
+    height: 24px;
+    transform: rotate(45deg);
+    border: 1px solid rgba(196,159,98,0.45);
+    background: rgba(14,11,9,0.92);
+    display: grid;
+    place-items: center;
+    flex: none;
+    margin: 2px;
+  }
+  .chapter-item.active .chapter-diamond {
+    border-color: var(--gold-bright);
+    background: linear-gradient(135deg, rgba(196,159,98,0.34), rgba(62,46,24,0.92));
+    box-shadow: 0 0 10px rgba(224,189,125,0.35);
+  }
+  .chapter-diamond span {
+    transform: rotate(-45deg);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    letter-spacing: -0.02em;
+  }
+  .chapter-name-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .chapter-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .chapter-lv {
+    font-size: 10px;
+    color: var(--dim);
+  }
+  .chapter-dots {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+  }
+  .mini-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(160,145,120,0.22);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .mini-dot.vala { background: var(--vala); box-shadow: 0 0 5px var(--vala); }
+  .mini-dot.lind { background: var(--lind); box-shadow: 0 0 5px var(--lind); }
+  .mini-dot.fafu { background: var(--fafu); box-shadow: 0 0 5px var(--fafu); }
+  .mini-dot.anta { background: var(--anta); box-shadow: 0 0 5px var(--anta); }
+  .chapter-arrow {
+    font-size: 9px;
+    color: var(--dim);
+    margin-left: 2px;
+  }
+  .chapter-item.active .chapter-arrow { color: var(--gold); }
+
+  .chapter-detail {
+    display: none;
+    padding: 4px 10px 9px;
+    border-top: 1px solid rgba(196,159,98,0.14);
+    font-size: 11.2px;
+  }
+  .chapter-item.active .chapter-detail { display: block; }
+  .chapter-rune-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 0;
+    color: var(--muted);
+  }
+  .chapter-rune-row.filled { color: var(--text); }
+  .cr-dot {
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    background: rgba(160,145,120,0.32);
+    flex: none;
+  }
+  .cr-dot.vala { background: var(--vala); }
+  .cr-dot.lind { background: var(--lind); }
+  .cr-dot.fafu { background: var(--fafu); }
+  .cr-dot.anta { background: var(--anta); }
+  .cr-grade {
+    font-size: 10px;
+    font-weight: 800;
+    flex: none;
+  }
+  .cr-grade.high { color: var(--grade-high); }
+  .cr-grade.mid { color: var(--grade-mid); }
+  .cr-grade.low { color: var(--grade-low); }
+  .cr-stat {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cr-lock { font-size: 10px; color: var(--gold-bright); }
+  .stage-score-badge {
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(224,189,125,0.1);
+    border: 1px solid rgba(224,189,125,0.24);
+    border-radius: 6px;
+    padding: 3px 6px;
+    text-align: center;
+  }
+
+  /* Center Stage */
+  .center-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 16px 14px;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(224,189,125,0.08), transparent 62%),
+      #0a0807;
+    overflow: hidden;
+    min-height: 590px;
+  }
+  .parchment-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('./assets/maan_parchment.jpg?v=2');
+    background-size: cover;
+    background-position: center 42%;
+    filter: brightness(0.76) contrast(1.06);
+    pointer-events: none;
+    transition: filter 0.35s ease;
+  }
+  .parchment-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 42%, transparent 26%, rgba(8,6,5,0.72) 72%, rgba(7,6,5,0.96) 100%),
+      linear-gradient(180deg, rgba(8,6,5,0.65) 0%, transparent 18%, transparent 56%, rgba(8,6,5,0.92) 86%, rgba(7,6,5,0.98) 100%);
+    pointer-events: none;
+  }
+  .eye-aura {
+    position: absolute;
+    left: 50%;
+    top: 39%;
+    width: 260px;
+    height: 260px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(28px);
+    transition: opacity 0.35s ease, background 0.35s ease, transform 0.35s ease;
+  }
+  .eye-aura.show { opacity: 0.56; }
+  .eye-aura.vala { background: radial-gradient(circle, rgba(229,72,77,0.9), transparent 70%); }
+  .eye-aura.lind { background: radial-gradient(circle, rgba(48,164,108,0.9), transparent 70%); }
+  .eye-aura.fafu { background: radial-gradient(circle, rgba(59,130,246,0.9), transparent 70%); }
+  .eye-aura.anta { background: radial-gradient(circle, rgba(234,179,8,0.9), transparent 70%); }
+  .eye-aura.pulse {
+    animation: auraBurst 0.55s ease-out;
+  }
+  @keyframes auraBurst {
+    0% { transform: translate(-50%, -50%) scale(0.75); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) scale(1.22); opacity: 0.56; }
+  }
+  .center-stage.rolling .parchment-bg {
+    filter: brightness(0.95) contrast(1.14);
+    animation: eyeShake 0.24s ease-in-out 2;
+  }
+  .center-stage.all-match .parchment-bg {
+    filter: brightness(0.92) saturate(1.12);
+  }
+  @keyframes eyeShake {
+    0%, 100% { transform: scale(1) translate(0, 0); }
+    25% { transform: scale(1.018) translate(-3px, 1px); }
+    75% { transform: scale(1.018) translate(3px, -1px); }
+  }
+
+  .stage-top-meta {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(12,10,8,0.78);
+    border: 1px solid rgba(220,184,118,0.36);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    backdrop-filter: blur(4px);
+  }
+  .status-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(12,10,8,0.82);
+    border: 1px solid rgba(196,159,98,0.28);
+    color: var(--muted);
+  }
+  .status-badge.match {
+    color: #fef08a;
+    border-color: #eab308;
+    background: rgba(113,63,18,0.72);
+    box-shadow: 0 0 12px rgba(234,179,8,0.35);
+  }
+  .status-badge.confirmed {
+    color: #bbf7d0;
+    border-color: #22c55e;
+    background: rgba(20,83,45,0.68);
+  }
+
+  /* Spacer so the sleepy dragon eye breathes visibly in the center */
+  .eye-spacer {
+    position: relative;
+    z-index: 1;
+    height: 195px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .toast-msg {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.95);
+    background: rgba(14,10,8,0.84);
+    border: 1px solid rgba(224,189,125,0.4);
+    padding: 5px 13px;
+    border-radius: 999px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .2s, transform .2s;
+    margin-bottom: 6px;
+  }
+  .toast-msg.show { opacity: 1; transform: translateY(0); }
+
+  /* 3 Rune Slots */
+  .rune-area {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rune-slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .rune-card {
+    position: relative;
+    background: rgba(16, 13, 11, 0.88);
+    border: 1.5px solid rgba(196,159,98,0.28);
+    border-radius: 12px;
+    padding: 10px 8px 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-height: 132px;
+    backdrop-filter: blur(6px);
+    transition: border-color .2s, box-shadow .2s, transform .18s;
+  }
+  .rune-card.vala { border-color: rgba(229,72,77,0.82); box-shadow: 0 0 16px rgba(229,72,77,0.24), inset 0 0 18px rgba(229,72,77,0.12); }
+  .rune-card.lind { border-color: rgba(48,164,108,0.82); box-shadow: 0 0 16px rgba(48,164,108,0.24), inset 0 0 18px rgba(48,164,108,0.12); }
+  .rune-card.fafu { border-color: rgba(59,130,246,0.82); box-shadow: 0 0 16px rgba(59,130,246,0.24), inset 0 0 18px rgba(59,130,246,0.12); }
+  .rune-card.anta { border-color: rgba(234,179,8,0.86); box-shadow: 0 0 16px rgba(234,179,8,0.26), inset 0 0 18px rgba(234,179,8,0.12); }
+  .rune-card.locked {
+    box-shadow: 0 0 0 2px rgba(245,219,159,0.75), 0 0 18px rgba(224,189,125,0.28);
+  }
+  .rune-card.pop {
+    animation: runePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes runePop {
+    0% { transform: scale(0.92); filter: brightness(1.55); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  .rune-sigil {
+    width: 44px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+  }
+  .rune-dragon-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .rune-dragon-tag.vala { color: #fca5a5; }
+  .rune-dragon-tag.lind { color: #86efac; }
+  .rune-dragon-tag.fafu { color: #93c5fd; }
+  .rune-dragon-tag.anta { color: #fde047; }
+  .rune-grade-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+  }
+  .rune-grade-tag.high { color: var(--grade-high); background: rgba(245,158,11,0.14); }
+  .rune-grade-tag.mid { color: var(--grade-mid); background: rgba(56,189,248,0.14); }
+  .rune-grade-tag.low { color: var(--grade-low); background: rgba(181,170,153,0.12); }
+  .rune-stat-text {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.28;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-break: keep-all;
+  }
+  .rune-empty-text {
+    font-size: 12px;
+    color: var(--dim);
+    margin: auto 0;
+  }
+  .lock-btn {
+    width: 100%;
+    margin-top: auto;
+    border: 1px solid rgba(196,159,98,0.28);
+    background: rgba(26,22,18,0.92);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .lock-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .lock-btn.on {
+    background: linear-gradient(180deg, rgba(224,189,125,0.34), rgba(146,104,42,0.52));
+    border-color: var(--gold-bright);
+    color: #fff6d6;
+  }
+
+  /* Bottom Controls */
+  .controls-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    align-items: center;
+  }
+  .set-row {
+    display: inline-flex;
+    background: rgba(12,10,8,0.82);
+    border: 1px solid rgba(196,159,98,0.26);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .set-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 16px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .set-btn.active {
+    background: linear-gradient(180deg, rgba(224,189,125,0.24), rgba(120,88,42,0.28));
+    color: var(--gold-bright);
+    box-shadow: inset 0 -2px 0 var(--gold-bright);
+  }
+  .action-row {
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-open {
+    flex: 1;
+    min-width: 155px;
+    max-width: 240px;
+    border: 1.5px solid var(--gold);
+    background: linear-gradient(180deg, rgba(132,102,58,0.88), rgba(74,55,30,0.94));
+    color: #fff7e2;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 10px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,240,200,0.3);
+    transition: transform .1s, filter .15s;
+  }
+  .btn-open:hover { filter: brightness(1.1); }
+  .btn-open:active { transform: scale(0.97); }
+  .btn-open:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+  .btn-confirm {
+    border: 1.5px solid #22c55e;
+    background: linear-gradient(180deg, rgba(34,139,74,0.92), rgba(20,83,45,0.96));
+    color: #ecfdf5;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 10px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform .1s, filter .15s;
+  }
+  .btn-confirm:hover:not(:disabled) { filter: brightness(1.12); box-shadow: 0 0 14px rgba(34,197,94,0.45); }
+  .btn-confirm:disabled { opacity: 0.35; cursor: not-allowed; border-color: rgba(196,159,98,0.22); background: rgba(30,26,22,0.7); color: var(--dim); }
+  .btn-auto {
+    border: 1px solid var(--line-strong);
+    background: rgba(38,31,24,0.94);
+    color: var(--gold-bright);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 10px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-auto.running {
+    border-color: var(--danger);
+    background: rgba(127,29,29,0.88);
+    color: #fee2e2;
+  }
+  .btn-prob {
+    border: 1px solid rgba(196,159,98,0.38);
+    background: rgba(24,20,16,0.92);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 800;
+    width: 40px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-reset-stage {
+    border: 1px solid rgba(239,68,68,0.42);
+    background: rgba(45,18,18,0.72);
+    color: #fca5a5;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .cost-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 8px;
+    border-left: 1px solid rgba(255,240,200,0.3);
+    font-variant-numeric: tabular-nums;
+  }
+  .cost-est {
+    font-size: 10px;
+    color: #fde68a;
+    opacity: 0.85;
+  }
+  .footnote {
+    font-size: 10.5px;
+    color: var(--muted);
+    text-align: center;
+    margin: 0;
+  }
+  .stats-strip {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    flex-wrap: wrap;
+  }
+  .stats-strip strong { color: var(--gold-bright); }
+
+  /* Right Panel: 공명 효과 */
+  .right-panel {
+    background: linear-gradient(180deg, rgba(22,18,14,0.96), rgba(14,12,10,0.98));
+    border-left: 1px solid var(--line);
+    padding: 12px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    border-bottom: 1px solid rgba(196,159,98,0.2);
+    padding-bottom: 6px;
+  }
+  .res-box {
+    background: rgba(12,10,8,0.72);
+    border: 1px solid rgba(196,159,98,0.22);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .res-empty {
+    color: var(--dim);
+    text-align: center;
+    padding: 14px 4px;
+    font-size: 12px;
+  }
+  .res-title {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .res-title.vala { color: #fca5a5; }
+  .res-title.lind { color: #86efac; }
+  .res-title.fafu { color: #93c5fd; }
+  .res-title.anta { color: #fde047; }
+  .res-score {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .color-count-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11.5px;
+  }
+  .cc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+  }
+  .cc-left { display: flex; align-items: center; gap: 6px; }
+  .cc-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .cc-dot.vala { background: var(--vala); }
+  .cc-dot.lind { background: var(--lind); }
+  .cc-dot.fafu { background: var(--fafu); }
+  .cc-dot.anta { background: var(--anta); }
+  .summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 245px;
+    overflow-y: auto;
+    font-size: 11.5px;
+  }
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.035);
+    color: var(--text);
+  }
+  .sum-val { color: var(--gold-bright); font-weight: 800; font-variant-numeric: tabular-nums; flex: none; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #171310;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    width: min(680px, 100%);
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.8);
+  }
+  .modal-head {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(34,26,18,0.92);
+  }
+  .modal-head h2 { margin: 0; font-size: 15px; color: var(--gold-bright); }
+  .modal-body {
+    padding: 12px 15px 16px;
+    overflow-y: auto;
+    font-size: 12.2px;
+    line-height: 1.5;
+  }
+  .prob-note {
+    background: rgba(224,189,125,0.08);
+    border: 1px solid rgba(224,189,125,0.24);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .grade-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .grade-tab {
+    border: 1px solid rgba(196,159,98,0.28);
+    background: rgba(28,23,18,0.9);
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .grade-tab.active {
+    color: var(--gold-bright);
+    border-color: var(--gold-bright);
+    background: rgba(196,159,98,0.2);
+  }
+  .prob-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .prob-table th, .prob-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    text-align: left;
+  }
+  .prob-table th { color: var(--gold); font-size: 11.5px; }
+  .prob-table td:last-child, .prob-table th:last-child { text-align: right; }
+
+  /* Responsive Mobile */
+  @media (max-width: 900px) {
+    .board {
+      grid-template-columns: 1fr;
+    }
+    .left-panel {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 8px 10px;
+    }
+    .chapter-list {
+      flex-direction: row;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 6px;
+      padding-bottom: 2px;
+    }
+    .chapter-list::-webkit-scrollbar { display: none; }
+    .chapter-item {
+      flex: none;
+      min-width: 110px;
+    }
+    .chapter-detail { display: none !important; }
+    .center-stage {
+      min-height: 520px;
+      padding: 12px 10px 14px;
+    }
+    .eye-spacer { height: 175px; }
+    .right-panel {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="nav-bar" aria-label="도구 전환">
+    <a class="nav-link" href="./">기댓값 계산기</a>
+    <a class="nav-link" href="./egg.html">황금알 까기</a>
+    <a class="nav-link" href="./mythic.html">신화 변신 합성</a>
+    <a class="nav-link" href="./alchemy.html">연금술</a>
+    <a class="nav-link active" href="./maan.html">마안</a>
+  </nav>
+
+  <main class="shell">
+    <header class="top-header">
+      <div class="title-wrap">
+        <h1>마안</h1>
+        <span class="title-sub">NC 공식 확률 (2026-12-22 기준)</span>
+      </div>
+      <div class="res-bar">
+        <span class="res-pill" title="보유 용마석"><span class="stone-dot"></span><span id="stoneCount">100,000</span></span>
+        <span class="res-pill"><span class="spent-label">소모</span><span id="spentCount">0</span></span>
+        <button class="icon-btn" id="refillBtn" type="button">+10만 충전</button>
+        <button class="icon-btn" id="restartBtn" type="button">처음부터</button>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="효과음 전환">🔊</button>
+      </div>
+    </header>
+
+    <section class="board">
+      <!-- Left: 계약의 장 -->
+      <aside class="left-panel">
+        <div class="chapter-banner">계약의 장</div>
+        <div class="chapter-list" id="chapterList"></div>
+      </aside>
+
+      <!-- Center: 양피지 + 졸린 용의 눈 + 룬 3개 -->
+      <section class="center-stage" id="centerStage">
+        <div class="parchment-bg"></div>
+        <div class="parchment-vignette"></div>
+        <div class="eye-aura" id="eyeAura"></div>
+
+        <div class="stage-top-meta">
+          <div class="stage-pill" id="stagePill">VII 승천 · Lv.85</div>
+          <div class="status-badge" id="statusBadge">미개안</div>
+        </div>
+
+        <div class="eye-spacer">
+          <div class="toast-msg" id="toastMsg"></div>
+        </div>
+
+        <div class="rune-area">
+          <div class="rune-slots" id="runeSlots"></div>
+
+          <div class="controls-wrap">
+            <div class="set-row" role="tablist" aria-label="마안 세트">
+              <button class="set-btn active" type="button" data-set="0">SET 1</button>
+              <button class="set-btn" type="button" data-set="1">SET 2</button>
+            </div>
+
+            <div class="action-row">
+              <button class="btn-open" id="openBtn" type="button">
+                <span>개안</span>
+                <span class="cost-tag"><span class="stone-dot" style="width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#f5d0fe,#a855f7 55%,#4c1d95);display:inline-block;"></span><span id="openCost">100</span><span class="cost-est" id="costEst"></span></span>
+              </button>
+              <button class="btn-confirm" id="confirmBtn" type="button" disabled>확정</button>
+              <button class="btn-prob" id="probBtn" type="button" title="확률표">%</button>
+              <button class="btn-auto" id="autoBtn" type="button">자동 개안</button>
+            </div>
+
+            <div class="stats-strip">
+              <span>시도 <strong id="triesCount">0</strong>회</span>
+              <span>잠금 <strong id="lockCount">0</strong>개</span>
+              <button class="btn-reset-stage" id="resetStageBtn" type="button" style="display:none;">현재 단계 초기화</button>
+            </div>
+
+            <p class="footnote">동일한 등급/속성 효과를 중복으로 획득할 수 있습니다. (3개 모두 같은 색상일 때 확정 가능)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: 공명 효과 -->
+      <aside class="right-panel">
+        <div class="rp-head">
+          <span>공명 효과</span>
+          <span style="font-size:11px;color:var(--muted);" id="activeSetLabel">SET 1</span>
+        </div>
+        <div class="res-box" id="resonanceBox"></div>
+
+        <div class="rp-head">
+          <span>속성 현황</span>
+        </div>
+        <div class="res-box">
+          <div class="color-count-list" id="colorCountList"></div>
+        </div>
+
+        <div class="rp-head">
+          <span>누적 능력치</span>
+        </div>
+        <div class="res-box" style="padding:7px;">
+          <div class="summary-list" id="summaryList">
+            <div class="res-empty" style="padding:8px 0;">확정된 마안이 없습니다.</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+</div>
+
+<!-- Probability Modal -->
+<div class="modal-backdrop" id="probModal" role="dialog" aria-modal="true" aria-labelledby="probTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="probTitle">확률표</h2>
+      <button class="icon-btn" id="closeProbBtn" type="button">닫기</button>
+    </div>
+    <div class="modal-body">
+      <div class="prob-note" id="probNote"></div>
+      <div class="grade-tabs" id="gradeTabs">
+        <button class="grade-tab active" type="button" data-g="all">전체</button>
+        <button class="grade-tab" type="button" data-g="high">상급</button>
+        <button class="grade-tab" type="button" data-g="mid">중급</button>
+        <button class="grade-tab" type="button" data-g="low">하급</button>
+      </div>
+      <table class="prob-table">
+        <thead>
+          <tr><th>등급</th><th>효과</th><th>수치</th><th>확률</th></tr>
+        </thead>
+        <tbody id="probTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const DRAGONS = [
+    { key: "vala", name: "발라카스", color: "#e5484d", debuff: "물리 방어력" },
+    { key: "lind", name: "린드비오르", color: "#30a46c", debuff: "모든 명중" },
+    { key: "fafu", name: "파푸리온", color: "#3b82f6", debuff: "대미지 리덕션" },
+    { key: "anta", name: "안타라스", color: "#eab308", debuff: "마법 방어력" },
+  ];
+  const DRAGON_MAP = Object.fromEntries(DRAGONS.map(d => [d.key, d]));
+
+  const GRADE_META = {
+    high: { label: "상급", short: "상", score: 3 },
+    mid:  { label: "중급", short: "중", score: 2 },
+    low:  { label: "하급", short: "하", score: 1 },
+  };
+
+  // 용마석 소모량 [0잠금, 1잠금, 2잠금]
+  // verified: 태동(3/15/75), 발현 기본(5), 격화 2잠금(500), 승천 기본(100)
+  // 나머지는 ×5 패턴 추정치 (추후 정확한 수치로 교체 가능)
+  const STAGES = [
+    { id: 0, roman: "I",   name: "태동", lv: 50, costs: [3, 15, 75],       est: false, dataNote: "NC 공식 확률표 (2026-12-22)" },
+    { id: 1, roman: "II",  name: "발현", lv: 60, costs: [5, 25, 125],      est: true,  dataNote: "NC 공식 확률표 (2026-12-22) · 잠금 비용 ×5 추정" },
+    { id: 2, roman: "III", name: "확산", lv: 70, costs: [10, 50, 250],     est: true,  dataNote: "NC 공식 확률표 (2026-12-22) · 용마석 비용 추정" },
+    { id: 3, roman: "IV",  name: "격화", lv: 75, costs: [20, 100, 500],    est: true,  dataNote: "NC 공식 확률표 (2026-12-22) · 2잠금 500 확인" },
+    { id: 4, roman: "V",   name: "백열", lv: 80, costs: [40, 200, 1000],   est: true,  dataNote: "NC 공식 확률표 (2026-12-22) · 용마석 비용 추정" },
+    { id: 5, roman: "VI",  name: "탈태", lv: 83, costs: [60, 300, 1500],   est: true,  dataNote: "상·중급 NC 공식 확률표 (하급은 백열 동일 적용) · 용마석 비용 추정" },
+    { id: 6, roman: "VII", name: "승천", lv: 85, costs: [100, 500, 2500],  est: true,  dataNote: "2024-01-24 공식 옵션 목록 기반 (세부 확률은 백열 분포 근사) · 기본 100 확인" },
+  ];
+
+  // 공명 효과 (3~15 공식 2022-10-26, 19~21 공식 2024-01-24)
+  const RESONANCE = {
+    vala: {
+      3:  ["열화: 발라카스의 고동", "일정 확률로 대상에게 추가 피해"],
+      4:  ["열화: 발라카스의 준동", "일정 확률로 대상에게 추가 피해"],
+      5:  ["열화: 발라카스의 방종", "일정 확률로 대상에게 추가 피해"],
+      6:  ["열화: 발라카스의 분노", "추가 피해 + 대상 물리 방어력 2 감소"],
+      7:  ["염화: 발라카스의 진노", "추가 피해 + 대상 물리 방어력 3 감소"],
+      8:  ["염화: 발라카스의 포효", "추가 피해 + 대상 물리 방어력 4 감소"],
+      9:  ["염화: 발라카스의 맹공", "추가 피해 + 대상 물리 방어력 4 감소"],
+      10: ["염화: 발라카스의 무외", "추가 피해 + 대상 물리 방어력 5 감소"],
+      11: ["업화: 발라카스의 단죄", "추가 피해 + 대상 물리 방어력 6 감소"],
+      12: ["업화: 발라카스의 심판", "추가 피해 + 대상 물리 방어력 7 감소"],
+      13: ["업화: 발라카스의 현신", "추가 피해 + 대상 물리 방어력 8 감소"],
+      14: ["업화: 발라카스의 강림", "추가 피해 + 대상 물리 방어력 10 감소"],
+      15: ["겁염: 발라카스의 지배", "추가 피해 + 대상 물리 방어력 12 감소"],
+      19: ["백열: 발라카스의 선고", "추가 피해 + 물방 73, 물약 회복량 3·회복률 3% 감소"],
+      20: ["백열: 발라카스의 멸시", "추가 피해 + 물방 75, 물약 회복량 5·회복률 5% 감소"],
+      21: ["백열: 발라카스의 분쇄", "추가 피해 + 물방 80, 물약 회복량 10·회복률 10% 감소"],
+    },
+    lind: {
+      3:  ["뇌정: 린드비오르의 고동", "일정 확률로 대상에게 추가 피해"],
+      4:  ["뇌정: 린드비오르의 준동", "일정 확률로 대상에게 추가 피해"],
+      5:  ["뇌정: 린드비오르의 방종", "일정 확률로 대상에게 추가 피해"],
+      6:  ["뇌정: 린드비오르의 분노", "추가 피해 + 대상 모든 명중 2 감소"],
+      7:  ["창뢰: 린드비오르의 진노", "추가 피해 + 대상 모든 명중 3 감소"],
+      8:  ["창뢰: 린드비오르의 포효", "추가 피해 + 대상 모든 명중 4 감소"],
+      9:  ["창뢰: 린드비오르의 맹공", "추가 피해 + 대상 모든 명중 4 감소"],
+      10: ["창뢰: 린드비오르의 무외", "추가 피해 + 대상 모든 명중 5 감소"],
+      11: ["작뢰: 린드비오르의 단죄", "추가 피해 + 대상 모든 명중 6 감소"],
+      12: ["작뢰: 린드비오르의 심판", "추가 피해 + 대상 모든 명중 7 감소"],
+      13: ["작뢰: 린드비오르의 현신", "추가 피해 + 대상 모든 명중 8 감소"],
+      14: ["작뢰: 린드비오르의 강림", "추가 피해 + 대상 모든 명중 10 감소"],
+      15: ["만뢰: 린드비오르의 지배", "추가 피해 + 대상 모든 명중 12 감소"],
+      19: ["뇌옥: 린드비오르의 선고", "추가 피해 + 모든 명중 73, 물약 회복량 3·회복률 3% 감소"],
+      20: ["뇌옥: 린드비오르의 멸시", "추가 피해 + 모든 명중 75, 물약 회복량 5·회복률 5% 감소"],
+      21: ["뇌옥: 린드비오르의 분쇄", "추가 피해 + 모든 명중 80, 물약 회복량 10·회복률 10% 감소"],
+    },
+    fafu: {
+      3:  ["서리: 파푸리온의 고동", "일정 확률로 대상에게 추가 피해"],
+      4:  ["서리: 파푸리온의 준동", "일정 확률로 대상에게 추가 피해"],
+      5:  ["서리: 파푸리온의 방동", "일정 확률로 대상에게 추가 피해"],
+      6:  ["서리: 파푸리온의 분노", "추가 피해 + 대상 대미지 리덕션 1 감소"],
+      7:  ["한기: 파푸리온의 진노", "추가 피해 + 대상 대미지 리덕션 1 감소"],
+      8:  ["한기: 파푸리온의 포효", "추가 피해 + 대상 대미지 리덕션 2 감소"],
+      9:  ["한기: 파푸리온의 맹공", "추가 피해 + 대상 대미지 리덕션 2 감소"],
+      10: ["한기: 파푸리온의 무외", "추가 피해 + 대상 대미지 리덕션 3 감소"],
+      11: ["혹한: 파푸리온의 단죄", "추가 피해 + 대상 대미지 리덕션 3 감소"],
+      12: ["혹한: 파푸리온의 심판", "추가 피해 + 대상 대미지 리덕션 4 감소"],
+      13: ["혹한: 파푸리온의 현신", "추가 피해 + 대상 대미지 리덕션 5 감소"],
+      14: ["혹한: 파푸리온의 강림", "추가 피해 + 대상 대미지 리덕션 6 감소"],
+      15: ["빙하: 파푸리온의 지배", "추가 피해 + 대상 대미지 리덕션 7 감소"],
+      19: ["빙정: 파푸리온의 선고", "추가 피해 + 대미지 리덕션 53, 물약 회복량 3·회복률 3% 감소"],
+      20: ["빙정: 파푸리온의 멸시", "추가 피해 + 대미지 리덕션 55, 물약 회복량 5·회복률 5% 감소"],
+      21: ["빙정: 파푸리온의 분쇄", "추가 피해 + 대미지 리덕션 60, 물약 회복량 10·회복률 10% 감소"],
+    },
+    anta: {
+      3:  ["반석: 안타라스의 고동", "일정 확률로 대상에게 추가 피해"],
+      4:  ["반석: 안타라스의 준동", "일정 확률로 대상에게 추가 피해"],
+      5:  ["반석: 안타라스의 방종", "일정 확률로 대상에게 추가 피해"],
+      6:  ["반석: 안타라스의 분노", "추가 피해 + 대상 마법 방어력 3 감소"],
+      7:  ["금옥: 안타라스의 진노", "추가 피해 + 대상 마법 방어력 4 감소"],
+      8:  ["금옥: 안타라스의 포효", "추가 피해 + 대상 마법 방어력 5 감소"],
+      9:  ["금옥: 안타라스의 맹공", "추가 피해 + 대상 마법 방어력 6 감소"],
+      10: ["금옥: 안타라스의 무외", "추가 피해 + 대상 마법 방어력 7 감소"],
+      11: ["지핵: 안타라스의 단죄", "추가 피해 + 대상 마법 방어력 9 감소"],
+      12: ["지핵: 안타라스의 심판", "추가 피해 + 대상 마법 방어력 10 감소"],
+      13: ["지핵: 안타라스의 현신", "추가 피해 + 대상 마법 방어력 11 감소"],
+      14: ["지핵: 안타라스의 강림", "추가 피해 + 대상 마법 방어력 13 감소"],
+      15: ["백악: 안타라스의 지배", "추가 피해 + 대상 마법 방어력 15 감소"],
+      19: ["거산: 안타라스의 선고", "추가 피해 + 마방 73, 물약 회복량 3·회복률 3% 감소"],
+      20: ["거산: 안타라스의 멸시", "추가 피해 + 마방 75, 물약 회복량 5·회복률 5% 감소"],
+      21: ["거산: 안타라스의 분쇄", "추가 피해 + 마방 80, 물약 회복량 10·회복률 10% 감소"],
+    },
+  };
+
+  // [grade, stat, val, prob%] — NC 공식 확률정보 (2026-12-22 15:00)
+  const STAGE_TABLES = {
+    // I 태동
+    0: [
+      ["high","HP 회복","3",2.3684],["high","MP 회복","3",2.3684],
+      ["high","PVP 근거리 대미지","1",1.5788],["high","PVP 근거리 명중","1",1.5788],
+      ["high","PVP 마법 대미지","1",1.5788],["high","PVP 마법 명중","1",1.5788],
+      ["high","PVP 원거리 대미지","1",1.5788],["high","PVP 원거리 명중","1",1.5788],
+      ["high","경험치 보너스","2%",1.5788],
+      ["high","근거리 대미지","2",0.7896],["high","근거리 명중","2",0.7896],
+      ["high","대미지 리덕션","1",0.7896],
+      ["high","마법 대미지","2",0.7896],["high","마법 명중","2",0.7896],
+      ["high","마법 방어력","2",0.7896],["high","무게 보너스","50",2.3684],
+      ["high","물리 방어력","1",0.7896],
+      ["high","원거리 대미지","2",0.7896],["high","원거리 명중","2",0.7896],
+      ["high","최대 HP","50",2.3684],["high","최대 MP","50",2.3684],
+      ["mid","HP 회복","2",3.3332],["mid","MP 회복","2",3.3332],
+      ["mid","PVE 근거리 대미지","1",2.2224],["mid","PVE 근거리 명중","1",2.2224],
+      ["mid","PVE 마법 대미지","1",2.2224],["mid","PVE 마법 명중","1",2.2224],
+      ["mid","PVE 마법 방어력","1",2.2224],["mid","PVE 물리 방어력","1",2.2224],
+      ["mid","PVE 원거리 대미지","1",2.2224],["mid","PVE 원거리 명중","1",2.2224],
+      ["mid","경험치 보너스","1%",2.2224],
+      ["mid","근거리 대미지","1",1.1112],["mid","마법 대미지","1",1.1112],
+      ["mid","무게 보너스","30",3.3332],["mid","원거리 대미지","1",1.1112],
+      ["mid","최대 HP","30",3.3332],["mid","최대 MP","30",3.3332],
+      ["low","HP 회복","1",5.9988],["low","MP 회복","1",6.0],
+      ["low","무게 보너스","10",6.0],["low","최대 HP","10",6.0],["low","최대 MP","10",6.0],
+    ],
+    // II 발현
+    1: [
+      ["high","DEX","1",0.4256],["high","HP 회복","3",1.2764],["high","INT","1",0.4256],["high","MP 회복","3",1.2764],
+      ["high","PVP 근거리 대미지","2",0.8512],["high","PVP 근거리 명중","1",0.8512],
+      ["high","PVP 마법 대미지","2",0.8512],["high","PVP 마법 명중","1",0.8512],
+      ["high","PVP 마법 방어력","1",0.8512],["high","PVP 마법 증폭력","1",0.8512],
+      ["high","PVP 물리 방어력","1",0.8512],
+      ["high","PVP 원거리 대미지","2",0.8512],["high","PVP 원거리 명중","1",0.8512],
+      ["high","STR","1",0.4256],["high","경험치 보너스","3%",0.8512],
+      ["high","근거리 대미지","3",0.4256],["high","근거리 명중","2",0.4256],
+      ["high","대미지 리덕션","1",0.4256],
+      ["high","마법 대미지","3",0.4256],["high","마법 명중","2",0.4256],
+      ["high","마법 방어력","2",0.4256],["high","무게 보너스","50",1.2764],
+      ["high","물리 방어력","2",0.4256],
+      ["high","원거리 대미지","3",0.4256],["high","원거리 명중","2",0.4256],
+      ["high","최대 HP","50",1.2764],["high","최대 MP","50",1.2764],
+      ["mid","HP 회복","2",2.1428],["mid","MP 회복","2",2.1428],
+      ["mid","PVE 근거리 대미지","2",1.4284],["mid","PVE 근거리 명중","2",1.4284],
+      ["mid","PVE 마법 대미지","2",1.4284],["mid","PVE 마법 명중","2",1.4284],
+      ["mid","PVE 마법 방어력","1",1.4284],["mid","PVE 마법 증폭력","1",1.4284],
+      ["mid","PVE 물리 방어력","1",1.4284],
+      ["mid","PVE 원거리 대미지","2",1.4284],["mid","PVE 원거리 명중","2",1.4284],
+      ["mid","PVP 근거리 대미지","1",1.4284],["mid","PVP 마법 대미지","1",1.4284],["mid","PVP 원거리 대미지","1",1.4284],
+      ["mid","경험치 보너스","2%",1.4284],
+      ["mid","근거리 대미지","1",0.7144],["mid","근거리 명중","1",0.7144],
+      ["mid","마법 대미지","1",0.7144],["mid","마법 명중","1",0.7144],
+      ["mid","마법 방어력","1",0.7144],["mid","무게 보너스","30",2.1428],
+      ["mid","물리 방어력","1",0.7144],
+      ["mid","원거리 대미지","1",0.7144],["mid","원거리 명중","1",0.7144],
+      ["mid","최대 HP","30",2.1428],["mid","최대 MP","30",2.1428],
+      ["low","HP 회복","1",5.0012],["low","MP 회복","1",5.0],
+      ["low","PVE 근거리 대미지","1",3.3332],["low","PVE 근거리 명중","1",3.3332],
+      ["low","PVE 마법 대미지","1",3.3332],["low","PVE 마법 명중","1",3.3332],
+      ["low","PVE 원거리 대미지","1",3.3332],["low","PVE 원거리 명중","1",3.3332],
+      ["low","무게 보너스","10",5.0],["low","최대 HP","10",5.0],["low","최대 MP","10",5.0],
+    ],
+    // III 확산
+    2: [
+      ["high","DEX","2",0.3224],["high","HP 회복","3",0.6452],["high","INT","2",0.3224],["high","MP 회복","3",0.6452],
+      ["high","PVP 근거리 대미지","3",0.4840],["high","PVP 근거리 명중","2",0.4840],
+      ["high","PVP 마법 대미지","3",0.4840],["high","PVP 마법 명중","2",0.4840],
+      ["high","PVP 마법 방어력","1",0.4840],["high","PVP 마법 증폭력","1",0.4840],["high","PVP 물리 방어력","1",0.4840],
+      ["high","PVP 원거리 대미지","3",0.4840],["high","PVP 원거리 명중","2",0.4840],
+      ["high","STR","2",0.3224],["high","경험치 보너스","3%",0.4840],
+      ["high","근거리 대미지","3",0.3224],["high","근거리 대미지 리덕션 무시","1",0.3224],
+      ["high","근거리 명중","3",0.1612],["high","근거리 치명타","2%",0.3224],
+      ["high","근거리 회피력","1",0.1612],["high","근거리 회피력 무시","1",0.3224],
+      ["high","대미지 감소 무시","2%",0.3224],["high","대미지 리덕션","2",0.1612],["high","대미지 리덕션 무시","1",0.3224],
+      ["high","마법 대미지","3",0.3224],["high","마법 대미지 리덕션 무시","1",0.3224],
+      ["high","마법 명중","3",0.1612],["high","마법 방어력","3",0.3224],
+      ["high","마법 증폭력","1",0.3224],["high","마법 치명타","2%",0.3224],
+      ["high","무게 보너스","50",0.6452],["high","물리 방어력","2",0.1612],
+      ["high","물약 회복량","1",0.6452],["high","물약 회복률","1%",0.6452],
+      ["high","원거리 대미지","3",0.3224],["high","원거리 대미지 리덕션 무시","1",0.3224],
+      ["high","원거리 명중","3",0.1612],["high","원거리 치명타","2%",0.3224],
+      ["high","원거리 회피력","1",0.1612],["high","원거리 회피력 무시","1",0.3224],
+      ["mid","DEX","1",0.5356],["mid","HP 회복","2",1.6072],["mid","INT","1",0.5356],["mid","MP 회복","2",1.6072],
+      ["mid","PVE 근거리 대미지","3",1.0716],["mid","PVE 근거리 명중","2",1.0716],
+      ["mid","PVE 마법 대미지","3",1.0716],["mid","PVE 마법 명중","2",1.0716],
+      ["mid","PVE 마법 방어력","1",1.0716],["mid","PVE 마법 증폭력","1",1.0716],["mid","PVE 물리 방어력","1",1.0716],
+      ["mid","PVE 원거리 대미지","3",1.0716],["mid","PVE 원거리 명중","2",1.0716],
+      ["mid","PVP 근거리 대미지","2",1.0716],["mid","PVP 근거리 명중","1",1.0716],
+      ["mid","PVP 마법 대미지","2",1.0716],["mid","PVP 마법 명중","1",1.0716],
+      ["mid","PVP 원거리 대미지","2",1.0716],["mid","PVP 원거리 명중","1",1.0716],
+      ["mid","STR","1",0.5356],["mid","경험치 보너스","2%",1.0716],
+      ["mid","근거리 대미지","2",0.5356],["mid","근거리 명중","1",0.5356],["mid","근거리 치명타","1%",0.5356],
+      ["mid","대미지 감소 무시","1%",0.5356],
+      ["mid","마법 대미지","2",0.5356],["mid","마법 명중","1",0.5356],["mid","마법 방어력","1",0.5356],["mid","마법 치명타","1%",0.5356],
+      ["mid","무게 보너스","30",1.6072],["mid","물리 방어력","1",0.5356],
+      ["mid","원거리 대미지","2",0.5356],["mid","원거리 명중","1",0.5356],["mid","원거리 치명타","1%",0.5356],
+      ["low","HP 회복","1",5.5004],["low","MP 회복","1",5.5],
+      ["low","PVE 근거리 대미지","2",3.6668],["low","PVE 근거리 명중","1",3.6668],
+      ["low","PVE 마법 대미지","2",3.6668],["low","PVE 마법 명중","1",3.6668],
+      ["low","PVE 원거리 대미지","2",3.6668],["low","PVE 원거리 명중","1",3.6668],
+      ["low","PVP 근거리 대미지","1",3.6668],["low","PVP 마법 대미지","1",3.6668],["low","PVP 원거리 대미지","1",3.6668],
+      ["low","근거리 대미지","1",1.8332],["low","마법 대미지","1",1.8332],
+      ["low","무게 보너스","10",5.5],["low","원거리 대미지","1",1.8332],
+    ],
+    // IV 격화
+    3: [
+      ["high","DEX","2",0.25],["high","INT","2",0.25],
+      ["high","PVP 근거리 대미지","3",0.3752],["high","PVP 근거리 명중","3",0.3752],
+      ["high","PVP 마법 대미지","3",0.3752],["high","PVP 마법 명중","3",0.3752],
+      ["high","PVP 마법 방어력","3",0.3752],["high","PVP 마법 증폭력","2",0.3752],["high","PVP 물리 방어력","3",0.3752],
+      ["high","PVP 원거리 대미지","3",0.3752],["high","PVP 원거리 명중","3",0.3752],
+      ["high","STR","2",0.25],["high","경험치 보너스","4%",0.3752],["high","공격 속도","3%",0.25],
+      ["high","근거리 대미지","3",0.25],["high","근거리 대미지 리덕션 무시","2",0.25],
+      ["high","근거리 명중","3",0.25],["high","근거리 치명타","2%",0.25],
+      ["high","근거리 회피력","2",0.25],["high","근거리 회피력 무시","2",0.25],
+      ["high","대미지 감소 무시","3%",0.25],["high","대미지 리덕션","2",0.25],["high","대미지 리덕션 무시","2",0.25],
+      ["high","마법 대미지","3",0.25],["high","마법 대미지 리덕션 무시","2",0.25],
+      ["high","마법 명중","3",0.25],["high","마법 방어력","3",0.25],
+      ["high","마법 증폭력","2",0.25],["high","마법 치명타","2%",0.25],
+      ["high","물리 방어력","3",0.25],["high","물약 회복량","3",0.5],["high","물약 회복률","3%",0.5],
+      ["high","스턴 내성","4%",0.1252],["high","스턴 적중","4%",0.1252],["high","시전 속도","3%",0.25],
+      ["high","원거리 대미지","3",0.25],["high","원거리 대미지 리덕션 무시","2",0.25],
+      ["high","원거리 명중","3",0.25],["high","원거리 치명타","2%",0.25],
+      ["high","원거리 회피력","2",0.25],["high","원거리 회피력 무시","2",0.25],["high","이동 속도","3%",0.25],
+      ["mid","DEX","1",0.3904],["mid","HP 회복","3",0.7812],["mid","INT","1",0.3904],["mid","MP 회복","3",0.5856],
+      ["mid","PVE 근거리 대미지","3",0.5856],["mid","PVE 근거리 명중","3",0.5856],
+      ["mid","PVE 마법 대미지","3",0.5856],["mid","PVE 마법 명중","3",0.5856],
+      ["mid","PVE 마법 방어력","2",0.5856],["mid","PVE 마법 증폭력","2",0.5856],["mid","PVE 물리 방어력","2",0.5856],
+      ["mid","PVE 원거리 대미지","3",0.5856],["mid","PVE 원거리 명중","3",0.5856],
+      ["mid","PVP 근거리 대미지","2",0.5856],["mid","PVP 근거리 명중","2",0.5856],
+      ["mid","PVP 마법 대미지","2",0.5856],["mid","PVP 마법 명중","2",0.5856],
+      ["mid","PVP 마법 방어력","1",0.5856],["mid","PVP 마법 증폭력","1",0.5856],["mid","PVP 물리 방어력","1",0.5856],
+      ["mid","PVP 원거리 대미지","2",0.5856],["mid","PVP 원거리 명중","2",0.5856],
+      ["mid","STR","1",0.3904],["mid","경험치 보너스","2%",0.5856],
+      ["mid","근거리 대미지","2",0.3904],["mid","근거리 대미지 리덕션 무시","1",0.3904],
+      ["mid","근거리 명중","1",0.3904],["mid","근거리 치명타","1%",0.3904],
+      ["mid","근거리 회피력","1",0.3904],["mid","근거리 회피력 무시","1",0.3904],
+      ["mid","대미지 감소 무시","2%",0.3904],["mid","대미지 리덕션","1",0.3904],["mid","대미지 리덕션 무시","1",0.3904],
+      ["mid","마법 대미지","2",0.3904],["mid","마법 대미지 리덕션 무시","1",0.3904],
+      ["mid","마법 명중","1",0.3904],["mid","마법 방어력","1",0.3904],
+      ["mid","마법 증폭력","1",0.3904],["mid","마법 치명타","1%",0.3904],
+      ["mid","무게 보너스","100",0.7924],["mid","물리 방어력","1",0.3904],
+      ["mid","물약 회복량","1",0.7812],["mid","물약 회복률","1%",0.7812],
+      ["mid","스턴 내성","1%",0.1952],["mid","스턴 적중","1%",0.1952],
+      ["mid","원거리 대미지","2",0.3904],["mid","원거리 대미지 리덕션 무시","1",0.3904],
+      ["mid","원거리 명중","1",0.3904],["mid","원거리 치명타","1%",0.3904],
+      ["mid","원거리 회피력","1",0.3904],["mid","원거리 회피력 무시","1",0.3904],
+      ["low","HP 회복","2",4.4992],["low","MP 회복","2",4.5],
+      ["low","PVE 근거리 대미지","2",3.0],["low","PVE 근거리 명중","2",3.0],
+      ["low","PVE 마법 대미지","2",3.0],["low","PVE 마법 명중","2",3.0],
+      ["low","PVE 마법 방어력","1",3.0],["low","PVE 마법 증폭력","1",3.0],["low","PVE 물리 방어력","1",3.0],
+      ["low","PVE 원거리 대미지","2",3.0],["low","PVE 원거리 명중","2",3.0],
+      ["low","PVP 근거리 대미지","1",3.0],["low","PVP 근거리 명중","1",3.0],
+      ["low","PVP 마법 대미지","1",3.0],["low","PVP 마법 명중","1",3.0],
+      ["low","PVP 원거리 대미지","1",3.0],["low","PVP 원거리 명중","1",3.0],
+      ["low","근거리 대미지","1",1.5],["low","마법 대미지","1",1.5],
+      ["low","무게 보너스","50",4.5],["low","원거리 대미지","1",1.5],
+    ],
+    // V 백열
+    4: [
+      ["high","DEX","3",0.204],["high","INT","3",0.204],
+      ["high","PVP 근거리 대미지","4",0.306],["high","PVP 근거리 명중","4",0.306],
+      ["high","PVP 마법 대미지","4",0.306],["high","PVP 마법 명중","4",0.306],
+      ["high","PVP 마법 방어력","4",0.306],["high","PVP 마법 증폭력","4",0.306],["high","PVP 물리 방어력","4",0.306],
+      ["high","PVP 원거리 대미지","4",0.306],["high","PVP 원거리 명중","4",0.306],
+      ["high","STR","3",0.204],["high","경험치 보너스","7%",0.306],["high","공격 속도","5%",0.204],
+      ["high","근거리 대미지","4",0.204],["high","근거리 대미지 리덕션 무시","3",0.204],
+      ["high","근거리 명중","3",0.204],["high","근거리 치명타","2%",0.204],
+      ["high","근거리 회피력","3",0.204],["high","근거리 회피력 무시","3",0.204],
+      ["high","대미지 감소 무시","3%",0.204],["high","대미지 리덕션","3",0.204],["high","대미지 리덕션 무시","3",0.204],
+      ["high","마법 대미지","4",0.204],["high","마법 대미지 리덕션 무시","3",0.204],
+      ["high","마법 명중","3",0.204],["high","마법 방어력","3",0.204],
+      ["high","마법 증폭력","3",0.204],["high","마법 치명타","2%",0.204],
+      ["high","물리 방어력","3",0.204],["high","물약 회복량","5",0.408],["high","물약 회복률","5%",0.408],
+      ["high","스턴 내성","5%",0.204],["high","스턴 적중","5%",0.204],["high","시전 속도","5%",0.204],
+      ["high","원거리 대미지","4",0.204],["high","원거리 대미지 리덕션 무시","3",0.204],
+      ["high","원거리 명중","3",0.204],["high","원거리 치명타","2%",0.204],
+      ["high","원거리 회피력","3",0.204],["high","원거리 회피력 무시","3",0.204],["high","이동 속도","5%",0.204],
+      ["mid","DEX","2",0.3252],["mid","INT","2",0.3252],
+      ["mid","PVE 근거리 대미지","3",0.488],["mid","PVE 근거리 명중","3",0.488],
+      ["mid","PVE 마법 대미지","3",0.488],["mid","PVE 마법 명중","3",0.488],
+      ["mid","PVE 마법 방어력","2",0.488],["mid","PVE 마법 증폭력","2",0.488],["mid","PVE 물리 방어력","2",0.488],
+      ["mid","PVE 원거리 대미지","3",0.488],["mid","PVE 원거리 명중","3",0.488],
+      ["mid","PVP 근거리 대미지","2",0.488],["mid","PVP 근거리 명중","2",0.488],
+      ["mid","PVP 마법 대미지","2",0.488],["mid","PVP 마법 명중","2",0.488],
+      ["mid","PVP 마법 방어력","2",0.488],["mid","PVP 마법 증폭력","2",0.488],["mid","PVP 물리 방어력","2",0.488],
+      ["mid","PVP 원거리 대미지","2",0.488],["mid","PVP 원거리 명중","2",0.488],
+      ["mid","STR","2",0.3252],["mid","경험치 보너스","3%",0.488],["mid","공격 속도","1%",0.3252],
+      ["mid","근거리 대미지","2",0.3252],["mid","근거리 대미지 리덕션 무시","1",0.3252],
+      ["mid","근거리 명중","2",0.3252],["mid","근거리 치명타","1%",0.3252],
+      ["mid","근거리 회피력","2",0.3252],["mid","근거리 회피력 무시","2",0.3252],
+      ["mid","대미지 감소 무시","2%",0.3252],["mid","대미지 리덕션","1",0.3252],["mid","대미지 리덕션 무시","1",0.3252],
+      ["mid","마법 대미지","2",0.3252],["mid","마법 대미지 리덕션 무시","1",0.3252],
+      ["mid","마법 명중","2",0.3252],["mid","마법 방어력","2",0.3252],
+      ["mid","마법 증폭력","2",0.3252],["mid","마법 치명타","1%",0.3252],
+      ["mid","물리 방어력","2",0.3252],["mid","물약 회복량","3",0.6504],["mid","물약 회복률","3%",0.6504],
+      ["mid","스턴 내성","3%",0.1628],["mid","스턴 적중","3%",0.1628],["mid","시전 속도","1%",0.3252],
+      ["mid","원거리 대미지","2",0.3252],["mid","원거리 대미지 리덕션 무시","1",0.3252],
+      ["mid","원거리 명중","2",0.3252],["mid","원거리 치명타","1%",0.3252],
+      ["mid","원거리 회피력","2",0.3252],["mid","원거리 회피력 무시","2",0.3252],["mid","이동 속도","1%",0.3252],
+      ["low","DEX","1",1.3332],["low","HP 회복","3",2.6696],["low","INT","1",1.3332],["low","MP 회복","3",2.0],
+      ["low","PVE 근거리 대미지","2",2.0],["low","PVE 근거리 명중","2",2.0],
+      ["low","PVE 마법 대미지","2",2.0],["low","PVE 마법 명중","2",2.0],
+      ["low","PVE 마법 방어력","1",2.0],["low","PVE 마법 증폭력","1",2.0],["low","PVE 물리 방어력","1",2.0],
+      ["low","PVE 원거리 대미지","2",2.0],["low","PVE 원거리 명중","2",2.0],
+      ["low","PVP 근거리 대미지","1",2.0],["low","PVP 근거리 명중","1",2.0],
+      ["low","PVP 마법 대미지","1",2.0],["low","PVP 마법 명중","1",2.0],
+      ["low","PVP 마법 방어력","1",2.0],["low","PVP 마법 증폭력","1",2.0],["low","PVP 물리 방어력","1",2.0],
+      ["low","PVP 원거리 대미지","1",2.0],["low","PVP 원거리 명중","1",2.0],
+      ["low","STR","1",1.3332],
+      ["low","근거리 대미지","1",1.3332],["low","근거리 명중","1",1.3332],
+      ["low","근거리 회피력","1",1.3332],["low","근거리 회피력 무시","1",1.3332],
+      ["low","마법 대미지","1",1.3332],["low","마법 명중","1",1.3332],
+      ["low","마법 방어력","1",1.3332],["low","마법 증폭력","1",1.3332],
+      ["low","무게 보너스","100",2.6664],["low","물리 방어력","1",1.3332],
+      ["low","물약 회복량","1",2.6664],["low","물약 회복률","1%",2.6664],
+      ["low","원거리 대미지","1",1.3332],["low","원거리 명중","1",1.3332],
+      ["low","원거리 회피력","1",1.3332],["low","원거리 회피력 무시","1",1.3332],
+    ],
+  };
+  // VI 탈태 — 상·중급 NC 공식 확률표가 백열과 동일
+  STAGE_TABLES[5] = STAGE_TABLES[4].map(x => [...x]);
+  // VII 승천 — 2024-01-24 공식 옵션 목록 (치명타 무시, 이동 적중/내성, 증폭 무시 추가 반영 + 백열 분포 근사)
+  STAGE_TABLES[6] = [
+    ...STAGE_TABLES[4].map(x => [...x]),
+    ["high","이동 적중","5%",0.18],["high","이동 내성","5%",0.18],
+    ["high","근거리 치명타 무시","3%",0.18],["high","원거리 치명타 무시","3%",0.18],["high","마법 치명타 무시","3%",0.18],
+    ["high","근거리 증폭 대미지 무시","2%",0.18],["high","원거리 증폭 대미지 무시","2%",0.18],["high","마법 증폭력 무시","2",0.18],
+    ["mid","이동 적중","3%",0.28],["mid","이동 내성","3%",0.28],
+    ["mid","근거리 치명타 무시","1%",0.28],["mid","원거리 치명타 무시","1%",0.28],["mid","마법 치명타 무시","1%",0.28],
+    ["mid","근거리 증폭 대미지 무시","1%",0.28],["mid","원거리 증폭 대미지 무시","1%",0.28],["mid","마법 증폭력 무시","1",0.28],
+  ];
+
+  function buildNormalizedPool(stageId) {
+    const raw = STAGE_TABLES[stageId];
+    const total = raw.reduce((s, r) => s + r[3], 0);
+    return { rows: raw, total };
+  }
+  const POOLS = {};
+  for (let i = 0; i < STAGES.length; i++) POOLS[i] = buildNormalizedPool(i);
+
+  // Audio
+  let soundOn = true;
+  let audioCtx = null;
+  function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function playTone(freq, dur, type = "sine", vol = 0.08, delay = 0) {
+    if (!soundOn) return;
+    try {
+      const ctx = getCtx();
+      const t = ctx.currentTime + delay;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (_) {}
+  }
+  function sfxOpen(isMatch) {
+    playTone(196, 0.14, "triangle", 0.07, 0);
+    playTone(293.66, 0.16, "triangle", 0.06, 0.05);
+    if (isMatch) {
+      playTone(523.25, 0.28, "sine", 0.10, 0.10);
+      playTone(659.25, 0.34, "sine", 0.10, 0.16);
+      playTone(783.99, 0.42, "triangle", 0.09, 0.22);
+    }
+  }
+  function sfxConfirm() {
+    playTone(440, 0.16, "sine", 0.09, 0);
+    playTone(554.37, 0.18, "sine", 0.09, 0.07);
+    playTone(659.25, 0.36, "triangle", 0.11, 0.14);
+  }
+  function sfxClick() { playTone(520, 0.05, "sine", 0.04, 0); }
+
+  // State
+  function emptyStageState() {
+    return {
+      draft: [null, null, null],     // { dragon, grade, stat, val }
+      locks: [false, false, false],
+      confirmed: null,               // { dragon, runes: [...] }
+      tries: 0,
+    };
+  }
+  function makeInitialState() {
+    return {
+      stones: 100000,
+      spent: 0,
+      activeSet: 0,
+      activeStage: 6, // 기본 VII 승천 (스샷과 동일)
+      sets: [
+        STAGES.map(() => emptyStageState()),
+        STAGES.map(() => emptyStageState()),
+      ],
+    };
+  }
+
+  let state = makeInitialState();
+  let autoTimer = null;
+  let toastTimer = null;
+
+  function curStageObj() {
+    return state.sets[state.activeSet][state.activeStage];
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toastMsg");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+  }
+
+  function rollOneRune(stageId) {
+    const dragon = DRAGONS[Math.floor(Math.random() * 4)].key;
+    const pool = POOLS[stageId];
+    let r = Math.random() * pool.total;
+    for (const row of pool.rows) {
+      r -= row[3];
+      if (r <= 0) return { dragon, grade: row[0], stat: row[1], val: row[2] };
+    }
+    const last = pool.rows[pool.rows.length - 1];
+    return { dragon, grade: last[0], stat: last[1], val: last[2] };
+  }
+
+  function stageScore(runes) {
+    if (!runes || runes.length < 3 || runes.some(x => !x)) return 0;
+    const sum = runes.reduce((s, x) => s + GRADE_META[x.grade].score, 0);
+    // 3상=3점, 3중~2상1중=2점, 나머지=1점 (단계당 최대 3점 → 5단계 15점, 7단계 21점)
+    if (sum >= 9) return 3;
+    if (sum >= 6) return 2;
+    return 1;
+  }
+
+  function isDraftAllSameColor(st) {
+    if (!st.draft[0] || !st.draft[1] || !st.draft[2]) return false;
+    return st.draft[0].dragon === st.draft[1].dragon && st.draft[1].dragon === st.draft[2].dragon;
+  }
+
+  function lockCountOf(st) {
+    return st.locks.filter(Boolean).length;
+  }
+
+  function currentOpenCost() {
+    const st = curStageObj();
+    const lc = lockCountOf(st);
+    return STAGES[state.activeStage].costs[Math.min(lc, 2)];
+  }
+
+  function runeSvg(dragonKey, grade) {
+    const d = DRAGON_MAP[dragonKey];
+    const c = d.color;
+    // 인게임 룬 규칙: 하급(날개 없음), 중급(1쌍), 상급(2쌍)
+    const wings = grade === "low"
+      ? ""
+      : grade === "mid"
+        ? `<path d="M13 13 L8 19 L13 25 M31 13 L36 19 L31 25" stroke="${c}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`
+        : `<path d="M13 12 L7 19 L13 26 M31 12 L37 19 L31 26 M8 10 L2 19 L8 28 M36 10 L42 19 L36 28" stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 44 38" width="44" height="38" aria-hidden="true">
+      <defs>
+        <filter id="glow-${dragonKey}" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="1.8" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#glow-${dragonKey})">
+        ${wings}
+        <polygon points="22,4 29,19 22,34 15,19" fill="${c}22" stroke="${c}" stroke-width="2"/>
+        <path d="M22 10 L22 28 M17 16 L27 22 M27 16 L17 22" stroke="#fff7e2" stroke-width="1.35" stroke-linecap="round" opacity="0.9"/>
+      </g>
+    </svg>`;
+  }
+
+  function renderChapters() {
+    const wrap = document.getElementById("chapterList");
+    wrap.innerHTML = "";
+    const setArr = state.sets[state.activeSet];
+    STAGES.forEach((meta, idx) => {
+      const st = setArr[idx];
+      const item = document.createElement("div");
+      item.className = "chapter-item" + (idx === state.activeStage ? " active" : "");
+
+      const displayRunes = st.confirmed ? st.confirmed.runes : st.draft;
+      const dotsHtml = [0,1,2].map(i => {
+        const r = displayRunes[i];
+        return `<span class="mini-dot ${r ? r.dragon : ""}"></span>`;
+      }).join("");
+
+      const detailLines = [0,1,2].map(i => {
+        const r = st.confirmed ? st.confirmed.runes[i] : st.draft[i];
+        if (!r) {
+          return `<div class="chapter-rune-row"><span class="cr-dot"></span><span class="cr-stat">비어있음</span></div>`;
+        }
+        const gm = GRADE_META[r.grade];
+        const locked = !st.confirmed && st.locks[i];
+        return `<div class="chapter-rune-row filled">
+          <span class="cr-dot ${r.dragon}"></span>
+          <span class="cr-grade ${r.grade}">[${gm.short}]</span>
+          <span class="cr-stat">${r.stat} +${r.val}</span>
+          ${locked ? `<span class="cr-lock">🔒</span>` : ""}
+        </div>`;
+      }).join("");
+
+      const scoreBadge = st.confirmed
+        ? `<div class="stage-score-badge">${DRAGON_MAP[st.confirmed.dragon].name} 확정 · ${stageScore(st.confirmed.runes)}점</div>`
+        : "";
+
+      item.innerHTML = `
+        <button class="chapter-head" type="button">
+          <span class="chapter-left">
+            <span class="chapter-diamond"><span>${meta.roman}</span></span>
+            <span class="chapter-name-wrap">
+              <span class="chapter-name">${meta.name}</span>
+              <span class="chapter-lv">Lv.${meta.lv}</span>
+            </span>
+          </span>
+          <span class="chapter-dots">${dotsHtml}<span class="chapter-arrow">${idx === state.activeStage ? "▲" : "▼"}</span></span>
+        </button>
+        <div class="chapter-detail">${detailLines}${scoreBadge}</div>
+      `;
+      item.querySelector(".chapter-head").addEventListener("click", () => {
+        if (autoTimer) stopAuto();
+        sfxClick();
+        state.activeStage = idx;
+        renderAll();
+      });
+      wrap.appendChild(item);
+    });
+  }
+
+  function renderCenter(popMask = [false, false, false]) {
+    const meta = STAGES[state.activeStage];
+    const st = curStageObj();
+    const runes = st.confirmed ? st.confirmed.runes : st.draft;
+    const isConf = !!st.confirmed;
+    const allMatch = isConf || isDraftAllSameColor(st);
+    const lc = lockCountOf(st);
+
+    document.getElementById("stagePill").textContent = `${meta.roman} ${meta.name} · Lv.${meta.lv}`;
+    const badge = document.getElementById("statusBadge");
+    if (isConf) {
+      badge.textContent = `${DRAGON_MAP[st.confirmed.dragon].name} 확정 (${stageScore(st.confirmed.runes)}점)`;
+      badge.className = "status-badge confirmed";
+    } else if (allMatch) {
+      badge.textContent = `동일 색상 달성! (${stageScore(st.draft)}점) · 확정 가능`;
+      badge.className = "status-badge match";
+    } else if (runes.some(Boolean)) {
+      badge.textContent = "색상 불일치";
+      badge.className = "status-badge";
+    } else {
+      badge.textContent = "미개안";
+      badge.className = "status-badge";
+    }
+
+    const aura = document.getElementById("eyeAura");
+    const stageEl = document.getElementById("centerStage");
+    stageEl.classList.toggle("all-match", allMatch);
+    if (allMatch && runes[0]) {
+      aura.className = `eye-aura show ${runes[0].dragon}` + (popMask.some(Boolean) ? " pulse" : "");
+    } else {
+      aura.className = "eye-aura";
+    }
+
+    const slotsEl = document.getElementById("runeSlots");
+    slotsEl.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      const r = runes[i];
+      const card = document.createElement("div");
+      const locked = !isConf && st.locks[i];
+      card.className = "rune-card" + (r ? ` ${r.dragon}` : "") + (locked ? " locked" : "") + (popMask[i] ? " pop" : "");
+      if (!r) {
+        card.innerHTML = `<div class="rune-empty-text">◆ 비어있음</div>
+          <button class="lock-btn" type="button" disabled>잠금</button>`;
+      } else {
+        const d = DRAGON_MAP[r.dragon];
+        const gm = GRADE_META[r.grade];
+        card.innerHTML = `
+          <div class="rune-sigil">${runeSvg(r.dragon, r.grade)}</div>
+          <div class="rune-dragon-tag ${r.dragon}">${d.name}</div>
+          <div class="rune-grade-tag ${r.grade}">${gm.label}</div>
+          <div class="rune-stat-text">${r.stat}<br>+${r.val}</div>
+          <button class="lock-btn ${locked ? "on" : ""}" type="button" ${isConf ? "disabled" : ""}>${locked ? "🔒 잠금 중" : "🔓 잠금"}</button>
+        `;
+        const lb = card.querySelector(".lock-btn");
+        if (!isConf) {
+          lb.addEventListener("click", () => {
+            if (autoTimer) stopAuto();
+            if (!st.locks[i] && lockCountOf(st) >= 2) {
+              showToast("최대 2개까지만 잠글 수 있어요!");
+              return;
+            }
+            sfxClick();
+            st.locks[i] = !st.locks[i];
+            renderAll();
+          });
+        }
+      }
+      slotsEl.appendChild(card);
+    }
+
+    const cost = currentOpenCost();
+    document.getElementById("openCost").textContent = cost.toLocaleString();
+    document.getElementById("costEst").textContent = meta.est ? " (추정)" : "";
+    document.getElementById("openBtn").disabled = isConf || !!autoTimer;
+    document.getElementById("confirmBtn").disabled = isConf || !allMatch || !!autoTimer;
+    document.getElementById("autoBtn").disabled = isConf;
+    document.getElementById("resetStageBtn").style.display = isConf ? "inline-block" : "none";
+    document.getElementById("triesCount").textContent = st.tries.toLocaleString();
+    document.getElementById("lockCount").textContent = lc;
+
+    document.querySelectorAll(".set-btn").forEach(b => {
+      b.classList.toggle("active", Number(b.dataset.set) === state.activeSet);
+    });
+    document.getElementById("activeSetLabel").textContent = `SET ${state.activeSet + 1}`;
+  }
+
+  function renderRightPanel() {
+    const setArr = state.sets[state.activeSet];
+    const countMap = { vala: 0, lind: 0, fafu: 0, anta: 0 };
+    const scoreMap = { vala: 0, lind: 0, fafu: 0, anta: 0 };
+    const statSum = {};
+
+    setArr.forEach(st => {
+      if (!st.confirmed) return;
+      const d = st.confirmed.dragon;
+      countMap[d]++;
+      scoreMap[d] += stageScore(st.confirmed.runes);
+      st.confirmed.runes.forEach(r => {
+        const isPct = String(r.val).endsWith("%");
+        const num = parseFloat(r.val);
+        const key = `${r.stat}__${isPct ? "%" : ""}`;
+        statSum[key] = (statSum[key] || 0) + num;
+      });
+    });
+
+    // Resonance: 3개 이상 동일 속성
+    const activeRes = DRAGONS.filter(d => countMap[d.key] >= 3);
+    const resBox = document.getElementById("resonanceBox");
+    if (activeRes.length === 0) {
+      resBox.innerHTML = `<div class="res-empty">적용 중인 공명 효과가 없습니다.<br><span style="font-size:10.5px;">(동일 속성 3단계 이상 확정 시 발동)</span></div>`;
+    } else {
+      resBox.innerHTML = activeRes.map(d => {
+        const sc = scoreMap[d.key];
+        const tbl = RESONANCE[d.key];
+        let info = tbl[sc];
+        if (!info) {
+          // 16~18점 중간 구간 보간 안내
+          if (sc >= 16 && sc <= 18) info = [`${d.name} 공명 ${sc}점`, `공격 적중 시 추가 피해 + 대상 ${d.debuff} 감소 (16~18점 구간)`];
+          else if (sc > 21) info = tbl[21];
+          else info = tbl[3];
+        }
+        return `<div style="margin-bottom:8px;">
+          <div class="res-title ${d.key}">${info[0]}</div>
+          <div class="res-score">${d.name} ${countMap[d.key]}단계 · 공명 점수 ${sc}점</div>
+          <div style="color:var(--text);font-size:11.5px;">${info[1]}</div>
+        </div>`;
+      }).join("");
+    }
+
+    document.getElementById("colorCountList").innerHTML = DRAGONS.map(d => `
+      <div class="cc-row">
+        <span class="cc-left"><span class="cc-dot ${d.key}"></span><span>${d.name}</span></span>
+        <span style="color:${countMap[d.key] >= 3 ? "var(--gold-bright)" : "var(--muted)"};font-weight:700;">${countMap[d.key]}단계 · ${scoreMap[d.key]}점</span>
+      </div>
+    `).join("");
+
+    const sumEl = document.getElementById("summaryList");
+    const keys = Object.keys(statSum).sort();
+    if (keys.length === 0) {
+      sumEl.innerHTML = `<div class="res-empty" style="padding:8px 0;">확정된 마안이 없습니다.</div>`;
+    } else {
+      sumEl.innerHTML = keys.map(k => {
+        const [name, unit] = k.split("__");
+        return `<div class="sum-row"><span>${name}</span><span class="sum-val">+${statSum[k]}${unit}</span></div>`;
+      }).join("");
+    }
+  }
+
+  function renderHeader() {
+    document.getElementById("stoneCount").textContent = state.stones.toLocaleString();
+    document.getElementById("spentCount").textContent = state.spent.toLocaleString();
+    document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  }
+
+  function renderAll(popMask) {
+    renderHeader();
+    renderChapters();
+    renderCenter(popMask);
+    renderRightPanel();
+  }
+
+  function performOpen(silentAuto = false) {
+    const st = curStageObj();
+    if (st.confirmed) return false;
+    const cost = currentOpenCost();
+    if (state.stones < cost) {
+      showToast("용마석이 부족해요! +10만 충전을 눌러 주세요.");
+      if (autoTimer) stopAuto();
+      return false;
+    }
+    state.stones -= cost;
+    state.spent += cost;
+    st.tries++;
+
+    const popMask = [false, false, false];
+    for (let i = 0; i < 3; i++) {
+      if (!st.locks[i] || !st.draft[i]) {
+        st.draft[i] = rollOneRune(state.activeStage);
+        popMask[i] = true;
+      }
+    }
+    const matched = isDraftAllSameColor(st);
+    if (!silentAuto) {
+      const stageEl = document.getElementById("centerStage");
+      stageEl.classList.remove("rolling");
+      void stageEl.offsetWidth;
+      stageEl.classList.add("rolling");
+      setTimeout(() => stageEl.classList.remove("rolling"), 480);
+      sfxOpen(matched);
+    }
+    if (matched) {
+      showToast(`✨ ${DRAGON_MAP[st.draft[0].dragon].name} 3룬 일치! 확정 가능!`);
+    }
+    renderAll(popMask);
+    return matched;
+  }
+
+  function stopAuto() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    const btn = document.getElementById("autoBtn");
+    btn.classList.remove("running");
+    btn.textContent = "자동 개안";
+    renderCenter();
+  }
+
+  function toggleAuto() {
+    if (autoTimer) { stopAuto(); return; }
+    const st = curStageObj();
+    if (st.confirmed) return;
+    const btn = document.getElementById("autoBtn");
+    btn.classList.add("running");
+    btn.textContent = "중지";
+    let steps = 0;
+    const maxSteps = 200;
+    autoTimer = setInterval(() => {
+      steps++;
+      const matched = performOpen(true);
+      if (matched) {
+        sfxOpen(true);
+        stopAuto();
+        return;
+      }
+      if (steps >= maxSteps || state.stones < currentOpenCost()) {
+        if (steps >= maxSteps) showToast("자동 개안 200회 도달로 중지했어요.");
+        stopAuto();
+      }
+    }, 65);
+  }
+
+  // Probability modal
+  let curGradeFilter = "all";
+  function renderProbModal() {
+    const meta = STAGES[state.activeStage];
+    const pool = POOLS[state.activeStage];
+    document.getElementById("probTitle").textContent = `${meta.roman} ${meta.name} 확률표`;
+    document.getElementById("probNote").textContent = `${meta.dataNote} · 4개 속성(발라카스·린드비오르·파푸리온·안타라스) 등장 확률은 각 25% 동일합니다. · 용마석 [0/1/2잠금]: ${meta.costs.join(" / ")}개`;
+    const rows = curGradeFilter === "all" ? pool.rows : pool.rows.filter(r => r[0] === curGradeFilter);
+    document.getElementById("probTbody").innerHTML = rows.map(r => {
+      const gm = GRADE_META[r[0]];
+      const pct = (r[3] / pool.total * 100).toFixed(4);
+      return `<tr>
+        <td style="font-weight:800;color:var(--grade-${r[0]});">${gm.label}</td>
+        <td>${r[1]}</td>
+        <td>+${r[2]}</td>
+        <td>${pct}%</td>
+      </tr>`;
+    }).join("");
+  }
+
+  // Events
+  document.getElementById("openBtn").addEventListener("click", () => performOpen(false));
+  document.getElementById("autoBtn").addEventListener("click", toggleAuto);
+  document.getElementById("confirmBtn").addEventListener("click", () => {
+    const st = curStageObj();
+    if (st.confirmed || !isDraftAllSameColor(st)) return;
+    st.confirmed = {
+      dragon: st.draft[0].dragon,
+      runes: st.draft.map(r => ({ ...r })),
+    };
+    st.locks = [false, false, false];
+    sfxConfirm();
+    showToast(`${STAGES[state.activeStage].name} · ${DRAGON_MAP[st.confirmed.dragon].name} 확정!`);
+    renderAll([true, true, true]);
+  });
+  document.getElementById("resetStageBtn").addEventListener("click", () => {
+    if (autoTimer) stopAuto();
+    const st = curStageObj();
+    st.confirmed = null;
+    st.draft = [null, null, null];
+    st.locks = [false, false, false];
+    sfxClick();
+    showToast("현재 단계를 초기화했어요.");
+    renderAll();
+  });
+  document.getElementById("refillBtn").addEventListener("click", () => {
+    state.stones += 100000;
+    sfxClick();
+    showToast("용마석 100,000개 충전!");
+    renderHeader();
+  });
+  document.getElementById("restartBtn").addEventListener("click", () => {
+    if (autoTimer) stopAuto();
+    state = makeInitialState();
+    sfxClick();
+    showToast("처음부터 다시 시작합니다.");
+    renderAll();
+  });
+  document.getElementById("soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    renderHeader();
+  });
+  document.querySelectorAll(".set-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      if (autoTimer) stopAuto();
+      sfxClick();
+      state.activeSet = Number(b.dataset.set);
+      renderAll();
+    });
+  });
+  document.getElementById("probBtn").addEventListener("click", () => {
+    renderProbModal();
+    document.getElementById("probModal").classList.add("open");
+  });
+  document.getElementById("closeProbBtn").addEventListener("click", () => {
+    document.getElementById("probModal").classList.remove("open");
+  });
+  document.getElementById("probModal").addEventListener("click", (e) => {
+    if (e.target.id === "probModal") e.target.classList.remove("open");
+  });
+  document.querySelectorAll(".grade-tab").forEach(t => {
+    t.addEventListener("click", () => {
+      curGradeFilter = t.dataset.g;
+      document.querySelectorAll(".grade-tab").forEach(x => x.classList.toggle("active", x === t));
+      renderProbModal();
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
