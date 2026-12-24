@@ -904,6 +904,69 @@
   .prob-table th { color: var(--gold); font-size: 11.5px; }
   .prob-table td:last-child, .prob-table th:last-child { text-align: right; }
 
+  /* Auto-open settings modal */
+  .auto-group {
+    margin-bottom: 13px;
+  }
+  .auto-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .opt-pill {
+    border: 1px solid rgba(196,159,98,0.28);
+    background: rgba(28,23,18,0.92);
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .14s;
+  }
+  .opt-pill.active {
+    color: #fff7e2;
+    border-color: var(--gold-bright);
+    background: rgba(196,159,98,0.28);
+    box-shadow: 0 0 10px rgba(224,189,125,0.22);
+  }
+  .opt-pill.vala.active { border-color: var(--vala); background: rgba(229,72,77,0.26); color: #fecaca; }
+  .opt-pill.lind.active { border-color: var(--lind); background: rgba(48,164,108,0.26); color: #bbf7d0; }
+  .opt-pill.fafu.active { border-color: var(--fafu); background: rgba(59,130,246,0.26); color: #bfdbfe; }
+  .opt-pill.anta.active { border-color: var(--anta); background: rgba(234,179,8,0.26); color: #fef08a; }
+  .auto-select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(196,159,98,0.34);
+    background: #120f0c;
+    color: var(--text);
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+  .auto-start-btn {
+    width: 100%;
+    border: 1.5px solid var(--gold-bright);
+    background: linear-gradient(180deg, rgba(164,126,64,0.92), rgba(92,66,30,0.96));
+    color: #fff8e6;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 4px;
+  }
+  .auto-start-btn:hover { filter: brightness(1.08); }
+
   /* Responsive Mobile (iPhone Safari safe) */
   @media (max-width: 900px) {
     .page {
@@ -1208,6 +1271,62 @@
       </aside>
     </section>
   </main>
+</div>
+
+<!-- Auto-open Settings Modal -->
+<div class="modal-backdrop" id="autoModal" role="dialog" aria-modal="true" aria-labelledby="autoTitle">
+  <div class="modal-card" style="width:min(440px,100%);">
+    <div class="modal-head">
+      <h2 id="autoTitle">자동 개안 조건 설정</h2>
+      <button class="icon-btn" id="closeAutoBtn" type="button">닫기</button>
+    </div>
+    <div class="modal-body">
+      <div class="auto-group">
+        <span class="auto-label">목표 속성 (색상)</span>
+        <div class="pill-row" id="autoDragonPills">
+          <button class="opt-pill active" type="button" data-d="any">상관없음</button>
+          <button class="opt-pill vala" type="button" data-d="vala">발라카스</button>
+          <button class="opt-pill lind" type="button" data-d="lind">린드비오르</button>
+          <button class="opt-pill fafu" type="button" data-d="fafu">파푸리온</button>
+          <button class="opt-pill anta" type="button" data-d="anta">안타라스</button>
+        </div>
+      </div>
+
+      <div class="auto-group">
+        <span class="auto-label">최소 등급 (잠금 안 한 칸 기준)</span>
+        <div class="pill-row" id="autoGradePills">
+          <button class="opt-pill active" type="button" data-g="1">상관없음 (하급↑)</button>
+          <button class="opt-pill" type="button" data-g="2">중급↑</button>
+          <button class="opt-pill" type="button" data-g="3">상급만</button>
+        </div>
+      </div>
+
+      <div class="auto-group">
+        <span class="auto-label">정지 조건</span>
+        <div class="pill-row" id="autoModePills">
+          <button class="opt-pill active" type="button" data-m="all">3룬 전부 조건 일치</button>
+          <button class="opt-pill" type="button" data-m="one">1칸이라도 조건 뜨면 정지</button>
+        </div>
+      </div>
+
+      <div class="auto-group">
+        <label class="auto-label" for="autoStatSelect">원하는 옵션 포함 (선택)</label>
+        <select class="auto-select" id="autoStatSelect"></select>
+      </div>
+
+      <div class="auto-group">
+        <span class="auto-label">최대 시도 횟수</span>
+        <div class="pill-row" id="autoMaxPills">
+          <button class="opt-pill" type="button" data-max="200">200회</button>
+          <button class="opt-pill active" type="button" data-max="500">500회</button>
+          <button class="opt-pill" type="button" data-max="1000">1,000회</button>
+          <button class="opt-pill" type="button" data-max="5000">5,000회</button>
+        </div>
+      </div>
+
+      <button class="auto-start-btn" id="startAutoBtn" type="button">자동 개안 시작</button>
+    </div>
+  </div>
 </div>
 
 <!-- Probability Modal -->
@@ -1650,6 +1769,54 @@
   let state = makeInitialState();
   let autoTimer = null;
   let toastTimer = null;
+  const autoCfg = {
+    dragon: "any",   // any | vala | lind | fafu | anta
+    minGrade: 1,     // 1(low+) | 2(mid+) | 3(high)
+    mode: "all",     // all | one
+    stat: "any",     // any | stat name
+    maxSteps: 500,
+  };
+
+  function populateAutoStats() {
+    const sel = document.getElementById("autoStatSelect");
+    const stats = Array.from(new Set(POOLS[state.activeStage].rows.map(r => r[1]))).sort((a, b) => a.localeCompare(b, "ko"));
+    const prev = autoCfg.stat;
+    sel.innerHTML = `<option value="any">상관없음 (옵션 무관)</option>` +
+      stats.map(s => `<option value="${s}">${s}</option>`).join("");
+    if (prev !== "any" && stats.includes(prev)) sel.value = prev;
+    else { sel.value = "any"; autoCfg.stat = "any"; }
+  }
+
+  function runeMatchesCond(r, cfg) {
+    if (!r) return false;
+    if (cfg.dragon !== "any" && r.dragon !== cfg.dragon) return false;
+    if (GRADE_META[r.grade].score < cfg.minGrade) return false;
+    if (cfg.stat !== "any" && r.stat !== cfg.stat) return false;
+    return true;
+  }
+
+  function checkAutoHit(st, cfg) {
+    const d = st.draft;
+    if (d.some(x => !x)) return false;
+    if (cfg.mode === "one") {
+      // Newly rolled (unlocked) slots: stop if any matches dragon + minGrade + stat
+      for (let i = 0; i < 3; i++) {
+        if (st.locks[i]) continue;
+        if (runeMatchesCond(d[i], cfg)) return true;
+      }
+      return false;
+    }
+    // mode === "all": all 3 runes must share same color (+ target dragon if set),
+    // and unlocked runes must meet minGrade (+ at least one rune has desired stat if set)
+    if (!isDraftAllSameColor(st)) return false;
+    if (cfg.dragon !== "any" && d[0].dragon !== cfg.dragon) return false;
+    for (let i = 0; i < 3; i++) {
+      if (st.locks[i]) continue;
+      if (GRADE_META[d[i].grade].score < cfg.minGrade) return false;
+    }
+    if (cfg.stat !== "any" && !d.some(r => r.stat === cfg.stat)) return false;
+    return true;
+  }
 
   function curStageObj() {
     return state.sets[state.activeSet][state.activeStage];
@@ -1992,24 +2159,50 @@
     if (autoTimer) { stopAuto(); return; }
     const st = curStageObj();
     if (st.confirmed) return;
+    populateAutoStats();
+    document.getElementById("autoModal").classList.add("open");
+  }
+
+  function startAutoWithConfig() {
+    document.getElementById("autoModal").classList.remove("open");
+    const st = curStageObj();
+    if (st.confirmed) return;
+    if (autoCfg.mode === "one" && st.locks.filter(Boolean).length >= 3) {
+      showToast("모든 칸이 잠겨 있어요!");
+      return;
+    }
     const btn = document.getElementById("autoBtn");
     btn.classList.add("running");
     btn.textContent = "중지";
     let steps = 0;
-    const maxSteps = 200;
+    const cfg = { ...autoCfg };
+    const batch = cfg.maxSteps >= 1000 ? 10 : cfg.maxSteps >= 500 ? 4 : 1;
     autoTimer = setInterval(() => {
-      steps++;
-      const matched = performOpen(true);
-      if (matched) {
-        sfxOpen(true);
-        stopAuto();
-        return;
+      for (let b = 0; b < batch; b++) {
+        steps++;
+        if (state.stones < currentOpenCost()) {
+          showToast("용마석이 부족해 자동 개안을 중지했어요.");
+          stopAuto();
+          return;
+        }
+        performOpen(true);
+        if (checkAutoHit(st, cfg)) {
+          sfxOpen(true);
+          const label = cfg.mode === "one" ? "목표 룬 등장! 잠그고 계속 돌려 보세요" : "설정 조건 달성!";
+          showToast(`✨ ${steps}회 만에 ${label}`);
+          stopAuto();
+          return;
+        }
+        if (steps >= cfg.maxSteps) {
+          showToast(`자동 개안 ${cfg.maxSteps.toLocaleString()}회 도달로 중지했어요.`);
+          stopAuto();
+          return;
+        }
       }
-      if (steps >= maxSteps || state.stones < currentOpenCost()) {
-        if (steps >= maxSteps) showToast("자동 개안 200회 도달로 중지했어요.");
-        stopAuto();
-      }
-    }, 65);
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = `자동 개안 중... ${steps.toLocaleString()} / ${cfg.maxSteps.toLocaleString()}회`;
+      toast.classList.add("show");
+    }, 35);
   }
 
   // Probability modal
@@ -2082,6 +2275,41 @@
       renderAll();
     });
   });
+  document.getElementById("autoModal").addEventListener("click", (e) => {
+    if (e.target.id === "autoModal") e.target.classList.remove("open");
+  });
+  document.getElementById("closeAutoBtn").addEventListener("click", () => {
+    document.getElementById("autoModal").classList.remove("open");
+  });
+  document.querySelectorAll("#autoDragonPills .opt-pill").forEach(p => {
+    p.addEventListener("click", () => {
+      autoCfg.dragon = p.dataset.d;
+      document.querySelectorAll("#autoDragonPills .opt-pill").forEach(x => x.classList.toggle("active", x === p));
+    });
+  });
+  document.querySelectorAll("#autoGradePills .opt-pill").forEach(p => {
+    p.addEventListener("click", () => {
+      autoCfg.minGrade = Number(p.dataset.g);
+      document.querySelectorAll("#autoGradePills .opt-pill").forEach(x => x.classList.toggle("active", x === p));
+    });
+  });
+  document.querySelectorAll("#autoModePills .opt-pill").forEach(p => {
+    p.addEventListener("click", () => {
+      autoCfg.mode = p.dataset.m;
+      document.querySelectorAll("#autoModePills .opt-pill").forEach(x => x.classList.toggle("active", x === p));
+    });
+  });
+  document.getElementById("autoStatSelect").addEventListener("change", (e) => {
+    autoCfg.stat = e.target.value;
+  });
+  document.querySelectorAll("#autoMaxPills .opt-pill").forEach(p => {
+    p.addEventListener("click", () => {
+      autoCfg.maxSteps = Number(p.dataset.max);
+      document.querySelectorAll("#autoMaxPills .opt-pill").forEach(x => x.classList.toggle("active", x === p));
+    });
+  });
+  document.getElementById("startAutoBtn").addEventListener("click", startAutoWithConfig);
+
   document.getElementById("probBtn").addEventListener("click", () => {
     renderProbModal();
     document.getElementById("probModal").classList.add("open");
