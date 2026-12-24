@@ -1192,6 +1192,10 @@
     elapsed = 0; hp = 5; maxHp = 5; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
+    if (selectedDiff === "hell") {
+      talismanFrags = 50;
+      pendingSkillBooks = 5;
+    }
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; kingFlash = 0; lvDelayTimer = 0;
