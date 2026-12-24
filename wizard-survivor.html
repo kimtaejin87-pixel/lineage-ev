@@ -828,21 +828,48 @@
     imgs[k] = im;
   });
 
-  // Leaderboard Top 5
+  // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
+  const FB_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/ranks.json";
+  function sortTop5(arr) {
+    return arr
+      .filter(r => r && typeof r.time === "number" && typeof r.kills === "number")
+      .sort((a, b) => ((b.clear || 0) - (a.clear || 0)) || (b.time - a.time) || (b.kills - a.kills))
+      .slice(0, 5);
+  }
   function loadRanks() {
     try {
       const a = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
       return Array.isArray(a) ? a : [];
     } catch (e) { return []; }
   }
+  async function syncGlobalRanks(targetIds = ["titleRanks"]) {
+    try {
+      const res = await fetch(FB_RANKS_URL, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || typeof data !== "object") return;
+      const list = sortTop5(Object.values(data));
+      try { localStorage.setItem(RANK_KEY, JSON.stringify(list)); } catch (e) {}
+      for (const tid of targetIds) renderRankList(tid, list);
+    } catch (e) {}
+  }
   function saveRank(entry) {
     const arr = loadRanks();
     arr.push(entry);
-    arr.sort((a, b) => (b.clear - a.clear) || (b.time - a.time) || (b.kills - a.kills));
-    const top = arr.slice(0, 5);
+    const top = sortTop5(arr);
     try { localStorage.setItem(RANK_KEY, JSON.stringify(top)); } catch (e) {}
+    // Push live to shared Firebase Realtime Database & refresh global TOP 5!
+    fetch(FB_RANKS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...entry, ts: Date.now() }),
+    })
+      .then(() => syncGlobalRanks(["titleRanks", "endRanks"]))
+      .catch(() => {});
     return top;
   }
+  // Load latest global rankings immediately on page open!
+  syncGlobalRanks(["titleRanks"]);
   function fmtTime(sec) {
     const s = Math.max(0, Math.floor(sec));
     const m = Math.floor(s / 60);
