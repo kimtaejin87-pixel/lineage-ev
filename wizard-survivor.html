@@ -440,7 +440,7 @@
   <div class="hud" id="hud" style="display:none;">
     <div class="exp-bar">
       <div class="exp-fill" id="expFill"></div>
-      <div class="exp-txt" id="expTxt">LV.1 · 0%</div>
+      <div class="exp-txt" id="expTxt">LV.1</div>
     </div>
     <div class="hud-row">
       <div class="hearts" id="hearts"></div>
@@ -472,7 +472,7 @@
         <div class="rank-title">순위표 TOP 5</div>
         <div id="rankList"></div>
       </div>
-      <div class="title-hint">화면 터치 드래그로 이동 (PC: 방향키 / WASD) · 15분 최종보스 처치 시 클리어!</div>
+      <div class="title-hint">화면 터치 드래그로 이동 (PC: 방향키 / WASD)</div>
     </div>
   </div>
 
@@ -596,14 +596,14 @@
 
   // 8 Upgrades (3 Items + 5 Skills), each Lv.1 ~ Lv.5 (MAX = 40 picks -> Lv.41)
   const UPGRADES = [
-    { id: "angel_staff", kind: "item", short: "천사지팡이", name: "천사의 지팡이", icon: "지팡이", desc: lv => `턴언데드 2회 시전 확률 ${lv * 10}%` },
-    { id: "mage_robe",   kind: "item", short: "마법사로브", name: "마법사의 로브", icon: "로브",   desc: lv => `회피 확률 ${lv * 5}%` },
-    { id: "blood_ring",  kind: "item", short: "피의반지",   name: "피의 반지",     icon: "반지",   desc: lv => `턴언데드 성공률 +${lv * 5}%` },
-    { id: "enchant_acc", kind: "skill", short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: lv => `턴언데드 성공률 +${lv * 5}%` },
-    { id: "adv_spirit",  kind: "skill", short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: lv => `시전 속도 +${lv * 10}%` },
-    { id: "holy_walk",   kind: "skill", short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: lv => `이동 속도 +${lv * 10}%` },
-    { id: "immune_harm", kind: "skill", short: "이뮨투함",  name: "이뮨 투 함",      icon: "회피", desc: lv => `회피 확률 ${lv * 5}%` },
-    { id: "rec_barrier", kind: "skill", short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: lv => `피해 무효 확률 ${lv * 10}%` },
+    { id: "angel_staff", kind: "item", short: "천사지팡이", name: "천사의 지팡이", icon: "지팡이", desc: () => "턴언데드 2회 시전 확률 상승" },
+    { id: "mage_robe",   kind: "item", short: "마법사로브", name: "마법사의 로브", icon: "로브",   desc: () => "회피 확률 상승" },
+    { id: "blood_ring",  kind: "item", short: "피의반지",   name: "피의 반지",     icon: "반지",   desc: () => "턴언데드 성공률 상승" },
+    { id: "enchant_acc", kind: "skill", short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: () => "턴언데드 성공률 상승" },
+    { id: "adv_spirit",  kind: "skill", short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: () => "시전 속도 상승" },
+    { id: "holy_walk",   kind: "skill", short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
+    { id: "immune_harm", kind: "skill", short: "이뮨투함",  name: "이뮨 투 함",      icon: "회피", desc: () => "회피 확률 상승" },
+    { id: "rec_barrier", kind: "skill", short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 확률 상승" },
   ];
 
   // Boss schedule: 3, 6, 9, 12 min mini-bosses + 15 min final boss
@@ -954,7 +954,7 @@
     const need = expNeed(lv);
     const pct = Math.min(100, Math.floor((exp / need) * 100));
     document.getElementById("expFill").style.width = `${pct}%`;
-    document.getElementById("expTxt").textContent = `LV.${lv} · ${pct}% (턴 ${Math.round(turnChance() * 100)}%)`;
+    document.getElementById("expTxt").textContent = `LV.${lv}`;
     document.getElementById("hearts").innerHTML = Array.from({ length: 5 }, (_, i) =>
       `<span class="${i < hp ? "" : "lost"}">❤️</span>`
     ).join("");
