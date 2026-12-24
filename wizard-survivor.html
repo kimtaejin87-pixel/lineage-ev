@@ -1761,25 +1761,50 @@
   document.getElementById("kingFab").addEventListener("click", () => {
     if (mode !== "play" || kingTuCd > 0) return;
     kingTuCd = 60;
-    kingFlash = 0.45;
-    shake = 14;
+    kingFlash = 0.50;
+    shake = 16;
     sfx.lvup();
-    sfx.whip();
+    sfx.pop();
     showToast("왕 턴 언데드!!");
-    // Cast Turn Undead simultaneously on EVERY mob currently on the map (100% guaranteed!)
-    const snapshot = [...mobs];
-    for (const m of snapshot) {
-      whips.push({
-        tx: m.x, ty: m.y - 18,
-        targetId: m.id,
-        hit: true,
-        t: 0,
-        wrapDur: 0.16,
-        holdEnd: 0.30,
-        resolved: false,
-        isChain: true, // prevent runaway chain lag across 200+ mobs
-      });
+    const tier = curTuTier();
+    let totalExp = 0;
+    const survivors = [];
+    for (const m of mobs) {
+      const mx = m.x, my = m.y;
+      if (m.isBoss) {
+        m.hp -= 1;
+        m.hitFlash = 0.25;
+        pops.push({ ring: true, x: mx, y: my - 16, r: 12, maxR: 56, life: 0.28, maxLife: 0.28, color: tier.color });
+        if (m.hp <= 0) {
+          kills++;
+          texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+          if (m.isFinal) { finishGame(true); return; }
+          totalExp += m.exp || 8;
+          showBossRewardModal();
+        } else {
+          survivors.push(m);
+        }
+      } else {
+        // Instant 100% kill on every regular mob across the whole map!
+        kills++;
+        totalExp += m.exp || 1;
+        if (pops.length < 90) {
+          pops.push({ ring: true, x: mx, y: my - 16, r: 8, maxR: 34, life: 0.24, maxLife: 0.24, color: tier.color });
+        }
+        if (Math.random() < 0.22 && drops.length < 40) {
+          drops.push({ type: "frag", x: mx + (Math.random() - 0.5) * 14, y: my + (Math.random() - 0.5) * 10, bob: Math.random() * 6.28 });
+        }
+        if (Math.random() < 0.01 && drops.length < 48) {
+          drops.push({ type: "book", x: mx + (Math.random() - 0.5) * 16, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+        }
+        if (Math.random() < 0.01 && potions.length < 12) {
+          potions.push({ x: mx, y: my, bob: Math.random() * 6.28 });
+        }
+      }
     }
+    mobs = survivors;
+    whips = [];
+    if (totalExp > 0) addExp(totalExp);
     syncHUD();
   });
   document.getElementById("specFab").addEventListener("click", () => {
