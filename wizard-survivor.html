@@ -1151,7 +1151,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 109;
+  const APP_VER = 110;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1351,8 +1351,8 @@
     { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
     { id: "immune_harm", kind: "skill", maxLv: 5, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: () => "피격 데미지 -10%/Lv 감소" },
     { id: "rec_barrier", kind: "skill", maxLv: 5, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 +5%/Lv 상승" },
-    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: lv => lv <= 1 ? "맵 전체 즉사 습득 (쿨 55초)" : `왕 턴 쿨타임 ${Math.max(6, 55 - (lv - 1))}초` },
-    { id: "telekinesis", kind: "skill", maxLv: 5, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
+    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: lv => lv <= 1 ? "맵 전체 즉사 습득 (쿨 55초)" : `왕 턴 쿨타임 ${Math.max(12, 55 - (lv - 1))}초` },
+    { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 1 + Math.floor(((lv - 1) / 49) * 4); const mx = 2 + Math.round(((lv - 1) / 49) * 28); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
   ];
   const gMaxLv = u => u.maxLv || 5;
