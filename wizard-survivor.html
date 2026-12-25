@@ -1105,7 +1105,7 @@
         <span style="color:#475569;">|</span>
         <span style="color:#94a3b8;">글 0개</span>
       </div>
-      <div style="font-size:11.5px;font-weight:900;color:#fef08a;text-align:center;background:rgba(120,53,15,0.45);border:1px solid rgba(250,204,21,0.55);border-radius:8px;padding:4px 8px;">🎁 첫 한줄평 작성 시 10,000G 즉시 지급! (1회)</div>
+      <div style="font-size:11.5px;font-weight:900;color:#fef08a;text-align:center;background:rgba(120,53,15,0.45);border:1px solid rgba(250,204,21,0.55);border-radius:8px;padding:4px 8px;">🎁 첫 한줄평 작성 시 1,000,000G 즉시 지급! (1회)</div>
       <div style="display:flex;gap:6px;">
         <input id="fbMsgInput" type="text" maxlength="120" placeholder="솔직한 한줄평 / 개선 의견 (2~120자)" style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1.5px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;font-weight:700;" />
         <button id="fbSubmitBtn" type="button" style="font:inherit;padding:8px 12px;border-radius:8px;border:1.5px solid #38bdf8;background:#0369a1;color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">등록</button>
@@ -1247,7 +1247,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 186;
+  const APP_VER = 187;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5960,7 +5960,7 @@
       if (!localStorage.getItem(rewardKey)) {
         localStorage.setItem(rewardKey, "1");
         if (typeof meta === "object" && meta) {
-          meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + 10000;
+          meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + 1000000;
           if (typeof saveMetaLocal === "function") saveMetaLocal();
           const tg = document.getElementById("titleGoldAmt");
           if (tg) tg.textContent = meta.gold.toLocaleString();
@@ -5968,7 +5968,7 @@
           if (eg) eg.textContent = meta.gold.toLocaleString();
           if (typeof pushCloudMeta === "function") pushCloudMeta();
         }
-        if (stEl) stEl.textContent = "🎁 등록 완료! 첫 한줄평 보상 +10,000G 지급!";
+        if (stEl) stEl.textContent = "🎁 등록 완료! 첫 한줄평 보상 +1,000,000G 지급!";
       } else {
         if (stEl) stEl.textContent = "등록 완료!";
       }
