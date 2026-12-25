@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 126;
+  const APP_VER = 127;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3559,7 +3559,8 @@
     }
     return false;
   }
-  function resolveObstacles(ent, entR) {
+  function resolveObstacles(ent, entR, outNorm = null) {
+    let hit = false;
     const gx0 = Math.floor(ent.x / OBS_CELL);
     const gy0 = Math.floor(ent.y / OBS_CELL);
     for (let gy = gy0 - 1; gy <= gy0 + 1; gy++) {
@@ -3575,6 +3576,8 @@
           const push = minD - d;
           ent.x += (dx / d) * push;
           ent.y += (dy / d) * push;
+          hit = true;
+          if (outNorm) { outNorm.x += dx / d; outNorm.y += dy / d; }
         }
       }
     }
@@ -3583,9 +3586,16 @@
     for (let wy = wy0 - 1; wy <= wy0 + 1; wy++) {
       for (let wx = wx0 - 1; wx <= wx0 + 1; wx++) {
         const ws = getMazeWalls(wx, wy);
-        for (const w of ws) pushOutRect(ent, entR, w);
+        for (const w of ws) {
+          const bx = ent.x, by = ent.y;
+          if (pushOutRect(ent, entR, w)) {
+            hit = true;
+            if (outNorm) { outNorm.x += ent.x - bx; outNorm.y += ent.y - by; }
+          }
+        }
       }
     }
+    return hit;
   }
 
   function update(dt) {
@@ -4055,7 +4065,38 @@
           }
         }
       }
-      resolveObstacles(m, m.isBoss ? 24 : 13);
+      if ((m.phaseT || 0) > 0) {
+        m.phaseT -= dt;
+      } else {
+        const wn = { x: 0, y: 0 };
+        const hitW = resolveObstacles(m, m.isBoss ? 24 : 13, wn);
+        if (hitW && !m.isGoblin) {
+          const wl = Math.hypot(wn.x, wn.y) || 1;
+          const nx = wn.x / wl, ny = wn.y / wl;
+          // Tangent vector along wall
+          let tx = -ny, ty = nx;
+          if (!m.slideT || m.slideT <= 0) {
+            // Pick tangent side aligned with player direction (or random tie-break)
+            const dot = tx * dx + ty * dy;
+            m.slideSign = Math.abs(dot) > 4 ? (dot > 0 ? 1 : -1) : (Math.random() < 0.5 ? 1 : -1);
+            m.slideT = 0.65;
+          } else {
+            m.slideT -= dt;
+          }
+          const slSpd = m.speed * 0.92;
+          m.x += tx * m.slideSign * slSpd * dt;
+          m.y += ty * m.slideSign * slSpd * dt;
+          resolveObstacles(m, m.isBoss ? 24 : 13);
+          m.stuckT = (m.stuckT || 0) + dt;
+          if (m.stuckT >= 1.8) {
+            m.stuckT = 0;
+            m.phaseT = 0.72; // briefly phase around dead-end corner
+          }
+        } else {
+          m.stuckT = Math.max(0, (m.stuckT || 0) - dt * 1.5);
+          if (m.slideT > 0) m.slideT -= dt;
+        }
+      }
 
       // Soft separation with a few neighbors (keeps hordes chunky and readable)
       if (!m.isBoss && i % 2 === 0) {
