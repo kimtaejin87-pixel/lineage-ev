@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 90;
+  const APP_VER = 91;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1575,7 +1575,7 @@
         { id: "wl_gold", name: "골드 획득", maxLv: 5, baseCost: 5000, sub: "+10%/단", req: null, reqLv: 0 },
         { id: "wl_exp", name: "경험치 획득", maxLv: 5, baseCost: 7000, sub: "+6%/단", req: "wl_gold", reqLv: 1 },
         { id: "wl_move", name: "이동 속도", maxLv: 5, baseCost: 9000, sub: "+3%/단", req: "wl_exp", reqLv: 1 },
-        { id: "ks_frag", name: "★ 황금의 축복", maxLv: 1, baseCost: 100000, sub: "시작 조각 +50개", req: "wl_move", reqLv: 3, keystone: true },
+        { id: "ks_frag", name: "★ 황금의 축복", maxLv: 1, baseCost: 100000, sub: "시작 조각 +1,000개", req: "wl_move", reqLv: 3, keystone: true },
       ],
     },
   ];
@@ -1749,7 +1749,7 @@
       if (pmLv("wl_gold") > 0) p.push(`<span style="color:#facc15;">골드 +${pmLv("wl_gold") * 10}%</span>`);
       if (pmLv("wl_exp") > 0) p.push(`<span style="color:#facc15;">경험치 +${pmLv("wl_exp") * 6}%</span>`);
       if (pmLv("wl_move") > 0) p.push(`<span style="color:#facc15;">이속 +${pmLv("wl_move") * 3}%</span>`);
-      if (pmLv("ks_frag") > 0) p.push(`<span style="color:#fde047;">★시작조각 +50</span>`);
+      if (pmLv("ks_frag") > 0) p.push(`<span style="color:#fde047;">★시작조각 +1,000</span>`);
       tBar.innerHTML = p.length ? p.join(" · ") : `<span style="color:#94a3b8;">적용 중인 스킬트리 효과 없음</span>`;
     }
     const nick = (document.getElementById("playerNameInput")?.value || "").trim();
@@ -2224,7 +2224,7 @@
   }
 
   function resetGame() {
-    elapsed = 0; maxHp = 3 + pmLv("sv_hp") + eqVal("helm"); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 50 : 0; runGold = 0; revivedUsed = false;
+    elapsed = 0; maxHp = 3 + pmLv("sv_hp") + eqVal("helm"); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
