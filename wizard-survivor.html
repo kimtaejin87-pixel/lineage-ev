@@ -1200,7 +1200,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 155;
+  const APP_VER = 156;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1681,7 +1681,7 @@
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 6); const mx = 4 + Math.round(((lv - 1) / 49) * 36); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
     { id: "angel_wing",  kind: "skill", maxLv: 1,  short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: () => "초당 체력 +0.1 재생 · 등 뒤 빛의 날개" },
-    { id: "time_slow",   kind: "skill", maxLv: 1,  short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: () => "ON/OFF: 몹·탄막 50% 슬로우 · ⚠ 초당 현재HP -10%" },
+    { id: "time_slow",   kind: "skill", maxLv: 1,  short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: () => "ON/OFF: 몹·탄막 90% 슬로우 · ⚠ 초당 현재HP -10%" },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -3899,7 +3899,7 @@
     if (slowActive && hp > 0.1) {
       hp = Math.max(0.1, hp - hp * 0.10 * dt);
     }
-    const sDt = slowActive ? dt * 0.5 : dt;
+    const sDt = slowActive ? dt * 0.10 : dt; // 90% ZA WARUDO slow!
     // Pick up dropped Talisman Fragments & red Skill Books (Telekinesis pulls them in!)
     const pr = pickupRadius();
     for (let i = drops.length - 1; i >= 0; i--) {
@@ -4805,25 +4805,39 @@
           }
           ctx.translate(player.x, player.y + bob);
           ctx.scale(player.facing, 1);
-          // Archangel Wings flapping behind character!
+          // Archangel Wings (2x larger, multi-feathered radiant wings!)
           if (gLv("angel_wing") > 0) {
-            const flap = Math.sin(now * 0.011) * 5;
+            const flap = Math.sin(now * 0.01) * 9;
             ctx.save();
-            ctx.globalAlpha = 0.92;
-            const wg = ctx.createRadialGradient(-6, -24, 2, -6, -24, 28);
-            wg.addColorStop(0, "rgba(233, 213, 255, 0.95)");
-            wg.addColorStop(0.55, "rgba(192, 132, 252, 0.55)");
+            ctx.globalAlpha = 0.94;
+            const wg = ctx.createRadialGradient(-2, -26, 4, -2, -26, 56);
+            wg.addColorStop(0, "rgba(250, 245, 255, 0.95)");
+            wg.addColorStop(0.42, "rgba(192, 132, 252, 0.58)");
             wg.addColorStop(1, "rgba(168, 85, 247, 0)");
             ctx.fillStyle = wg;
-            ctx.beginPath(); ctx.arc(-6, -24, 28, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#faf5ff";
-            ctx.strokeStyle = "#c084fc";
-            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(-2, -26, 56, 0, Math.PI * 2); ctx.fill();
             for (const dir of [-1, 1]) {
+              // Outer primary feathered sweep
+              ctx.fillStyle = "#faf5ff";
+              ctx.strokeStyle = "#a855f7";
+              ctx.lineWidth = 2.0;
               ctx.beginPath();
-              ctx.moveTo(-4 + dir * 2, -24);
-              ctx.quadraticCurveTo(dir * 24, -44 + flap, dir * 32, -24 + flap * 0.6);
-              ctx.quadraticCurveTo(dir * 22, -16 + flap * 0.3, -4 + dir * 2, -16);
+              ctx.moveTo(dir * 2, -26);
+              ctx.quadraticCurveTo(dir * 34, -68 + flap, dir * 60, -34 + flap * 0.8);
+              ctx.quadraticCurveTo(dir * 52, -22 + flap * 0.5, dir * 40, -20 + flap * 0.4);
+              ctx.quadraticCurveTo(dir * 46, -12 + flap * 0.3, dir * 28, -14 + flap * 0.2);
+              ctx.quadraticCurveTo(dir * 16, -8, dir * 2, -14);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              // Inner lavender-gold feather layer
+              ctx.fillStyle = "rgba(233, 213, 255, 0.92)";
+              ctx.strokeStyle = "#fde68a";
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(dir * 3, -24);
+              ctx.quadraticCurveTo(dir * 26, -50 + flap * 0.8, dir * 42, -26 + flap * 0.6);
+              ctx.quadraticCurveTo(dir * 22, -14 + flap * 0.2, dir * 3, -15);
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
