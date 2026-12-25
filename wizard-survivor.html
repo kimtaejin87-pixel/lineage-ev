@@ -1147,7 +1147,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 87;
+  const APP_VER = 88;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2768,7 +2768,11 @@
       }
       pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8 * sc, maxR: (m.isBoss ? 48 : 34) * sc, life: 0.22, maxLife: 0.22, color: tier.color });
 
-      m.hp -= 1;
+      const dmg = m.isBoss ? tier.lv : 1;
+      m.hp -= dmg;
+      if (m.isBoss) {
+        texts.push({ x: m.x + (Math.random() - 0.5) * 18, y: m.y - 36, txt: `-${dmg}`, color: tier.color, life: 0.55, maxLife: 0.55, size: 14 + tier.lv });
+      }
       m.hitFlash = 0.16;
       if (m.hp <= 0) {
         const mx = m.x, my = m.y, mid = m.id;
