@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 119;
+  const APP_VER = 120;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1294,7 +1294,7 @@
   function pushLiveHeartbeat() {
     if (typeof mode !== "undefined" && (mode === "play" || mode === "level" || mode === "skill" || mode === "tali" || mode === "chest")) {
       liveActive = true;
-      const nick = (typeof playerName === "string" && playerName.trim()) ? playerName.trim() : "익명";
+      const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
       const chName = (typeof curChar === "function" && curChar()) ? curChar().name : "";
       const btName = (typeof selectedBoot === "string" && typeof BOOT_LIST !== "undefined") ? (BOOT_LIST.find(b => b.id === selectedBoot)?.name || "") : "";
       const stName = (typeof curStage === "function" && curStage()) ? curStage().name : "";
@@ -1303,7 +1303,7 @@
         char: chName,
         boot: btName,
         stage: stName,
-        lv: typeof level === "number" ? level : 1,
+        lv: typeof lv === "number" ? lv : 1,
         kills: typeof kills === "number" ? kills : 0,
         gold: typeof runGold === "number" ? runGold : 0,
         time: typeof elapsed === "number" ? Math.floor(elapsed) : 0,
