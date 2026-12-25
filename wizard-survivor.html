@@ -1058,6 +1058,10 @@
         <input id="fbMsgInput" type="text" maxlength="120" placeholder="솔직한 한줄평 / 개선 의견 (2~120자)" style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1.5px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;font-weight:700;" />
         <button id="fbSubmitBtn" type="button" style="font:inherit;padding:8px 12px;border-radius:8px;border:1.5px solid #38bdf8;background:#0369a1;color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">등록</button>
       </div>
+      <div id="fbSortTabs" style="display:flex;gap:6px;justify-content:center;">
+        <button type="button" id="fbSortBest" style="font:inherit;flex:1;padding:5px 0;border-radius:8px;border:1.5px solid #38bdf8;background:#0369a1;color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;">👍 추천순</button>
+        <button type="button" id="fbSortNew" style="font:inherit;flex:1;padding:5px 0;border-radius:8px;border:1.5px solid #334155;background:#1e293b;color:#cbd5e1;font-size:11.5px;font-weight:900;cursor:pointer;">🕒 최신순</button>
+      </div>
       <div id="fbState" style="font-size:11px;color:#94a3b8;text-align:center;min-height:14px;"></div>
       <div id="fbList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;max-height:50vh;padding-right:2px;"></div>
     </div>
@@ -1184,7 +1188,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 136;
+  const APP_VER = 137;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5032,6 +5036,7 @@
   const FB_BOARD_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/feedback";
   const FB_VOTE_KEY = "ws_fb_votes_v1";
   const FB_LAST_POST_KEY = "ws_fb_last_ts_v1";
+  let fbSortMode = "best"; // "best" (up-down) | "new" (ts)
   const getFbVotes = () => { try { return JSON.parse(localStorage.getItem(FB_VOTE_KEY) || "{}") || {}; } catch (e) { return {}; } };
   const setFbVotes = v => { try { localStorage.setItem(FB_VOTE_KEY, JSON.stringify(v)); } catch (e) {} };
   const fmtFbTime = ts => {
@@ -5060,7 +5065,11 @@
           rows.push({ id, nick: String(r.nick || "익명"), msg: String(r.msg), up, down, ts: Number(r.ts) || 0 });
         }
       }
-      rows.sort((a, b) => b.ts - a.ts);
+      if (fbSortMode === "best") {
+        rows.sort((a, b) => ((b.up - b.down) - (a.up - a.down)) || (b.up - a.up) || (b.ts - a.ts));
+      } else {
+        rows.sort((a, b) => b.ts - a.ts);
+      }
       if (sumEl) {
         sumEl.innerHTML = `<span style="color:#4ade80;">👍 추천 ${totalUp}</span><span style="color:#475569;">|</span><span style="color:#f87171;">👎 비추천 ${totalDown}</span><span style="color:#475569;">|</span><span style="color:#94a3b8;">글 ${rows.length}개</span>`;
       }
@@ -5122,6 +5131,13 @@
     const scr = document.getElementById("fbScreen");
     if (scr) { scr.style.display = "flex"; loadFbBoard(); }
   });
+  const syncFbSortBtns = () => {
+    const b = document.getElementById("fbSortBest"), n = document.getElementById("fbSortNew");
+    if (b) { b.style.borderColor = fbSortMode === "best" ? "#38bdf8" : "#334155"; b.style.background = fbSortMode === "best" ? "#0369a1" : "#1e293b"; b.style.color = fbSortMode === "best" ? "#fff" : "#cbd5e1"; }
+    if (n) { n.style.borderColor = fbSortMode === "new" ? "#38bdf8" : "#334155"; n.style.background = fbSortMode === "new" ? "#0369a1" : "#1e293b"; n.style.color = fbSortMode === "new" ? "#fff" : "#cbd5e1"; }
+  };
+  document.getElementById("fbSortBest")?.addEventListener("click", () => { fbSortMode = "best"; syncFbSortBtns(); loadFbBoard(); });
+  document.getElementById("fbSortNew")?.addEventListener("click", () => { fbSortMode = "new"; syncFbSortBtns(); loadFbBoard(); });
   document.getElementById("closeFbBtn")?.addEventListener("click", () => {
     const scr = document.getElementById("fbScreen");
     if (scr) scr.style.display = "none";
