@@ -1212,7 +1212,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 175;
+  const APP_VER = 176;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1453,10 +1453,21 @@
   }
   syncPlayCount();
   function sortTop5(arr) {
-    return arr
+    const sorted = arr
       .filter(r => r && typeof r.time === "number" && typeof r.kills === "number")
-      .sort((a, b) => ((b.clear || 0) - (a.clear || 0)) || (b.kills - a.kills) || (b.time - a.time))
-      .slice(0, 100);
+      .sort((a, b) => ((b.clear || 0) - (a.clear || 0)) || (b.kills - a.kills) || (b.time - a.time));
+    const seen = new Set();
+    const out = [];
+    for (const r of sorted) {
+      const pn = (r.playerName ? String(r.playerName).trim() : "");
+      if (pn && pn !== "익명") {
+        if (seen.has(pn)) continue;
+        seen.add(pn);
+      }
+      out.push(r);
+      if (out.length >= 100) break;
+    }
+    return out;
   }
   function loadRanks() {
     try {
