@@ -1199,7 +1199,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 151;
+  const APP_VER = 152;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4734,48 +4734,30 @@
           ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
           ctx.restore();
         }
-        // Mini Black Hole cooldown indicator floating right above head/nickname!
-        if (gLv("black_hole") > 0) {
-          const pct = Math.max(0, Math.min(1, 1 - (blackHoleCd / Math.max(0.1, blackHoleMaxCd))));
-          const hx = player.x, hy = player.y - 78;
+        // Overhead mini red HP bar + player's own nickname (black outline + deep sky blue!)
+        {
+          const bw = 46, bh = 6;
+          const bx = player.x - bw / 2, by = player.y - 61;
+          const ratio = Math.max(0, Math.min(1, hp / Math.max(0.01, maxHp)));
           ctx.save();
-          ctx.translate(hx, hy);
-          // Subtle outer glow
-          const mg = ctx.createRadialGradient(0, 0, 2, 0, 0, 14);
-          mg.addColorStop(0, "rgba(168, 85, 247, 0.55)");
-          mg.addColorStop(1, "rgba(88, 28, 135, 0)");
-          ctx.fillStyle = mg;
-          ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
-          // Pitch-black miniature black hole core
-          ctx.fillStyle = "#06010f";
-          ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
-          // Dim track ring
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-          ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
-          // Charging violet sweep arc
-          ctx.strokeStyle = pct > 0.85 ? "#f5d0fe" : "#c084fc";
-          ctx.lineWidth = 2.8;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.arc(0, 0, 10, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2);
-          ctx.stroke();
-          // Tiny spinning swirl dot inside
-          const sw = now * 0.008;
-          ctx.fillStyle = "#e9d5ff";
-          ctx.beginPath(); ctx.arc(Math.cos(sw) * 4.2, Math.sin(sw) * 4.2, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(0,0,0,0.78)";
+          ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+          ctx.fillStyle = "#3f0d12";
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = ratio <= 0.40 ? (Math.sin(now * 0.02) > 0 ? "#ff4d4f" : "#dc2626") : "#ef4444";
+          ctx.fillRect(bx, by, bw * ratio, bh);
+          ctx.fillStyle = "rgba(255,255,255,0.28)";
+          ctx.fillRect(bx, by, bw * ratio, 2);
+          const dispName = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : ch.name;
+          ctx.font = `900 11px "Noto Sans KR", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "#000000";
+          ctx.strokeText(dispName, player.x, by - 6);
+          ctx.fillStyle = "#0ea5e9";
+          ctx.fillText(dispName, player.x, by - 6);
           ctx.restore();
         }
-        // Character nickname floating above head (black outline + deep sky blue!)
-        ctx.save();
-        ctx.font = `900 11px "Noto Sans KR", sans-serif`;
-        ctx.textAlign = "center";
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = "#000000";
-        ctx.strokeText(ch.name, player.x, player.y - 59);
-        ctx.fillStyle = "#0ea5e9";
-        ctx.fillText(ch.name, player.x, player.y - 59);
-        ctx.restore();
       } else {
         const m = it.m;
         const im = imgs[m.kind];
