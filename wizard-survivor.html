@@ -788,6 +788,7 @@
       <div class="char-grid" id="charGrid"></div>
       <input class="nick-input" id="playerNameInput" type="text" maxlength="10" placeholder="랭킹 닉네임 입력 (선택)" autocomplete="off" />
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
+      <div style="margin-top:6px;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.35;">최신 버전으로 플레이를 위해 페이지를 새로고침 해주세요</div>
       <div class="rank-box">
         <div class="rank-title">순위표 TOP 100</div>
         <div id="rankList"></div>
@@ -916,7 +917,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 73;
+  const APP_VER = 74;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
