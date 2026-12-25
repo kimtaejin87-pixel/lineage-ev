@@ -1625,7 +1625,10 @@
         }
         document.getElementById("levelScreen").classList.remove("open");
         syncHUD();
-        if (pendingLevelUps > 0) {
+        if (pendingSkillBooks > 0) {
+          pendingSkillBooks--;
+          triggerUpgradeModal(true);
+        } else if (pendingLevelUps > 0) {
           pendingLevelUps--;
           triggerUpgradeModal(false);
         } else {
