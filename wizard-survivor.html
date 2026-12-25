@@ -915,7 +915,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 71;
+  const APP_VER = 72;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1139,7 +1139,7 @@
     { time: 360, hp: 30,   name: "오만한 탑 4층 해골 기사", stage: 1, final: false },
     { time: 540, hp: 100,  name: "상한 탑 8층 처형인",     stage: 2, final: false },
     { time: 720, hp: 300,  name: "오만한 탑 6층 부패의 군주", stage: 3, final: false },
-    { time: 900, hp: 1000, name: "얼음동굴의 여왕",        stage: 4, final: true },
+    { time: 900, hp: 1500, name: "얼음동굴의 여왕",        stage: 4, final: true },
   ];
 
   // Dark, heavy, eerie Gothic Web Audio SFX
@@ -1876,7 +1876,7 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => Math.max(5, Math.round(Math.max(6, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr()));
+  const kingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr()));
   const sigMaxCd  = () => Math.round(100 * bootCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 52; // Lv.0=44 -> Lv.5=304px huge vacuum!
   function addExp(amt) {
@@ -2792,7 +2792,7 @@
           // Raid Boss Skill 1: Themed fan barrage (3 -> 5 -> Final 7 orbs!)
           m.bossBoltCd = (m.bossBoltCd ?? 2.2) - dt;
           if (m.bossBoltCd <= 0 && d < 560) {
-            m.bossBoltCd = m.isFinal ? 2.4 : 3.2;
+            m.bossBoltCd = m.isFinal ? 1.6 : (m.stageTheme >= 3 ? 2.4 : 3.2);
             const ti = m.stageTheme ?? 0;
             const bCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd"];
             const col = bCols[ti] || "#f87171";
@@ -2816,7 +2816,7 @@
           // Raid Boss Skill 2: Blink/Dash leap toward player (safe >= 105px gap so it's intense & fair!)
           m.bossDashCd = (m.bossDashCd ?? 4.8) - dt;
           if (m.bossDashCd <= 0 && d > 165 && d < 620) {
-            m.bossDashCd = m.isFinal ? 4.6 : 6.0;
+            m.bossDashCd = m.isFinal ? 3.0 : (m.stageTheme >= 3 ? 4.5 : 6.0);
             const step = Math.min(m.isFinal ? 165 : 130, d - 105);
             const ti = m.stageTheme ?? 0;
             const dCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd"];
