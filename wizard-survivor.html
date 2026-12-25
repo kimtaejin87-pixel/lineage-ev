@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 117;
+  const APP_VER = 118;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3707,29 +3707,18 @@
         }
       }
       if (blocked) { ebolts.splice(i, 1); continue; }
-      // Check player hit
+      // Check player hit (ranged attacks cannot be evaded or blocked; Immune to Harm dmg reduction still applies!)
       if (invuln <= 0 && Math.hypot(b.x - player.x, b.y - (player.y - 16)) < 21) {
         ebolts.splice(i, 1);
-        if (Math.random() < evadeChance()) {
-          invuln = 0.85;
-          sfx.miss();
-          texts.push({ x: player.x, y: player.y - 46, txt: "MISS", color: "#4ade80", life: 0.72, maxLife: 0.72, size: 18 });
-        } else if (Math.random() < blockChance()) {
-          invuln = 0.85;
-          player.blockGlow = 0.45;
-          sfx.block();
-          texts.push({ x: player.x, y: player.y - 46, txt: "BLOCK!", color: "#22d3ee", life: 0.72, maxLife: 0.72, size: 18 });
-        } else {
-          const d = hitDmg();
-          hp = Math.max(0, Math.round((hp - d) * 100) / 100);
-          invuln = 1.0;
-          player.hurtFlash = 0.25;
-          shake = 9;
-          sfx.hurt();
-          texts.push({ x: player.x, y: player.y - 42, txt: `-${d} ♥`, color: dmgReduce() > 0 ? "#c084fc" : "#f87171", life: 0.65, maxLife: 0.65, size: 15 });
-          syncHUD();
-          if (hp <= 0) { if (handleFatalHit()) return; }
-        }
+        const d = hitDmg();
+        hp = Math.max(0, Math.round((hp - d) * 100) / 100);
+        invuln = 1.0;
+        player.hurtFlash = 0.25;
+        shake = 9;
+        sfx.hurt();
+        texts.push({ x: player.x, y: player.y - 42, txt: `-${d} ♥`, color: dmgReduce() > 0 ? "#c084fc" : "#f87171", life: 0.65, maxLife: 0.65, size: 15 });
+        syncHUD();
+        if (hp <= 0) { if (handleFatalHit()) return; }
       }
     }
 
@@ -3857,11 +3846,11 @@
       if (!m.isGoblin && d < m.radius + 14 && invuln <= 0) {
         if (Math.random() < evadeChance()) {
           sfx.miss();
-          invuln = 0.85;
+          invuln = 0.25;
           texts.push({ x: player.x, y: player.y - 46, txt: "MISS", color: "#4ade80", life: 0.72, maxLife: 0.72, size: 18 });
         } else if (Math.random() < blockChance()) {
           sfx.block();
-          invuln = 0.85;
+          invuln = 0.25;
           player.blockGlow = 0.45;
           texts.push({ x: player.x, y: player.y - 46, txt: "BLOCK!", color: "#22d3ee", life: 0.72, maxLife: 0.72, size: 18 });
         } else {
