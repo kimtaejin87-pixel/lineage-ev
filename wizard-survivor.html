@@ -951,6 +951,16 @@
     </div>
   </div>
 
+  <!-- Synthesis Result Popup -->
+  <div class="overlay" id="synthResScreen" style="z-index:80;">
+    <div class="res-card" style="max-width:340px;border-color:rgba(192,132,252,0.85);padding:16px 14px;">
+      <div class="res-title" style="color:#e9d5ff;font-size:21px;margin-bottom:4px;">🔮 합성 결과</div>
+      <div id="synthResSummary" style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:8px;"></div>
+      <div id="synthResList" style="width:100%;max-height:220px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 6px;background:rgba(15,23,42,0.85);border-radius:10px;border:1px solid rgba(148,163,184,0.3);margin-bottom:10px;"></div>
+      <button class="play-btn" id="closeSynthResBtn" type="button" style="max-width:none;font-size:14px;padding:10px;">확인</button>
+    </div>
+  </div>
+
   <!-- Equipment & Inventory Modal -->
   <div class="overlay" id="equipScreen" style="z-index:60;">
     <div class="res-card" style="max-width:410px;border-color:rgba(56,189,248,0.75);padding:12px 11px;">
@@ -961,6 +971,10 @@
       <div class="eq-gacha-row">
         <button class="eq-pull-btn" id="pull1Btn" type="button">1회 뽑기 (500G)</button>
         <button class="eq-pull-btn" id="pull11Btn" type="button">11연뽑 (5,000G)</button>
+      </div>
+      <div class="eq-gacha-row" style="grid-template-columns:1fr 1fr;margin-top:0;">
+        <button class="eq-act-btn" id="autoEquipBtn" type="button" style="padding:7px 6px;font-size:11px;">✨ 모두 착용</button>
+        <button class="eq-act-btn synth" id="synthAllBtn" type="button" style="padding:7px 6px;font-size:11px;">🔮 모두 합성 (2·10%)</button>
       </div>
       <div class="eq-pull-log" id="eqPullLog">인벤토리에서 같은 장비 2개로 상위 등급 합성! (전설~유일은 합성 전용)</div>
       <div class="eq-inv-grid" id="eqInvGrid"></div>
@@ -1131,7 +1145,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 81;
+  const APP_VER = 82;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1914,12 +1928,14 @@
             saveMetaLocal();
             pushMetaToCloud();
             renderEquipModal(`<span style="color:${nextT.color};font-size:11px;">🎉 합성 대성공!! [${nextT.name}] ${sel.slot.name} 획득!</span>`);
+            openSynthPopup(`합성 성공!! (1 / 1)`, `<span style="padding:5px 8px;border-radius:8px;border:1.5px solid ${nextT.color};background:rgba(15,23,42,0.95);font-size:12px;font-weight:900;color:${nextT.color};">${sel.slot.ico} [${nextT.name}] ${sel.slot.name}</span>`);
           } else {
             meta.inv[sel.key] -= 1;
             sfx.taliFail();
             saveMetaLocal();
             pushMetaToCloud();
             renderEquipModal(`<span style="color:#fca5a5;">💥 합성 실패 (1개 소모 · ${meta.inv[sel.key]}개 유지)</span>`);
+            openSynthPopup(`합성 실패 (0 / 1)`, `<span style="font-size:12px;font-weight:800;color:#fca5a5;">1개 소모 · ${meta.inv[sel.key]}개 유지</span>`);
           }
         });
       }
@@ -1949,8 +1965,92 @@
   document.getElementById("closeEquipBtn")?.addEventListener("click", () => {
     document.getElementById("equipScreen").classList.remove("open");
   });
+  function openSynthPopup(summaryTxt, listHtml) {
+    const sEl = document.getElementById("synthResSummary");
+    const lEl = document.getElementById("synthResList");
+    if (sEl) sEl.textContent = summaryTxt;
+    if (lEl) lEl.innerHTML = listHtml;
+    document.getElementById("synthResScreen")?.classList.add("open");
+  }
+  document.getElementById("closeSynthResBtn")?.addEventListener("click", () => {
+    document.getElementById("synthResScreen")?.classList.remove("open");
+  });
   document.getElementById("pull1Btn")?.addEventListener("click", () => doEquipPull(1, 500));
   document.getElementById("pull11Btn")?.addEventListener("click", () => doEquipPull(11, 5000));
+  document.getElementById("autoEquipBtn")?.addEventListener("click", () => {
+    let changed = 0;
+    for (const s of EQUIP_SLOTS) {
+      let best = eqTier(s.id);
+      for (let t = 7; t > best; t--) {
+        if ((meta.inv[`${s.id}_${t}`] || 0) > 0) { best = t; break; }
+      }
+      const cur = eqTier(s.id);
+      if (best > cur) {
+        const bk = `${s.id}_${best}`;
+        meta.inv[bk] -= 1;
+        if (meta.inv[bk] <= 0) delete meta.inv[bk];
+        if (cur >= 0) addInv(s.id, cur, 1);
+        meta.equipped[s.id] = best;
+        changed++;
+      }
+    }
+    if (changed > 0) {
+      selInvKey = null;
+      sfx.taliOk();
+      saveMetaLocal();
+      pushMetaToCloud();
+      renderEquipModal(`<span style="color:#7dd3fc;">✨ 최고 등급 장비 ${changed}부위 자동 장착 완료!</span>`);
+    } else {
+      renderEquipModal(`<span style="color:#94a3b8;">더 높은 등급의 장비가 없어요</span>`);
+    }
+  });
+  document.getElementById("synthAllBtn")?.addEventListener("click", () => {
+    let tries = 0, wins = 0;
+    const gained = {};
+    for (let t = 0; t <= 6; t++) {
+      for (const s of EQUIP_SLOTS) {
+        const k = `${s.id}_${t}`;
+        while ((meta.inv[k] || 0) >= 2) {
+          tries++;
+          if (Math.random() < 0.10) {
+            wins++;
+            meta.inv[k] -= 2;
+            if (meta.inv[k] <= 0) delete meta.inv[k];
+            addInv(s.id, t + 1, 1);
+            const gk = `${s.id}_${t + 1}`;
+            gained[gk] = (gained[gk] || 0) + 1;
+          } else {
+            meta.inv[k] -= 1;
+          }
+        }
+      }
+    }
+    if (tries === 0) {
+      renderEquipModal(`<span style="color:#94a3b8;">합성할 중복 장비(2개 이상)가 없어요</span>`);
+      return;
+    }
+    selInvKey = null;
+    if (wins > 0) sfx.lvup(); else sfx.taliFail();
+    saveMetaLocal();
+    pushMetaToCloud();
+    const gList = Object.entries(gained)
+      .map(([gk, cnt]) => {
+        const [sid, ts] = gk.split("_");
+        const tier = parseInt(ts, 10);
+        const s = EQUIP_SLOTS.find(x => x.id === sid);
+        return { tier, html: `<span style="color:${TU_TIERS[tier].color};">${s.ico}${TU_TIERS[tier].name}×${cnt}</span>`, badge: `<span style="padding:5px 8px;border-radius:8px;border:1.5px solid ${TU_TIERS[tier].color};background:rgba(15,23,42,0.95);font-size:11.5px;font-weight:900;color:${TU_TIERS[tier].color};">${s.ico} ${TU_TIERS[tier].name} ${s.name} ×${cnt}</span>` };
+      })
+      .sort((a, b) => b.tier - a.tier);
+    const msg = wins > 0
+      ? `<span style="color:#fde047;">합성 ${tries}회 → 성공 ${wins}회!</span> ${gList.map(x => x.html).join(" ")}`
+      : `<span style="color:#fca5a5;">합성 ${tries}회 모두 실패 ㅠㅠ</span>`;
+    renderEquipModal(msg);
+    const popSummary = wins > 0 ? `총 ${tries}회 도전 · 성공 ${wins}회!` : `총 ${tries}회 도전 · 모두 실패`;
+    const popHtml = wins > 0
+      ? gList.map(x => x.badge).join("")
+      : `<span style="font-size:12px;font-weight:800;color:#fca5a5;">아쉽지만 다음 기회에!</span>`;
+    openSynthPopup(popSummary, popHtml);
+  });
   loadMetaLocal();
   let invuln = 0;
   let castCd = 0;
