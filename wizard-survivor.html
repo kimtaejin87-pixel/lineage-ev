@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 103;
+  const APP_VER = 104;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2217,7 +2217,7 @@
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
   const expNeed = level => level <= 39
     ? Math.floor(3.5 + (level - 1) * 1.8 + Math.pow(level - 1, 1.08) * 0.35)
-    : Math.floor(89 + (level - 39) * 6.5 + Math.pow(level - 39, 1.35) * 1.4);
+    : Math.floor(89 + (level - 39) * 9.5 + Math.pow(level - 39, 1.58) * 1.8);
 
   function showToast(msg) {
     const el = document.getElementById("toast");
