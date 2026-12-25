@@ -1188,7 +1188,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 137;
+  const APP_VER = 138;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3065,6 +3065,33 @@
           }
         } else if (m.isBoss) {
           texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+          const stIdx = m.stageTheme ?? 0;
+          const dropRates = [0.25, 0.35, 0.45, 0.60, 0.80, 1.00];
+          const rollGearTier = (si, fin) => {
+            const r = Math.random();
+            if (fin || si >= 5) return r < 0.55 ? 3 : (r < 0.93 ? 4 : 5); // 영웅 55 / 전설 38 / 신화 7
+            if (si === 4) return r < 0.50 ? 2 : (r < 0.90 ? 3 : 4);       // 희귀 50 / 영웅 40 / 전설 10
+            if (si === 3) return r < 0.25 ? 1 : (r < 0.80 ? 2 : 3);       // 고급 25 / 희귀 55 / 영웅 20
+            if (si === 2) return r < 0.55 ? 1 : (r < 0.90 ? 2 : 3);       // 고급 55 / 희귀 35 / 영웅 10
+            if (si === 1) return r < 0.40 ? 0 : (r < 0.85 ? 1 : 2);       // 일반 40 / 고급 45 / 희귀 15
+            return r < 0.65 ? 0 : 1;                                      // 일반 65 / 고급 35
+          };
+          const dropCh = m.isFinal ? 1.0 : (dropRates[Math.min(5, stIdx)] || 0.25);
+          if (Math.random() < dropCh) {
+            const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+            const tr = rollGearTier(stIdx, m.isFinal);
+            const tObj = TU_TIERS[tr] || TU_TIERS[0];
+            if (m.isFinal) {
+              // Auto-loot final boss gear so finishGame(true) never skips it!
+              addInv(sl.id, tr, 1);
+              saveMetaLocal();
+              if (typeof pushCloudMeta === "function") pushCloudMeta();
+              texts.push({ x: mx, y: my - 56, txt: `🎁 [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 2.0, maxLife: 2.0, size: 15 });
+            } else {
+              drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 8, bob: Math.random() * 6.28 });
+              texts.push({ x: mx, y: my - 54, txt: `✨ [${tObj.name}] ${sl.name} 드랍!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
+            }
+          }
           if (m.isFinal) {
             finishGame(true);
             return;
@@ -3676,6 +3703,39 @@
           texts.push({ x: player.x, y: player.y - 42, txt: `조각 +${amt}`, color: "#4ade80", life: 0.55, maxLife: 0.55, size: 13 });
         } else if (dr.type === "chest") {
           openTreasureChest();
+        } else if (dr.type === "gear") {
+          const tObj = TU_TIERS[dr.tier] || TU_TIERS[0];
+          const sObj = EQUIP_SLOTS.find(s => s.id === dr.slotId) || { name: dr.slotName || "장비" };
+          addInv(dr.slotId, dr.tier, 1);
+          saveMetaLocal();
+          if (typeof pushCloudMeta === "function") pushCloudMeta();
+          sfx.taliOk();
+          texts.push({ x: player.x, y: player.y - 48, txt: `[${tObj.name}] ${sObj.name} 획득!`, color: tObj.color, life: 1.4, maxLife: 1.4, size: 15 });
+          const scr = document.getElementById("synthResScreen");
+          const sum = document.getElementById("synthResSummary");
+          const lst = document.getElementById("synthResList");
+          const ttl = scr ? scr.querySelector(".res-title") : null;
+          if (scr && sum && lst) {
+            if (ttl) ttl.textContent = "🎁 보스 장비 획득!";
+            sum.innerHTML = `<span style="color:${tObj.color};">[${tObj.name}] ${escHtml(sObj.name)}</span> 인벤토리 적립 완료!`;
+            lst.innerHTML = `<div style="padding:12px 18px;border-radius:12px;border:2px solid ${tObj.color};background:rgba(15,23,42,0.95);box-shadow:0 0 22px ${tObj.color}66;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="font-size:13px;font-weight:900;color:${tObj.color};">[${tObj.name}]</div>
+              <div style="font-size:16px;font-weight:900;color:#f8fafc;">${escHtml(sObj.name)}</div>
+              <div style="font-size:10.5px;color:#94a3b8;">장비창 · 인벤토리에 저장됨</div>
+            </div>`;
+            scr.classList.add("show");
+            if (mode === "play") mode = "pause";
+            const cb = document.getElementById("closeSynthResBtn");
+            if (cb) {
+              const prev = cb.onclick;
+              cb.onclick = () => {
+                scr.classList.remove("show");
+                if (ttl) ttl.textContent = "🔮 합성 결과";
+                if (mode === "pause") mode = "play";
+                cb.onclick = prev;
+              };
+            }
+          }
         } else {
           sfx.taliOk();
           const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
@@ -4280,7 +4340,44 @@
     // Draw dropped Talisman Fragments (green gem) & red Skill Books on ground
     for (const dr of drops) {
       const by = Math.sin(now * 0.006 + dr.bob) * 2.5;
-      if (dr.type === "gold") {
+      if (dr.type === "gear") {
+        const tObj = TU_TIERS[dr.tier] || TU_TIERS[0];
+        const col = tObj.color || "#38bdf8";
+        const pulse = 0.72 + Math.sin(now * 0.01) * 0.25;
+        // Towering vertical light beam shooting up to the sky!
+        ctx.save();
+        const beamH = 260;
+        const bGrad = ctx.createLinearGradient(dr.x, dr.y, dr.x, dr.y - beamH);
+        bGrad.addColorStop(0, col);
+        bGrad.addColorStop(0.25, col + "bb");
+        bGrad.addColorStop(1, col + "00");
+        ctx.globalAlpha = 0.55 * pulse;
+        ctx.fillStyle = bGrad;
+        ctx.fillRect(dr.x - 14, dr.y - beamH, 28, beamH);
+        ctx.globalAlpha = 0.85 * pulse;
+        ctx.fillRect(dr.x - 5, dr.y - beamH * 0.85, 10, beamH * 0.85);
+        // Ground halo ring
+        ctx.globalAlpha = 0.75 * pulse;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.ellipse(dr.x, dr.y + 2, 18 + Math.sin(now * 0.01) * 3, 7, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        // Glowing loot gem/box core
+        ctx.fillStyle = col; ctx.fillRect(dr.x - 7, dr.y - 12 + by, 14, 12);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(dr.x - 5, dr.y - 10 + by, 10, 8);
+        ctx.fillStyle = col; ctx.fillRect(dr.x - 3, dr.y - 8 + by, 6, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(dr.x - 2, dr.y - 9 + by, 2, 2);
+        // Crisp tier + slot label
+        ctx.save();
+        ctx.font = `900 11px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3.2; ctx.strokeStyle = "#000000";
+        const gearLbl = `[${tObj.name}] ${dr.slotName || "장비"}`;
+        ctx.strokeText(gearLbl, dr.x, dr.y - 20 + by);
+        ctx.fillStyle = col;
+        ctx.fillText(gearLbl, dr.x, dr.y - 20 + by);
+        ctx.restore();
+      } else if (dr.type === "gold") {
         const g = ctx.createRadialGradient(dr.x, dr.y - 6 + by, 1, dr.x, dr.y - 6 + by, 11);
         g.addColorStop(0, "rgba(253, 224, 71, 0.55)");
         g.addColorStop(1, "rgba(250, 204, 21, 0)");
@@ -4926,12 +5023,14 @@
         const dx = (dr.x - player.x) * mmScale;
         const dy = (dr.y - player.y) * mmScale;
         if (Math.abs(dx) > mmSize * 0.5 || Math.abs(dy) > mmSize * 0.5) continue;
-        ctx.fillStyle = dr.type === "chest"
-          ? `rgba(250, 204, 21, ${pulse.toFixed(2)})`
-          : dr.type === "book"
-            ? "#f87171"
-            : "#e2e8f0";
-        const sz = dr.type === "chest" ? 3.5 : 2.3;
+        ctx.fillStyle = dr.type === "gear"
+          ? ((TU_TIERS[dr.tier] && TU_TIERS[dr.tier].color) || "#38bdf8")
+          : dr.type === "chest"
+            ? `rgba(250, 204, 21, ${pulse.toFixed(2)})`
+            : dr.type === "book"
+              ? "#f87171"
+              : "#e2e8f0";
+        const sz = (dr.type === "chest" || dr.type === "gear") ? 4.2 : 2.3;
         ctx.fillRect(mmCx + dx - sz * 0.5, mmCy + dy - sz * 0.5, sz, sz);
       }
 
