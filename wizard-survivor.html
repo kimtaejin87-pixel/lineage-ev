@@ -1034,10 +1034,11 @@
       <div style="margin-top:6px;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.35;">최신 버전으로 플레이를 위해 페이지를 새로고침 해주세요</div>
       <div class="rank-box">
         <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
-        <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
-          <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🏆 종합</button>
-          <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10.5px;font-weight:900;cursor:pointer;">🎁 득템</button>
-          <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10.5px;font-weight:900;cursor:pointer;">⚔️ 장비</button>
+        <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 6px;">
+          <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:10px;font-weight:900;cursor:pointer;">🏆 종합</button>
+          <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">🎁 득템</button>
+          <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">⚔️ 장비</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">👑 포인트</button>
         </div>
         <div id="rankList"></div>
       </div>
@@ -1115,10 +1116,11 @@
       </div>
       <div class="rank-box">
         <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
-        <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
-          <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🏆 종합</button>
-          <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10.5px;font-weight:900;cursor:pointer;">🎁 득템</button>
-          <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10.5px;font-weight:900;cursor:pointer;">⚔️ 장비</button>
+        <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 6px;">
+          <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:10px;font-weight:900;cursor:pointer;">🏆 종합</button>
+          <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">🎁 득템</button>
+          <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">⚔️ 장비</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">👑 포인트</button>
         </div>
         <div id="resRankList"></div>
       </div>
@@ -1210,7 +1212,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 170;
+  const APP_VER = 171;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1587,10 +1589,32 @@
         window._gearRanks = d && typeof d === "object"
           ? Object.values(d).filter(Boolean).sort((a, b) => ((b.score || 0) - (a.score || 0)) || ((b.ts || 0) - (a.ts || 0))).slice(0, 100)
           : [];
+      } else if (mode === "rp") {
+        const res = await fetch(`${base}/season_rp.json`, { cache: "no-store" });
+        const d = res.ok ? await res.json() : null;
+        window._seasonRp = (d && typeof d === "object") ? d : {};
       }
     } catch (e) {}
     renderRankList("rankList", window._lastRanks || []);
     renderRankList("resRankList", window._lastRanks || []);
+  }
+  function weeklyRpForRank(rank) {
+    if (rank === 1) return 300;
+    if (rank === 2) return 220;
+    if (rank === 3) return 170;
+    if (rank >= 4 && rank <= 10) return 130 - (rank - 4) * 10; // 130..70
+    if (rank >= 11 && rank <= 30) return 60 - (rank - 11);     // 60..41
+    if (rank >= 31 && rank <= 100) return Math.max(1, Math.round(35 - (rank - 31) * (34 / 69))); // 35..1
+    return 0;
+  }
+  function rpTierInfo(pt) {
+    if (pt >= 1000) return { name: "챌린저", col: "#fb7185", bg: "rgba(244,63,94,0.18)" };
+    if (pt >= 600)  return { name: "마스터", col: "#c084fc", bg: "rgba(192,132,252,0.18)" };
+    if (pt >= 350)  return { name: "다이아", col: "#38bdf8", bg: "rgba(56,189,248,0.18)" };
+    if (pt >= 200)  return { name: "플래",   col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
+    if (pt >= 100)  return { name: "골드",   col: "#facc15", bg: "rgba(250,204,21,0.18)" };
+    if (pt >= 40)   return { name: "실버",   col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
+    return { name: "브론즈", col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
   }
   function renderRankList(id, rawList) {
     if (Array.isArray(rawList)) window._lastRanks = rawList;
@@ -1603,6 +1627,34 @@
     });
     const el = document.getElementById(id);
     if (!el) return;
+    if (mode === "rp") {
+      // Combine banked past weekly RP (/season_rp) + live weekly TOP 100 RP (named players only!)
+      const map = Object.assign({}, window._seasonRp || {});
+      const rawMain = (window._lastRanks || []).slice().sort((a, b) => ((b.kills || 0) - (a.kills || 0)) || ((b.time || 0) - (a.time || 0)));
+      const seen = new Set();
+      let rk = 0;
+      for (const r of rawMain) {
+        const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+        if (!pn || pn === "익명" || seen.has(pn)) continue;
+        seen.add(pn);
+        rk++;
+        if (rk > 100) break;
+        map[pn] = (Number(map[pn]) || 0) + weeklyRpForRank(rk);
+      }
+      const list = Object.entries(map).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
+      if (!list.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 집계된 포인트가 없어요!</div>`; return; }
+      el.innerHTML = list.slice(0, 100).map((r, i) => {
+        const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+        const ti = rpTierInfo(r.pt);
+        return `<div class="rank-row" style="grid-template-columns:28px 54px 1fr auto;gap:5px;">
+          <span class="rank-num">${med}</span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;padding:1px 4px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:9.5px;font-weight:900;">${ti.name}</span>
+          <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick)}</span>
+          <span style="color:#fde047;font-weight:900;font-size:10.5px;">${r.pt.toLocaleString()}pt</span>
+        </div>`;
+      }).join("");
+      return;
+    }
     if (mode === "loot") {
       const lr = window._lootRanks || [];
       if (!lr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 희귀+ 득템 기록이 없어요!</div>`; return; }
