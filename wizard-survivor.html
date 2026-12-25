@@ -1151,7 +1151,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 108;
+  const APP_VER = 109;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4319,20 +4319,20 @@
 
   let lastT = performance.now();
   let gameSpeed = 1;
-  try { const sp = Number(localStorage.getItem("ws_speed_v1")); if (sp === 2 || sp === 3) gameSpeed = sp; } catch (e) {}
+  try { const sp = Number(localStorage.getItem("ws_speed_v1")); if (sp === 1.5 || sp === 2) gameSpeed = sp; } catch (e) {}
   const speedBtnEl = document.getElementById("speedBtn");
   const syncSpeedBtn = () => {
     if (!speedBtnEl) return;
-    speedBtnEl.textContent = gameSpeed === 3 ? "🔥 3×" : gameSpeed === 2 ? "⏩ 2×" : "⏩ 1×";
-    speedBtnEl.style.background = gameSpeed === 3 ? "rgba(185,28,28,0.95)" : gameSpeed === 2 ? "rgba(180,83,9,0.95)" : "rgba(15,23,42,0.92)";
-    speedBtnEl.style.borderColor = gameSpeed === 3 ? "#fca5a5" : gameSpeed === 2 ? "#fde047" : "rgba(250,204,21,0.88)";
-    speedBtnEl.style.boxShadow = gameSpeed === 3 ? "0 0 14px rgba(239,68,68,0.75)" : gameSpeed === 2 ? "0 0 12px rgba(250,204,21,0.6)" : "0 4px 12px rgba(0,0,0,0.55)";
+    speedBtnEl.textContent = gameSpeed === 2 ? "🔥 2×" : gameSpeed === 1.5 ? "⏩ 1.5×" : "⏩ 1×";
+    speedBtnEl.style.background = gameSpeed === 2 ? "rgba(185,28,28,0.95)" : gameSpeed === 1.5 ? "rgba(180,83,9,0.95)" : "rgba(15,23,42,0.92)";
+    speedBtnEl.style.borderColor = gameSpeed === 2 ? "#fca5a5" : gameSpeed === 1.5 ? "#fde047" : "rgba(250,204,21,0.88)";
+    speedBtnEl.style.boxShadow = gameSpeed === 2 ? "0 0 14px rgba(239,68,68,0.75)" : gameSpeed === 1.5 ? "0 0 12px rgba(250,204,21,0.6)" : "0 4px 12px rgba(0,0,0,0.55)";
   };
   syncSpeedBtn();
   if (speedBtnEl) {
     speedBtnEl.addEventListener("pointerdown", e => {
       e.preventDefault(); e.stopPropagation();
-      gameSpeed = gameSpeed === 1 ? 2 : gameSpeed === 2 ? 3 : 1;
+      gameSpeed = gameSpeed === 1 ? 1.5 : gameSpeed === 1.5 ? 2 : 1;
       try { localStorage.setItem("ws_speed_v1", String(gameSpeed)); } catch (er) {}
       syncSpeedBtn();
     });
@@ -4343,9 +4343,11 @@
     lastT = now;
     try {
       if (mode === "play") {
-        for (let step = 0; step < gameSpeed; step++) {
+        const subSteps = gameSpeed === 1 ? 1 : 2;
+        const subDt = (dt * gameSpeed) / subSteps;
+        for (let step = 0; step < subSteps; step++) {
           if (mode !== "play") break;
-          update(dt);
+          update(subDt);
         }
         hudClock += dt;
         if (hudClock >= 0.09) { hudClock = 0; syncHUD(); }
