@@ -781,6 +781,7 @@
     <div class="title-card">
       <div class="title-sub">TURN UNDEAD SURVIVOR</div>
       <div class="title-logo">마법사 서바이버</div>
+      <div id="playCountTxt" style="font-size:11px;font-weight:800;color:#fde047;margin:-2px 0 6px;letter-spacing:0.3px;">누적 플레이 집계 중...</div>
       <div class="char-grid" id="charGrid"></div>
       <input class="nick-input" id="playerNameInput" type="text" maxlength="10" placeholder="랭킹 닉네임 입력 (선택)" autocomplete="off" />
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
@@ -911,6 +912,27 @@
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
   const FB_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/ranks.json";
+  const FB_PLAYS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/plays.json";
+  async function syncPlayCount() {
+    try {
+      const res = await fetch(FB_PLAYS_URL + "?shallow=true", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const cnt = data ? Object.keys(data).length : 0;
+      const el = document.getElementById("playCountTxt");
+      if (el) el.textContent = `🔥 누적 플레이 ${cnt.toLocaleString()}회`;
+    } catch (e) {}
+  }
+  function bumpPlayCount() {
+    fetch(FB_PLAYS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ t: 1 }),
+    })
+      .then(() => syncPlayCount())
+      .catch(() => {});
+  }
+  syncPlayCount();
   function sortTop5(arr) {
     return arr
       .filter(r => r && typeof r.time === "number" && typeof r.kills === "number")
@@ -1379,6 +1401,7 @@
   }
 
   function startGame() {
+    bumpPlayCount();
     ensureAudio();
     resetGame();
     mode = "play";
