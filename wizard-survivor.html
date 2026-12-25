@@ -1214,7 +1214,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 178;
+  const APP_VER = 179;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1657,23 +1657,29 @@
     const ti = getMyRpTier();
     const badge = `<span style="display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:10px;font-weight:900;margin-right:4px;">${ti.name}</span>`;
     if (!myNick || myNick === "익명") {
-      el.innerHTML = `${badge}<span style="color:#94a3b8;font-weight:800;">Guest</span> · <span style="color:#94a3b8;">닉네임을 입력하면 주간 기록이 저장돼요</span>`;
+      el.innerHTML = `${badge}<span style="color:#94a3b8;font-weight:800;">Guest</span> · <span style="color:#94a3b8;">닉네임 입력 시 랭킹·기록 표시</span>`;
       return;
     }
     const rawMain = (window._lastRanks || []).slice().sort((a, b) => ((b.clear || 0) - (a.clear || 0)) || ((b.kills || 0) - (a.kills || 0)) || ((b.time || 0) - (a.time || 0)));
     const seen = new Set();
     let myRec = null, myRank = 0, rk = 0;
+    const rpMap = Object.assign({}, window._seasonRp || {});
     for (const r of rawMain) {
       const pn = (r && r.playerName ? String(r.playerName).trim() : "");
       if (!pn || pn === "익명" || seen.has(pn)) continue;
       seen.add(pn); rk++;
-      if (pn === myNick) { myRec = r; myRank = rk; break; }
+      if (rk <= 100) rpMap[pn] = (Number(rpMap[pn]) || 0) + weeklyRpForRank(rk);
+      if (pn === myNick) { myRec = r; myRank = rk; }
     }
-    if (!myRec) {
-      el.innerHTML = `${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b> · <span style="color:#94a3b8;">주간 기록 없음 (첫 도전 대기!)</span>`;
-      return;
-    }
-    el.innerHTML = `${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b> · <span style="color:#fde047;font-weight:900;">#${myRank}위</span> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}`;
+    const rpList = Object.entries(rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
+    const rpIdx = rpList.findIndex(x => x.nick === myNick);
+    const totalLine = rpIdx >= 0
+      ? `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b> · <span style="color:#fde047;font-weight:900;">총 #${rpIdx + 1}위</span> <span style="color:#94a3b8;">(${rpList[rpIdx].pt.toLocaleString()}pt)</span></div>`
+      : `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b> · <span style="color:#94a3b8;">총 랭킹 미등록</span></div>`;
+    const wkLine = myRec
+      ? `<div style="line-height:1.35;color:#cbd5e1;">주간 <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}</div>`
+      : `<div style="line-height:1.35;color:#94a3b8;">주간 기록 없음 (첫 도전 대기!)</div>`;
+    el.innerHTML = totalLine + wkLine;
   }
   function renderRankList(id, rawList) {
     if (Array.isArray(rawList)) window._lastRanks = rawList;
@@ -1795,6 +1801,7 @@
   });
 
   renderRankList("rankList", loadRanks());
+  document.getElementById("playerNameInput")?.addEventListener("input", () => { if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar(); });
 
   // 8-Tier Turn Undead Grade System (color + VFX scale + hidden +2% per upgrade!)
   const TU_TIERS = [
