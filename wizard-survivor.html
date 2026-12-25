@@ -915,7 +915,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 69;
+  const APP_VER = 70;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1806,25 +1806,17 @@
           el.style.color = tier.col;
         }
         setTimeout(() => {
-          const gained = [];
-          for (let k = 0; k < tier.count; k++) {
-            const avail = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
-            if (!avail.length) break;
-            const pick = avail[Math.floor(Math.random() * avail.length)];
-            upgLv[pick.id] = gLv(pick.id) + 1;
-            gained.push(`${pick.name} Lv.${upgLv[pick.id]}`);
-          }
+          pendingSkillBooks += tier.count;
           if (tier.frags > 0) talismanFrags += tier.frags;
           if (tier.count >= 5) { sfx.clear(); shake = Math.max(shake, 14); } else sfx.taliOk();
           syncHUD();
           heading.textContent = `보물상자 · ${tier.name}`;
           wrap.innerHTML = `<div style="text-align:center;padding:10px 8px 6px;">
             <img src="./assets/ws/chest.png" alt="보물상자" style="width:64px;height:70px;image-rendering:pixelated;filter:drop-shadow(0 0 18px ${tier.col});" />
-            <div style="margin:8px 0 6px;font-size:19px;font-weight:900;color:${tier.col};">${tier.count}개 획득!${tier.frags ? ` + 조각 ${tier.frags}` : ""}</div>
-            <div style="font-size:11.5px;color:#e2e8f0;line-height:1.6;margin-bottom:10px;">${gained.length ? gained.join("<br>") : "모든 스킬 마스터 (조각 +50 대체!)"}</div>
-            <button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">확인</button>
+            <div style="margin:8px 0 6px;font-size:19px;font-weight:900;color:${tier.col};">스킬북 ${tier.count}권 획득!${tier.frags ? ` + 조각 ${tier.frags}` : ""}</div>
+            <div style="font-size:11.5px;color:#e2e8f0;line-height:1.6;margin-bottom:10px;">확인 후 원하는 스킬을 직접 ${tier.count}번 선택합니다!</div>
+            <button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">스킬 선택하기</button>
           </div>`;
-          if (!gained.length) talismanFrags += 50;
           document.getElementById("chestOkBtn").addEventListener("click", () => {
             lvScreen.classList.remove("open");
             syncHUD();
