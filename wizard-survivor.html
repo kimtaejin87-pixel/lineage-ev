@@ -915,7 +915,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 68;
+  const APP_VER = 69;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1781,43 +1781,61 @@
       <div id="chestSpinTxt" style="margin-top:10px;font-size:18px;font-weight:900;color:#fde047;">두구두구...</div>
     </div>`;
     lvScreen.classList.add("open");
-    const labels = ["일반 · 스킬 +1", "희귀 · 스킬 +3", "대박!! · 스킬 +5 + 조각 100"];
+    const labels = [
+      { txt: "일반 · 스킬 +1", col: "#e2e8f0" },
+      { txt: "희귀 · 스킬 +3", col: "#60a5fa" },
+      { txt: "대박!! · 스킬 +5 + 조각 100", col: "#fde047" },
+    ];
+    const delays = [65, 65, 70, 75, 85, 95, 110, 130, 155, 190, 235, 290, 360, 460, 620];
     let step = 0;
-    const iv = setInterval(() => {
-      step++;
+    const tick = () => {
       const el = document.getElementById("chestSpinTxt");
-      if (el) el.textContent = labels[step % labels.length];
-      sfx.whip();
-      if (step >= 9) {
-        clearInterval(iv);
-        const gained = [];
-        for (let k = 0; k < tier.count; k++) {
-          const avail = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
-          if (!avail.length) break;
-          const pick = avail[Math.floor(Math.random() * avail.length)];
-          upgLv[pick.id] = gLv(pick.id) + 1;
-          gained.push(`${pick.name} Lv.${upgLv[pick.id]}`);
-        }
-        if (tier.frags > 0) talismanFrags += tier.frags;
-        if (tier.count >= 5) { sfx.clear(); shake = Math.max(shake, 10); } else sfx.taliOk();
-        syncHUD();
-        heading.textContent = `보물상자 · ${tier.name}`;
-        wrap.innerHTML = `<div style="text-align:center;padding:10px 8px 6px;">
-          <img src="./assets/ws/chest.png" alt="보물상자" style="width:58px;height:63px;image-rendering:pixelated;filter:drop-shadow(0 0 14px ${tier.col});" />
-          <div style="margin:8px 0 6px;font-size:17px;font-weight:900;color:${tier.col};">${tier.count}개 획득!${tier.frags ? ` + 조각 ${tier.frags}` : ""}</div>
-          <div style="font-size:11.5px;color:#e2e8f0;line-height:1.6;margin-bottom:10px;">${gained.length ? gained.join("<br>") : "모든 스킬 마스터 (조각 +50 대체!)"}</div>
-          <button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">확인</button>
-        </div>`;
-        if (!gained.length) talismanFrags += 50;
-        document.getElementById("chestOkBtn").addEventListener("click", () => {
-          lvScreen.classList.remove("open");
-          syncHUD();
-          if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
-          else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
-          else mode = "play";
-        });
+      const cur = labels[step % labels.length];
+      if (el) {
+        el.textContent = cur.txt;
+        el.style.color = cur.col;
       }
-    }, 95);
+      sfx.whip();
+      step++;
+      if (step < delays.length) {
+        setTimeout(tick, delays[step]);
+      } else {
+        // Dramatic half-second suspense pause right before revealing the actual tier!
+        if (el) {
+          el.textContent = "...!";
+          el.style.color = tier.col;
+        }
+        setTimeout(() => {
+          const gained = [];
+          for (let k = 0; k < tier.count; k++) {
+            const avail = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
+            if (!avail.length) break;
+            const pick = avail[Math.floor(Math.random() * avail.length)];
+            upgLv[pick.id] = gLv(pick.id) + 1;
+            gained.push(`${pick.name} Lv.${upgLv[pick.id]}`);
+          }
+          if (tier.frags > 0) talismanFrags += tier.frags;
+          if (tier.count >= 5) { sfx.clear(); shake = Math.max(shake, 14); } else sfx.taliOk();
+          syncHUD();
+          heading.textContent = `보물상자 · ${tier.name}`;
+          wrap.innerHTML = `<div style="text-align:center;padding:10px 8px 6px;">
+            <img src="./assets/ws/chest.png" alt="보물상자" style="width:64px;height:70px;image-rendering:pixelated;filter:drop-shadow(0 0 18px ${tier.col});" />
+            <div style="margin:8px 0 6px;font-size:19px;font-weight:900;color:${tier.col};">${tier.count}개 획득!${tier.frags ? ` + 조각 ${tier.frags}` : ""}</div>
+            <div style="font-size:11.5px;color:#e2e8f0;line-height:1.6;margin-bottom:10px;">${gained.length ? gained.join("<br>") : "모든 스킬 마스터 (조각 +50 대체!)"}</div>
+            <button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">확인</button>
+          </div>`;
+          if (!gained.length) talismanFrags += 50;
+          document.getElementById("chestOkBtn").addEventListener("click", () => {
+            lvScreen.classList.remove("open");
+            syncHUD();
+            if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
+            else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
+            else mode = "play";
+          });
+        }, 420);
+      }
+    };
+    setTimeout(tick, delays[0]);
   }
   function showBossRewardModal() {
     mode = "level";
