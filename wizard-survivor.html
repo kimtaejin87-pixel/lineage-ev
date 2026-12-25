@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 93;
+  const APP_VER = 94;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3467,11 +3467,13 @@
     // Pause regular mob spawning while ANY boss (mini-boss or final boss) is alive!
     const hasBoss = mobs.some(m => m.isBoss);
     if (!hasBoss && elapsed >= nextPatternAt) {
-      nextPatternAt += 75;
+      nextPatternAt += 45;
       spawnWavePattern();
     }
     if (!hasBoss && elapsed >= nextMageAt) {
       nextMageAt = elapsed + 10 + Math.random() * 10; // every 10~20 seconds
+      const mCnt = mins >= 12 ? 3 : mins >= 6 ? 2 : 1;
+      for (let k = 0; k < mCnt; k++) spawnSkelMage();
     }
     // Golden Goblin check: every 60s, 33% chance (~5 per 15-min run!)
     if (elapsed >= nextGoblinCheck) {
@@ -3479,7 +3481,6 @@
       if (!mobs.some(m => m.isGoblin) && Math.random() < 0.33) {
         spawnGoldGoblin();
       }
-      spawnSkelMage();
     }
     spawnTimer -= dt;
     if (!hasBoss && spawnTimer <= 0 && mobs.length < maxMobs) {
