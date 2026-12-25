@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 104;
+  const APP_VER = 105;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1305,7 +1305,8 @@
         const subLine = pn
           ? `<div style="display:flex;align-items:center;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${cn}</span>${bTag}</div>`
           : (bTag ? `<div style="line-height:1.15;margin-top:1px;">${bTag}</div>` : "");
-        rows.push(`<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
+        const rankBadge = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}`;
+        rows.push(`<div class="rank-row"><span class="rank-num">${rankBadge}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
       }
     }
     el.innerHTML = rows.join("");
