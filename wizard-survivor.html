@@ -2160,21 +2160,56 @@
     const r = kind === "pillar" ? 20 : kind === "tomb" ? 16 : 14;
     return { x, y, r, kind, seed: gx + gy * 7 };
   }
-  // Big Crypt Maze Walls (sprawling gothic labyrinth with wide doorways!)
+  // Big Crypt Maze Walls (straight, ㄱ/ㄴ/┌/┘ L-corners, T, U, and + shapes with wide doorways!)
   const WALL_CELL = 520;
-  function getMazeWall(wx, wy) {
-    if (wx === 0 && wy === 0) return null; // keep starting hall open
+  function getMazeWalls(wx, wy) {
+    if (wx === 0 && wy === 0) return []; // keep starting hall open
     const h = Math.abs(Math.sin(wx * 91.7 + wy * 213.3) * 19283.45) % 1;
-    if (h > 0.56) return null;
+    if (h > 0.74) return [];
     const h2 = Math.abs(Math.sin(wx * 311.1 + wy * 149.9) * 31415.92) % 1;
-    const horiz = h2 < 0.5;
-    const len = 210 + Math.floor(h * 110);
+    const h3 = Math.abs(Math.sin(wx * 173.3 + wy * 421.7) * 27182.81) % 1;
     const thick = 34;
+    const arm = 165 + Math.floor(h * 70);
     const cx = wx * WALL_CELL + WALL_CELL * 0.5;
     const cy = wy * WALL_CELL + WALL_CELL * 0.5;
-    const w = horiz ? len : thick;
-    const ht = horiz ? thick : len;
-    return { x: cx - w / 2, y: cy - ht / 2, w, h: ht, horiz };
+    const kind = Math.floor(h2 * 7);
+    const rot = Math.floor(h3 * 4);
+    const out = [];
+    const addH = (x, y, len) => out.push({ x, y, w: len, h: thick, horiz: true });
+    const addV = (x, y, len) => out.push({ x, y, w: thick, h: len, horiz: false });
+    if (kind === 0) {
+      // Straight horizontal
+      addH(cx - arm * 0.65, cy - thick / 2, arm * 1.3);
+    } else if (kind === 1) {
+      // Straight vertical
+      addV(cx - thick / 2, cy - arm * 0.65, arm * 1.3);
+    } else if (kind === 2 || kind === 3) {
+      // L-shaped corner wall (ㄱ / ㄴ / ┌ / ┘)
+      const lx = cx - arm / 2, ty = cy - arm / 2;
+      if (rot === 0) { addH(lx, ty, arm); addV(lx + arm - thick, ty, arm); }              // ㄱ
+      else if (rot === 1) { addH(lx, ty + arm - thick, arm); addV(lx, ty, arm); }         // ㄴ
+      else if (rot === 2) { addH(lx, ty, arm); addV(lx, ty, arm); }                       // ┌
+      else { addH(lx, ty + arm - thick, arm); addV(lx + arm - thick, ty, arm); }          // ┘
+    } else if (kind === 4) {
+      // T-shaped wall (ㅜ / ㅗ / ㅓ / ㅏ)
+      const lx = cx - arm / 2, ty = cy - arm / 2;
+      if (rot === 0) { addH(lx, ty, arm); addV(cx - thick / 2, ty, arm * 0.85); }         // ㅜ
+      else if (rot === 1) { addH(lx, ty + arm * 0.85 - thick, arm); addV(cx - thick / 2, ty, arm * 0.85); } // ㅗ
+      else if (rot === 2) { addV(lx + arm * 0.85 - thick, ty, arm); addH(lx, cy - thick / 2, arm * 0.85); } // ㅓ
+      else { addV(lx, ty, arm); addH(lx, cy - thick / 2, arm * 0.85); }                   // ㅏ
+    } else if (kind === 5) {
+      // U-shaped half-room (wide open side so player never gets trapped)
+      const lx = cx - arm * 0.55, ty = cy - arm * 0.45, span = arm * 1.1, depth = arm * 0.85;
+      if (rot === 0) { addH(lx, ty, span); addV(lx, ty, depth); addV(lx + span - thick, ty, depth); } // ∩
+      else if (rot === 1) { addH(lx, ty + depth - thick, span); addV(lx, ty, depth); addV(lx + span - thick, ty, depth); } // ⊔
+      else if (rot === 2) { addV(lx, ty, span * 0.9); addH(lx, ty, depth); addH(lx, ty + span * 0.9 - thick, depth); } // ㄷ
+      else { addV(lx + depth - thick, ty, span * 0.9); addH(lx, ty, depth); addH(lx, ty + span * 0.9 - thick, depth); } // ⊐
+    } else {
+      // Plus (+) pillar cross
+      addH(cx - arm * 0.52, cy - thick / 2, arm * 1.04);
+      addV(cx - thick / 2, cy - arm * 0.52, arm * 1.04);
+    }
+    return out;
   }
   function pushOutRect(ent, r, rect) {
     const cx = Math.max(rect.x, Math.min(ent.x, rect.x + rect.w));
@@ -2218,8 +2253,8 @@
     const wy0 = Math.floor(ent.y / WALL_CELL);
     for (let wy = wy0 - 1; wy <= wy0 + 1; wy++) {
       for (let wx = wx0 - 1; wx <= wx0 + 1; wx++) {
-        const w = getMazeWall(wx, wy);
-        if (w) pushOutRect(ent, entR, w);
+        const ws = getMazeWalls(wx, wy);
+        for (const w of ws) pushOutRect(ent, entR, w);
       }
     }
   }
@@ -2394,8 +2429,10 @@
       const bwy = Math.floor(b.y / WALL_CELL);
       for (let wy = bwy - 1; wy <= bwy + 1 && !blocked; wy++) {
         for (let wx = bwx - 1; wx <= bwx + 1 && !blocked; wx++) {
-          const w = getMazeWall(wx, wy);
-          if (w && b.x > w.x - 5 && b.x < w.x + w.w + 5 && b.y > w.y - 5 && b.y < w.y + w.h + 5) blocked = true;
+          const ws = getMazeWalls(wx, wy);
+          for (const w of ws) {
+            if (b.x > w.x - 5 && b.x < w.x + w.w + 5 && b.y > w.y - 5 && b.y < w.y + w.h + 5) { blocked = true; break; }
+          }
         }
       }
       if (blocked) { ebolts.splice(i, 1); continue; }
@@ -2612,32 +2649,33 @@
     const wy1 = Math.floor((camY + VH) / WALL_CELL) + 1;
     for (let wy = wy0; wy <= wy1; wy++) {
       for (let wx = wx0; wx <= wx1; wx++) {
-        const w = getMazeWall(wx, wy);
-        if (!w) continue;
-        // Ground drop shadow
-        ctx.fillStyle = "rgba(0,0,0,0.48)";
-        ctx.fillRect(w.x + 4, w.y + 8, w.w, w.h);
-        // Dark outer stone body
-        ctx.fillStyle = "#1f2937";
-        ctx.fillRect(w.x, w.y - 14, w.w, w.h + 14);
-        // Raised brick top face
-        ctx.fillStyle = "#374151";
-        ctx.fillRect(w.x + 2, w.y - 12, w.w - 4, w.h - 4);
-        // Top highlight trim
-        ctx.fillStyle = "#4b5563";
-        ctx.fillRect(w.x + 2, w.y - 12, w.w - 4, 6);
-        // Cracked stone mortar lines
-        ctx.fillStyle = "#111827";
-        if (w.horiz) {
-          for (let bx = w.x + 28; bx < w.x + w.w - 10; bx += 32) {
-            ctx.fillRect(bx, w.y - 12, 2, w.h + 12);
+        const ws = getMazeWalls(wx, wy);
+        for (const w of ws) {
+          // Ground drop shadow
+          ctx.fillStyle = "rgba(0,0,0,0.48)";
+          ctx.fillRect(w.x + 4, w.y + 8, w.w, w.h);
+          // Dark outer stone body
+          ctx.fillStyle = "#1f2937";
+          ctx.fillRect(w.x, w.y - 14, w.w, w.h + 14);
+          // Raised brick top face
+          ctx.fillStyle = "#374151";
+          ctx.fillRect(w.x + 2, w.y - 12, w.w - 4, w.h - 4);
+          // Top highlight trim
+          ctx.fillStyle = "#4b5563";
+          ctx.fillRect(w.x + 2, w.y - 12, w.w - 4, 6);
+          // Cracked stone mortar lines
+          ctx.fillStyle = "#111827";
+          if (w.horiz) {
+            for (let bx = w.x + 28; bx < w.x + w.w - 10; bx += 32) {
+              ctx.fillRect(bx, w.y - 12, 2, w.h + 12);
+            }
+            ctx.fillRect(w.x, w.y + 6, w.w, 2);
+          } else {
+            for (let by = w.y + 18; by < w.y + w.h - 8; by += 30) {
+              ctx.fillRect(w.x, by, w.w, 2);
+            }
+            ctx.fillRect(w.x + 16, w.y - 12, 2, w.h + 12);
           }
-          ctx.fillRect(w.x, w.y + 6, w.w, 2);
-        } else {
-          for (let by = w.y + 18; by < w.y + w.h - 8; by += 30) {
-            ctx.fillRect(w.x, by, w.w, 2);
-          }
-          ctx.fillRect(w.x + 16, w.y - 12, 2, w.h + 12);
         }
       }
     }
