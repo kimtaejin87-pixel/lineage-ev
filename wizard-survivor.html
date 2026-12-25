@@ -965,8 +965,7 @@
   <div class="overlay" id="equipScreen" style="z-index:60;">
     <div class="res-card" style="max-width:410px;border-color:rgba(56,189,248,0.75);padding:12px 11px;">
       <div class="res-title" style="color:#7dd3fc;font-size:20px;margin-bottom:2px;">장비창 · 인벤토리</div>
-      <div style="font-size:12px;font-weight:900;color:#fef08a;margin-bottom:2px;">보유 골드: <span id="equipGoldAmt" style="color:#facc15;">0</span>G</div>
-      <div style="font-size:9.5px;font-weight:700;color:#cbd5e1;margin-bottom:2px;">뽑기: 일반 65% · 고급 25% · 희귀 9% · 영웅 1% / 합성: 2개·10%</div>
+      <div style="font-size:12px;font-weight:900;color:#fef08a;margin-bottom:4px;">보유 골드: <span id="equipGoldAmt" style="color:#facc15;">0</span>G</div>
       <div class="eq-slots-grid" id="eqSlotsGrid"></div>
       <div class="eq-gacha-row">
         <button class="eq-pull-btn" id="pull1Btn" type="button">1회 뽑기 (500G)</button>
@@ -1145,7 +1144,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 82;
+  const APP_VER = 83;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
