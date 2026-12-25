@@ -1249,7 +1249,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 191;
+  const APP_VER = 192;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5835,7 +5835,7 @@
       window._rankMode = btn.getAttribute("data-rm") || "main";
       renderRankList("rankList", window._lastRanks || []);
       renderRankList("resRankList", window._lastRanks || []);
-      if (window._rankMode === "loot" || window._rankMode === "gear") {
+      if (window._rankMode === "loot" || window._rankMode === "gear" || window._rankMode === "rich" || window._rankMode === "rp") {
         fetchSideRanks(window._rankMode);
       }
     });
