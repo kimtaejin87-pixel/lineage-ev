@@ -1212,7 +1212,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 172;
+  const APP_VER = 173;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1609,13 +1609,31 @@
   }
   function rpTierInfo(rank, total) {
     const pct = total > 0 ? (rank / total) * 100 : 100;
-    if (rank === 1 || pct <= 1) return { name: "챌린저", col: "#fb7185", bg: "rgba(244,63,94,0.18)" };
-    if (pct <= 5)  return { name: "마스터", col: "#c084fc", bg: "rgba(192,132,252,0.18)" };
-    if (pct <= 15) return { name: "다이아", col: "#38bdf8", bg: "rgba(56,189,248,0.18)" };
-    if (pct <= 30) return { name: "플래",   col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
-    if (pct <= 50) return { name: "골드",   col: "#facc15", bg: "rgba(250,204,21,0.18)" };
-    if (pct <= 75) return { name: "실버",   col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
-    return { name: "브론즈", col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
+    if (rank === 1) return { name: "챌린저", short: "C", col: "#fb7185", bg: "rgba(244,63,94,0.22)" };
+    if (pct <= 10)  return { name: "다이아", short: "D", col: "#38bdf8", bg: "rgba(56,189,248,0.20)" };
+    if (pct <= 25)  return { name: "플래",   short: "P", col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
+    if (pct <= 50)  return { name: "골드",   short: "G", col: "#facc15", bg: "rgba(250,204,21,0.18)" };
+    if (pct <= 75)  return { name: "실버",   short: "S", col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
+    return { name: "브론즈", short: "B", col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
+  }
+  function getMyRpTier() {
+    const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+    if (!myNick || myNick === "익명") return null;
+    const map = Object.assign({}, window._seasonRp || {});
+    const rawMain = (window._lastRanks || []).slice().sort((a, b) => ((b.kills || 0) - (a.kills || 0)) || ((b.time || 0) - (a.time || 0)));
+    const seen = new Set();
+    let rk = 0;
+    for (const r of rawMain) {
+      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+      if (!pn || pn === "익명" || seen.has(pn)) continue;
+      seen.add(pn); rk++;
+      if (rk > 100) break;
+      map[pn] = (Number(map[pn]) || 0) + weeklyRpForRank(rk);
+    }
+    const list = Object.entries(map).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
+    const idx = list.findIndex(x => x.nick === myNick);
+    if (idx < 0) return null;
+    return rpTierInfo(idx + 1, list.length);
   }
   function renderRankList(id, rawList) {
     if (Array.isArray(rawList)) window._lastRanks = rawList;
@@ -1646,10 +1664,9 @@
       if (!list.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 집계된 포인트가 없어요!</div>`; return; }
       const totalCnt = list.length;
       el.innerHTML = list.slice(0, 100).map((r, i) => {
-        const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
         const ti = rpTierInfo(i + 1, totalCnt);
         return `<div class="rank-row" style="grid-template-columns:28px 54px 1fr auto;gap:5px;">
-          <span class="rank-num">${med}</span>
+          <span class="rank-num">${i + 1}</span>
           <span style="display:inline-flex;align-items:center;justify-content:center;padding:1px 4px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:9.5px;font-weight:900;">${ti.name}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick)}</span>
           <span style="color:#fde047;font-weight:900;font-size:10.5px;">${r.pt.toLocaleString()}pt</span>
@@ -4950,13 +4967,15 @@
           ctx.fillStyle = "rgba(255,255,255,0.28)";
           ctx.fillRect(bx, by, bw * ratio, 2);
           const dispName = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : ch.name;
+          const _myTier = (typeof getMyRpTier === "function") ? getMyRpTier() : null;
+          const _nFull = _myTier ? `[${_myTier.name}] ${dispName}` : dispName;
           ctx.font = `900 11px "Noto Sans KR", sans-serif`;
           ctx.textAlign = "center";
           ctx.lineWidth = 3.5;
           ctx.strokeStyle = "#000000";
-          ctx.strokeText(dispName, player.x, by - 6);
-          ctx.fillStyle = "#0ea5e9";
-          ctx.fillText(dispName, player.x, by - 6);
+          ctx.strokeText(_nFull, player.x, by - 6);
+          ctx.fillStyle = _myTier ? _myTier.col : "#0ea5e9";
+          ctx.fillText(_nFull, player.x, by - 6);
           ctx.restore();
         }
       } else {
