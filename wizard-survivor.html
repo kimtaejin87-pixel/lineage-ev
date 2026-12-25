@@ -1151,7 +1151,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 112;
+  const APP_VER = 113;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1345,7 +1345,7 @@
 
   // Pure Skills (9 total, including 8-tier Turn Undead!)
   const UPGRADES = [
-    { id: "turn_undead", kind: "skill", maxLv: 8, short: "턴언데드", name: "턴 언데드", icon: "턴", desc: () => "턴언데드 등급·이펙트·성공률 상승" },
+    { id: "turn_undead", kind: "skill", maxLv: 8, short: "턴언데드", name: "턴 언데드", icon: "턴", desc: () => "등급·이펙트·시속 +10%/단·보스딜 상승" },
     { id: "enchant_acc", kind: "skill", maxLv: 10, short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: () => "턴언데드 성공률 상승" },
     { id: "adv_spirit",  kind: "skill", maxLv: 20, short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: () => "시전 속도 상승" },
     { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
@@ -2205,8 +2205,8 @@
 
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
-  const turnTierBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.03; // Lv.1=+0%, Lv.8 유일=+21%
-  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.025 + tLv("acc") * 0.01 + turnTierBonus() + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100);
+  const turnTierSpdBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
+  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.025 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100);
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100);
   const blockChance = () => Math.min(0.50, gLv("rec_barrier") * 0.025 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
@@ -2216,7 +2216,7 @@
     const lv = gLv("chain_turn");
     return (lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40) + pmLv("tu_chain") * 0.02 + eqVal("book") / 100; // Lv.1: 30% -> Lv.50: 70% + tree + equip!
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
   const expNeed = level => level <= 39
     ? Math.floor(3.5 + (level - 1) * 1.8 + Math.pow(level - 1, 1.08) * 0.35)
