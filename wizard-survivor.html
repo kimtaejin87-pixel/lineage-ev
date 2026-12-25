@@ -987,8 +987,12 @@
       } else {
         const cn = escHtml(r.charName || "분주한도서관");
         const pn = escHtml(r.playerName || "");
+        const bObj = (typeof BOOT_LIST !== "undefined" && r.bootId) ? BOOT_LIST.find(b => b.id === r.bootId) : null;
+        const bTag = bObj
+          ? ` <span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:10px;vertical-align:middle;">${bObj.svg.replace(/width="28" height="28"/, 'width="13" height="13"')}${escHtml(bObj.name)}</span>`
+          : (r.bootName ? ` <span style="color:#cbd5e1;font-size:10px;">${escHtml(r.bootName)}</span>` : "");
         const label = pn ? `${pn} · ${cn}` : cn;
-        rows.push(`<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-char">${r.clear ? "👑 " : ""}${label}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
+        rows.push(`<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-char">${r.clear ? "👑 " : ""}${label}${bTag}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
       }
     }
     el.innerHTML = rows.join("");
@@ -1433,7 +1437,8 @@
   function finishGame(isClear) {
     mode = "result";
     if (isClear) sfx.clear(); else sfx.hurt();
-    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().name, playerName: getPlayerName() });
+    const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
+    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().name, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
