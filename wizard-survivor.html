@@ -1199,7 +1199,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 145;
+  const APP_VER = 146;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3208,7 +3208,7 @@
             if (si === 3) return r < 0.25 ? 1 : (r < 0.80 ? 2 : 3);       // 고급 25 / 희귀 55 / 영웅 20
             if (si === 2) return r < 0.55 ? 1 : (r < 0.90 ? 2 : 3);       // 고급 55 / 희귀 35 / 영웅 10
             if (si === 1) return r < 0.40 ? 0 : (r < 0.85 ? 1 : 2);       // 일반 40 / 고급 45 / 희귀 15
-            return r < 0.65 ? 0 : 1;                                      // 일반 65 / 고급 35
+            return r < 0.62 ? 0 : (r < 0.94 ? 1 : (r < 0.99 ? 2 : 3));    // 3분: 일반 62 / 고급 32 / 희귀 5 / 영웅 1!
           };
           const dropCh = m.isFinal ? 0.40 : (dropRates[Math.min(5, stIdx)] || 0.05);
           if (Math.random() < dropCh) {
