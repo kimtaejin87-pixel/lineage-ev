@@ -1011,6 +1011,20 @@
     </div>
   </div>
 
+  <!-- Global Chat Modal -->
+  <div class="overlay" id="chatScreen" style="z-index:65;">
+    <div class="res-card" style="max-width:360px;width:92%;border-color:#34d399;padding:14px 12px;position:relative;gap:8px;">
+      <button type="button" id="closeChatBtn" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:14px;font-weight:900;cursor:pointer;">✕</button>
+      <div class="res-title" style="color:#6ee7b7;font-size:18px;margin-bottom:2px;">💬 전체채팅</div>
+      <div id="chatList" style="width:100%;height:240px;overflow-y:auto;background:rgba(2,6,23,0.9);border:1px solid #334155;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px;text-align:left;font-size:12px;"></div>
+      <div id="chatState" style="font-size:10.5px;color:#94a3b8;min-height:13px;text-align:center;"></div>
+      <div style="display:flex;gap:6px;width:100%;">
+        <input id="chatInput" type="text" maxlength="80" placeholder="메시지 입력 (최대 80자)" autocomplete="off" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font:inherit;font-size:12px;" />
+        <button id="chatSendBtn" type="button" style="font:inherit;padding:0 14px;border-radius:8px;border:1px solid #34d399;background:#059669;color:#fff;font-size:12px;font-weight:900;cursor:pointer;">전송</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Title Screen -->
   <div class="overlay open" id="titleScreen">
     <div class="title-card">
@@ -1030,7 +1044,10 @@
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button">🎒 장비창</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button">🌳 스킬트리</button>
       </div>
-      <button class="tree-open-btn" id="openFbBtn" type="button" style="width:100%;margin-top:6px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;">💬 한줄평 게시판 (작성 시 10,000G!)</button>
+      <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
+        <button class="tree-open-btn" id="openFbBtn" type="button" style="flex:1.4;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;font-size:11.5px;padding:7px 4px;">📝 한줄평 (10,000G!)</button>
+        <button class="tree-open-btn" id="openChatBtn" type="button" style="flex:1;background:linear-gradient(180deg,#064e3b,#0f172a);border-color:#34d399;color:#d1fae5;font-size:11.5px;padding:7px 4px;">💬 전체채팅</button>
+      </div>
       <div style="margin-top:6px;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.35;">최신 버전으로 플레이를 위해 페이지를 새로고침 해주세요</div>
       <div class="rank-box">
         <div class="rank-title">순위표 TOP 100</div>
@@ -1200,7 +1217,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 162;
+  const APP_VER = 163;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5412,6 +5429,31 @@
         });
         ctx.restore();
       }
+
+      // In-game Bottom-Left: Lineage-style read-only live global chat (last 3 lines!)
+      const cMsgs = (window._chatMsgs || []).slice(-3);
+      if (cMsgs.length) {
+        const cw = Math.min(250, Math.round(VW * 0.66));
+        const ch = 10 + cMsgs.length * 14;
+        const cx = 8, cy = VH - 54 - ch;
+        ctx.save();
+        ctx.fillStyle = "rgba(2, 6, 23, 0.48)";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cx, cy, cw, ch, 6);
+        else ctx.rect(cx, cy, cw, ch);
+        ctx.fill();
+        ctx.font = `800 9.5px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "left";
+        cMsgs.forEach((m, idx) => {
+          const line = `${String(m.nick || "익명").slice(0, 7)}: ${String(m.msg || "").slice(0, 26)}`;
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = "rgba(0,0,0,0.85)";
+          ctx.strokeText(line, cx + 6, cy + 14 + idx * 14);
+          ctx.fillStyle = idx === cMsgs.length - 1 ? "#ecfdf5" : "#cbd5e1";
+          ctx.fillText(line, cx + 6, cy + 14 + idx * 14);
+        });
+        ctx.restore();
+      }
       ctx.restore();
     }
   }
@@ -5610,6 +5652,77 @@
   document.getElementById("slowToggleBtn")?.addEventListener("click", () => {
     window._slowOn = !window._slowOn;
   });
+
+  const FB_CHAT_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/chat.json";
+  window._chatMsgs = [];
+  let _chatLastSend = 0;
+  async function syncGlobalChat() {
+    try {
+      const res = await fetch(`${FB_CHAT_URL}?orderBy=%22ts%22&limitToLast=40`, { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      const arr = d && typeof d === "object"
+        ? Object.values(d).filter(Boolean).sort((a, b) => (a.ts || 0) - (b.ts || 0))
+        : [];
+      window._chatMsgs = arr;
+      renderChatList();
+    } catch (e) {}
+  }
+  function renderChatList() {
+    const el = document.getElementById("chatList");
+    if (!el) return;
+    const arr = window._chatMsgs || [];
+    if (!arr.length) {
+      el.innerHTML = `<div style="color:#64748b;text-align:center;margin:auto 0;">아직 채팅이 없어요. 첫 인사를 남겨 보세요!</div>`;
+      return;
+    }
+    el.innerHTML = arr.map(m => {
+      const d = new Date((m.ts || Date.now()) + 9 * 3600 * 1000);
+      const hh = String(d.getUTCHours()).padStart(2, "0");
+      const mm = String(d.getUTCMinutes()).padStart(2, "0");
+      return `<div style="line-height:1.35;word-break:break-word;"><span style="color:#64748b;font-size:10px;">[${hh}:${mm}]</span> <span style="color:#6ee7b7;font-weight:900;">${escHtml(m.nick || "익명")}</span>: <span style="color:#f1f5f9;">${escHtml(m.msg || "")}</span></div>`;
+    }).join("");
+    el.scrollTop = el.scrollHeight;
+  }
+  async function sendGlobalChat() {
+    const inp = document.getElementById("chatInput");
+    const st = document.getElementById("chatState");
+    const msg = (inp ? inp.value : "").trim().slice(0, 80);
+    if (!msg) return;
+    const nowMs = Date.now();
+    if (nowMs - _chatLastSend < 3000) {
+      if (st) st.textContent = "도배 방지: 3초 뒤에 다시 입력해 주세요.";
+      return;
+    }
+    _chatLastSend = nowMs;
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
+    if (inp) inp.value = "";
+    if (st) st.textContent = "전송 중...";
+    try {
+      await fetch(FB_CHAT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick, msg, ts: nowMs }),
+      });
+      if (st) st.textContent = "";
+      syncGlobalChat();
+    } catch (e) {
+      if (st) st.textContent = "전송 실패. 다시 시도해 주세요.";
+    }
+  }
+  document.getElementById("openChatBtn")?.addEventListener("click", () => {
+    document.getElementById("chatScreen")?.classList.add("open");
+    syncGlobalChat();
+  });
+  document.getElementById("closeChatBtn")?.addEventListener("click", () => {
+    document.getElementById("chatScreen")?.classList.remove("open");
+  });
+  document.getElementById("chatSendBtn")?.addEventListener("click", sendGlobalChat);
+  document.getElementById("chatInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); sendGlobalChat(); }
+  });
+  setInterval(syncGlobalChat, 6000);
+  syncGlobalChat();
 
   document.getElementById("openFbBtn")?.addEventListener("click", () => {
     const scr = document.getElementById("fbScreen");
