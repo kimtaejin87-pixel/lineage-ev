@@ -254,7 +254,7 @@
   const PIN_KEY = "ws_player_pin_v1";
   const META_KEY = "ws_meta_v1";
 
-  const WORLD_W = 1200, WORLD_H = 760;
+  const WORLD_W = 860, WORLD_H = 860;
   const CX = WORLD_W / 2, CY = WORLD_H / 2;
   const TREE_R = 40;
   const P_COLORS = ["#facc15", "#38bdf8", "#4ade80", "#c084fc"];
@@ -931,7 +931,7 @@
         const side = Math.floor(Math.random() * 4);
         let sx = side === 0 ? -16 : side === 1 ? WORLD_W + 16 : Math.random() * WORLD_W;
         let sy = side === 2 ? -16 : side === 3 ? WORLD_H + 16 : Math.random() * WORLD_H;
-        mobs.push({ id: nextMobId++, x: sx, y: sy, hp: 1, maxHp: 1, r: 12, spd: 38 + wave * 3.5, isBoss: false });
+        mobs.push({ id: nextMobId++, x: sx, y: sy, hp: 1, maxHp: 1, r: 12, spd: 38 + wave * 3.5, isBoss: false, aggro: Math.random() < 0.35 ? "player" : "tree" });
       }
       if (wave % 3 === 0 && bossWaveSpawned < wave) {
         bossWaveSpawned = wave;
@@ -941,23 +941,42 @@
       }
       if (stopT <= 0) {
         for (const m of mobs) {
-          // Move toward Center Christmas Tree!
-          const dx = CX - m.x, dy = CY - m.y, d = Math.hypot(dx, dy);
-          if (d > TREE_R + m.r) {
-            m.x += (dx / d) * m.spd * dt;
-            m.y += (dy / d) * m.spd * dt;
-          } else {
-            m.atkT = (m.atkT || 0) - dt;
-            if (m.atkT <= 0) {
-              m.atkT = 1.0;
-              treeHp = Math.max(0, treeHp - (m.isBoss ? 5 : 1));
-              pops.push({ ring: true, x: CX, y: CY, r: 18, maxR: 58, life: 0.3, maxLife: 0.3, color: "#ef4444" });
-              if (treeHp <= 0) {
-                if (roomCode) fetch(`${FB}/coop_rooms/${roomCode}/state.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify("end") }).catch(() => {});
-                finishGame("tree");
-                return;
+          // Smart aggro: 35% of rudolphs + bosses near a player actively hunt alive players!
+          let tx = CX, ty = CY, targetIsTree = true;
+          if (m.aggro === "player" || m.isBoss) {
+            let bestP = null, bd = m.isBoss ? 240 : 9999;
+            if (!myDead) {
+              const dMe = Math.hypot(myX - m.x, myY - m.y);
+              if (dMe < bd) { bd = dMe; bestP = { x: myX, y: myY }; }
+            }
+            for (const [id, p] of Object.entries(roomPlayers)) {
+              if (id === myId || !p || p.dead) continue;
+              const dp = Math.hypot(p.x - m.x, p.y - m.y);
+              if (dp < bd) { bd = dp; bestP = { x: p.x, y: p.y }; }
+            }
+            if (bestP) { tx = bestP.x; ty = bestP.y; targetIsTree = false; }
+          }
+          const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
+          if (targetIsTree) {
+            if (d > TREE_R + m.r) {
+              m.x += (dx / d) * m.spd * dt;
+              m.y += (dy / d) * m.spd * dt;
+            } else {
+              m.atkT = (m.atkT || 0) - dt;
+              if (m.atkT <= 0) {
+                m.atkT = 1.0;
+                treeHp = Math.max(0, treeHp - (m.isBoss ? 5 : 1));
+                pops.push({ ring: true, x: CX, y: CY, r: 18, maxR: 58, life: 0.3, maxLife: 0.3, color: "#ef4444" });
+                if (treeHp <= 0) {
+                  if (roomCode) fetch(`${FB}/coop_rooms/${roomCode}/state.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify("end") }).catch(() => {});
+                  finishGame("tree");
+                  return;
+                }
               }
             }
+          } else if (d > m.r + 8) {
+            m.x += (dx / d) * m.spd * 1.12 * dt;
+            m.y += (dy / d) * m.spd * 1.12 * dt;
           }
           // Check contact with me
           if (!myDead && invuln <= 0 && barrierT <= 0 && Math.hypot(m.x - myX, m.y - myY) < m.r + 12) {
@@ -1040,12 +1059,12 @@
     ctx.fillStyle = tg;
     ctx.beginPath(); ctx.arc(CX, CY, 110, 0, Math.PI * 2); ctx.fill();
     if (IMGS.tree && IMGS.tree.complete) {
-      ctx.drawImage(IMGS.tree, CX - 41, CY - 78, 82, 128);
+      ctx.drawImage(IMGS.tree, CX - 50, CY - 92, 100, 156);
     }
 
     // Mobs (Zombie Rudolph!)
     for (const m of mobs) {
-      const sz = m.isBoss ? 72 : 34;
+      const sz = m.isBoss ? 86 : 46;
       if (m.isBoss) {
         ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
         ctx.beginPath(); ctx.arc(m.x, m.y, 40, 0, Math.PI * 2); ctx.fill();
@@ -1066,10 +1085,10 @@
       ctx.save();
       if (p.dead) ctx.globalAlpha = 0.35;
       const im = IMGS[p.char] || IMGS.book;
-      if (im && im.complete) ctx.drawImage(im, p.x - 15, p.y - 24, 30, 34);
-      ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillText(p.nick || "팀원", p.x + 1, p.y - 29);
-      ctx.fillStyle = col; ctx.fillText(p.nick || "팀원", p.x, p.y - 30);
+      if (im && im.complete) ctx.drawImage(im, p.x - 19, p.y - 30, 38, 42);
+      ctx.font = "bold 12.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillText(p.nick || "팀원", p.x + 1, p.y - 35);
+      ctx.fillStyle = col; ctx.fillText(p.nick || "팀원", p.x, p.y - 36);
       ctx.restore();
     });
 
@@ -1077,19 +1096,19 @@
     const meIm = IMGS[selChar] || IMGS.book;
     const drawMeAt = (x, y, a = 1) => {
       ctx.save(); ctx.globalAlpha = a;
-      if (meIm && meIm.complete) ctx.drawImage(meIm, x - 16, y - 26, 32, 36);
+      if (meIm && meIm.complete) ctx.drawImage(meIm, x - 20, y - 32, 40, 44);
       ctx.restore();
     };
-    if (mirrorT > 0 && !myDead) { drawMeAt(myX - 38, myY, 0.55); drawMeAt(myX + 38, myY, 0.55); }
+    if (mirrorT > 0 && !myDead) { drawMeAt(myX - 42, myY, 0.55); drawMeAt(myX + 42, myY, 0.55); }
     drawMeAt(myX, myY, myDead ? 0.3 : (invuln > 0 ? 0.65 : 1));
     if (barrierT > 0 && !myDead) {
       ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(myX, myY - 6, 26, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(myX, myY - 8, 30, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+    ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
     const myName = (nickInp.value || "나").trim() || "나";
-    ctx.fillStyle = "rgba(0,0,0,0.75)"; ctx.fillText(myName, myX + 1, myY - 31);
-    ctx.fillStyle = "#fde047"; ctx.fillText(myName, myX, myY - 32);
+    ctx.fillStyle = "rgba(0,0,0,0.75)"; ctx.fillText(myName, myX + 1, myY - 37);
+    ctx.fillStyle = "#fde047"; ctx.fillText(myName, myX, myY - 38);
 
     // Whips / lightning
     for (const w of whips) {
