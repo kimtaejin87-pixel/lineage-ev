@@ -1200,7 +1200,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 161;
+  const APP_VER = 162;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2493,7 +2493,9 @@
   window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
   canvas.addEventListener("pointerdown", e => {
-    if (mode !== "play" || joy.active) return;
+    if (mode !== "play") return;
+    // Reset any stale pointer left over when a skill/talisman modal interrupted a touch drag!
+    joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
     ensureAudio();
     const r = canvas.getBoundingClientRect();
     joy.active = true;
@@ -2523,6 +2525,8 @@
     if (e.pointerId !== joy.id) return;
     joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
   }
+  window.addEventListener("blur", () => { joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0; } });
   canvas.addEventListener("pointerup", endJoy);
   canvas.addEventListener("pointercancel", endJoy);
 
@@ -3953,13 +3957,13 @@
               <div style="font-size:16px;font-weight:900;color:#f8fafc;">${escHtml(sObj.name)}</div>
               <div style="font-size:10.5px;color:#94a3b8;">장비창 · 인벤토리에 저장됨</div>
             </div>`;
-            scr.classList.add("show");
+            scr.classList.add("open");
             if (mode === "play") mode = "pause";
             const cb = document.getElementById("closeSynthResBtn");
             if (cb) {
               const prev = cb.onclick;
               cb.onclick = () => {
-                scr.classList.remove("show");
+                scr.classList.remove("open");
                 if (ttl) ttl.textContent = "🔮 합성 결과";
                 if (mode === "pause") mode = "play";
                 cb.onclick = prev;
