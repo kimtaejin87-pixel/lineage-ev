@@ -1199,7 +1199,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 146;
+  const APP_VER = 147;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3223,7 +3223,7 @@
               if (typeof recordLootRank === "function") recordLootRank(sl.name, tr, "최종보스");
               texts.push({ x: mx, y: my - 56, txt: `🎁 [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 2.0, maxLife: 2.0, size: 15 });
             } else {
-              drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 8, bob: Math.random() * 6.28 });
+              drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, src: "보스드랍", x: mx, y: my + 8, bob: Math.random() * 6.28 });
               texts.push({ x: mx, y: my - 54, txt: `✨ [${tObj.name}] ${sl.name} 드랍!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
             }
           }
@@ -3235,6 +3235,15 @@
           if (!m.isFinal) showBossRewardModal();
         } else {
           addExp(m.exp);
+          // Regular mob lottery gear drop: 1/10,000 Rare (1 per 10k kills), 1/100,000 Heroic (0.1 per 10k kills)!
+          const gr = Math.random();
+          if (gr < 0.00011) {
+            const tr = gr < 0.00001 ? 3 : 2;
+            const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+            const tObj = TU_TIERS[tr] || TU_TIERS[2];
+            drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
+            texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
+          }
           // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!)
           if (Math.random() < 0.35) {
             const gSt = Math.min(5, Math.floor(elapsed / 180));
@@ -3844,7 +3853,7 @@
           addInv(dr.slotId, dr.tier, 1);
           saveMetaLocal();
           if (typeof pushCloudMeta === "function") pushCloudMeta();
-          if (typeof recordLootRank === "function") recordLootRank(sObj.name, dr.tier, "보스드랍");
+          if (typeof recordLootRank === "function") recordLootRank(sObj.name, dr.tier, dr.src || "드랍");
           sfx.taliOk();
           texts.push({ x: player.x, y: player.y - 48, txt: `[${tObj.name}] ${sObj.name} 획득!`, color: tObj.color, life: 1.4, maxLife: 1.4, size: 15 });
           const scr = document.getElementById("synthResScreen");
@@ -3852,7 +3861,7 @@
           const lst = document.getElementById("synthResList");
           const ttl = scr ? scr.querySelector(".res-title") : null;
           if (scr && sum && lst) {
-            if (ttl) ttl.textContent = "🎁 보스 장비 획득!";
+            if (ttl) ttl.textContent = "🎁 장비 획득!";
             sum.innerHTML = `<span style="color:${tObj.color};">[${tObj.name}] ${escHtml(sObj.name)}</span> 인벤토리 적립 완료!`;
             lst.innerHTML = `<div style="padding:12px 18px;border-radius:12px;border:2px solid ${tObj.color};background:rgba(15,23,42,0.95);box-shadow:0 0 22px ${tObj.color}66;display:flex;flex-direction:column;align-items:center;gap:6px;">
               <div style="font-size:13px;font-weight:900;color:${tObj.color};">[${tObj.name}]</div>
