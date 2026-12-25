@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>크리스마스 협동 무한방어 — 마법사 서바이버</title>
+<style>
+  :root {
+    --bg: #07111f;
+    --panel: rgba(9, 18, 34, 0.92);
+    --line: rgba(148, 197, 253, 0.32);
+    --gold: #facc15;
+    --ice: #7dd3fc;
+    --red: #f87171;
+    --green: #4ade80;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    touch-action: none;
+  }
+  #game { display: block; width: 100vw; height: 100vh; touch-action: none; }
+
+  .hud-top {
+    position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px;
+    display: none; align-items: center; justify-content: space-between; gap: 6px;
+    pointer-events: none; z-index: 15;
+  }
+  .hud-top.show { display: flex; }
+  .pill {
+    background: rgba(6, 14, 28, 0.82); border: 1px solid var(--line);
+    border-radius: 10px; padding: 4px 8px; font-size: 11px; font-weight: 800;
+    backdrop-filter: blur(4px); white-space: nowrap;
+  }
+  .tree-hp-wrap {
+    flex: 1; max-width: 240px; display: flex; flex-direction: column; gap: 2px;
+    background: rgba(6, 14, 28, 0.85); border: 1px solid rgba(250, 204, 21, 0.45);
+    border-radius: 10px; padding: 4px 8px;
+  }
+  .tree-hp-bar {
+    height: 7px; border-radius: 4px; background: rgba(15, 23, 42, 0.9); overflow: hidden;
+  }
+  .tree-hp-fill {
+    height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #4ade80);
+    transition: width 0.15s;
+  }
+
+  .fab-stack {
+    position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(54px, calc(env(safe-area-inset-bottom) + 46px));
+    display: none; flex-direction: column; gap: 6px; z-index: 18;
+  }
+  .fab-stack.show { display: flex; }
+  .fab-row { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+  .fab-btn {
+    border: 1.5px solid rgba(250, 204, 21, 0.7); background: rgba(15, 23, 42, 0.88);
+    color: #fff; border-radius: 10px; padding: 7px 10px; font-size: 11px; font-weight: 900;
+    cursor: pointer; touch-action: none; min-width: 78px; text-align: center;
+  }
+  .fab-btn.sig { border-color: rgba(192, 132, 252, 0.85); }
+  .fab-btn.ready-gold { box-shadow: 0 0 12px rgba(250, 204, 21, 0.9); animation: pulseG 1.1s infinite; }
+  .fab-btn.ready-pur { box-shadow: 0 0 12px rgba(192, 132, 252, 0.9); animation: pulseP 1.1s infinite; }
+  .auto-btn {
+    border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(15, 23, 42, 0.82);
+    color: #94a3b8; border-radius: 8px; padding: 6px 6px; font-size: 9.5px; font-weight: 900;
+    cursor: pointer; touch-action: none;
+  }
+  .auto-btn.on { color: #fde047; border-color: #fde047; background: rgba(113, 63, 18, 0.65); }
+  @keyframes pulseG { 50% { transform: scale(1.04); filter: brightness(1.25); } }
+  @keyframes pulseP { 50% { transform: scale(1.04); filter: brightness(1.25); } }
+
+  /* Non-blocking floating Level-Up / Skill Book card bar (ZERO PAUSE!) */
+  .live-pick {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: max(54px, calc(env(safe-area-inset-bottom) + 48px));
+    display: none; flex-direction: column; gap: 4px;
+    background: rgba(6, 14, 28, 0.92); border: 1.5px solid var(--gold);
+    border-radius: 12px; padding: 7px 8px; z-index: 22; max-width: 92vw;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.65);
+  }
+  .live-pick.show { display: flex; }
+  .live-pick-title { font-size: 11px; font-weight: 900; color: var(--gold); text-align: center; }
+  .live-pick-grid { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  .lp-btn {
+    background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(125, 211, 252, 0.45);
+    color: #f8fafc; border-radius: 8px; padding: 6px 8px; font-size: 10.5px; font-weight: 800;
+    cursor: pointer; touch-action: none; min-width: 90px; text-align: center;
+  }
+  .lp-btn small { display: block; font-size: 9px; color: #94a3b8; margin-top: 1px; }
+
+  .spec-bar {
+    position: fixed; left: 6px; right: 6px; bottom: max(6px, env(safe-area-inset-bottom));
+    display: none; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(5, 11, 22, 0.85); border: 1px solid var(--line); border-radius: 9px;
+    padding: 4px 8px; font-size: 10px; font-weight: 800; z-index: 15; pointer-events: none;
+  }
+  .spec-bar.show { display: flex; }
+
+  .overlay {
+    position: fixed; inset: 0; background: radial-gradient(circle at top, rgba(16, 38, 72, 0.94), rgba(5, 10, 20, 0.97));
+    display: none; flex-direction: column; align-items: center; justify-content: flex-start;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 30;
+    padding: max(18px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+  }
+  .overlay.open { display: flex; }
+  .overlay > * { margin: auto 0; }
+  .card {
+    width: 100%; max-width: 410px; background: var(--panel);
+    border: 1.5px solid var(--line); border-radius: 16px; padding: 16px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.65); text-align: center;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 900; color: #fef08a; letter-spacing: -0.3px; }
+  .sub { margin: 4px 0 12px; font-size: 11px; color: #bae6fd; line-height: 1.45; }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .sel-card {
+    background: rgba(15, 23, 42, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.35);
+    border-radius: 10px; padding: 7px 4px; cursor: pointer; font-size: 10.5px; font-weight: 800; color: #e2e8f0;
+  }
+  .sel-card.active { border-color: #fde047; background: rgba(66, 32, 6, 0.55); box-shadow: 0 0 10px rgba(250, 204, 21, 0.35); }
+  .sel-card img { width: 34px; height: 38px; image-rendering: pixelated; display: block; margin: 0 auto 3px; }
+  .sel-card small { display: block; font-size: 8.8px; color: #c084fc; margin-top: 2px; }
+  .boot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px; }
+  .boot-btn {
+    background: rgba(15, 23, 42, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.32);
+    border-radius: 8px; padding: 5px 3px; font-size: 9.5px; font-weight: 800; color: #e2e8f0; cursor: pointer;
+  }
+  .boot-btn.active { border-color: #7dd3fc; background: rgba(12, 74, 110, 0.5); }
+  .boot-btn small { display: block; font-size: 8.2px; color: #94a3b8; font-weight: 700; margin-top: 1px; }
+  .inp-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .inp {
+    flex: 1; background: rgba(15, 23, 42, 0.92); border: 1px solid var(--line);
+    border-radius: 9px; padding: 8px 10px; color: #fff; font-size: 13px; font-weight: 800; text-align: center;
+  }
+  .btn {
+    width: 100%; border: none; border-radius: 11px; padding: 11px; font-size: 14px; font-weight: 900;
+    cursor: pointer; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff;
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.45);
+  }
+  .btn.gold { background: linear-gradient(135deg, #d97706, #eab308); color: #0b1120; box-shadow: 0 6px 16px rgba(234, 179, 8, 0.4); }
+  .btn.ghost { background: rgba(30, 41, 59, 0.9); border: 1px solid var(--line); color: #cbd5e1; box-shadow: none; font-size: 12px; padding: 8px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0; }
+  .slot {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 9px; padding: 8px; font-size: 11px; font-weight: 800; min-height: 44px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .rank-list {
+    margin-top: 10px; max-height: 128px; overflow-y: auto; text-align: left;
+    background: rgba(2, 6, 23, 0.65); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px; padding: 6px 8px; font-size: 10.5px;
+  }
+  .rank-item { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+  .rank-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Top HUD -->
+<div class="hud-top" id="hudTop">
+  <div class="pill" id="wavePill">W1 · 0:00</div>
+  <div class="tree-hp-wrap">
+    <div style="display:flex;justify-content:space-between;font-size:9.5px;font-weight:900;color:#fef08a;">
+      <span>🎄 크리스마스트리</span><span id="treeHpTxt">100 / 100</span>
+    </div>
+    <div class="tree-hp-bar"><div class="tree-hp-fill" id="treeHpFill"></div></div>
+  </div>
+  <div class="pill" id="mePill">Lv.1 · 0킬 · 0G</div>
+</div>
+
+<!-- Skill Buttons -->
+<div class="fab-stack" id="fabStack">
+  <div class="fab-row">
+    <button class="auto-btn" id="sigAutoBtn" type="button">AUTO</button>
+    <button class="fab-btn sig" id="sigFab" type="button">특수스펠</button>
+  </div>
+  <div class="fab-row">
+    <button class="auto-btn" id="kingAutoBtn" type="button">AUTO</button>
+    <button class="fab-btn" id="kingFab" type="button">왕 턴</button>
+  </div>
+</div>
+
+<!-- Non-blocking Level-Up / Skill Book selector -->
+<div class="live-pick" id="livePick">
+  <div class="live-pick-title" id="livePickTitle">LEVEL UP!</div>
+  <div class="live-pick-grid" id="livePickGrid"></div>
+</div>
+
+<!-- Bottom Spec Bar -->
+<div class="spec-bar" id="specBar"></div>
+
+<!-- Title / Matchmaking Overlay -->
+<div class="overlay open" id="titleScreen">
+  <div class="card">
+    <h1>🎄 크리스마스 협동 무한방어</h1>
+    <div class="sub">최대 4인 자동 매칭 (1인 가능) · 중앙 크리스마스트리 지키기<br/>막타 개별 보상 · 부활 불가 · <b>게임 멈춤 0!</b> · 탈리스만 제외</div>
+
+    <div class="inp-row">
+      <input class="inp" id="nickInput" maxlength="10" placeholder="닉네임 (예: 김태진)" />
+      <input class="inp" id="pinInput" maxlength="4" inputmode="numeric" placeholder="PIN 4자리" style="max-width:100px;" />
+    </div>
+    <div id="saveBadge" style="font-size:10px;color:#7dd3fc;font-weight:800;margin-bottom:8px;">내 장비·스킬트리 연동 확인 중...</div>
+
+    <div class="row-3" id="charGrid"></div>
+    <div class="boot-grid" id="bootGrid"></div>
+
+    <div style="display:flex;gap:6px;margin-bottom:6px;">
+      <button class="btn gold" id="matchBtn" type="button">🤝 자동 매칭 (최대 4인)</button>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn ghost" id="soloBtn" type="button" style="flex:1;">🎯 1인 바로 시작</button>
+      <a href="./wizard-survivor.html" class="btn ghost" style="flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center;">← 본편으로</a>
+    </div>
+
+    <div style="font-size:10.5px;font-weight:900;color:#fde047;margin-top:11px;">🏆 협동 무한방어 TOP 50</div>
+    <div class="rank-list" id="coopRankList"><div style="color:#94a3b8;text-align:center;">불러오는 중...</div></div>
+  </div>
+</div>
+
+<!-- Waiting Lobby -->
+<div class="overlay" id="lobbyScreen">
+  <div class="card">
+    <h1 id="lobbyTitle">매칭 대기실 (1 / 4)</h1>
+    <div class="sub" id="lobbySub">다른 플레이어를 기다리고 있어요. (4명 차면 3초 뒤 자동 출발!)</div>
+    <div class="slots" id="lobbySlots"></div>
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <button class="btn gold" id="startNowBtn" type="button" style="flex:2;">🚀 지금 바로 시작</button>
+      <button class="btn ghost" id="leaveBtn" type="button" style="flex:1;">나가기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Over -->
+<div class="overlay" id="endScreen">
+  <div class="card">
+    <h1 id="endTitle" style="color:#f87171;">방어 실패!</h1>
+    <div class="sub" id="endSub" style="font-size:12.5px;color:#fef08a;font-weight:800;"></div>
+    <div id="endStats" style="font-size:12px;line-height:1.8;margin:8px 0 12px;"></div>
+    <button class="btn gold" id="retryBtn" type="button">🔄 다시 대기실로</button>
+    <a href="./wizard-survivor.html" class="btn ghost" style="display:block;margin-top:6px;text-decoration:none;">← 본편으로 돌아가기</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const FB = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const NICK_KEY = "ws_player_name_v1";
+  const PIN_KEY = "ws_player_pin_v1";
+  const META_KEY = "ws_meta_v1";
+
+  const WORLD_W = 1200, WORLD_H = 760;
+  const CX = WORLD_W / 2, CY = WORLD_H / 2;
+  const TREE_R = 40;
+  const P_COLORS = ["#facc15", "#38bdf8", "#4ade80", "#c084fc"];
+
+  const CHARS = [
+    { id: "book", name: "분주한도서관", idle: "./assets/ws/wiz_idle.png", sig: "미러 이미지 (5초 3분신)" },
+    { id: "kwon", name: "권진아",       idle: "./assets/ws/kwon_idle.png", sig: "스톱 (5초 정지)" },
+    { id: "ae",   name: "애",           idle: "./assets/ws/ae_idle.png",   sig: "앱솔루트 배리어 (7초 무적)" },
+  ];
+  const BOOTS = [
+    { id: "tank",   name: "판금 장화",       sub: "체력 +5" },
+    { id: "cdr",    name: "아이오니아 장화", sub: "쿨감 -20%" },
+    { id: "acc",    name: "마법사의 신발",   sub: "명중 +15%" },
+    { id: "spd",    name: "광전사의 군화",   sub: "시속 +20%" },
+    { id: "move",   name: "신속의 장화",     sub: "이속 +20%" },
+    { id: "evade",  name: "헤르메스의 발걸음", sub: "회피 +20%" },
+  ];
+  const TU_TIERS = [
+    { lv: 1, name: "일반", color: "#cbd5e1", bonus: 0 },
+    { lv: 2, name: "고급", color: "#4ade80", bonus: 8 },
+    { lv: 3, name: "희귀", color: "#60a5fa", bonus: 16 },
+    { lv: 4, name: "영웅", color: "#f87171", bonus: 25 },
+    { lv: 5, name: "전설", color: "#c084fc", bonus: 34 },
+    { lv: 6, name: "신화", color: "#facc15", bonus: 44 },
+    { lv: 7, name: "초월", color: "#22d3ee", bonus: 55 },
+    { lv: 8, name: "유일", color: "#f472b6", bonus: 68 },
+  ];
+  const UPGRADES = [
+    { id: "tu",    name: "턴 언데드 승급", max: 8,  sub: "보스딜·성공률 ↑" },
+    { id: "adv",   name: "어드밴스 스피릿", max: 15, sub: "시전속도 +5%" },
+    { id: "hw",    name: "홀리 워크",      max: 15, sub: "이동속도 +5%" },
+    { id: "acc",   name: "명중 강화",      max: 15, sub: "턴성공률 +3%" },
+    { id: "chain", name: "체인 턴",        max: 20, sub: "연쇄확률·대상 ↑" },
+    { id: "king",  name: "왕 턴 가속",     max: 20, sub: "쿨타임 -1초" },
+    { id: "evade", name: "회피 훈련",      max: 10, sub: "회피율 +3%" },
+    { id: "heal",  name: "트리 수복",      max: 99, sub: "트리 HP +15" },
+  ];
+
+  // Assets
+  const IMGS = {};
+  const loadImg = (k, src) => { const im = new Image(); im.src = src; IMGS[k] = im; };
+  loadImg("tree", "./assets/ws/xmas_tree.png");
+  loadImg("rudolph", "./assets/ws/zombie_rudolph.png");
+  loadImg("book", "./assets/ws/wiz_idle.png");
+  loadImg("kwon", "./assets/ws/kwon_idle.png");
+  loadImg("ae", "./assets/ws/ae_idle.png");
+
+  // Audio (light retro beep)
+  let actx = null;
+  const beep = (f = 520, d = 0.06, t = "triangle", v = 0.05) => {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = t; o.frequency.value = f; g.gain.value = v;
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + d);
+    } catch (e) {}
+  };
+
+  // Account & Meta sync (reads wizard-survivor.html save!)
+  let meta = { gold: 0, nodes: {}, inv: {}, equipped: {} };
+  const pmLv = id => Number((meta.nodes || {})[id] || 0);
+  const eqLv = slot => {
+    const v = (meta.equipped || {})[slot];
+    return v ? Number(String(v).split(":")[1] || 0) : 0;
+  };
+  const EQ_VAL = {
+    staff:  [0, 3, 6, 9, 12, 16, 20, 25, 30],
+    book:   [0, 2, 4, 7, 10, 14, 18, 23, 28],
+    helm:   [0, 1, 2, 3, 4, 5, 6, 7, 8],
+    armor:  [0, 2, 4, 7, 10, 14, 18, 22, 27],
+    gloves: [0, 3, 6, 10, 14, 19, 24, 30, 36],
+    boots:  [0, 3, 6, 10, 14, 19, 24, 30, 36],
+    gaiter: [0, 2, 4, 6, 9, 12, 16, 20, 25],
+    ring:   [0, 5, 10, 16, 22, 30, 38, 48, 60],
+    ear:    [0, 8, 16, 25, 35, 46, 58, 72, 90],
+    neck:   [0, 2, 4, 7, 10, 13, 17, 21, 25],
+  };
+  const eqVal = s => (EQ_VAL[s] || [])[Math.min(8, eqLv(s))] || 0;
+
+  function safeNickKey(nick) {
+    return encodeURIComponent(nick.trim().toLowerCase()).replace(/%/g, "_").replace(/[.#$[\]/]/g, "_").slice(0, 48);
+  }
+  async function hashPin(nick, pin) {
+    const raw = `ws_pin_v1:${nick.trim().toLowerCase()}:${pin}`;
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+    } catch (e) { return raw; }
+  }
+  async function loadAccountMeta() {
+    const badge = document.getElementById("saveBadge");
+    try {
+      const loc = JSON.parse(localStorage.getItem(META_KEY) || "null");
+      if (loc && typeof loc === "object") meta = { gold: Number(loc.gold)||0, nodes: loc.nodes||{}, inv: loc.inv||{}, equipped: loc.equipped||{} };
+    } catch (e) {}
+    const nick = (document.getElementById("nickInput").value || "").trim();
+    const pin = (document.getElementById("pinInput").value || "").replace(/\D/g, "").slice(0, 4);
+    if (!nick || pin.length !== 4) {
+      badge.textContent = `로컬 연동 · 보유 골드 ${(meta.gold||0).toLocaleString()}G`;
+      return;
+    }
+    try {
+      const res = await fetch(`${FB}/saves/${safeNickKey(nick)}.json`, { cache: "no-store" });
+      const data = await res.json();
+      if (data && data.pinHash === await hashPin(nick, pin)) {
+        meta = { gold: Math.max(0, Math.floor(Number(data.gold)||0)), nodes: data.nodes||{}, inv: data.inv||{}, equipped: data.equipped||{} };
+        localStorage.setItem(META_KEY, JSON.stringify(meta));
+        badge.textContent = `☁️ 연동 완료! (${nick} · ${meta.gold.toLocaleString()}G · 착용 ${Object.keys(meta.equipped).length}/10)`;
+      } else {
+        badge.textContent = `로컬 연동 · 보유 골드 ${(meta.gold||0).toLocaleString()}G`;
+      }
+    } catch (e) {
+      badge.textContent = `오프라인 로컬 연동 · ${(meta.gold||0).toLocaleString()}G`;
+    }
+  }
+  async function saveGoldBack(earned) {
+    if (earned <= 0) return;
+    meta.gold = (meta.gold || 0) + earned;
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+    const nick = (document.getElementById("nickInput").value || "").trim();
+    const pin = (document.getElementById("pinInput").value || "").replace(/\D/g, "").slice(0, 4);
+    if (!nick || pin.length !== 4) return;
+    try {
+      const key = safeNickKey(nick);
+      const res = await fetch(`${FB}/saves/${key}.json`, { cache: "no-store" });
+      const data = await res.json();
+      const ph = await hashPin(nick, pin);
+      if (data && data.pinHash === ph) {
+        await fetch(`${FB}/saves/${key}/gold.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(meta.gold) });
+      }
+    } catch (e) {}
+  }
+
+  // Player selection
+  let selChar = "book", selBoot = "tank";
+  const myId = "p_" + Math.random().toString(36).slice(2, 9);
+  const nickInp = document.getElementById("nickInput");
+  const pinInp = document.getElementById("pinInput");
+  try { nickInp.value = localStorage.getItem(NICK_KEY) || ""; } catch (e) {}
+  try { pinInp.value = localStorage.getItem(PIN_KEY) || ""; } catch (e) {}
+  nickInp.addEventListener("change", () => { try { localStorage.setItem(NICK_KEY, nickInp.value.trim()); } catch (e) {} loadAccountMeta(); });
+  pinInp.addEventListener("change", () => { try { localStorage.setItem(PIN_KEY, pinInp.value.replace(/\D/g, "").slice(0, 4)); } catch (e) {} loadAccountMeta(); });
+
+  const renderSelectors = () => {
+    document.getElementById("charGrid").innerHTML = CHARS.map(c =>
+      `<div class="sel-card ${selChar === c.id ? "active" : ""}" data-ch="${c.id}"><img src="${c.idle}" />${c.name}<small>${c.sig}</small></div>`
+    ).join("");
+    document.querySelectorAll("[data-ch]").forEach(el => el.addEventListener("click", () => { selChar = el.dataset.ch; renderSelectors(); }));
+    document.getElementById("bootGrid").innerHTML = BOOTS.map(b =>
+      `<div class="boot-btn ${selBoot === b.id ? "active" : ""}" data-bt="${b.id}">${b.name}<small>${b.sub}</small></div>`
+    ).join("");
+    document.querySelectorAll("[data-bt]").forEach(el => el.addEventListener("click", () => { selBoot = el.dataset.bt; renderSelectors(); }));
+  };
+  renderSelectors();
+  loadAccountMeta();
+
+  // Room & Game State
+  let mode = "title"; // title | lobby | play | end
+  let roomCode = null, isHost = true, lobbyTimer = null, syncTimer = null, lobbyCountdown = 0;
+  let roomPlayers = {}; // id -> { nick, char, boot, slot, x, y, hp, maxHp, dead, lv, kills, gold, lastSeen }
+  let mySlot = 0;
+
+  // Local combat state
+  const sk = {};
+  const gLv = id => Number(sk[id] || 0);
+  let pCount = 1;
+  let elapsed = 0, wave = 1, treeHp = 100, treeMaxHp = 100;
+  let myX = CX, myY = CY + 95, myHp = 8, myMaxHp = 8, myDead = false, myLv = 1, myExp = 0, myKills = 0, myGold = 0;
+  let invuln = 0, castT = 0, sigCd = 0, kingCd = 0, mirrorT = 0, stopT = 0, barrierT = 0;
+  let autoSig = false, autoKing = false;
+  let pendingPicks = 0;
+  let mobs = []; // host-authoritative list of { id, x, y, hp, maxHp, r, spd, isBoss, atkT }
+  let whips = [], pops = [], texts = [], snow = [];
+  let nextMobId = 1, spawnAcc = 0, bossWaveSpawned = 0;
+
+  for (let i = 0; i < 65; i++) {
+    snow.push({ x: Math.random() * WORLD_W, y: Math.random() * WORLD_H, s: 1 + Math.random() * 2.2, v: 22 + Math.random() * 32, d: (Math.random() - 0.5) * 18 });
+  }
+
+  // Player-count scaling formula (Taejin's rule: 1p~4p similar playtime!)
+  const scSpawn = n => 1 + 0.72 * (Math.max(1, n) - 1);
+  const scBossHp = n => 1 + 0.85 * (Math.max(1, n) - 1);
+  const scExp = n => [1, 1.0, 1.15, 1.28, 1.40][Math.min(4, Math.max(1, n))];
+
+  // Derived stats
+  const getMaxHp = () => 3 + pmLv("sv_hp") + eqVal("helm") + (selBoot === "tank" ? 5 : 0);
+  const getCastGap = () => {
+    const bonus = gLv("adv") * 5 + pmLv("tu_spd") * 3 + eqVal("gloves") + (selBoot === "spd" ? 20 : 0);
+    return Math.max(0.16, 0.72 / (1 + bonus / 100));
+  };
+  const getMoveSpd = () => {
+    const bonus = gLv("hw") * 5 + pmLv("wl_move") * 3 + eqVal("boots") + (selBoot === "move" ? 20 : 0);
+    return 155 * (1 + bonus / 100);
+  };
+  const getTurnChance = () => {
+    const tier = TU_TIERS[Math.min(7, Math.max(0, gLv("tu") - 1))];
+    return Math.min(100, 32 + tier.bonus + gLv("acc") * 3 + pmLv("tu_acc") * 2 + eqVal("staff") + (selBoot === "acc" ? 15 : 0));
+  };
+  const getEvade = () => Math.min(90, gLv("evade") * 3 + pmLv("sv_evade") * 2 + eqVal("gaiter") + (selBoot === "evade" ? 20 : 0));
+  const getChainChance = () => gLv("chain") > 0 ? Math.min(95, 25 + gLv("chain") * 3 + pmLv("tu_chain") * 2 + eqVal("book")) : 0;
+  const getGoldMul = () => 1 + (pmLv("wl_gold") * 10 + eqVal("ear")) / 100;
+  const getExpMul = () => (1 + (pmLv("wl_exp") * 6 + eqVal("ring")) / 100) * scExp(pCount);
+  const getCdrMul = () => (1 - eqVal("neck") / 100) * (selBoot === "cdr" ? 0.8 : 1);
+  const getKingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - gLv("king") * 1.8) * getCdrMul()));
+  const getSigMaxCd = () => Math.max(40, Math.round(100 * getCdrMul()));
+  const expNeed = lv => lv <= 30 ? Math.floor(4 + (lv - 1) * 2.1) : Math.floor(65 + (lv - 30) * 5.2);
+
+  // Canvas scaling (fixed WIDE winter arena!)
+  const cv = document.getElementById("game");
+  const ctx = cv.getContext("2d");
+  let viewScale = 1, offX = 0, offY = 0;
+  const resize = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = window.innerWidth * dpr;
+    cv.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    viewScale = Math.min(window.innerWidth / WORLD_W, window.innerHeight / WORLD_H);
+    offX = (window.innerWidth - WORLD_W * viewScale) / 2;
+    offY = (window.innerHeight - WORLD_H * viewScale) / 2;
+  };
+  window.addEventListener("resize", resize);
+  resize();
+
+  // Touch / Mouse Joystick + WASD
+  const keys = {};
+  window.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
+  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+  const joy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0 };
+  cv.addEventListener("pointerdown", e => {
+    if (mode !== "play" || joy.active) return;
+    joy.active = true; joy.id = e.pointerId; joy.sx = joy.cx = e.clientX; joy.sy = joy.cy = e.clientY;
+  });
+  window.addEventListener("pointermove", e => {
+    if (!joy.active || e.pointerId !== joy.id) return;
+    joy.cx = e.clientX; joy.cy = e.clientY;
+  });
+  const endJoy = e => { if (joy.active && e.pointerId === joy.id) joy.active = false; };
+  window.addEventListener("pointerup", endJoy);
+  window.addEventListener("pointercancel", endJoy);
+
+  // Skill buttons
+  const bindBtn = (id, fn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
+  };
+  const castSig = () => {
+    if (mode !== "play" || myDead || sigCd > 0) return;
+    sigCd = getSigMaxCd();
+    if (selChar === "book") { mirrorT = 5.0; texts.push({ x: myX, y: myY - 30, txt: "MIRROR!", color: "#e879f9", life: 0.9 }); }
+    else if (selChar === "kwon") { stopT = 5.0; texts.push({ x: myX, y: myY - 30, txt: "STOP!", color: "#38bdf8", life: 0.9 }); }
+    else { barrierT = 7.0; texts.push({ x: myX, y: myY - 30, txt: "BARRIER!", color: "#c084fc", life: 0.9 }); }
+    beep(660, 0.14, "sine", 0.08);
+    if (roomCode && !isHost) {
+      fetch(`${FB}/coop_rooms/${roomCode}/events.json`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: selChar === "kwon" ? "stop" : "sig", by: myId, ts: Date.now() }) }).catch(() => {});
+    }
+  };
+  const castKing = () => {
+    if (mode !== "play" || myDead || kingCd > 0) return;
+    kingCd = getKingMaxCd();
+    pops.push({ ring: true, x: myX, y: myY, r: 20, maxR: 560, life: 0.45, maxLife: 0.45, color: "#fde047" });
+    beep(240, 0.25, "sawtooth", 0.09);
+    texts.push({ x: myX, y: myY - 36, txt: "왕 턴!", color: "#fde047", life: 0.9 });
+    if (isHost) {
+      for (let i = mobs.length - 1; i >= 0; i--) {
+        const m = mobs[i];
+        if (!m.isBoss) { creditKill(myId, m); mobs.splice(i, 1); }
+        else { m.hp -= Math.max(2, gLv("tu") * 2); if (m.hp <= 0) { creditKill(myId, m); mobs.splice(i, 1); } }
+      }
+    } else if (roomCode) {
+      fetch(`${FB}/coop_rooms/${roomCode}/events.json`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "king", by: myId, ts: Date.now() }) }).catch(() => {});
+    }
+  };
+  bindBtn("sigFab", castSig);
+  bindBtn("kingFab", castKing);
+  bindBtn("sigAutoBtn", () => { autoSig = !autoSig; document.getElementById("sigAutoBtn").classList.toggle("on", autoSig); });
+  bindBtn("kingAutoBtn", () => { autoKing = !autoKing; document.getElementById("kingAutoBtn").classList.toggle("on", autoKing); });
+
+  // Non-blocking Level-Up Picker (ZERO PAUSE!)
+  function openNextLivePick() {
+    const bar = document.getElementById("livePick");
+    if (pendingPicks <= 0 || myDead || mode !== "play") { bar.classList.remove("show"); return; }
+    const avail = UPGRADES.filter(u => gLv(u.id) < u.max);
+    if (!avail.length) { pendingPicks = 0; bar.classList.remove("show"); return; }
+    for (let i = avail.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [avail[i], avail[j]] = [avail[j], avail[i]]; }
+    const picks = avail.slice(0, 3);
+    document.getElementById("livePickTitle").textContent = `LEVEL UP! (${pendingPicks}개 남음 · 실시간 진행 중)`;
+    const grid = document.getElementById("livePickGrid");
+    grid.innerHTML = picks.map(u => `<button class="lp-btn" data-up="${u.id}" type="button">${u.name} Lv.${gLv(u.id) + 1}<small>${u.sub}</small></button>`).join("");
+    grid.querySelectorAll("[data-up]").forEach(btn => {
+      btn.addEventListener("pointerdown", e => {
+        e.preventDefault(); e.stopPropagation();
+        const id = btn.dataset.up;
+        sk[id] = gLv(id) + 1;
+        if (id === "heal" && isHost) treeHp = Math.min(treeMaxHp, treeHp + 15);
+        pendingPicks = Math.max(0, pendingPicks - 1);
+        beep(780, 0.08, "triangle", 0.06);
+        openNextLivePick();
+      });
+    });
+    bar.classList.add("show");
+  }
+
+  // Last-hit reward credit (INDIVIDUAL, NO SHARING!)
+  function creditKill(killerId, m) {
+    const baseExp = m.isBoss ? 18 : 1;
+    const baseGold = m.isBoss ? 3000 : (35 + wave * 18);
+    if (killerId === myId) {
+      myKills++;
+      myGold += Math.round(baseGold * getGoldMul());
+      myExp += baseExp * getExpMul();
+      while (myExp >= expNeed(myLv)) {
+        myExp -= expNeed(myLv);
+        myLv++;
+        pendingPicks++;
+        openNextLivePick();
+      }
+      texts.push({ x: m.x, y: m.y - 10, txt: m.isBoss ? `+${baseGold}G!` : "+1", color: m.isBoss ? "#fde047" : "#bae6fd", life: 0.45 });
+    } else if (roomCode && isHost) {
+      fetch(`${FB}/coop_rooms/${roomCode}/rewards/${killerId}.json`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ k: 1, e: baseExp, g: baseGold }),
+      }).catch(() => {});
+    }
+    pops.push({ ring: true, x: m.x, y: m.y, r: 6, maxR: m.isBoss ? 48 : 22, life: 0.25, maxLife: 0.25, color: m.isBoss ? "#f87171" : "#fde047" });
+  }
+
+  // Combat init
+  function startBattle() {
+    mode = "play";
+    if (lobbyTimer) { clearInterval(lobbyTimer); lobbyTimer = null; }
+    document.querySelectorAll(".overlay").forEach(el => el.classList.remove("open"));
+    document.getElementById("hudTop").classList.add("show");
+    document.getElementById("fabStack").classList.add("show");
+    document.getElementById("specBar").classList.add("show");
+    Object.keys(sk).forEach(k => delete sk[k]);
+    sk.tu = 1;
+    pCount = Math.max(1, Object.keys(roomPlayers).length || 1);
+    elapsed = 0; wave = 1; treeHp = 100; treeMaxHp = 100;
+    myMaxHp = getMaxHp(); myHp = myMaxHp; myDead = false;
+    myLv = 1; myExp = 0; myKills = 0; myGold = 0;
+    invuln = 0; castT = 0; sigCd = 0; kingCd = 0; mirrorT = 0; stopT = 0; barrierT = 0;
+    pendingPicks = 0; mobs = []; whips = []; pops = []; texts = [];
+    spawnAcc = 0; bossWaveSpawned = 0;
+    const ang = (mySlot / Math.max(1, pCount)) * Math.PI * 2 + Math.PI / 2;
+    myX = CX + Math.cos(ang) * 95; myY = CY + Math.sin(ang) * 75;
+    document.getElementById("livePick").classList.remove("show");
+    if (roomCode && isHost) {
+      fetch(`${FB}/coop_rooms/${roomCode}/state.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify("play") }).catch(() => {});
+    }
+    if (syncTimer) clearInterval(syncTimer);
+    if (roomCode) syncTimer = setInterval(syncRoomState, 220);
+  }
+
+  function finishGame(reason) {
+    if (mode !== "play") return;
+    mode = "end";
+    if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+    document.getElementById("hudTop").classList.remove("show");
+    document.getElementById("fabStack").classList.remove("show");
+    document.getElementById("specBar").classList.remove("show");
+    document.getElementById("livePick").classList.remove("show");
+    const nick = (nickInp.value || "마법사").trim();
+    const mm = Math.floor(elapsed / 60), ss = Math.floor(elapsed % 60);
+    document.getElementById("endTitle").textContent = reason === "tree" ? "🎄 트리 파괴!" : "💀 전원 전사!";
+    document.getElementById("endSub").textContent = `WAVE ${wave} 도달 · ${mm}:${String(ss).padStart(2, "0")} 생존 (${pCount}인 협동)`;
+    document.getElementById("endStats").innerHTML = `내 닉네임: <b style="color:#7dd3fc;">${esc(nick)}</b><br/>내 처치: <b style="color:#fde047;">${myKills.toLocaleString()}마리</b> · Lv.${myLv}<br/>획득 골드: <b style="color:#4ade80;">+${myGold.toLocaleString()}G</b> (계정 자동 저장!)`;
+    document.getElementById("endScreen").classList.add("open");
+    saveGoldBack(myGold);
+    fetch(`${FB}/coop_ranks.json`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nick, char: selChar, boot: selBoot, wave, time: Math.floor(elapsed), kills: myKills, players: pCount, ts: Date.now() }),
+    }).then(() => loadCoopRanks()).catch(() => {});
+  }
+
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+
+  // Matchmaking / Lobby
+  async function loadCoopRanks() {
+    try {
+      const r = await fetch(`${FB}/coop_ranks.json`, { cache: "no-store" });
+      const d = await r.json() || {};
+      const rows = Object.values(d).filter(x => x && typeof x === "object")
+        .sort((a, b) => (b.wave - a.wave) || (b.kills - a.kills) || (b.time - a.time)).slice(0, 50);
+      const box = document.getElementById("coopRankList");
+      if (!rows.length) { box.innerHTML = `<div style="color:#94a3b8;text-align:center;">첫 기록의 주인공이 되어 보세요!</div>`; return; }
+      box.innerHTML = rows.map((x, i) =>
+        `<div class="rank-item"><span><b>${i + 1}.</b> ${esc(x.nick || "마법사")} <small style="color:#94a3b8;">(${x.players || 1}인)</small></span><span style="color:#fde047;">W${x.wave || 1} · ${x.kills || 0}킬</span></div>`
+      ).join("");
+    } catch (e) {}
+  }
+  loadCoopRanks();
+
+  async function enterAutoMatch() {
+    const nick = (nickInp.value || "마법사").trim().slice(0, 10) || "마법사";
+    try { localStorage.setItem(NICK_KEY, nick); } catch (e) {}
+    document.getElementById("matchBtn").disabled = true;
+    try {
+      const res = await fetch(`${FB}/coop_rooms.json`, { cache: "no-store" });
+      const rooms = await res.json() || {};
+      const now = Date.now();
+      let found = null;
+      for (const [code, rm] of Object.entries(rooms)) {
+        if (!rm || rm.state !== "waiting") continue;
+        const ps = Object.entries(rm.players || {}).filter(([, p]) => p && now - (p.lastSeen || 0) < 25000);
+        if (ps.length > 0 && ps.length < 4) { found = { code, count: ps.length, hostId: rm.hostId }; break; }
+      }
+      if (found) {
+        roomCode = found.code; isHost = false; mySlot = found.count;
+      } else {
+        roomCode = String(1000 + Math.floor(Math.random() * 9000));
+        isHost = true; mySlot = 0;
+        await fetch(`${FB}/coop_rooms/${roomCode}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state: "waiting", hostId: myId, createdAt: now, treeHp: 100, wave: 1, elapsed: 0 }),
+        });
+      }
+      await fetch(`${FB}/coop_rooms/${roomCode}/players/${myId}.json`, {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick, char: selChar, boot: selBoot, slot: mySlot, x: CX, y: CY + 95, hp: getMaxHp(), maxHp: getMaxHp(), dead: false, lv: 1, kills: 0, lastSeen: now }),
+      });
+      mode = "lobby";
+      lobbyCountdown = 0;
+      document.getElementById("titleScreen").classList.remove("open");
+      document.getElementById("lobbyScreen").classList.add("open");
+      pollLobby();
+      lobbyTimer = setInterval(pollLobby, 900);
+    } catch (e) {
+      alert("매칭 서버 연결 실패! 1인 모드로 시작해 주세요.");
+    } finally {
+      document.getElementById("matchBtn").disabled = false;
+    }
+  }
+
+  async function pollLobby() {
+    if (mode !== "lobby" || !roomCode) return;
+    try {
+      const nick = (nickInp.value || "마법사").trim() || "마법사";
+      await fetch(`${FB}/coop_rooms/${roomCode}/players/${myId}/lastSeen.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Date.now()) });
+      const res = await fetch(`${FB}/coop_rooms/${roomCode}.json`, { cache: "no-store" });
+      const rm = await res.json();
+      if (!rm) return;
+      const now = Date.now();
+      roomPlayers = {};
+      const alive = Object.entries(rm.players || {}).filter(([, p]) => p && now - (p.lastSeen || 0) < 25000);
+      alive.forEach(([id, p], i) => { roomPlayers[id] = { ...p, slot: i }; if (id === myId) mySlot = i; });
+      const cnt = alive.length;
+      document.getElementById("lobbyTitle").textContent = `매칭 대기실 (${cnt} / 4) · 방 #${roomCode}`;
+      const slotsHtml = [];
+      for (let i = 0; i < 4; i++) {
+        const entry = alive[i];
+        if (entry) {
+          const [, p] = entry;
+          slotsHtml.push(`<div class="slot" style="border-color:${P_COLORS[i]};"><b style="color:${P_COLORS[i]};">${esc(p.nick || "마법사")}</b><small style="color:#cbd5e1;">${CHARS.find(c => c.id === p.char)?.name || "마법사"}</small></div>`);
+        } else {
+          slotsHtml.push(`<div class="slot" style="color:#64748b;">빈 자리...</div>`);
+        }
+      }
+      document.getElementById("lobbySlots").innerHTML = slotsHtml.join("");
+      if (rm.state === "play") { startBattle(); return; }
+      if (cnt >= 4) {
+        lobbyCountdown += 0.9;
+        document.getElementById("lobbySub").textContent = `4명 풀파티! ${Math.max(0, Math.ceil(3 - lobbyCountdown))}초 뒤 자동 출발!`;
+        if (isHost && lobbyCountdown >= 3) startBattle();
+      } else {
+        lobbyCountdown = 0;
+        document.getElementById("lobbySub").textContent = isHost ? "사람이 더 오길 기다리거나 [지금 바로 시작]을 눌러 출발!" : "방장이 시작하거나 4명이 차면 자동 출발!";
+      }
+      document.getElementById("startNowBtn").disabled = !isHost;
+    } catch (e) {}
+  }
+
+  let lastSyncOk = true;
+  async function syncRoomState() {
+    if (mode !== "play" || !roomCode || !lastSyncOk) return;
+    lastSyncOk = false;
+    try {
+      // Push my live position & stats
+      await fetch(`${FB}/coop_rooms/${roomCode}/players/${myId}.json`, {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick: (nickInp.value || "마법사").trim() || "마법사", char: selChar, boot: selBoot, slot: mySlot, x: Math.round(myX), y: Math.round(myY), hp: myHp, maxHp: myMaxHp, dead: myDead, lv: myLv, kills: myKills, lastSeen: Date.now() }),
+      });
+      if (isHost) {
+        // Host pushes compact world snapshot + consumes guest actions/events
+        const mobArr = mobs.slice(0, 60).map(m => [m.id, Math.round(m.x), Math.round(m.y), Math.ceil(m.hp), m.isBoss ? 1 : 0]);
+        await fetch(`${FB}/coop_rooms/${roomCode}/world.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ treeHp: Math.round(treeHp), wave, elapsed: Math.round(elapsed), mobs: mobArr }),
+        });
+        const r = await fetch(`${FB}/coop_rooms/${roomCode}.json`, { cache: "no-store" });
+        const rm = await r.json();
+        if (rm) {
+          roomPlayers = rm.players || {};
+          pCount = Math.max(1, Object.keys(roomPlayers).length);
+          // Resolve guest hits
+          if (rm.hits) {
+            Object.values(rm.hits).forEach(h => {
+              const idx = mobs.findIndex(m => m.id === h.mid);
+              if (idx >= 0) {
+                mobs[idx].hp -= (h.dmg || 1);
+                if (mobs[idx].hp <= 0) { creditKill(h.by, mobs[idx]); mobs.splice(idx, 1); }
+              }
+            });
+            fetch(`${FB}/coop_rooms/${roomCode}/hits.json`, { method: "DELETE" }).catch(() => {});
+          }
+          if (rm.events) {
+            Object.values(rm.events).forEach(ev => {
+              if (ev.type === "stop") stopT = Math.max(stopT, 5.0);
+              if (ev.type === "king") {
+                for (let i = mobs.length - 1; i >= 0; i--) {
+                  if (!mobs[i].isBoss) { creditKill(ev.by, mobs[i]); mobs.splice(i, 1); }
+                }
+              }
+            });
+            fetch(`${FB}/coop_rooms/${roomCode}/events.json`, { method: "DELETE" }).catch(() => {});
+          }
+        }
+      } else {
+        // Guest pulls authoritative world + rewards
+        const r = await fetch(`${FB}/coop_rooms/${roomCode}.json`, { cache: "no-store" });
+        const rm = await r.json();
+        if (rm) {
+          roomPlayers = rm.players || {};
+          pCount = Math.max(1, Object.keys(roomPlayers).length);
+          if (rm.world) {
+            treeHp = rm.world.treeHp; wave = rm.world.wave; elapsed = rm.world.elapsed;
+            mobs = (rm.world.mobs || []).map(a => ({ id: a[0], x: a[1], y: a[2], hp: a[3], isBoss: !!a[4], r: a[4] ? 26 : 12 }));
+          }
+          const rew = (rm.rewards || {})[myId];
+          if (rew) {
+            Object.values(rew).forEach(item => {
+              myKills += item.k || 0;
+              myGold += Math.round((item.g || 0) * getGoldMul());
+              myExp += (item.e || 0) * getExpMul();
+              while (myExp >= expNeed(myLv)) { myExp -= expNeed(myLv); myLv++; pendingPicks++; openNextLivePick(); }
+            });
+            fetch(`${FB}/coop_rooms/${roomCode}/rewards/${myId}.json`, { method: "DELETE" }).catch(() => {});
+          }
+          if (rm.state === "end") finishGame(treeHp <= 0 ? "tree" : "wipe");
+        }
+      }
+    } catch (e) {}
+    finally { lastSyncOk = true; }
+  }
+
+  // Buttons
+  document.getElementById("matchBtn").addEventListener("click", enterAutoMatch);
+  document.getElementById("soloBtn").addEventListener("click", () => {
+    roomCode = null; isHost = true; mySlot = 0;
+    roomPlayers = { [myId]: { nick: (nickInp.value || "마법사").trim() || "마법사", char: selChar, boot: selBoot, slot: 0 } };
+    startBattle();
+  });
+  document.getElementById("startNowBtn").addEventListener("click", () => { if (isHost) startBattle(); });
+  document.getElementById("leaveBtn").addEventListener("click", () => {
+    if (lobbyTimer) clearInterval(lobbyTimer);
+    if (roomCode) fetch(`${FB}/coop_rooms/${roomCode}/players/${myId}.json`, { method: "DELETE" }).catch(() => {});
+    roomCode = null; mode = "title";
+    document.getElementById("lobbyScreen").classList.remove("open");
+    document.getElementById("titleScreen").classList.add("open");
+  });
+  document.getElementById("retryBtn").addEventListener("click", () => {
+    document.getElementById("endScreen").classList.remove("open");
+    document.getElementById("titleScreen").classList.add("open");
+    mode = "title"; loadAccountMeta(); loadCoopRanks();
+  });
+
+  // Main Game Loop
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    try {
+      update(dt);
+      draw();
+    } catch (e) {}
+    requestAnimationFrame(loop);
+  }
+
+  function update(dt) {
+    // Always drift snow!
+    for (const s of snow) {
+      s.y += s.v * dt; s.x += s.d * dt;
+      if (s.y > WORLD_H) { s.y = -4; s.x = Math.random() * WORLD_W; }
+      if (s.x < 0) s.x = WORLD_W; if (s.x > WORLD_W) s.x = 0;
+    }
+    if (mode !== "play") return;
+
+    if (invuln > 0) invuln -= dt;
+    if (sigCd > 0) sigCd -= dt;
+    if (kingCd > 0) kingCd -= dt;
+    if (mirrorT > 0) mirrorT -= dt;
+    if (stopT > 0) stopT -= dt;
+    if (barrierT > 0) barrierT -= dt;
+
+    // Movement
+    if (!myDead) {
+      let dx = 0, dy = 0;
+      if (keys.w || keys.arrowup) dy -= 1;
+      if (keys.s || keys.arrowdown) dy += 1;
+      if (keys.a || keys.arrowleft) dx -= 1;
+      if (keys.d || keys.arrowright) dx += 1;
+      if (joy.active) {
+        const vx = joy.cx - joy.sx, vy = joy.cy - joy.sy, l = Math.hypot(vx, vy);
+        if (l > 8) { dx = vx / l; dy = vy / l; }
+      }
+      const len = Math.hypot(dx, dy);
+      if (len > 0) {
+        const sp = getMoveSpd();
+        myX = Math.max(22, Math.min(WORLD_W - 22, myX + (dx / len) * sp * dt));
+        myY = Math.max(22, Math.min(WORLD_H - 22, myY + (dy / len) * sp * dt));
+        // Keep out of tree trunk
+        const tx = myX - CX, ty = myY - CY, td = Math.hypot(tx, ty);
+        if (td < TREE_R + 12 && td > 0.1) { myX = CX + (tx / td) * (TREE_R + 12); myY = CY + (ty / td) * (TREE_R + 12); }
+      }
+
+      // Auto skill triggers
+      if (autoSig && sigCd <= 0 && mobs.length > 0) castSig();
+      if (autoKing && kingCd <= 0 && mobs.length > 0) castKing();
+
+      // Auto Turn Undead casting!
+      castT -= dt;
+      if (castT <= 0 && mobs.length > 0) {
+        castT = getCastGap();
+        const origins = mirrorT > 0 ? [[myX, myY], [myX - 38, myY], [myX + 38, myY]] : [[myX, myY]];
+        for (const [ox, oy] of origins) {
+          let best = null, bd = 99999;
+          for (const m of mobs) { const d = Math.hypot(m.x - ox, m.y - oy); if (d < bd) { bd = d; best = m; } }
+          if (!best || bd > 420) continue;
+          const tier = TU_TIERS[Math.min(7, Math.max(0, gLv("tu") - 1))];
+          const ok = Math.random() * 100 < getTurnChance();
+          whips.push({ x1: ox, y1: oy, x2: best.x, y2: best.y, col: ok ? tier.color : "#64748b", life: 0.16, maxLife: 0.16 });
+          if (ok) {
+            beep(460, 0.04, "triangle", 0.03);
+            const dmg = best.isBoss ? tier.lv : 1;
+            const hitOne = (mob) => {
+              if (isHost) {
+                mob.hp -= dmg;
+                if (mob.hp <= 0) {
+                  const idx = mobs.indexOf(mob);
+                  if (idx >= 0) { creditKill(myId, mob); mobs.splice(idx, 1); }
+                }
+              } else if (roomCode) {
+                fetch(`${FB}/coop_rooms/${roomCode}/hits.json`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: myId, mid: mob.id, dmg }) }).catch(() => {});
+              }
+            };
+            hitOne(best);
+            if (gLv("chain") > 0 && Math.random() * 100 < getChainChance()) {
+              let chained = 0;
+              for (const m2 of [...mobs]) {
+                if (m2 === best || chained >= 3 + Math.floor(gLv("chain") / 2)) continue;
+                if (Math.hypot(m2.x - best.x, m2.y - best.y) < 160 + (pmLv("ks_magic") ? 70 : 0)) {
+                  whips.push({ x1: best.x, y1: best.y, x2: m2.x, y2: m2.y, col: "#fde047", life: 0.18, maxLife: 0.18 });
+                  hitOne(m2);
+                  chained++;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Host simulation
+    if (isHost) {
+      elapsed += dt;
+      wave = Math.floor(elapsed / 60) + 1;
+      const mult = scSpawn(pCount);
+      const maxMobs = Math.min(180, Math.floor((20 + wave * 11) * mult));
+      const gap = Math.max(0.14, (0.78 - wave * 0.05) / mult);
+      spawnAcc -= dt;
+      if (spawnAcc <= 0 && mobs.length < maxMobs) {
+        spawnAcc = gap;
+        const side = Math.floor(Math.random() * 4);
+        let sx = side === 0 ? -16 : side === 1 ? WORLD_W + 16 : Math.random() * WORLD_W;
+        let sy = side === 2 ? -16 : side === 3 ? WORLD_H + 16 : Math.random() * WORLD_H;
+        mobs.push({ id: nextMobId++, x: sx, y: sy, hp: 1, maxHp: 1, r: 12, spd: 38 + wave * 3.5, isBoss: false });
+      }
+      if (wave % 3 === 0 && bossWaveSpawned < wave) {
+        bossWaveSpawned = wave;
+        const bhp = Math.round((25 + wave * 28) * scBossHp(pCount));
+        mobs.push({ id: nextMobId++, x: CX, y: -30, hp: bhp, maxHp: bhp, r: 26, spd: 28 + wave * 2, isBoss: true });
+        texts.push({ x: CX, y: CY - 85, txt: `BOSS! 대왕 좀비 루돌프 킹!`, color: "#f87171", life: 1.8 });
+      }
+      if (stopT <= 0) {
+        for (const m of mobs) {
+          // Move toward Center Christmas Tree!
+          const dx = CX - m.x, dy = CY - m.y, d = Math.hypot(dx, dy);
+          if (d > TREE_R + m.r) {
+            m.x += (dx / d) * m.spd * dt;
+            m.y += (dy / d) * m.spd * dt;
+          } else {
+            m.atkT = (m.atkT || 0) - dt;
+            if (m.atkT <= 0) {
+              m.atkT = 1.0;
+              treeHp = Math.max(0, treeHp - (m.isBoss ? 5 : 1));
+              pops.push({ ring: true, x: CX, y: CY, r: 18, maxR: 58, life: 0.3, maxLife: 0.3, color: "#ef4444" });
+              if (treeHp <= 0) {
+                if (roomCode) fetch(`${FB}/coop_rooms/${roomCode}/state.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify("end") }).catch(() => {});
+                finishGame("tree");
+                return;
+              }
+            }
+          }
+          // Check contact with me
+          if (!myDead && invuln <= 0 && barrierT <= 0 && Math.hypot(m.x - myX, m.y - myY) < m.r + 12) {
+            if (Math.random() * 100 >= getEvade()) {
+              myHp--; invuln = 0.85;
+              texts.push({ x: myX, y: myY - 22, txt: "-1 HP", color: "#f87171", life: 0.6 });
+              if (myHp <= 0) {
+                myDead = true;
+                texts.push({ x: myX, y: myY - 30, txt: "전사 (부활 불가)", color: "#ef4444", life: 1.5 });
+              }
+            } else {
+              texts.push({ x: myX, y: myY - 20, txt: "MISS", color: "#7dd3fc", life: 0.4 });
+              invuln = 0.35;
+            }
+          }
+        }
+      }
+      // Check total wipe
+      const aliveIds = Object.entries(roomPlayers).filter(([id, p]) => id === myId ? !myDead : (p && !p.dead));
+      if (myDead && aliveIds.length === 0) {
+        if (roomCode) fetch(`${FB}/coop_rooms/${roomCode}/state.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify("end") }).catch(() => {});
+        finishGame("wipe");
+        return;
+      }
+    }
+
+    // FX decay
+    whips = whips.filter(w => (w.life -= dt) > 0);
+    pops = pops.filter(p => (p.life -= dt) > 0);
+    texts = texts.filter(t => { t.y -= 24 * dt; return (t.life -= dt) > 0; });
+
+    // HUD updates
+    const mm = Math.floor(elapsed / 60), ss = Math.floor(elapsed % 60);
+    document.getElementById("wavePill").textContent = `W${wave} · ${mm}:${String(ss).padStart(2, "0")} · ${pCount}인`;
+    document.getElementById("treeHpTxt").textContent = `${Math.ceil(treeHp)} / ${treeMaxHp}`;
+    document.getElementById("treeHpFill").style.width = `${Math.max(0, (treeHp / treeMaxHp) * 100)}%`;
+    document.getElementById("mePill").textContent = `Lv.${myLv} · ${myKills}킬 · ${myGold.toLocaleString()}G${myDead ? " (관전)" : ""}`;
+    const sigB = document.getElementById("sigFab"), kingB = document.getElementById("kingFab");
+    sigB.textContent = sigCd > 0 ? `특수 ${Math.ceil(sigCd)}s` : (CHARS.find(c => c.id === selChar)?.sig.split(" ")[0] || "특수");
+    sigB.classList.toggle("ready-pur", sigCd <= 0 && !myDead);
+    kingB.textContent = kingCd > 0 ? `왕턴 ${Math.ceil(kingCd)}s` : "왕 턴";
+    kingB.classList.toggle("ready-gold", kingCd <= 0 && !myDead);
+    const tier = TU_TIERS[Math.min(7, Math.max(0, gLv("tu") - 1))];
+    document.getElementById("specBar").innerHTML =
+      `<span style="color:${tier.color};">[${tier.name}]</span> <span>턴 ${getTurnChance()}%</span> <span>HP ${myHp}/${myMaxHp}</span> <span>회피 ${getEvade()}%</span> <span>이속 ${Math.round(getMoveSpd() / 1.55)}%</span>`;
+  }
+
+  function draw() {
+    ctx.fillStyle = "#081426";
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+    ctx.save();
+    ctx.translate(offX, offY);
+    ctx.scale(viewScale, viewScale);
+
+    // Winter snowy arena floor
+    const g = ctx.createRadialGradient(CX, CY, 40, CX, CY, 740);
+    g.addColorStop(0, "#1d3557");
+    g.addColorStop(0.55, "#11223b");
+    g.addColorStop(1, "#0a1426");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Subtle snow grid tiles
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.08)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= WORLD_W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+    for (let y = 0; y <= WORLD_H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+
+    // Arena golden-ice border
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, WORLD_W - 4, WORLD_H - 4);
+
+    // Center warm glow & Christmas Tree!
+    const tg = ctx.createRadialGradient(CX, CY, 8, CX, CY, 110);
+    tg.addColorStop(0, "rgba(253, 224, 71, 0.34)");
+    tg.addColorStop(0.6, "rgba(74, 222, 128, 0.10)");
+    tg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = tg;
+    ctx.beginPath(); ctx.arc(CX, CY, 110, 0, Math.PI * 2); ctx.fill();
+    if (IMGS.tree && IMGS.tree.complete) {
+      ctx.drawImage(IMGS.tree, CX - 41, CY - 78, 82, 128);
+    }
+
+    // Mobs (Zombie Rudolph!)
+    for (const m of mobs) {
+      const sz = m.isBoss ? 72 : 34;
+      if (m.isBoss) {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+        ctx.beginPath(); ctx.arc(m.x, m.y, 40, 0, Math.PI * 2); ctx.fill();
+      }
+      if (IMGS.rudolph && IMGS.rudolph.complete) {
+        ctx.drawImage(IMGS.rudolph, m.x - sz * 0.32, m.y - sz * 0.65, sz * 0.56, sz);
+      }
+      if (m.isBoss) {
+        ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(m.x - 26, m.y - 52, 52, 6);
+        ctx.fillStyle = "#ef4444"; ctx.fillRect(m.x - 25, m.y - 51, 50 * Math.max(0, m.hp / (m.maxHp || 100)), 4);
+      }
+    }
+
+    // Teammates
+    Object.entries(roomPlayers).forEach(([id, p]) => {
+      if (id === myId || !p) return;
+      const col = P_COLORS[(p.slot || 1) % 4];
+      ctx.save();
+      if (p.dead) ctx.globalAlpha = 0.35;
+      const im = IMGS[p.char] || IMGS.book;
+      if (im && im.complete) ctx.drawImage(im, p.x - 15, p.y - 24, 30, 34);
+      ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillText(p.nick || "팀원", p.x + 1, p.y - 29);
+      ctx.fillStyle = col; ctx.fillText(p.nick || "팀원", p.x, p.y - 30);
+      ctx.restore();
+    });
+
+    // Me (with mirrors if active!)
+    const meIm = IMGS[selChar] || IMGS.book;
+    const drawMeAt = (x, y, a = 1) => {
+      ctx.save(); ctx.globalAlpha = a;
+      if (meIm && meIm.complete) ctx.drawImage(meIm, x - 16, y - 26, 32, 36);
+      ctx.restore();
+    };
+    if (mirrorT > 0 && !myDead) { drawMeAt(myX - 38, myY, 0.55); drawMeAt(myX + 38, myY, 0.55); }
+    drawMeAt(myX, myY, myDead ? 0.3 : (invuln > 0 ? 0.65 : 1));
+    if (barrierT > 0 && !myDead) {
+      ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(myX, myY - 6, 26, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+    const myName = (nickInp.value || "나").trim() || "나";
+    ctx.fillStyle = "rgba(0,0,0,0.75)"; ctx.fillText(myName, myX + 1, myY - 31);
+    ctx.fillStyle = "#fde047"; ctx.fillText(myName, myX, myY - 32);
+
+    // Whips / lightning
+    for (const w of whips) {
+      ctx.save(); ctx.globalAlpha = w.life / w.maxLife;
+      ctx.strokeStyle = w.col; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(w.x1, w.y1 - 8); ctx.lineTo(w.x2, w.y2 - 8); ctx.stroke();
+      ctx.restore();
+    }
+    // Rings
+    for (const p of pops) {
+      const k = 1 - p.life / p.maxLife;
+      ctx.save(); ctx.globalAlpha = 1 - k;
+      ctx.strokeStyle = p.color; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + (p.maxR - p.r) * k, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    // Floating texts
+    for (const t of texts) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, t.life * 1.6);
+      ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = t.color; ctx.fillText(t.txt, t.x, t.y);
+      ctx.restore();
+    }
+    // Falling Snow!
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    for (const s of snow) {
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI * 2); ctx.fill();
+    }
+    if (stopT > 0) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    }
+
+    ctx.restore();
+
+    // Joystick knob
+    if (joy.active && mode === "play") {
+      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 32, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "rgba(250,204,21,0.55)";
+      const vx = joy.cx - joy.sx, vy = joy.cy - joy.sy, d = Math.hypot(vx, vy), cl = Math.min(24, d);
+      ctx.beginPath(); ctx.arc(joy.sx + (d ? vx / d * cl : 0), joy.sy + (d ? vy / d * cl : 0), 14, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
