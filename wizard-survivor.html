@@ -1013,7 +1013,8 @@
     <div class="title-card">
       <div class="title-sub">TURN UNDEAD SURVIVOR</div>
       <div class="title-logo">마법사 서바이버</div>
-      <div id="playCountTxt" style="font-size:11px;font-weight:800;color:#fde047;margin:-2px 0 6px;letter-spacing:0.3px;">TODAY - · TOTAL -</div>
+      <div id="playCountTxt" style="font-size:11px;font-weight:800;color:#fde047;margin:-2px 0 4px;letter-spacing:0.3px;">TODAY - · TOTAL -</div>
+      <div id="livePlayersBox" style="font-size:10.5px;font-weight:800;color:#4ade80;margin:0 0 6px;min-height:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;">● 현재 플레이 중 0명</div>
       <div class="char-grid" id="charGrid"></div>
       <input class="nick-input" id="playerNameInput" type="text" maxlength="10" placeholder="랭킹 닉네임 입력 (선택)" autocomplete="off" />
       <div class="pin-row">
@@ -1156,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 115;
+  const APP_VER = 116;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1175,6 +1176,70 @@
 
   const FB_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/ranks.json";
   const FB_PLAYS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/plays";
+  const FB_LIVE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/live";
+  const LIVE_SID = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  let liveActive = false;
+  function clearLivePresence() {
+    if (!liveActive) return;
+    liveActive = false;
+    try { fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
+  }
+  async function syncLivePlayers() {
+    try {
+      const res = await fetch(`${FB_LIVE_BASE}.json`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const nowMs = Date.now();
+      const active = [];
+      if (data && typeof data === "object") {
+        for (const [sid, p] of Object.entries(data)) {
+          if (p && typeof p === "object" && (nowMs - (p.ts || 0) < 25000)) {
+            active.push({ sid, ...p });
+          }
+        }
+      }
+      const box = document.getElementById("livePlayersBox");
+      if (!box) return;
+      if (!active.length) {
+        box.innerHTML = `<span style="color:#94a3b8;">● 현재 플레이 중 0명</span>`;
+      } else {
+        const chips = active.slice(0, 6).map(p => {
+          const nm = escHtml((p.nick || "익명").slice(0, 8));
+          const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
+          return `<span style="background:rgba(20,83,45,0.62);border:1px solid rgba(74,222,128,0.55);border-radius:999px;padding:1px 6px;color:#dcfce7;">${nm} Lv.${p.lv || 1} ${tm}</span>`;
+        }).join("");
+        box.innerHTML = `<span style="color:#4ade80;">● 플레이 중 ${active.length}명</span>${chips}`;
+      }
+    } catch (e) {}
+  }
+  function pushLiveHeartbeat() {
+    if (typeof mode !== "undefined" && (mode === "play" || mode === "level" || mode === "skill" || mode === "tali" || mode === "chest")) {
+      liveActive = true;
+      const nick = (typeof playerName === "string" && playerName.trim()) ? playerName.trim() : "익명";
+      const chName = (typeof curChar === "function" && curChar()) ? curChar().name : "";
+      const payload = {
+        nick,
+        char: chName,
+        lv: typeof level === "number" ? level : 1,
+        kills: typeof kills === "number" ? kills : 0,
+        time: typeof elapsed === "number" ? Math.floor(elapsed) : 0,
+        hp: typeof hp === "number" ? Number(hp.toFixed(1)) : 0,
+        maxHp: typeof maxHp === "number" ? maxHp : 2,
+        ts: Date.now(),
+      };
+      fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+    } else {
+      clearLivePresence();
+      syncLivePlayers();
+    }
+  }
+  window.addEventListener("pagehide", clearLivePresence);
+  setInterval(pushLiveHeartbeat, 8000);
+  syncLivePlayers();
   const kstDateKey = () => {
     const d = new Date(Date.now() + 9 * 3600 * 1000);
     return d.toISOString().slice(0, 10);
