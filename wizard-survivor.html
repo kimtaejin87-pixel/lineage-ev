@@ -690,6 +690,87 @@
   .nick-input::placeholder { color: #94a3b8; font-weight: 700; }
   .nick-input:focus { border-color: #fde047; box-shadow: 0 0 12px rgba(253, 224, 71, 0.35); }
   #rankList, #resRankList { max-height: 158px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+  .pin-row {
+    width: 100%; max-width: 240px; display: flex; gap: 6px; margin-bottom: 8px;
+  }
+  .pin-input {
+    flex: 1; min-width: 0; padding: 7px 10px; border-radius: 10px;
+    border: 1.5px solid rgba(148, 163, 184, 0.45);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fef08a; font-size: 12.5px; font-weight: 900; text-align: center;
+    letter-spacing: 2px; outline: none; font-family: inherit;
+  }
+  .pin-input::placeholder { color: #94a3b8; font-weight: 700; letter-spacing: 0; }
+  .pin-input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.35); }
+  .load-pin-btn {
+    flex: none; padding: 7px 10px; border-radius: 10px;
+    border: 1.5px solid rgba(56, 189, 248, 0.7);
+    background: rgba(14, 116, 144, 0.45);
+    color: #e0f2fe; font-size: 11.5px; font-weight: 900; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+  }
+  .load-pin-btn:active { transform: scale(0.96); }
+  .tree-open-btn {
+    width: 100%; max-width: 240px; margin: 8px 0 2px; padding: 9px 12px;
+    border-radius: 11px; border: 2px solid #f59e0b;
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.9), rgba(180, 83, 9, 0.82));
+    color: #fef08a; font-size: 13px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.28); font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tree-open-btn:active { transform: scale(0.97); }
+  .tree-cols {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin: 6px 0 8px;
+  }
+  .tree-col {
+    display: flex; flex-direction: column; align-items: center; gap: 0;
+  }
+  .tree-col-head {
+    font-size: 11.5px; font-weight: 900; padding: 4px 6px; border-radius: 8px;
+    width: 100%; text-align: center; margin-bottom: 6px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.35);
+  }
+  .tree-link {
+    width: 3px; height: 11px; background: rgba(100, 116, 139, 0.45);
+    border-radius: 2px;
+  }
+  .tree-link.on { background: #fde047; box-shadow: 0 0 6px #facc15; }
+  .tree-node {
+    width: 100%; padding: 7px 5px; border-radius: 10px;
+    border: 1.5px solid rgba(100, 116, 139, 0.55);
+    background: rgba(15, 23, 42, 0.92); color: #e2e8f0;
+    cursor: pointer; text-align: center; font-family: inherit;
+    display: flex; flex-direction: column; gap: 2px; align-items: center;
+    transition: transform 0.1s;
+  }
+  .tree-node:active:not(:disabled) { transform: scale(0.96); }
+  .tree-node.active {
+    border-color: #fde047; box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
+  }
+  .tree-node.maxed {
+    border-color: #4ade80; background: rgba(20, 83, 45, 0.42);
+  }
+  .tree-node.keystone {
+    border-width: 2px; background: rgba(46, 16, 101, 0.5);
+  }
+  .tree-node.keystone.maxed {
+    border-color: #fde047; background: rgba(120, 53, 15, 0.6);
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.42);
+  }
+  .tree-node:disabled { opacity: 0.48; cursor: not-allowed; }
+  .tn-name { font-size: 10.5px; font-weight: 900; line-height: 1.15; }
+  .tn-lv { font-size: 9.5px; font-weight: 800; color: #93c5fd; }
+  .tn-sub { font-size: 9px; font-weight: 700; color: #cbd5e1; line-height: 1.15; }
+  .tn-cost { font-size: 9.5px; font-weight: 900; color: #fde047; margin-top: 1px; }
+  .tree-reset-btn {
+    width: 100%; padding: 8px; border-radius: 10px;
+    border: 1.5px solid rgba(248, 113, 113, 0.55);
+    background: rgba(127, 29, 29, 0.45); color: #fecaca;
+    font-size: 12px; font-weight: 900; cursor: pointer; font-family: inherit;
+    margin-bottom: 6px;
+  }
+  .tree-reset-btn:active { transform: scale(0.97); }
 </style>
 </head>
 <body>
@@ -706,6 +787,14 @@
       <div class="hearts" id="hearts"></div>
       <div class="timer-pill" id="timerTxt">00:00</div>
       <div class="hud-right">
+        <span class="kill-pill" id="goldTxt" style="color:#fde047;display:inline-flex;align-items:center;gap:3px;">
+          <svg width="11" height="11" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
+            <rect x="2" y="1" width="4" height="6" fill="#ca8a04"/>
+            <rect x="1" y="2" width="6" height="4" fill="#facc15"/>
+            <rect x="2" y="2" width="2" height="2" fill="#fef9c3"/>
+          </svg>
+          <span id="goldNum">0</span>
+        </span>
         <span class="kill-pill" id="fragTxt" style="color:#4ade80;display:inline-flex;align-items:center;gap:3px;">
           <svg width="11" height="11" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
             <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
@@ -779,6 +868,18 @@
     </div>
   </div>
 
+  <!-- Permanent Skill Tree Modal -->
+  <div class="overlay" id="treeScreen">
+    <div class="res-card" style="max-width:410px;border-color:rgba(245,158,11,0.75);padding:14px 12px;">
+      <div class="res-title" style="color:#fde047;font-size:21px;margin-bottom:2px;">영구 스킬트리</div>
+      <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:2px;">보유 골드: <span id="treeGoldAmt" style="color:#facc15;">0</span>G</div>
+      <div id="treeSaveState" style="font-size:10px;font-weight:700;color:#7dd3fc;min-height:14px;"></div>
+      <div class="tree-cols" id="treeCols"></div>
+      <button class="tree-reset-btn" id="treeResetBtn" type="button">전체 초기화 (골드 100% 환급)</button>
+      <button class="play-btn" id="closeTreeBtn" type="button" style="max-width:none;font-size:14px;padding:10px;">닫기</button>
+    </div>
+  </div>
+
   <!-- Title Screen -->
   <div class="overlay open" id="titleScreen">
     <div class="title-card">
@@ -787,7 +888,12 @@
       <div id="playCountTxt" style="font-size:11px;font-weight:800;color:#fde047;margin:-2px 0 6px;letter-spacing:0.3px;">TODAY - · TOTAL -</div>
       <div class="char-grid" id="charGrid"></div>
       <input class="nick-input" id="playerNameInput" type="text" maxlength="10" placeholder="랭킹 닉네임 입력 (선택)" autocomplete="off" />
+      <div class="pin-row">
+        <input class="pin-input" id="playerPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="개인 저장 PIN (4자리)" autocomplete="off" />
+        <button class="load-pin-btn" id="loadSaveBtn" type="button">불러오기</button>
+      </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
+      <button class="tree-open-btn" id="openTreeBtn" type="button">🌳 영구 스킬트리 · <span id="titleGoldAmt">0</span>G</button>
       <div style="margin-top:6px;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.35;">최신 버전으로 플레이를 위해 페이지를 새로고침 해주세요</div>
       <div class="rank-box">
         <div class="rank-title">순위표 TOP 100</div>
@@ -825,6 +931,7 @@
         <div class="res-stat"><span>생존 시간</span><strong id="resTime">00:00</strong></div>
         <div class="res-stat"><span>처치 수</span><strong id="resKills">0</strong></div>
         <div class="res-stat"><span>최종 레벨</span><strong id="resLv">LV.1</strong></div>
+        <div class="res-stat"><span>획득 골드</span><strong id="resGold" style="color:#fde047;">+0G</strong></div>
       </div>
       <div class="rank-box">
         <div class="rank-title">순위표 TOP 100</div>
@@ -917,7 +1024,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 75;
+  const APP_VER = 76;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1312,6 +1419,243 @@
   let exp = 0;
   let kills = 0;
   let talismanFrags = 0;
+  let runGold = 0;
+  let revivedUsed = false;
+
+  // === Permanent Gold / Skill Tree / Nickname+PIN Cloud Save ===
+  const META_KEY = "ws_meta_v1";
+  const PIN_KEY = "ws_player_pin_v1";
+  const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
+  const TREE_BRANCHES = [
+    {
+      id: "magic", title: "⚔️ 마법", color: "#c084fc",
+      nodes: [
+        { id: "tu_acc", name: "턴 성공률", maxLv: 5, baseCost: 5000, sub: "+2%/단", req: null, reqLv: 0 },
+        { id: "tu_spd", name: "시전 속도", maxLv: 5, baseCost: 8000, sub: "+3%/단", req: "tu_acc", reqLv: 1 },
+        { id: "tu_chain", name: "체인 턴 확률", maxLv: 5, baseCost: 12000, sub: "+2%/단", req: "tu_spd", reqLv: 1 },
+        { id: "ks_magic", name: "★ 대마법사의 반향", maxLv: 1, baseCost: 120000, sub: "체인 범위 +90px", req: "tu_chain", reqLv: 3, keystone: true },
+      ],
+    },
+    {
+      id: "survive", title: "🛡️ 생존", color: "#4ade80",
+      nodes: [
+        { id: "sv_hp", name: "최대 체력", maxLv: 5, baseCost: 10000, sub: "+1 HP/단", req: null, reqLv: 0 },
+        { id: "sv_evade", name: "회피율", maxLv: 5, baseCost: 8000, sub: "+2%/단", req: "sv_hp", reqLv: 1 },
+        { id: "sv_block", name: "피해 무시", maxLv: 5, baseCost: 10000, sub: "+2%/단", req: "sv_evade", reqLv: 1 },
+        { id: "ks_revive", name: "★ 불사조의 가호", maxLv: 1, baseCost: 150000, sub: "1회 체력 50% 부활", req: "sv_block", reqLv: 3, keystone: true },
+      ],
+    },
+    {
+      id: "wealth", title: "💰 재물·기동", color: "#facc15",
+      nodes: [
+        { id: "wl_gold", name: "골드 획득", maxLv: 5, baseCost: 5000, sub: "+10%/단", req: null, reqLv: 0 },
+        { id: "wl_exp", name: "경험치 획득", maxLv: 5, baseCost: 7000, sub: "+6%/단", req: "wl_gold", reqLv: 1 },
+        { id: "wl_move", name: "이동 속도", maxLv: 5, baseCost: 9000, sub: "+3%/단", req: "wl_exp", reqLv: 1 },
+        { id: "ks_frag", name: "★ 황금의 축복", maxLv: 1, baseCost: 100000, sub: "시작 조각 +50개", req: "wl_move", reqLv: 3, keystone: true },
+      ],
+    },
+  ];
+  const ALL_TREE_NODES = TREE_BRANCHES.flatMap(b => b.nodes);
+  let meta = { gold: 0, nodes: {} };
+  const pmLv = id => (meta.nodes && meta.nodes[id]) || 0;
+  const nodeCost = (n, curLv) => n.keystone ? n.baseCost : n.baseCost * (curLv + 1);
+  const goldMul = () => 1 + pmLv("wl_gold") * 0.10;
+  const expMul = () => 1 + pmLv("wl_exp") * 0.06;
+
+  function loadMetaLocal() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(META_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        meta = { gold: Math.max(0, Math.floor(Number(raw.gold) || 0)), nodes: (raw.nodes && typeof raw.nodes === "object") ? raw.nodes : {} };
+      }
+    } catch (e) {}
+    try {
+      const pInp = document.getElementById("playerPinInput");
+      if (pInp) pInp.value = localStorage.getItem(PIN_KEY) || "";
+    } catch (e) {}
+    syncMetaUI();
+  }
+  function saveMetaLocal() {
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+    syncMetaUI();
+  }
+  function syncMetaUI() {
+    const tEl = document.getElementById("titleGoldAmt");
+    if (tEl) tEl.textContent = meta.gold.toLocaleString();
+    const mEl = document.getElementById("treeGoldAmt");
+    if (mEl) mEl.textContent = meta.gold.toLocaleString();
+  }
+  function getPlayerPin() {
+    const inp = document.getElementById("playerPinInput");
+    return inp ? inp.value.replace(/\D/g, "").slice(0, 4) : "";
+  }
+  function safeNickKey(nick) {
+    return encodeURIComponent(nick.trim().toLowerCase()).replace(/%/g, "_").replace(/[.#$[\]/]/g, "_").slice(0, 48);
+  }
+  async function hashPin(nick, pin) {
+    const raw = `ws_pin_v1:${nick.trim().toLowerCase()}:${pin}`;
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+    }
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+  async function pushMetaToCloud() {
+    const nick = (document.getElementById("playerNameInput")?.value || "").trim();
+    const pin = getPlayerPin();
+    if (!nick || pin.length !== 4) return;
+    try {
+      const key = safeNickKey(nick);
+      const pinHash = await hashPin(nick, pin);
+      const curRes = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
+      if (curRes.ok) {
+        const cur = await curRes.json();
+        if (cur && cur.pinHash && cur.pinHash !== pinHash) {
+          const st = document.getElementById("treeSaveState");
+          if (st) st.textContent = "PIN 불일치 — 클라우드 저장 생략됨";
+          return;
+        }
+      }
+      await fetch(`${FB_SAVES_BASE}/${key}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, updatedAt: Date.now() }),
+      });
+      const st = document.getElementById("treeSaveState");
+      if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
+    } catch (e) {}
+  }
+  async function loadMetaFromCloud(notify = true) {
+    const nick = (document.getElementById("playerNameInput")?.value || "").trim();
+    const pin = getPlayerPin();
+    if (!nick) { if (notify) showToast("닉네임을 먼저 입력해 주세요!"); return; }
+    if (pin.length !== 4) { if (notify) showToast("4자리 PIN을 입력해 주세요!"); return; }
+    try { localStorage.setItem(PIN_KEY, pin); } catch (e) {}
+    try {
+      const key = safeNickKey(nick);
+      const pinHash = await hashPin(nick, pin);
+      const res = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
+      if (!res.ok) throw new Error("fetch");
+      const data = await res.json();
+      if (!data) {
+        await pushMetaToCloud();
+        if (notify) showToast(`새 클라우드 저장 생성! (${nick})`);
+        return;
+      }
+      if (data.pinHash !== pinHash) {
+        if (notify) showToast("PIN이 일치하지 않아요!");
+        const st = document.getElementById("treeSaveState");
+        if (st) st.textContent = "PIN 불일치 — 다른 닉네임 또는 PIN 확인";
+        return;
+      }
+      meta = { gold: Math.max(0, Math.floor(Number(data.gold) || 0)), nodes: (data.nodes && typeof data.nodes === "object") ? data.nodes : {} };
+      saveMetaLocal();
+      renderSkillTree();
+      const st = document.getElementById("treeSaveState");
+      if (st) st.textContent = `불러오기 완료! (${nick} · ${meta.gold.toLocaleString()}G)`;
+      if (notify) showToast(`불러오기 완료! ${meta.gold.toLocaleString()}G`);
+    } catch (e) {
+      if (notify) showToast("클라우드 연결 실패 (로컬 저장 사용 중)");
+    }
+  }
+  function renderSkillTree() {
+    syncMetaUI();
+    const nick = (document.getElementById("playerNameInput")?.value || "").trim();
+    const pin = getPlayerPin();
+    const st = document.getElementById("treeSaveState");
+    if (st && !st.textContent) {
+      st.textContent = (nick && pin.length === 4) ? `연동 계정: ${nick} (PIN 설정됨)` : "닉네임 + 4자리 PIN 입력 시 폰↔PC 자동 연동";
+    }
+    const cols = document.getElementById("treeCols");
+    if (!cols) return;
+    cols.innerHTML = TREE_BRANCHES.map(b => {
+      const nodesHtml = b.nodes.map((n, idx) => {
+        const cur = pmLv(n.id);
+        const isMax = cur >= n.maxLv;
+        const reqOk = !n.req || pmLv(n.req) >= n.reqLv;
+        const cost = nodeCost(n, cur);
+        const canBuy = !isMax && reqOk && meta.gold >= cost;
+        const linkHtml = idx > 0 ? `<div class="tree-link ${reqOk ? "on" : ""}"></div>` : "";
+        const cls = ["tree-node", n.keystone ? "keystone" : "", isMax ? "maxed" : (canBuy ? "active" : "")].filter(Boolean).join(" ");
+        const reqTxt = !reqOk ? `선행 필요` : isMax ? `MAX` : `${cost.toLocaleString()}G`;
+        return `${linkHtml}<button class="${cls}" type="button" data-nid="${n.id}" ${canBuy ? "" : "disabled"}>
+          <div class="tn-name" style="color:${n.keystone ? "#fde047" : b.color};">${n.name}</div>
+          <div class="tn-lv">${cur} / ${n.maxLv}</div>
+          <div class="tn-sub">${n.sub}</div>
+          <div class="tn-cost">${reqTxt}</div>
+        </button>`;
+      }).join("");
+      return `<div class="tree-col"><div class="tree-col-head" style="color:${b.color};border-color:${b.color}55;">${b.title}</div>${nodesHtml}</div>`;
+    }).join("");
+    cols.querySelectorAll(".tree-node").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const n = ALL_TREE_NODES.find(x => x.id === btn.dataset.nid);
+        if (!n) return;
+        const cur = pmLv(n.id);
+        const reqOk = !n.req || pmLv(n.req) >= n.reqLv;
+        const cost = nodeCost(n, cur);
+        if (cur >= n.maxLv || !reqOk || meta.gold < cost) return;
+        meta.gold -= cost;
+        meta.nodes[n.id] = cur + 1;
+        sfx.taliOk();
+        saveMetaLocal();
+        pushMetaToCloud();
+        renderSkillTree();
+      });
+    });
+  }
+  function calcRefundGold() {
+    let sum = 0;
+    for (const n of ALL_TREE_NODES) {
+      const cur = pmLv(n.id);
+      for (let i = 0; i < cur; i++) sum += nodeCost(n, i);
+    }
+    return sum;
+  }
+  function handleFatalHit() {
+    if (pmLv("ks_revive") > 0 && !revivedUsed) {
+      revivedUsed = true;
+      hp = Math.max(1, Math.ceil(maxHp * 0.5));
+      invuln = 2.0;
+      shake = 12;
+      sfx.lvup();
+      pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 130, life: 0.65, maxLife: 0.65, color: "#fde047" });
+      texts.push({ x: player.x, y: player.y - 58, txt: "불사조 부활!", color: "#fde047", life: 1.3, maxLife: 1.3, size: 22 });
+      showToast("불사조의 가호 발동! (체력 50% 부활)");
+      syncHUD();
+      return false;
+    }
+    finishGame(false);
+    return true;
+  }
+  document.getElementById("playerPinInput")?.addEventListener("input", e => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+    try { localStorage.setItem(PIN_KEY, e.target.value); } catch (err) {}
+  });
+  document.getElementById("loadSaveBtn")?.addEventListener("click", () => loadMetaFromCloud(true));
+  document.getElementById("openTreeBtn")?.addEventListener("click", () => {
+    const st = document.getElementById("treeSaveState");
+    if (st) st.textContent = "";
+    renderSkillTree();
+    document.getElementById("treeScreen").classList.add("open");
+  });
+  document.getElementById("closeTreeBtn")?.addEventListener("click", () => {
+    document.getElementById("treeScreen").classList.remove("open");
+  });
+  document.getElementById("treeResetBtn")?.addEventListener("click", () => {
+    const refund = calcRefundGold();
+    if (refund <= 0) { showToast("초기화할 강화가 없어요!"); return; }
+    meta.gold += refund;
+    meta.nodes = {};
+    sfx.taliOk();
+    saveMetaLocal();
+    pushMetaToCloud();
+    renderSkillTree();
+    showToast(`초기화 완료! +${refund.toLocaleString()}G 환급`);
+  });
+  loadMetaLocal();
   let invuln = 0;
   let castCd = 0;
   let spawnTimer = 0.2;
@@ -1408,16 +1752,16 @@
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
   const turnTierBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.03; // Lv.1=+0%, Lv.8 유일=+21%
-  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + turnTierBonus() + bootAcc());
+  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + turnTierBonus() + bootAcc() + pmLv("tu_acc") * 0.02);
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
-  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + bootEvade();
-  const blockChance = () => gLv("rec_barrier") * 0.10;
+  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02;
+  const blockChance = () => gLv("rec_barrier") * 0.10 + pmLv("sv_block") * 0.02;
   const chainChance = () => {
     const lv = gLv("chain_turn");
-    return lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40; // Lv.1: 30% -> Lv.50: 70%
+    return (lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40) + pmLv("tu_chain") * 0.02; // Lv.1: 30% -> Lv.50: 70% + tree!
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus + bootSpd());
-  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove());
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03);
+  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03);
   const expNeed = level => Math.floor(4 + (level - 1) * 2.0 + Math.pow(level - 1, 1.12) * 0.45);
 
   function showToast(msg) {
@@ -1429,7 +1773,7 @@
   }
 
   function resetGame() {
-    elapsed = 0; hp = 5; maxHp = 5; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
+    elapsed = 0; maxHp = 5 + pmLv("sv_hp"); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 50 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
@@ -1476,7 +1820,7 @@
     wrap.querySelectorAll(".choice-card").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedBoot = btn.dataset.boot;
-        if (selectedBoot === "tank") { maxHp = 10; hp = 10; }
+        if (selectedBoot === "tank") { maxHp = 10 + pmLv("sv_hp"); hp = maxHp; }
         syncHUD();
         showStarterTurnUndeadModal();
       });
@@ -1516,7 +1860,12 @@
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
     document.getElementById("resTime").textContent = fmtTime(elapsed);
     document.getElementById("resKills").textContent = kills;
+    meta.gold += runGold;
+    saveMetaLocal();
+    pushMetaToCloud();
     document.getElementById("resLv").textContent = `LV.${lv}`;
+    const rg = document.getElementById("resGold");
+    if (rg) rg.textContent = `+${runGold.toLocaleString()}G`;
     renderRankList("resRankList", top);
     renderRankList("rankList", top);
     document.getElementById("resultScreen").classList.add("open");
@@ -1884,7 +2233,7 @@
   const sigMaxCd  = () => Math.round(100 * bootCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 52; // Lv.0=44 -> Lv.5=304px huge vacuum!
   function addExp(amt) {
-    exp += amt;
+    exp += amt * expMul();
     while (exp >= expNeed(lv)) {
       exp -= expNeed(lv);
       lv++;
@@ -1941,7 +2290,7 @@
     const cands = mobs
       .filter(m => m.id !== excludeId)
       .map(m => ({ m, d: Math.hypot(m.x - ox, m.y - oy) }))
-      .filter(x => x.d < 270)
+      .filter(x => x.d < 270 + (pmLv("ks_magic") > 0 ? 90 : 0))
       .sort((a, b) => a.d - b.d)
       .slice(0, chainCnt);
     if (cands.length > 0) {
@@ -2031,9 +2380,18 @@
           if (!m.isFinal) showBossRewardModal();
         } else {
           addExp(m.exp);
+          // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!)
+          if (Math.random() < 0.35) {
+            const gSt = Math.min(5, Math.floor(elapsed / 180));
+            const gRanges = [[10, 20], [25, 45], [45, 75], [70, 110], [100, 160], [150, 240]];
+            const [glo, ghi] = gRanges[gSt];
+            const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
+            if (drops.length >= 56) drops.shift();
+            drops.push({ type: "gold", amt: gamt, x: mx + (Math.random() - 0.5) * 18, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+          }
           // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
           if (Math.random() < 0.22) {
-            const stIdx = Math.min(4, Math.floor(elapsed / 180));
+            const stIdx = Math.min(5, Math.floor(elapsed / 180));
             const ranges = [[3, 6], [5, 10], [8, 15], [12, 22], [18, 30], [26, 42]];
             const [lo, hi] = ranges[stIdx];
             const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
@@ -2091,6 +2449,7 @@
       showToast(`${STAGES[sIdx].name} 진입!`);
     }
     document.getElementById("timerTxt").textContent = `${curStage().name} · ${fmtTime(elapsed)}`;
+    document.getElementById("goldNum").textContent = `${runGold.toLocaleString()}`;
     document.getElementById("fragNum").textContent = `${talismanFrags}`;
     document.getElementById("bookNum").textContent = `${pendingSkillBooks}`;
     const skFab = document.getElementById("skillFab");
@@ -2546,7 +2905,11 @@
       }
       if (dd < 36) {
         drops.splice(i, 1);
-        if (dr.type === "frag") {
+        if (dr.type === "gold") {
+          const gamt = dr.amt || 10;
+          runGold += gamt;
+          texts.push({ x: player.x, y: player.y - 34, txt: `+${gamt.toLocaleString()}G`, color: "#fde047", life: 0.5, maxLife: 0.5, size: 12.5 });
+        } else if (dr.type === "frag") {
           const amt = dr.amt || 1;
           talismanFrags += amt;
           texts.push({ x: player.x, y: player.y - 42, txt: `조각 +${amt}`, color: "#4ade80", life: 0.55, maxLife: 0.55, size: 13 });
@@ -2726,7 +3089,7 @@
           shake = 9;
           sfx.hurt();
           syncHUD();
-          if (hp <= 0) { finishGame(false); return; }
+          if (hp <= 0) { if (handleFatalHit()) return; }
         }
       }
     }
@@ -2875,8 +3238,7 @@
             if (kd < 80) { k.x += (kx / kd) * 34; k.y += (ky / kd) * 34; }
           }
           if (hp <= 0) {
-            finishGame(false);
-            return;
+            if (handleFatalHit()) return;
           }
         }
       }
@@ -2983,7 +3345,25 @@
     // Draw dropped Talisman Fragments (green gem) & red Skill Books on ground
     for (const dr of drops) {
       const by = Math.sin(now * 0.006 + dr.bob) * 2.5;
-      if (dr.type === "frag") {
+      if (dr.type === "gold") {
+        const g = ctx.createRadialGradient(dr.x, dr.y - 6 + by, 1, dr.x, dr.y - 6 + by, 11);
+        g.addColorStop(0, "rgba(253, 224, 71, 0.55)");
+        g.addColorStop(1, "rgba(250, 204, 21, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(dr.x, dr.y - 6 + by, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ca8a04"; ctx.fillRect(dr.x - 4, dr.y - 9 + by, 8, 8);
+        ctx.fillStyle = "#facc15"; ctx.fillRect(dr.x - 3, dr.y - 8 + by, 6, 6);
+        ctx.fillStyle = "#fef9c3"; ctx.fillRect(dr.x - 2, dr.y - 7 + by, 2, 2);
+        ctx.save();
+        ctx.font = `900 9.5px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 2.6; ctx.strokeStyle = "#000000";
+        const gLabel = `${(dr.amt || 10).toLocaleString()}G`;
+        ctx.strokeText(gLabel, dr.x, dr.y - 13 + by);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillText(gLabel, dr.x, dr.y - 13 + by);
+        ctx.restore();
+      } else if (dr.type === "frag") {
         const g = ctx.createRadialGradient(dr.x, dr.y - 6 + by, 1, dr.x, dr.y - 6 + by, 14);
         g.addColorStop(0, "rgba(74, 222, 128, 0.55)");
         g.addColorStop(1, "rgba(34, 197, 94, 0)");
@@ -2996,9 +3376,10 @@
         ctx.font = `900 10px "Noto Sans KR", sans-serif`;
         ctx.textAlign = "center";
         ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
-        ctx.strokeText("탈리스만 조각", dr.x, dr.y - 16 + by);
+        const fragLabel = `탈리스만 조각 ${dr.amt || 1}개`;
+        ctx.strokeText(fragLabel, dr.x, dr.y - 16 + by);
         ctx.fillStyle = "#86efac";
-        ctx.fillText("탈리스만 조각", dr.x, dr.y - 16 + by);
+        ctx.fillText(fragLabel, dr.x, dr.y - 16 + by);
         ctx.restore();
       } else if (dr.type === "chest") {
         const g = ctx.createRadialGradient(dr.x, dr.y - 12 + by, 2, dr.x, dr.y - 12 + by, 28);
