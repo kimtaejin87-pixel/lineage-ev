@@ -1842,10 +1842,14 @@
           if (!m.isFinal) showBossRewardModal();
         } else {
           addExp(m.exp);
-          // 22% chance to drop a green stone Talisman Fragment on ground! (evict oldest so late-game drops never stall!)
+          // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
           if (Math.random() < 0.22) {
+            const stIdx = Math.min(4, Math.floor(elapsed / 180));
+            const ranges = [[3, 6], [5, 10], [8, 15], [12, 22], [18, 30]];
+            const [lo, hi] = ranges[stIdx];
+            const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
             if (drops.length >= 45) drops.shift();
-            drops.push({ type: "frag", x: mx + (Math.random() - 0.5) * 14, y: my + (Math.random() - 0.5) * 10, bob: Math.random() * 6.28 });
+            drops.push({ type: "frag", amt, x: mx + (Math.random() - 0.5) * 14, y: my + (Math.random() - 0.5) * 10, bob: Math.random() * 6.28 });
           }
           // 1% chance to drop a red Skill Book on ground!
           if (Math.random() < 0.01) {
@@ -2343,8 +2347,9 @@
       if (dd < 36) {
         drops.splice(i, 1);
         if (dr.type === "frag") {
-          talismanFrags++;
-          texts.push({ x: player.x, y: player.y - 42, txt: "조각 +1", color: "#4ade80", life: 0.55, maxLife: 0.55, size: 13 });
+          const amt = dr.amt || 1;
+          talismanFrags += amt;
+          texts.push({ x: player.x, y: player.y - 42, txt: `조각 +${amt}`, color: "#4ade80", life: 0.55, maxLife: 0.55, size: 13 });
         } else {
           sfx.taliOk();
           const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
