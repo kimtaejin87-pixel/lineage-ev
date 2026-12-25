@@ -1011,20 +1011,6 @@
     </div>
   </div>
 
-  <!-- Global Chat Modal -->
-  <div class="overlay" id="chatScreen" style="z-index:65;">
-    <div class="res-card" style="max-width:360px;width:92%;border-color:#34d399;padding:14px 12px;position:relative;gap:8px;">
-      <button type="button" id="closeChatBtn" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:14px;font-weight:900;cursor:pointer;">✕</button>
-      <div class="res-title" style="color:#6ee7b7;font-size:18px;margin-bottom:2px;">💬 전체채팅</div>
-      <div id="chatList" style="width:100%;height:240px;overflow-y:auto;background:rgba(2,6,23,0.9);border:1px solid #334155;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px;text-align:left;font-size:12px;"></div>
-      <div id="chatState" style="font-size:10.5px;color:#94a3b8;min-height:13px;text-align:center;"></div>
-      <div style="display:flex;gap:6px;width:100%;">
-        <input id="chatInput" type="text" maxlength="80" placeholder="메시지 입력 (최대 80자)" autocomplete="off" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font:inherit;font-size:12px;" />
-        <button id="chatSendBtn" type="button" style="font:inherit;padding:0 14px;border-radius:8px;border:1px solid #34d399;background:#059669;color:#fff;font-size:12px;font-weight:900;cursor:pointer;">전송</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Title Screen -->
   <div class="overlay open" id="titleScreen">
     <div class="title-card">
@@ -1044,10 +1030,7 @@
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button">🎒 장비창</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button">🌳 스킬트리</button>
       </div>
-      <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
-        <button class="tree-open-btn" id="openFbBtn" type="button" style="flex:1.4;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;font-size:11.5px;padding:7px 4px;">📝 한줄평 (10,000G!)</button>
-        <button class="tree-open-btn" id="openChatBtn" type="button" style="flex:1;background:linear-gradient(180deg,#064e3b,#0f172a);border-color:#34d399;color:#d1fae5;font-size:11.5px;padding:7px 4px;">💬 전체채팅</button>
-      </div>
+      <button class="tree-open-btn" id="openFbBtn" type="button" style="width:100%;margin-top:6px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;font-size:11.5px;padding:7px 4px;">📝 한줄평 게시판 (작성 시 10,000G!)</button>
       <div style="margin-top:6px;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.35;">최신 버전으로 플레이를 위해 페이지를 새로고침 해주세요</div>
       <div class="rank-box">
         <div class="rank-title">순위표 TOP 100</div>
@@ -1057,6 +1040,15 @@
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10.5px;font-weight:900;cursor:pointer;">⚔️ 장비</button>
         </div>
         <div id="rankList"></div>
+      </div>
+      <div class="rank-box" style="margin-top:8px;border-color:rgba(52,211,153,0.45);">
+        <div class="rank-title" style="color:#6ee7b7;">💬 전체채팅</div>
+        <div id="chatList" style="width:100%;height:120px;overflow-y:auto;background:rgba(2,6,23,0.86);border:1px solid #334155;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:4px;text-align:left;font-size:11px;margin-bottom:6px;"></div>
+        <div id="chatState" style="font-size:10px;color:#94a3b8;min-height:12px;text-align:center;"></div>
+        <div style="display:flex;gap:5px;width:100%;">
+          <input id="chatInput" type="text" maxlength="80" placeholder="채팅 입력 (최대 80자)" autocomplete="off" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font:inherit;font-size:11.5px;min-width:0;" />
+          <button id="chatSendBtn" type="button" style="font:inherit;padding:0 12px;border-radius:7px;border:1px solid #34d399;background:#059669;color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;flex-shrink:0;">전송</button>
+        </div>
       </div>
       <div class="title-hint">화면 터치 드래그로 이동 (PC: 방향키 / WASD)</div>
     </div>
@@ -1217,7 +1209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 163;
+  const APP_VER = 164;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
