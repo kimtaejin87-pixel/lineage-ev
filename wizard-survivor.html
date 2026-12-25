@@ -981,8 +981,9 @@
       <div id="equipStatBar" style="width:100%;font-size:9.5px;font-weight:800;color:#bae6fd;background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:4px 6px;margin-bottom:5px;line-height:1.4;text-align:center;">착용 중인 장비 없음</div>
       <div class="eq-slots-grid" id="eqSlotsGrid"></div>
       <div class="eq-gacha-row">
-        <button class="eq-pull-btn" id="pull1Btn" type="button">10회 뽑기 (1,000G)</button>
-        <button class="eq-pull-btn" id="pull11Btn" type="button">100연뽑 (10,000G)</button>
+        <button class="eq-pull-btn" id="pull1Btn" type="button" style="font-size:10.5px;padding:8px 3px;">10회 (1만G)</button>
+        <button class="eq-pull-btn" id="pull11Btn" type="button" style="font-size:10.5px;padding:8px 3px;">100회 (10만G)</button>
+        <button class="eq-pull-btn" id="pull1000Btn" type="button" style="font-size:10.5px;padding:8px 3px;background:linear-gradient(180deg,#7c2d12,#431407);border-color:#fb923c;color:#ffedd5;">1000회 (100만G)</button>
       </div>
       <div class="eq-gacha-row" style="grid-template-columns:1fr 1fr;margin-top:0;">
         <button class="eq-act-btn" id="autoEquipBtn" type="button" style="padding:7px 6px;font-size:11px;">✨ 모두 착용</button>
@@ -1214,7 +1215,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 180;
+  const APP_VER = 181;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1532,15 +1533,15 @@
   const BOOT_LIST = [
     { id: "tank",  name: "판금 장화",       tag: "탱",   desc: "최대 체력 +3개 추가", col: "#cbd5e1",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#334155"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#94a3b8"/><path d="M4 3h3v1H4zM4 5h2v1H4zM3 8h6v1H3z" fill="#e2e8f0"/><rect x="4" y="6" width="1" height="1" fill="#fde047"/><rect x="6" y="6" width="1" height="1" fill="#fde047"/></svg>` },
-    { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 왕 턴 쿨타임 -20%", col: "#38bdf8",
+    { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 왕 턴 쿨타임 -30%", col: "#38bdf8",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#0c4a6e"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#0ea5e9"/><path d="M4 3h3v1H4zM8 7h1v1H8z" fill="#bae6fd"/><path d="M1 3h2v1H2v1H1z" fill="#fde047"/></svg>` },
-    { id: "acc",   name: "마법사의 신발",   tag: "명중", desc: "턴 언데드 성공률 +15%", col: "#818cf8",
+    { id: "acc",   name: "마법사의 신발",   tag: "명중", desc: "턴 언데드 성공률 +10%", col: "#818cf8",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h4v5h3v1h1v2H2V8h1z" fill="#1e1b4b"/><path d="M4 3h2v4h3v1h1v1H3V8h1z" fill="#4f46e5"/><path d="M4 3h2v1H4zM9 8h1v1H9z" fill="#a5b4fc"/><rect x="5" y="5" width="2" height="1" fill="#fde047"/><rect x="9" y="3" width="1" height="1" fill="#fde047"/></svg>` },
-    { id: "spd",   name: "광전사의 군화",   tag: "시속", desc: "시전 속도 +20%", col: "#f87171",
+    { id: "spd",   name: "광전사의 군화",   tag: "시속", desc: "시전 속도 +30%", col: "#f87171",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#450a0a"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#dc2626"/><path d="M4 3h3v1H4z" fill="#fca5a5"/><path d="M3 9h6v1H3z" fill="#7f1d1d"/><rect x="5" y="5" width="2" height="2" fill="#fbbf24"/></svg>` },
-    { id: "move",  name: "신속의 장화",     tag: "이속", desc: "이동 속도 +20%", col: "#2dd4bf",
+    { id: "move",  name: "신속의 장화",     tag: "이속", desc: "이동 속도 +30%", col: "#2dd4bf",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#134e4a"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#f1f5f9"/><path d="M4 3h3v1H4zM3 8h6v1H3z" fill="#5eead4"/><path d="M0 4h3v1H1v1h2v1H1v1h1z" fill="#e2e8f0"/></svg>` },
-    { id: "evade", name: "헤르메스의 발걸음", tag: "회피", desc: "회피 확률 +10%", col: "#4ade80",
+    { id: "evade", name: "헤르메스의 발걸음", tag: "회피", desc: "회피 확률 +20%", col: "#4ade80",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#14532d"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#16a34a"/><path d="M4 3h3v1H4z" fill="#86efac"/><path d="M1 2h2v2H2v1H1z" fill="#fde047"/><rect x="8" y="6" width="1" height="1" fill="#fde047"/></svg>` },
   ];
 
@@ -1824,11 +1825,11 @@
     { id: "immune_harm", kind: "skill", maxLv: 10, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: () => "피격 데미지 -5%/Lv 감소" },
     { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 +2.5%/Lv 상승" },
     { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: lv => lv <= 1 ? "맵 전체 즉사 습득 (쿨 55초)" : `왕 턴 쿨타임 ${Math.max(12, 55 - (lv - 1))}초` },
-    { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
-    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 6); const mx = 4 + Math.round(((lv - 1) / 49) * 36); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
+    { id: "telekinesis", kind: "skill", maxLv: 15, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
+    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
-    { id: "angel_wing",  kind: "skill", maxLv: 10, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
-    { id: "time_slow",   kind: "skill", maxLv: 1,  short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: () => "ON/OFF: 몹·탄막 80% 슬로우 · ⚠ 초당 현재HP -10%" },
+    { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
+    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 50 + Math.round(((lv - 1) / 9) * 30); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -20%`; } },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -2379,8 +2380,10 @@
     }
     const p1 = document.getElementById("pull1Btn");
     const p11 = document.getElementById("pull11Btn");
-    if (p1) p1.disabled = meta.gold < 1000;
-    if (p11) p11.disabled = meta.gold < 10000;
+    const p1k = document.getElementById("pull1000Btn");
+    if (p1) p1.disabled = meta.gold < 10000;
+    if (p11) p11.disabled = meta.gold < 100000;
+    if (p1k) p1k.disabled = meta.gold < 1000000;
     if (logHtml !== null) {
       const lg = document.getElementById("eqPullLog");
       if (lg) lg.innerHTML = logHtml;
@@ -2510,8 +2513,9 @@
   document.getElementById("closeSynthResBtn")?.addEventListener("click", () => {
     document.getElementById("synthResScreen")?.classList.remove("open");
   });
-  document.getElementById("pull1Btn")?.addEventListener("click", () => doEquipPull(10, 1000));
-  document.getElementById("pull11Btn")?.addEventListener("click", () => doEquipPull(100, 10000));
+  document.getElementById("pull1Btn")?.addEventListener("click", () => doEquipPull(10, 10000));
+  document.getElementById("pull11Btn")?.addEventListener("click", () => doEquipPull(100, 100000));
+  document.getElementById("pull1000Btn")?.addEventListener("click", () => doEquipPull(1000, 1000000));
   document.getElementById("autoEquipBtn")?.addEventListener("click", () => {
     let changed = 0;
     for (const s of EQUIP_SLOTS) {
@@ -2683,11 +2687,11 @@
   const tFinalRate = (id, curLv) => Math.min(1.0, tSuccessRate(curLv) + tFail(id) * 0.01);
 
   let selectedBoot = null;
-  const bootAcc   = () => selectedBoot === "acc"   ? 0.15 : 0;
-  const bootSpd   = () => selectedBoot === "spd"   ? 0.20 : 0;
-  const bootMove  = () => selectedBoot === "move"  ? 0.20 : 0;
-  const bootEvade = () => selectedBoot === "evade" ? 0.10 : 0;
-  const bootCdr   = () => selectedBoot === "cdr"   ? 0.80 : 1.0;
+  const bootAcc   = () => selectedBoot === "acc"   ? 0.10 : 0;
+  const bootSpd   = () => selectedBoot === "spd"   ? 0.30 : 0;
+  const bootMove  = () => selectedBoot === "move"  ? 0.30 : 0;
+  const bootEvade = () => selectedBoot === "evade" ? 0.20 : 0;
+  const bootCdr   = () => selectedBoot === "cdr"   ? 0.70 : 1.0;
 
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
@@ -3010,8 +3014,8 @@
       if (u.id === "black_hole" && lv < 30) return false;
       // Gate [대천사의 날개] by character level 50+!
       if (u.id === "angel_wing" && lv < 50) return false;
-      // Gate [타임 슬로우] by character level 70+!
-      if (u.id === "time_slow" && lv < 70) return false;
+      // Gate [타임 슬로우] by character level 50+!
+      if (u.id === "time_slow" && lv < 50) return false;
       return true;
     });
     if (!pool.length) {
@@ -3231,8 +3235,8 @@
   }
 
   const kingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr() * eqCdr()));
-  const sigMaxCd  = () => Math.round(100 * bootCdr() * eqCdr());
-  const pickupRadius = () => 44 + gLv("telekinesis") * 34; // Lv.0=44 -> Lv.5=214 -> Lv.10=384px!
+  const sigMaxCd  = () => Math.round((curChar().id === "lib" || curChar().id === "kwon" ? 50 : 100) * bootCdr() * eqCdr());
+  const pickupRadius = () => 44 + gLv("telekinesis") * 28; // Lv.0=44 -> Lv.10=324 -> Lv.15=464px!
   function addExp(amt) {
     const testExp = (typeof meta === "object" && meta && meta.godExp) ? 1000 : 1;
     exp += amt * expMul() * testExp;
@@ -3286,8 +3290,8 @@
   function triggerChainTurn(ox, oy, excludeId) {
     // Pick min~max closest enemies near the popped mob (Lv.1: 2~4 -> Lv.50: 8~40!)
     const clv = Math.max(1, gLv("chain_turn"));
-    const minChain = 2 + Math.floor(((clv - 1) / 49) * 6);
-    const maxChain = 4 + Math.round(((clv - 1) / 49) * 36);
+    const minChain = 2 + Math.floor(((clv - 1) / 49) * 1);
+    const maxChain = 4 + Math.round(((clv - 1) / 49) * 29);
     const chainCnt = minChain + Math.floor(Math.random() * (maxChain - minChain + 1));
     const cands = mobs
       .filter(m => m.id !== excludeId)
@@ -3378,22 +3382,12 @@
           }
         } else if (m.isBoss) {
           texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
-          const stIdx = m.stageTheme ?? 0;
-          const dropRates = [0.05, 0.08, 0.12, 0.18, 0.25, 0.40];
-          const rollGearTier = (si, fin) => {
-            const r = Math.random();
-            if (fin || si >= 5) return r < 0.70 ? 3 : (r < 0.98 ? 4 : 5); // 영웅 70 / 전설 28 / 신화 2
-            if (si === 4) return r < 0.50 ? 2 : (r < 0.90 ? 3 : 4);       // 희귀 50 / 영웅 40 / 전설 10
-            if (si === 3) return r < 0.25 ? 1 : (r < 0.80 ? 2 : 3);       // 고급 25 / 희귀 55 / 영웅 20
-            if (si === 2) return r < 0.55 ? 1 : (r < 0.90 ? 2 : 3);       // 고급 55 / 희귀 35 / 영웅 10
-            if (si === 1) return r < 0.40 ? 0 : (r < 0.85 ? 1 : 2);       // 일반 40 / 고급 45 / 희귀 15
-            return r < 0.62 ? 0 : (r < 0.94 ? 1 : (r < 0.99 ? 2 : 3));    // 3분: 일반 62 / 고급 32 / 희귀 5 / 영웅 1!
-          };
-          const dropCh = m.isFinal ? 0.40 : (dropRates[Math.min(5, stIdx)] || 0.05);
-          if (Math.random() < dropCh) {
+          // Every boss (3~18m): 0.1% Mythic, 1% Legend, 10% Heroic (total 11.1%)
+          const bRoll = Math.random();
+          if (bRoll < 0.111) {
             const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
-            const tr = rollGearTier(stIdx, m.isFinal);
-            const tObj = TU_TIERS[tr] || TU_TIERS[0];
+            const tr = bRoll < 0.001 ? 5 : (bRoll < 0.011 ? 4 : 3);
+            const tObj = TU_TIERS[tr] || TU_TIERS[3];
             if (m.isFinal) {
               // Auto-loot final boss gear so finishGame(true) never skips it!
               addInv(sl.id, tr, 1);
@@ -3414,19 +3408,19 @@
           if (!m.isFinal) showBossRewardModal();
         } else {
           addExp(m.exp);
-          // Regular mob lottery gear drop: 1/10,000 Rare (1 per 10k kills), 1/100,000 Heroic (0.1 per 10k kills)!
+          // Regular mob lottery gear drop (Heroic+ only): 1/10,000 Heroic, 1/100,000 Legend, 1/1,000,000 Mythic!
           const gr = Math.random();
-          if (gr < 0.00011) {
-            const tr = gr < 0.00001 ? 3 : 2;
+          if (gr < 0.000111) {
+            const tr = gr < 0.000001 ? 5 : (gr < 0.000011 ? 4 : 3);
             const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
-            const tObj = TU_TIERS[tr] || TU_TIERS[2];
+            const tObj = TU_TIERS[tr] || TU_TIERS[3];
             drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
           // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!)
           if (Math.random() < 0.35) {
             const gSt = Math.min(5, Math.floor(elapsed / 180));
-            const gRanges = [[10, 20], [25, 45], [45, 75], [70, 110], [100, 160], [150, 240]];
+            const gRanges = [[10, 20], [18, 30], [25, 40], [32, 50], [40, 65], [50, 80]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
             if (drops.length >= 56) drops.shift();
@@ -3435,7 +3429,7 @@
           // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
           if (Math.random() < 0.22) {
             const stIdx = Math.min(5, Math.floor(elapsed / 180));
-            const ranges = [[3, 6], [5, 10], [8, 15], [12, 22], [18, 30], [26, 42]];
+            const ranges = [[3, 6], [4, 7], [5, 9], [6, 11], [7, 12], [9, 14]];
             const [lo, hi] = ranges[stIdx];
             const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
             if (drops.length >= 45) drops.shift();
@@ -4032,7 +4026,7 @@
       player.walkBob += dt * 13;
     }
 
-    // Archangel Wing HP regen (+0.05 * Lv / s) & Time Slow toggle drain (-10% current HP/s)
+    // Archangel Wing HP regen (+0.05 * Lv / s, maxLv 20 = +1.00/s) & Time Slow toggle drain (-20% current HP/s)
     if (gLv("angel_wing") > 0 && hp > 0 && hp < maxHp) {
       hp = Math.min(maxHp, hp + 0.05 * gLv("angel_wing") * dt);
     }
@@ -4041,7 +4035,7 @@
       const hasSlow = gLv("time_slow") > 0;
       slowBtn.style.display = hasSlow ? "inline-flex" : "none";
       if (hasSlow) {
-        slowBtn.textContent = window._slowOn ? "⏳ ON (-10%/s)" : "⏳ OFF";
+        slowBtn.textContent = window._slowOn ? "⏳ ON (-20%/s)" : "⏳ OFF";
         slowBtn.style.background = window._slowOn ? "rgba(190,24,93,0.92)" : "rgba(15,23,42,0.92)";
         slowBtn.style.color = window._slowOn ? "#fdf2f8" : "#fbcfe8";
         slowBtn.style.boxShadow = window._slowOn ? "0 0 14px rgba(244,114,182,0.85)" : "0 4px 12px rgba(0,0,0,0.55)";
@@ -4049,9 +4043,10 @@
     }
     const slowActive = !!(window._slowOn && gLv("time_slow") > 0);
     if (slowActive && hp > 0.1) {
-      hp = Math.max(0.1, hp - hp * 0.10 * dt);
+      hp = Math.max(0.1, hp - hp * 0.20 * dt);
     }
-    const sDt = slowActive ? dt * 0.20 : dt; // 80% slow!
+    const slowPct = 50 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 30);
+    const sDt = slowActive ? dt * (1 - slowPct / 100) : dt; // Lv.1 50% -> Lv.10 80% slow!
     // Pick up dropped Talisman Fragments & red Skill Books (Telekinesis pulls them in!)
     const pr = pickupRadius();
     for (let i = drops.length - 1; i >= 0; i--) {
@@ -4318,9 +4313,17 @@
           kills++;
           addExp(m.exp);
           pops.push({ ring: true, x: bh.x, y: bh.y, r: 6, maxR: 22 + bh.scale * 2, life: 0.24, maxLife: 0.24, color: "#a855f7" });
+          const bgr = Math.random();
+          if (bgr < 0.000111) {
+            const tr = bgr < 0.000001 ? 5 : (bgr < 0.000011 ? 4 : 3);
+            const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+            const tObj = TU_TIERS[tr] || TU_TIERS[3];
+            drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
+            texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
+          }
           if (Math.random() < 0.35) {
             const gSt = Math.min(5, Math.floor(elapsed / 180));
-            const gRanges = [[10, 20], [25, 45], [45, 75], [70, 110], [100, 160], [150, 240]];
+            const gRanges = [[10, 20], [18, 30], [25, 40], [32, 50], [40, 65], [50, 80]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
             if (drops.length >= 56) drops.shift();
@@ -4328,7 +4331,7 @@
           }
           if (Math.random() < 0.22) {
             const stIdx = Math.min(5, Math.floor(elapsed / 180));
-            const fRanges = [[3, 6], [5, 10], [8, 15], [12, 22], [18, 30], [26, 42]];
+            const fRanges = [[3, 6], [4, 7], [5, 9], [6, 11], [7, 12], [9, 14]];
             const [flo, fhi] = fRanges[stIdx];
             const famt = flo + Math.floor(Math.random() * (fhi - flo + 1));
             if (drops.length >= 56) drops.shift();
