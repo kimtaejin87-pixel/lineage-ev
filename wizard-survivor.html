@@ -1151,7 +1151,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 110;
+  const APP_VER = 111;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1349,8 +1349,8 @@
     { id: "enchant_acc", kind: "skill", maxLv: 5, short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: () => "턴언데드 성공률 상승" },
     { id: "adv_spirit",  kind: "skill", maxLv: 20, short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: () => "시전 속도 상승" },
     { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: () => "이동 속도 상승" },
-    { id: "immune_harm", kind: "skill", maxLv: 5, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: () => "피격 데미지 -10%/Lv 감소" },
-    { id: "rec_barrier", kind: "skill", maxLv: 5, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 +5%/Lv 상승" },
+    { id: "immune_harm", kind: "skill", maxLv: 10, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: () => "피격 데미지 -5%/Lv 감소" },
+    { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 +2.5%/Lv 상승" },
     { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: lv => lv <= 1 ? "맵 전체 즉사 습득 (쿨 55초)" : `왕 턴 쿨타임 ${Math.max(12, 55 - (lv - 1))}초` },
     { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 1 + Math.floor(((lv - 1) / 49) * 4); const mx = 2 + Math.round(((lv - 1) / 49) * 28); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
@@ -2209,8 +2209,8 @@
   const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + turnTierBonus() + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100);
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100);
-  const blockChance = () => Math.min(0.50, gLv("rec_barrier") * 0.05 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
-  const dmgReduce = () => Math.min(0.50, gLv("immune_harm") * 0.10);
+  const blockChance = () => Math.min(0.50, gLv("rec_barrier") * 0.025 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
+  const dmgReduce = () => Math.min(0.50, gLv("immune_harm") * 0.05);
   const hitDmg = () => Math.round((1 - dmgReduce()) * 100) / 100;
   const chainChance = () => {
     const lv = gLv("chain_turn");
@@ -2699,7 +2699,7 @@
 
   const kingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr() * eqCdr()));
   const sigMaxCd  = () => Math.round(100 * bootCdr() * eqCdr());
-  const pickupRadius = () => 44 + gLv("telekinesis") * 52; // Lv.0=44 -> Lv.5=304px huge vacuum!
+  const pickupRadius = () => 44 + gLv("telekinesis") * 34; // Lv.0=44 -> Lv.5=214 -> Lv.10=384px!
   function addExp(amt) {
     exp += amt * expMul();
     while (exp >= expNeed(lv)) {
