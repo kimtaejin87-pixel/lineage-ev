@@ -1200,7 +1200,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 160;
+  const APP_VER = 161;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5366,8 +5366,19 @@
         ctx.restore();
       }
 
-      // In-game Left: Overall TOP 3 leaderboard
-      const top3 = (window._lastRanks || []).slice(0, 3);
+      // In-game Left: Overall TOP 3 leaderboard (deduplicated: 1 personal-best per nickname!)
+      const rawTop = (window._lastRanks || []).slice().sort((a, b) => ((b.kills || 0) - (a.kills || 0)) || ((b.time || 0) - (a.time || 0)));
+      const seenTop = new Set();
+      const top3 = [];
+      for (const r of rawTop) {
+        const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+        if (pn && pn !== "익명") {
+          if (seenTop.has(pn)) continue;
+          seenTop.add(pn);
+        }
+        top3.push(r);
+        if (top3.length >= 3) break;
+      }
       if (top3.length) {
         const tx = 10, ty = 108, tw = 114;
         const th = 16 + top3.length * 14;
