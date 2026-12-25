@@ -1033,7 +1033,7 @@
       <button class="tree-open-btn" id="openFbBtn" type="button" style="width:100%;margin-top:6px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;font-size:11.5px;padding:7px 4px;">📝 한줄평 게시판 (작성 시 10,000G!)</button>
       <div style="margin-top:6px;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.35;">최신 버전으로 플레이를 위해 페이지를 새로고침 해주세요</div>
       <div class="rank-box">
-        <div class="rank-title">순위표 TOP 100</div>
+        <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
         <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🏆 종합</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10.5px;font-weight:900;cursor:pointer;">🎁 득템</button>
@@ -1114,7 +1114,7 @@
         <div class="res-stat"><span>획득 골드</span><strong id="resGold" style="color:#fde047;">+0G</strong></div>
       </div>
       <div class="rank-box">
-        <div class="rank-title">순위표 TOP 100</div>
+        <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
         <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;">🏆 종합</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10.5px;font-weight:900;cursor:pointer;">🎁 득템</button>
@@ -1210,7 +1210,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 169;
+  const APP_VER = 170;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1403,6 +1403,17 @@
   window.addEventListener("pagehide", clearLivePresence);
   setInterval(pushLiveHeartbeat, 8000);
   syncLivePlayers();
+  function updateWeeklyRankTitle() {
+    const nowK = new Date(Date.now() + 9 * 3600 * 1000);
+    const day = nowK.getUTCDay(); // 0=Sun .. 6=Sat
+    const sun = new Date(nowK.getTime() - day * 86400000);
+    const sat = new Date(sun.getTime() + 6 * 86400000);
+    const fmt = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    const txt = `순위표 TOP 100 (${fmt(sun)}~${fmt(sat)})`;
+    document.querySelectorAll('[data-weekly-title="1"]').forEach(el => { el.textContent = txt; });
+  }
+  updateWeeklyRankTitle();
+
   const kstDateKey = () => {
     const d = new Date(Date.now() + 9 * 3600 * 1000);
     return d.toISOString().slice(0, 10);
