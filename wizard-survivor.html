@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 120;
+  const APP_VER = 121;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1441,7 +1441,7 @@
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#450a0a"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#dc2626"/><path d="M4 3h3v1H4z" fill="#fca5a5"/><path d="M3 9h6v1H3z" fill="#7f1d1d"/><rect x="5" y="5" width="2" height="2" fill="#fbbf24"/></svg>` },
     { id: "move",  name: "신속의 장화",     tag: "이속", desc: "이동 속도 +20%", col: "#2dd4bf",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#134e4a"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#f1f5f9"/><path d="M4 3h3v1H4zM3 8h6v1H3z" fill="#5eead4"/><path d="M0 4h3v1H1v1h2v1H1v1h1z" fill="#e2e8f0"/></svg>` },
-    { id: "evade", name: "헤르메스의 발걸음", tag: "회피", desc: "회피 확률 +20%", col: "#4ade80",
+    { id: "evade", name: "헤르메스의 발걸음", tag: "회피", desc: "회피 확률 +10%", col: "#4ade80",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#14532d"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#16a34a"/><path d="M4 3h3v1H4z" fill="#86efac"/><path d="M1 2h2v2H2v1H1z" fill="#fde047"/><rect x="8" y="6" width="1" height="1" fill="#fde047"/></svg>` },
   ];
 
@@ -2360,7 +2360,7 @@
   const bootAcc   = () => selectedBoot === "acc"   ? 0.15 : 0;
   const bootSpd   = () => selectedBoot === "spd"   ? 0.20 : 0;
   const bootMove  = () => selectedBoot === "move"  ? 0.20 : 0;
-  const bootEvade = () => selectedBoot === "evade" ? 0.20 : 0;
+  const bootEvade = () => selectedBoot === "evade" ? 0.10 : 0;
   const bootCdr   = () => selectedBoot === "cdr"   ? 0.80 : 1.0;
 
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
