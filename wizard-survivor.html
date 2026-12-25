@@ -771,6 +771,87 @@
     margin-bottom: 6px;
   }
   .tree-reset-btn:active { transform: scale(0.97); }
+  .meta-btn-row {
+    width: 100%; max-width: 240px; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6px; margin: 8px 0 2px;
+  }
+  .meta-btn-row .tree-open-btn { margin: 0; padding: 8px 6px; font-size: 12px; max-width: none; }
+  .equip-open-btn {
+    border-color: #38bdf8;
+    background: linear-gradient(135deg, rgba(12, 74, 110, 0.92), rgba(3, 105, 161, 0.85));
+    color: #e0f2fe; box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+  }
+  .meta-gold-banner {
+    width: 100%; max-width: 240px; text-align: center;
+    font-size: 11.5px; font-weight: 900; color: #fde047;
+    margin-top: 4px; letter-spacing: 0.2px;
+  }
+  .eq-slots-grid {
+    width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+    margin: 4px 0 6px;
+  }
+  .eq-slot {
+    padding: 5px 2px; border-radius: 8px; border: 1.5px solid rgba(100, 116, 139, 0.55);
+    background: rgba(15, 23, 42, 0.92); color: #cbd5e1;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    font-size: 9px; font-weight: 800; cursor: pointer; font-family: inherit;
+    min-height: 48px; justify-content: center;
+  }
+  .eq-slot-ico { font-size: 15px; line-height: 1.1; }
+  .eq-slot-tier { font-size: 8.5px; font-weight: 900; }
+  .eq-gacha-row {
+    width: 100%; display: grid; grid-template-columns: 1fr 1.35fr; gap: 6px;
+    margin: 4px 0 6px;
+  }
+  .eq-pull-btn {
+    padding: 8px 6px; border-radius: 9px; border: 1.5px solid #f59e0b;
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.92), rgba(180, 83, 9, 0.85));
+    color: #fef08a; font-size: 11.5px; font-weight: 900; cursor: pointer;
+    font-family: inherit;
+  }
+  .eq-pull-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .eq-pull-log {
+    width: 100%; min-height: 18px; max-height: 62px; overflow-y: auto;
+    font-size: 10px; font-weight: 800; color: #fde047; line-height: 1.35;
+    background: rgba(15, 23, 42, 0.72); border-radius: 8px; padding: 4px 6px;
+    margin-bottom: 5px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
+  }
+  .eq-inv-grid {
+    width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    max-height: 152px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 3px 2px; margin-bottom: 5px;
+  }
+  .eq-item {
+    position: relative; padding: 6px 3px 5px; border-radius: 8px;
+    border: 1.5px solid rgba(100, 116, 139, 0.55);
+    background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    cursor: pointer; font-family: inherit; font-size: 9px; font-weight: 800;
+  }
+  .eq-item.sel { box-shadow: 0 0 0 2px #fde047; }
+  .eq-qty {
+    position: absolute; top: 2px; right: 4px;
+    font-size: 9px; font-weight: 900; color: #fde047;
+    text-shadow: 0 1px 2px #000;
+  }
+  .eq-detail {
+    width: 100%; background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 9px;
+    padding: 6px 8px; margin-bottom: 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 10.5px; font-weight: 800;
+  }
+  .eq-act-btns { display: flex; gap: 5px; flex: none; }
+  .eq-act-btn {
+    padding: 6px 8px; border-radius: 8px; border: 1.5px solid #38bdf8;
+    background: rgba(14, 116, 144, 0.65); color: #e0f2fe;
+    font-size: 10.5px; font-weight: 900; cursor: pointer; font-family: inherit;
+    white-space: nowrap;
+  }
+  .eq-act-btn.synth {
+    border-color: #c084fc; background: rgba(88, 28, 135, 0.72); color: #f3e8ff;
+  }
+  .eq-act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -868,6 +949,26 @@
     </div>
   </div>
 
+  <!-- Equipment & Inventory Modal -->
+  <div class="overlay" id="equipScreen" style="z-index:60;">
+    <div class="res-card" style="max-width:410px;border-color:rgba(56,189,248,0.75);padding:12px 11px;">
+      <div class="res-title" style="color:#7dd3fc;font-size:20px;margin-bottom:2px;">장비창 · 인벤토리</div>
+      <div style="font-size:12px;font-weight:900;color:#fef08a;margin-bottom:2px;">보유 골드: <span id="equipGoldAmt" style="color:#facc15;">0</span>G</div>
+      <div style="font-size:9.5px;font-weight:700;color:#cbd5e1;margin-bottom:2px;">뽑기: 일반 65% · 고급 25% · 희귀 9% · 영웅 1% / 합성: 2개·10%</div>
+      <div class="eq-slots-grid" id="eqSlotsGrid"></div>
+      <div class="eq-gacha-row">
+        <button class="eq-pull-btn" id="pull1Btn" type="button">1회 뽑기 (500G)</button>
+        <button class="eq-pull-btn" id="pull11Btn" type="button">11연뽑 (5,000G)</button>
+      </div>
+      <div class="eq-pull-log" id="eqPullLog">인벤토리에서 같은 장비 2개로 상위 등급 합성! (전설~유일은 합성 전용)</div>
+      <div class="eq-inv-grid" id="eqInvGrid"></div>
+      <div class="eq-detail" id="eqDetail">
+        <span style="color:#94a3b8;">인벤토리 장비를 선택하세요</span>
+      </div>
+      <button class="play-btn" id="closeEquipBtn" type="button" style="max-width:none;font-size:14px;padding:9px;">닫기</button>
+    </div>
+  </div>
+
   <!-- Permanent Skill Tree Modal -->
   <div class="overlay" id="treeScreen" style="z-index:60;">
     <div class="res-card" style="max-width:410px;border-color:rgba(245,158,11,0.75);padding:14px 12px;">
@@ -893,7 +994,11 @@
         <button class="load-pin-btn" id="loadSaveBtn" type="button">불러오기</button>
       </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
-      <button class="tree-open-btn" id="openTreeBtn" type="button">🌳 영구 스킬트리 · <span id="titleGoldAmt">0</span>G</button>
+      <div class="meta-gold-banner">💰 보유 골드: <span id="titleGoldAmt">0</span>G</div>
+      <div class="meta-btn-row">
+        <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button">🎒 장비창</button>
+        <button class="tree-open-btn" id="openTreeBtn" type="button">🌳 스킬트리</button>
+      </div>
       <div style="margin-top:6px;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.35;">최신 버전으로 플레이를 위해 페이지를 새로고침 해주세요</div>
       <div class="rank-box">
         <div class="rank-title">순위표 TOP 100</div>
@@ -1024,7 +1129,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 79;
+  const APP_VER = 80;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1456,17 +1561,43 @@
     },
   ];
   const ALL_TREE_NODES = TREE_BRANCHES.flatMap(b => b.nodes);
-  let meta = { gold: 0, nodes: {} };
+  const EQUIP_SLOTS = [
+    { id: "staff",    name: "지팡이", ico: "🪄", statLabel: "턴 성공률", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13] },
+    { id: "book",     name: "마력서", ico: "📘", statLabel: "체인 턴",   unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13] },
+    { id: "helm",     name: "투구",   ico: "🪖", statLabel: "최대 체력", unit: "",  vals: [0, 1, 1, 2, 2, 3, 4, 5] },
+    { id: "armor",    name: "갑옷",   ico: "🛡️", statLabel: "피해 무시", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13] },
+    { id: "gloves",   name: "장갑",   ico: "🧤", statLabel: "시전 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22] },
+    { id: "boots",    name: "신발",   ico: "👢", statLabel: "이동 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22] },
+    { id: "gaiters",  name: "각반",   ico: "🦵", statLabel: "회피율",    unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13] },
+    { id: "ring",     name: "반지",   ico: "💍", statLabel: "경험치",    unit: "%", vals: [3, 6, 10, 15, 20, 25, 30, 36] },
+    { id: "earring",  name: "귀걸이", ico: "💎", statLabel: "골드 획득", unit: "%", vals: [5, 10, 16, 22, 28, 35, 42, 50] },
+    { id: "necklace", name: "목걸이", ico: "📿", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20] },
+  ];
+  let meta = { gold: 0, nodes: {}, inv: {}, equipped: {} };
+  let selInvKey = null;
   const pmLv = id => (meta.nodes && meta.nodes[id]) || 0;
   const nodeCost = (n, curLv) => n.keystone ? n.baseCost : n.baseCost * (curLv + 1);
-  const goldMul = () => 1 + pmLv("wl_gold") * 0.10;
-  const expMul = () => 1 + pmLv("wl_exp") * 0.06;
+  const eqTier = slotId => (meta.equipped && typeof meta.equipped[slotId] === "number") ? meta.equipped[slotId] : -1;
+  const eqVal = slotId => {
+    const t = eqTier(slotId);
+    if (t < 0) return 0;
+    const s = EQUIP_SLOTS.find(x => x.id === slotId);
+    return s ? (s.vals[t] || 0) : 0;
+  };
+  const goldMul = () => 1 + pmLv("wl_gold") * 0.10 + eqVal("earring") / 100;
+  const expMul = () => 1 + pmLv("wl_exp") * 0.06 + eqVal("ring") / 100;
+  const eqCdr = () => Math.max(0.5, 1 - eqVal("necklace") / 100);
 
   function loadMetaLocal() {
     try {
       const raw = JSON.parse(localStorage.getItem(META_KEY) || "null");
       if (raw && typeof raw === "object") {
-        meta = { gold: Math.max(0, Math.floor(Number(raw.gold) || 0)), nodes: (raw.nodes && typeof raw.nodes === "object") ? raw.nodes : {} };
+        meta = {
+          gold: Math.max(0, Math.floor(Number(raw.gold) || 0)),
+          nodes: (raw.nodes && typeof raw.nodes === "object") ? raw.nodes : {},
+          inv: (raw.inv && typeof raw.inv === "object") ? raw.inv : {},
+          equipped: (raw.equipped && typeof raw.equipped === "object") ? raw.equipped : {},
+        };
       }
     } catch (e) {}
     try {
@@ -1484,6 +1615,8 @@
     if (tEl) tEl.textContent = meta.gold.toLocaleString();
     const mEl = document.getElementById("treeGoldAmt");
     if (mEl) mEl.textContent = meta.gold.toLocaleString();
+    const eEl = document.getElementById("equipGoldAmt");
+    if (eEl) eEl.textContent = meta.gold.toLocaleString();
   }
   function getPlayerPin() {
     const inp = document.getElementById("playerPinInput");
@@ -1521,7 +1654,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -1550,9 +1683,15 @@
         if (st) st.textContent = "PIN 불일치 — 다른 닉네임 또는 PIN 확인";
         return;
       }
-      meta = { gold: Math.max(0, Math.floor(Number(data.gold) || 0)), nodes: (data.nodes && typeof data.nodes === "object") ? data.nodes : {} };
+      meta = {
+        gold: Math.max(0, Math.floor(Number(data.gold) || 0)),
+        nodes: (data.nodes && typeof data.nodes === "object") ? data.nodes : {},
+        inv: (data.inv && typeof data.inv === "object") ? data.inv : {},
+        equipped: (data.equipped && typeof data.equipped === "object") ? data.equipped : {},
+      };
       saveMetaLocal();
       renderSkillTree();
+      renderEquipModal();
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `불러오기 완료! (${nick} · ${meta.gold.toLocaleString()}G)`;
       if (notify) showToast(`불러오기 완료! ${meta.gold.toLocaleString()}G`);
@@ -1655,6 +1794,161 @@
     renderSkillTree();
     showToast(`초기화 완료! +${refund.toLocaleString()}G 환급`);
   });
+
+  // === Equipment Gacha / Stacking Inventory / Synthesis (2 -> 10%) ===
+  function rollEquipTier() {
+    const r = Math.random();
+    if (r < 0.65) return 0; // 일반 65%
+    if (r < 0.90) return 1; // 고급 25%
+    if (r < 0.99) return 2; // 희귀 9%
+    return 3;               // 영웅 1%
+  }
+  function addInv(slotId, tier, n = 1) {
+    const k = `${slotId}_${tier}`;
+    meta.inv[k] = (meta.inv[k] || 0) + n;
+  }
+  function renderEquipModal(logHtml = null) {
+    syncMetaUI();
+    const sGrid = document.getElementById("eqSlotsGrid");
+    if (sGrid) {
+      sGrid.innerHTML = EQUIP_SLOTS.map(s => {
+        const t = eqTier(s.id);
+        const tierObj = t >= 0 ? TU_TIERS[t] : null;
+        const bc = tierObj ? tierObj.color : "rgba(100,116,139,0.5)";
+        const tName = tierObj ? tierObj.name : "미착용";
+        const valTxt = tierObj ? `+${s.vals[t]}${s.unit}` : "";
+        return `<button class="eq-slot" type="button" data-slot="${s.id}" style="border-color:${bc};">
+          <div class="eq-slot-ico">${s.ico}</div>
+          <div>${s.name}</div>
+          <div class="eq-slot-tier" style="color:${tierObj ? tierObj.color : "#64748b"};">${tName}${valTxt ? " " + valTxt : ""}</div>
+        </button>`;
+      }).join("");
+      sGrid.querySelectorAll(".eq-slot").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = btn.dataset.slot;
+          const t = eqTier(sid);
+          if (t < 0) return;
+          delete meta.equipped[sid];
+          addInv(sid, t, 1);
+          sfx.taliFail();
+          saveMetaLocal();
+          pushMetaToCloud();
+          renderEquipModal(`<span style="color:#cbd5e1;">장비 해제 완료 (인벤토리로 이동)</span>`);
+        });
+      });
+    }
+    const p1 = document.getElementById("pull1Btn");
+    const p11 = document.getElementById("pull11Btn");
+    if (p1) p1.disabled = meta.gold < 500;
+    if (p11) p11.disabled = meta.gold < 5000;
+    if (logHtml !== null) {
+      const lg = document.getElementById("eqPullLog");
+      if (lg) lg.innerHTML = logHtml;
+    }
+    const entries = Object.entries(meta.inv || {})
+      .filter(([, cnt]) => cnt > 0)
+      .map(([key, cnt]) => {
+        const [sid, tStr] = key.split("_");
+        const tier = parseInt(tStr, 10);
+        const sIdx = EQUIP_SLOTS.findIndex(x => x.id === sid);
+        return { key, sid, tier, cnt, sIdx, slot: EQUIP_SLOTS[sIdx], tierObj: TU_TIERS[tier] };
+      })
+      .filter(e => e.slot && e.tierObj)
+      .sort((a, b) => (b.tier - a.tier) || (a.sIdx - b.sIdx));
+
+    const iGrid = document.getElementById("eqInvGrid");
+    if (iGrid) {
+      iGrid.innerHTML = entries.length
+        ? entries.map(e => `<button class="eq-item ${selInvKey === e.key ? "sel" : ""}" type="button" data-ikey="${e.key}" style="border-color:${e.tierObj.color};">
+            <span class="eq-qty">x${e.cnt}</span>
+            <span style="font-size:15px;">${e.slot.ico}</span>
+            <span style="color:${e.tierObj.color};">${e.tierObj.name}</span>
+            <span>${e.slot.name}</span>
+          </button>`).join("")
+        : `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:11px;padding:18px 0;">인벤토리가 비어 있어요. 뽑기를 돌려 보세요!</div>`;
+      iGrid.querySelectorAll(".eq-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selInvKey = btn.dataset.ikey;
+          renderEquipModal();
+        });
+      });
+    }
+    const det = document.getElementById("eqDetail");
+    if (det) {
+      const sel = entries.find(e => e.key === selInvKey);
+      if (!sel) {
+        det.innerHTML = `<span style="color:#94a3b8;">인벤토리 장비를 선택하세요</span>`;
+      } else {
+        const canSynth = sel.cnt >= 2 && sel.tier < 7;
+        const optTxt = `${sel.slot.statLabel} +${sel.slot.vals[sel.tier]}${sel.slot.unit}`;
+        det.innerHTML = `<div style="min-width:0;">
+            <div style="color:${sel.tierObj.color};">[${sel.tierObj.name}] ${sel.slot.name} (x${sel.cnt})</div>
+            <div style="font-size:9.5px;color:#cbd5e1;">${optTxt}</div>
+          </div>
+          <div class="eq-act-btns">
+            <button class="eq-act-btn" id="eqEquipBtn" type="button">착용</button>
+            <button class="eq-act-btn synth" id="eqSynthBtn" type="button" ${canSynth ? "" : "disabled"}>${sel.tier >= 7 ? "MAX" : "합성 (2·10%)"}</button>
+          </div>`;
+        document.getElementById("eqEquipBtn")?.addEventListener("click", () => {
+          const prev = eqTier(sel.sid);
+          meta.inv[sel.key] -= 1;
+          if (meta.inv[sel.key] <= 0) { delete meta.inv[sel.key]; selInvKey = null; }
+          if (prev >= 0) addInv(sel.sid, prev, 1);
+          meta.equipped[sel.sid] = sel.tier;
+          sfx.taliOk();
+          saveMetaLocal();
+          pushMetaToCloud();
+          renderEquipModal(`<span style="color:${sel.tierObj.color};">[${sel.tierObj.name}] ${sel.slot.name} 착용 완료!</span>`);
+        });
+        document.getElementById("eqSynthBtn")?.addEventListener("click", () => {
+          if ((meta.inv[sel.key] || 0) < 2 || sel.tier >= 7) return;
+          const ok = Math.random() < 0.10;
+          if (ok) {
+            meta.inv[sel.key] -= 2;
+            if (meta.inv[sel.key] <= 0) { delete meta.inv[sel.key]; selInvKey = null; }
+            addInv(sel.sid, sel.tier + 1, 1);
+            const nextT = TU_TIERS[sel.tier + 1];
+            sfx.lvup();
+            saveMetaLocal();
+            pushMetaToCloud();
+            renderEquipModal(`<span style="color:${nextT.color};font-size:11px;">🎉 합성 대성공!! [${nextT.name}] ${sel.slot.name} 획득!</span>`);
+          } else {
+            meta.inv[sel.key] -= 1;
+            sfx.taliFail();
+            saveMetaLocal();
+            pushMetaToCloud();
+            renderEquipModal(`<span style="color:#fca5a5;">💥 합성 실패 (1개 소모 · ${meta.inv[sel.key]}개 유지)</span>`);
+          }
+        });
+      }
+    }
+  }
+  function doEquipPull(count, cost) {
+    if (meta.gold < cost) return;
+    meta.gold -= cost;
+    const pulled = [];
+    for (let i = 0; i < count; i++) {
+      const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+      const tier = rollEquipTier();
+      addInv(slot.id, tier, 1);
+      pulled.push({ slot, tierObj: TU_TIERS[tier], tier });
+    }
+    const maxT = Math.max(...pulled.map(p => p.tier));
+    if (maxT >= 3) sfx.lvup(); else if (maxT >= 2) sfx.taliOk(); else sfx.taliFail();
+    saveMetaLocal();
+    pushMetaToCloud();
+    const html = pulled.map(p => `<span style="color:${p.tierObj.color};">${p.slot.ico}${p.tierObj.name}</span>`).join(" ");
+    renderEquipModal(html);
+  }
+  document.getElementById("openEquipBtn")?.addEventListener("click", () => {
+    renderEquipModal();
+    document.getElementById("equipScreen").classList.add("open");
+  });
+  document.getElementById("closeEquipBtn")?.addEventListener("click", () => {
+    document.getElementById("equipScreen").classList.remove("open");
+  });
+  document.getElementById("pull1Btn")?.addEventListener("click", () => doEquipPull(1, 500));
+  document.getElementById("pull11Btn")?.addEventListener("click", () => doEquipPull(11, 5000));
   loadMetaLocal();
   let invuln = 0;
   let castCd = 0;
@@ -1752,16 +2046,16 @@
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
   const turnTierBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.03; // Lv.1=+0%, Lv.8 유일=+21%
-  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + turnTierBonus() + bootAcc() + pmLv("tu_acc") * 0.02);
+  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + turnTierBonus() + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100);
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
-  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02;
-  const blockChance = () => gLv("rec_barrier") * 0.10 + pmLv("sv_block") * 0.02;
+  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100;
+  const blockChance = () => gLv("rec_barrier") * 0.10 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100;
   const chainChance = () => {
     const lv = gLv("chain_turn");
-    return (lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40) + pmLv("tu_chain") * 0.02; // Lv.1: 30% -> Lv.50: 70% + tree!
+    return (lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40) + pmLv("tu_chain") * 0.02 + eqVal("book") / 100; // Lv.1: 30% -> Lv.50: 70% + tree + equip!
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03);
-  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03);
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
+  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
   const expNeed = level => Math.floor(4 + (level - 1) * 2.0 + Math.pow(level - 1, 1.12) * 0.45);
 
   function showToast(msg) {
@@ -1773,7 +2067,7 @@
   }
 
   function resetGame() {
-    elapsed = 0; maxHp = 3 + pmLv("sv_hp"); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 50 : 0; runGold = 0; revivedUsed = false;
+    elapsed = 0; maxHp = 3 + pmLv("sv_hp") + eqVal("helm"); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 50 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
@@ -1820,7 +2114,7 @@
     wrap.querySelectorAll(".choice-card").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedBoot = btn.dataset.boot;
-        if (selectedBoot === "tank") { maxHp = 10 + pmLv("sv_hp"); hp = maxHp; }
+        if (selectedBoot === "tank") { maxHp = 10 + pmLv("sv_hp") + eqVal("helm"); hp = maxHp; }
         syncHUD();
         showStarterTurnUndeadModal();
       });
@@ -2229,8 +2523,8 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr()));
-  const sigMaxCd  = () => Math.round(100 * bootCdr());
+  const kingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr() * eqCdr()));
+  const sigMaxCd  = () => Math.round(100 * bootCdr() * eqCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 52; // Lv.0=44 -> Lv.5=304px huge vacuum!
   function addExp(amt) {
     exp += amt * expMul();
