@@ -898,6 +898,7 @@
     armed_skel: "./assets/ws/armed_skel.png",
     yeti: "./assets/ws/yeti.png",
     goldGoblin: "./assets/ws/gold_goblin.png",
+    chest: "./assets/ws/chest.png",
     boss: "./assets/ws/boss.png",
   };
   let floorPattern = null;
@@ -1744,6 +1745,60 @@
 
   function triggerLevelUp() { triggerUpgradeModal(false); }
 
+  function openTreasureChest() {
+    mode = "level";
+    const r = Math.random();
+    // 50% 일반 (+1), 35% 희귀 (+3), 15% 대박 (+5 & 조각 +100)!
+    const tier = r < 0.50 ? { name: "일반", count: 1, frags: 0, col: "#e2e8f0" }
+               : r < 0.85 ? { name: "희귀", count: 3, frags: 0, col: "#60a5fa" }
+               :            { name: "대박!!", count: 5, frags: 100, col: "#fde047" };
+    const lvScreen = document.getElementById("levelScreen");
+    const heading = document.getElementById("lvHeading");
+    const wrap = document.getElementById("choicesWrap");
+    heading.textContent = "보물상자 개봉 중...";
+    wrap.innerHTML = `<div style="text-align:center;padding:18px 8px;">
+      <img src="./assets/ws/chest.png" alt="보물상자" style="width:68px;height:74px;image-rendering:pixelated;filter:drop-shadow(0 0 12px rgba(253,224,71,0.75));" />
+      <div id="chestSpinTxt" style="margin-top:10px;font-size:18px;font-weight:900;color:#fde047;">두구두구...</div>
+    </div>`;
+    lvScreen.classList.add("open");
+    const labels = ["일반 · 스킬 +1", "희귀 · 스킬 +3", "대박!! · 스킬 +5 + 조각 100"];
+    let step = 0;
+    const iv = setInterval(() => {
+      step++;
+      const el = document.getElementById("chestSpinTxt");
+      if (el) el.textContent = labels[step % labels.length];
+      sfx.whip();
+      if (step >= 9) {
+        clearInterval(iv);
+        const gained = [];
+        for (let k = 0; k < tier.count; k++) {
+          const avail = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
+          if (!avail.length) break;
+          const pick = avail[Math.floor(Math.random() * avail.length)];
+          upgLv[pick.id] = gLv(pick.id) + 1;
+          gained.push(`${pick.name} Lv.${upgLv[pick.id]}`);
+        }
+        if (tier.frags > 0) talismanFrags += tier.frags;
+        if (tier.count >= 5) { sfx.clear(); shake = Math.max(shake, 10); } else sfx.taliOk();
+        syncHUD();
+        heading.textContent = `보물상자 · ${tier.name}`;
+        wrap.innerHTML = `<div style="text-align:center;padding:10px 8px 6px;">
+          <img src="./assets/ws/chest.png" alt="보물상자" style="width:58px;height:63px;image-rendering:pixelated;filter:drop-shadow(0 0 14px ${tier.col});" />
+          <div style="margin:8px 0 6px;font-size:17px;font-weight:900;color:${tier.col};">${tier.count}개 획득!${tier.frags ? ` + 조각 ${tier.frags}` : ""}</div>
+          <div style="font-size:11.5px;color:#e2e8f0;line-height:1.6;margin-bottom:10px;">${gained.length ? gained.join("<br>") : "모든 스킬 마스터 (조각 +50 대체!)"}</div>
+          <button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">확인</button>
+        </div>`;
+        if (!gained.length) talismanFrags += 50;
+        document.getElementById("chestOkBtn").addEventListener("click", () => {
+          lvScreen.classList.remove("open");
+          syncHUD();
+          if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
+          else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
+          else mode = "play";
+        });
+      }
+    }, 95);
+  }
   function showBossRewardModal() {
     mode = "level";
     sfx.lvup();
@@ -1962,6 +2017,13 @@
             if (potions.length >= 14) potions.shift();
             potions.push({ x: mx, y: my, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 46, txt: "하얀 물약!", color: "#f8fafc", life: 0.85, maxLife: 0.85, size: 13 });
+          }
+          // 0.1% ultra-rare Treasure Chest drop! (50/35/15 jackpot roulette!)
+          if (Math.random() < 0.001) {
+            drops.push({ type: "chest", x: mx + (Math.random() - 0.5) * 16, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+            pops.push({ ring: true, x: mx, y: my - 14, r: 8, maxR: 58, life: 0.45, maxLife: 0.45, color: "#fde047" });
+            showToast("📦 보물상자 드랍!!");
+            sfx.lvup();
           }
         }
         // 체인 턴 언데드: chance to chain to 2 nearby enemies on success!
@@ -2454,6 +2516,8 @@
           const amt = dr.amt || 1;
           talismanFrags += amt;
           texts.push({ x: player.x, y: player.y - 42, txt: `조각 +${amt}`, color: "#4ade80", life: 0.55, maxLife: 0.55, size: 13 });
+        } else if (dr.type === "chest") {
+          openTreasureChest();
         } else {
           sfx.taliOk();
           const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
@@ -2891,6 +2955,26 @@
         ctx.strokeText("탈리스만 조각", dr.x, dr.y - 16 + by);
         ctx.fillStyle = "#86efac";
         ctx.fillText("탈리스만 조각", dr.x, dr.y - 16 + by);
+        ctx.restore();
+      } else if (dr.type === "chest") {
+        const g = ctx.createRadialGradient(dr.x, dr.y - 12 + by, 2, dr.x, dr.y - 12 + by, 28);
+        g.addColorStop(0, "rgba(253, 224, 71, 0.78)");
+        g.addColorStop(1, "rgba(250, 204, 21, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(dr.x, dr.y - 12 + by, 28, 0, Math.PI * 2); ctx.fill();
+        const cim = imgs.chest;
+        if (cim && cim.complete && cim.naturalWidth > 0) {
+          ctx.drawImage(cim, dr.x - 16, dr.y - 30 + by, 32, 35);
+        } else {
+          ctx.fillStyle = "#facc15"; ctx.fillRect(dr.x - 10, dr.y - 18 + by, 20, 14);
+        }
+        ctx.save();
+        ctx.font = `900 10.5px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.strokeText("보물상자", dr.x, dr.y - 34 + by);
+        ctx.fillStyle = "#fde047";
+        ctx.fillText("보물상자", dr.x, dr.y - 34 + by);
         ctx.restore();
       } else {
         const g = ctx.createRadialGradient(dr.x, dr.y - 7 + by, 2, dr.x, dr.y - 7 + by, 20);
