@@ -870,10 +870,7 @@
     </div>
     <div class="hud-row">
       <div class="hearts" id="hearts"></div>
-      <div style="display:flex;align-items:center;gap:4px;">
-        <div class="timer-pill" id="timerTxt">00:00</div>
-        <button id="speedBtn" type="button" style="border:1px solid rgba(250,204,21,0.65);background:rgba(15,23,42,0.86);color:#fef08a;border-radius:8px;padding:2px 6px;font-size:10px;font-weight:900;cursor:pointer;touch-action:none;pointer-events:auto;">1×</button>
-      </div>
+      <div class="timer-pill" id="timerTxt">00:00</div>
       <div class="hud-right">
         <span class="kill-pill" id="goldTxt" style="color:#fde047;display:inline-flex;align-items:center;gap:3px;">
           <svg width="11" height="11" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
@@ -913,6 +910,9 @@
   </div>
   <div class="alert-toast" id="toast"></div>
   <div class="fab-stack" id="fabStack">
+    <div style="display:flex;justify-content:flex-end;">
+      <button id="speedBtn" type="button" style="border:2px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.92);color:#fef08a;border-radius:11px;padding:6px 12px;font-size:13px;font-weight:900;min-width:68px;cursor:pointer;touch-action:none;pointer-events:auto;box-shadow:0 4px 12px rgba(0,0,0,0.55);">⏩ 1×</button>
+    </div>
     <div class="fab-row">
       <button class="auto-pill" id="sigAutoBtn" type="button">AUTO</button>
       <button class="fab-btn sig-fab" id="sigFab" type="button">
@@ -1151,7 +1151,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 107;
+  const APP_VER = 108;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4323,8 +4323,10 @@
   const speedBtnEl = document.getElementById("speedBtn");
   const syncSpeedBtn = () => {
     if (!speedBtnEl) return;
-    speedBtnEl.textContent = `${gameSpeed}×`;
-    speedBtnEl.style.background = gameSpeed === 3 ? "rgba(185,28,28,0.88)" : gameSpeed === 2 ? "rgba(161,98,7,0.88)" : "rgba(15,23,42,0.86)";
+    speedBtnEl.textContent = gameSpeed === 3 ? "🔥 3×" : gameSpeed === 2 ? "⏩ 2×" : "⏩ 1×";
+    speedBtnEl.style.background = gameSpeed === 3 ? "rgba(185,28,28,0.95)" : gameSpeed === 2 ? "rgba(180,83,9,0.95)" : "rgba(15,23,42,0.92)";
+    speedBtnEl.style.borderColor = gameSpeed === 3 ? "#fca5a5" : gameSpeed === 2 ? "#fde047" : "rgba(250,204,21,0.88)";
+    speedBtnEl.style.boxShadow = gameSpeed === 3 ? "0 0 14px rgba(239,68,68,0.75)" : gameSpeed === 2 ? "0 0 12px rgba(250,204,21,0.6)" : "0 4px 12px rgba(0,0,0,0.55)";
   };
   syncSpeedBtn();
   if (speedBtnEl) {
