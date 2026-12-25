@@ -1026,6 +1026,7 @@
       </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
       <div class="meta-gold-banner">💰 보유 골드: <span id="titleGoldAmt">0</span>G</div>
+      <div id="myWeeklyBar" style="width:100%;margin-top:5px;padding:6px 8px;border-radius:9px;border:1px solid #334155;background:rgba(15,23,42,0.88);font-size:11px;color:#e2e8f0;text-align:center;line-height:1.35;"></div>
       <div class="meta-btn-row">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button">🎒 장비창</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button">🌳 스킬트리</button>
@@ -1212,7 +1213,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 176;
+  const APP_VER = 177;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1629,8 +1630,9 @@
     return { name: "아이언", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
   }
   function getMyRpTier() {
+    const IRON = { name: "아이언", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
     const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
-    if (!myNick || myNick === "익명") return null;
+    if (!myNick || myNick === "익명") return IRON;
     const map = Object.assign({}, window._seasonRp || {});
     const rawMain = (window._lastRanks || []).slice().sort((a, b) => ((b.kills || 0) - (a.kills || 0)) || ((b.time || 0) - (a.time || 0)));
     const seen = new Set();
@@ -1644,11 +1646,37 @@
     }
     const list = Object.entries(map).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
     const idx = list.findIndex(x => x.nick === myNick);
-    if (idx < 0) return null;
+    if (idx < 0) return IRON;
     return rpTierInfo(idx + 1);
+  }
+  function renderMyWeeklyBar() {
+    const el = document.getElementById("myWeeklyBar");
+    if (!el) return;
+    const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+    const ti = getMyRpTier();
+    const badge = `<span style="display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:10px;font-weight:900;margin-right:4px;">${ti.name}</span>`;
+    if (!myNick || myNick === "익명") {
+      el.innerHTML = `${badge}<span style="color:#94a3b8;font-weight:800;">Guest</span> · <span style="color:#94a3b8;">닉네임을 입력하면 주간 기록이 저장돼요</span>`;
+      return;
+    }
+    const rawMain = (window._lastRanks || []).slice().sort((a, b) => ((b.clear || 0) - (a.clear || 0)) || ((b.kills || 0) - (a.kills || 0)) || ((b.time || 0) - (a.time || 0)));
+    const seen = new Set();
+    let myRec = null, myRank = 0, rk = 0;
+    for (const r of rawMain) {
+      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+      if (!pn || pn === "익명" || seen.has(pn)) continue;
+      seen.add(pn); rk++;
+      if (pn === myNick) { myRec = r; myRank = rk; break; }
+    }
+    if (!myRec) {
+      el.innerHTML = `${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b> · <span style="color:#94a3b8;">주간 기록 없음 (첫 도전 대기!)</span>`;
+      return;
+    }
+    el.innerHTML = `${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b> · <span style="color:#fde047;font-weight:900;">#${myRank}위</span> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}`;
   }
   function renderRankList(id, rawList) {
     if (Array.isArray(rawList)) window._lastRanks = rawList;
+    if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar();
     const mode = window._rankMode || "main";
     document.querySelectorAll("[data-rank-tabs] button[data-rm]").forEach(btn => {
       const active = btn.getAttribute("data-rm") === mode;
