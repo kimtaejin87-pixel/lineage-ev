@@ -1200,7 +1200,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 159;
+  const APP_VER = 160;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3093,7 +3093,7 @@
   const sigMaxCd  = () => Math.round(100 * bootCdr() * eqCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 34; // Lv.0=44 -> Lv.5=214 -> Lv.10=384px!
   function addExp(amt) {
-    const testExp = (typeof meta === "object" && meta && meta.godExp) ? 100 : 1;
+    const testExp = (typeof meta === "object" && meta && meta.godExp) ? 1000 : 1;
     exp += amt * expMul() * testExp;
     while (exp >= expNeed(lv)) {
       exp -= expNeed(lv);
