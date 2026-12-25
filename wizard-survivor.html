@@ -1214,7 +1214,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 179;
+  const APP_VER = 180;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1742,11 +1742,10 @@
       el.innerHTML = gr.slice(0, 50).map((r, i) => {
         const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
         const tObj = (typeof TU_TIERS !== "undefined" && TU_TIERS[r.topTier]) ? TU_TIERS[r.topTier] : { color: "#cbd5e1" };
-        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto auto;">
+        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;">
           <span class="rank-num">${med}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick || "익명")}</span>
           <span style="color:${tObj.color};font-weight:900;font-size:10.5px;">${Number(r.score || 0).toLocaleString()}점</span>
-          <span style="color:#94a3b8;font-size:9.5px;">${r.count || 0}/10부위</span>
         </div>`;
       }).join("");
       return;
