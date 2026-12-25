@@ -1209,7 +1209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 164;
+  const APP_VER = 165;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5650,11 +5650,11 @@
   let _chatLastSend = 0;
   async function syncGlobalChat() {
     try {
-      const res = await fetch(`${FB_CHAT_URL}?orderBy=%22ts%22&limitToLast=40`, { cache: "no-store" });
+      const res = await fetch(FB_CHAT_URL, { cache: "no-store" });
       if (!res.ok) return;
       const d = await res.json();
       const arr = d && typeof d === "object"
-        ? Object.values(d).filter(Boolean).sort((a, b) => (a.ts || 0) - (b.ts || 0))
+        ? Object.values(d).filter(Boolean).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-40)
         : [];
       window._chatMsgs = arr;
       renderChatList();
