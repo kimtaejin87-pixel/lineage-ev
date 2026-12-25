@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 129;
+  const APP_VER = 130;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2686,8 +2686,8 @@
       if (gLv(u.id) >= gMaxLv(u)) return false;
       // Gate [턴 언데드] tier upgrades strictly by every 10 character levels (Lv.10=고급, 20=희귀, ..., 70=유일!)
       if (u.id === "turn_undead" && lv < gLv("turn_undead") * 10) return false;
-      // Gate [안식의 블랙홀] behind mastering [체인 턴 언데드] Lv.50!
-      if (u.id === "black_hole" && gLv("chain_turn") < 50) return false;
+      // Gate [안식의 블랙홀] by character level 30+!
+      if (u.id === "black_hole" && lv < 30) return false;
       return true;
     });
     if (!pool.length) {
