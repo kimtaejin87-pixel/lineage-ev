@@ -1038,7 +1038,7 @@
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:10px;font-weight:900;cursor:pointer;">🏆 종합</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">⚔️ 장비</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">👑 포인트</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">👑 랭킹</button>
         </div>
         <div id="rankList"></div>
       </div>
@@ -1120,7 +1120,7 @@
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:10px;font-weight:900;cursor:pointer;">🏆 종합</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">⚔️ 장비</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">👑 포인트</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;">👑 랭킹</button>
         </div>
         <div id="resRankList"></div>
       </div>
@@ -1212,7 +1212,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 171;
+  const APP_VER = 172;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1607,13 +1607,14 @@
     if (rank >= 31 && rank <= 100) return Math.max(1, Math.round(35 - (rank - 31) * (34 / 69))); // 35..1
     return 0;
   }
-  function rpTierInfo(pt) {
-    if (pt >= 1000) return { name: "챌린저", col: "#fb7185", bg: "rgba(244,63,94,0.18)" };
-    if (pt >= 600)  return { name: "마스터", col: "#c084fc", bg: "rgba(192,132,252,0.18)" };
-    if (pt >= 350)  return { name: "다이아", col: "#38bdf8", bg: "rgba(56,189,248,0.18)" };
-    if (pt >= 200)  return { name: "플래",   col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
-    if (pt >= 100)  return { name: "골드",   col: "#facc15", bg: "rgba(250,204,21,0.18)" };
-    if (pt >= 40)   return { name: "실버",   col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
+  function rpTierInfo(rank, total) {
+    const pct = total > 0 ? (rank / total) * 100 : 100;
+    if (rank === 1 || pct <= 1) return { name: "챌린저", col: "#fb7185", bg: "rgba(244,63,94,0.18)" };
+    if (pct <= 5)  return { name: "마스터", col: "#c084fc", bg: "rgba(192,132,252,0.18)" };
+    if (pct <= 15) return { name: "다이아", col: "#38bdf8", bg: "rgba(56,189,248,0.18)" };
+    if (pct <= 30) return { name: "플래",   col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
+    if (pct <= 50) return { name: "골드",   col: "#facc15", bg: "rgba(250,204,21,0.18)" };
+    if (pct <= 75) return { name: "실버",   col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
     return { name: "브론즈", col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
   }
   function renderRankList(id, rawList) {
@@ -1643,9 +1644,10 @@
       }
       const list = Object.entries(map).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
       if (!list.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 집계된 포인트가 없어요!</div>`; return; }
+      const totalCnt = list.length;
       el.innerHTML = list.slice(0, 100).map((r, i) => {
         const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
-        const ti = rpTierInfo(r.pt);
+        const ti = rpTierInfo(i + 1, totalCnt);
         return `<div class="rank-row" style="grid-template-columns:28px 54px 1fr auto;gap:5px;">
           <span class="rank-num">${med}</span>
           <span style="display:inline-flex;align-items:center;justify-content:center;padding:1px 4px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:9.5px;font-weight:900;">${ti.name}</span>
