@@ -1144,7 +1144,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 83;
+  const APP_VER = 84;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1577,16 +1577,26 @@
   ];
   const ALL_TREE_NODES = TREE_BRANCHES.flatMap(b => b.nodes);
   const EQUIP_SLOTS = [
-    { id: "staff",    name: "지팡이", ico: "🪄", statLabel: "턴 성공률", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13] },
-    { id: "book",     name: "마력서", ico: "📘", statLabel: "체인 턴",   unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13] },
-    { id: "helm",     name: "투구",   ico: "🪖", statLabel: "최대 체력", unit: "",  vals: [0, 1, 1, 2, 2, 3, 4, 5] },
-    { id: "armor",    name: "갑옷",   ico: "🛡️", statLabel: "피해 무시", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13] },
-    { id: "gloves",   name: "장갑",   ico: "🧤", statLabel: "시전 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22] },
-    { id: "boots",    name: "신발",   ico: "👢", statLabel: "이동 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22] },
-    { id: "gaiters",  name: "각반",   ico: "🦵", statLabel: "회피율",    unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13] },
-    { id: "ring",     name: "반지",   ico: "💍", statLabel: "경험치",    unit: "%", vals: [3, 6, 10, 15, 20, 25, 30, 36] },
-    { id: "earring",  name: "귀걸이", ico: "💎", statLabel: "골드 획득", unit: "%", vals: [5, 10, 16, 22, 28, 35, 42, 50] },
-    { id: "necklace", name: "목걸이", ico: "📿", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20] },
+    { id: "staff",    name: "지팡이", statLabel: "턴 성공률", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="7" y="1" width="3" height="3" fill="#38bdf8"/><rect x="8" y="2" width="1" height="1" fill="#e0f2fe"/><rect x="6" y="4" width="2" height="2" fill="#92400e"/><rect x="5" y="6" width="2" height="2" fill="#78350f"/><rect x="4" y="8" width="2" height="2" fill="#92400e"/><rect x="3" y="10" width="2" height="1" fill="#451a03"/></svg>` },
+    { id: "book",     name: "마력서", statLabel: "체인 턴",   unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="1" width="8" height="10" fill="#1e3a8a"/><rect x="3" y="2" width="6" height="8" fill="#2563eb"/><rect x="3" y="2" width="1" height="8" fill="#93c5fd"/><rect x="5" y="4" width="3" height="1" fill="#fde047"/><rect x="5" y="6" width="3" height="1" fill="#fde047"/><rect x="3" y="9" width="6" height="1" fill="#f8fafc"/></svg>` },
+    { id: "helm",     name: "투구",   statLabel: "최대 체력", unit: "",  vals: [0, 1, 1, 2, 2, 3, 4, 5],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="6" height="2" fill="#94a3b8"/><rect x="2" y="4" width="8" height="5" fill="#64748b"/><rect x="3" y="5" width="2" height="2" fill="#cbd5e1"/><rect x="4" y="7" width="4" height="2" fill="#0f172a"/><rect x="5" y="1" width="2" height="1" fill="#fde047"/><rect x="2" y="9" width="2" height="1" fill="#475569"/><rect x="8" y="9" width="2" height="1" fill="#475569"/></svg>` },
+    { id: "armor",    name: "갑옷",   statLabel: "피해 무시", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="2" width="3" height="2" fill="#64748b"/><rect x="7" y="2" width="3" height="2" fill="#64748b"/><rect x="3" y="3" width="6" height="7" fill="#475569"/><rect x="4" y="4" width="4" height="3" fill="#94a3b8"/><rect x="5" y="4" width="2" height="5" fill="#cbd5e1"/><rect x="3" y="8" width="6" height="1" fill="#f59e0b"/></svg>` },
+    { id: "gloves",   name: "장갑",   statLabel: "시전 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="1" height="4" fill="#94a3b8"/><rect x="5" y="1" width="1" height="5" fill="#cbd5e1"/><rect x="7" y="2" width="1" height="4" fill="#94a3b8"/><rect x="9" y="3" width="1" height="3" fill="#64748b"/><rect x="3" y="5" width="7" height="4" fill="#64748b"/><rect x="4" y="9" width="5" height="2" fill="#475569"/></svg>` },
+    { id: "boots",    name: "신발",   statLabel: "이동 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="4" height="6" fill="#92400e"/><rect x="4" y="2" width="2" height="4" fill="#b45309"/><rect x="3" y="8" width="7" height="2" fill="#78350f"/><rect x="2" y="10" width="9" height="1" fill="#451a03"/></svg>` },
+    { id: "gaiters",  name: "각반",   statLabel: "회피율",    unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="1" width="8" height="3" fill="#475569"/><rect x="2" y="4" width="3" height="7" fill="#64748b"/><rect x="7" y="4" width="3" height="7" fill="#64748b"/><rect x="3" y="5" width="1" height="5" fill="#cbd5e1"/><rect x="8" y="5" width="1" height="5" fill="#cbd5e1"/></svg>` },
+    { id: "ring",     name: "반지",   statLabel: "경험치",    unit: "%", vals: [3, 6, 10, 15, 20, 25, 30, 36],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="4" y="1" width="4" height="3" fill="#ef4444"/><rect x="5" y="1" width="1" height="1" fill="#fecaca"/><rect x="3" y="4" width="6" height="1" fill="#facc15"/><rect x="2" y="5" width="2" height="4" fill="#eab308"/><rect x="8" y="5" width="2" height="4" fill="#eab308"/><rect x="3" y="9" width="6" height="2" fill="#ca8a04"/></svg>` },
+    { id: "earring",  name: "귀걸이", statLabel: "골드 획득", unit: "%", vals: [5, 10, 16, 22, 28, 35, 42, 50],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="5" y="1" width="2" height="2" fill="#fde047"/><rect x="4" y="3" width="4" height="2" fill="#facc15"/><rect x="3" y="5" width="6" height="3" fill="#22d3ee"/><rect x="4" y="8" width="4" height="2" fill="#06b6d4"/><rect x="5" y="10" width="2" height="1" fill="#0891b2"/><rect x="4" y="5" width="2" height="2" fill="#cffafe"/></svg>` },
+    { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
+      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="1" width="2" height="3" fill="#fde047"/><rect x="8" y="1" width="2" height="3" fill="#fde047"/><rect x="3" y="4" width="6" height="2" fill="#eab308"/><rect x="4" y="6" width="4" height="4" fill="#a855f7"/><rect x="5" y="7" width="2" height="2" fill="#f3e8ff"/><rect x="5" y="10" width="2" height="1" fill="#7e22ce"/></svg>` },
   ];
   let meta = { gold: 0, nodes: {}, inv: {}, equipped: {} };
   let selInvKey = null;
@@ -1954,8 +1964,13 @@
     if (maxT >= 3) sfx.lvup(); else if (maxT >= 2) sfx.taliOk(); else sfx.taliFail();
     saveMetaLocal();
     pushMetaToCloud();
-    const html = pulled.map(p => `<span style="color:${p.tierObj.color};">${p.slot.ico}${p.tierObj.name}</span>`).join(" ");
+    const html = pulled.map(p => `<span style="color:${p.tierObj.color};">${p.tierObj.name} ${p.slot.name}</span>`).join(" · ");
     renderEquipModal(html);
+    const popHtml = pulled
+      .sort((a, b) => b.tier - a.tier)
+      .map(p => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;width:68px;padding:6px 4px;border-radius:8px;border:1.5px solid ${p.tierObj.color};background:rgba(15,23,42,0.95);font-size:9.5px;font-weight:900;color:${p.tierObj.color};">${p.slot.ico}<span>${p.tierObj.name}</span><span style="color:#f8fafc;">${p.slot.name}</span></div>`)
+      .join("");
+    openSynthPopup(`${count}회 뽑기 완료!`, popHtml, "✨ 뽑기 결과");
   }
   document.getElementById("openEquipBtn")?.addEventListener("click", () => {
     renderEquipModal();
@@ -1964,7 +1979,9 @@
   document.getElementById("closeEquipBtn")?.addEventListener("click", () => {
     document.getElementById("equipScreen").classList.remove("open");
   });
-  function openSynthPopup(summaryTxt, listHtml) {
+  function openSynthPopup(summaryTxt, listHtml, titleTxt = "🔮 합성 결과") {
+    const tEl = document.querySelector("#synthResScreen .res-title");
+    if (tEl) tEl.textContent = titleTxt;
     const sEl = document.getElementById("synthResSummary");
     const lEl = document.getElementById("synthResList");
     if (sEl) sEl.textContent = summaryTxt;
