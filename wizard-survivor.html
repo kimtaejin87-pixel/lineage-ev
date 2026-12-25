@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 116;
+  const APP_VER = 117;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1184,6 +1184,80 @@
     liveActive = false;
     try { fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
   }
+  let specSid = null;
+  let specTimer = null;
+  let liveCacheMap = {};
+  function closeSpecWatch() {
+    specSid = null;
+    if (specTimer) { clearInterval(specTimer); specTimer = null; }
+  }
+  function renderSpecModal(sid, p) {
+    const scr = document.getElementById("synthResScreen");
+    const ttl = document.getElementById("synthResTitle");
+    const body = document.getElementById("synthResBody");
+    const btn = document.getElementById("synthResCloseBtn");
+    if (!scr || !ttl || !body || !btn) return;
+    if (!p) {
+      ttl.textContent = "📡 실시간 관전";
+      body.innerHTML = `<div style="padding:18px 8px;text-align:center;color:#94a3b8;font-size:13px;font-weight:800;">플레이가 종료되었거나 연결이 끊겼어요.</div>`;
+    } else {
+      const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
+      const hpPct = p.maxHp > 0 ? Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100)) : 0;
+      const nm = escHtml(p.nick || "익명");
+      const ch = escHtml(p.char || "-");
+      const bt = escHtml(p.boot || "-");
+      const st = escHtml(p.stage || "");
+      ttl.textContent = `📡 ${nm} 관전 중`;
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%;font-size:12.5px;font-weight:800;">
+          <div style="display:flex;justify-content:space-between;color:#93c5fd;">
+            <span>${ch}${bt && bt !== "-" ? ` · ${bt}` : ""}</span>
+            <span style="color:#fde047;">${st ? st + " · " : ""}${tm}</span>
+          </div>
+          <div style="position:relative;height:18px;background:#1e293b;border:1.5px solid #ef4444;border-radius:6px;overflow:hidden;">
+            <div style="height:100%;width:${hpPct.toFixed(1)}%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width 0.25s;"></div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;">HP ${(p.hp ?? 0).toFixed(1)} / ${p.maxHp ?? 2}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">
+            <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">레벨</div><div style="color:#e9d5ff;font-size:14px;">Lv.${p.lv || 1}</div></div>
+            <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">킬</div><div style="color:#fde047;font-size:14px;">${(p.kills || 0).toLocaleString()}</div></div>
+            <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">골드</div><div style="color:#4ade80;font-size:14px;">${(p.gold || 0).toLocaleString()}</div></div>
+          </div>
+          <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:7px 9px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:11.5px;color:#e2e8f0;">
+            <span>턴 <b style="color:#fde047;">${p.tc ?? "-"}%</b></span>
+            <span>시속 <b style="color:#fde047;">${p.spd ?? "-"}%</b></span>
+            <span>이속 <b style="color:#fde047;">${p.mv ?? "-"}%</b></span>
+            <span>회피 <b style="color:#fde047;">${p.ev ?? "-"}%</b></span>
+            <span>무효 <b style="color:#fde047;">${p.blk ?? "-"}%</b></span>
+            <span>감뎀 <b style="color:#c4b5fd;">-${p.dr ?? 0}%</b></span>
+          </div>
+          <div style="text-align:center;font-size:10px;color:#64748b;">● 3초마다 자동 갱신</div>
+        </div>`;
+    }
+    scr.style.display = "flex";
+    btn.onclick = () => { closeSpecWatch(); scr.style.display = "none"; };
+  }
+  async function openSpecWatch(sid) {
+    closeSpecWatch();
+    specSid = sid;
+    renderSpecModal(sid, liveCacheMap[sid] || null);
+    const poll = async () => {
+      if (specSid !== sid) return;
+      try {
+        const res = await fetch(`${FB_LIVE_BASE}/${sid}.json`, { cache: "no-store" });
+        const d = res.ok ? await res.json() : null;
+        if (!d || (Date.now() - (d.ts || 0) >= 25000)) {
+          renderSpecModal(sid, null);
+          closeSpecWatch();
+        } else {
+          liveCacheMap[sid] = d;
+          renderSpecModal(sid, d);
+        }
+      } catch (e) {}
+    };
+    specTimer = setInterval(poll, 3000);
+    poll();
+  }
   async function syncLivePlayers() {
     try {
       const res = await fetch(`${FB_LIVE_BASE}.json`, { cache: "no-store" });
@@ -1191,9 +1265,11 @@
       const data = await res.json();
       const nowMs = Date.now();
       const active = [];
+      liveCacheMap = {};
       if (data && typeof data === "object") {
         for (const [sid, p] of Object.entries(data)) {
           if (p && typeof p === "object" && (nowMs - (p.ts || 0) < 25000)) {
+            liveCacheMap[sid] = p;
             active.push({ sid, ...p });
           }
         }
@@ -1206,9 +1282,12 @@
         const chips = active.slice(0, 6).map(p => {
           const nm = escHtml((p.nick || "익명").slice(0, 8));
           const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
-          return `<span style="background:rgba(20,83,45,0.62);border:1px solid rgba(74,222,128,0.55);border-radius:999px;padding:1px 6px;color:#dcfce7;">${nm} Lv.${p.lv || 1} ${tm}</span>`;
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(20,83,45,0.72);border:1px solid rgba(74,222,128,0.68);border-radius:999px;padding:2px 7px;color:#dcfce7;cursor:pointer;">${nm} Lv.${p.lv || 1} ${tm} 👁</button>`;
         }).join("");
         box.innerHTML = `<span style="color:#4ade80;">● 플레이 중 ${active.length}명</span>${chips}`;
+        box.querySelectorAll("[data-spec-sid]").forEach(btn => {
+          btn.onclick = () => openSpecWatch(btn.getAttribute("data-spec-sid"));
+        });
       }
     } catch (e) {}
   }
@@ -1217,14 +1296,25 @@
       liveActive = true;
       const nick = (typeof playerName === "string" && playerName.trim()) ? playerName.trim() : "익명";
       const chName = (typeof curChar === "function" && curChar()) ? curChar().name : "";
+      const btName = (typeof selectedBoot === "string" && typeof BOOT_LIST !== "undefined") ? (BOOT_LIST.find(b => b.id === selectedBoot)?.name || "") : "";
+      const stName = (typeof curStage === "function" && curStage()) ? curStage().name : "";
       const payload = {
         nick,
         char: chName,
+        boot: btName,
+        stage: stName,
         lv: typeof level === "number" ? level : 1,
         kills: typeof kills === "number" ? kills : 0,
+        gold: typeof runGold === "number" ? runGold : 0,
         time: typeof elapsed === "number" ? Math.floor(elapsed) : 0,
         hp: typeof hp === "number" ? Number(hp.toFixed(1)) : 0,
         maxHp: typeof maxHp === "number" ? maxHp : 2,
+        tc: typeof turnChance === "function" ? Math.round(turnChance() * 100) : 0,
+        spd: typeof castInterval === "function" ? Math.round((0.50 / castInterval()) * 100) : 100,
+        mv: typeof moveSpeed === "function" ? Math.round((moveSpeed() / 160) * 100) : 100,
+        ev: typeof evadeChance === "function" ? Math.round(evadeChance() * 100) : 0,
+        blk: typeof blockChance === "function" ? Math.round(blockChance() * 100) : 0,
+        dr: typeof dmgReduce === "function" ? Math.round(dmgReduce() * 100) : 0,
         ts: Date.now(),
       };
       fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, {
