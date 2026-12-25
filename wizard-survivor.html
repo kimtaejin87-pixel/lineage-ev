@@ -1189,7 +1189,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 140;
+  const APP_VER = 141;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5234,9 +5234,9 @@
     const isClr = (document.getElementById("resTitle")?.textContent || "").includes("CLEAR");
     const url = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
     const headline = isClr
-      ? `[마법사 서바이버] 18분 클리어! (${tStr} · Lv.${lvStr} · ${kStr}킬)`
-      : `[마법사 서바이버] ${tStr} 버팀! (Lv.${lvStr} · ${kStr}킬)`;
-    const shareText = `${headline}\n나보다 더 버틸 사람?\n${url}`;
+      ? `마법사 서바이버 클리어 ${tStr} (Lv.${lvStr} · ${kStr}킬)`
+      : `마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}킬)`;
+    const shareText = `${headline}\n${url}`;
     const btn = document.getElementById("shareRecordBtn");
     try {
       if (navigator.share) {
