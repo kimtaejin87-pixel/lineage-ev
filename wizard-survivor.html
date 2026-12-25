@@ -1199,7 +1199,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 152;
+  const APP_VER = 153;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3642,19 +3642,46 @@
   const WALL_CELL = 440;
   function getMazeWalls(wx, wy) {
     if (wx === 0 && wy === 0) return []; // keep starting hall open
+    // Macro 2x2 chunk plaza/labyrinth contrast: ~38% giant open plazas (880x880px), ~62% dense maze!
+    const zx = Math.floor(wx / 2), zy = Math.floor(wy / 2);
+    const zh = Math.abs(Math.sin(zx * 57.1 + zy * 131.7) * 41923.13) % 1;
+    if (zh > 0.62) return []; // Giant open plaza zone!
     const h = Math.abs(Math.sin(wx * 91.7 + wy * 213.3) * 19283.45) % 1;
-    if (h > 0.88) return [];
     const h2 = Math.abs(Math.sin(wx * 311.1 + wy * 149.9) * 31415.92) % 1;
     const h3 = Math.abs(Math.sin(wx * 173.3 + wy * 421.7) * 27182.81) % 1;
     const thick = 32;
-    const arm = 148 + Math.floor(h * 64);
+    const arm = 160 + Math.floor(h * 72);
     const cx = wx * WALL_CELL + WALL_CELL * 0.5;
     const cy = wy * WALL_CELL + WALL_CELL * 0.5;
-    const kind = Math.floor(h2 * 12);
+    const kind = Math.floor(h2 * 15);
     const rot = Math.floor(h3 * 4);
     const out = [];
     const addH = (x, y, len) => out.push({ x, y, w: len, h: thick, horiz: true });
     const addV = (x, y, len) => out.push({ x, y, w: thick, h: len, horiz: false });
+    if (kind === 12) {
+      // Double-bend narrow S-corridor
+      const ox = arm * 0.62, oy = arm * 0.42;
+      addH(cx - ox, cy - oy, arm * 0.95);
+      addV(cx + ox - arm * 0.25, cy - oy, oy * 2 + thick);
+      addH(cx - ox * 0.35, cy + oy, arm * 0.95);
+      return out;
+    } else if (kind === 13) {
+      // 4-quadrant cross choke with tight center gap
+      const g = 52;
+      addH(cx - arm * 0.8, cy - thick / 2, arm * 0.8 - g);
+      addH(cx + g, cy - thick / 2, arm * 0.8 - g);
+      addV(cx - thick / 2, cy - arm * 0.8, arm * 0.8 - g);
+      addV(cx - thick / 2, cy + g, arm * 0.8 - g);
+      return out;
+    } else if (kind === 14) {
+      // Tight U-trap alcove + inner baffle
+      const lx = cx - arm * 0.55, ty = cy - arm * 0.5;
+      addH(lx, ty, arm * 1.1);
+      addV(lx, ty, arm);
+      addV(lx + arm * 1.1 - thick, ty, arm);
+      addH(cx - arm * 0.25, cy + arm * 0.12, arm * 0.5);
+      return out;
+    }
     if (kind === 0) {
       // Straight horizontal
       addH(cx - arm * 0.65, cy - thick / 2, arm * 1.3);
