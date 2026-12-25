@@ -1605,7 +1605,7 @@
       kind: "goldGoblin",
       isBoss: false,
       isGoblin: true,
-      despawnT: 18,
+      despawnT: 25,
       x: gx, y: gy,
       speed: 118,
       radius: 19,
@@ -1617,7 +1617,7 @@
     });
     pops.push({ ring: true, x: gx, y: gy - 16, r: 10, maxR: 62, life: 0.48, maxLife: 0.48, color: "#fde047" });
     sfx.lvup();
-    showToast("💰 황금 고블린 출현!! (18초)");
+    showToast("💰 황금 고블린 출현!! (25초)");
   }
   function spawnBoss(cfg) {
     const ang = Math.random() * Math.PI * 2;
@@ -1963,30 +1963,29 @@
         mobs.splice(idx, 1);
         kills++;
         if (m.isGoblin) {
-          // Jackpot loot shower!
+          // Instant unmissable jackpot explosion!
           sfx.clear();
-          shake = Math.max(shake, 8);
-          pops.push({ ring: true, x: mx, y: my - 18, r: 10, maxR: 78, life: 0.50, maxLife: 0.50, color: "#fde047" });
+          shake = Math.max(shake, 11);
+          pops.push({ ring: true, x: mx, y: my - 18, r: 10, maxR: 110, life: 0.58, maxLife: 0.58, color: "#fde047" });
           const totalFrags = 50 + Math.floor(Math.random() * 51); // 50~100 fragments!
-          const parts = 3;
-          let rem = totalFrags;
-          for (let p = 0; p < parts; p++) {
-            const amt = p === parts - 1 ? rem : Math.max(10, Math.floor(totalFrags / parts));
-            rem -= amt;
-            if (drops.length >= 48) drops.shift();
-            drops.push({ type: "frag", amt, x: mx + (Math.random() - 0.5) * 44, y: my + (Math.random() - 0.5) * 34, bob: Math.random() * 6.28 });
-          }
+          talismanFrags += totalFrags;
           const books = Math.random() < 0.15 ? 3 : (Math.random() < 0.5 ? 2 : 1); // 1~2 (15% jackpot 3!)
-          for (let b = 0; b < books; b++) {
-            if (drops.length >= 52) drops.shift();
-            drops.push({ type: "book", x: mx + (Math.random() - 0.5) * 46, y: my + (Math.random() - 0.5) * 36, bob: Math.random() * 6.28 });
-          }
-          if (Math.random() < 0.50) {
+          pendingSkillBooks += books;
+          const gotPotion = Math.random() < 0.50;
+          if (gotPotion) {
             if (potions.length >= 16) potions.shift();
-            potions.push({ x: mx + (Math.random() - 0.5) * 28, y: my + (Math.random() - 0.5) * 22, bob: Math.random() * 6.28 });
+            potions.push({ x: mx, y: my, bob: Math.random() * 6.28 });
           }
           addExp(m.exp);
-          texts.push({ x: mx, y: my - 40, txt: `대박! 조각+${totalFrags} 북+${books}`, color: "#fde047", life: 1.25, maxLife: 1.25, size: 15 });
+          syncHUD();
+          showToast(`🎉 황금 고블린 대박! 조각 +${totalFrags} · 스킬북 +${books}${gotPotion ? " · 물약!" : ""}`);
+          texts.push({ x: mx, y: my - 42, txt: `조각 +${totalFrags}!`, color: "#fde047", life: 1.4, maxLife: 1.4, size: 18 });
+          texts.push({ x: mx, y: my - 64, txt: `스킬북 +${books}!`, color: "#fca5a5", life: 1.4, maxLife: 1.4, size: 16 });
+          // Auto-open the awarded skill books right away if safe!
+          if (mode === "play" && lvDelayTimer <= 0 && pendingSkillBooks > 0) {
+            pendingSkillBooks--;
+            triggerUpgradeModal(true);
+          }
         } else if (m.isBoss) {
           texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
           if (m.isFinal) {
