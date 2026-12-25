@@ -1151,7 +1151,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 113;
+  const APP_VER = 114;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4314,6 +4314,110 @@
       vg.addColorStop(1, `rgba(220,38,38,${alpha.toFixed(3)})`);
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, cw, ch);
+    }
+    // Tactical corner radar minimap (walls, player, mobs, bosses, golden goblin, rare drops)
+    if (mode === "play" || mode === "pause") {
+      const mmSize = Math.max(82, Math.min(104, Math.round(cw * 0.24)));
+      const mmX = cw - mmSize - 10;
+      const bossBarVisible = document.getElementById("bossBar")?.style.display === "block";
+      const mmY = bossBarVisible ? 150 : 114;
+      const mmR = 1100; // world radius shown on minimap
+      const mmScale = (mmSize * 0.5) / mmR;
+      const mmCx = mmX + mmSize * 0.5;
+      const mmCy = mmY + mmSize * 0.5;
+
+      ctx.save();
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(mmX, mmY, mmSize, mmSize, 10);
+      else ctx.rect(mmX, mmY, mmSize, mmSize);
+      ctx.fillStyle = "rgba(9, 13, 22, 0.72)";
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+
+      // Subtle crosshair guides
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(mmCx, mmY); ctx.lineTo(mmCx, mmY + mmSize);
+      ctx.moveTo(mmX, mmCy); ctx.lineTo(mmX + mmSize, mmCy);
+      ctx.stroke();
+
+      // Maze walls in range
+      ctx.fillStyle = "rgba(148, 163, 184, 0.44)";
+      const mwx0 = Math.floor((player.x - mmR) / WALL_CELL);
+      const mwx1 = Math.floor((player.x + mmR) / WALL_CELL);
+      const mwy0 = Math.floor((player.y - mmR) / WALL_CELL);
+      const mwy1 = Math.floor((player.y + mmR) / WALL_CELL);
+      for (let wy = mwy0; wy <= mwy1; wy++) {
+        for (let wx = mwx0; wx <= mwx1; wx++) {
+          const ws = getMazeWalls(wx, wy);
+          for (const w of ws) {
+            const rx = mmCx + (w.x - player.x) * mmScale;
+            const ry = mmCy + (w.y - player.y) * mmScale;
+            const rw = Math.max(1.5, w.w * mmScale);
+            const rh = Math.max(1.5, w.h * mmScale);
+            ctx.fillRect(rx, ry, rw, rh);
+          }
+        }
+      }
+
+      // Notable drops (chest, book, potion)
+      const pulse = 0.65 + 0.35 * Math.sin(now * 0.01);
+      for (const dr of drops) {
+        if (dr.type !== "chest" && dr.type !== "book" && dr.type !== "potion") continue;
+        const dx = (dr.x - player.x) * mmScale;
+        const dy = (dr.y - player.y) * mmScale;
+        if (Math.abs(dx) > mmSize * 0.5 || Math.abs(dy) > mmSize * 0.5) continue;
+        ctx.fillStyle = dr.type === "chest"
+          ? `rgba(250, 204, 21, ${pulse.toFixed(2)})`
+          : dr.type === "book"
+            ? "#f87171"
+            : "#e2e8f0";
+        const sz = dr.type === "chest" ? 3.5 : 2.3;
+        ctx.fillRect(mmCx + dx - sz * 0.5, mmCy + dy - sz * 0.5, sz, sz);
+      }
+
+      // Monsters (normal / boss / golden goblin)
+      for (const m of mobs) {
+        const dx = (m.x - player.x) * mmScale;
+        const dy = (m.y - player.y) * mmScale;
+        const edge = mmSize * 0.5 - 3;
+        if (m.isGoblin) {
+          const gx = mmCx + Math.max(-edge, Math.min(edge, dx));
+          const gy = mmCy + Math.max(-edge, Math.min(edge, dy));
+          ctx.fillStyle = "#fde047";
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(gx, gy, 3.2 + pulse * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (m.boss) {
+          const bx = mmCx + Math.max(-edge, Math.min(edge, dx));
+          const by = mmCy + Math.max(-edge, Math.min(edge, dy));
+          ctx.fillStyle = "#fb7185";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(bx, by, 3.6 + pulse * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          if (Math.abs(dx) > mmSize * 0.5 || Math.abs(dy) > mmSize * 0.5) continue;
+          ctx.fillStyle = m.ranged ? "#c084fc" : "#ef4444";
+          ctx.fillRect(mmCx + dx - 1.1, mmCy + dy - 1.1, 2.2, 2.2);
+        }
+      }
+
+      // Player dot in exact center
+      ctx.fillStyle = "#38bdf8";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(mmCx, mmCy, 3.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.restore();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(mmX, mmY, mmSize, mmSize, 10);
+      else ctx.rect(mmX, mmY, mmSize, mmSize);
+      ctx.stroke();
+      ctx.restore();
     }
   }
 
