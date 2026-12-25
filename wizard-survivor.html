@@ -1209,7 +1209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 166;
+  const APP_VER = 167;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1640,17 +1640,15 @@
         rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>기록 없음</span><span>-</span><span>-</span><span>-</span></div>`);
       } else {
         const cn = escHtml(r.charName || "분주한도서관");
-        const pn = escHtml(r.playerName || "");
+        const rawPn = (r.playerName || "").trim();
+        const isGuest = !rawPn || rawPn === "익명";
+        const pn = isGuest ? "Guest" : escHtml(rawPn);
         const bObj = r.bootId ? BOOT_LIST.find(b => b.id === r.bootId) : null;
         const bTag = bObj
           ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;">${bObj.svg.replace(/width="28" height="28"/, 'width="12" height="12"')}${escHtml(bObj.name)}</span>`
           : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(r.bootName)}</span>` : "");
-        const topLine = pn
-          ? `<span style="color:#f8fafc;font-weight:900;">${r.clear ? "👑 " : ""}${pn}</span>`
-          : `<span style="color:#7dd3fc;font-weight:800;">${r.clear ? "👑 " : ""}${cn}</span>`;
-        const subLine = pn
-          ? `<div style="display:flex;align-items:center;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${cn}</span>${bTag}</div>`
-          : (bTag ? `<div style="line-height:1.15;margin-top:1px;">${bTag}</div>` : "");
+        const topLine = `<span style="color:${isGuest ? "#94a3b8" : "#f8fafc"};font-weight:${isGuest ? "800" : "900"};">${r.clear ? "👑 " : ""}${pn}</span>`;
+        const subLine = `<div style="display:flex;align-items:center;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${cn}</span>${bTag}</div>`;
         const rankBadge = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}`;
         rows.push(`<div class="rank-row"><span class="rank-num">${rankBadge}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
       }
@@ -5410,9 +5408,11 @@
         const meds = ["🥇", "🥈", "🥉"];
         ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
         top3.forEach((r, idx) => {
-          const nm = String(r.playerName || r.charName || "익명").slice(0, 5);
+          const rawT = (r.playerName || "").trim();
+          const isG = !rawT || rawT === "익명";
+          const nm = isG ? "Guest" : String(rawT).slice(0, 5);
           const tm = `${Math.floor((r.time || 0) / 60)}:${String(Math.floor((r.time || 0) % 60)).padStart(2, "0")}`;
-          ctx.fillStyle = idx === 0 ? "#fef08a" : (idx === 1 ? "#e2e8f0" : "#fdba74");
+          ctx.fillStyle = isG ? "#94a3b8" : (idx === 0 ? "#fef08a" : (idx === 1 ? "#e2e8f0" : "#fdba74"));
           ctx.fillText(`${meds[idx]} ${nm}`, tx + 5, ty + 24 + idx * 14);
           ctx.textAlign = "right";
           ctx.fillStyle = "#cbd5e1";
@@ -5437,11 +5437,14 @@
         ctx.font = `800 9.5px "Noto Sans KR", sans-serif`;
         ctx.textAlign = "left";
         cMsgs.forEach((m, idx) => {
-          const line = `${String(m.nick || "익명").slice(0, 7)}: ${String(m.msg || "").slice(0, 26)}`;
+          const rawN = (m.nick || "").trim();
+          const isGN = !rawN || rawN === "익명";
+          const dispN = isGN ? "Guest" : rawN.slice(0, 7);
+          const line = `${dispN}: ${String(m.msg || "").slice(0, 26)}`;
           ctx.lineWidth = 2.4;
           ctx.strokeStyle = "rgba(0,0,0,0.85)";
           ctx.strokeText(line, cx + 6, cy + 14 + idx * 14);
-          ctx.fillStyle = idx === cMsgs.length - 1 ? "#ecfdf5" : "#cbd5e1";
+          ctx.fillStyle = isGN ? "#94a3b8" : (idx === cMsgs.length - 1 ? "#ecfdf5" : "#cbd5e1");
           ctx.fillText(line, cx + 6, cy + 14 + idx * 14);
         });
         ctx.restore();
@@ -5672,7 +5675,11 @@
       const d = new Date((m.ts || Date.now()) + 9 * 3600 * 1000);
       const hh = String(d.getUTCHours()).padStart(2, "0");
       const mm = String(d.getUTCMinutes()).padStart(2, "0");
-      return `<div style="line-height:1.35;word-break:break-word;"><span style="color:#64748b;font-size:10px;">[${hh}:${mm}]</span> <span style="color:#6ee7b7;font-weight:900;">${escHtml(m.nick || "익명")}</span>: <span style="color:#f1f5f9;">${escHtml(m.msg || "")}</span></div>`;
+      const rawN = (m.nick || "").trim();
+      const isG = !rawN || rawN === "익명";
+      const nCol = isG ? "#94a3b8" : "#6ee7b7";
+      const nDisp = isG ? "Guest" : escHtml(rawN);
+      return `<div style="line-height:1.35;word-break:break-word;"><span style="color:#64748b;font-size:10px;">[${hh}:${mm}]</span> <span style="color:${nCol};font-weight:900;">${nDisp}</span>: <span style="color:#f1f5f9;">${escHtml(m.msg || "")}</span></div>`;
     }).join("");
     el.scrollTop = el.scrollHeight;
   }
