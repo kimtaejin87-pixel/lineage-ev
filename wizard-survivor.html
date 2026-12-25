@@ -870,7 +870,10 @@
     </div>
     <div class="hud-row">
       <div class="hearts" id="hearts"></div>
-      <div class="timer-pill" id="timerTxt">00:00</div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <div class="timer-pill" id="timerTxt">00:00</div>
+        <button id="speedBtn" type="button" style="border:1px solid rgba(250,204,21,0.65);background:rgba(15,23,42,0.86);color:#fef08a;border-radius:8px;padding:2px 6px;font-size:10px;font-weight:900;cursor:pointer;touch-action:none;pointer-events:auto;">1×</button>
+      </div>
       <div class="hud-right">
         <span class="kill-pill" id="goldTxt" style="color:#fde047;display:inline-flex;align-items:center;gap:3px;">
           <svg width="11" height="11" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
@@ -1148,7 +1151,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 106;
+  const APP_VER = 107;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4315,13 +4318,33 @@
   }
 
   let lastT = performance.now();
+  let gameSpeed = 1;
+  try { const sp = Number(localStorage.getItem("ws_speed_v1")); if (sp === 2 || sp === 3) gameSpeed = sp; } catch (e) {}
+  const speedBtnEl = document.getElementById("speedBtn");
+  const syncSpeedBtn = () => {
+    if (!speedBtnEl) return;
+    speedBtnEl.textContent = `${gameSpeed}×`;
+    speedBtnEl.style.background = gameSpeed === 3 ? "rgba(185,28,28,0.88)" : gameSpeed === 2 ? "rgba(161,98,7,0.88)" : "rgba(15,23,42,0.86)";
+  };
+  syncSpeedBtn();
+  if (speedBtnEl) {
+    speedBtnEl.addEventListener("pointerdown", e => {
+      e.preventDefault(); e.stopPropagation();
+      gameSpeed = gameSpeed === 1 ? 2 : gameSpeed === 2 ? 3 : 1;
+      try { localStorage.setItem("ws_speed_v1", String(gameSpeed)); } catch (er) {}
+      syncSpeedBtn();
+    });
+  }
   let hudClock = 0;
   function loop(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
     try {
       if (mode === "play") {
-        update(dt);
+        for (let step = 0; step < gameSpeed; step++) {
+          if (mode !== "play") break;
+          update(dt);
+        }
         hudClock += dt;
         if (hudClock >= 0.09) { hudClock = 0; syncHUD(); }
       }
