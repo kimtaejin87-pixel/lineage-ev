@@ -1147,7 +1147,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 88;
+  const APP_VER = 89;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1691,8 +1691,8 @@
   async function loadMetaFromCloud(notify = true) {
     const nick = (document.getElementById("playerNameInput")?.value || "").trim();
     const pin = getPlayerPin();
-    if (!nick) { if (notify) showToast("닉네임을 먼저 입력해 주세요!"); return; }
-    if (pin.length !== 4) { if (notify) showToast("4자리 PIN을 입력해 주세요!"); return; }
+    if (!nick) { if (notify) openSynthPopup("닉네임 확인", `<span style="font-size:12px;font-weight:800;color:#fca5a5;">닉네임을 먼저 입력해 주세요!</span>`, "☁️ 불러오기"); return; }
+    if (pin.length !== 4) { if (notify) openSynthPopup("PIN 확인", `<span style="font-size:12px;font-weight:800;color:#fca5a5;">4자리 숫자 PIN을 입력해 주세요!</span>`, "☁️ 불러오기"); return; }
     try { localStorage.setItem(PIN_KEY, pin); } catch (e) {}
     try {
       const key = safeNickKey(nick);
@@ -1702,11 +1702,11 @@
       const data = await res.json();
       if (!data) {
         await pushMetaToCloud();
-        if (notify) showToast(`새 클라우드 저장 생성! (${nick})`);
+        if (notify) openSynthPopup(`새 계정 생성 완료!`, `<div style="font-size:12px;font-weight:800;color:#bae6fd;text-align:center;line-height:1.5;">닉네임: <b style="color:#fde047;">${escHtml(nick)}</b><br/>보유 골드: <b style="color:#facc15;">${meta.gold.toLocaleString()}G</b></div>`, "☁️ 저장 생성");
         return;
       }
       if (data.pinHash !== pinHash) {
-        if (notify) showToast("PIN이 일치하지 않아요!");
+        if (notify) openSynthPopup("불러오기 실패", `<span style="font-size:12px;font-weight:800;color:#fca5a5;">PIN이 일치하지 않아요!<br/>닉네임과 4자리 PIN을 다시 확인해 주세요.</span>`, "☁️ 불러오기");
         const st = document.getElementById("treeSaveState");
         if (st) st.textContent = "PIN 불일치 — 다른 닉네임 또는 PIN 확인";
         return;
@@ -1722,9 +1722,14 @@
       renderEquipModal();
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `불러오기 완료! (${nick} · ${meta.gold.toLocaleString()}G)`;
-      if (notify) showToast(`불러오기 완료! ${meta.gold.toLocaleString()}G`);
+      if (notify) {
+        sfx.taliOk();
+        const eqCnt = Object.keys(meta.equipped || {}).length;
+        const treeLv = Object.values(meta.nodes || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        openSynthPopup("불러오기 완료!", `<div style="font-size:12.5px;font-weight:800;color:#e2e8f0;text-align:center;line-height:1.65;">계정: <b style="color:#7dd3fc;">${escHtml(nick)}</b><br/>보유 골드: <b style="color:#facc15;">${meta.gold.toLocaleString()}G</b><br/>착용 장비: <b style="color:#4ade80;">${eqCnt} / 10부위</b> · 스킬트리: <b style="color:#c084fc;">Lv.${treeLv}</b></div>`, "☁️ 불러오기 완료");
+      }
     } catch (e) {
-      if (notify) showToast("클라우드 연결 실패 (로컬 저장 사용 중)");
+      if (notify) openSynthPopup("연결 오류", `<span style="font-size:12px;font-weight:800;color:#fca5a5;">클라우드 연결에 실패했어요.<br/>(현재 기기 로컬 저장 사용 중)</span>`, "☁️ 불러오기");
     }
   }
   function renderSkillTree() {
