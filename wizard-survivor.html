@@ -1946,7 +1946,11 @@
       const pct = v => `${Math.round(v * 100)}%`;
       const castSpdPct = Math.round((0.50 / castInterval()) * 100);
       const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
-      sb.innerHTML = `<span>턴 <b>${pct(turnChance())}</b></span><span>시속 <b>${castSpdPct}%</b></span><span>이속 <b>${moveSpdPct}%</b></span><span>회피 <b>${pct(evadeChance())}</b></span><span>무효 <b>${pct(blockChance())}</b></span><span>체인 <b>${pct(chainChance())}</b></span>`;
+      const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
+      const bHtml = bObj
+        ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;">${bObj.svg.replace(/width="28" height="28"/, 'width="16" height="16"')}${bObj.name}</span>`
+        : "";
+      sb.innerHTML = `${bHtml}<span>턴 <b>${pct(turnChance())}</b></span><span>시속 <b>${castSpdPct}%</b></span><span>이속 <b>${moveSpdPct}%</b></span><span>회피 <b>${pct(evadeChance())}</b></span><span>무효 <b>${pct(blockChance())}</b></span><span>체인 <b>${pct(chainChance())}</b></span>`;
     }
     document.getElementById("killTxt").textContent = `${kills}킬`;
     document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
