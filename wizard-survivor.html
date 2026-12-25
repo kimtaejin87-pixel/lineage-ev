@@ -915,7 +915,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 67;
+  const APP_VER = 68;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2591,11 +2591,21 @@
     if (kingFlash > 0) kingFlash = Math.max(0, kingFlash - dt);
     if (lvDelayTimer > 0) {
       lvDelayTimer = Math.max(0, lvDelayTimer - dt);
-      if (lvDelayTimer <= 0 && pendingLevelUps > 0) {
-        pendingLevelUps--;
-        triggerLevelUp();
-        return;
+      if (lvDelayTimer <= 0) {
+        if (pendingSkillBooks > 0) {
+          pendingSkillBooks--;
+          triggerUpgradeModal(true);
+          return;
+        } else if (pendingLevelUps > 0) {
+          pendingLevelUps--;
+          triggerLevelUp();
+          return;
+        }
       }
+    } else if (pendingSkillBooks > 0) {
+      pendingSkillBooks--;
+      triggerUpgradeModal(true);
+      return;
     }
     if (player.castAnim > 0) player.castAnim = Math.max(0, player.castAnim - dt);
     if (player.hurtFlash > 0) player.hurtFlash = Math.max(0, player.hurtFlash - dt);
