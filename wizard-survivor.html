@@ -915,7 +915,8 @@
   </div>
   <div class="alert-toast" id="toast"></div>
   <div class="fab-stack" id="fabStack">
-    <div style="display:flex;justify-content:flex-end;">
+    <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;">
+      <button id="slowToggleBtn" type="button" style="display:none;border:2px solid #22d3ee;background:rgba(15,23,42,0.92);color:#67e8f9;border-radius:11px;padding:6px 10px;font-size:12px;font-weight:900;cursor:pointer;touch-action:none;pointer-events:auto;box-shadow:0 4px 12px rgba(0,0,0,0.55);">⏳ OFF</button>
       <button id="speedBtn" type="button" style="border:2px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.92);color:#fef08a;border-radius:11px;padding:6px 12px;font-size:13px;font-weight:900;min-width:68px;cursor:pointer;touch-action:none;pointer-events:auto;box-shadow:0 4px 12px rgba(0,0,0,0.55);">⏩ 1×</button>
     </div>
     <div class="fab-row">
@@ -1199,7 +1200,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 153;
+  const APP_VER = 154;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1679,6 +1680,8 @@
     { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 6); const mx = 4 + Math.round(((lv - 1) / 49) * 36); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
+    { id: "angel_wing",  kind: "skill", maxLv: 1,  short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: () => "초당 체력 +0.1 재생 · 등 뒤 빛의 날개" },
+    { id: "time_slow",   kind: "skill", maxLv: 1,  short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: () => "ON/OFF: 몹·탄막 50% 슬로우 · ⚠ 초당 현재HP -10%" },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -2854,6 +2857,10 @@
       if (u.id === "turn_undead" && lv < gLv("turn_undead") * 10) return false;
       // Gate [안식의 블랙홀] by character level 30+!
       if (u.id === "black_hole" && lv < 30) return false;
+      // Gate [대천사의 날개] by character level 50+!
+      if (u.id === "angel_wing" && lv < 50) return false;
+      // Gate [타임 슬로우] by character level 70+!
+      if (u.id === "time_slow" && lv < 70) return false;
       return true;
     });
     if (!pool.length) {
@@ -2902,13 +2909,33 @@
       let lvLabel = cur === 0 ? "NEW → Lv.1" : `Lv.${cur} → Lv.${next}${next === mx ? " (MAX)" : ""}`;
       let extraStyle = "";
       let iconColor = "#f8fafc";
+      const SKILL_META = {
+        turn_undead: { tag: "공격", col: null },
+        black_hole:  { tag: "공격", col: "#f87171" },
+        chain_turn:  { tag: "강화", col: "#38bdf8" },
+        king_cd:     { tag: "패시브", col: "#fde047" },
+        telekinesis: { tag: "편의", col: "#4ade80" },
+        angel_wing:  { tag: "패시브", col: "#c084fc" },
+        time_slow:   { tag: "유일", col: "#22d3ee" },
+        enchant_acc: { tag: "패시브", col: "#f8fafc" },
+        adv_spirit:  { tag: "패시브", col: "#f8fafc" },
+        holy_walk:   { tag: "패시브", col: "#f8fafc" },
+        immune_harm: { tag: "패시브", col: "#f8fafc" },
+        rec_barrier: { tag: "패시브", col: "#f8fafc" },
+      };
+      const sm = SKILL_META[u.id] || { tag: "패시브", col: "#f8fafc" };
       if (u.id === "turn_undead") {
         const curT = TU_TIERS[Math.max(0, cur - 1)];
         const nxtT = TU_TIERS[Math.max(0, Math.min(7, next - 1))];
         iconColor = nxtT.color;
-        titleHtml = `<span style="color:${nxtT.color};">[${nxtT.name}] 턴 언데드</span>`;
+        titleHtml = `<span style="color:${nxtT.color};">[공격] [${nxtT.name}] 턴 언데드</span>`;
         lvLabel = `[${curT.name}] → [${nxtT.name}]${next === 8 ? " (MAX)" : ""}`;
         extraStyle = ` style="border-color:${nxtT.color};"`;
+      } else {
+        const col = sm.col || "#f8fafc";
+        iconColor = col;
+        titleHtml = `<span style="color:${col};">[${sm.tag}] ${u.name}</span>`;
+        extraStyle = ` style="border-color:${col};"`;
       }
       return `<button class="choice-card ${u.kind}" type="button" data-id="${u.id}"${extraStyle}>
         <div class="c-badge">${upgradeIconHtml(u, iconColor)}</div>
@@ -3853,6 +3880,26 @@
       player.walkBob += dt * 13;
     }
 
+    // Archangel Wing HP regen (+0.1/s) & Time Slow toggle drain (-10% current HP/s)
+    if (gLv("angel_wing") > 0 && hp > 0 && hp < maxHp) {
+      hp = Math.min(maxHp, hp + 0.1 * dt);
+    }
+    const slowBtn = document.getElementById("slowToggleBtn");
+    if (slowBtn) {
+      const hasSlow = gLv("time_slow") > 0;
+      slowBtn.style.display = hasSlow ? "inline-flex" : "none";
+      if (hasSlow) {
+        slowBtn.textContent = window._slowOn ? "⏳ ON (-10%/s)" : "⏳ OFF";
+        slowBtn.style.background = window._slowOn ? "rgba(8,145,178,0.92)" : "rgba(15,23,42,0.92)";
+        slowBtn.style.color = window._slowOn ? "#ecfeff" : "#67e8f9";
+        slowBtn.style.boxShadow = window._slowOn ? "0 0 14px rgba(34,211,238,0.85)" : "0 4px 12px rgba(0,0,0,0.55)";
+      }
+    }
+    const slowActive = !!(window._slowOn && gLv("time_slow") > 0);
+    if (slowActive && hp > 0.1) {
+      hp = Math.max(0.1, hp - hp * 0.10 * dt);
+    }
+    const sDt = slowActive ? dt * 0.5 : dt;
     // Pick up dropped Talisman Fragments & red Skill Books (Telekinesis pulls them in!)
     const pr = pickupRadius();
     for (let i = drops.length - 1; i >= 0; i--) {
@@ -4174,9 +4221,9 @@
     // Update Skeleton Mage purple magic orbs (blocked by obstacles & frozen during Stop!)
     if (stopTimer <= 0) for (let i = ebolts.length - 1; i >= 0; i--) {
       const b = ebolts[i];
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.life -= dt;
+      b.x += b.vx * sDt;
+      b.y += b.vy * sDt;
+      b.life -= sDt;
       if (b.life <= 0) { ebolts.splice(i, 1); continue; }
       // Check obstacle block
       const bgx = Math.floor(b.x / OBS_CELL);
@@ -4250,12 +4297,12 @@
         const fx = -dx / d, fy = -dy / d;
         const rx = fx * Math.cos(wob) - fy * Math.sin(wob);
         const ry = fx * Math.sin(wob) + fy * Math.cos(wob);
-        m.x += rx * m.speed * dt;
-        m.y += ry * m.speed * dt;
+        m.x += rx * m.speed * sDt;
+        m.y += ry * m.speed * sDt;
       } else if (m.isLaser) {
         if (d > 260) {
-          m.x += (dx / d) * m.speed * dt;
-          m.y += (dy / d) * m.speed * dt;
+          m.x += (dx / d) * m.speed * sDt;
+          m.y += (dy / d) * m.speed * sDt;
         } else if (d < 150) {
           m.x -= (dx / d) * m.speed * 0.55 * dt;
           m.y -= (dy / d) * m.speed * 0.55 * dt;
@@ -4268,8 +4315,8 @@
         }
       } else if (m.isMage) {
         if (d > 215) {
-          m.x += (dx / d) * m.speed * dt;
-          m.y += (dy / d) * m.speed * dt;
+          m.x += (dx / d) * m.speed * sDt;
+          m.y += (dy / d) * m.speed * sDt;
         } else if (d < 130) {
           m.x -= (dx / d) * m.speed * 0.65 * dt;
           m.y -= (dy / d) * m.speed * 0.65 * dt;
@@ -4288,8 +4335,8 @@
           });
         }
       } else {
-        m.x += (dx / d) * m.speed * dt;
-        m.y += (dy / d) * m.speed * dt;
+        m.x += (dx / d) * m.speed * sDt;
+        m.y += (dy / d) * m.speed * sDt;
         if (m.isBoss) {
           // Raid Boss Skill 1: Themed fan barrage (3 -> 5 -> Final 7 orbs!)
           m.bossBoltCd = (m.bossBoltCd ?? 2.2) - dt;
@@ -4758,6 +4805,31 @@
           }
           ctx.translate(player.x, player.y + bob);
           ctx.scale(player.facing, 1);
+          // Archangel Wings flapping behind character!
+          if (gLv("angel_wing") > 0) {
+            const flap = Math.sin(now * 0.011) * 5;
+            ctx.save();
+            ctx.globalAlpha = 0.92;
+            const wg = ctx.createRadialGradient(-6, -24, 2, -6, -24, 28);
+            wg.addColorStop(0, "rgba(233, 213, 255, 0.95)");
+            wg.addColorStop(0.55, "rgba(192, 132, 252, 0.55)");
+            wg.addColorStop(1, "rgba(168, 85, 247, 0)");
+            ctx.fillStyle = wg;
+            ctx.beginPath(); ctx.arc(-6, -24, 28, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#faf5ff";
+            ctx.strokeStyle = "#c084fc";
+            ctx.lineWidth = 1.6;
+            for (const dir of [-1, 1]) {
+              ctx.beginPath();
+              ctx.moveTo(-4 + dir * 2, -24);
+              ctx.quadraticCurveTo(dir * 24, -44 + flap, dir * 32, -24 + flap * 0.6);
+              ctx.quadraticCurveTo(dir * 22, -16 + flap * 0.3, -4 + dir * 2, -16);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
           ctx.drawImage(im, -dw / 2, -dh + 6, dw, dh);
           ctx.restore();
         }
@@ -5228,6 +5300,78 @@
       if (ctx.roundRect) ctx.roundRect(mmX, mmY, mmSize, mmSize, 10);
       else ctx.rect(mmX, mmY, mmSize, mmSize);
       ctx.stroke();
+
+      // Subtle cyan Time Slow aura border when ON
+      if (window._slowOn && gLv("time_slow") > 0) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(34, 211, 238, ${(0.35 + Math.sin(now * 0.008) * 0.12).toFixed(2)})`;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(0, 0, VW, VH);
+        ctx.restore();
+      }
+
+      // In-game Right: Live Players list directly under minimap
+      const liveArr = (window._lastLiveActive || []).slice(0, 5);
+      if (liveArr.length) {
+        const lx = mmX, ly = mmY + mmSize + 6;
+        const lh = 16 + liveArr.length * 13;
+        ctx.save();
+        ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.42)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(lx, ly, mmSize, lh, 7);
+        else ctx.rect(lx, ly, mmSize, lh);
+        ctx.fill(); ctx.stroke();
+        ctx.font = `900 9px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#4ade80";
+        ctx.fillText(`● 동접 ${(window._lastLiveActive || []).length}명`, lx + 6, ly + 11);
+        ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
+        liveArr.forEach((p, idx) => {
+          const nm = String(p.nick || "익명").slice(0, 5);
+          const tm = `${Math.floor((p.time || 0) / 60)}:${String(Math.floor((p.time || 0) % 60)).padStart(2, "0")}`;
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillText(`${nm} L${p.lv || 1}`, lx + 5, ly + 23 + idx * 13);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(tm, lx + mmSize - 5, ly + 23 + idx * 13);
+          ctx.textAlign = "left";
+        });
+        ctx.restore();
+      }
+
+      // In-game Left: Overall TOP 3 leaderboard
+      const top3 = (window._lastRanks || []).slice(0, 3);
+      if (top3.length) {
+        const tx = 10, ty = 108, tw = 114;
+        const th = 16 + top3.length * 14;
+        ctx.save();
+        ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.42)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(tx, ty, tw, th, 7);
+        else ctx.rect(tx, ty, tw, th);
+        ctx.fill(); ctx.stroke();
+        ctx.font = `900 9px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#fde047";
+        ctx.fillText("🏆 TOP 3", tx + 6, ty + 11);
+        const meds = ["🥇", "🥈", "🥉"];
+        ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
+        top3.forEach((r, idx) => {
+          const nm = String(r.playerName || r.charName || "익명").slice(0, 5);
+          const tm = `${Math.floor((r.time || 0) / 60)}:${String(Math.floor((r.time || 0) % 60)).padStart(2, "0")}`;
+          ctx.fillStyle = idx === 0 ? "#fef08a" : (idx === 1 ? "#e2e8f0" : "#fdba74");
+          ctx.fillText(`${meds[idx]} ${nm}`, tx + 5, ty + 24 + idx * 14);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText(tm, tx + tw - 5, ty + 24 + idx * 14);
+          ctx.textAlign = "left";
+        });
+        ctx.restore();
+      }
       ctx.restore();
     }
   }
@@ -5421,6 +5565,10 @@
         fetchSideRanks(window._rankMode);
       }
     });
+  });
+
+  document.getElementById("slowToggleBtn")?.addEventListener("click", () => {
+    window._slowOn = !window._slowOn;
   });
 
   document.getElementById("openFbBtn")?.addEventListener("click", () => {
