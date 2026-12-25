@@ -1071,7 +1071,7 @@
 
 <script>
 (() => {
-  const RANK_KEY = "wizard_survivor_top5_v1";
+  const RANK_KEY = "wizard_survivor_top5_v2";
   const app = document.getElementById("app");
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 105;
+  const APP_VER = 106;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1220,8 +1220,7 @@
       const res = await fetch(FB_RANKS_URL, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      if (!data || typeof data !== "object") return;
-      const list = sortTop5(Object.values(data));
+      const list = (!data || typeof data !== "object") ? [] : sortTop5(Object.values(data));
       try { localStorage.setItem(RANK_KEY, JSON.stringify(list)); } catch (e) {}
       for (const tid of targetIds) renderRankList(tid, list);
     } catch (e) {}
