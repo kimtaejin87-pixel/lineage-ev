@@ -900,6 +900,7 @@
     ghost: "./assets/ws/ghost.png",
     armed_skel: "./assets/ws/armed_skel.png",
     yeti: "./assets/ws/yeti.png",
+    zombie_dragon: "./assets/ws/zombie_dragon.png",
     goldGoblin: "./assets/ws/gold_goblin.png",
     chest: "./assets/ws/chest.png",
     boss: "./assets/ws/boss.png",
@@ -915,7 +916,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 72;
+  const APP_VER = 73;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1127,19 +1128,21 @@
     { name: "오만한 탑 4층", mob: "skel",         tint: "rgba(58, 42, 18, 0.22)",  wallTop: "#57534e", wallMid: "#292524" },
     { name: "상한 탑 8층",   mob: "armed_skel",   tint: "rgba(74, 28, 16, 0.28)",  wallTop: "#7c2d12", wallMid: "#431407" },
     { name: "오만한 탑 6층", mob: "zombie",       tint: "rgba(22, 54, 24, 0.34)",  wallTop: "#365314", wallMid: "#1a2e05" },
-    { name: "얼음동굴",      mob: "yeti",         tint: "rgba(56, 150, 210, 0.32)", wallTop: "#7dd3fc", wallMid: "#0c4a6e" },
+    { name: "얼음동굴",      mob: "yeti",          tint: "rgba(56, 150, 210, 0.32)", wallTop: "#7dd3fc", wallMid: "#0c4a6e" },
+    { name: "오만한 탑 9층", mob: "zombie_dragon", tint: "rgba(110, 12, 24, 0.42)",  wallTop: "#dc2626", wallMid: "#450a0a" },
   ];
-  const curStageIdx = () => Math.min(4, Math.floor(elapsed / 180));
+  const curStageIdx = () => Math.min(5, Math.floor(elapsed / 180));
   const curStage = () => STAGES[curStageIdx()];
   let lastStageIdx = -1;
 
-  // Boss schedule: 3, 6, 9, 12 min themed mini-bosses + 15 min final boss
+  // Boss schedule: 3, 6, 9, 12, 15 min themed mini-bosses + 18 min final boss (좀비드래곤킹!)
   const BOSS_SCHEDULE = [
-    { time: 180, hp: 10,   name: "지하감옥의 원혼",        stage: 0, final: false },
-    { time: 360, hp: 30,   name: "오만한 탑 4층 해골 기사", stage: 1, final: false },
-    { time: 540, hp: 100,  name: "상한 탑 8층 처형인",     stage: 2, final: false },
-    { time: 720, hp: 300,  name: "오만한 탑 6층 부패의 군주", stage: 3, final: false },
-    { time: 900, hp: 1500, name: "얼음동굴의 여왕",        stage: 4, final: true },
+    { time: 180,  hp: 10,   name: "지하감옥의 원혼",          stage: 0, final: false },
+    { time: 360,  hp: 30,   name: "오만한 탑 4층 해골 기사",   stage: 1, final: false },
+    { time: 540,  hp: 100,  name: "상한 탑 8층 처형인",       stage: 2, final: false },
+    { time: 720,  hp: 300,  name: "오만한 탑 6층 부패의 군주", stage: 3, final: false },
+    { time: 900,  hp: 1200, name: "얼음동굴의 여왕",          stage: 4, final: false },
+    { time: 1080, hp: 3000, name: "좀비드래곤킹",             stage: 5, final: true  },
   ];
 
   // Dark, heavy, eerie Gothic Web Audio SFX
@@ -2030,7 +2033,7 @@
           // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
           if (Math.random() < 0.22) {
             const stIdx = Math.min(4, Math.floor(elapsed / 180));
-            const ranges = [[3, 6], [5, 10], [8, 15], [12, 22], [18, 30]];
+            const ranges = [[3, 6], [5, 10], [8, 15], [12, 22], [18, 30], [26, 42]];
             const [lo, hi] = ranges[stIdx];
             const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
             if (drops.length >= 45) drops.shift();
@@ -2776,7 +2779,7 @@
         if (m.shootCd <= 0 && d < 420) {
           m.shootCd = 2.4;
           const bspd = 195;
-          const bCols = ["#38bdf8", "#c084fc", "#fb923c", "#4ade80", "#bae6fd"];
+          const bCols = ["#38bdf8", "#c084fc", "#fb923c", "#4ade80", "#bae6fd", "#ef4444"];
           ebolts.push({
             x: m.x, y: m.y - 18,
             vx: (dx / d) * bspd,
@@ -2792,14 +2795,14 @@
           // Raid Boss Skill 1: Themed fan barrage (3 -> 5 -> Final 7 orbs!)
           m.bossBoltCd = (m.bossBoltCd ?? 2.2) - dt;
           if (m.bossBoltCd <= 0 && d < 560) {
-            m.bossBoltCd = m.isFinal ? 1.6 : (m.stageTheme >= 3 ? 2.4 : 3.2);
+            m.bossBoltCd = m.isFinal ? 1.3 : (m.stageTheme >= 4 ? 1.7 : (m.stageTheme >= 3 ? 2.4 : 3.2));
             const ti = m.stageTheme ?? 0;
-            const bCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd"];
+            const bCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd", "#ef4444"];
             const col = bCols[ti] || "#f87171";
-            const cnt = m.isFinal ? 7 : ti >= 2 ? 5 : 3;
+            const cnt = m.isFinal ? 9 : ti >= 4 ? 7 : ti >= 2 ? 5 : 3;
             const baseAng = Math.atan2(dy, dx);
             const spread = 0.22;
-            const bspd = m.isFinal ? 245 : 215;
+            const bspd = m.isFinal ? 265 : (ti >= 4 ? 240 : 215);
             for (let bi = 0; bi < cnt; bi++) {
               const ang = baseAng + (bi - (cnt - 1) / 2) * spread;
               ebolts.push({
@@ -2816,10 +2819,10 @@
           // Raid Boss Skill 2: Blink/Dash leap toward player (safe >= 105px gap so it's intense & fair!)
           m.bossDashCd = (m.bossDashCd ?? 4.8) - dt;
           if (m.bossDashCd <= 0 && d > 165 && d < 620) {
-            m.bossDashCd = m.isFinal ? 3.0 : (m.stageTheme >= 3 ? 4.5 : 6.0);
-            const step = Math.min(m.isFinal ? 165 : 130, d - 105);
+            m.bossDashCd = m.isFinal ? 2.6 : (m.stageTheme >= 4 ? 3.2 : (m.stageTheme >= 3 ? 4.5 : 6.0));
+            const step = Math.min(m.isFinal ? 180 : (m.stageTheme >= 4 ? 160 : 130), d - 105);
             const ti = m.stageTheme ?? 0;
-            const dCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd"];
+            const dCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd", "#ef4444"];
             const dCol = dCols[ti] || "#fde047";
             pops.push({ ring: true, x: m.x, y: m.y - 20, r: 10, maxR: 46, life: 0.28, maxLife: 0.28, color: dCol });
             m.x += (dx / d) * step;
@@ -3210,6 +3213,7 @@
               "hue-rotate(-22deg) saturate(1.8) brightness(1.15)",
               "hue-rotate(92deg) saturate(2.1) brightness(1.1)",
               "hue-rotate(175deg) saturate(2.2) brightness(1.55)",
+              "hue-rotate(-35deg) saturate(2.6) contrast(1.25) brightness(1.18)",
             ];
             const ti = m.stageTheme ?? 0;
             drawIm = getBakedSprite(m.kind, bFilters[ti] || bFilters[0], `${m.kind}_boss_${ti}`) || im;
@@ -3225,6 +3229,7 @@
               : m.stageTheme === 2 ? "rgba(249,115,22,0.42)"
               : m.stageTheme === 3 ? "rgba(74,222,128,0.42)"
               : m.stageTheme === 4 ? "rgba(125,211,252,0.58)"
+              : m.stageTheme === 5 ? "rgba(239,68,68,0.72)"
               : "rgba(248,113,113,0.42)";
             const bg = ctx.createRadialGradient(m.x, m.y - 28, 6, m.x, m.y - 28, 48);
             bg.addColorStop(0, bCol);
