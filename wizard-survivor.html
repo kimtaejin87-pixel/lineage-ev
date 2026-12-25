@@ -1030,10 +1030,11 @@
         <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:12px;">💰 보유 골드: <span id="titleGoldAmt">0</span>G</div>
         <div id="myWeeklyBar" style="width:100%;margin:0;padding:4px 0 0;border:none;border-top:1px solid rgba(51,65,85,0.65);background:transparent;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.3;"></div>
       </div>
-      <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
-        <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:11.5px;padding:8px 4px;border-radius:9px;">🎒 장비</button>
-        <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:11.5px;padding:8px 4px;border-radius:9px;">🌳 스킬</button>
-        <button class="tree-open-btn" id="openFbBtn" type="button" style="flex:1;font-size:11.5px;padding:8px 4px;border-radius:9px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;">📝 한줄평</button>
+      <div style="display:flex;gap:5px;width:100%;margin-top:6px;">
+        <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:11px;padding:8px 2px;border-radius:9px;">🎒 장비</button>
+        <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:11px;padding:8px 2px;border-radius:9px;">🌳 스킬</button>
+        <button class="tree-open-btn" id="openFbBtn" type="button" style="flex:1;font-size:11px;padding:8px 2px;border-radius:9px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;">📝 한줄평</button>
+        <button class="tree-open-btn" id="openPatchBtn" type="button" style="flex:1;font-size:11px;padding:8px 2px;border-radius:9px;background:linear-gradient(180deg,#3b0764,#0f172a);border-color:#c084fc;color:#f3e8ff;">📋 패치</button>
       </div>
       <div class="rank-box">
         <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
@@ -1056,6 +1057,36 @@
       </div>
       <a href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:7px 10px;border-radius:10px;border:1px solid rgba(254,229,0,0.55);background:rgba(254,229,0,0.10);color:#fef08a;font-size:11px;font-weight:800;text-decoration:none;box-sizing:border-box;">🍬 개발자에게 사탕 100원 사주기 (카카오페이)</a>
       <div class="title-hint">화면 터치 드래그로 이동 (PC: 방향키 / WASD)</div>
+    </div>
+  </div>
+
+  <!-- Patch Notes Modal -->
+  <div class="overlay" id="patchScreen" style="z-index:92;">
+    <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
+      <button id="closePatchBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div style="font-size:16px;font-weight:900;color:#e9d5ff;text-align:center;">📋 패치노트</div>
+      <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(192,132,252,0.45);background:rgba(15,23,42,0.92);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#f3e8ff;margin-bottom:4px;"><span>v181~v182 · 대규모 밸런스</span><span style="color:#c084fc;font-size:10.5px;">2026-12-26</span></div>
+          <div style="color:#cbd5e1;">• 신발 개편: 마법사 +10% · 아이오니아 -30% · 광전사/신속 +30% · 헤르메스 +20%<br>• 스킬: 체인턴 3~33명 · 타임슬로우 Lv.50 해금(만렙10, 50→80%, 페널티 -20%/s)<br>• 대천사의 날개 만렙20(+1.0/s) · 텔레키네시스 만렙15(464px)<br>• 분주한도서관(미러)·권진아(스톱) 쿨 100초→50초<br>• 후반 골드·조각 드랍 1/3 조정 / 뽑기 비용 10배 + 1000연뽑 추가<br>• 템 드랍 영웅+ 전용 (보스 10/1/0.1%, 일반 1만/10만/100만)</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid #334155;background:rgba(15,23,42,0.88);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#f8fafc;margin-bottom:4px;"><span>v178~v180 · UI 정리 & 랭킹 표시</span><span style="color:#94a3b8;font-size:10.5px;">2026-12-26</span></div>
+          <div style="color:#cbd5e1;">• 타이틀 골드·티어·총 랭킹·주간 기록 통합 카드 정리<br>• 장비 랭킹 불필요한 10/10부위 문구 제거</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid #334155;background:rgba(15,23,42,0.88);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#f8fafc;margin-bottom:4px;"><span>v170~v177 · 주간 랭킹 & 8티어</span><span style="color:#94a3b8;font-size:10.5px;">2026-12-26</span></div>
+          <div style="color:#cbd5e1;">• 주간 순위표(일~토) & 👑 랭킹 포인트 합산 탭<br>• 8티어 피라미드(챌린저~아이언) 및 인게임 닉네임 앞 티어 배지<br>• 영구 스킬트리 비용 10배 상향</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid #334155;background:rgba(15,23,42,0.88);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#f8fafc;margin-bottom:4px;"><span>v162~v168 · 채팅 & 버그 수정</span><span style="color:#94a3b8;font-size:10.5px;">2026-12-26</span></div>
+          <div style="color:#cbd5e1;">• 실시간 전체채팅 & 접속 인원, 미설정 닉네임 회색 Guest 통일<br>• 갑옷 루팅 정지 버그·모바일 조이스틱 먹통 버그 수정<br>• 카카오페이 100원 사탕 후원 버튼 추가</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid #334155;background:rgba(15,23,42,0.88);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#f8fafc;margin-bottom:4px;"><span>v153~v154 · 광장 맵 & 신규 스킬</span><span style="color:#94a3b8;font-size:10.5px;">2026-12-25</span></div>
+          <div style="color:#cbd5e1;">• 초대형 광장 + 15종 던전 미로 맵 개편<br>• 신규 스킬 대천사의 날개 · 타임 슬로우 추가<br>• 인게임 좌상단 TOP 3 & 미니맵 하단 동접자 표시</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1215,7 +1246,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 181;
+  const APP_VER = 182;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5944,6 +5975,13 @@
     } catch (e) {
       if (stEl) stEl.textContent = "등록 실패 — 잠시 후 다시 시도해 주세요.";
     }
+  });
+
+  document.getElementById("openPatchBtn")?.addEventListener("click", () => {
+    document.getElementById("patchScreen")?.classList.add("open");
+  });
+  document.getElementById("closePatchBtn")?.addEventListener("click", () => {
+    document.getElementById("patchScreen")?.classList.remove("open");
   });
 
   requestAnimationFrame(loop);
