@@ -1026,15 +1026,17 @@
         <button class="load-pin-btn" id="loadSaveBtn" type="button">불러오기</button>
       </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
+      <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
+        <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🎒 장비</button>
+        <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🌳 스킬</button>
+      </div>
       <div style="width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid #334155;background:rgba(15,23,42,0.88);display:flex;flex-direction:column;gap:4px;box-sizing:border-box;">
         <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:12px;">💰 보유 골드: <span id="titleGoldAmt">0</span>G</div>
         <div id="myWeeklyBar" style="width:100%;margin:0;padding:4px 0 0;border:none;border-top:1px solid rgba(51,65,85,0.65);background:transparent;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.3;"></div>
       </div>
-      <div style="display:flex;gap:5px;width:100%;margin-top:6px;">
-        <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:11px;padding:8px 2px;border-radius:9px;">🎒 장비</button>
-        <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:11px;padding:8px 2px;border-radius:9px;">🌳 스킬</button>
-        <button class="tree-open-btn" id="openFbBtn" type="button" style="flex:1;font-size:11px;padding:8px 2px;border-radius:9px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;">📝 한줄평</button>
-        <button class="tree-open-btn" id="openPatchBtn" type="button" style="flex:1;font-size:11px;padding:8px 2px;border-radius:9px;background:linear-gradient(180deg,#3b0764,#0f172a);border-color:#c084fc;color:#f3e8ff;">📋 패치</button>
+      <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
+        <button class="tree-open-btn" id="openFbBtn" type="button" style="flex:1;font-size:11.5px;padding:7px 4px;border-radius:9px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;">📝 한줄평</button>
+        <button class="tree-open-btn" id="openPatchBtn" type="button" style="flex:1;font-size:11.5px;padding:7px 4px;border-radius:9px;background:linear-gradient(180deg,#3b0764,#0f172a);border-color:#c084fc;color:#f3e8ff;">📋 패치</button>
       </div>
       <div class="rank-box">
         <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
@@ -1242,7 +1244,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 184;
+  const APP_VER = 185;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
