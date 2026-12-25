@@ -915,7 +915,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 70;
+  const APP_VER = 71;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -954,6 +954,7 @@
           }
         }
       }
+      total += 37; // seed prior 37 uncounted runs (43 ranks - 6 tracked plays)
       const el = document.getElementById("playCountTxt");
       if (el) el.textContent = `TODAY ${today.toLocaleString()} · TOTAL ${total.toLocaleString()}`;
     } catch (e) {}
