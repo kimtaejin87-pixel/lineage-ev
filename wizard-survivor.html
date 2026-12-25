@@ -1212,7 +1212,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 174;
+  const APP_VER = 175;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2037,7 +2037,7 @@
   let meta = { gold: 0, nodes: {}, inv: {}, equipped: {} };
   let selInvKey = null;
   const pmLv = id => (meta.nodes && meta.nodes[id]) || 0;
-  const nodeCost = (n, curLv) => n.keystone ? n.baseCost : n.baseCost * (curLv + 1);
+  const nodeCost = (n, curLv) => (n.keystone ? n.baseCost : n.baseCost * (curLv + 1)) * 10;
   const eqTier = slotId => (meta.equipped && typeof meta.equipped[slotId] === "number") ? meta.equipped[slotId] : -1;
   const eqVal = slotId => {
     const t = eqTier(slotId);
