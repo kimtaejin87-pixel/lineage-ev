@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 94;
+  const APP_VER = 95;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2213,7 +2213,9 @@
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
-  const expNeed = level => Math.floor(4 + (level - 1) * 2.0 + Math.pow(level - 1, 1.12) * 0.45);
+  const expNeed = level => level <= 15
+    ? Math.floor(3.5 + (level - 1) * 1.6)
+    : Math.floor(26 + (level - 15) * 5.2 + Math.pow(level - 15, 1.38) * 1.15);
 
   function showToast(msg) {
     const el = document.getElementById("toast");
@@ -2863,8 +2865,8 @@
             if (drops.length >= 45) drops.shift();
             drops.push({ type: "frag", amt, x: mx + (Math.random() - 0.5) * 14, y: my + (Math.random() - 0.5) * 10, bob: Math.random() * 6.28 });
           }
-          // 1% chance to drop a red Skill Book on ground!
-          if (Math.random() < 0.01) {
+          // 0.25% chance to drop a red Skill Book on ground (tightened so books stay exciting!)
+          if (Math.random() < 0.0025) {
             if (drops.length >= 48) drops.shift();
             drops.push({ type: "book", x: mx + (Math.random() - 0.5) * 16, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 32, txt: "스킬북 드랍!", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 13 });
@@ -3467,7 +3469,8 @@
     // Pause regular mob spawning while ANY boss (mini-boss or final boss) is alive!
     const hasBoss = mobs.some(m => m.isBoss);
     if (!hasBoss && elapsed >= nextPatternAt) {
-      nextPatternAt += 45;
+      const waveGap = mins >= 12 ? 22 : mins >= 6 ? 35 : 50;
+      nextPatternAt = elapsed + waveGap;
       spawnWavePattern();
     }
     if (!hasBoss && elapsed >= nextMageAt) {
