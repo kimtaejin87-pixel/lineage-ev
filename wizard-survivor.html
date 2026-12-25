@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 118;
+  const APP_VER = 119;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2293,7 +2293,7 @@
   let kingTuCd = 0; // map-wide ultimate Turn Undead
   let sigSpellCd = 0; // 100s cooldown character signature spell
   let stopTimer = 0;  // 권진아: 5s time stop
-  let barrierTimer = 0; // 애: 7s absolute barrier invulnerability
+  let barrierTimer = 0; // 애: 5s absolute barrier invulnerability
   let mirrorTimer = 0;  // 분주한도서관: 5s 3-clone mirror image
   let autoSig = localStorage.getItem("ws_auto_sig") === "1";
   let autoKing = localStorage.getItem("ws_auto_king") === "1";
@@ -3318,11 +3318,11 @@
       pops.push({ ring: true, x: player.x, y: player.y - 16, r: 16, maxR: 260, life: 0.45, maxLife: 0.45, color: "#a78bfa" });
       showToast("스톱!! (5초 정지)");
     } else {
-      // 애: 앱솔루트 배리어 (7초간 완전 무적!)
-      barrierTimer = 7.0;
-      invuln = Math.max(invuln, 7.0);
+      // 애: 앱솔루트 배리어 (5초간 완전 무적!)
+      barrierTimer = 5.0;
+      invuln = Math.max(invuln, 5.0);
       pops.push({ ring: true, x: player.x, y: player.y - 16, r: 12, maxR: 88, life: 0.42, maxLife: 0.42, color: "#e9d5ff" });
-      showToast("앱솔루트 배리어!! (7초 무적)");
+      showToast("앱솔루트 배리어!! (5초 무적)");
     }
     syncHUD();
   }
