@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 127;
+  const APP_VER = 128;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2294,7 +2294,7 @@
   let lasers = [];  // wall-piercing straight laser telegraphs & beams
   let nextLaserAt = 360; // starts at 6:00 (360s)
   let blackHoles = []; // 안식의 블랙홀 (unlocked after chain_turn Lv.50!)
-  let blackHoleCd = 4.0;
+  let blackHoleCd = 0.6;
   let nextGoblinCheck = 60;
   let kingTuCd = 0; // map-wide ultimate Turn Undead
   let sigSpellCd = 0; // 100s cooldown character signature spell
@@ -2402,7 +2402,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 4.0; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -3790,20 +3790,20 @@
       if (blackHoleCd <= 0) {
         const bhCnt = 1 + Math.floor(((bhLv - 1) / 29) * 4);       // Lv.1: 1 -> Lv.30: 5
         const maxScale = 1 + Math.floor(((bhLv - 1) / 29) * 9);    // Lv.1: 1 -> Lv.30: 10
-        blackHoleCd = Math.max(5.5, 9.5 - ((bhLv - 1) / 29) * 4.0);
+        blackHoleCd = Math.max(2.4, 4.2 - ((bhLv - 1) / 29) * 1.8);
         for (let k = 0; k < bhCnt; k++) {
           const ang = (Math.PI * 2 * k) / bhCnt + (Math.random() - 0.5) * 0.7;
-          const dist = 90 + Math.random() * 170;
+          const dist = 95 + Math.random() * 190;
           const sc = 1 + Math.floor(Math.random() * maxScale);     // 1 ~ maxScale (random!)
           blackHoles.push({
             x: player.x + Math.cos(ang) * dist,
             y: player.y + Math.sin(ang) * dist,
-            r: 22 + sc * 12, // 34px ~ 142px
+            r: 40 + sc * 24, // 64px ~ 280px!
             scale: sc,
-            life: 2.8,
-            maxLife: 2.8,
+            life: 5.2,
+            maxLife: 5.2,
             rot: Math.random() * Math.PI * 2,
-            tickCd: 0.4,
+            tickCd: 0.35,
           });
         }
       }
@@ -3842,7 +3842,7 @@
           continue;
         }
         // Suck regular / ranged / laser undead into the black hole core!
-        const pullSpd = (145 + bh.scale * 16) * (1 + (1 - d / pullR) * 0.8);
+        const pullSpd = (220 + bh.scale * 28) * (1 + (1 - d / pullR) * 0.9);
         m.x += (dx / d) * pullSpd * dt;
         m.y += (dy / d) * pullSpd * dt;
         if (d < coreR) {
