@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 102;
+  const APP_VER = 103;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4010,6 +4010,11 @@
           ctx.save();
           if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52;
           if (player.hurtFlash > 0) ctx.filter = "brightness(2.2) sepia(1) hue-rotate(-50deg) saturate(4)";
+          else if (mode === "play" && maxHp > 0 && hp / maxHp <= 0.40) {
+            const danger = Math.min(1, (0.40 - hp / maxHp) / 0.30);
+            const pulse = 0.5 + 0.5 * Math.sin(now * (0.008 + danger * 0.012));
+            if (pulse > 0.35) ctx.filter = `sepia(${0.45 + danger * 0.5}) hue-rotate(-50deg) saturate(${2 + danger * 3}) brightness(${1.05 + pulse * 0.25})`;
+          }
           const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
           const dw = casting ? 60 : 46;
           const dh = 58;
@@ -4296,6 +4301,17 @@
       ctx.restore();
     }
     ctx.restore();
+    // Low-HP pulsing crimson heartbeat vignette!
+    if (mode === "play" && maxHp > 0 && hp / maxHp <= 0.40) {
+      const danger = Math.min(1, (0.40 - hp / maxHp) / 0.30);
+      const beat = 0.45 + 0.55 * Math.sin(now * (0.006 + danger * 0.01));
+      const alpha = (0.14 + danger * 0.26) * beat;
+      const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
+      vg.addColorStop(0, "rgba(220,38,38,0)");
+      vg.addColorStop(1, `rgba(220,38,38,${alpha.toFixed(3)})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, cw, ch);
+    }
   }
 
   let lastT = performance.now();
