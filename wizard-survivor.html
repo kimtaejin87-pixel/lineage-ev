@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 122;
+  const APP_VER = 123;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2289,6 +2289,8 @@
   let drops = [];   // ground drops: Talisman Fragment (green) & Skill Book (red)
   let ebolts = [];  // ranged Skeleton Mage dark-purple magic orbs
   let nextMageAt = 12;
+  let lasers = [];  // wall-piercing straight laser telegraphs & beams
+  let nextLaserAt = 360; // starts at 6:00 (360s)
   let nextGoblinCheck = 60;
   let kingTuCd = 0; // map-wide ultimate Turn Undead
   let sigSpellCd = 0; // 100s cooldown character signature spell
@@ -2378,9 +2380,9 @@
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
-  const expNeed = level => level <= 39
-    ? Math.floor(3.5 + (level - 1) * 1.8 + Math.pow(level - 1, 1.08) * 0.35)
-    : Math.floor(89 + (level - 39) * 9.5 + Math.pow(level - 39, 1.58) * 1.8);
+  const expNeed = level => level <= 20
+    ? Math.floor(3.5 + (level - 1) * 1.9 + Math.pow(level - 1, 1.12) * 0.40)
+    : Math.floor(51 + (level - 20) * 6.5 + Math.pow(level - 20, 1.48) * 1.35);
 
   function showToast(msg) {
     const el = document.getElementById("toast");
@@ -2396,7 +2398,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; nextMageAt = 12; nextLaserAt = 360; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -2583,6 +2585,27 @@
       hp: 1,
       maxHp: 1,
       exp: 2,
+      hitFlash: 0,
+      bobOff: Math.random() * Math.PI * 2,
+    });
+  }
+  function spawnLaserMob() {
+    const mins = elapsed / 60;
+    const ang = Math.random() * Math.PI * 2;
+    const dist = Math.max(VW, VH) * 0.56 + 44;
+    mobs.push({
+      id: nextId++,
+      kind: "skel",
+      isBoss: false,
+      isLaser: true,
+      laserCd: 2.2,
+      x: player.x + Math.cos(ang) * dist,
+      y: player.y + Math.sin(ang) * dist,
+      speed: 74 + Math.min(60, mins * 3.0),
+      radius: 19,
+      hp: 1,
+      maxHp: 1,
+      exp: 4,
       hitFlash: 0,
       bobOff: Math.random() * Math.PI * 2,
     });
@@ -3647,6 +3670,49 @@
       const mCnt = mins >= 18 ? (8 + Math.floor((mins - 18) / 3) * 2) : mins >= 15 ? 6 : mins >= 12 ? 4 : mins >= 6 ? 2 + (Math.random() < 0.5 ? 1 : 0) : 1;
       for (let k = 0; k < mCnt; k++) spawnSkelMage();
     }
+    if (mins >= 6 && elapsed >= nextLaserAt) {
+      const lGap = mins >= 18 ? 7 + Math.random() * 3 : mins >= 15 ? 9 + Math.random() * 5 : mins >= 12 ? 13 + Math.random() * 6 : 18 + Math.random() * 8;
+      nextLaserAt = elapsed + lGap;
+      const lCnt = mins >= 18 ? (4 + Math.floor((mins - 18) / 3)) : mins >= 15 ? 3 : mins >= 12 ? 2 : 1;
+      for (let k = 0; k < lCnt; k++) spawnLaserMob();
+    }
+    // Update wall-piercing straight laser telegraphs & beams
+    for (let i = lasers.length - 1; i >= 0; i--) {
+      const lz = lasers[i];
+      if (lz.phase === "tele") {
+        lz.t -= dt;
+        if (lz.t <= 0) {
+          lz.phase = "fire";
+          lz.t = 0.36;
+          lz.hit = false;
+          shake = Math.max(shake, 5);
+        }
+      } else {
+        lz.t -= dt;
+        if (!lz.hit && invuln <= 0) {
+          const ax = lz.x, ay = lz.y;
+          const bx = lz.x + Math.cos(lz.ang) * lz.len, by = lz.y + Math.sin(lz.ang) * lz.len;
+          const vx = bx - ax, vy = by - ay;
+          const px = player.x - ax, py = (player.y - 16) - ay;
+          const lenSq = vx * vx + vy * vy || 1;
+          const proj = Math.max(0, Math.min(1, (px * vx + py * vy) / lenSq));
+          const distToLine = Math.hypot(px - vx * proj, py - vy * proj);
+          if (distToLine < 20) {
+            lz.hit = true;
+            const d = hitDmg();
+            hp = Math.max(0, Math.round((hp - d) * 100) / 100);
+            invuln = 0.9;
+            player.hurtFlash = 0.3;
+            shake = 10;
+            sfx.hurt();
+            texts.push({ x: player.x, y: player.y - 44, txt: `-${d} ♥`, color: dmgReduce() > 0 ? "#c084fc" : "#ff4d6d", life: 0.72, maxLife: 0.72, size: 16 });
+            syncHUD();
+            if (hp <= 0) { if (handleFatalHit()) return; }
+          }
+        }
+        if (lz.t <= 0) lasers.splice(i, 1);
+      }
+    }
     // Golden Goblin check: every 60s, 33% chance (~5 per 15-min run!)
     if (elapsed >= nextGoblinCheck) {
       nextGoblinCheck = elapsed + 60;
@@ -3760,6 +3826,20 @@
         const ry = fx * Math.sin(wob) + fy * Math.cos(wob);
         m.x += rx * m.speed * dt;
         m.y += ry * m.speed * dt;
+      } else if (m.isLaser) {
+        if (d > 260) {
+          m.x += (dx / d) * m.speed * dt;
+          m.y += (dy / d) * m.speed * dt;
+        } else if (d < 150) {
+          m.x -= (dx / d) * m.speed * 0.55 * dt;
+          m.y -= (dy / d) * m.speed * 0.55 * dt;
+        }
+        m.laserCd -= dt;
+        if (m.laserCd <= 0 && d < 560) {
+          const ang = Math.atan2((player.y - 16) - (m.y - 18), player.x - m.x);
+          lasers.push({ x: m.x, y: m.y - 18, ang, len: 1200, phase: "tele", t: 1.15, maxTele: 1.15, hit: false });
+          m.laserCd = 4.2 + Math.random() * 1.6;
+        }
       } else if (m.isMage) {
         if (d > 215) {
           m.x += (dx / d) * m.speed * dt;
@@ -4219,6 +4299,8 @@
           let drawIm = im;
           if (m.hitFlash > 0) {
             drawIm = getBakedSprite(m.kind, "brightness(3)", `${m.kind}_flash`) || im;
+          } else if (m.isLaser) {
+            drawIm = getBakedSprite(m.kind, "hue-rotate(-30deg) saturate(3.2) brightness(1.25)", `${m.kind}_laser`) || im;
           } else if (m.isMage) {
             drawIm = getBakedSprite(m.kind, "hue-rotate(240deg) saturate(2.6) brightness(1.15)", `${m.kind}_mage`) || im;
           } else if (sp === "ghost") {
@@ -4235,7 +4317,13 @@
             const ti = m.stageTheme ?? 0;
             drawIm = getBakedSprite(m.kind, bFilters[ti] || bFilters[0], `${m.kind}_boss_${ti}`) || im;
           }
-          if (m.isMage) {
+          if (m.isLaser) {
+            const lg = ctx.createRadialGradient(m.x, m.y - 20, 4, m.x, m.y - 20, 34);
+            lg.addColorStop(0, "rgba(255, 65, 95, 0.52)");
+            lg.addColorStop(1, "rgba(220, 38, 38, 0)");
+            ctx.fillStyle = lg;
+            ctx.beginPath(); ctx.arc(m.x, m.y - 20, 34, 0, Math.PI * 2); ctx.fill();
+          } else if (m.isMage) {
             const mg = ctx.createRadialGradient(m.x, m.y - 20, 4, m.x, m.y - 20, 30);
             mg.addColorStop(0, "rgba(192, 132, 252, 0.42)");
             mg.addColorStop(1, "rgba(147, 51, 234, 0)");
@@ -4273,6 +4361,37 @@
       ctx.beginPath(); ctx.arc(b.x, b.y, 13, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Draw wall-piercing straight laser telegraphs & beams (on top of walls!)
+    for (const lz of lasers) {
+      const ex = lz.x + Math.cos(lz.ang) * lz.len;
+      const ey = lz.y + Math.sin(lz.ang) * lz.len;
+      ctx.save();
+      if (lz.phase === "tele") {
+        const prog = 1 - Math.max(0, lz.t / lz.maxTele);
+        const blink = 0.45 + 0.55 * Math.abs(Math.sin(prog * Math.PI * 8));
+        ctx.strokeStyle = `rgba(255, 55, 85, ${(0.35 + prog * 0.55) * blink})`;
+        ctx.lineWidth = 2 + prog * 4;
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = `rgba(255, 110, 130, ${0.5 + prog * 0.5})`;
+        ctx.beginPath(); ctx.arc(lz.x, lz.y, 6 + prog * 6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const a = Math.max(0, lz.t / 0.36);
+        ctx.lineCap = "round";
+        ctx.strokeStyle = `rgba(239, 68, 68, ${a * 0.45})`;
+        ctx.lineWidth = 34 * a + 10;
+        ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 90, 110, ${a * 0.9})`;
+        ctx.lineWidth = 18 * a + 4;
+        ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${a})`;
+        ctx.lineWidth = 7 * a + 2;
+        ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(ex, ey); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // Golden Coil Lines directly on monster body ("휘리릭 → 잠깐 텀 → 팡!")
