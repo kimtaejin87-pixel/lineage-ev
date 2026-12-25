@@ -1188,7 +1188,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 138;
+  const APP_VER = 139;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3066,17 +3066,17 @@
         } else if (m.isBoss) {
           texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
           const stIdx = m.stageTheme ?? 0;
-          const dropRates = [0.25, 0.35, 0.45, 0.60, 0.80, 1.00];
+          const dropRates = [0.05, 0.08, 0.12, 0.18, 0.25, 0.40];
           const rollGearTier = (si, fin) => {
             const r = Math.random();
-            if (fin || si >= 5) return r < 0.55 ? 3 : (r < 0.93 ? 4 : 5); // 영웅 55 / 전설 38 / 신화 7
+            if (fin || si >= 5) return r < 0.70 ? 3 : (r < 0.98 ? 4 : 5); // 영웅 70 / 전설 28 / 신화 2
             if (si === 4) return r < 0.50 ? 2 : (r < 0.90 ? 3 : 4);       // 희귀 50 / 영웅 40 / 전설 10
             if (si === 3) return r < 0.25 ? 1 : (r < 0.80 ? 2 : 3);       // 고급 25 / 희귀 55 / 영웅 20
             if (si === 2) return r < 0.55 ? 1 : (r < 0.90 ? 2 : 3);       // 고급 55 / 희귀 35 / 영웅 10
             if (si === 1) return r < 0.40 ? 0 : (r < 0.85 ? 1 : 2);       // 일반 40 / 고급 45 / 희귀 15
             return r < 0.65 ? 0 : 1;                                      // 일반 65 / 고급 35
           };
-          const dropCh = m.isFinal ? 1.0 : (dropRates[Math.min(5, stIdx)] || 0.25);
+          const dropCh = m.isFinal ? 0.40 : (dropRates[Math.min(5, stIdx)] || 0.05);
           if (Math.random() < dropCh) {
             const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
             const tr = rollGearTier(stIdx, m.isFinal);
