@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 96;
+  const APP_VER = 97;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3466,14 +3466,13 @@
     const spawnGap = mins < 3
       ? Math.max(0.46, 0.86 - mins * 0.12)
       : Math.max(0.08, (0.56 - mins * 0.028) / df.spawnMul);
-    // Pause regular mob spawning while ANY boss (mini-boss or final boss) is alive!
-    const hasBoss = mobs.some(m => m.isBoss);
-    if (!hasBoss && elapsed >= nextPatternAt) {
+    // Keep regular mobs, surround waves, and ranged mages spawning even during boss fights!
+    if (elapsed >= nextPatternAt) {
       const waveGap = mins >= 12 ? 22 : mins >= 6 ? 35 : 50;
       nextPatternAt = elapsed + waveGap;
       spawnWavePattern();
     }
-    if (!hasBoss && elapsed >= nextMageAt) {
+    if (elapsed >= nextMageAt) {
       nextMageAt = elapsed + 10 + Math.random() * 10; // every 10~20 seconds
       const mCnt = mins >= 12 ? 3 : mins >= 6 ? 2 : 1;
       for (let k = 0; k < mCnt; k++) spawnSkelMage();
@@ -3486,7 +3485,7 @@
       }
     }
     spawnTimer -= dt;
-    if (!hasBoss && spawnTimer <= 0 && mobs.length < maxMobs) {
+    if (spawnTimer <= 0 && mobs.length < maxMobs) {
       const burstCount = mins >= 12 ? 5 : mins >= 9 ? 4 : mins >= 6 ? 3 : mins >= 3 ? 3 : 2;
       for (let i = 0; i < burstCount && mobs.length < maxMobs; i++) spawnRegular();
       spawnTimer = spawnGap;
