@@ -896,6 +896,7 @@
     ghost: "./assets/ws/ghost.png",
     armed_skel: "./assets/ws/armed_skel.png",
     yeti: "./assets/ws/yeti.png",
+    goldGoblin: "./assets/ws/gold_goblin.png",
     boss: "./assets/ws/boss.png",
   };
   let floorPattern = null;
@@ -1267,6 +1268,7 @@
   let drops = [];   // ground drops: Talisman Fragment (green) & Skill Book (red)
   let ebolts = [];  // ranged Skeleton Mage dark-purple magic orbs
   let nextMageAt = 12;
+  let nextGoblinCheck = 60;
   let kingTuCd = 0; // map-wide ultimate Turn Undead
   let sigSpellCd = 0; // 100s cooldown character signature spell
   let stopTimer = 0;  // 권진아: 5s time stop
@@ -1369,7 +1371,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; nextMageAt = 12; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -1553,6 +1555,30 @@
       hitFlash: 0,
       bobOff: Math.random() * Math.PI * 2,
     });
+  }
+  function spawnGoldGoblin() {
+    const ang = Math.random() * Math.PI * 2;
+    const dist = Math.max(VW, VH) * 0.42;
+    const gx = player.x + Math.cos(ang) * dist;
+    const gy = player.y + Math.sin(ang) * dist;
+    mobs.push({
+      id: nextId++,
+      kind: "goldGoblin",
+      isBoss: false,
+      isGoblin: true,
+      despawnT: 18,
+      x: gx, y: gy,
+      speed: 118,
+      radius: 19,
+      hp: 3,
+      maxHp: 3,
+      exp: 6,
+      hitFlash: 0,
+      bobOff: Math.random() * Math.PI * 2,
+    });
+    pops.push({ ring: true, x: gx, y: gy - 16, r: 10, maxR: 62, life: 0.48, maxLife: 0.48, color: "#fde047" });
+    sfx.lvup();
+    showToast("💰 황금 고블린 출현!! (18초)");
   }
   function spawnBoss(cfg) {
     const ang = Math.random() * Math.PI * 2;
@@ -1843,7 +1869,32 @@
         const mx = m.x, my = m.y, mid = m.id;
         mobs.splice(idx, 1);
         kills++;
-        if (m.isBoss) {
+        if (m.isGoblin) {
+          // Jackpot loot shower!
+          sfx.clear();
+          shake = Math.max(shake, 8);
+          pops.push({ ring: true, x: mx, y: my - 18, r: 10, maxR: 78, life: 0.50, maxLife: 0.50, color: "#fde047" });
+          const totalFrags = 50 + Math.floor(Math.random() * 51); // 50~100 fragments!
+          const parts = 3;
+          let rem = totalFrags;
+          for (let p = 0; p < parts; p++) {
+            const amt = p === parts - 1 ? rem : Math.max(10, Math.floor(totalFrags / parts));
+            rem -= amt;
+            if (drops.length >= 48) drops.shift();
+            drops.push({ type: "frag", amt, x: mx + (Math.random() - 0.5) * 44, y: my + (Math.random() - 0.5) * 34, bob: Math.random() * 6.28 });
+          }
+          const books = Math.random() < 0.15 ? 3 : (Math.random() < 0.5 ? 2 : 1); // 1~2 (15% jackpot 3!)
+          for (let b = 0; b < books; b++) {
+            if (drops.length >= 52) drops.shift();
+            drops.push({ type: "book", x: mx + (Math.random() - 0.5) * 46, y: my + (Math.random() - 0.5) * 36, bob: Math.random() * 6.28 });
+          }
+          if (Math.random() < 0.50) {
+            if (potions.length >= 16) potions.shift();
+            potions.push({ x: mx + (Math.random() - 0.5) * 28, y: my + (Math.random() - 0.5) * 22, bob: Math.random() * 6.28 });
+          }
+          addExp(m.exp);
+          texts.push({ x: mx, y: my - 40, txt: `대박! 조각+${totalFrags} 북+${books}`, color: "#fde047", life: 1.25, maxLife: 1.25, size: 15 });
+        } else if (m.isBoss) {
           texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
           if (m.isFinal) {
             finishGame(true);
@@ -2447,6 +2498,13 @@
     }
     if (!hasBoss && elapsed >= nextMageAt) {
       nextMageAt = elapsed + 10 + Math.random() * 10; // every 10~20 seconds
+    }
+    // Golden Goblin check: every 60s, 33% chance (~5 per 15-min run!)
+    if (elapsed >= nextGoblinCheck) {
+      nextGoblinCheck = elapsed + 60;
+      if (!mobs.some(m => m.isGoblin) && Math.random() < 0.33) {
+        spawnGoldGoblin();
+      }
       spawnSkelMage();
     }
     spawnTimer -= dt;
@@ -2548,7 +2606,23 @@
       const dx = player.x - m.x;
       const dy = player.y - m.y;
       const d = Math.hypot(dx, dy) || 1;
-      if (m.isMage) {
+      if (m.isGoblin) {
+        m.despawnT -= dt;
+        if (m.despawnT <= 0) {
+          pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8, maxR: 50, life: 0.40, maxLife: 0.40, color: "#facc15" });
+          texts.push({ x: m.x, y: m.y - 36, txt: "도주!", color: "#fde047", life: 0.85, maxLife: 0.85, size: 14 });
+          mobs.splice(i, 1);
+          i--;
+          continue;
+        }
+        // Flee away from player with gentle wobble!
+        const wob = Math.sin(elapsed * 2.8 + m.bobOff) * 0.45;
+        const fx = -dx / d, fy = -dy / d;
+        const rx = fx * Math.cos(wob) - fy * Math.sin(wob);
+        const ry = fx * Math.sin(wob) + fy * Math.cos(wob);
+        m.x += rx * m.speed * dt;
+        m.y += ry * m.speed * dt;
+      } else if (m.isMage) {
         if (d > 215) {
           m.x += (dx / d) * m.speed * dt;
           m.y += (dy / d) * m.speed * dt;
@@ -2632,7 +2706,7 @@
       }
 
       // Hit player?
-      if (d < m.radius + 14 && invuln <= 0) {
+      if (!m.isGoblin && d < m.radius + 14 && invuln <= 0) {
         if (Math.random() < evadeChance()) {
           sfx.miss();
           invuln = 0.85;
@@ -2944,10 +3018,17 @@
       } else {
         const m = it.m;
         const im = imgs[m.kind];
-        const dw = m.isBoss ? 78 : 42;
-        const dh = m.isBoss ? 84 : 48;
-        const face = player.x < m.x ? 1 : -1; // sprites face left by default
-        const bob = Math.sin(now * 0.008 + m.bobOff) * (m.isBoss ? 3.5 : 2);
+        const dw = m.isBoss ? 78 : (m.isGoblin ? 48 : 42);
+        const dh = m.isBoss ? 84 : (m.isGoblin ? 50 : 48);
+        const face = m.isGoblin ? (player.x > m.x ? 1 : -1) : (player.x < m.x ? 1 : -1); // goblin flees!
+        const bob = Math.sin(now * 0.008 + m.bobOff) * (m.isBoss ? 3.5 : (m.isGoblin ? 3.8 : 2));
+        if (m.isGoblin) {
+          // Sparkling golden halo underneath!
+          ctx.save();
+          ctx.fillStyle = `rgba(253, 224, 71, ${0.26 + Math.sin(now * 0.015) * 0.1})`;
+          ctx.beginPath(); ctx.ellipse(m.x, m.y - 12, 26, 26, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
         ctx.fillStyle = "rgba(0,0,0,0.38)";
         ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, m.isBoss ? 28 : 15, m.isBoss ? 10 : 5, 0, 0, Math.PI * 2); ctx.fill();
         if (im && im.complete && im.naturalWidth > 0) {
@@ -3145,6 +3226,35 @@
       ctx.fillStyle = "#e879f9";
       ctx.fillText(`MIRROR ${mirrorTimer.toFixed(1)}s`, VW / 2, 146);
       ctx.restore();
+    }
+    // Golden Goblin mini HP + off-screen directional pointer!
+    const gob = mobs.find(m => m.isGoblin);
+    if (gob) {
+      const gx = gob.x - camX, gy = gob.y - camY;
+      if (gx >= 24 && gx <= VW - 24 && gy >= 24 && gy <= VH - 24) {
+        ctx.save();
+        ctx.font = "900 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#000";
+        ctx.strokeText(`황금 고블린 (${gob.hp}/${gob.maxHp}) ${Math.ceil(gob.despawnT)}s`, gx, gy - 54);
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(`황금 고블린 (${gob.hp}/${gob.maxHp}) ${Math.ceil(gob.despawnT)}s`, gx, gy - 54);
+        ctx.restore();
+      } else {
+        const ang = Math.atan2(gy - VH / 2, gx - VW / 2);
+        const px = Math.max(26, Math.min(VW - 26, VW / 2 + Math.cos(ang) * (VW * 0.42)));
+        const py = Math.max(76, Math.min(VH - 78, VH / 2 + Math.sin(ang) * (VH * 0.42)));
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(ang);
+        ctx.fillStyle = "#fde047";
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-8, -8); ctx.lineTo(-4, 0); ctx.lineTo(-8, 8); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
     }
     if (barrierTimer > 0) {
       ctx.save();
