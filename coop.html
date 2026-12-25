@@ -73,24 +73,24 @@
   @keyframes pulseG { 50% { transform: scale(1.04); filter: brightness(1.25); } }
   @keyframes pulseP { 50% { transform: scale(1.04); filter: brightness(1.25); } }
 
-  /* Non-blocking floating Level-Up / Skill Book card bar (ZERO PAUSE!) */
+  /* Non-blocking centered Level-Up card matching wizard-survivor.html (ZERO PAUSE!) */
   .live-pick {
-    position: fixed; left: 50%; transform: translateX(-50%);
-    bottom: max(54px, calc(env(safe-area-inset-bottom) + 48px));
-    display: none; flex-direction: column; gap: 4px;
-    background: rgba(6, 14, 28, 0.92); border: 1.5px solid var(--gold);
-    border-radius: 12px; padding: 7px 8px; z-index: 22; max-width: 92vw;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.65);
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: none; flex-direction: column; gap: 8px; width: min(320px, 86vw);
+    background: rgba(11, 18, 32, 0.90); border: 2px solid var(--gold);
+    border-radius: 16px; padding: 14px 12px; z-index: 26;
+    box-shadow: 0 12px 38px rgba(0,0,0,0.75);
   }
   .live-pick.show { display: flex; }
-  .live-pick-title { font-size: 11px; font-weight: 900; color: var(--gold); text-align: center; }
-  .live-pick-grid { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  .live-pick-title { font-size: 16px; font-weight: 900; color: var(--gold); text-align: center; }
+  .live-pick-grid { display: flex; flex-direction: column; gap: 7px; }
   .lp-btn {
-    background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(125, 211, 252, 0.45);
-    color: #f8fafc; border-radius: 8px; padding: 6px 8px; font-size: 10.5px; font-weight: 800;
-    cursor: pointer; touch-action: none; min-width: 90px; text-align: center;
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+    border: 1.5px solid rgba(125, 211, 252, 0.55);
+    color: #f8fafc; border-radius: 11px; padding: 10px 12px; font-size: 13px; font-weight: 900;
+    cursor: pointer; touch-action: none; width: 100%; text-align: left;
   }
-  .lp-btn small { display: block; font-size: 9px; color: #94a3b8; margin-top: 1px; }
+  .lp-btn small { display: block; font-size: 10.5px; color: #cbd5e1; margin-top: 2px; font-weight: 700; }
 
   .spec-bar {
     position: fixed; left: 6px; right: 6px; bottom: max(6px, env(safe-area-inset-bottom));
@@ -254,7 +254,7 @@
   const PIN_KEY = "ws_player_pin_v1";
   const META_KEY = "ws_meta_v1";
 
-  const WORLD_W = 860, WORLD_H = 860;
+  const WORLD_W = 680, WORLD_H = 680;
   const CX = WORLD_W / 2, CY = WORLD_H / 2;
   const TREE_R = 40;
   const P_COLORS = ["#facc15", "#38bdf8", "#4ade80", "#c084fc"];
@@ -290,7 +290,6 @@
     { id: "chain", name: "체인 턴",        max: 20, sub: "연쇄확률·대상 ↑" },
     { id: "king",  name: "왕 턴 가속",     max: 20, sub: "쿨타임 -1초" },
     { id: "evade", name: "회피 훈련",      max: 10, sub: "회피율 +3%" },
-    { id: "heal",  name: "트리 수복",      max: 99, sub: "트리 HP +15" },
   ];
 
   // Assets
@@ -594,7 +593,6 @@
         e.preventDefault(); e.stopPropagation();
         const id = btn.dataset.up;
         sk[id] = gLv(id) + 1;
-        if (id === "heal" && isHost) treeHp = Math.min(treeMaxHp, treeHp + 15);
         pendingPicks = Math.max(0, pendingPicks - 1);
         sfx.lvup();
         openNextLivePick();
@@ -849,8 +847,9 @@
   }
 
   // Buttons
-  document.getElementById("matchBtn").addEventListener("click", enterAutoMatch);
+  document.getElementById("matchBtn").addEventListener("click", () => { ensureAudio(); enterAutoMatch(); });
   document.getElementById("soloBtn").addEventListener("click", () => {
+    ensureAudio();
     roomCode = null; isHost = true; mySlot = 0;
     roomPlayers = { [myId]: { nick: (nickInp.value || "마법사").trim() || "마법사", char: selChar, boot: selBoot, slot: 0 } };
     startBattle();
@@ -960,12 +959,12 @@
         const side = Math.floor(Math.random() * 4);
         let sx = side === 0 ? -16 : side === 1 ? WORLD_W + 16 : Math.random() * WORLD_W;
         let sy = side === 2 ? -16 : side === 3 ? WORLD_H + 16 : Math.random() * WORLD_H;
-        mobs.push({ id: nextMobId++, x: sx, y: sy, hp: 1, maxHp: 1, r: 12, spd: 38 + wave * 3.5, isBoss: false, aggro: Math.random() < 0.35 ? "player" : "tree" });
+        mobs.push({ id: nextMobId++, x: sx, y: sy, hp: 1, maxHp: 1, r: 12, spd: 72 + wave * 6.5, isBoss: false, aggro: Math.random() < 0.35 ? "player" : "tree" });
       }
       if (wave % 3 === 0 && bossWaveSpawned < wave) {
         bossWaveSpawned = wave;
         const bhp = Math.round((25 + wave * 28) * scBossHp(pCount));
-        mobs.push({ id: nextMobId++, x: CX, y: -30, hp: bhp, maxHp: bhp, r: 26, spd: 28 + wave * 2, isBoss: true });
+        mobs.push({ id: nextMobId++, x: CX, y: -30, hp: bhp, maxHp: bhp, r: 26, spd: 58 + wave * 5, isBoss: true });
         texts.push({ x: CX, y: CY - 85, txt: `BOSS! 대왕 좀비 루돌프 킹!`, color: "#f87171", life: 1.8 });
       }
       if (stopT <= 0) {
