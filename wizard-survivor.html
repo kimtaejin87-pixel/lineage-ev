@@ -1101,6 +1101,7 @@
         <div class="rank-title">순위표 TOP 100</div>
         <div id="resRankList"></div>
       </div>
+      <button class="play-btn" id="shareRecordBtn" type="button" style="max-width:none;width:100%;font-size:13.5px;padding:9px;margin-bottom:6px;background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">📤 내 기록 자랑하기 (링크 공유)</button>
       <div class="res-btns">
         <button class="play-btn" id="retryBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">다시 시작</button>
         <button class="sec-btn" id="toTitleBtn" type="button">타이틀로</button>
@@ -1188,7 +1189,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 139;
+  const APP_VER = 140;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5226,6 +5227,37 @@
       if (stEl) stEl.textContent = "게시판을 불러오지 못했어요.";
     }
   }
+  document.getElementById("shareRecordBtn")?.addEventListener("click", async () => {
+    const tStr = document.getElementById("resTime")?.textContent || "00:00";
+    const lvStr = document.getElementById("resLv")?.textContent || String(lv || 1);
+    const kStr = document.getElementById("resKills")?.textContent || String(kills || 0);
+    const isClr = (document.getElementById("resTitle")?.textContent || "").includes("CLEAR");
+    const url = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
+    const headline = isClr
+      ? `[마법사 서바이버] 18분 클리어! (${tStr} · Lv.${lvStr} · ${kStr}킬)`
+      : `[마법사 서바이버] ${tStr} 버팀! (Lv.${lvStr} · ${kStr}킬)`;
+    const shareText = `${headline}\n나보다 더 버틸 사람?\n${url}`;
+    const btn = document.getElementById("shareRecordBtn");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "마법사 서바이버", text: shareText });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = "✅ 기록 + 링크 복사 완료!";
+        setTimeout(() => { btn.textContent = old; }, 1800);
+      }
+    } catch (e) {
+      prompt("아래 내용을 복사해서 공유해 주세요!", shareText);
+    }
+  });
+
   document.getElementById("openFbBtn")?.addEventListener("click", () => {
     const scr = document.getElementById("fbScreen");
     if (scr) { scr.style.display = "flex"; loadFbBoard(); }
