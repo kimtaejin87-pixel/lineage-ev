@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 132;
+  const APP_VER = 133;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2508,7 +2508,7 @@
       isBoss: false,
       x,
       y,
-      speed: (baseSpd + Math.min(72, mins * 4.8) + (Math.random() - 0.5) * 12) * curDiff().mobSpdMul,
+      speed: (baseSpd + Math.min(44, mins * 2.8) + (Math.random() - 0.5) * 10) * curDiff().mobSpdMul * 0.85,
       radius: 17,
       hp: 1,
       maxHp: 1,
@@ -2585,7 +2585,7 @@
       shootCd: 1.6,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: 82 + Math.min(80, mins * 4.5),
+      speed: 66 + Math.min(46, mins * 2.5),
       radius: 17,
       hp: 1,
       maxHp: 1,
@@ -2606,7 +2606,7 @@
       laserCd: 2.2,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: 74 + Math.min(60, mins * 3.0),
+      speed: 58 + Math.min(36, mins * 1.8),
       radius: 19,
       hp: 1,
       maxHp: 1,
