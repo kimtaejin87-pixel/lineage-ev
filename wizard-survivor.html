@@ -819,22 +819,24 @@
     margin-bottom: 5px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
   }
   .eq-inv-grid {
-    width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-    max-height: 152px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+    max-height: 196px; overflow-y: auto; -webkit-overflow-scrolling: touch;
     padding: 3px 2px; margin-bottom: 5px;
   }
   .eq-item {
-    position: relative; padding: 6px 3px 5px; border-radius: 8px;
-    border: 1.5px solid rgba(100, 116, 139, 0.55);
+    position: relative; aspect-ratio: 1 / 1; padding: 3px; border-radius: 7px;
+    border: 2px solid rgba(100, 116, 139, 0.55);
     background: rgba(15, 23, 42, 0.94); color: #f8fafc;
-    display: flex; flex-direction: column; align-items: center; gap: 1px;
-    cursor: pointer; font-family: inherit; font-size: 9px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-family: inherit;
   }
+  .eq-item svg { width: 28px; height: 28px; }
   .eq-item.sel { box-shadow: 0 0 0 2px #fde047; }
   .eq-qty {
-    position: absolute; top: 2px; right: 4px;
-    font-size: 9px; font-weight: 900; color: #fde047;
-    text-shadow: 0 1px 2px #000;
+    position: absolute; bottom: 1px; right: 2px;
+    font-size: 9px; font-weight: 900; color: #ffffff;
+    background: rgba(2, 6, 23, 0.78); padding: 0 3px; border-radius: 4px;
+    line-height: 1.25;
   }
   .eq-detail {
     width: 100%; background: rgba(15, 23, 42, 0.9);
@@ -1144,7 +1146,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 84;
+  const APP_VER = 85;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1884,11 +1886,9 @@
     const iGrid = document.getElementById("eqInvGrid");
     if (iGrid) {
       iGrid.innerHTML = entries.length
-        ? entries.map(e => `<button class="eq-item ${selInvKey === e.key ? "sel" : ""}" type="button" data-ikey="${e.key}" style="border-color:${e.tierObj.color};">
-            <span class="eq-qty">x${e.cnt}</span>
-            <span style="font-size:15px;">${e.slot.ico}</span>
-            <span style="color:${e.tierObj.color};">${e.tierObj.name}</span>
-            <span>${e.slot.name}</span>
+        ? entries.map(e => `<button class="eq-item ${selInvKey === e.key ? "sel" : ""}" type="button" data-ikey="${e.key}" title="[${e.tierObj.name}] ${e.slot.name}" style="border-color:${e.tierObj.color};">
+            ${e.slot.ico}
+            <span class="eq-qty">${e.cnt}</span>
           </button>`).join("")
         : `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:11px;padding:18px 0;">인벤토리가 비어 있어요. 뽑기를 돌려 보세요!</div>`;
       iGrid.querySelectorAll(".eq-item").forEach(btn => {
