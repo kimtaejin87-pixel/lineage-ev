@@ -106,45 +106,50 @@
   }
   .hearts .lost { opacity: 0.24; filter: grayscale(1); }
   .timer-pill {
-    font-size: 16px;
+    font-size: 12px;
     font-weight: 900;
     color: #fff;
-    background: rgba(0,0,0,0.52);
+    background: rgba(0,0,0,0.55);
     border: 1.5px solid rgba(255,255,255,0.2);
-    padding: 2px 10px;
-    border-radius: 8px;
+    padding: 2px 7px;
+    border-radius: 7px;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 2px 2px #000;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .hud-right {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
     pointer-events: auto;
+    flex-shrink: 0;
   }
   .kill-pill {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 900;
     background: rgba(0,0,0,0.55);
     border: 1.5px solid rgba(255,255,255,0.18);
-    padding: 3px 8px;
-    border-radius: 7px;
+    padding: 2px 6px;
+    border-radius: 6px;
     font-variant-numeric: tabular-nums;
     color: var(--gold);
+    white-space: nowrap;
   }
   .tiny-btn {
     border: 1.5px solid rgba(255,255,255,0.22);
     background: rgba(15,18,26,0.78);
     color: #fff;
     border-radius: 7px;
-    width: 30px;
-    height: 28px;
-    font-size: 13px;
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
+    flex-shrink: 0;
   }
   .build-strip {
     display: flex;
@@ -215,7 +220,7 @@
   .fab-stack {
     position: absolute;
     right: 10px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 46px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
     z-index: 8;
     display: none;
     flex-direction: column;
@@ -903,7 +908,7 @@
       </div>
     </div>
     <div class="build-strip" id="buildStrip"></div>
-    <div class="boss-bar-wrap" id="bossBar">
+    <div class="boss-bar-wrap" id="bossBar" style="display:none !important;">
       <div class="boss-head"><span id="bossName">미니보스</span><span id="bossHpTxt">10 / 10</span></div>
       <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
     </div>
@@ -1151,7 +1156,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 114;
+  const APP_VER = 115;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4309,18 +4314,17 @@
       const danger = Math.min(1, (0.40 - hp / maxHp) / 0.30);
       const beat = 0.45 + 0.55 * Math.sin(now * (0.006 + danger * 0.01));
       const alpha = (0.14 + danger * 0.26) * beat;
-      const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
+      const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.25, VW / 2, VH / 2, Math.max(VW, VH) * 0.72);
       vg.addColorStop(0, "rgba(220,38,38,0)");
       vg.addColorStop(1, `rgba(220,38,38,${alpha.toFixed(3)})`);
       ctx.fillStyle = vg;
-      ctx.fillRect(0, 0, cw, ch);
+      ctx.fillRect(0, 0, VW, VH);
     }
     // Tactical corner radar minimap (walls, player, mobs, bosses, golden goblin, rare drops)
     if (mode === "play" || mode === "pause") {
-      const mmSize = Math.max(82, Math.min(104, Math.round(cw * 0.24)));
-      const mmX = cw - mmSize - 10;
-      const bossBarVisible = document.getElementById("bossBar")?.style.display === "block";
-      const mmY = bossBarVisible ? 150 : 114;
+      const mmSize = Math.max(82, Math.min(104, Math.round(VW * 0.24)));
+      const mmX = VW - mmSize - 10;
+      const mmY = 108;
       const mmR = 1100; // world radius shown on minimap
       const mmScale = (mmSize * 0.5) / mmR;
       const mmCx = mmX + mmSize * 0.5;
