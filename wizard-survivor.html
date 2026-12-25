@@ -1247,7 +1247,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 187;
+  const APP_VER = 188;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2753,7 +2753,7 @@
   }
 
   function resetGame() {
-    elapsed = 0; maxHp = meta.godHp ? 999999 : (2 + pmLv("sv_hp") + eqVal("helm")); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
+    elapsed = 0; maxHp = meta.godHp ? 999999 : (2 + pmLv("sv_hp") + eqVal("helm")); hp = meta.godHp ? maxHp : 2; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
