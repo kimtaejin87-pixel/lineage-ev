@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 121;
+  const APP_VER = 122;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3642,8 +3642,9 @@
       spawnWavePattern();
     }
     if (elapsed >= nextMageAt) {
-      nextMageAt = elapsed + 10 + Math.random() * 10; // every 10~20 seconds
-      const mCnt = mins >= 12 ? 3 : mins >= 6 ? 2 : 1;
+      const mGap = mins >= 18 ? 4 + Math.random() * 2 : mins >= 15 ? 5 + Math.random() * 3 : mins >= 12 ? 6 + Math.random() * 5 : mins >= 6 ? 8 + Math.random() * 6 : 10 + Math.random() * 8;
+      nextMageAt = elapsed + mGap;
+      const mCnt = mins >= 18 ? (8 + Math.floor((mins - 18) / 3) * 2) : mins >= 15 ? 6 : mins >= 12 ? 4 : mins >= 6 ? 2 + (Math.random() < 0.5 ? 1 : 0) : 1;
       for (let k = 0; k < mCnt; k++) spawnSkelMage();
     }
     // Golden Goblin check: every 60s, 33% chance (~5 per 15-min run!)
