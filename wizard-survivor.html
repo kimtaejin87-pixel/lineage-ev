@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 123;
+  const APP_VER = 124;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3429,19 +3429,19 @@
     const r = kind === "pillar" ? 20 : kind === "tomb" ? 16 : 14;
     return { x, y, r, kind, seed: gx + gy * 7 };
   }
-  // Big Crypt Maze Walls (straight, ㄱ/ㄴ/┌/┘ L-corners, T, U, and + shapes with wide doorways!)
-  const WALL_CELL = 520;
+  // Dense, diverse Crypt Maze Walls (12 tactical dungeon patterns with clear corridors!)
+  const WALL_CELL = 440;
   function getMazeWalls(wx, wy) {
     if (wx === 0 && wy === 0) return []; // keep starting hall open
     const h = Math.abs(Math.sin(wx * 91.7 + wy * 213.3) * 19283.45) % 1;
-    if (h > 0.74) return [];
+    if (h > 0.88) return [];
     const h2 = Math.abs(Math.sin(wx * 311.1 + wy * 149.9) * 31415.92) % 1;
     const h3 = Math.abs(Math.sin(wx * 173.3 + wy * 421.7) * 27182.81) % 1;
-    const thick = 34;
-    const arm = 165 + Math.floor(h * 70);
+    const thick = 32;
+    const arm = 148 + Math.floor(h * 64);
     const cx = wx * WALL_CELL + WALL_CELL * 0.5;
     const cy = wy * WALL_CELL + WALL_CELL * 0.5;
-    const kind = Math.floor(h2 * 7);
+    const kind = Math.floor(h2 * 12);
     const rot = Math.floor(h3 * 4);
     const out = [];
     const addH = (x, y, len) => out.push({ x, y, w: len, h: thick, horiz: true });
@@ -3473,10 +3473,64 @@
       else if (rot === 1) { addH(lx, ty + depth - thick, span); addV(lx, ty, depth); addV(lx + span - thick, ty, depth); } // ⊔
       else if (rot === 2) { addV(lx, ty, span * 0.9); addH(lx, ty, depth); addH(lx, ty + span * 0.9 - thick, depth); } // ㄷ
       else { addV(lx + depth - thick, ty, span * 0.9); addH(lx, ty, depth); addH(lx, ty + span * 0.9 - thick, depth); } // ⊐
-    } else {
+    } else if (kind === 6) {
       // Plus (+) pillar cross
       addH(cx - arm * 0.52, cy - thick / 2, arm * 1.04);
       addV(cx - thick / 2, cy - arm * 0.52, arm * 1.04);
+    } else if (kind === 7) {
+      // Z / ㄹ zigzag corridor
+      const s = arm * 0.52;
+      if (rot % 2 === 0) {
+        addH(cx - s * 1.4, cy - s, s * 1.45);
+        addV(cx - thick / 2, cy - s, s * 2 + thick);
+        addH(cx - thick / 2, cy + s, s * 1.45);
+      } else {
+        addV(cx - s, cy - s * 1.4, s * 1.45);
+        addH(cx - s, cy - thick / 2, s * 2 + thick);
+        addV(cx + s, cy - thick / 2, s * 1.45);
+      }
+    } else if (kind === 8) {
+      // Double-gate corridor (narrow center doorway!)
+      const gap = 86;
+      const seg = arm * 0.62;
+      if (rot % 2 === 0) {
+        addH(cx - seg - gap / 2, cy - thick / 2, seg);
+        addH(cx + gap / 2, cy - thick / 2, seg);
+      } else {
+        addV(cx - thick / 2, cy - seg - gap / 2, seg);
+        addV(cx - thick / 2, cy + gap / 2, seg);
+      }
+    } else if (kind === 9) {
+      // H-shaped twin-pillar hall
+      const span = arm * 0.92;
+      if (rot % 2 === 0) {
+        addV(cx - span * 0.55, cy - span * 0.55, span * 1.1);
+        addV(cx + span * 0.55 - thick, cy - span * 0.55, span * 1.1);
+        addH(cx - span * 0.55, cy - thick / 2, span * 1.1);
+      } else {
+        addH(cx - span * 0.55, cy - span * 0.55, span * 1.1);
+        addH(cx - span * 0.55, cy + span * 0.55 - thick, span * 1.1);
+        addV(cx - thick / 2, cy - span * 0.55, span * 1.1);
+      }
+    } else if (kind === 10) {
+      // 4-doorway dungeon room (all 4 sides open!)
+      const hs = arm * 0.68;
+      const seg = hs * 0.66;
+      addH(cx - hs, cy - hs, seg); addH(cx + hs - seg, cy - hs, seg);
+      addH(cx - hs, cy + hs - thick, seg); addH(cx + hs - seg, cy + hs - thick, seg);
+      addV(cx - hs, cy - hs, seg); addV(cx - hs, cy + hs - seg, seg);
+      addV(cx + hs - thick, cy - hs, seg); addV(cx + hs - thick, cy + hs - seg, seg);
+    } else {
+      // Staggered parallel barricades (cover against ranged orbs!)
+      const len = arm * 0.95;
+      const off = 58;
+      if (rot % 2 === 0) {
+        addH(cx - len * 0.72, cy - off, len);
+        addH(cx - len * 0.28, cy + off - thick, len);
+      } else {
+        addV(cx - off, cy - len * 0.72, len);
+        addV(cx + off - thick, cy - len * 0.28, len);
+      }
     }
     return out;
   }
