@@ -1199,7 +1199,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 150;
+  const APP_VER = 151;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1677,8 +1677,8 @@
     { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: () => "피해 무효 +2.5%/Lv 상승" },
     { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: lv => lv <= 1 ? "맵 전체 즉사 습득 (쿨 55초)" : `왕 턴 쿨타임 ${Math.max(12, 55 - (lv - 1))}초` },
     { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
-    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 1 + Math.floor(((lv - 1) / 49) * 4); const mx = 2 + Math.round(((lv - 1) / 49) * 28); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
-    { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 4); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
+    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 6); const mx = 4 + Math.round(((lv - 1) / 49) * 36); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
+    { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -3105,10 +3105,10 @@
   }
 
   function triggerChainTurn(ox, oy, excludeId) {
-    // Pick min~max closest enemies near the popped mob (Lv.1: 1~2 -> Lv.50: 5~30!)
+    // Pick min~max closest enemies near the popped mob (Lv.1: 2~4 -> Lv.50: 8~40!)
     const clv = Math.max(1, gLv("chain_turn"));
-    const minChain = 1 + Math.floor(((clv - 1) / 49) * 4);
-    const maxChain = 2 + Math.round(((clv - 1) / 49) * 28);
+    const minChain = 2 + Math.floor(((clv - 1) / 49) * 6);
+    const maxChain = 4 + Math.round(((clv - 1) / 49) * 36);
     const chainCnt = minChain + Math.floor(Math.random() * (maxChain - minChain + 1));
     const cands = mobs
       .filter(m => m.id !== excludeId)
