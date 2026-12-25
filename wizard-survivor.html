@@ -869,7 +869,7 @@
   </div>
 
   <!-- Permanent Skill Tree Modal -->
-  <div class="overlay" id="treeScreen">
+  <div class="overlay" id="treeScreen" style="z-index:60;">
     <div class="res-card" style="max-width:410px;border-color:rgba(245,158,11,0.75);padding:14px 12px;">
       <div class="res-title" style="color:#fde047;font-size:21px;margin-bottom:2px;">영구 스킬트리</div>
       <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:2px;">보유 골드: <span id="treeGoldAmt" style="color:#facc15;">0</span>G</div>
@@ -1024,7 +1024,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 76;
+  const APP_VER = 77;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
