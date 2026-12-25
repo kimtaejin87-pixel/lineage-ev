@@ -1013,7 +1013,6 @@
         <button class="load-pin-btn" id="loadSaveBtn" type="button">불러오기</button>
       </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
-      <a href="./coop.html" style="display:block;width:100%;margin-top:6px;padding:9px 10px;border-radius:11px;text-align:center;text-decoration:none;font-size:12.5px;font-weight:900;color:#fef08a;background:linear-gradient(135deg,#0f4c5c,#14532d);border:1.5px solid rgba(74,222,128,0.65);box-shadow:0 4px 12px rgba(20,83,45,0.45);">🎄 크리스마스 협동 무한방어 (1~4인)</a>
       <div class="meta-gold-banner">💰 보유 골드: <span id="titleGoldAmt">0</span>G</div>
       <div class="meta-btn-row">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button">🎒 장비창</button>
@@ -1149,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 98;
+  const APP_VER = 99;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
