@@ -1157,7 +1157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 124;
+  const APP_VER = 125;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1514,6 +1514,7 @@
     { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: lv => lv <= 1 ? "맵 전체 즉사 습득 (쿨 55초)" : `왕 턴 쿨타임 ${Math.max(12, 55 - (lv - 1))}초` },
     { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 1 + Math.floor(((lv - 1) / 49) * 4); const mx = 2 + Math.round(((lv - 1) / 49) * 28); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
+    { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 4); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -2291,6 +2292,8 @@
   let nextMageAt = 12;
   let lasers = [];  // wall-piercing straight laser telegraphs & beams
   let nextLaserAt = 360; // starts at 6:00 (360s)
+  let blackHoles = []; // 안식의 블랙홀 (unlocked after chain_turn Lv.50!)
+  let blackHoleCd = 4.0;
   let nextGoblinCheck = 60;
   let kingTuCd = 0; // map-wide ultimate Turn Undead
   let sigSpellCd = 0; // 100s cooldown character signature spell
@@ -2398,7 +2401,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; nextMageAt = 12; nextLaserAt = 360; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 4.0; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -2682,6 +2685,8 @@
       if (gLv(u.id) >= gMaxLv(u)) return false;
       // Gate [턴 언데드] tier upgrades strictly by every 10 character levels (Lv.10=고급, 20=희귀, ..., 70=유일!)
       if (u.id === "turn_undead" && lv < gLv("turn_undead") * 10) return false;
+      // Gate [안식의 블랙홀] behind mastering [체인 턴 언데드] Lv.50!
+      if (u.id === "black_hole" && gLv("chain_turn") < 50) return false;
       return true;
     });
     if (!pool.length) {
@@ -3767,6 +3772,94 @@
         if (lz.t <= 0) lasers.splice(i, 1);
       }
     }
+    // 안식의 블랙홀 (unlocked after chain_turn Lv.50!)
+    const bhLv = gLv("black_hole");
+    if (bhLv > 0) {
+      blackHoleCd -= dt;
+      if (blackHoleCd <= 0) {
+        const bhCnt = 1 + Math.floor(((bhLv - 1) / 29) * 4);       // Lv.1: 1 -> Lv.30: 5
+        const maxScale = 1 + Math.floor(((bhLv - 1) / 29) * 9);    // Lv.1: 1 -> Lv.30: 10
+        blackHoleCd = Math.max(5.5, 9.5 - ((bhLv - 1) / 29) * 4.0);
+        for (let k = 0; k < bhCnt; k++) {
+          const ang = (Math.PI * 2 * k) / bhCnt + (Math.random() - 0.5) * 0.7;
+          const dist = 90 + Math.random() * 170;
+          const sc = 1 + Math.floor(Math.random() * maxScale);     // 1 ~ maxScale (random!)
+          blackHoles.push({
+            x: player.x + Math.cos(ang) * dist,
+            y: player.y + Math.sin(ang) * dist,
+            r: 22 + sc * 12, // 34px ~ 142px
+            scale: sc,
+            life: 2.8,
+            maxLife: 2.8,
+            rot: Math.random() * Math.PI * 2,
+            tickCd: 0.4,
+          });
+        }
+      }
+    }
+    for (let i = blackHoles.length - 1; i >= 0; i--) {
+      const bh = blackHoles[i];
+      bh.life -= dt;
+      bh.rot += dt * 4.2;
+      bh.tickCd -= dt;
+      const doBossTick = bh.tickCd <= 0;
+      if (doBossTick) bh.tickCd = 0.85;
+      const pullR = bh.r * 1.45;
+      const coreR = Math.max(18, bh.r * 0.28);
+      for (let j = mobs.length - 1; j >= 0; j--) {
+        const m = mobs[j];
+        if (m.isGoblin) continue;
+        const dx = bh.x - m.x, dy = bh.y - (m.y - 14);
+        const d = Math.hypot(dx, dy) || 1;
+        if (d > pullR) continue;
+        if (m.isBoss) {
+          if (doBossTick && d < bh.r) {
+            const dmg = curTuTier().lv;
+            m.hp -= dmg;
+            m.hitFlash = 0.12;
+            texts.push({ x: m.x, y: m.y - 42, txt: `-${dmg}`, color: "#c084fc", life: 0.55, maxLife: 0.55, size: 14 });
+            if (m.hp <= 0) {
+              const mx = m.x, my = m.y;
+              mobs.splice(j, 1);
+              kills++;
+              texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+              if (m.isFinal) { finishGame(true); return; }
+              addExp(m.exp);
+              showBossRewardModal();
+            }
+          }
+          continue;
+        }
+        // Suck regular / ranged / laser undead into the black hole core!
+        const pullSpd = (145 + bh.scale * 16) * (1 + (1 - d / pullR) * 0.8);
+        m.x += (dx / d) * pullSpd * dt;
+        m.y += (dy / d) * pullSpd * dt;
+        if (d < coreR) {
+          const mx = m.x, my = m.y;
+          mobs.splice(j, 1);
+          kills++;
+          addExp(m.exp);
+          pops.push({ ring: true, x: bh.x, y: bh.y, r: 6, maxR: 22 + bh.scale * 2, life: 0.24, maxLife: 0.24, color: "#a855f7" });
+          if (Math.random() < 0.35) {
+            const gSt = Math.min(5, Math.floor(elapsed / 180));
+            const gRanges = [[10, 20], [25, 45], [45, 75], [70, 110], [100, 160], [150, 240]];
+            const [glo, ghi] = gRanges[gSt];
+            const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
+            if (drops.length >= 56) drops.shift();
+            drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
+          }
+          if (Math.random() < 0.22) {
+            const stIdx = Math.min(5, Math.floor(elapsed / 180));
+            const fRanges = [[3, 6], [5, 10], [8, 15], [12, 22], [18, 30], [26, 42]];
+            const [flo, fhi] = fRanges[stIdx];
+            const famt = flo + Math.floor(Math.random() * (fhi - flo + 1));
+            if (drops.length >= 56) drops.shift();
+            drops.push({ type: "frag", amt: famt, x: mx, y: my, bob: Math.random() * 6.28 });
+          }
+        }
+      }
+      if (bh.life <= 0) blackHoles.splice(i, 1);
+    }
     // Golden Goblin check: every 60s, 33% chance (~5 per 15-min run!)
     if (elapsed >= nextGoblinCheck) {
       nextGoblinCheck = elapsed + 60;
@@ -4402,6 +4495,38 @@
           ctx.restore();
         }
       }
+    }
+
+    // Draw 안식의 블랙홀 (swirling void vortex!)
+    for (const bh of blackHoles) {
+      const fade = Math.min(1, bh.life / 0.45, (bh.maxLife - bh.life + 0.08) / 0.28);
+      ctx.save();
+      ctx.translate(bh.x, bh.y);
+      ctx.globalAlpha = fade;
+      // Outer gravity field
+      const gg = ctx.createRadialGradient(0, 0, bh.r * 0.18, 0, 0, bh.r);
+      gg.addColorStop(0, "rgba(0, 0, 0, 0.96)");
+      gg.addColorStop(0.32, "rgba(88, 28, 135, 0.72)");
+      gg.addColorStop(0.7, "rgba(168, 85, 247, 0.28)");
+      gg.addColorStop(1, "rgba(76, 29, 149, 0)");
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(0, 0, bh.r, 0, Math.PI * 2); ctx.fill();
+      // Swirling accretion arcs
+      ctx.rotate(bh.rot);
+      for (let a = 0; a < 3; a++) {
+        ctx.strokeStyle = a % 2 === 0 ? "rgba(216, 180, 254, 0.75)" : "rgba(147, 51, 234, 0.65)";
+        ctx.lineWidth = 2 + bh.scale * 0.35;
+        ctx.beginPath();
+        ctx.arc(0, 0, bh.r * (0.42 + a * 0.17), a * 2.1, a * 2.1 + 1.9);
+        ctx.stroke();
+      }
+      // Pitch-black event horizon core
+      ctx.fillStyle = "#05010d";
+      ctx.beginPath(); ctx.arc(0, 0, Math.max(10, bh.r * 0.26), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(233, 213, 255, 0.85)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Draw stage-themed ranged magic orbs
