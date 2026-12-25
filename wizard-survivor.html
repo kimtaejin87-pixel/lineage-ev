@@ -1199,7 +1199,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 148;
+  const APP_VER = 149;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4025,7 +4025,7 @@
     if (bhLv > 0) {
       blackHoleCd -= dt;
       if (blackHoleCd <= 0) {
-        const bhCnt = 1 + Math.floor(((bhLv - 1) / 29) * 4);       // Lv.1: 1 -> Lv.30: 5
+        const bhCnt = 1 + Math.floor(((bhLv - 1) / 29) * 2);       // Lv.1: 1 -> Lv.30: 3
         const maxScale = 1 + Math.floor(((bhLv - 1) / 29) * 9);    // Lv.1: 1 -> Lv.30: 10
         const baseBhCd = Math.max(2.4, 4.2 - ((bhLv - 1) / 29) * 1.8);
         // Scales with cast speed (faster castInterval => shorter black hole cooldown, floor 2.6s!)
