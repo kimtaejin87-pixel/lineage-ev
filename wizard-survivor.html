@@ -967,7 +967,8 @@
   <div class="overlay" id="equipScreen" style="z-index:60;">
     <div class="res-card" style="max-width:410px;border-color:rgba(56,189,248,0.75);padding:12px 11px;">
       <div class="res-title" style="color:#7dd3fc;font-size:20px;margin-bottom:2px;">장비창 · 인벤토리</div>
-      <div style="font-size:12px;font-weight:900;color:#fef08a;margin-bottom:4px;">보유 골드: <span id="equipGoldAmt" style="color:#facc15;">0</span>G</div>
+      <div style="font-size:12px;font-weight:900;color:#fef08a;margin-bottom:3px;">보유 골드: <span id="equipGoldAmt" style="color:#facc15;">0</span>G</div>
+      <div id="equipStatBar" style="width:100%;font-size:9.5px;font-weight:800;color:#bae6fd;background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:4px 6px;margin-bottom:5px;line-height:1.4;text-align:center;">착용 중인 장비 없음</div>
       <div class="eq-slots-grid" id="eqSlotsGrid"></div>
       <div class="eq-gacha-row">
         <button class="eq-pull-btn" id="pull1Btn" type="button">1회 뽑기 (500G)</button>
@@ -1146,7 +1147,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 85;
+  const APP_VER = 86;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1836,6 +1837,15 @@
   }
   function renderEquipModal(logHtml = null) {
     syncMetaUI();
+    const statBar = document.getElementById("equipStatBar");
+    if (statBar) {
+      const parts = [];
+      for (const s of EQUIP_SLOTS) {
+        const v = eqVal(s.id);
+        if (v > 0) parts.push(`<span style="color:${TU_TIERS[eqTier(s.id)].color};">${s.statLabel} ${s.id === "necklace" ? "-" : "+"}${v}${s.unit}</span>`);
+      }
+      statBar.innerHTML = parts.length ? parts.join(" · ") : `<span style="color:#94a3b8;">착용 중인 장비 없음</span>`;
+    }
     const sGrid = document.getElementById("eqSlotsGrid");
     if (sGrid) {
       sGrid.innerHTML = EQUIP_SLOTS.map(s => {
