@@ -1210,7 +1210,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 168;
+  const APP_VER = 169;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1698,8 +1698,8 @@
     { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: lv => `아이템 획득 반경 ${lv}단계 확대` },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 6); const mx = 4 + Math.round(((lv - 1) / 49) * 36); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
-    { id: "angel_wing",  kind: "skill", maxLv: 10, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.1).toFixed(1)} 재생 · 등 뒤 빛의 날개` },
-    { id: "time_slow",   kind: "skill", maxLv: 1,  short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: () => "ON/OFF: 몹·탄막 90% 슬로우 · ⚠ 초당 현재HP -10%" },
+    { id: "angel_wing",  kind: "skill", maxLv: 10, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
+    { id: "time_slow",   kind: "skill", maxLv: 1,  short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: () => "ON/OFF: 몹·탄막 80% 슬로우 · ⚠ 초당 현재HP -10%" },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -3903,9 +3903,9 @@
       player.walkBob += dt * 13;
     }
 
-    // Archangel Wing HP regen (+0.1 * Lv / s) & Time Slow toggle drain (-10% current HP/s)
+    // Archangel Wing HP regen (+0.05 * Lv / s) & Time Slow toggle drain (-10% current HP/s)
     if (gLv("angel_wing") > 0 && hp > 0 && hp < maxHp) {
-      hp = Math.min(maxHp, hp + 0.1 * gLv("angel_wing") * dt);
+      hp = Math.min(maxHp, hp + 0.05 * gLv("angel_wing") * dt);
     }
     const slowBtn = document.getElementById("slowToggleBtn");
     if (slowBtn) {
@@ -3922,7 +3922,7 @@
     if (slowActive && hp > 0.1) {
       hp = Math.max(0.1, hp - hp * 0.10 * dt);
     }
-    const sDt = slowActive ? dt * 0.10 : dt; // 90% ZA WARUDO slow!
+    const sDt = slowActive ? dt * 0.20 : dt; // 80% slow!
     // Pick up dropped Talisman Fragments & red Skill Books (Telekinesis pulls them in!)
     const pr = pickupRadius();
     for (let i = drops.length - 1; i >= 0; i--) {
