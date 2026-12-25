@@ -220,7 +220,29 @@
     gap: 7px;
   }
   .fab-stack.show { display: flex; }
+  .fab-row { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+  .auto-pill {
+    touch-action: none;
+    font-family: inherit;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 6px 7px;
+    border-radius: 8px;
+    border: 1.5px solid #475569;
+    background: rgba(15, 23, 42, 0.88);
+    color: #94a3b8;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.45);
+    line-height: 1;
+  }
+  .auto-pill.on {
+    border-color: #4ade80;
+    background: rgba(20, 83, 45, 0.92);
+    color: #dcfce7;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.45), 0 2px 0 rgba(0,0,0,0.45);
+  }
   .fab-btn {
+    touch-action: none;
     font-family: inherit;
     font-size: 11.5px;
     font-weight: 900;
@@ -711,12 +733,18 @@
   </div>
   <div class="alert-toast" id="toast"></div>
   <div class="fab-stack" id="fabStack">
-    <button class="fab-btn sig-fab" id="sigFab" type="button">
-      <span id="sigFabTxt">✨ 특수 스펠</span>
-    </button>
-    <button class="fab-btn king-fab" id="kingFab" type="button">
-      <span id="kingFabTxt">⚡ 왕 턴 언데드</span>
-    </button>
+    <div class="fab-row">
+      <button class="auto-pill" id="sigAutoBtn" type="button">AUTO</button>
+      <button class="fab-btn sig-fab" id="sigFab" type="button">
+        <span id="sigFabTxt">✨ 특수 스펠</span>
+      </button>
+    </div>
+    <div class="fab-row">
+      <button class="auto-pill" id="kingAutoBtn" type="button">AUTO</button>
+      <button class="fab-btn king-fab" id="kingFab" type="button">
+        <span id="kingFabTxt">⚡ 왕 턴 언데드</span>
+      </button>
+    </div>
     <button class="fab-btn tali-fab" id="taliFab" type="button">
       <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
         <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
@@ -1219,7 +1247,9 @@
   let sigSpellCd = 0; // 100s cooldown character signature spell
   let stopTimer = 0;  // 권진아: 5s time stop
   let barrierTimer = 0; // 애: 7s absolute barrier invulnerability
-  let mirrorTimer = 0;  // 분주한도서관: 3s 3-clone mirror image
+  let mirrorTimer = 0;  // 분주한도서관: 5s 3-clone mirror image
+  let autoSig = localStorage.getItem("ws_auto_sig") === "1";
+  let autoKing = localStorage.getItem("ws_auto_king") === "1";
   let kingFlash = 0;
   let texts = [];   // floating text
   let nextId = 1;
@@ -1231,7 +1261,7 @@
   window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
   canvas.addEventListener("pointerdown", e => {
-    if (mode !== "play") return;
+    if (mode !== "play" || joy.active) return;
     ensureAudio();
     const r = canvas.getBoundingClientRect();
     joy.active = true;
@@ -1839,6 +1869,10 @@
         st.textContent = `${ch.sigIcon} ${ch.sigName}`;
       }
     }
+    const sa = document.getElementById("sigAutoBtn");
+    if (sa) { sa.classList.toggle("on", autoSig); sa.textContent = autoSig ? "AUTO ON" : "AUTO"; }
+    const ka = document.getElementById("kingAutoBtn");
+    if (ka) { ka.classList.toggle("on", autoKing); ka.textContent = autoKing ? "AUTO ON" : "AUTO"; }
     const kf = document.getElementById("kingFab");
     const kt = document.getElementById("kingFabTxt");
     if (kf && kt) {
@@ -1999,7 +2033,27 @@
       `<div class="spec-row"><span>${k}</span><span>${v}</span></div>`
     ).join("");
   }
-  document.getElementById("sigFab").addEventListener("click", () => {
+  function bindMultiTouchBtn(id, fn) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let lastFire = 0;
+    const fire = e => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      const now = performance.now();
+      if (now - lastFire < 180) return;
+      lastFire = now;
+      fn();
+    };
+    el.addEventListener("pointerdown", fire, { passive: false });
+    el.addEventListener("touchstart", fire, { passive: false });
+    el.addEventListener("click", e => {
+      const now = performance.now();
+      if (now - lastFire < 350) { e.preventDefault(); return; }
+      lastFire = now;
+      fn();
+    });
+  }
+  function castSigSpell() {
     if (mode !== "play" || sigSpellCd > 0) return;
     const ch = curChar();
     sigSpellCd = 100;
@@ -2025,8 +2079,8 @@
       showToast("앱솔루트 배리어!! (7초 무적)");
     }
     syncHUD();
-  });
-  document.getElementById("kingFab").addEventListener("click", () => {
+  }
+  function castKingTurn() {
     if (mode !== "play" || gLv("king_cd") <= 0 || kingTuCd > 0) return;
     kingTuCd = kingMaxCd();
     kingFlash = 0.42;
@@ -2050,6 +2104,18 @@
       });
     }
     syncHUD();
+  }
+  bindMultiTouchBtn("sigFab", castSigSpell);
+  bindMultiTouchBtn("kingFab", castKingTurn);
+  bindMultiTouchBtn("sigAutoBtn", () => {
+    autoSig = !autoSig;
+    localStorage.setItem("ws_auto_sig", autoSig ? "1" : "0");
+    syncHUD();
+  });
+  bindMultiTouchBtn("kingAutoBtn", () => {
+    autoKing = !autoKing;
+    localStorage.setItem("ws_auto_king", autoKing ? "1" : "0");
+    syncHUD();
   });
   document.getElementById("closeSpecBtn").addEventListener("click", () => {
     document.getElementById("specScreen").classList.remove("open");
@@ -2067,7 +2133,7 @@
     syncHUD();
     triggerUpgradeModal(true);
   });
-  document.getElementById("taliFab").addEventListener("click", () => {
+  bindMultiTouchBtn("taliFab", () => {
     if (mode !== "play") return;
     ensureAudio();
     mode = "tali";
@@ -2240,6 +2306,10 @@
     if (sigSpellCd > 0) sigSpellCd = Math.max(0, sigSpellCd - dt);
     if (stopTimer > 0) stopTimer = Math.max(0, stopTimer - dt);
     if (mirrorTimer > 0) mirrorTimer = Math.max(0, mirrorTimer - dt);
+    if (mobs.length > 0) {
+      if (autoSig && sigSpellCd <= 0) castSigSpell();
+      if (autoKing && gLv("king_cd") > 0 && kingTuCd <= 0) castKingTurn();
+    }
     if (barrierTimer > 0) {
       barrierTimer = Math.max(0, barrierTimer - dt);
       invuln = Math.max(invuln, 0.2);
