@@ -973,7 +973,8 @@
 
   <!-- Equipment & Inventory Modal -->
   <div class="overlay" id="equipScreen" style="z-index:60;">
-    <div class="res-card" style="max-width:410px;border-color:rgba(56,189,248,0.75);padding:12px 11px;">
+    <div class="res-card" style="position:relative;max-width:410px;border-color:rgba(56,189,248,0.75);padding:12px 11px;">
+      <button type="button" aria-label="닫기" onclick="document.getElementById('closeEquipBtn')?.click()" style="position:absolute;top:9px;right:10px;width:30px;height:30px;border-radius:8px;border:1px solid rgba(148,163,184,0.55);background:rgba(15,23,42,0.92);color:#e2e8f0;font-size:16px;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
       <div class="res-title" style="color:#7dd3fc;font-size:20px;margin-bottom:2px;">장비창 · 인벤토리</div>
       <div style="font-size:12px;font-weight:900;color:#fef08a;margin-bottom:3px;">보유 골드: <span id="equipGoldAmt" style="color:#facc15;">0</span>G</div>
       <div id="equipStatBar" style="width:100%;font-size:9.5px;font-weight:800;color:#bae6fd;background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:4px 6px;margin-bottom:5px;line-height:1.4;text-align:center;">착용 중인 장비 없음</div>
@@ -997,7 +998,8 @@
 
   <!-- Permanent Skill Tree Modal -->
   <div class="overlay" id="treeScreen" style="z-index:60;">
-    <div class="res-card" style="max-width:410px;border-color:rgba(245,158,11,0.75);padding:14px 12px;">
+    <div class="res-card" style="position:relative;max-width:410px;border-color:rgba(245,158,11,0.75);padding:14px 12px;">
+      <button type="button" aria-label="닫기" onclick="document.getElementById('closeTreeBtn')?.click()" style="position:absolute;top:9px;right:10px;width:30px;height:30px;border-radius:8px;border:1px solid rgba(148,163,184,0.55);background:rgba(15,23,42,0.92);color:#e2e8f0;font-size:16px;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
       <div class="res-title" style="color:#fde047;font-size:21px;margin-bottom:2px;">영구 스킬트리</div>
       <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:3px;">보유 골드: <span id="treeGoldAmt" style="color:#facc15;">0</span>G</div>
       <div id="treeStatBar" style="width:100%;font-size:9.5px;font-weight:800;color:#fde68a;background:rgba(15,23,42,0.8);border:1px solid rgba(245,158,11,0.4);border-radius:8px;padding:4px 6px;margin-bottom:4px;line-height:1.4;text-align:center;">적용 중인 스킬트리 효과 없음</div>
@@ -1181,7 +1183,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 134;
+  const APP_VER = 135;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
