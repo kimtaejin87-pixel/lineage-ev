@@ -1247,7 +1247,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 188;
+  const APP_VER = 189;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2074,7 +2074,7 @@
     {
       id: "survive", title: "🛡️ 생존", color: "#4ade80",
       nodes: [
-        { id: "sv_hp", name: "최대 체력", maxLv: 5, baseCost: 10000, sub: "+1 HP/단", req: null, reqLv: 0 },
+        { id: "sv_hp", name: "최대 체력", maxLv: 5, baseCost: 30000, sub: "+1 HP/단", req: null, reqLv: 0 },
         { id: "sv_evade", name: "회피율", maxLv: 5, baseCost: 8000, sub: "+2%/단", req: "sv_hp", reqLv: 1 },
         { id: "sv_block", name: "피해 무시", maxLv: 5, baseCost: 10000, sub: "+2%/단", req: "sv_evade", reqLv: 1 },
         { id: "ks_revive", name: "★ 불사조의 가호", maxLv: 1, baseCost: 150000, sub: "1회 체력 50% 부활", req: "sv_block", reqLv: 3, keystone: true },
@@ -2753,7 +2753,7 @@
   }
 
   function resetGame() {
-    elapsed = 0; maxHp = meta.godHp ? 999999 : (2 + pmLv("sv_hp") + eqVal("helm")); hp = meta.godHp ? maxHp : 2; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
+    elapsed = 0; maxHp = meta.godHp ? 999999 : (2 + pmLv("sv_hp") + eqVal("helm")); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
