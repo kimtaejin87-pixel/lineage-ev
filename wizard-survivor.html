@@ -1199,7 +1199,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 147;
+  const APP_VER = 148;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1511,7 +1511,7 @@
   window._lastRanks = [];
   window._lootRanks = [];
   window._gearRanks = [];
-  const GEAR_SCORE_BY_TIER = [100, 250, 600, 1500, 4000, 10000, 25000, 60000];
+  const GEAR_SCORE_BY_TIER = [3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
   function calcEquippedScore() {
     if (typeof meta !== "object" || !meta || !meta.equipped) return { score: 0, count: 0, topTier: -1 };
     let score = 0, count = 0, topTier = -1;
