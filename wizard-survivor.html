@@ -1189,7 +1189,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 141;
+  const APP_VER = 142;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1311,12 +1311,20 @@
       if (!active.length) {
         box.innerHTML = `<span style="color:#94a3b8;">● 현재 플레이 중 0명</span>`;
       } else {
-        const chips = active.slice(0, 6).map(p => {
-          const nm = escHtml((p.nick || "익명").slice(0, 8));
-          const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
-          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(20,83,45,0.72);border:1px solid rgba(74,222,128,0.68);border-radius:999px;padding:2px 7px;color:#dcfce7;cursor:pointer;">${nm} Lv.${p.lv || 1} ${tm} 👁</button>`;
-        }).join("");
-        box.innerHTML = `<span style="color:#4ade80;">● 플레이 중 ${active.length}명</span>${chips}`;
+        const arrow = window._liveExpanded ? "▴" : "▾";
+        const toggleBtn = `<button type="button" id="liveToggleBtn" style="font:inherit;background:rgba(20,83,45,0.65);border:1px solid #4ade80;color:#86efac;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:900;cursor:pointer;">● 플레이 중 ${active.length}명 ${arrow}</button>`;
+        if (!window._liveExpanded) {
+          box.innerHTML = toggleBtn;
+        } else {
+          const chips = active.map(p => {
+            const nm = escHtml((p.nick || "익명").slice(0, 8));
+            const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
+            return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(20,83,45,0.72);border:1px solid rgba(74,222,128,0.68);border-radius:999px;padding:2px 7px;color:#dcfce7;cursor:pointer;">${nm} Lv.${p.lv || 1} ${tm} 👁</button>`;
+          }).join("");
+          box.innerHTML = `${toggleBtn}<div style="width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-height:110px;overflow-y:auto;margin-top:3px;padding:2px 0;">${chips}</div>`;
+        }
+        const tb = document.getElementById("liveToggleBtn");
+        if (tb) tb.onclick = () => { window._liveExpanded = !window._liveExpanded; refreshLivePlayers(); };
         box.querySelectorAll("[data-spec-sid]").forEach(btn => {
           btn.onclick = () => openSpecWatch(btn.getAttribute("data-spec-sid"));
         });
