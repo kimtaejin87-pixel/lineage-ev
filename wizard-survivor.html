@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 99;
+  const APP_VER = 100;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1269,7 +1269,7 @@
   })();
 
   const BOOT_LIST = [
-    { id: "tank",  name: "판금 장화",       tag: "탱",   desc: "최대 체력 +5개 추가", col: "#cbd5e1",
+    { id: "tank",  name: "판금 장화",       tag: "탱",   desc: "최대 체력 +3개 추가", col: "#cbd5e1",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#334155"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#94a3b8"/><path d="M4 3h3v1H4zM4 5h2v1H4zM3 8h6v1H3z" fill="#e2e8f0"/><rect x="4" y="6" width="1" height="1" fill="#fde047"/><rect x="6" y="6" width="1" height="1" fill="#fde047"/></svg>` },
     { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 왕 턴 쿨타임 -20%", col: "#38bdf8",
       svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#0c4a6e"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#0ea5e9"/><path d="M4 3h3v1H4zM8 7h1v1H8z" fill="#bae6fd"/><path d="M1 3h2v1H2v1H1z" fill="#fde047"/></svg>` },
@@ -2226,7 +2226,7 @@
   }
 
   function resetGame() {
-    elapsed = 0; maxHp = 3 + pmLv("sv_hp") + eqVal("helm"); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
+    elapsed = 0; maxHp = 2 + pmLv("sv_hp") + eqVal("helm"); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
@@ -2273,7 +2273,7 @@
     wrap.querySelectorAll(".choice-card").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedBoot = btn.dataset.boot;
-        if (selectedBoot === "tank") { maxHp += 5; hp = maxHp; }
+        if (selectedBoot === "tank") { maxHp += 3; hp = maxHp; }
         syncHUD();
         showStarterTurnUndeadModal();
       });
