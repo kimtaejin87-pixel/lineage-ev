@@ -1309,19 +1309,40 @@
   const tSuccessRate = curLv => [1.00, 0.90, 0.80, 0.70, 0.60, 0.50, 0.45, 0.40, 0.35, 0.30, 0.26, 0.23, 0.20, 0.18, 0.16, 0.14, 0.13, 0.12, 0.11, 0.10][curLv] || 0.10;
   const tFinalRate = (id, curLv) => Math.min(1.0, tSuccessRate(curLv) + tFail(id) * 0.01);
 
-  // Derived stats (EXACT user spec + Character perk + Turn Undead tier +3%/+3% + Talisman 1~10단!)
+  const BOOT_LIST = [
+    { id: "tank",  name: "판금 장화",       tag: "탱",   desc: "최대 체력 10개로 시작", col: "#cbd5e1",
+      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#334155"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#94a3b8"/><path d="M4 3h3v1H4zM4 5h2v1H4zM3 8h6v1H3z" fill="#e2e8f0"/><rect x="4" y="6" width="1" height="1" fill="#fde047"/><rect x="6" y="6" width="1" height="1" fill="#fde047"/></svg>` },
+    { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 왕 턴 쿨타임 -20%", col: "#38bdf8",
+      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#0c4a6e"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#0ea5e9"/><path d="M4 3h3v1H4zM8 7h1v1H8z" fill="#bae6fd"/><path d="M1 3h2v1H2v1H1z" fill="#fde047"/></svg>` },
+    { id: "acc",   name: "마법사의 신발",   tag: "명중", desc: "턴 언데드 성공률 +15%", col: "#818cf8",
+      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h4v5h3v1h1v2H2V8h1z" fill="#1e1b4b"/><path d="M4 3h2v4h3v1h1v1H3V8h1z" fill="#4f46e5"/><path d="M4 3h2v1H4zM9 8h1v1H9z" fill="#a5b4fc"/><rect x="5" y="5" width="2" height="1" fill="#fde047"/><rect x="9" y="3" width="1" height="1" fill="#fde047"/></svg>` },
+    { id: "spd",   name: "광전사의 군화",   tag: "시속", desc: "시전 속도 +20%", col: "#f87171",
+      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#450a0a"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#dc2626"/><path d="M4 3h3v1H4z" fill="#fca5a5"/><path d="M3 9h6v1H3z" fill="#7f1d1d"/><rect x="5" y="5" width="2" height="2" fill="#fbbf24"/></svg>` },
+    { id: "move",  name: "신속의 장화",     tag: "이속", desc: "이동 속도 +20%", col: "#2dd4bf",
+      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#134e4a"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#f1f5f9"/><path d="M4 3h3v1H4zM3 8h6v1H3z" fill="#5eead4"/><path d="M0 4h3v1H1v1h2v1H1v1h1z" fill="#e2e8f0"/></svg>` },
+    { id: "evade", name: "헤르메스의 발걸음", tag: "회피", desc: "회피 확률 +20%", col: "#4ade80",
+      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#14532d"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#16a34a"/><path d="M4 3h3v1H4z" fill="#86efac"/><path d="M1 2h2v2H2v1H1z" fill="#fde047"/><rect x="8" y="6" width="1" height="1" fill="#fde047"/></svg>` },
+  ];
+  let selectedBoot = null;
+  const bootAcc   = () => selectedBoot === "acc"   ? 0.15 : 0;
+  const bootSpd   = () => selectedBoot === "spd"   ? 0.20 : 0;
+  const bootMove  = () => selectedBoot === "move"  ? 0.20 : 0;
+  const bootEvade = () => selectedBoot === "evade" ? 0.20 : 0;
+  const bootCdr   = () => selectedBoot === "cdr"   ? 0.80 : 1.0;
+
+  // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
   const turnTierBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.03; // Lv.1=+0%, Lv.8 유일=+21%
-  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + turnTierBonus());
+  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.05 + tLv("acc") * 0.01 + turnTierBonus() + bootAcc());
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
-  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01;
+  const evadeChance = () => gLv("mage_robe") * 0.05 + gLv("immune_harm") * 0.05 + tLv("evade") * 0.01 + bootEvade();
   const blockChance = () => gLv("rec_barrier") * 0.10;
   const chainChance = () => {
     const lv = gLv("chain_turn");
     return lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40; // Lv.1: 30% -> Lv.50: 70%
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus);
-  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus);
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierBonus() + bossSpdBonus + bootSpd());
+  const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove());
   const expNeed = level => Math.floor(4 + (level - 1) * 2.0 + Math.pow(level - 1, 1.12) * 0.45);
 
   function showToast(msg) {
@@ -1333,7 +1354,7 @@
   }
 
   function resetGame() {
-    elapsed = 0; hp = 5; maxHp = 5; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
+    elapsed = 0; hp = 5; maxHp = 5; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = 0;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
@@ -1358,8 +1379,33 @@
     document.getElementById("hud").style.display = "flex";
     document.getElementById("fabStack").classList.add("show");
     document.getElementById("specBar").classList.add("show");
-    // Guaranteed opening 1-card selection: [일반] 턴 언데드!
-    showStarterTurnUndeadModal();
+    // Opening flow: 신발을 선택해 주세요 -> [일반] 턴 언데드!
+    showBootSelectModal();
+  }
+
+  function showBootSelectModal() {
+    mode = "level";
+    sfx.lvup();
+    document.getElementById("lvHeading").textContent = "신발을 선택해 주세요";
+    const wrap = document.getElementById("choicesWrap");
+    wrap.innerHTML = BOOT_LIST.map(b => `
+      <button class="choice-card skill" type="button" data-boot="${b.id}" style="border-color:${b.col};padding:7px 9px;">
+        <div class="c-badge" style="width:36px;height:36px;min-width:36px;">${b.svg}</div>
+        <div class="c-body">
+          <div class="c-title"><span style="color:${b.col};">${b.name}</span><span class="c-lv">${b.tag}</span></div>
+          <div class="c-desc">${b.desc}</div>
+        </div>
+      </button>
+    `).join("");
+    wrap.querySelectorAll(".choice-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedBoot = btn.dataset.boot;
+        if (selectedBoot === "tank") { maxHp = 10; hp = 10; }
+        syncHUD();
+        showStarterTurnUndeadModal();
+      });
+    });
+    document.getElementById("levelScreen").classList.add("open");
   }
 
   function showStarterTurnUndeadModal() {
@@ -1669,7 +1715,8 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => Math.max(6, 55 - Math.max(0, gLv("king_cd") - 1));
+  const kingMaxCd = () => Math.max(5, Math.round(Math.max(6, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr()));
+  const sigMaxCd  = () => Math.round(100 * bootCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 52; // Lv.0=44 -> Lv.5=304px huge vacuum!
   function addExp(amt) {
     exp += amt;
@@ -2056,7 +2103,7 @@
   function castSigSpell() {
     if (mode !== "play" || sigSpellCd > 0) return;
     const ch = curChar();
-    sigSpellCd = 100;
+    sigSpellCd = sigMaxCd();
     sfx.lvup();
     if (ch.id === "lib") {
       // 분주한도서관: 미러 이미지 (5초간 3분신 · 3배 턴언데드 동시 시전!)
