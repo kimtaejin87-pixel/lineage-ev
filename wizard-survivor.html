@@ -1148,7 +1148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 92;
+  const APP_VER = 93;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2495,7 +2495,16 @@
       return true;
     });
     if (!pool.length) {
-      texts.push({ x: player.x, y: player.y - 44, txt: onlySkills ? "스킬 MAX!" : "ALL MAX!", color: "#fde047", life: 0.9, maxLife: 0.9, size: 15 });
+      if (mode === "level") mode = "play";
+      if (onlySkills) {
+        const bonusG = Math.round(5000 * goldMul());
+        runGold += bonusG;
+        talismanFrags += 50;
+        texts.push({ x: player.x, y: player.y - 44, txt: `MAX! +${bonusG.toLocaleString()}G · 조각+50`, color: "#fde047", life: 1.0, maxLife: 1.0, size: 13.5 });
+      } else {
+        texts.push({ x: player.x, y: player.y - 44, txt: "ALL MAX!", color: "#fde047", life: 0.9, maxLife: 0.9, size: 15 });
+      }
+      syncHUD();
       return;
     }
     mode = "level";
@@ -2624,6 +2633,7 @@
           </div>`;
           document.getElementById("chestOkBtn").addEventListener("click", () => {
             lvScreen.classList.remove("open");
+            mode = "play";
             syncHUD();
             if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
             else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
