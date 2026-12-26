@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 10000;
-  const MAIN_URL = "./wizard-survivor.html?v=276";
+  const MAIN_URL = "./wizard-survivor.html?v=277";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -300,7 +300,7 @@
     m.gold = Math.max(0, Math.floor(Number(m.gold) - ENTRY_COST));
     saveMeta(m);
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=11&stage=${nxt}&paid=1`;
+    location.href = `./jigsaw.html?v=12&stage=${nxt}&paid=1`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -349,6 +349,33 @@
   const bgmBtn = document.getElementById("bgmBtn");
 
   stageTitle.textContent = `🧩 ${stageNum}단계`;
+  const FB_LIVE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/live";
+  const LIVE_SID = "pz" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  function sendLivePuzzlePing() {
+    if (solved) return;
+    const nick = (localStorage.getItem(NICK_KEY) || "").trim() || "익명";
+    const lockedCnt = pieces.filter(p => p.locked).length;
+    fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nick,
+        isPuzzle: true,
+        stage: stageNum,
+        locked: lockedCnt,
+        total: TOTAL,
+        time: Math.floor(elapsed),
+        ts: Date.now(),
+      }),
+    }).catch(() => {});
+  }
+  function clearLivePuzzlePing() {
+    try { fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
+  }
+  sendLivePuzzlePing();
+  const livePingTimer = setInterval(sendLivePuzzlePing, 8000);
+  window.addEventListener("pagehide", clearLivePuzzlePing);
+  window.addEventListener("beforeunload", clearLivePuzzlePing);
   cardLabel.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · 보상 스킨권 ${REWARD_TICKETS}장`;
 
   // Healing BGM loop
@@ -705,6 +732,8 @@
   function onSolved() {
     if (solved) return;
     solved = true;
+    clearInterval(livePingTimer);
+    clearLivePuzzlePing();
     playClear();
     for (let i = 0; i < 6; i++) {
       spawnSparkles(bx + Math.random() * bw, by + Math.random() * bh, i % 2 ? "#fde047" : "#f472b6", 16);

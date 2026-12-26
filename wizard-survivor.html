@@ -1822,7 +1822,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 276;
+  const APP_VER = 277;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1892,7 +1892,7 @@
       body.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:8px;width:100%;font-size:12.5px;font-weight:800;">
           <div style="display:flex;justify-content:space-between;color:#93c5fd;">
-            <span>${ch}${bt && bt !== "-" ? ` · ${bt}` : ""}</span>
+            <span>${p.isPuzzle ? `🧩 ${p.stage || 1}단계 퍼즐 (${p.locked || 0}/${p.total || 20})` : `${ch}${bt && bt !== "-" ? ` · ${bt}` : ""}`}</span>
             <span style="color:#fde047;">${st ? st + " · " : ""}${tm}</span>
           </div>
           <div style="position:relative;height:18px;background:#1e293b;border:1.5px solid #ef4444;border-radius:6px;overflow:hidden;">
@@ -1975,6 +1975,9 @@
       const chips = active.map(p => {
         const nm = escHtml((p.nick || "익명").slice(0, 8));
         const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
+        if (p.isPuzzle) {
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(120,53,15,0.78);border:1px solid rgba(253,224,71,0.72);border-radius:999px;padding:3px 8px;color:#fef3c7;cursor:pointer;touch-action:manipulation;">🧩 ${nm} ${p.stage || 1}단계 (${p.locked || 0}/${p.total || 20})</button>`;
+        }
         return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(20,83,45,0.72);border:1px solid rgba(74,222,128,0.68);border-radius:999px;padding:3px 8px;color:#dcfce7;cursor:pointer;touch-action:manipulation;">${nm} Lv.${p.lv || 1} ${tm} 👁</button>`;
       }).join("");
       box.innerHTML = `${toggleBtn}<div style="width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-height:110px;overflow-y:auto;margin-top:4px;padding:2px 0;">${chips}</div>`;
@@ -2160,7 +2163,7 @@
     meta.gold = Math.max(0, Math.floor((meta.gold || 0) - JIGSAW_ENTRY_COST));
     saveMetaLocal();
     await pushMetaToCloud();
-    location.href = `./jigsaw.html?v=11&stage=${nextStage}&paid=1`;
+    location.href = `./jigsaw.html?v=12&stage=${nextStage}&paid=1`;
   });
   setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 
