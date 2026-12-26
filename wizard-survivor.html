@@ -1757,7 +1757,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 241;
+  const APP_VER = 242;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2162,7 +2162,7 @@
         const res = await fetch(`${base}/loot_ranks.json`, { cache: "no-store" });
         const d = res.ok ? await res.json() : null;
         window._lootRanks = d && typeof d === "object"
-          ? Object.values(d).filter(Boolean).sort((a, b) => ((b.tier || 0) - (a.tier || 0)) || ((b.ts || 0) - (a.ts || 0))).slice(0, 100)
+          ? Object.values(d).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100)
           : [];
       } else if (mode === "gear") {
         const res = await fetch(`${base}/power_ranks.json`, { cache: "no-store" });
@@ -2391,16 +2391,23 @@
       return;
     }
     if (mode === "loot") {
-      const lr = window._lootRanks || [];
+      const lr = (window._lootRanks || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
       if (!lr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 희귀+ 득템 기록이 없어요!</div>`; return; }
-      el.innerHTML = lr.slice(0, 50).map((r, i) => {
-        const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+      const fmtLootTime = (ts) => {
+        if (!ts) return "-";
+        const dt = new Date(Number(ts));
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        const hh = String(dt.getHours()).padStart(2, "0");
+        const mi = String(dt.getMinutes()).padStart(2, "0");
+        return `${mm}/${dd} ${hh}:${mi}`;
+      };
+      el.innerHTML = lr.slice(0, 50).map((r) => {
         const tObj = (typeof TU_TIERS !== "undefined" && TU_TIERS[r.tier]) ? TU_TIERS[r.tier] : { name: "희귀", color: "#38bdf8" };
-        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto auto;">
-          <span class="rank-num">${med}</span>
+        return `<div class="rank-row" style="grid-template-columns:64px 1fr auto;gap:6px;">
+          <span style="color:#94a3b8;font-size:9.5px;font-weight:700;white-space:nowrap;">${fmtLootTime(r.ts)}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick || "익명")}</span>
-          <span style="color:${tObj.color};font-weight:900;font-size:10.5px;">[${tObj.name}] ${escHtml(r.slotName || "")}</span>
-          <span style="color:#94a3b8;font-size:9.5px;">${escHtml(r.src || "")}</span>
+          <span style="color:${tObj.color};font-weight:900;font-size:10.5px;white-space:nowrap;">[${tObj.name}] ${escHtml(r.slotName || "")}</span>
         </div>`;
       }).join("");
       return;
