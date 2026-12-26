@@ -1212,10 +1212,16 @@
           <button id="chatSendBtn" type="button" style="font:inherit;padding:0 12px;border-radius:7px;border:1px solid #34d399;background:#059669;color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;flex-shrink:0;">전송</button>
         </div>
       </div>
-      <a class="ng-support-btn" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:11px;font-weight:800;text-decoration:none;box-sizing:border-box;text-align:center;">
-        <span class="ng-support-sub" style="font-size:10px;font-weight:700;color:#b8ad96;opacity:0.95;">정식 출시 준비 중 · 작은 응원이 큰 힘이 됩니다</span>
-        <span>🍬 개발자에게 사탕 100원 사주기 (카카오페이)</span>
-      </a>
+      <div style="display:flex;align-items:stretch;gap:6px;width:100%;margin-top:8px;">
+        <a class="ng-support-btn" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 8px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:10.5px;font-weight:800;text-decoration:none;box-sizing:border-box;text-align:center;">
+          <span class="ng-support-sub" style="font-size:9px;font-weight:700;color:#b8ad96;opacity:0.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">작은 응원이 큰 힘이 됩니다</span>
+          <span style="white-space:nowrap;">🍬 사탕 100원 사주기</span>
+        </a>
+        <button id="openSupportersBtn" type="button" class="ng-support-btn" style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 10px;border-radius:10px;border:1px solid rgba(244,114,182,0.45);background:rgba(19,27,44,0.92);color:#fce7f3;font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer;white-space:nowrap;box-sizing:border-box;">
+          <span style="font-size:12px;line-height:1;">💝</span>
+          <span>후원해주신 분들</span>
+        </button>
+      </div>
       <a class="ng-support-btn" href="https://link.coupang.com/a/jMItV0qNxY" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:11.5px;font-weight:900;text-decoration:none;box-sizing:border-box;">
         <span>🛒 쿠팡으로 장보고 개발자 응원해주기</span>
       </a>
@@ -1232,6 +1238,16 @@
       <div style="text-align:center;font-size:12px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.35);border-radius:9px;padding:6px 10px;">보유 스킨권: <span id="skinTicketAmt" style="color:#fde047;font-size:13.5px;">0</span>장 <span style="color:#94a3b8;font-size:10.5px;">(5분당 1장 지급)</span></div>
       <div id="skinGrid" style="display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:8px;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;box-sizing:border-box;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#e2b96f #111929;"></div>
       <div style="text-align:center;font-size:10.5px;color:#94a3b8;">← 좌우로 밀어서 더 보기 →</div>
+    </div>
+  </div>
+
+  <!-- Supporters List Modal -->
+  <div class="overlay" id="supportersScreen" style="z-index:94;">
+    <div class="title-card" style="position:relative;width:min(92vw,380px);max-height:78vh;display:flex;flex-direction:column;gap:10px;padding:16px 14px;overflow:hidden;box-sizing:border-box;">
+      <button id="closeSupportersBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div style="font-size:16px;font-weight:900;color:#fce7f3;text-align:center;">💝 후원해주신 분들</div>
+      <div style="font-size:11px;color:#b8ad96;text-align:center;line-height:1.4;">따뜻한 응원 정말 감사합니다!</div>
+      <div id="supportersList" style="display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:52vh;padding:4px 2px;"></div>
     </div>
   </div>
 
@@ -1556,6 +1572,52 @@
   const _closePcBtn = document.getElementById("closePostcardBtn");
   if (_closePcBtn) _closePcBtn.addEventListener("click", () => _pcScreen?.classList.remove("open"));
   if (_pcScreen) _pcScreen.addEventListener("click", (e) => { if (e.target === _pcScreen) _pcScreen.classList.remove("open"); });
+
+  // Supporters Popup (live from Firebase /supporters.json)
+  const FB_SUPPORTERS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/supporters.json";
+  function _escSup(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+  }
+  async function openSupportersModal() {
+    const scr = document.getElementById("supportersScreen");
+    const box = document.getElementById("supportersList");
+    if (!scr || !box) return;
+    box.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12px;padding:18px 0;">불러오는 중...</div>`;
+    scr.classList.add("open");
+    try {
+      const r = await fetch(FB_SUPPORTERS_URL, { cache: "no-store" });
+      const data = r.ok ? await r.json() : null;
+      const list = Array.isArray(data)
+        ? data.filter(Boolean)
+        : (data && typeof data === "object" ? Object.values(data).filter(Boolean) : []);
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center;color:#cbd5e1;font-size:12px;padding:22px 10px;background:rgba(15,23,42,0.75);border:1px dashed rgba(226,185,111,0.35);border-radius:10px;line-height:1.5;">아직 첫 번째 사탕 후원자를 기다리고 있어요 🍬<br><span style="font-size:10.5px;color:#94a3b8;">후원 시 닉네임을 남겨주시면 이곳에 소중히 올려드려요!</span></div>`;
+        return;
+      }
+      box.innerHTML = list.map((it, idx) => {
+        const nick = typeof it === "string" ? it : (it.name || it.nick || "익명 후원자");
+        const amtRaw = (typeof it === "object" && it.amount != null && it.amount !== "") ? it.amount : null;
+        const amtTxt = amtRaw == null ? "" : (typeof amtRaw === "number" ? `${amtRaw.toLocaleString()}원` : String(amtRaw));
+        const note = typeof it === "object" && it.note ? String(it.note) : "";
+        return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(244,114,182,0.32);background:rgba(15,23,42,0.88);">
+          <span style="font-size:12px;font-weight:900;color:#f472b6;min-width:22px;text-align:center;">${idx + 1}</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12.5px;font-weight:900;color:#fef3c7;">${_escSup(nick)}</div>
+            ${note ? `<div style="font-size:10.5px;color:#b8ad96;">${_escSup(note)}</div>` : ""}
+          </div>
+          ${amtTxt ? `<span style="font-size:12px;font-weight:900;color:#fde047;white-space:nowrap;">${_escSup(amtTxt)}</span>` : `<span style="font-size:13px;">🍬</span>`}
+        </div>`;
+      }).join("");
+    } catch (e) {
+      box.innerHTML = `<div style="text-align:center;color:#fca5a5;font-size:12px;padding:18px 0;">목록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>`;
+    }
+  }
+  const _openSupBtn = document.getElementById("openSupportersBtn");
+  const _closeSupBtn = document.getElementById("closeSupportersBtn");
+  const _supScreen = document.getElementById("supportersScreen");
+  if (_openSupBtn) _openSupBtn.addEventListener("click", openSupportersModal);
+  if (_closeSupBtn) _closeSupBtn.addEventListener("click", () => _supScreen?.classList.remove("open"));
+  if (_supScreen) _supScreen.addEventListener("click", (e) => { if (e.target === _supScreen) _supScreen.classList.remove("open"); });
   const _skinGridWheel = document.getElementById("skinGrid");
   if (_skinGridWheel) {
     _skinGridWheel.addEventListener("wheel", (e) => {
@@ -1655,7 +1717,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 231;
+  const APP_VER = 232;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
