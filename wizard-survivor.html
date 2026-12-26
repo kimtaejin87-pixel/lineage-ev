@@ -1985,7 +1985,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 283;
+  const APP_VER = 284;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3789,6 +3789,11 @@
   let pendingLevelUps = 0;
   let lvDelayTimer = 0; // 1.4s celebratory delay showing big "LEVEL UP!" before modal opens
   let pendingSkillBooks = 0;
+  let pendingChests = 0;
+  let pendingBossRewards = 0;
+  let chestDelayTimer = 0;
+  let bossDelayTimer = 0;
+  let gearDelayQueue = [];
   let toastTimer = null;
 
   const upgLv = {};
@@ -3938,7 +3943,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     if (TEST_SKILL_MODE || TEST_VID_MODE) {
       lv = TEST_VID_MODE ? 60 : 70;
@@ -5094,10 +5099,9 @@
           showToast(`🎉 황금 고블린 대박! 조각 +${totalFrags} · 스킬북 +${books}${gotPotion ? " · 물약!" : ""}`);
           texts.push({ x: mx, y: my - 42, txt: `조각 +${totalFrags}!`, color: "#fde047", life: 1.4, maxLife: 1.4, size: 18 });
           texts.push({ x: mx, y: my - 64, txt: `스킬북 +${books}!`, color: "#fca5a5", life: 1.4, maxLife: 1.4, size: 16 });
-          // Auto-open the awarded skill books right away if safe!
-          if (mode === "play" && lvDelayTimer <= 0 && pendingSkillBooks > 0) {
-            pendingSkillBooks--;
-            triggerUpgradeModal(true);
+          // Celebratory 1.1s delay before opening skill book modal (no accidental tap!)
+          if (mode === "play" && pendingSkillBooks > 0) {
+            lvDelayTimer = Math.max(lvDelayTimer, 1.1);
           }
         } else if (m.isBoss) {
           texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
@@ -5129,7 +5133,13 @@
             return;
           }
           addExp(m.exp);
-          if (!m.isFinal) showBossRewardModal();
+          if (!m.isFinal) {
+            pendingBossRewards++;
+            if (bossDelayTimer <= 0) bossDelayTimer = 1.1;
+            sfx.lvup();
+            texts.push({ x: player.x, y: player.y - 60, txt: "BOSS CLEAR!", color: "#fde047", life: 1.2, maxLife: 1.2, size: 22 });
+            pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 88, life: 0.55, maxLife: 0.55, color: "#fde047" });
+          }
         } else {
           addExp(m.exp);
           // Regular mob lottery gear drop (Heroic+ only): 1/10,000 Heroic, 1/100,000 Legend, 1/1,000,000 Mythic!
@@ -6018,7 +6028,11 @@
           talismanFrags += amt;
           texts.push({ x: player.x, y: player.y - 42, txt: `조각 +${amt}`, color: "#4ade80", life: 0.55, maxLife: 0.55, size: 13 });
         } else if (dr.type === "chest") {
-          openTreasureChest();
+          pendingChests++;
+          if (chestDelayTimer <= 0) chestDelayTimer = 1.1;
+          sfx.lvup();
+          texts.push({ x: player.x, y: player.y - 54, txt: "보물상자!", color: "#fde047", life: 1.15, maxLife: 1.15, size: 20 });
+          pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 78, life: 0.5, maxLife: 0.5, color: "#fde047" });
         } else if (dr.type === "gear") {
           const tObj = TU_TIERS[dr.tier] || TU_TIERS[0];
           const sObj = EQUIP_SLOTS.find(s => s.id === dr.slotId) || { name: dr.slotName || "장비" };
@@ -6028,40 +6042,14 @@
           if (typeof recordLootRank === "function") recordLootRank(sObj.name, dr.tier, dr.src || "드랍");
           sfx.taliOk();
           texts.push({ x: player.x, y: player.y - 48, txt: `[${tObj.name}] ${sObj.name} 획득!`, color: tObj.color, life: 1.4, maxLife: 1.4, size: 15 });
-          const scr = document.getElementById("synthResScreen");
-          const sum = document.getElementById("synthResSummary");
-          const lst = document.getElementById("synthResList");
-          const ttl = scr ? scr.querySelector(".res-title") : null;
-          if (scr && sum && lst) {
-            if (ttl) ttl.textContent = "🎁 장비 획득!";
-            sum.innerHTML = `<span style="color:${tObj.color};">[${tObj.name}] ${escHtml(sObj.name)}</span> 인벤토리 적립 완료!`;
-            lst.innerHTML = `<div style="padding:12px 18px;border-radius:12px;border:2px solid ${tObj.color};background:rgba(15,23,42,0.95);box-shadow:0 0 22px ${tObj.color}66;display:flex;flex-direction:column;align-items:center;gap:6px;">
-              <div style="font-size:13px;font-weight:900;color:${tObj.color};">[${tObj.name}]</div>
-              <div style="font-size:16px;font-weight:900;color:#f8fafc;">${escHtml(sObj.name)}</div>
-              <div style="font-size:10.5px;color:#94a3b8;">장비창 · 인벤토리에 저장됨</div>
-            </div>`;
-            scr.classList.add("open");
-            if (mode === "play") mode = "pause";
-            const cb = document.getElementById("closeSynthResBtn");
-            if (cb) {
-              const prev = cb.onclick;
-              cb.onclick = () => {
-                scr.classList.remove("open");
-                if (ttl) ttl.textContent = "🔮 합성 결과";
-                if (mode === "pause") mode = "play";
-                cb.onclick = prev;
-              };
-            }
-          }
+          gearDelayQueue.push({ timer: 1.1, tObj, sObj });
         } else {
           sfx.taliOk();
           const availSkills = UPGRADES.filter(u => u.kind === "skill" && gLv(u.id) < gMaxLv(u));
           if (availSkills.length) {
-            if (mode === "play" && lvDelayTimer <= 0) {
-              triggerUpgradeModal(true);
-            } else {
-              pendingSkillBooks++;
-            }
+            pendingSkillBooks++;
+            if (lvDelayTimer <= 0) lvDelayTimer = 1.1;
+            texts.push({ x: player.x, y: player.y - 50, txt: "스킬북!", color: "#fca5a5", life: 1.15, maxLife: 1.15, size: 17 });
           }
           texts.push({ x: player.x, y: player.y - 46, txt: "스킬북!", color: "#fca5a5", life: 0.85, maxLife: 0.85, size: 15 });
         }
@@ -6144,7 +6132,55 @@
       invuln = Math.max(invuln, 0.2);
     }
     if (kingFlash > 0) kingFlash = Math.max(0, kingFlash - dt);
-    if (lvDelayTimer > 0) {
+    if (chestDelayTimer > 0 && mode === "play") {
+      chestDelayTimer = Math.max(0, chestDelayTimer - dt);
+      if (chestDelayTimer <= 0 && pendingChests > 0) {
+        pendingChests--;
+        openTreasureChest();
+        return;
+      }
+    }
+    if (bossDelayTimer > 0 && mode === "play") {
+      bossDelayTimer = Math.max(0, bossDelayTimer - dt);
+      if (bossDelayTimer <= 0 && pendingBossRewards > 0) {
+        pendingBossRewards--;
+        showBossRewardModal();
+        return;
+      }
+    }
+    if (gearDelayQueue.length > 0 && mode === "play") {
+      gearDelayQueue[0].timer = Math.max(0, gearDelayQueue[0].timer - dt);
+      if (gearDelayQueue[0].timer <= 0) {
+        const gItem = gearDelayQueue.shift();
+        const scr = document.getElementById("synthResScreen");
+        const sum = document.getElementById("synthResSummary");
+        const lst = document.getElementById("synthResList");
+        const ttl = scr ? scr.querySelector(".res-title") : null;
+        if (scr && sum && lst) {
+          if (ttl) ttl.textContent = "🎁 장비 획득!";
+          sum.innerHTML = `<span style="color:${gItem.tObj.color};">[${gItem.tObj.name}] ${escHtml(gItem.sObj.name)}</span> 인벤토리 적립 완료!`;
+          lst.innerHTML = `<div style="padding:12px 18px;border-radius:12px;border:2px solid ${gItem.tObj.color};background:rgba(15,23,42,0.95);box-shadow:0 0 22px ${gItem.tObj.color}66;display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div style="font-size:13px;font-weight:900;color:${gItem.tObj.color};">[${gItem.tObj.name}]</div>
+            <div style="font-size:16px;font-weight:900;color:#f8fafc;">${escHtml(gItem.sObj.name)}</div>
+            <div style="font-size:10.5px;color:#94a3b8;">장비창 · 인벤토리에 저장됨</div>
+          </div>`;
+          scr.classList.add("open");
+          mode = "pause";
+          const cb = document.getElementById("closeSynthResBtn");
+          if (cb) {
+            const prev = cb.onclick;
+            cb.onclick = () => {
+              scr.classList.remove("open");
+              if (ttl) ttl.textContent = "🔮 합성 결과";
+              if (mode === "pause") mode = "play";
+              cb.onclick = prev;
+            };
+          }
+          return;
+        }
+      }
+    }
+    if (lvDelayTimer > 0 && mode === "play") {
       lvDelayTimer = Math.max(0, lvDelayTimer - dt);
       if (lvDelayTimer <= 0) {
         if (pendingSkillBooks > 0) {
@@ -6295,7 +6331,11 @@
                 return;
               }
               addExp(m.exp);
-              showBossRewardModal();
+              pendingBossRewards++;
+              if (bossDelayTimer <= 0) bossDelayTimer = 1.1;
+              sfx.lvup();
+              texts.push({ x: player.x, y: player.y - 60, txt: "BOSS CLEAR!", color: "#fde047", life: 1.2, maxLife: 1.2, size: 22 });
+              pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 88, life: 0.55, maxLife: 0.55, color: "#fde047" });
             }
           }
           continue;
