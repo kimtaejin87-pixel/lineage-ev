@@ -1535,7 +1535,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 204;
+  const APP_VER = 205;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2118,7 +2118,8 @@
       if (!r) {
         rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>기록 없음</span><span>-</span><span>-</span><span>-</span></div>`);
       } else {
-        const cn = escHtml(r.charName || "분주한도서관");
+        const _rawCn = r.charName || "분주한도서관";
+        const cn = escHtml(({ "분주한도서관": "미러 이미지", "권진아": "스톱", "애": "앱솔루트 배리어" })[_rawCn] || _rawCn);
         const rawPn = (r.playerName || "").trim();
         const isGuest = !rawPn || rawPn === "익명";
         const pn = isGuest ? "Guest" : escHtml(rawPn);
@@ -3221,7 +3222,7 @@
     mode = "result";
     if (isClear) sfx.clear(); else sfx.hurt();
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
-    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().name, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
+    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
