@@ -1757,7 +1757,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 243;
+  const APP_VER = 244;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2237,6 +2237,7 @@
     } catch (e) {}
   }
   function addPlayRpToMap(map) {
+    return; // Playtime RP removed per v244; tiers use pure skill/ranking RP only!
     const pr = window._playRp;
     if (!pr || typeof pr !== "object") return;
     for (const [k, v] of Object.entries(pr)) {
@@ -2442,7 +2443,6 @@
       if (_rpRk > 100) break;
       _rpMap[pn] = (Number(_rpMap[pn]) || 0) + weeklyRpForRank(_rpRk);
     }
-    addPlayRpToMap(_rpMap);
     const _rpOrdered = Object.entries(_rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
     const _rpRankByNick = {};
     _rpOrdered.forEach((x, idx) => { _rpRankByNick[x.nick] = idx + 1; });
