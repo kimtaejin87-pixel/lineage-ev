@@ -1780,7 +1780,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 255;
+  const APP_VER = 256;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3530,7 +3530,8 @@
   const hitDmg = () => Math.round((1 - dmgReduce()) * 100) / 100;
   const chainChance = () => {
     const lv = gLv("chain_turn");
-    return (lv <= 0 ? 0 : 0.30 + ((lv - 1) / 49) * 0.40) + pmLv("tu_chain") * 0.02 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100; // Lv.1: 30% -> Lv.50: 70% + tree + keystone + equip!
+    if (lv <= 0) return 0; // Require learning 체인 턴 (Lv.20+) before tree/equip chain bonuses activate!
+    return 0.30 + ((lv - 1) / 49) * 0.40 + pmLv("tu_chain") * 0.02 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100;
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
@@ -4204,6 +4205,7 @@
   }
 
   function triggerChainTurn(ox, oy, excludeId) {
+    if (gLv("chain_turn") <= 0) return;
     // Pick min~max closest enemies near the popped mob (Lv.1: 2~4 -> Lv.50: 8~40!)
     const clv = Math.max(1, gLv("chain_turn"));
     const minChain = 2 + Math.floor(((clv - 1) / 49) * 1);
