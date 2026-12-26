@@ -1718,7 +1718,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 233;
+  const APP_VER = 234;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2086,7 +2086,7 @@
     if (!nick || typeof meta !== "object" || !meta) return;
     const key = typeof safeNickKey === "function" ? safeNickKey(nick) : encodeURIComponent(nick).replace(/%/g, "_");
     const skInfo = calcSkinScore();
-    if (skInfo.score > 0) {
+    if (skInfo.score > 0 && nick !== "요로시쿠") {
       try {
         await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/skin_ranks/${key}.json`, {
           method: "PUT",
