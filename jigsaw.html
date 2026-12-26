@@ -345,8 +345,8 @@
     canvas.style.width = vw + "px";
     canvas.style.height = vh + "px";
 
-    const maxW = vw - 44;
-    const maxH = vh - 44;
+    const maxW = vw - 76;
+    const maxH = vh - 76;
     const ratio = 3 / 4; // postcards are 720x960 (3:4)
     if (maxW / maxH > ratio) {
       bh = Math.floor(maxH);
@@ -682,7 +682,7 @@
     ctx.clearRect(0, 0, vw, vh);
 
     // Authentic physical wooden jigsaw board: thick raised outer frame + deeply recessed carved pit!
-    const fw = 15; // thick outer board rim displaying the actual postcard border art!
+    const fw = 30; // thick outer board rim displaying the actual postcard border art!
     ctx.save();
     // Outer board drop shadow on table
     ctx.shadowColor = "rgba(0,0,0,0.78)";
