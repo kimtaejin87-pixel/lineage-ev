@@ -909,10 +909,12 @@
     color: var(--ng-cream) !important;
     box-shadow: none !important;
   }
+  #titleScreen .char-card.active,
   #titleScreen .char-card.sel {
-    border-color: var(--ng-gold) !important;
-    background: linear-gradient(180deg, #273247 0%, #182133 100%) !important;
-    box-shadow: 0 0 0 1px rgba(226, 185, 111, 0.45), 0 0 16px rgba(226, 185, 111, 0.28) !important;
+    border: 2px solid #fde68a !important;
+    background: linear-gradient(180deg, #33415c 0%, #1e2a42 100%) !important;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55), 0 0 22px rgba(251, 191, 36, 0.65), inset 0 0 14px rgba(254, 240, 138, 0.22) !important;
+    transform: translateY(-2px) !important;
   }
   #titleScreen .char-name { color: var(--ng-cream) !important; }
   #titleScreen .char-spec, #titleScreen .char-skill { color: var(--ng-muted) !important; }
@@ -1222,7 +1224,7 @@
       <button id="closeSkinBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;" id="skinModalTitle">👗 스킨 선택</div>
       <div style="text-align:center;font-size:12px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.35);border-radius:9px;padding:6px 10px;">보유 스킨권: <span id="skinTicketAmt" style="color:#fde047;font-size:13.5px;">0</span>장 <span style="color:#94a3b8;font-size:10.5px;">(5분당 1장 지급)</span></div>
-      <div id="skinGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;"></div>
+      <div id="skinGrid" style="display:flex;flex-direction:row;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;"></div>
     </div>
   </div>
 
@@ -1370,23 +1372,23 @@
     lib: [
       { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=2" },
       { id: "santa",   name: "산타 복장",   price: 5,  idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=1" },
+      { id: "beggar",  name: "거지 마법사", price: 5,  idle: "wizBeggarIdle", cast: "wizBeggarCast", img: "./assets/ws/wiz_beggar_idle.png?v=1" },
       { id: "pajama",  name: "별빛 파자마", price: 10, idle: "wizPajamaIdle",cast: "wizPajamaCast",img: "./assets/ws/wiz_pajama_idle.png?v=1" },
       { id: "school",  name: "블레이저 교복", price: 10, idle: "wizSchoolIdle", cast: "wizSchoolCast", img: "./assets/ws/wiz_school_idle.png?v=1" },
-      { id: "beggar",  name: "거지 마법사",   price: 5,  idle: "wizBeggarIdle", cast: "wizBeggarCast", img: "./assets/ws/wiz_beggar_idle.png?v=1" },
     ],
     kwon: [
       { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=2" },
       { id: "santa",   name: "산타 복장",   price: 5,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=1" },
+      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=1" },
       { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=1" },
       { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=1" },
-      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=1" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
       { id: "santa",   name: "산타 복장",     price: 5,  idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=1" },
+      { id: "beggar",  name: "꼬마 각설이",   price: 5,  idle: "aeBeggarIdle", cast: "aeBeggarCast", img: "./assets/ws/ae_beggar_idle.png?v=1" },
       { id: "pajama",  name: "곰돌이 파자마", price: 10, idle: "aePajamaIdle",cast: "aePajamaCast",img: "./assets/ws/ae_pajama_idle.png?v=1" },
       { id: "school",  name: "꼬마 학생복",   price: 10, idle: "aeSchoolIdle", cast: "aeSchoolCast", img: "./assets/ws/ae_school_idle.png?v=1" },
-      { id: "beggar",  name: "꼬마 각설이",   price: 5,  idle: "aeBeggarIdle", cast: "aeBeggarCast", img: "./assets/ws/ae_beggar_idle.png?v=1" },
     ],
   };
   let selectedCharId = "lib";
@@ -1432,7 +1434,7 @@
     const grid = document.getElementById("skinGrid");
     if (!grid) return;
     const eqId = getEquippedSkinId(c.id);
-    const list = SKINS[c.id] || [];
+    const list = (SKINS[c.id] || []).slice().sort((a, b) => (a.price || 0) - (b.price || 0));
     grid.innerHTML = list.map(s => {
       const owned = isSkinOwned(c.id, s.id);
       const active = owned && eqId === s.id;
@@ -1440,13 +1442,13 @@
         ? `<img src="${s.img}" alt="${s.name}" style="width:76px;height:88px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.65));" />`
         : `<div style="width:76px;height:88px;border-radius:10px;border:1.5px dashed rgba(226,185,111,0.5);background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#e2b96f;">?</div>`;
       const btnHtml = active
-        ? `<button type="button" disabled style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#a7f3d0;font-size:11px;font-weight:900;">✓ 착용중</button>`
+        ? `<button type="button" disabled style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#a7f3d0;font-size:11px;font-weight:900;white-space:nowrap;">✓ 착용중</button>`
         : owned
-          ? `<button type="button" data-skin-equip="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid #e2b96f;background:#273247;color:#fef3c7;font-size:11px;font-weight:900;cursor:pointer;">착용하기</button>`
-          : `<button type="button" data-skin-buy="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid ${tickets >= s.price ? "#e2b96f" : "#475569"};background:${tickets >= s.price ? "linear-gradient(180deg,#b45309,#78350f)" : "#1e293b"};color:${tickets >= s.price ? "#fef3c7" : "#94a3b8"};font-size:11px;font-weight:900;cursor:pointer;">🎫 ${s.price}장 구매</button>`;
+          ? `<button type="button" data-skin-equip="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid #e2b96f;background:#273247;color:#fef3c7;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">착용하기</button>`
+          : `<button type="button" data-skin-buy="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid ${tickets >= s.price ? "#e2b96f" : "#475569"};background:${tickets >= s.price ? "linear-gradient(180deg,#b45309,#78350f)" : "#1e293b"};color:${tickets >= s.price ? "#fef3c7" : "#94a3b8"};font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🎫 ${s.price}장 구매</button>`;
       return `
-        <div style="background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;">
-          <div style="font-size:12px;font-weight:900;color:#f8f3e6;">${s.name}</div>
+        <div style="flex:0 0 124px;scroll-snap-align:start;background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;">
+          <div style="font-size:12px;font-weight:900;color:#f8f3e6;white-space:nowrap;">${s.name}</div>
           ${previewHtml}
           ${btnHtml}
         </div>
@@ -1570,7 +1572,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 210;
+  const APP_VER = 211;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
