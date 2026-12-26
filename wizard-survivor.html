@@ -1198,7 +1198,7 @@
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 종합</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
-          <button type="button" data-rm="rich" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">💰 부자</button>
+          <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👗 스킨</button>
           <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👑 랭킹</button>
         </div>
         <div id="rankList"></div>
@@ -1385,7 +1385,7 @@
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 종합</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
-          <button type="button" data-rm="rich" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">💰 부자</button>
+          <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👗 스킨</button>
           <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👑 랭킹</button>
         </div>
         <div id="resRankList"></div>
@@ -1559,6 +1559,7 @@
         meta.equippedSkins[c.id] = sk.id;
         saveMetaLocal();
         pushMetaToCloud();
+        if (typeof syncPowerRank === "function") syncPowerRank();
         renderCharGrid();
         renderSkinModal();
         if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk();
@@ -1717,7 +1718,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 232;
+  const APP_VER = 233;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2067,18 +2068,33 @@
     }
     return { score, count, topTier };
   }
+  function calcSkinScore() {
+    const owned = (typeof meta === "object" && meta && meta.ownedSkins && typeof meta.ownedSkins === "object") ? meta.ownedSkins : {};
+    let score = 0, count = 0;
+    Object.keys(SKINS).forEach(cid => {
+      (SKINS[cid] || []).forEach(sk => {
+        if (sk.price > 0 && owned[`${cid}_${sk.id}`]) {
+          score += Number(sk.price) || 0;
+          count++;
+        }
+      });
+    });
+    return { score, count };
+  }
   async function syncPowerRank() {
     const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "";
     if (!nick || typeof meta !== "object" || !meta) return;
     const key = typeof safeNickKey === "function" ? safeNickKey(nick) : encodeURIComponent(nick).replace(/%/g, "_");
-    const goldVal = Math.max(0, Math.floor(Number(meta.gold) || 0));
-    try {
-      await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/gold_ranks/${key}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, gold: goldVal, ts: Date.now() }),
-      });
-    } catch (e) {}
+    const skInfo = calcSkinScore();
+    if (skInfo.score > 0) {
+      try {
+        await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/skin_ranks/${key}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nick, score: skInfo.score, count: skInfo.count, ts: Date.now() }),
+        });
+      } catch (e) {}
+    }
     const { score, count, topTier } = calcEquippedScore();
     if (count <= 0 || score <= 0) return;
     try {
@@ -2115,11 +2131,11 @@
         window._gearRanks = d && typeof d === "object"
           ? Object.values(d).filter(Boolean).sort((a, b) => ((b.score || 0) - (a.score || 0)) || ((b.ts || 0) - (a.ts || 0))).slice(0, 100)
           : [];
-      } else if (mode === "rich") {
-        const res = await fetch(`${base}/gold_ranks.json`, { cache: "no-store" });
+      } else if (mode === "skin") {
+        const res = await fetch(`${base}/skin_ranks.json`, { cache: "no-store" });
         const d = res.ok ? await res.json() : null;
-        window._goldRanks = d && typeof d === "object"
-          ? Object.values(d).filter(Boolean).sort((a, b) => ((b.gold || 0) - (a.gold || 0)) || ((b.ts || 0) - (a.ts || 0))).slice(0, 100)
+        window._skinRanks = d && typeof d === "object"
+          ? Object.values(d).filter(Boolean).sort((a, b) => ((b.score || 0) - (a.score || 0)) || ((b.ts || 0) - (a.ts || 0))).slice(0, 100)
           : [];
       } else if (mode === "rp") {
         const [sr, pr] = await Promise.all([
@@ -2316,15 +2332,15 @@
       }).join("");
       return;
     }
-    if (mode === "rich") {
-      const mr = window._goldRanks || [];
-      if (!mr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 부자 랭킹이 없어요!</div>`; return; }
+    if (mode === "skin") {
+      const mr = window._skinRanks || [];
+      if (!mr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 스킨 랭킹이 없어요!</div>`; return; }
       el.innerHTML = mr.slice(0, 50).map((r, i) => {
         const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
         return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;">
           <span class="rank-num">${med}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick || "익명")}</span>
-          <span style="color:#fde047;font-weight:900;font-size:10.5px;">${Number(r.gold || 0).toLocaleString()}G</span>
+          <span style="color:#f472b6;font-weight:900;font-size:10.5px;">${Number(r.score || 0).toLocaleString()}점 (${Number(r.count || 0)}종)</span>
         </div>`;
       }).join("");
       return;
@@ -6593,7 +6609,7 @@
       window._rankMode = btn.getAttribute("data-rm") || "main";
       renderRankList("rankList", window._lastRanks || []);
       renderRankList("resRankList", window._lastRanks || []);
-      if (window._rankMode === "loot" || window._rankMode === "gear" || window._rankMode === "rich" || window._rankMode === "rp") {
+      if (window._rankMode === "loot" || window._rankMode === "gear" || window._rankMode === "skin" || window._rankMode === "rp") {
         fetchSideRanks(window._rankMode);
       }
     });
