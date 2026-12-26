@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>🧶 실타래 퍼즐 · 마법사 서바이버</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(15, 23, 42, 0.94);
+    --gold: #e2b96f;
+    --gold-hi: #fde047;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+  }
+  .app {
+    position: relative; width: 100%; max-width: 460px; height: 100dvh; margin: 0 auto;
+    display: flex; flex-direction: column;
+    background: radial-gradient(circle at 50% 0%, #17233f 0%, #090e1a 55%, #050810 100%);
+    padding: env(safe-area-inset-top) 10px max(10px, env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 4px 6px;
+  }
+  .back-btn {
+    border: 1px solid rgba(226,185,111,0.55); background: rgba(15,23,42,0.92); color: #fef3c7;
+    border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    text-decoration: none;
+  }
+  .stage-pill {
+    font-size: 13px; font-weight: 900; color: #fde68a; letter-spacing: 0.2px;
+  }
+  .res-pills {
+    display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800;
+  }
+  .pill {
+    padding: 4px 7px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35);
+    background: rgba(15,23,42,0.9); white-space: nowrap;
+  }
+  .pill.gold { border-color: rgba(250,204,21,0.55); color: #fde047; }
+  .pill.tkt { border-color: rgba(244,114,182,0.55); color: #f9a8d4; }
+
+  .progress-row {
+    display: flex; align-items: center; gap: 8px; padding: 0 4px 6px;
+    font-size: 11px; font-weight: 800; color: #cbd5e1;
+  }
+  .pbar {
+    flex: 1; height: 8px; border-radius: 999px; background: rgba(30,41,59,0.95);
+    border: 1px solid rgba(226,185,111,0.35); overflow: hidden;
+  }
+  .pbar > i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #e2b96f, #fde047);
+    transition: width 0.22s ease;
+  }
+
+  /* Upper knitted pixel board */
+  .board-wrap {
+    position: relative; flex: 1.05; min-height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(19,27,44,0.92), rgba(10,15,28,0.95));
+    border: 1.5px solid rgba(226,185,111,0.45);
+    border-radius: 16px; padding: 10px;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.65);
+    overflow: hidden;
+  }
+  #artCanvas {
+    width: 100%; height: 100%; max-width: 300px; max-height: 300px;
+    display: block; image-rendering: pixelated;
+  }
+  #fxCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 30;
+  }
+
+  /* Middle waiting slots (7 slots) */
+  .slot-bar {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+    padding: 9px 4px; margin: 6px 0 4px;
+    background: rgba(15,23,42,0.88);
+    border: 1px solid rgba(226,185,111,0.38);
+    border-radius: 13px;
+  }
+  .slot {
+    aspect-ratio: 1 / 1; border-radius: 10px;
+    border: 1.5px dashed rgba(148,163,184,0.32);
+    background: rgba(7,11,20,0.85);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .slot.filled {
+    border-style: solid; border-color: rgba(255,255,255,0.28);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .slot.active-match {
+    border-color: #fde047;
+    box-shadow: 0 0 12px rgba(250,204,21,0.75);
+  }
+
+  /* Lower yarn spool columns */
+  .tray-wrap {
+    flex: 1; min-height: 195px;
+    background: linear-gradient(180deg, rgba(15,23,42,0.94), rgba(8,12,22,0.98));
+    border: 1.5px solid rgba(226,185,111,0.38);
+    border-radius: 16px; padding: 10px 8px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
+    overflow: hidden;
+  }
+  .col {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 6px; padding-top: 2px;
+  }
+  .spool {
+    width: 100%; max-width: 66px; aspect-ratio: 1 / 0.96;
+    border-radius: 13px; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    border: 2px solid rgba(255,255,255,0.24);
+    box-shadow: inset 0 4px 0 rgba(255,255,255,0.22), inset 0 -5px 0 rgba(0,0,0,0.35), 0 4px 8px rgba(0,0,0,0.45);
+    transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+    cursor: pointer;
+  }
+  /* subtle yarn coil ridges */
+  .spool::before {
+    content: ""; position: absolute; inset: 4px 6px; border-radius: 8px;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,0.14) 0 3px, rgba(0,0,0,0.08) 3px 6px);
+    pointer-events: none;
+  }
+  .spool .cnt {
+    position: relative; z-index: 1; font-size: 13px; font-weight: 900;
+    background: rgba(0,0,0,0.42); padding: 1px 6px; border-radius: 999px;
+  }
+  .spool.top {
+    border-color: rgba(253,224,71,0.75);
+    box-shadow: inset 0 4px 0 rgba(255,255,255,0.3), inset 0 -5px 0 rgba(0,0,0,0.32), 0 0 12px rgba(250,204,21,0.28);
+  }
+  .spool.top:active { transform: scale(0.92); }
+  .spool.top.needed {
+    animation: pulseNeeded 1.1s ease-in-out infinite;
+  }
+  @keyframes pulseNeeded {
+    0%, 100% { box-shadow: inset 0 4px 0 rgba(255,255,255,0.3), inset 0 -5px 0 rgba(0,0,0,0.32), 0 0 8px rgba(250,204,21,0.35); }
+    50% { box-shadow: inset 0 4px 0 rgba(255,255,255,0.4), inset 0 -5px 0 rgba(0,0,0,0.32), 0 0 18px rgba(250,204,21,0.92); }
+  }
+  .spool.locked {
+    opacity: 0.62; filter: brightness(0.8); cursor: default;
+  }
+  .slot .spool {
+    width: 92%; max-width: none; height: 92%; aspect-ratio: auto;
+    border-radius: 8px; cursor: default; font-size: 11px;
+  }
+  .slot .spool .cnt { font-size: 10.5px; padding: 0 4px; }
+
+  .hint-line {
+    text-align: center; font-size: 11px; color: #94a3b8; padding: 5px 0 1px; font-weight: 700;
+  }
+
+  /* Overlay modals */
+  .overlay {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(5, 8, 16, 0.88);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .overlay.hide { display: none; }
+  .card {
+    width: min(92vw, 370px);
+    background: linear-gradient(180deg, #162138, #0c1220);
+    border: 1.5px solid var(--gold);
+    border-radius: 18px; padding: 20px 18px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.72);
+  }
+  .card h1, .card h2 {
+    margin: 0 0 6px; font-size: 20px; color: #fde68a; letter-spacing: 0.3px;
+  }
+  .card p {
+    margin: 6px 0; font-size: 12.5px; line-height: 1.5; color: #cbd5e1;
+  }
+  .preview-box {
+    width: 116px; height: 116px; margin: 12px auto;
+    border-radius: 14px; border: 1.5px solid rgba(226,185,111,0.5);
+    background: radial-gradient(circle, rgba(30,41,59,0.95), rgba(9,14,26,0.95));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .preview-box img {
+    width: 92px; height: 92px; image-rendering: pixelated; object-fit: contain;
+  }
+  .rules {
+    text-align: left; font-size: 11.5px; line-height: 1.55; color: #cbd5e1;
+    background: rgba(7,11,20,0.7); border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 11px; padding: 9px 11px; margin: 10px 0 12px;
+  }
+  .btn-primary {
+    width: 100%; border: 1.5px solid #fde047;
+    background: linear-gradient(180deg, #926626, #5c3d13);
+    color: #fef3c7; border-radius: 12px; padding: 12px 10px;
+    font-size: 14.5px; font-weight: 900; cursor: pointer;
+  }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sec {
+    width: 100%; margin-top: 8px;
+    border: 1px solid rgba(148,163,184,0.4); background: rgba(15,23,42,0.92); color: #cbd5e1;
+    border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+    text-decoration: none; display: block;
+  }
+  .stage-badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 900;
+    border: 1px solid rgba(250,204,21,0.5); background: rgba(61,47,24,0.85); color: #fde68a;
+  }
+  .toast {
+    position: fixed; left: 50%; top: 72px; transform: translateX(-50%);
+    background: rgba(15,23,42,0.95); border: 1px solid #fde047; color: #fef3c7;
+    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <a class="back-btn" href="./wizard-survivor.html">← 본게임</a>
+    <div class="stage-pill" id="stageTitle">1탄 · 유령</div>
+    <div class="res-pills">
+      <span class="pill gold">💰 <span id="goldAmt">0</span>G</span>
+      <span class="pill tkt">🎫 <span id="tktAmt">0</span></span>
+    </div>
+  </div>
+
+  <div class="progress-row">
+    <span id="dotStat">도트 0 / 0</span>
+    <div class="pbar"><i id="pbarFill"></i></div>
+    <span id="pctTxt">0%</span>
+  </div>
+
+  <div class="board-wrap">
+    <canvas id="artCanvas" width="320" height="320"></canvas>
+  </div>
+
+  <div class="slot-bar" id="slotBar"></div>
+
+  <div class="tray-wrap" id="trayWrap"></div>
+
+  <div class="hint-line">맨 위 실타래를 탭! · 최하단 도트와 같은 색이면 자동으로 풀려요</div>
+</div>
+
+<canvas id="fxCanvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<!-- Start / Lobby Modal -->
+<div class="overlay" id="startModal">
+  <div class="card">
+    <span class="stage-badge">STAGE 1 · 입문</span>
+    <h1>🧶 실타래 퍼즐</h1>
+    <div class="preview-box"><img src="./assets/ws/ghost.png" alt="유령" /></div>
+    <p style="font-weight:800;color:#f8fafc;margin-bottom:2px;">1탄: 지하감옥 유령</p>
+    <p id="clearStatusTxt" style="font-size:11.5px;color:#38bdf8;margin-top:0;">최초 클리어 보상: 🎫 스킨권 +1장</p>
+    <div class="rules">
+      • <b>최하단 도트</b>부터 같은 색 실타래가 자동으로 빨아들여요<br/>
+      • 도트가 사라지면 <b>위 칸이 아래로 떨어집니다</b><br/>
+      • 대기 슬롯 <b>7칸</b>이 모두 차면 실패!<br/>
+      • 도전 입장료: <b style="color:#fde047;">10,000G</b> (본게임 골드 연동)
+    </div>
+    <button class="btn-primary" id="playBtn" type="button">도전하기 (-10,000G)</button>
+    <p id="goldWarnTxt" style="display:none;color:#fca5a5;font-size:11.5px;margin:7px 0 0;">골드가 부족해요! 본게임에서 10,000G를 모아오세요.</p>
+    <a class="btn-sec" href="./wizard-survivor.html">본게임으로 돌아가기</a>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="overlay hide" id="resModal">
+  <div class="card">
+    <h2 id="resTitle">🎉 클리어!</h2>
+    <p id="resDesc"></p>
+    <button class="btn-primary" id="retryBtn" type="button">다시 도전 (-10,000G)</button>
+    <a class="btn-sec" href="./wizard-survivor.html">본게임으로 돌아가기</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  const META_KEY = "ws_meta_v1";
+  const ENTRY_FEE = 10000;
+  const STAGE_ID = "stage_1_ghost";
+  const GRID_COLS = 12;
+  const GRID_ROWS = 12;
+  const TRAY_COLS = 5;
+  const WAIT_MAX = 7;
+
+  // Palette for Stage 1 (4 clean easy colors, dark-navy friendly contrast!)
+  const PALETTE = [
+    { id: 0, name: "하양",   hex: "#e2e8f0", dark: "#94a3b8" },
+    { id: 1, name: "하늘",   hex: "#38bdf8", dark: "#0284c7" },
+    { id: 2, name: "보라",   hex: "#a855f7", dark: "#6b21a8" },
+    { id: 3, name: "남색",   hex: "#475569", dark: "#1e293b" },
+  ];
+
+  // Fallback crisp ghost matrix if image fails to load for any reason
+  const GHOST_FALLBACK = [
+    "....0000....",
+    "...000000...",
+    "..00011000..",
+    "..00300300..",
+    "..00000000..",
+    "..01100110..",
+    "..00111100..",
+    "..02000020..",
+    "..02200220..",
+    "..00222200..",
+    "..0.00.0.0..",
+    "............",
+  ];
+
+  let meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, puzzleCleared: {} };
+  function loadMeta() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(META_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        meta = Object.assign({
+          gold: 0, nodes: {}, inv: {}, equipped: {},
+          skinTickets: 0, ownedSkins: {}, equippedSkins: {}, puzzleCleared: {}
+        }, raw);
+        meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0));
+        meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0));
+        if (!meta.puzzleCleared || typeof meta.puzzleCleared !== "object") meta.puzzleCleared = {};
+      }
+    } catch (e) {}
+    syncMetaUI();
+  }
+  function saveMeta() {
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+    syncMetaUI();
+  }
+  function syncMetaUI() {
+    document.getElementById("goldAmt").textContent = meta.gold.toLocaleString();
+    document.getElementById("tktAmt").textContent = meta.skinTickets.toLocaleString();
+    const cleared = !!meta.puzzleCleared[STAGE_ID];
+    const st = document.getElementById("clearStatusTxt");
+    if (st) {
+      st.textContent = cleared
+        ? "✅ 이미 최초 클리어 보상(스킨권 +1장)을 받았어요!"
+        : "최초 클리어 보상: 🎫 스킨권 +1장";
+      st.style.color = cleared ? "#4ade80" : "#38bdf8";
+    }
+    const canAfford = meta.gold >= ENTRY_FEE;
+    const playBtn = document.getElementById("playBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const warn = document.getElementById("goldWarnTxt");
+    if (playBtn) playBtn.disabled = !canAfford;
+    if (retryBtn) retryBtn.disabled = !canAfford;
+    if (warn) warn.style.display = canAfford ? "none" : "block";
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+  }
+
+  // Tiny crisp Web Audio beep (optional, fails silently on strict devices)
+  let actx = null;
+  function beep(freq, dur = 0.06, type = "triangle", vol = 0.08) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // Build 12x12 quantized matrix from real assets/ws/ghost.png
+  function nearestColor(r, g, b) {
+    let best = 0, bestD = 1e9;
+    const targets = [
+      [226, 232, 240], // 0 white
+      [56, 189, 248],  // 1 sky
+      [168, 85, 247],  // 2 purple
+      [55, 65, 81],    // 3 dark slate
+    ];
+    for (let i = 0; i < targets.length; i++) {
+      const dr = r - targets[i][0], dg = g - targets[i][1], db = b - targets[i][2];
+      const d = dr * dr + dg * dg + db * db;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    // Encourage bright neutral ghost pixels to stay white/sky so Stage 1 feels cheerful & clear
+    const lum = r * 0.299 + g * 0.587 + b * 0.114;
+    if (lum > 185) return 0;
+    if (lum > 110 && b > r) return 1;
+    if (lum < 72) return 3;
+    return best;
+  }
+
+  function loadGhostCols() {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = GRID_COLS; c.height = GRID_ROWS;
+          const x = c.getContext("2d");
+          x.imageSmoothingEnabled = false;
+          x.drawImage(img, 0, 0, GRID_COLS, GRID_ROWS);
+          const d = x.getImageData(0, 0, GRID_COLS, GRID_ROWS).data;
+          // cols[colIdx] = array from TOP (0) to BOTTOM (last = exposed!)
+          const cols = Array.from({ length: GRID_COLS }, () => []);
+          let count = 0;
+          for (let col = 0; col < GRID_COLS; col++) {
+            for (let row = 0; row < GRID_ROWS; row++) {
+              const i = (row * GRID_COLS + col) * 4;
+              if (d[i + 3] > 90) {
+                cols[col].push(nearestColor(d[i], d[i + 1], d[i + 2]));
+                count++;
+              }
+            }
+          }
+          if (count >= 25) return resolve(cols);
+        } catch (e) {}
+        resolve(fallbackCols());
+      };
+      img.onerror = () => resolve(fallbackCols());
+      img.src = "./assets/ws/ghost.png";
+    });
+  }
+  function fallbackCols() {
+    const cols = Array.from({ length: GRID_COLS }, () => []);
+    for (let col = 0; col < GRID_COLS; col++) {
+      for (let row = 0; row < GRID_ROWS; row++) {
+        const ch = (GHOST_FALLBACK[row] || "")[col];
+        if (ch && ch !== ".") cols[col].push(Number(ch));
+      }
+    }
+    return cols;
+  }
+
+  // Game state
+  let boardCols = [];   // array of columns, each element is colorId; last item = BOTTOM (collectible!)
+  let totalDots = 0;
+  let clearedDots = 0;
+  let slots = [];       // array of waiting spool objects { id, color, rem, max }
+  let tray = [];        // 5 columns of spool objects; index 0 = TOP (clickable!)
+  let nextSpoolId = 1;
+  let playing = false;
+  let resolveTimer = null;
+  let flights = [];     // animated yarn threads flying from bottom dot -> slot
+
+  const artCanvas = document.getElementById("artCanvas");
+  const artCtx = artCanvas.getContext("2d");
+  const fxCanvas = document.getElementById("fxCanvas");
+  const fxCtx = fxCanvas.getContext("2d");
+
+  function resizeFx() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    fxCanvas.width = Math.floor(window.innerWidth * dpr);
+    fxCanvas.height = Math.floor(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeFx);
+  resizeFx();
+
+  function exposedColors() {
+    const s = new Set();
+    for (const col of boardCols) {
+      if (col.length) s.add(col[col.length - 1]);
+    }
+    return s;
+  }
+
+  function buildEasySpools(cols) {
+    // Extract exact dot counts in waves from BOTTOM -> TOP so Stage 1 is ALWAYS comfortably solvable!
+    const sim = cols.map(c => c.slice());
+    const spools = [];
+    const CHUNK = 4; // 4 stitches per spool feels super snappy!
+    let guard = 0;
+    while (sim.some(c => c.length > 0) && guard++ < 600) {
+      // Count exposed bottom colors right now
+      const counts = new Map();
+      for (const c of sim) {
+        if (!c.length) continue;
+        const col = c[c.length - 1];
+        counts.set(col, (counts.get(col) || 0) + 1);
+      }
+      // Pick the color with the MOST exposed dots first
+      let pickCol = -1, best = -1;
+      for (const [k, v] of counts.entries()) {
+        if (v > best) { best = v; pickCol = k; }
+      }
+      if (pickCol < 0) break;
+      // Peel up to CHUNK dots of pickCol from bottom layers
+      let taken = 0;
+      while (taken < CHUNK) {
+        let found = false;
+        for (const c of sim) {
+          if (c.length && c[c.length - 1] === pickCol) {
+            c.pop();
+            taken++;
+            found = true;
+            if (taken >= CHUNK) break;
+          }
+        }
+        if (!found) break;
+      }
+      spools.push({ id: nextSpoolId++, color: pickCol, rem: taken, max: taken });
+    }
+    // Gentle local shuffle (keep early spools accessible so Stage 1 feels fun & fair!)
+    for (let i = 0; i < spools.length; i += 5) {
+      const end = Math.min(spools.length, i + 5);
+      for (let j = end - 1; j > i; j--) {
+        const r = i + Math.floor(Math.random() * (j - i + 1));
+        const tmp = spools[j]; spools[j] = spools[r]; spools[r] = tmp;
+      }
+    }
+    // Distribute evenly into 5 columns (row-major so top row is immediately playable!)
+    const colsTray = Array.from({ length: TRAY_COLS }, () => []);
+    spools.forEach((sp, idx) => {
+      colsTray[idx % TRAY_COLS].push(sp);
+    });
+    return colsTray;
+  }
+
+  function renderBoard() {
+    const w = artCanvas.width, h = artCanvas.height;
+    artCtx.clearRect(0, 0, w, h);
+    const cell = Math.floor(Math.min(w, h) / GRID_COLS);
+    const offX = Math.floor((w - cell * GRID_COLS) / 2);
+    const bottomY = h - 10;
+    const exposed = new Set();
+
+    for (let c = 0; c < GRID_COLS; c++) {
+      const col = boardCols[c] || [];
+      for (let idx = 0; idx < col.length; idx++) {
+        // Gravity stack anchored at bottom! idx = col.length - 1 sits at the very bottom row.
+        const distFromBottom = (col.length - 1) - idx;
+        const colorId = col[idx];
+        const pal = PALETTE[colorId] || PALETTE[0];
+        const x = offX + c * cell;
+        const y = bottomY - (distFromBottom + 1) * cell;
+        const isBottom = distFromBottom === 0;
+        if (isBottom) exposed.add(c);
+
+        // Knitted stitch block
+        artCtx.fillStyle = pal.dark;
+        artCtx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        artCtx.fillStyle = pal.hex;
+        artCtx.fillRect(x + 2, y + 2, cell - 4, cell - 5);
+        // Subtle knit chevron highlight
+        artCtx.fillStyle = "rgba(255,255,255,0.28)";
+        artCtx.fillRect(x + 4, y + 4, Math.max(2, cell / 4), 2);
+        artCtx.fillRect(x + cell - 4 - Math.max(2, cell / 4), y + 4, Math.max(2, cell / 4), 2);
+        if (isBottom) {
+          artCtx.strokeStyle = "rgba(253,224,71,0.9)";
+          artCtx.lineWidth = 2;
+          artCtx.strokeRect(x + 1, y + 1, cell - 2, cell - 2);
+        }
+      }
+    }
+    // Bottom tray baseline
+    artCtx.fillStyle = "rgba(226,185,111,0.5)";
+    artCtx.fillRect(offX, bottomY + 1, cell * GRID_COLS, 3);
+
+    // Update progress HUD
+    document.getElementById("dotStat").textContent = `도트 ${clearedDots} / ${totalDots}`;
+    const pct = totalDots ? Math.round((clearedDots / totalDots) * 100) : 0;
+    document.getElementById("pbarFill").style.width = `${pct}%`;
+    document.getElementById("pctTxt").textContent = `${pct}%`;
+  }
+
+  function spoolEl(sp, isTop, isNeeded) {
+    const pal = PALETTE[sp.color] || PALETTE[0];
+    const d = document.createElement("div");
+    d.className = "spool" + (isTop ? " top" : " locked") + (isTop && isNeeded ? " needed" : "");
+    d.style.background = `linear-gradient(180deg, ${pal.hex}, ${pal.dark})`;
+    const cnt = document.createElement("span");
+    cnt.className = "cnt";
+    cnt.textContent = String(sp.rem);
+    d.appendChild(cnt);
+    return d;
+  }
+
+  function renderSlots() {
+    const bar = document.getElementById("slotBar");
+    bar.innerHTML = "";
+    const exp = exposedColors();
+    for (let i = 0; i < WAIT_MAX; i++) {
+      const box = document.createElement("div");
+      const sp = slots[i];
+      box.className = "slot" + (sp ? " filled" : "") + (sp && exp.has(sp.color) ? " active-match" : "");
+      if (sp) box.appendChild(spoolEl(sp, true, false));
+      bar.appendChild(box);
+    }
+  }
+
+  function renderTray() {
+    const wrap = document.getElementById("trayWrap");
+    wrap.innerHTML = "";
+    const exp = exposedColors();
+    for (let c = 0; c < TRAY_COLS; c++) {
+      const colDiv = document.createElement("div");
+      colDiv.className = "col";
+      const list = tray[c] || [];
+      // Show up to 4 stacked spools cleanly on mobile
+      const vis = list.slice(0, 4);
+      vis.forEach((sp, r) => {
+        const isTop = r === 0;
+        const el = spoolEl(sp, isTop, isTop && exp.has(sp.color));
+        if (isTop) el.addEventListener("click", () => pickSpool(c));
+        colDiv.appendChild(el);
+      });
+      wrap.appendChild(colDiv);
+    }
+  }
+
+  function spawnThreadFlight(boardColIdx, slotIdx, colorId) {
+    const ar = artCanvas.getBoundingClientRect();
+    const cell = Math.min(ar.width, ar.height) / GRID_COLS;
+    const offX = (ar.width - cell * GRID_COLS) / 2;
+    const sx = ar.left + offX + (boardColIdx + 0.5) * cell;
+    const sy = ar.top + ar.height - 16;
+
+    const slotEls = document.querySelectorAll("#slotBar .slot");
+    const targetEl = slotEls[slotIdx];
+    let tx = window.innerWidth / 2, ty = window.innerHeight * 0.55;
+    if (targetEl) {
+      const tr = targetEl.getBoundingClientRect();
+      tx = tr.left + tr.width / 2;
+      ty = tr.top + tr.height / 2;
+    }
+    flights.push({ sx, sy, tx, ty, color: (PALETTE[colorId] || PALETTE[0]).hex, t: 0, dur: 0.24 });
+  }
+
+  let lastFxTime = performance.now();
+  function fxLoop(now) {
+    const dt = Math.min(0.05, (now - lastFxTime) / 1000);
+    lastFxTime = now;
+    if (flights.length) {
+      fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (let i = flights.length - 1; i >= 0; i--) {
+        const f = flights[i];
+        f.t += dt;
+        const p = Math.min(1, f.t / f.dur);
+        const mx = f.sx + (f.tx - f.sx) * p;
+        const my = f.sy + (f.ty - f.sy) * p - Math.sin(p * Math.PI) * 28;
+        fxCtx.strokeStyle = f.color;
+        fxCtx.lineWidth = 5 * (1 - p * 0.45);
+        fxCtx.lineCap = "round";
+        fxCtx.beginPath();
+        fxCtx.moveTo(f.sx + (f.tx - f.sx) * Math.max(0, p - 0.35), f.sy + (f.ty - f.sy) * Math.max(0, p - 0.35));
+        fxCtx.lineTo(mx, my);
+        fxCtx.stroke();
+        fxCtx.fillStyle = "#fef08a";
+        fxCtx.beginPath();
+        fxCtx.arc(mx, my, 4.5, 0, Math.PI * 2);
+        fxCtx.fill();
+        if (p >= 1) flights.splice(i, 1);
+      }
+      if (!flights.length) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+    requestAnimationFrame(fxLoop);
+  }
+  requestAnimationFrame(fxLoop);
+
+  function pickSpool(colIdx) {
+    if (!playing) return;
+    if (slots.length >= WAIT_MAX) {
+      showToast("대기 슬롯이 가득 찼어요!");
+      beep(180, 0.08, "square", 0.06);
+      return;
+    }
+    const list = tray[colIdx];
+    if (!list || !list.length) return;
+    const sp = list.shift();
+    slots.push(sp);
+    beep(520, 0.05, "triangle", 0.08);
+    renderSlots();
+    renderTray();
+    scheduleResolve();
+  }
+
+  function scheduleResolve() {
+    clearTimeout(resolveTimer);
+    resolveTimer = setTimeout(stepResolve, 110);
+  }
+
+  function stepResolve() {
+    if (!playing) return;
+    // Try pulling ONE matching bottom dot per tick for super juicy unraveling feel!
+    let matched = false;
+    for (let sIdx = 0; sIdx < slots.length; sIdx++) {
+      const sp = slots[sIdx];
+      if (!sp || sp.rem <= 0) continue;
+      const bIdx = boardCols.findIndex(col => col.length && col[col.length - 1] === sp.color);
+      if (bIdx >= 0) {
+        boardCols[bIdx].pop();
+        clearedDots++;
+        sp.rem--;
+        spawnThreadFlight(bIdx, sIdx, sp.color);
+        beep(640 + Math.min(300, (clearedDots % 8) * 35), 0.045, "sine", 0.06);
+        if (sp.rem <= 0) {
+          slots.splice(sIdx, 1);
+          beep(880, 0.07, "triangle", 0.08);
+        }
+        matched = true;
+        break;
+      }
+    }
+    renderBoard();
+    renderSlots();
+    renderTray();
+
+    if (clearedDots >= totalDots) {
+      finishGame(true);
+      return;
+    }
+    if (matched) {
+      scheduleResolve();
+      return;
+    }
+    // Check failure: all 7 slots filled and NO slot can match any exposed bottom dot
+    if (slots.length >= WAIT_MAX) {
+      finishGame(false);
+    }
+  }
+
+  function finishGame(win) {
+    playing = false;
+    clearTimeout(resolveTimer);
+    const title = document.getElementById("resTitle");
+    const desc = document.getElementById("resDesc");
+    if (win) {
+      const firstClear = !meta.puzzleCleared[STAGE_ID];
+      if (firstClear) {
+        meta.puzzleCleared[STAGE_ID] = true;
+        meta.skinTickets += 1;
+        saveMeta();
+        title.textContent = "🎉 1탄 클리어!";
+        desc.innerHTML = `최초 클리어 보상으로 <b style="color:#f472b6;">🎫 스킨권 +1장</b>을 받았어요!<br/>(현재 보유: ${meta.skinTickets}장 · 골드 ${meta.gold.toLocaleString()}G)`;
+      } else {
+        title.textContent = "🎉 1탄 클리어!";
+        desc.innerHTML = `깔끔하게 다 풀었어요! (최초 클리어 보상은 이미 수령 완료)`;
+      }
+      beep(1046, 0.14, "triangle", 0.12);
+    } else {
+      title.textContent = "😵 슬롯 가득 참!";
+      desc.innerHTML = `대기 슬롯 7칸이 모두 찼어요.<br/>진행도 <b>${Math.round((clearedDots / Math.max(1, totalDots)) * 100)}%</b> (${clearedDots}/${totalDots})`;
+      beep(170, 0.18, "sawtooth", 0.08);
+    }
+    syncMetaUI();
+    document.getElementById("resModal").classList.remove("hide");
+  }
+
+  async function startStage() {
+    loadMeta();
+    if (meta.gold < ENTRY_FEE) {
+      showToast("골드가 부족해요! (10,000G 필요)");
+      return;
+    }
+    meta.gold -= ENTRY_FEE;
+    saveMeta();
+    document.getElementById("startModal").classList.add("hide");
+    document.getElementById("resModal").classList.add("hide");
+
+    boardCols = await loadGhostCols();
+    totalDots = boardCols.reduce((a, c) => a + c.length, 0);
+    clearedDots = 0;
+    slots = [];
+    tray = buildEasySpools(boardCols);
+    flights = [];
+    playing = true;
+    renderBoard();
+    renderSlots();
+    renderTray();
+    showToast("1탄 시작! (-10,000G)");
+  }
+
+  document.getElementById("playBtn").addEventListener("click", startStage);
+  document.getElementById("retryBtn").addEventListener("click", startStage);
+  loadMeta();
+  loadGhostCols().then(cols => {
+    boardCols = cols;
+    totalDots = cols.reduce((a, c) => a + c.length, 0);
+    renderBoard();
+    renderSlots();
+  });
+})();
+</script>
+</body>
+</html>
