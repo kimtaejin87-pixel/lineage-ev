@@ -1326,6 +1326,10 @@
       <button id="closePatchBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#e9d5ff;text-align:center;">📋 패치노트</div>
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(45,212,191,0.65);background:rgba(13,31,34,0.95);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>✨ 초월·유일 신규 스킬 &amp; UI 개편</span><span style="color:#2dd4bf;font-size:10.5px;">2026-12-26</span></div>
+          <div style="color:#e2e8f0;">• 10레벨 계단식 스킬 해금 개편 (고급 Lv.10 텔레키네시스 · 희귀 Lv.20 체인 턴 · 영웅 Lv.30 블랙홀 · 전설 Lv.40 대천사 날개 · 신화 Lv.50 타임 슬로우)<br>• [신규·초월 Lv.60] ✝️ 홍해의 십자가 추가 (1회 습득 · 쿨 20초 · 3초 내 몸 추종 · 10px→480px 확장 + 탄막 소멸)<br>• [신규·유일 Lv.70] ✨ 거신 강림 추가 (1회 습득 · 쿨 60초 · 즉시 3.6배 거대화 + 초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스/방어기사 1.5배)<br>• 스킬 선택창 상단 일반~유일 등급별 현재 레벨 한눈에 보기 추가<br>• 속도 조절 버튼 미니맵 아래 이동 및 우측 스킬 버튼 초슬림 통일 ([OFF/ON] [슬로우] 포함)</div>
+        </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(244,114,182,0.5);background:rgba(19,27,44,0.92);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fce7f3;margin-bottom:4px;"><span>스킨 상점 &amp; 최적화 업데이트</span><span style="color:#f472b6;font-size:10.5px;">2026-12-26</span></div>
           <div style="color:#e2e8f0;">• 캐릭터 스킨 상점 및 스킨권 시스템 추가 (플레이 시간 비례 지급)<br>• 신규 코스튬 추가: 산타 복장 3종 · 거지(각설이) 3종 · 파자마 3종 · 교복 3종 · 여름 수영복 3종 (외형 전용)<br>• 보유한 스킨(기본 3종 포함) 고화질 일러스트 엽서 보기 추가<br>• 캐릭터 선택·순위표 표기를 특수스킬명으로 통일<br>• 초중반 중간보스 체력 상향 · 중후반 일반 몬스터 밀도 완화 (포위 웨이브 유지)<br>• 신규 특수 몬스터 추가: 돌진 해골(초중반~) · 다단 방어 기사(중반~)<br>• 랭킹 포인트에 누적 플레이 타임 점수 추가<br>• 저체력 구간 및 모바일 프레임 저하(렉) 개선</div>
@@ -1776,7 +1780,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 254;
+  const APP_VER = 255;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
