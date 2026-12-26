@@ -1258,6 +1258,16 @@
     </div>
   </div>
 
+  <!-- Full-screen Game Over Splash (before resultScreen card) -->
+  <div id="gameOverSplash" style="position:fixed;inset:0;z-index:119;display:none;align-items:center;justify-content:center;background:#05070d;opacity:0;transition:opacity 0.3s ease;overflow:hidden;touch-action:none;">
+    <img src="./assets/ws/gameover_keyart.jpg?v=231" alt="GAME OVER" id="gameOverSplashImg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;transform:scale(1);transition:transform 2.2s ease-out;" />
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(5,7,13,0.06) 0%,rgba(5,7,13,0.42) 60%,rgba(5,7,13,0.88) 100%);"></div>
+    <div style="position:relative;z-index:2;width:min(88vw,340px);margin-top:auto;margin-bottom:58px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;">
+      <div style="font-size:32px;font-weight:900;color:#fca5a5;letter-spacing:0.12em;text-shadow:0 3px 18px rgba(0,0,0,0.98),0 0 26px rgba(220,38,38,0.85);">GAME OVER</div>
+      <div style="font-size:11px;font-weight:700;color:rgba(248,243,230,0.78);text-shadow:0 1px 6px rgba(0,0,0,0.95);">화면을 터치하면 결과를 바로 볼 수 있어요</div>
+    </div>
+  </div>
+
   <!-- Patch Notes Modal -->
   <div class="overlay" id="patchScreen" style="z-index:92;">
     <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
@@ -1645,7 +1655,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 230;
+  const APP_VER = 231;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3425,7 +3435,34 @@
     if (rtEl) rtEl.textContent = earnedTickets > 0 ? `+${earnedTickets}장 (보유 ${meta.skinTickets}장)` : `0장 (보유 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))}장)`;
     renderRankList("resRankList", top);
     renderRankList("rankList", top);
-    document.getElementById("resultScreen").classList.add("open");
+    const goScr = document.getElementById("gameOverSplash");
+    const goImg = document.getElementById("gameOverSplashImg");
+    const resScr = document.getElementById("resultScreen");
+    if (!isClear && goScr) {
+      let done = false;
+      const shownAt = Date.now();
+      let tm = null;
+      const showRes = () => {
+        if (done) return;
+        done = true;
+        if (tm) { clearTimeout(tm); tm = null; }
+        goScr.removeEventListener("click", onTap);
+        resScr.classList.add("open");
+        goScr.style.opacity = "0";
+        setTimeout(() => { goScr.style.display = "none"; }, 310);
+      };
+      const onTap = () => { if (Date.now() - shownAt > 400) showRes(); };
+      goScr.style.display = "flex";
+      goScr.style.opacity = "0";
+      if (goImg) { goImg.style.transition = "none"; goImg.style.transform = "scale(1)"; }
+      void goScr.offsetWidth;
+      goScr.style.opacity = "1";
+      if (goImg) { goImg.style.transition = "transform 2.2s ease-out"; goImg.style.transform = "scale(1.06)"; }
+      goScr.addEventListener("click", onTap);
+      tm = setTimeout(showRes, 2200);
+    } else {
+      resScr.classList.add("open");
+    }
   }
 
   function spawnMobAt(x, y) {
