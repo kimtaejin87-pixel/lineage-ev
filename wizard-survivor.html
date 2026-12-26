@@ -1793,7 +1793,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 269;
+  const APP_VER = 270;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3470,6 +3470,7 @@
   let clearingTimer = 0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
   const TEST_VID_MODE = new URLSearchParams(location.search).get("testvid") === "1";
+  const TEST_END_MODE = new URLSearchParams(location.search).get("testend") || "";
   let kingFlash = 0;
   let texts = [];   // floating text
   let nextId = 1;
@@ -3614,7 +3615,25 @@
   }
 
   function startGame() {
-    bumpPlayCount();
+    if (!TEST_END_MODE) bumpPlayCount();
+    if (TEST_END_MODE === "die") {
+      setTimeout(() => {
+        mode = "dying";
+        dyingTimer = 2.0;
+        joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+        shake = 14;
+        sfx.hurt();
+      }, 600);
+    } else if (TEST_END_MODE === "clear") {
+      setTimeout(() => {
+        mode = "clearing";
+        clearingTimer = 2.0;
+        joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+        shake = 12;
+        sfx.clear();
+        texts.push({ x: player.x, y: player.y - 52, txt: "CLEAR!", color: "#fef08a", life: 2.0, maxLife: 2.0, size: 28 });
+      }, 600);
+    }
     ensureAudio();
     resetGame();
     mode = "play";
@@ -3682,7 +3701,7 @@
     mode = "result";
     if (isClear) sfx.clear(); else sfx.hurt();
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
-    const top = (TEST_SKILL_MODE || TEST_VID_MODE) ? loadRanks() : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
+    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE) ? loadRanks() : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
