@@ -41,7 +41,7 @@
     font: inherit; font-size: 11px; font-weight: 800; color: #f8fafc;
     background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(148, 163, 184, 0.35);
     border-radius: 8px; padding: 5px 8px; cursor: pointer; white-space: nowrap;
-    text-decoration: none;
+    touch-action: manipulation; text-decoration: none;
   }
   .btn.active { border-color: var(--gold); color: var(--gold); background: rgba(113, 63, 18, 0.45); }
   .btn.primary { border-color: #f59e0b; background: linear-gradient(180deg, #d97706, #92400e); color: #fff; }
@@ -128,7 +128,10 @@
   <img id="clearImg" src="" alt="완성 엽서" />
   <div class="clear-reward" id="clearReward">🎟️ 스킨권 +1장 획득!</div>
   <div class="clear-sub" id="clearStats">클리어 시간 00:00</div>
-  <button class="btn primary" id="doneBackBtn" type="button" style="padding:10px 22px;font-size:13.5px;">본게임으로 돌아가기</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn" id="doneBackBtn" type="button" style="padding:10px 18px;font-size:13px;">본게임으로</button>
+    <button class="btn primary" id="nextStageBtn" type="button" style="padding:10px 18px;font-size:13px;">다음 단계 (10,000G)</button>
+  </div>
 </div>
 
 <div id="blockOverlay">
@@ -145,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 10000;
-  const MAIN_URL = "./wizard-survivor.html?v=273";
+  const MAIN_URL = "./wizard-survivor.html?v=276";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -285,6 +288,20 @@
   const blockMsg = document.getElementById("blockMsg");
   document.getElementById("blockBackBtn").addEventListener("click", () => { location.href = MAIN_URL; });
   document.getElementById("doneBackBtn").addEventListener("click", () => { location.href = MAIN_URL; });
+  document.getElementById("nextStageBtn").addEventListener("click", async () => {
+    const nxt = stageNum + 1;
+    if (nxt > 18) { location.href = MAIN_URL; return; }
+    const m = ensureJigsawOrder(loadMeta());
+    if ((Number(m.gold) || 0) < ENTRY_COST) {
+      alert("골드가 부족해요! (필요: 10,000G)");
+      location.href = MAIN_URL;
+      return;
+    }
+    m.gold = Math.max(0, Math.floor(Number(m.gold) - ENTRY_COST));
+    saveMeta(m);
+    await syncMetaAndPuzzleRank(m, stageNum, elapsed);
+    location.href = `./jigsaw.html?v=10&stage=${nxt}&paid=1`;
+  });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
       if (!confirm("퍼즐을 나가면 입장료 10,000G는 반환되지 않아요.\n본게임으로 돌아갈까요?")) return;
@@ -335,7 +352,7 @@
   cardLabel.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · 보상 스킨권 ${REWARD_TICKETS}장`;
 
   // Healing BGM loop
-  const bgmAudio = new Audio("./assets/ws/jigsaw_bgm.mp3?v=9");
+  const bgmAudio = new Audio("./assets/ws/jigsaw_bgm.mp3?v=10");
   bgmAudio.loop = true;
   bgmAudio.volume = 0.34;
   let bgmOn = true;
@@ -625,7 +642,7 @@
       layoutBoard();
       syncStats();
     };
-    loaded.src = `./assets/ws/postcards/${curCard.file}?v=9`;
+    loaded.src = `./assets/ws/postcards/${curCard.file}?v=10`;
   }
 
   function syncStats() {
@@ -700,9 +717,21 @@
     }
     setTimeout(() => {
       clearTitle.textContent = stageNum === 18 ? "🏆 전 18단계 올클리어!" : `🎉 ${stageNum}단계 클리어!`;
-      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=9`;
+      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=10`;
       clearReward.textContent = `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`;
       clearStats.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · ${fmtTime(elapsed)}`;
+      const nb = document.getElementById("nextStageBtn");
+      if (nb) {
+        if (stageNum >= 18) {
+          nb.style.display = "none";
+        } else {
+          const canNext = (Number(latestMeta.gold) || 0) >= ENTRY_COST;
+          nb.style.display = "inline-flex";
+          nb.disabled = !canNext;
+          nb.style.opacity = canNext ? "1" : "0.45";
+          nb.textContent = canNext ? `${stageNum + 1}단계 도전 (10,000G)` : "골드 부족";
+        }
+      }
       clearOverlay.classList.add("open");
     }, 650);
   }

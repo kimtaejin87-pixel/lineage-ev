@@ -1202,7 +1202,7 @@
         <button id="discardResumeBtn" type="button" aria-label="이어하기 삭제" style="flex:0 0 34px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#94a3b8;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
       </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
-      <button id="openJigsawBtn" type="button" style="width:100%;margin-top:6px;padding:10px 8px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fefce8;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,0.7);box-shadow:0 3px 10px rgba(217,119,6,0.35);"><span id="openJigsawBtnTxt">🧩 엽서 퍼즐 시작 (0/18)</span></button>
+      <button id="openJigsawBtn" type="button" style="width:100%;max-width:260px;margin:6px auto 0;display:block;padding:10px 8px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fefce8;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,0.7);box-shadow:0 3px 10px rgba(217,119,6,0.35);"><span id="openJigsawBtnTxt">🧩 엽서 퍼즐 시작 (0/18)</span></button>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🎒 장비</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🌳 스킬</button>
@@ -1822,7 +1822,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 275;
+  const APP_VER = 276;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2160,7 +2160,7 @@
     meta.gold = Math.max(0, Math.floor((meta.gold || 0) - JIGSAW_ENTRY_COST));
     saveMetaLocal();
     await pushMetaToCloud();
-    location.href = `./jigsaw.html?v=9&stage=${nextStage}&paid=1`;
+    location.href = `./jigsaw.html?v=10&stage=${nextStage}&paid=1`;
   });
   setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 
@@ -3038,6 +3038,8 @@
           ownedSkins: (raw.ownedSkins && typeof raw.ownedSkins === "object") ? raw.ownedSkins : {},
           equippedSkins: (raw.equippedSkins && typeof raw.equippedSkins === "object") ? raw.equippedSkins : {},
           puzzleCleared: (raw.puzzleCleared && typeof raw.puzzleCleared === "object") ? raw.puzzleCleared : {},
+          jigsawOrder: Array.isArray(raw.jigsawOrder) && raw.jigsawOrder.length === 18 ? raw.jigsawOrder : undefined,
+          jigsawCleared: Array.isArray(raw.jigsawCleared) ? raw.jigsawCleared : [],
         };
       }
     } catch (e) {}
@@ -3196,6 +3198,8 @@
         skinTickets: Math.max(0, Math.floor(Number(data.skinTickets) || 0)),
         ownedSkins: (data.ownedSkins && typeof data.ownedSkins === "object") ? data.ownedSkins : {},
         equippedSkins: (data.equippedSkins && typeof data.equippedSkins === "object") ? data.equippedSkins : {},
+        jigsawOrder: Array.isArray(data.jigsawOrder) && data.jigsawOrder.length === 18 ? data.jigsawOrder : undefined,
+        jigsawCleared: Array.isArray(data.jigsawCleared) ? data.jigsawCleared : [],
         ...(data.godHp ? { godHp: true } : {}),
       };
       saveMetaLocal();
