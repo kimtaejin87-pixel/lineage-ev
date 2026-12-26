@@ -1231,7 +1231,6 @@
   <button id="speedBtn" type="button" style="display:none;position:fixed;right:10px;top:81px;z-index:22;border:1.5px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.90);color:#fef08a;border-radius:9px;padding:4px 6px;font-size:11px;font-weight:900;min-width:58px;cursor:pointer;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,0.55);">⏩ 1×</button>
   <div class="fab-stack" id="fabStack">
     <div class="fab-row" id="slowRow" style="display:none;">
-      <button class="auto-pill" id="slowStatePill" type="button">OFF</button>
       <button class="fab-btn" id="slowToggleBtn" type="button" style="border-color:#eab308;background:linear-gradient(180deg,#422006,#1c1004);color:#fde047;">
         <span>⏳ 슬로우</span>
       </button>
@@ -1993,7 +1992,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 292;
+  const APP_VER = 293;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2903,7 +2902,7 @@
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.025).toFixed(3).replace(/0$/, "")} 재생 · 등 뒤 빛의 날개` },
-    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 50 + Math.round(((lv - 1) / 9) * 30); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -30% · HP 2 이하 자동 해제`; } },
+    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 50 + Math.round(((lv - 1) / 9) * 30); return `발동 시 몹·탄막 ${sp}% 슬로우 (수동 해제 불가) · 초당 현재HP -30% · HP 2 자동 해제 + 쿨 5초`; } },
     { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초" },
     { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초" },
   ];
@@ -3956,7 +3955,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     if (TEST_DEVIL_MODE) {
       lv = 90;
@@ -5750,10 +5749,6 @@
     syncHUD();
   });
   bindMultiTouchBtn("titanFab", castTitan);
-  bindMultiTouchBtn("slowStatePill", () => {
-    const sb = document.getElementById("slowToggleBtn");
-    if (sb) sb.click();
-  });
   bindMultiTouchBtn("titanAutoBtn", () => {
     autoTitan = !autoTitan;
     localStorage.setItem("ws_auto_titan", autoTitan ? "1" : "0");
@@ -6025,22 +6020,38 @@
     if (slowBtn) {
       const hasSlow = gLv("time_slow") > 0;
       const _slowRow = document.getElementById("slowRow");
-      const _slowPill = document.getElementById("slowStatePill");
       if (_slowRow) _slowRow.style.display = hasSlow ? "flex" : "none";
-      if (_slowPill) {
-        _slowPill.classList.toggle("on", !!window._slowOn);
-        _slowPill.textContent = window._slowOn ? "ON" : "OFF";
-      }
       if (hasSlow) {
-        slowBtn.style.background = window._slowOn ? "linear-gradient(180deg,#a16207,#422006)" : "linear-gradient(180deg,#422006,#1c1004)";
-        slowBtn.style.color = window._slowOn ? "#fef9c3" : "#fde047";
-        slowBtn.style.borderColor = window._slowOn ? "#fef08a" : "#eab308";
-        slowBtn.style.boxShadow = window._slowOn ? "0 0 16px rgba(253,224,71,0.92)" : "0 4px 12px rgba(0,0,0,0.55)";
+        const cd = window._slowCd || 0;
+        if (window._slowOn) {
+          slowBtn.innerHTML = `<span>⏳ 발동 중</span>`;
+          slowBtn.style.background = "linear-gradient(180deg,#a16207,#422006)";
+          slowBtn.style.color = "#fef9c3";
+          slowBtn.style.borderColor = "#fef08a";
+          slowBtn.style.opacity = "1";
+          slowBtn.style.boxShadow = "0 0 16px rgba(253,224,71,0.92)";
+        } else if (cd > 0) {
+          slowBtn.innerHTML = `<span>⏳ ${cd.toFixed(1)}s</span>`;
+          slowBtn.style.background = "linear-gradient(180deg,#1e293b,#0f172a)";
+          slowBtn.style.color = "#94a3b8";
+          slowBtn.style.borderColor = "#475569";
+          slowBtn.style.opacity = "0.78";
+          slowBtn.style.boxShadow = "0 2px 6px rgba(0,0,0,0.45)";
+        } else {
+          slowBtn.innerHTML = `<span>⏳ 슬로우</span>`;
+          slowBtn.style.background = "linear-gradient(180deg,#422006,#1c1004)";
+          slowBtn.style.color = "#fde047";
+          slowBtn.style.borderColor = "#eab308";
+          slowBtn.style.opacity = hp > 2 ? "1" : "0.55";
+          slowBtn.style.boxShadow = "0 4px 12px rgba(0,0,0,0.55)";
+        }
       }
     }
+    if ((window._slowCd || 0) > 0) window._slowCd = Math.max(0, window._slowCd - dt);
     if (window._slowOn && hp <= 2) {
       window._slowOn = false;
-      showToast("⏳ HP 2 이하 — 타임 슬로우 자동 해제!");
+      window._slowCd = 5.0;
+      showToast("⏳ HP 2 이하 — 자동 해제! (5초 쿨)");
     }
     const slowActive = !!(window._slowOn && gLv("time_slow") > 0 && hp > 2);
 
@@ -6048,7 +6059,8 @@
       hp = Math.max(2, hp - hp * 0.30 * dt);
       if (hp <= 2) {
         window._slowOn = false;
-        showToast("⏳ HP 2 이하 — 타임 슬로우 자동 해제!");
+        window._slowCd = 5.0;
+        showToast("⏳ HP 2 이하 — 자동 해제! (5초 쿨)");
       }
     }
     const slowPct = 50 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 30);
@@ -8286,7 +8298,20 @@
   });
 
   document.getElementById("slowToggleBtn")?.addEventListener("click", () => {
-    window._slowOn = !window._slowOn;
+    if (window._slowOn) {
+      showToast("⏳ 발동 중엔 해제할 수 없어요!");
+      return;
+    }
+    if ((window._slowCd || 0) > 0) {
+      showToast(`⏳ 재사용 대기 ${(window._slowCd).toFixed(1)}초`);
+      return;
+    }
+    if (hp <= 2) {
+      showToast("⏳ HP가 2 초과일 때만 사용 가능!");
+      return;
+    }
+    window._slowOn = true;
+    showToast("⏳ 타임 슬로우 발동!");
   });
 
   const FB_CHAT_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/chat.json";
