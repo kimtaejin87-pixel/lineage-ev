@@ -1757,7 +1757,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 245;
+  const APP_VER = 246;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2293,9 +2293,7 @@
     addPlayRpToMap(rpMap);
     const rpList = Object.entries(rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
     const rpIdx = rpList.findIndex(x => x.nick === myNick);
-    const totalLine = rpIdx >= 0
-      ? `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b> · <span style="color:#fde047;font-weight:900;">총 #${rpIdx + 1}위</span> <span style="color:#94a3b8;">(${rpList[rpIdx].pt.toLocaleString()}pt)</span></div>`
-      : `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b> · <span style="color:#94a3b8;">총 랭킹 미등록</span></div>`;
+    const totalLine = `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b></div>`;
     const wkLine = myRec
       ? `<div style="line-height:1.35;color:#cbd5e1;">주간 <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}</div>`
       : `<div style="line-height:1.35;color:#94a3b8;">주간 기록 없음 (첫 도전 대기!)</div>`;
