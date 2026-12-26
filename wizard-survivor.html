@@ -1249,7 +1249,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 192;
+  const APP_VER = 193;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2196,6 +2196,60 @@
   function safeNickKey(nick) {
     return encodeURIComponent(nick.trim().toLowerCase()).replace(/%/g, "_").replace(/[.#$[\]/]/g, "_").slice(0, 48);
   }
+  let _mailChecking = false;
+  async function checkAdminMail() {
+    if (_mailChecking) return;
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName().trim() : "";
+    if (!nick) return;
+    _mailChecking = true;
+    try {
+      const key = safeNickKey(nick);
+      const base = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/mail";
+      const res = await fetch(`${base}/${key}.json`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || typeof data !== "object") return;
+      let totalGold = 0;
+      const msgs = [];
+      for (const [id, entry] of Object.entries(data)) {
+        if (!entry || typeof entry !== "object") continue;
+        const g = Math.max(0, Math.floor(Number(entry.gold) || 0));
+        if (g <= 0 && !entry.msg) continue;
+        const del = await fetch(`${base}/${key}/${encodeURIComponent(id)}.json`, { method: "DELETE" });
+        if (!del.ok) continue;
+        totalGold += g;
+        if (entry.msg) msgs.push(String(entry.msg));
+      }
+      if (totalGold > 0 || msgs.length > 0) {
+        if (totalGold > 0 && typeof meta === "object" && meta) {
+          meta.gold = (Number(meta.gold) || 0) + totalGold;
+          if (typeof saveMetaLocal === "function") saveMetaLocal();
+          if (typeof pushMetaToCloud === "function") pushMetaToCloud();
+        }
+        const msgLine = msgs.join("<br>") || "운영자 선물이 도착했습니다!";
+        const scr = document.getElementById("synthResScreen");
+        const bd = document.getElementById("synthResBody");
+        if (scr && bd) {
+          bd.innerHTML = `<div style="text-align:center;padding:8px 4px;">
+            <div style="font-size:28px;margin-bottom:6px;">🎁</div>
+            <div style="font-size:16px;font-weight:900;color:#fde047;margin-bottom:6px;">운영자 선물 도착!</div>
+            <div style="font-size:12.5px;color:#e2e8f0;line-height:1.45;margin-bottom:10px;">${msgLine}</div>
+            ${totalGold > 0 ? `<div style="font-size:20px;font-weight:900;color:#4ade80;">+${totalGold.toLocaleString()}G 지급!</div>` : ""}
+          </div>`;
+          scr.classList.add("open");
+        }
+        if (typeof showToast === "function") showToast(`🎁 선물 도착! +${totalGold.toLocaleString()}G`);
+      }
+    } catch (e) {} finally {
+      _mailChecking = false;
+    }
+  }
+  setTimeout(checkAdminMail, 1800);
+  setInterval(() => { if (typeof mode === "undefined" || mode !== "play") checkAdminMail(); }, 25000);
+  window.addEventListener("DOMContentLoaded", () => {
+    const inp = document.getElementById("playerNameInput");
+    if (inp) inp.addEventListener("blur", checkAdminMail);
+  });
   async function hashPin(nick, pin) {
     const raw = `ws_pin_v1:${nick.trim().toLowerCase()}:${pin}`;
     if (window.crypto && crypto.subtle) {
