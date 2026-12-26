@@ -2051,7 +2051,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 301;
+  const APP_VER = 302;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3224,25 +3224,25 @@
   const ALL_TREE_NODES = TREE_BRANCHES.flatMap(b => b.nodes);
   const EQUIP_SLOTS = [
     { id: "staff",    name: "지팡이", statLabel: "턴 성공률", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="7" y="1" width="3" height="3" fill="#38bdf8"/><rect x="8" y="2" width="1" height="1" fill="#e0f2fe"/><rect x="6" y="4" width="2" height="2" fill="#92400e"/><rect x="5" y="6" width="2" height="2" fill="#78350f"/><rect x="4" y="8" width="2" height="2" fill="#92400e"/><rect x="3" y="10" width="2" height="1" fill="#451a03"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/staff.jpg\" alt=\"staff\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "book",     name: "마력서", statLabel: "체인 턴",   unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="1" width="8" height="10" fill="#1e3a8a"/><rect x="3" y="2" width="6" height="8" fill="#2563eb"/><rect x="3" y="2" width="1" height="8" fill="#93c5fd"/><rect x="5" y="4" width="3" height="1" fill="#fde047"/><rect x="5" y="6" width="3" height="1" fill="#fde047"/><rect x="3" y="9" width="6" height="1" fill="#f8fafc"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/book.jpg\" alt=\"book\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "helm",     name: "투구",   statLabel: "최대 체력", unit: "",  vals: [0, 1, 1, 2, 2, 3, 4, 5],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="6" height="2" fill="#94a3b8"/><rect x="2" y="4" width="8" height="5" fill="#64748b"/><rect x="3" y="5" width="2" height="2" fill="#cbd5e1"/><rect x="4" y="7" width="4" height="2" fill="#0f172a"/><rect x="5" y="1" width="2" height="1" fill="#fde047"/><rect x="2" y="9" width="2" height="1" fill="#475569"/><rect x="8" y="9" width="2" height="1" fill="#475569"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/helm.jpg\" alt=\"helm\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "armor",    name: "갑옷",   statLabel: "피해 무시", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="2" width="3" height="2" fill="#64748b"/><rect x="7" y="2" width="3" height="2" fill="#64748b"/><rect x="3" y="3" width="6" height="7" fill="#475569"/><rect x="4" y="4" width="4" height="3" fill="#94a3b8"/><rect x="5" y="4" width="2" height="5" fill="#cbd5e1"/><rect x="3" y="8" width="6" height="1" fill="#f59e0b"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/armor.jpg\" alt=\"armor\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "gloves",   name: "장갑",   statLabel: "시전 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="1" height="4" fill="#94a3b8"/><rect x="5" y="1" width="1" height="5" fill="#cbd5e1"/><rect x="7" y="2" width="1" height="4" fill="#94a3b8"/><rect x="9" y="3" width="1" height="3" fill="#64748b"/><rect x="3" y="5" width="7" height="4" fill="#64748b"/><rect x="4" y="9" width="5" height="2" fill="#475569"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/gloves.jpg\" alt=\"gloves\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "boots",    name: "신발",   statLabel: "이동 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="3" y="2" width="4" height="6" fill="#92400e"/><rect x="4" y="2" width="2" height="4" fill="#b45309"/><rect x="3" y="8" width="7" height="2" fill="#78350f"/><rect x="2" y="10" width="9" height="1" fill="#451a03"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/boots.jpg\" alt=\"boots\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "gaiters",  name: "각반",   statLabel: "회피율",    unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="1" width="8" height="3" fill="#475569"/><rect x="2" y="4" width="3" height="7" fill="#64748b"/><rect x="7" y="4" width="3" height="7" fill="#64748b"/><rect x="3" y="5" width="1" height="5" fill="#cbd5e1"/><rect x="8" y="5" width="1" height="5" fill="#cbd5e1"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/legs.jpg\" alt=\"gaiters\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "ring",     name: "반지",   statLabel: "경험치",    unit: "%", vals: [3, 6, 10, 15, 20, 25, 30, 36],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="4" y="1" width="4" height="3" fill="#ef4444"/><rect x="5" y="1" width="1" height="1" fill="#fecaca"/><rect x="3" y="4" width="6" height="1" fill="#facc15"/><rect x="2" y="5" width="2" height="4" fill="#eab308"/><rect x="8" y="5" width="2" height="4" fill="#eab308"/><rect x="3" y="9" width="6" height="2" fill="#ca8a04"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/ring.jpg\" alt=\"ring\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "earring",  name: "귀걸이", statLabel: "골드 획득", unit: "%", vals: [5, 10, 16, 22, 28, 35, 42, 50],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="5" y="1" width="2" height="2" fill="#fde047"/><rect x="4" y="3" width="4" height="2" fill="#facc15"/><rect x="3" y="5" width="6" height="3" fill="#22d3ee"/><rect x="4" y="8" width="4" height="2" fill="#06b6d4"/><rect x="5" y="10" width="2" height="1" fill="#0891b2"/><rect x="4" y="5" width="2" height="2" fill="#cffafe"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/earring.jpg\" alt=\"earring\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
-      ico: `<svg width="24" height="24" viewBox="0 0 12 12" style="image-rendering:pixelated"><rect x="2" y="1" width="2" height="3" fill="#fde047"/><rect x="8" y="1" width="2" height="3" fill="#fde047"/><rect x="3" y="4" width="6" height="2" fill="#eab308"/><rect x="4" y="6" width="4" height="4" fill="#a855f7"/><rect x="5" y="7" width="2" height="2" fill="#f3e8ff"/><rect x="5" y="10" width="2" height="1" fill="#7e22ce"/></svg>` },
+      ico: `<img src=\"./assets/ws/equip/necklace.jpg\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
   ];
   var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {} };
   let selInvKey = null;
