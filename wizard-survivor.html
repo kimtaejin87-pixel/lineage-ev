@@ -2101,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 309;
+  const APP_VER = 310;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5314,18 +5314,18 @@
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
           // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!)
-          if (Math.random() < 0.10) {
+          if (Math.random() < 0.05) {
             const gSt = Math.min(5, Math.floor(elapsed / 180));
-            const gRanges = [[70, 140], [126, 210], [175, 280], [224, 350], [280, 455], [350, 560]];
+            const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
             trimDrops(56);
             drops.push({ type: "gold", amt: gamt, x: mx + (Math.random() - 0.5) * 18, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
           }
           // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
-          if (Math.random() < 0.07) {
+          if (Math.random() < 0.04) {
             const stIdx = Math.min(5, Math.floor(elapsed / 180));
-            const ranges = [[9, 19], [13, 22], [16, 28], [19, 35], [22, 38], [28, 44]];
+            const ranges = [[16, 33], [23, 39], [28, 49], [33, 61], [39, 67], [49, 77]];
             const [lo, hi] = ranges[stIdx];
             const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
             trimDrops(45);
@@ -6542,17 +6542,17 @@
             drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
-          if (Math.random() < 0.10) {
+          if (Math.random() < 0.05) {
             const gSt = Math.min(5, Math.floor(elapsed / 180));
-            const gRanges = [[70, 140], [126, 210], [175, 280], [224, 350], [280, 455], [350, 560]];
+            const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
             trimDrops(56);
             drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
           }
-          if (Math.random() < 0.07) {
+          if (Math.random() < 0.04) {
             const stIdx = Math.min(5, Math.floor(elapsed / 180));
-            const fRanges = [[9, 19], [13, 22], [16, 28], [19, 35], [22, 38], [28, 44]];
+            const fRanges = [[16, 33], [23, 39], [28, 49], [33, 61], [39, 67], [49, 77]];
             const [flo, fhi] = fRanges[stIdx];
             const famt = flo + Math.floor(Math.random() * (fhi - flo + 1));
             trimDrops(56);
