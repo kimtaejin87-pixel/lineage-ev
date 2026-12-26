@@ -1202,18 +1202,18 @@
         <button id="discardResumeBtn" type="button" aria-label="이어하기 삭제" style="flex:0 0 34px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#94a3b8;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
       </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
-      <button id="openJigsawBtn" type="button" style="position:relative;width:100%;height:48px;margin-top:6px;border:none;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(245,158,11,0.38));">
-        <svg viewBox="0 0 320 52" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+      <button id="openJigsawBtn" type="button" style="position:relative;width:186px;height:66px;margin:8px auto 2px;border:none;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 12px rgba(245,158,11,0.42));">
+        <svg viewBox="0 0 186 66" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
           <defs>
             <linearGradient id="jigsawBtnGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#f59e0b"/>
-              <stop offset="50%" stop-color="#b45309"/>
+              <stop offset="55%" stop-color="#b45309"/>
               <stop offset="100%" stop-color="#78350f"/>
             </linearGradient>
           </defs>
-          <path d="M 14 8 L 96 8 C 96 1, 108 1, 108 8 L 212 8 C 212 15, 224 15, 224 8 L 306 8 Q 312 8, 312 14 L 312 20 C 319 20, 319 32, 312 32 L 312 38 Q 312 44, 306 44 L 224 44 C 224 51, 212 51, 212 44 L 108 44 C 108 37, 96 37, 96 44 L 14 44 Q 8 44, 8 38 L 8 32 C 15 32, 15 20, 8 20 L 8 14 Q 8 8, 14 8 Z" fill="url(#jigsawBtnGrad)" stroke="#fde68a" stroke-width="2"/>
+          <path d="M 22 14 L 78 14 C 78 3, 108 3, 108 14 L 164 14 Q 170 14, 170 20 L 170 24 C 182 24, 182 42, 170 42 L 170 46 Q 170 52, 164 52 L 108 52 C 108 63, 78 63, 78 52 L 22 52 Q 16 52, 16 46 L 16 42 C 28 42, 28 24, 16 24 L 16 20 Q 16 14, 22 14 Z" fill="url(#jigsawBtnGrad)" stroke="#fde68a" stroke-width="2.2"/>
         </svg>
-        <span id="openJigsawBtnTxt" style="position:relative;z-index:2;font-family:inherit;font-size:13.5px;font-weight:900;color:#fefce8;text-shadow:0 2px 6px rgba(0,0,0,0.85);letter-spacing:0.02em;">🧩 엽서 퍼즐 시작 (0/18)</span>
+        <span id="openJigsawBtnTxt" style="position:relative;z-index:2;font-family:inherit;font-size:11.5px;font-weight:900;color:#fefce8;text-shadow:0 2px 5px rgba(0,0,0,0.9);line-height:1.2;text-align:center;padding:0 18px;">🧩 엽서 퍼즐<br>시작 (0/18)</span>
       </button>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🎒 장비</button>
@@ -1834,7 +1834,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 273;
+  const APP_VER = 274;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2127,7 +2127,7 @@
   function refreshJigsawBtn() {
     const { cleared } = getJigsawState();
     const txt = document.getElementById("openJigsawBtnTxt");
-    if (txt) txt.textContent = cleared >= 18 ? "🏆 엽서 퍼즐 올클리어! (18/18)" : `🧩 엽서 퍼즐 시작 (${cleared}/18)`;
+    if (txt) txt.innerHTML = cleared >= 18 ? "🏆 엽서 퍼즐<br>올클리어!" : `🧩 엽서 퍼즐<br>시작 (${cleared}/18)`;
   }
   async function syncPuzzleRanks() {
     try {
