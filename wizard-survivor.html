@@ -1203,7 +1203,7 @@
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👗 스킨</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👑 랭킹</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧶 퍼즐</button>
         </div>
         <div id="rankList"></div>
       </div>
@@ -1403,7 +1403,7 @@
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👗 스킨</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👑 랭킹</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧶 퍼즐</button>
         </div>
         <div id="resRankList"></div>
       </div>
@@ -1757,7 +1757,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 242;
+  const APP_VER = 243;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2361,33 +2361,7 @@
     const el = document.getElementById(id);
     if (!el) return;
     if (mode === "rp") {
-      // Combine banked past weekly RP (/season_rp) + live weekly TOP 100 RP (named players only!)
-      const map = Object.assign({}, window._seasonRp || {});
-      const rawMain = (window._lastRanks || []).slice().sort((a, b) => ((b.kills || 0) - (a.kills || 0)) || ((b.time || 0) - (a.time || 0)));
-      const seen = new Set();
-      let rk = 0;
-      for (const r of rawMain) {
-        const pn = (r && r.playerName ? String(r.playerName).trim() : "");
-        if (!pn || pn === "익명" || seen.has(pn)) continue;
-        seen.add(pn);
-        rk++;
-        if (rk > 100) break;
-        map[pn] = (Number(map[pn]) || 0) + weeklyRpForRank(rk);
-      }
-      addPlayRpToMap(map);
-      const list = Object.entries(map).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
-      if (!list.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 집계된 포인트가 없어요!</div>`; return; }
-      const totalCnt = list.length;
-      const dMap = getRankDeltaMap("rp", list.slice(0, 100).map(x => x.nick));
-      el.innerHTML = list.slice(0, 100).map((r, i) => {
-        const ti = rpTierInfo(i + 1);
-        return `<div class="rank-row" style="grid-template-columns:28px 58px 1fr auto;gap:5px;">
-          <span class="rank-num">${i + 1}</span>
-          <span style="display:inline-flex;align-items:center;justify-content:center;padding:1px 4px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:9.5px;font-weight:900;">${ti.name}</span>
-          <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick)}${rankDeltaHtml(dMap[r.nick])}</span>
-          <span style="color:#fde047;font-weight:900;font-size:10.5px;">${r.pt.toLocaleString()}pt</span>
-        </div>`;
-      }).join("");
+      el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#fde68a;font-weight:800;padding:18px 8px;">🧶 실타래 퍼즐 랭킹 준비 중! 곧 공개됩니다.</div>`;
       return;
     }
     if (mode === "loot") {
@@ -2456,6 +2430,22 @@
     }
     const rows = [];
     const total = Math.max(5, Math.min(100, list.length));
+    // Build RP tier lookup so main tab displays each named player's RP tier badge
+    const _rpMap = Object.assign({}, window._seasonRp || {});
+    const _rpSeen = new Set();
+    let _rpRk = 0;
+    for (const r of rawMain) {
+      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+      if (!pn || pn === "익명" || _rpSeen.has(pn)) continue;
+      _rpSeen.add(pn);
+      _rpRk++;
+      if (_rpRk > 100) break;
+      _rpMap[pn] = (Number(_rpMap[pn]) || 0) + weeklyRpForRank(_rpRk);
+    }
+    addPlayRpToMap(_rpMap);
+    const _rpOrdered = Object.entries(_rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
+    const _rpRankByNick = {};
+    _rpOrdered.forEach((x, idx) => { _rpRankByNick[x.nick] = idx + 1; });
     const mainDMap = getRankDeltaMap("main", list.slice(0, 100).map(x => (x && x.playerName ? String(x.playerName).trim() : "")));
     for (let i = 0; i < total; i++) {
       const r = list[i];
@@ -2471,7 +2461,12 @@
         const bTag = bObj
           ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;">${bObj.svg.replace(/width="28" height="28"/, 'width="12" height="12"')}${escHtml(bObj.name)}</span>`
           : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(r.bootName)}</span>` : "");
-        const topLine = `<span style="color:${isGuest ? "#94a3b8" : "#f8fafc"};font-weight:${isGuest ? "800" : "900"};">${r.clear ? "👑 " : ""}${pn}${isGuest ? "" : rankDeltaHtml(mainDMap[rawPn])}</span>`;
+        const _tRank = !isGuest ? _rpRankByNick[rawPn] : null;
+        const _tInfo = _tRank ? rpTierInfo(_tRank) : null;
+        const _tBadge = _tInfo
+          ? `<span style="display:inline-flex;align-items:center;padding:0 4px;margin-right:4px;border-radius:4px;border:1px solid ${_tInfo.col};background:${_tInfo.bg};color:${_tInfo.col};font-size:8.5px;font-weight:900;vertical-align:middle;">${_tInfo.name}</span>`
+          : "";
+        const topLine = `<span style="color:${isGuest ? "#94a3b8" : "#f8fafc"};font-weight:${isGuest ? "800" : "900"};">${_tBadge}${pn}${isGuest ? "" : rankDeltaHtml(mainDMap[rawPn])}</span>`;
         const subLine = `<div style="display:flex;align-items:center;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${cn}</span>${bTag}</div>`;
         const rankBadge = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}`;
         rows.push(`<div class="rank-row"><span class="rank-num">${rankBadge}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
