@@ -754,10 +754,14 @@
         title.textContent = "🎉 1탄 클리어!";
         desc.innerHTML = `깔끔하게 다 풀었어요! (최초 클리어 보상은 이미 수령 완료)`;
       }
+      const rb = document.getElementById("retryBtn");
+      if (rb) rb.style.display = "none";
       beep(1046, 0.14, "triangle", 0.12);
     } else {
       title.textContent = "😵 슬롯 가득 참!";
       desc.innerHTML = `대기 슬롯 7칸이 모두 찼어요.<br/>진행도 <b>${Math.round((clearedDots / Math.max(1, totalDots)) * 100)}%</b> (${clearedDots}/${totalDots})`;
+      const rb = document.getElementById("retryBtn");
+      if (rb) rb.style.display = "block";
       beep(170, 0.18, "sawtooth", 0.08);
     }
     syncMetaUI();
