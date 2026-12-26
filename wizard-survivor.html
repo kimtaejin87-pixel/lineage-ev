@@ -1245,6 +1245,19 @@
     </div>
   </div>
 
+  <!-- Dungeon Entry Loading Splash -->
+  <div id="enterLoadingScreen" style="position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:#070a12;opacity:0;transition:opacity 0.28s ease;overflow:hidden;touch-action:none;">
+    <img src="./assets/ws/loading_keyart.jpg?v=229" alt="던전 진입" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;transform:scale(1);transition:transform 2.6s ease-out;" id="enterLoadingImg" />
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,18,0.18) 0%,rgba(7,10,18,0.06) 45%,rgba(7,10,18,0.72) 78%,rgba(7,10,18,0.95) 100%);"></div>
+    <div style="position:relative;z-index:2;width:min(84vw,320px);margin-top:auto;margin-bottom:58px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div style="font-size:19px;font-weight:900;color:#fef3c7;letter-spacing:0.06em;text-shadow:0 2px 14px rgba(0,0,0,0.95),0 0 18px rgba(226,185,111,0.55);">던전에 진입 중...</div>
+      <div style="width:100%;height:7px;border-radius:999px;background:rgba(15,23,42,0.82);border:1px solid rgba(226,185,111,0.55);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.7);">
+        <div id="enterLoadingBar" style="width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#b45309,#e2b96f,#fef08a);transition:width 2.45s cubic-bezier(0.22,0.61,0.36,1);"></div>
+      </div>
+      <div style="font-size:10.5px;font-weight:700;color:rgba(248,243,230,0.72);text-shadow:0 1px 6px rgba(0,0,0,0.9);">화면을 터치하면 바로 시작할 수 있어요</div>
+    </div>
+  </div>
+
   <!-- Patch Notes Modal -->
   <div class="overlay" id="patchScreen" style="z-index:92;">
     <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
@@ -1630,7 +1643,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 228;
+  const APP_VER = 229;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4185,7 +4198,45 @@
   }
 
   // Controls
-  document.getElementById("startBtn").addEventListener("click", startGame);
+  let _enterLoadingTimer = null;
+  let _enterLoadingActive = false;
+  function _finishEnterLoading() {
+    if (!_enterLoadingActive) return;
+    _enterLoadingActive = false;
+    if (_enterLoadingTimer) { clearTimeout(_enterLoadingTimer); _enterLoadingTimer = null; }
+    const scr = document.getElementById("enterLoadingScreen");
+    startGame();
+    if (scr) {
+      scr.style.opacity = "0";
+      setTimeout(() => { if (!_enterLoadingActive) scr.style.display = "none"; }, 290);
+    }
+  }
+  function startGameWithLoading() {
+    if (_enterLoadingActive) return;
+    try { ensureAudio(); } catch (e) {}
+    const scr = document.getElementById("enterLoadingScreen");
+    const bar = document.getElementById("enterLoadingBar");
+    const img = document.getElementById("enterLoadingImg");
+    if (!scr) { startGame(); return; }
+    _enterLoadingActive = true;
+    scr.style.display = "flex";
+    scr.style.opacity = "0";
+    if (bar) { bar.style.transition = "none"; bar.style.width = "0%"; }
+    if (img) { img.style.transition = "none"; img.style.transform = "scale(1)"; }
+    void scr.offsetWidth;
+    scr.style.opacity = "1";
+    if (bar) { bar.style.transition = "width 2.45s cubic-bezier(0.22,0.61,0.36,1)"; bar.style.width = "100%"; }
+    if (img) { img.style.transition = "transform 2.6s ease-out"; img.style.transform = "scale(1.06)"; }
+    _enterLoadingTimer = setTimeout(_finishEnterLoading, 2600);
+  }
+  const _elScr = document.getElementById("enterLoadingScreen");
+  if (_elScr) {
+    let _elShownAt = 0;
+    const _origStart = startGameWithLoading;
+    startGameWithLoading = function () { _elShownAt = Date.now(); _origStart(); };
+    _elScr.addEventListener("click", () => { if (Date.now() - _elShownAt > 450) _finishEnterLoading(); });
+  }
+  document.getElementById("startBtn").addEventListener("click", startGameWithLoading);
   document.getElementById("retryBtn").addEventListener("click", startGame);
   document.getElementById("toTitleBtn").addEventListener("click", () => {
     mode = "title";
