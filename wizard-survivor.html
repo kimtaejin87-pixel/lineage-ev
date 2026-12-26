@@ -1783,7 +1783,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 267;
+  const APP_VER = 268;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3111,7 +3111,12 @@
       syncHUD();
       return false;
     }
-    finishGame(false);
+    // 1) Show fallen hero in-game for 2.0s -> 2) dark GAME OVER artwork splash -> 3) result screen!
+    mode = "dying";
+    dyingTimer = 2.0;
+    joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+    shake = 14;
+    sfx.hurt();
     return true;
   }
   document.getElementById("playerPinInput")?.addEventListener("input", e => {
@@ -3451,6 +3456,7 @@
   let titanCd = 0;
   let titanTimer = 0;
   const TITAN_DUR = 5.0;
+  let dyingTimer = 0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
   const TEST_VID_MODE = new URLSearchParams(location.search).get("testvid") === "1";
   let kingFlash = 0;
@@ -3558,7 +3564,7 @@
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
-    redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0;
+    redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0;
     if (TEST_SKILL_MODE || TEST_VID_MODE) {
       lv = TEST_VID_MODE ? 60 : 70;
       upgLv.turn_undead = 8; upgLv.king_cd = 10; upgLv.telekinesis = 5;
@@ -6228,6 +6234,12 @@
             ctx.setLineDash([]);
             ctx.restore();
           }
+          if (mode === "dying") {
+            const _dProg = Math.min(1, (2.0 - Math.max(0, dyingTimer)) / 0.55);
+            ctx.translate(0, 12 * _dProg);
+            ctx.rotate(_dProg * Math.PI * 0.48 * (player.facing || 1));
+            ctx.globalAlpha = 0.88;
+          }
           ctx.scale(player.facing * _titanScale, _titanScale);
           // Archangel Wings (2x larger, multi-feathered radiant wings!)
           if (gLv("angel_wing") > 0) {
@@ -6820,6 +6832,15 @@
       ctx.restore();
     }
     ctx.restore();
+    // Dramatic crimson vignette while fallen hero lies on floor (2.0s before Game Over artwork!)
+    if (mode === "dying") {
+      const _dp = Math.min(1, (2.0 - Math.max(0, dyingTimer)) / 0.8);
+      const _dg = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.16, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.68);
+      _dg.addColorStop(0, "rgba(0,0,0,0)");
+      _dg.addColorStop(1, `rgba(127, 29, 29, ${0.42 + _dp * 0.36})`);
+      ctx.fillStyle = _dg;
+      ctx.fillRect(0, 0, VW, VH);
+    }
     // Tactical corner radar minimap (walls, player, mobs, bosses, golden goblin, rare drops)
     if (mode === "play" || mode === "pause") {
       const mmSize = Math.max(82, Math.min(104, Math.round(VW * 0.24)));
@@ -7102,7 +7123,14 @@
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
     try {
-      if (mode === "play") {
+      if (mode === "dying") {
+        dyingTimer -= dt;
+        if (shake > 0) shake = Math.max(0, shake - dt * 16);
+        if (dyingTimer <= 0) {
+          dyingTimer = 0;
+          finishGame(false);
+        }
+      } else if (mode === "play") {
         const subSteps = gameSpeed === 1 ? 1 : 2;
         const subDt = (dt * gameSpeed) / subSteps;
         for (let step = 0; step < subSteps; step++) {
