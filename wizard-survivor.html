@@ -1822,7 +1822,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 278;
+  const APP_VER = 279;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3182,7 +3182,15 @@
       const res = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
       if (!res.ok) throw new Error("fetch");
       const data = await res.json();
+      const META_OWNER_KEY = "ws_meta_owner_v1";
+      const prevOwner = (localStorage.getItem(META_OWNER_KEY) || "").trim();
       if (!data) {
+        if (notify && !confirm(`[${nick}] 계정이 클라우드에 없어요.\n지금 폰에 있는 데이터로 새 계정을 만들까요?\n\n(취소하면 아무것도 저장되지 않아요)`)) {
+          const st = document.getElementById("treeSaveState");
+          if (st) st.textContent = "새 계정 생성 취소됨";
+          return;
+        }
+        try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
         await pushMetaToCloud();
         if (notify) openSynthPopup(`새 계정 생성 완료!`, `<div style="font-size:12px;font-weight:800;color:#bae6fd;text-align:center;line-height:1.5;">닉네임: <b style="color:#fde047;">${escHtml(nick)}</b><br/>보유 골드: <b style="color:#facc15;">${meta.gold.toLocaleString()}G</b></div>`, "☁️ 저장 생성");
         return;
@@ -3202,9 +3210,16 @@
         ownedSkins: (data.ownedSkins && typeof data.ownedSkins === "object") ? data.ownedSkins : {},
         equippedSkins: (data.equippedSkins && typeof data.equippedSkins === "object") ? data.equippedSkins : {},
         jigsawOrder: Array.isArray(data.jigsawOrder) && data.jigsawOrder.length === 18 ? data.jigsawOrder : undefined,
-        jigsawCleared: Array.isArray(data.jigsawCleared) ? data.jigsawCleared : [],
+        jigsawCleared: (() => {
+          const cloudClr = Array.isArray(data.jigsawCleared) ? data.jigsawCleared : [];
+          if (prevOwner === nick && Array.isArray(meta.jigsawCleared)) {
+            return Array.from(new Set([...cloudClr, ...meta.jigsawCleared])).sort((a, b) => a - b);
+          }
+          return cloudClr;
+        })(),
         ...(data.godHp ? { godHp: true } : {}),
       };
+      try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
       saveMetaLocal();
       if (typeof renderCharGrid === "function") renderCharGrid();
       renderSkillTree();
