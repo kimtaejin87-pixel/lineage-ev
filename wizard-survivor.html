@@ -1341,8 +1341,10 @@
   </div>
 
   <!-- Game Over / Clear -->
-  <div class="overlay" id="resultScreen">
-    <div class="res-card">
+  <div class="overlay" id="resultScreen" style="overflow:hidden;">
+    <img src="./assets/ws/gameover_keyart.jpg?v=230" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:0;opacity:0.92;pointer-events:none;" />
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(7,10,18,0.28) 0%,rgba(7,10,18,0.68) 65%,rgba(7,10,18,0.92) 100%);z-index:1;pointer-events:none;"></div>
+    <div class="res-card" style="position:relative;z-index:2;background:rgba(12,17,28,0.78);border-color:rgba(226,185,111,0.52);">
       <div class="res-title" id="resTitle">GAME OVER</div>
       <div class="res-grid">
         <div class="res-stat"><span>생존 시간</span><strong id="resTime">00:00</strong></div>
@@ -1643,7 +1645,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 229;
+  const APP_VER = 230;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
