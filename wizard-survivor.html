@@ -1173,7 +1173,11 @@
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🌳 스킬</button>
       </div>
       <div class="ng-summary-card" style="width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.42);background:rgba(19,27,44,0.92);display:flex;flex-direction:column;gap:4px;box-sizing:border-box;">
-        <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:12px;text-align:center;display:flex;justify-content:center;align-items:center;gap:4px;">💰 보유 골드: <span id="titleGoldAmt">0</span>G <span style="color:#64748b;margin:0 2px;">·</span> <span style="color:#f472b6;">🎫 스킨권: <span id="titleSkinTicketAmt">0</span>장</span></div>
+        <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:11px;line-height:1.25;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;white-space:nowrap;">
+          <span style="white-space:nowrap;">💰 골드 <b id="titleGoldAmt">0</b>G</span>
+          <span style="color:#64748b;">·</span>
+          <span style="color:#f472b6;white-space:nowrap;">🎫 스킨권 <b id="titleSkinTicketAmt">0</b>장</span>
+        </div>
         <div id="myWeeklyBar" style="width:100%;margin:0;padding:4px 0 0;border:none;border-top:1px solid rgba(51,65,85,0.65);background:transparent;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.3;"></div>
       </div>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
@@ -1535,7 +1539,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 206;
+  const APP_VER = 207;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
