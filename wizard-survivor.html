@@ -1202,6 +1202,19 @@
         <button id="discardResumeBtn" type="button" aria-label="이어하기 삭제" style="flex:0 0 34px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#94a3b8;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
       </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
+      <button id="openJigsawBtn" type="button" style="position:relative;width:100%;height:48px;margin-top:6px;border:none;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(245,158,11,0.38));">
+        <svg viewBox="0 0 320 52" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <defs>
+            <linearGradient id="jigsawBtnGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="50%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+          <path d="M 14 8 L 96 8 C 96 1, 108 1, 108 8 L 212 8 C 212 15, 224 15, 224 8 L 306 8 Q 312 8, 312 14 L 312 20 C 319 20, 319 32, 312 32 L 312 38 Q 312 44, 306 44 L 224 44 C 224 51, 212 51, 212 44 L 108 44 C 108 37, 96 37, 96 44 L 14 44 Q 8 44, 8 38 L 8 32 C 15 32, 15 20, 8 20 L 8 14 Q 8 8, 14 8 Z" fill="url(#jigsawBtnGrad)" stroke="#fde68a" stroke-width="2"/>
+        </svg>
+        <span id="openJigsawBtnTxt" style="position:relative;z-index:2;font-family:inherit;font-size:13.5px;font-weight:900;color:#fefce8;text-shadow:0 2px 6px rgba(0,0,0,0.85);letter-spacing:0.02em;">🧩 엽서 퍼즐 시작 (0/18)</span>
+      </button>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🎒 장비</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🌳 스킬</button>
@@ -1225,7 +1238,7 @@
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👗 스킨</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧶 퍼즐</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧩 퍼즐</button>
         </div>
         <div id="rankList"></div>
       </div>
@@ -1330,6 +1343,22 @@
     <div style="position:relative;z-index:2;width:min(88vw,340px);margin-top:auto;margin-bottom:58px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;">
       <div style="font-size:36px;font-weight:900;color:#fef08a;letter-spacing:0.14em;text-shadow:0 3px 18px rgba(0,0,0,0.95),0 0 28px rgba(250,204,21,0.9);">CLEAR!</div>
       <div style="font-size:11px;font-weight:700;color:rgba(254,249,195,0.85);text-shadow:0 1px 6px rgba(0,0,0,0.95);">화면을 터치하면 결과를 바로 볼 수 있어요</div>
+    </div>
+  </div>
+
+  <!-- Jigsaw Puzzle Entry & Reward Info Modal -->
+  <div class="overlay" id="jigsawInfoScreen" style="z-index:118;">
+    <div class="panel" style="max-width:320px;display:flex;flex-direction:column;gap:9px;padding:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15px;font-weight:900;color:#fde047;">🧩 엽서 직소 퍼즐</div>
+        <button id="closeJigsawInfoBtn" type="button" style="font:inherit;padding:3px 9px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:11px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div id="jigsawInfoBody" style="background:rgba(15,23,42,0.85);border:1px solid rgba(250,204,21,0.3);border-radius:10px;padding:10px;font-size:12px;line-height:1.6;color:#e2e8f0;"></div>
+      <div style="font-size:10.5px;color:#94a3b8;line-height:1.4;text-align:center;">클리어한 단계는 다시 도전할 수 없어요.<br>중간에 나가면 입장료가 반환되지 않아요.</div>
+      <div style="display:flex;gap:6px;">
+        <button id="cancelJigsawBtn" type="button" style="flex:1;font:inherit;padding:9px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-size:12.5px;font-weight:800;cursor:pointer;">닫기</button>
+        <button id="enterJigsawBtn" type="button" style="flex:1.6;font:inherit;padding:9px;border-radius:9px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;">10,000G 입장</button>
+      </div>
     </div>
   </div>
 
@@ -1451,7 +1480,7 @@
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👗 스킨</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧶 퍼즐</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧩 퍼즐</button>
         </div>
         <div id="resRankList"></div>
       </div>
@@ -1805,7 +1834,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 272;
+  const APP_VER = 273;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2067,6 +2096,85 @@
   document.getElementById("closePastWeekBtn")?.addEventListener("click", () => {
     document.getElementById("pastWeekScreen")?.classList.remove("open");
   });
+
+  // === Jigsaw Puzzle 18-Stage Launcher & Live Puzzle Ranks ===
+  const JIGSAW_ENTRY_COST = 10000;
+  const JIGSAW_STAGES = [
+    { c: 4, r: 5, rw: 1 }, { c: 4, r: 5, rw: 1 }, { c: 4, r: 6, rw: 1 }, { c: 4, r: 6, rw: 1 }, { c: 5, r: 6, rw: 1 },
+    { c: 5, r: 7, rw: 2 }, { c: 5, r: 7, rw: 2 }, { c: 5, r: 7, rw: 2 }, { c: 6, r: 7, rw: 2 }, { c: 6, r: 7, rw: 2 },
+    { c: 6, r: 8, rw: 3 }, { c: 6, r: 8, rw: 3 }, { c: 7, r: 8, rw: 3 }, { c: 7, r: 8, rw: 3 },
+    { c: 7, r: 9, rw: 4 }, { c: 7, r: 9, rw: 4 }, { c: 8, r: 9, rw: 4 }, { c: 8, r: 10, rw: 5 },
+  ];
+  const JIGSAW_POSTCARDS = [
+    "lib_default.jpg","lib_swim.jpg","lib_school.jpg","lib_pajama.jpg","lib_santa.jpg","lib_beggar.jpg",
+    "kwon_default.jpg","kwon_swim.jpg","kwon_school.jpg","kwon_pajama.jpg","kwon_santa.jpg","kwon_beggar.jpg",
+    "ae_default.jpg","ae_swim.jpg","ae_school.jpg","ae_pajama.jpg","ae_santa.jpg","ae_beggar.jpg",
+  ];
+  function getJigsawState() {
+    if (!Array.isArray(meta.jigsawOrder) || meta.jigsawOrder.length !== 18) {
+      const a = JIGSAW_POSTCARDS.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      meta.jigsawOrder = a;
+      saveMetaLocal();
+    }
+    if (!Array.isArray(meta.jigsawCleared)) meta.jigsawCleared = [];
+    const nextStage = (() => {
+      for (let st = 1; st <= 18; st++) if (!meta.jigsawCleared.includes(st)) return st;
+      return 0;
+    })();
+    return { cleared: meta.jigsawCleared.length, nextStage };
+  }
+  function refreshJigsawBtn() {
+    const { cleared } = getJigsawState();
+    const txt = document.getElementById("openJigsawBtnTxt");
+    if (txt) txt.textContent = cleared >= 18 ? "🏆 엽서 퍼즐 올클리어! (18/18)" : `🧩 엽서 퍼즐 시작 (${cleared}/18)`;
+  }
+  async function syncPuzzleRanks() {
+    try {
+      const res = await fetch("https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json", { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      window._puzzleRanks = (d && typeof d === "object") ? Object.values(d) : [];
+      if (window._rankMode === "rp") renderRankList("rankList", loadRanks());
+    } catch (e) {}
+  }
+  document.getElementById("openJigsawBtn")?.addEventListener("click", () => {
+    const { cleared, nextStage } = getJigsawState();
+    const body = document.getElementById("jigsawInfoBody");
+    const enterBtn = document.getElementById("enterJigsawBtn");
+    if (nextStage === 0) {
+      body.innerHTML = `<div style="text-align:center;color:#fde047;font-weight:900;font-size:14px;">🏆 전 18단계 올클리어 완료!</div><div style="text-align:center;color:#94a3b8;font-size:11.5px;margin-top:4px;">모든 엽서 퍼즐을 완성했어요! (총 보상 스킨권 44장)</div>`;
+      enterBtn.disabled = true; enterBtn.style.opacity = "0.45"; enterBtn.textContent = "올클리어";
+    } else {
+      const cfg = JIGSAW_STAGES[nextStage - 1];
+      const canPay = (meta.gold || 0) >= JIGSAW_ENTRY_COST;
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;"><span>다음 단계</span><strong style="color:#fde047;">${nextStage}단계 / 18단계 (${cleared}/18 완료)</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>퍼즐 난이도</span><strong>${cfg.c}×${cfg.r} (${cfg.c * cfg.r}조각)</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>입장료</span><strong style="color:#fca5a5;">${JIGSAW_ENTRY_COST.toLocaleString()}G</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>클리어 보상</span><strong style="color:#f472b6;">🎟️ 스킨권 +${cfg.rw}장</strong></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(148,163,184,0.2);margin-top:4px;padding-top:4px;"><span>내 보유 골드</span><strong style="color:${canPay ? "#4ade80" : "#f87171"};">${Math.floor(meta.gold || 0).toLocaleString()}G</strong></div>`;
+      enterBtn.disabled = !canPay;
+      enterBtn.style.opacity = canPay ? "1" : "0.45";
+      enterBtn.textContent = canPay ? `${JIGSAW_ENTRY_COST.toLocaleString()}G 입장` : "골드 부족";
+    }
+    document.getElementById("jigsawInfoScreen")?.classList.add("open");
+  });
+  ["closeJigsawInfoBtn", "cancelJigsawBtn"].forEach(id => {
+    document.getElementById(id)?.addEventListener("click", () => {
+      document.getElementById("jigsawInfoScreen")?.classList.remove("open");
+    });
+  });
+  document.getElementById("enterJigsawBtn")?.addEventListener("click", async () => {
+    const { nextStage } = getJigsawState();
+    if (!nextStage) return;
+    if ((meta.gold || 0) < JIGSAW_ENTRY_COST) return;
+    meta.gold = Math.max(0, Math.floor((meta.gold || 0) - JIGSAW_ENTRY_COST));
+    saveMetaLocal();
+    await pushMetaToCloud();
+    location.href = `./jigsaw.html?v=9&stage=${nextStage}&paid=1`;
+  });
+  setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 
   const kstDateKey = () => {
     const d = new Date(Date.now() + 9 * 3600 * 1000);
@@ -2467,7 +2575,17 @@
     const el = document.getElementById(id);
     if (!el) return;
     if (mode === "rp") {
-      el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#fde68a;font-weight:800;padding:18px 8px;">🧶 실타래 퍼즐 랭킹 준비 중! 곧 공개됩니다.</div>`;
+      const pr = (window._puzzleRanks || []).slice().sort((a, b) => (b.stage || 0) - (a.stage || 0) || (a.time || 99999) - (b.time || 99999));
+      if (!pr.length) {
+        el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#fde68a;font-weight:800;padding:18px 8px;">🧩 아직 퍼즐 클리어 기록이 없어요!</div>`;
+        return;
+      }
+      el.innerHTML = pr.slice(0, 50).map((r, i) => {
+        const nm = escHtml(r.playerName || "익명");
+        const st = Number(r.stage || 0);
+        const tm = fmtTime(r.time || 0);
+        return `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm}</span><span class="rank-time" style="color:#fde047;">${st}/18단계</span><span class="rank-kill" style="color:#94a3b8;">${tm}</span></div>`;
+      }).join("");
       return;
     }
     if (mode === "loot") {
@@ -3053,7 +3171,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;

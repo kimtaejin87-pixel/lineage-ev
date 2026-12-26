@@ -3,14 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>마법사 직소 퍼즐 (테스트)</title>
+<title>마법사 엽서 퍼즐</title>
 <style>
   :root {
     --bg: #0f172a;
-    --panel: rgba(15, 23, 42, 0.92);
     --gold: #fde047;
-    --gold-dim: #ca8a04;
-    --line: rgba(250, 204, 21, 0.35);
     --text: #f8fafc;
     --muted: #94a3b8;
   }
@@ -29,14 +26,14 @@
   }
   #topbar {
     flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 8px 10px; background: rgba(9, 13, 22, 0.85);
+    padding: 8px 10px; background: rgba(9, 13, 22, 0.88);
     border-bottom: 1px solid rgba(148, 163, 184, 0.18); z-index: 20;
   }
-  .tb-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
-  .tb-title { font-size: 13.5px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+  .tb-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .tb-title { font-size: 13px; font-weight: 900; color: var(--gold); white-space: nowrap; }
   .tb-pill {
     font-size: 10.5px; font-weight: 800; color: #e2e8f0;
-    background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(148, 163, 184, 0.3);
     padding: 3px 7px; border-radius: 999px; white-space: nowrap;
   }
   .tb-right { display: flex; align-items: center; gap: 5px; }
@@ -44,6 +41,7 @@
     font: inherit; font-size: 11px; font-weight: 800; color: #f8fafc;
     background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(148, 163, 184, 0.35);
     border-radius: 8px; padding: 5px 8px; cursor: pointer; white-space: nowrap;
+    text-decoration: none;
   }
   .btn.active { border-color: var(--gold); color: var(--gold); background: rgba(113, 63, 18, 0.45); }
   .btn.primary { border-color: #f59e0b; background: linear-gradient(180deg, #d97706, #92400e); color: #fff; }
@@ -51,9 +49,7 @@
     position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
   }
-  #boardCanvas {
-    display: block; width: 100%; height: 100%; touch-action: none;
-  }
+  #boardCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
   #trayWrap {
     flex: 0 0 118px; position: relative;
     background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(9, 13, 22, 0.99));
@@ -81,22 +77,24 @@
   }
   .tray-item:active { cursor: grabbing; }
   .tray-item canvas { display: block; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65)); }
-  #clearOverlay {
+  #clearOverlay, #blockOverlay {
     position: fixed; inset: 0; z-index: 50; display: none;
     align-items: center; justify-content: center; flex-direction: column; gap: 12px;
-    background: rgba(5, 8, 15, 0.86); backdrop-filter: blur(6px); padding: 18px;
+    background: rgba(5, 8, 15, 0.88); backdrop-filter: blur(6px); padding: 18px; text-align: center;
   }
-  #clearOverlay.open { display: flex; animation: fadeIn 0.35s ease; }
+  #clearOverlay.open, #blockOverlay.open { display: flex; animation: fadeIn 0.35s ease; }
   #clearImg {
-    max-width: min(86vw, 360px); max-height: 64vh; border-radius: 14px;
+    max-width: min(86vw, 350px); max-height: 60vh; border-radius: 14px;
     border: 2px solid var(--gold);
     box-shadow: 0 0 38px rgba(250, 204, 21, 0.55), 0 18px 40px rgba(0,0,0,0.75);
   }
-  .clear-title {
-    font-size: 26px; font-weight: 900; color: var(--gold);
-    text-shadow: 0 2px 16px rgba(250, 204, 21, 0.7);
+  .clear-title { font-size: 25px; font-weight: 900; color: var(--gold); text-shadow: 0 2px 16px rgba(250, 204, 21, 0.7); }
+  .clear-reward {
+    font-size: 15px; font-weight: 900; color: #f9a8d4;
+    background: rgba(131, 24, 67, 0.45); border: 1px solid rgba(244, 114, 182, 0.65);
+    padding: 6px 14px; border-radius: 999px;
   }
-  .clear-sub { font-size: 13px; font-weight: 800; color: #e2e8f0; }
+  .clear-sub { font-size: 12.5px; font-weight: 800; color: #e2e8f0; }
   @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 </style>
 </head>
@@ -104,13 +102,13 @@
 <div id="app">
   <div id="topbar">
     <div class="tb-left">
-      <div class="tb-title">🧩 직소</div>
-      <div class="tb-pill" id="progPill">0 / 35</div>
+      <div class="tb-title" id="stageTitle">🧩 1단계</div>
+      <div class="tb-pill" id="progPill">0 / 20</div>
       <div class="tb-pill" id="timePill">00:00</div>
     </div>
     <div class="tb-right">
       <button class="btn active" id="bgmBtn" type="button">🔊</button>
-      <button class="btn primary" id="shuffleBtn" type="button">새 엽서</button>
+      <button class="btn" id="backBtn" type="button">← 본게임</button>
     </div>
   </div>
   <div id="stageWrap">
@@ -118,25 +116,37 @@
   </div>
   <div id="trayWrap">
     <div id="trayHead">
-      <span id="cardLabel">5×7 · 35조각 (옆으로 밀어서 찾기)</span>
-      <span id="remainTxt" style="color:#fde047;">남은 조각 35개</span>
+      <span id="cardLabel">1단계 · 4×5 (20조각)</span>
+      <span id="remainTxt" style="color:#fde047;">트레이 20개</span>
     </div>
     <div id="trayScroll"></div>
   </div>
 </div>
 
 <div id="clearOverlay">
-  <div class="clear-title">🎉 퍼즐 완성!</div>
+  <div class="clear-title" id="clearTitle">🎉 단계 클리어!</div>
   <img id="clearImg" src="" alt="완성 엽서" />
+  <div class="clear-reward" id="clearReward">🎟️ 스킨권 +1장 획득!</div>
   <div class="clear-sub" id="clearStats">클리어 시간 00:00</div>
-  <div style="display:flex;gap:8px;">
-    <button class="btn primary" id="nextBtn" type="button" style="padding:9px 18px;font-size:13px;">다음 엽서 테스트</button>
-    <button class="btn" id="closeClearBtn" type="button" style="padding:9px 14px;font-size:13px;">감상 닫기</button>
-  </div>
+  <button class="btn primary" id="doneBackBtn" type="button" style="padding:10px 22px;font-size:13.5px;">본게임으로 돌아가기</button>
+</div>
+
+<div id="blockOverlay">
+  <div class="clear-title" style="font-size:21px;" id="blockTitle">안내</div>
+  <div class="clear-sub" id="blockMsg" style="line-height:1.5;">본게임의 엽서 퍼즐 버튼에서 입장해 주세요.</div>
+  <button class="btn primary" id="blockBackBtn" type="button" style="padding:10px 20px;font-size:13px;">본게임으로 이동</button>
 </div>
 
 <script>
 (() => {
+  const META_KEY = "ws_meta_v1";
+  const NICK_KEY = "ws_player_name_v1";
+  const PIN_KEY = "ws_player_pin_v1";
+  const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
+  const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
+  const ENTRY_COST = 10000;
+  const MAIN_URL = "./wizard-survivor.html?v=273";
+
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
     { file: "lib_swim.jpg", name: "미러 수영복" },
@@ -158,30 +168,174 @@
     { file: "ae_beggar.jpg", name: "배리어 거지" },
   ];
 
-  // Start right at juicy 5x7 = 35 pieces (a proper few-minute jigsaw!)
+  // Exact 18-stage approved progression (total reward = 44 skin tickets!)
+  const STAGES = [
+    { c: 4, r: 5, rw: 1 }, // 1 (20)
+    { c: 4, r: 5, rw: 1 }, // 2 (20)
+    { c: 4, r: 6, rw: 1 }, // 3 (24)
+    { c: 4, r: 6, rw: 1 }, // 4 (24)
+    { c: 5, r: 6, rw: 1 }, // 5 (30)
+    { c: 5, r: 7, rw: 2 }, // 6 (35)
+    { c: 5, r: 7, rw: 2 }, // 7 (35)
+    { c: 5, r: 7, rw: 2 }, // 8 (35)
+    { c: 6, r: 7, rw: 2 }, // 9 (42)
+    { c: 6, r: 7, rw: 2 }, // 10 (42)
+    { c: 6, r: 8, rw: 3 }, // 11 (48)
+    { c: 6, r: 8, rw: 3 }, // 12 (48)
+    { c: 7, r: 8, rw: 3 }, // 13 (56)
+    { c: 7, r: 8, rw: 3 }, // 14 (56)
+    { c: 7, r: 9, rw: 4 }, // 15 (63)
+    { c: 7, r: 9, rw: 4 }, // 16 (63)
+    { c: 8, r: 9, rw: 4 }, // 17 (72)
+    { c: 8, r: 10, rw: 5 }, // 18 (80)
+  ];
+
+  function loadMeta() {
+    try {
+      const m = JSON.parse(localStorage.getItem(META_KEY) || "{}");
+      return (m && typeof m === "object") ? m : {};
+    } catch (e) { return {}; }
+  }
+  function saveMeta(m) {
+    try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function shuffleArr(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function ensureJigsawOrder(m) {
+    if (!Array.isArray(m.jigsawOrder) || m.jigsawOrder.length !== 18) {
+      m.jigsawOrder = shuffleArr(POSTCARDS.map(p => p.file));
+      saveMeta(m);
+    }
+    if (!Array.isArray(m.jigsawCleared)) {
+      m.jigsawCleared = [];
+      saveMeta(m);
+    }
+    return m;
+  }
+  function safeNickKey(nick) {
+    return Array.from(new TextEncoder().encode(nick)).map(b => b.toString(16).padStart(2, "0")).join("_").slice(0, 60);
+  }
+  function hashPin(nick, pin) {
+    const raw = `ws:${nick.trim().toLowerCase()}:${pin}`;
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+  async function syncMetaAndPuzzleRank(m, clearedStage, totalSec) {
+    const nick = (localStorage.getItem(NICK_KEY) || "").trim() || "익명";
+    // 1) Push global Puzzle Rank (cleared count DESC, last clear time ASC)
+    try {
+      const key = safeNickKey(nick);
+      const count = Array.isArray(m.jigsawCleared) ? m.jigsawCleared.length : 0;
+      await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks/${key}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          playerName: nick,
+          stage: count,
+          time: Math.floor(totalSec),
+          updatedAt: Date.now(),
+        }),
+      });
+    } catch (e) {}
+    // 2) Also push updated skinTickets & jigsawCleared to cloud save if PIN exists
+    try {
+      const pin = (localStorage.getItem(PIN_KEY) || "").trim();
+      if (!nick || nick === "익명" || pin.length !== 4) return;
+      const key = safeNickKey(nick);
+      const pinHash = hashPin(nick, pin);
+      const curRes = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
+      if (curRes.ok) {
+        const cur = await curRes.json();
+        if (cur && cur.pinHash && cur.pinHash !== pinHash) return;
+      }
+      await fetch(`${FB_SAVES_BASE}/${key}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nick, pinHash,
+          gold: Math.max(0, Math.floor(Number(m.gold) || 0)),
+          nodes: m.nodes || {},
+          inv: m.inv || {},
+          equipped: m.equipped || {},
+          skinTickets: Math.max(0, Math.floor(Number(m.skinTickets) || 0)),
+          ownedSkins: m.ownedSkins || {},
+          equippedSkins: m.equippedSkins || {},
+          jigsawOrder: m.jigsawOrder,
+          jigsawCleared: m.jigsawCleared,
+          ...(m.godHp ? { godHp: true } : {}),
+          updatedAt: Date.now(),
+        }),
+      });
+    } catch (e) {}
+  }
+
   const params = new URLSearchParams(location.search);
-  const COLS = Math.max(3, Math.min(8, Number(params.get("c")) || 4));
-  const ROWS = Math.max(4, Math.min(10, Number(params.get("r")) || 5));
+  const meta = ensureJigsawOrder(loadMeta());
+  const stageNum = Math.max(1, Math.min(18, Number(params.get("stage")) || 0));
+  const paidFlag = params.get("paid") === "1";
+
+  const blockOverlay = document.getElementById("blockOverlay");
+  const blockTitle = document.getElementById("blockTitle");
+  const blockMsg = document.getElementById("blockMsg");
+  document.getElementById("blockBackBtn").addEventListener("click", () => { location.href = MAIN_URL; });
+  document.getElementById("doneBackBtn").addEventListener("click", () => { location.href = MAIN_URL; });
+  document.getElementById("backBtn").addEventListener("click", () => {
+    if (!solved && stageNum >= 1) {
+      if (!confirm("퍼즐을 나가면 입장료 10,000G는 반환되지 않아요.\n본게임으로 돌아갈까요?")) return;
+    }
+    location.href = MAIN_URL;
+  });
+
+  function showBlock(title, msg) {
+    blockTitle.textContent = title;
+    blockMsg.textContent = msg;
+    blockOverlay.classList.add("open");
+  }
+
+  if (!stageNum || !paidFlag) {
+    showBlock("본게임에서 입장해 주세요", "엽서 퍼즐은 본게임의 '엽서 퍼즐 시작' 버튼에서 입장료 10,000G로 시작할 수 있어요.");
+    return;
+  }
+  if (meta.jigsawCleared.includes(stageNum)) {
+    showBlock("이미 클리어한 단계예요!", `${stageNum}단계는 이미 완료해서 다시 도전할 수 없어요.`);
+    return;
+  }
+
+  const stageCfg = STAGES[stageNum - 1];
+  const COLS = stageCfg.c;
+  const ROWS = stageCfg.r;
   const TOTAL = COLS * ROWS;
+  const REWARD_TICKETS = stageCfg.rw;
+  const cardFile = meta.jigsawOrder[stageNum - 1] || POSTCARDS[0].file;
+  const curCard = POSTCARDS.find(c => c.file === cardFile) || POSTCARDS[0];
 
   const canvas = document.getElementById("boardCanvas");
   const ctx = canvas.getContext("2d");
   const stageWrap = document.getElementById("stageWrap");
   const trayScroll = document.getElementById("trayScroll");
+  const stageTitle = document.getElementById("stageTitle");
   const progPill = document.getElementById("progPill");
   const timePill = document.getElementById("timePill");
   const remainTxt = document.getElementById("remainTxt");
   const cardLabel = document.getElementById("cardLabel");
-  const shuffleBtn = document.getElementById("shuffleBtn");
   const clearOverlay = document.getElementById("clearOverlay");
   const clearImg = document.getElementById("clearImg");
+  const clearTitle = document.getElementById("clearTitle");
+  const clearReward = document.getElementById("clearReward");
   const clearStats = document.getElementById("clearStats");
-  const nextBtn = document.getElementById("nextBtn");
-  const closeClearBtn = document.getElementById("closeClearBtn");
-
-  // Audio feedback: crisp wooden snap + bright fanfare!
   const bgmBtn = document.getElementById("bgmBtn");
-  const bgmAudio = new Audio("./assets/ws/jigsaw_bgm.mp3?v=7");
+
+  stageTitle.textContent = `🧩 ${stageNum}단계`;
+  cardLabel.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · 보상 스킨권 ${REWARD_TICKETS}장`;
+
+  // Healing BGM loop
+  const bgmAudio = new Audio("./assets/ws/jigsaw_bgm.mp3?v=9");
   bgmAudio.loop = true;
   bgmAudio.volume = 0.34;
   let bgmOn = true;
@@ -212,7 +366,6 @@
       ensureAudio();
       if (!actx) return;
       const t = actx.currentTime;
-      // Rich sticky double-layer wooden click + warm chime pop!
       const o1 = actx.createOscillator();
       const g1 = actx.createGain();
       o1.type = "triangle";
@@ -274,16 +427,14 @@
   let bx = 0, by = 0, bw = 270, bh = 360;
   let pw = 54, ph = 51.4, tabSize = 11;
   let img = null;
-  let curCard = POSTCARDS[0];
   let pieces = [];
-  let hEdges = []; // horizontal edges (ROWS-1) x COLS, +1 knob down, -1 knob up
-  let vEdges = []; // vertical edges ROWS x (COLS-1), +1 knob right, -1 knob left
+  let hEdges = [];
+  let vEdges = [];
   let solved = false;
   let elapsed = 0;
-  let startTs = 0;
+  let startTs = performance.now();
   let sparkles = [];
-  let dragGroup = null; // { members: [piece...], offX, offY, fromTrayPiece }
-  let dragScreenX = 0, dragScreenY = 0;
+  let dragGroup = null;
   let isDragging = false;
   let trayPickState = null;
 
@@ -292,8 +443,7 @@
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   }
 
-  // Draw one ORGANIC unique die-cut jigsaw edge from (x1,y1) -> (x2,y2)
-  // spec = { dir: -1|0|1, shift, skew, width, depth, wave } — flipped cleanly on reverse traversal!
+  // Bold organic random hand-cut jigsaw edge!
   function drawJigsawEdge(c, x1, y1, x2, y2, spec, rev = false) {
     if (!spec || spec.dir === 0) {
       c.lineTo(x2, y2);
@@ -313,7 +463,6 @@
     const hw = 0.15 * spec.width;
     const p = (t, n) => [x1 + dx * t + nx * (n * h), y1 + dy * t + ny * (n * h)];
 
-    // Subtle organic wavy shoulder leading into the knob
     c.quadraticCurveTo(...p(ctr * 0.46, wv * 0.26), ...p(ctr - hw, wv * 0.08));
     c.bezierCurveTo(
       ...p(ctr - hw * 0.78, 0.05),
@@ -358,12 +507,10 @@
     const oc = off.getContext("2d");
     oc.scale(dpr, dpr);
 
-    // Clip to classic jigsaw contour
     oc.save();
     tracePiecePath(oc, pad, pad, pw, ph, p.top, p.right, p.bottom, p.left);
     oc.clip();
 
-    // Draw exact slice of full postcard aligned to board coords
     const sx = (p.c * pw - pad) * (img.naturalWidth / bw);
     const sy = (p.r * ph - pad) * (img.naturalHeight / bh);
     const sw = cw * (img.naturalWidth / bw);
@@ -371,7 +518,6 @@
     oc.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
     oc.restore();
 
-    // Subtle beveled highlight & crisp dark outline so tabs pop crisply!
     oc.save();
     tracePiecePath(oc, pad, pad, pw, ph, p.top, p.right, p.bottom, p.left);
     oc.lineWidth = 1.6;
@@ -400,7 +546,7 @@
 
     const maxW = vw - 76;
     const maxH = vh - 76;
-    const ratio = 3 / 4; // postcards are 720x960 (3:4)
+    const ratio = 3 / 4;
     if (maxW / maxH > ratio) {
       bh = Math.floor(maxH);
       bw = Math.floor(bh * ratio);
@@ -426,36 +572,17 @@
     }
   }
 
-  function shuffleArr(arr) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }
-
-  function initPuzzle(card) {
-    curCard = card || POSTCARDS[Math.floor(Math.random() * POSTCARDS.length)];
-    solved = false;
-    sparkles = [];
-    dragGroup = null;
-    isDragging = false;
-    elapsed = 0;
-    startTs = performance.now();
-    clearOverlay.classList.remove("open");
-    cardLabel.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각)`;
-
+  function initPuzzle() {
     const loaded = new Image();
     loaded.onload = () => {
       img = loaded;
-      // Generate unique ORGANIC die-cut edge specs (every seam is subtly different!)
       const makeEdgeSpec = () => ({
         dir: Math.random() < 0.5 ? 1 : -1,
-        shift: (Math.random() - 0.5) * 0.28,   // bold off-center shift!
-        skew: (Math.random() - 0.5) * 0.18,    // noticeable organic tilt!
-        width: 0.68 + Math.random() * 0.52,    // skinny stems vs plump knobs!
-        depth: 0.20 + Math.random() * 0.15,    // shallow vs dramatic deep tabs!
-        wave: (Math.random() - 0.5) * 2.2,     // strongly curvy wavy shoulders!
+        shift: (Math.random() - 0.5) * 0.28,
+        skew: (Math.random() - 0.5) * 0.18,
+        width: 0.68 + Math.random() * 0.52,
+        depth: 0.20 + Math.random() * 0.15,
+        wave: (Math.random() - 0.5) * 2.2,
       });
       const FLAT = { spec: { dir: 0 }, rev: false };
       hEdges = [];
@@ -477,7 +604,6 @@
           pieces.push({
             id: r * COLS + c,
             r, c,
-            // Shared edge objects with opposite rev flags guarantee pixel-exact mating!
             top:    r === 0 ? FLAT : { spec: hEdges[r - 1][c], rev: false },
             bottom: r === ROWS - 1 ? FLAT : { spec: hEdges[r][c], rev: true },
             left:   c === 0 ? FLAT : { spec: vEdges[r][c - 1], rev: true },
@@ -492,13 +618,14 @@
           });
         }
       }
+      // Edge pieces always appear FIRST in the tray!
       const edgePcs = shuffleArr(pieces.filter(p => p.isEdge));
       const innerPcs = shuffleArr(pieces.filter(p => !p.isEdge));
       pieces = edgePcs.concat(innerPcs);
       layoutBoard();
       syncStats();
     };
-    loaded.src = `./assets/ws/postcards/${curCard.file}?v=1`;
+    loaded.src = `./assets/ws/postcards/${curCard.file}?v=9`;
   }
 
   function syncStats() {
@@ -523,21 +650,13 @@
       tc.height = Math.ceil(th * dpr);
       tc.style.width = tw + "px";
       tc.style.height = th + "px";
-      const tctx = tc.getContext("2d");
-      tctx.drawImage(p.canvas, 0, 0, tc.width, tc.height);
+      tc.getContext("2d").drawImage(p.canvas, 0, 0, tc.width, tc.height);
       item.appendChild(tc);
 
-      // Start dragging from tray once user pulls UP cleanly (so horizontal scrolling works smoothly!)
       item.addEventListener("pointerdown", (e) => {
         if (solved) return;
         ensureAudio();
-        trayPickState = {
-          p,
-          id: e.pointerId,
-          sx: e.clientX,
-          sy: e.clientY,
-          promoted: false,
-        };
+        trayPickState = { p, id: e.pointerId, sx: e.clientX, sy: e.clientY, promoted: false };
       });
       trayScroll.appendChild(item);
     }
@@ -563,13 +682,36 @@
     return pieces.filter(p => p.groupId === gid && !p.inTray);
   }
 
+  function onSolved() {
+    if (solved) return;
+    solved = true;
+    playClear();
+    for (let i = 0; i < 6; i++) {
+      spawnSparkles(bx + Math.random() * bw, by + Math.random() * bh, i % 2 ? "#fde047" : "#f472b6", 16);
+    }
+    // Award skin tickets & mark stage permanently cleared!
+    const latestMeta = ensureJigsawOrder(loadMeta());
+    if (!latestMeta.jigsawCleared.includes(stageNum)) {
+      latestMeta.jigsawCleared.push(stageNum);
+      latestMeta.jigsawCleared.sort((a, b) => a - b);
+      latestMeta.skinTickets = Math.max(0, Math.floor(Number(latestMeta.skinTickets) || 0)) + REWARD_TICKETS;
+      saveMeta(latestMeta);
+      syncMetaAndPuzzleRank(latestMeta, stageNum, elapsed);
+    }
+    setTimeout(() => {
+      clearTitle.textContent = stageNum === 18 ? "🏆 전 18단계 올클리어!" : `🎉 ${stageNum}단계 클리어!`;
+      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=9`;
+      clearReward.textContent = `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`;
+      clearStats.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · ${fmtTime(elapsed)}`;
+      clearOverlay.classList.add("open");
+    }, 650);
+  }
+
   function checkSnap(members) {
-    // Generous, sticky magnetic snap tolerance!
     const tol = Math.max(26, Math.min(pw, ph) * 0.62);
     let snapped = false;
     let lockedNow = false;
 
-    // 1) Snap to exact board slot!
     for (const p of members) {
       if (p.locked) continue;
       const tx = bx + p.c * pw;
@@ -580,7 +722,7 @@
         for (const m of members) {
           m.x += dx; m.y += dy;
           m.locked = true;
-          m.groupId = 0; // master locked group
+          m.groupId = 0;
           m.snapPulse = 1.0;
         }
         spawnSparkles(tx + pw / 2, ty + ph / 2, "#fde047", 14);
@@ -591,7 +733,6 @@
       }
     }
 
-    // 2) Or snap to an adjacent matching piece group!
     if (!lockedNow) {
       const myGid = members[0].groupId;
       for (const p of members) {
@@ -623,20 +764,7 @@
     }
 
     syncStats();
-
-    // Check full completion!
-    if (pieces.length && pieces.every(p => p.locked)) {
-      solved = true;
-      playClear();
-      for (let i = 0; i < 6; i++) {
-        spawnSparkles(bx + Math.random() * bw, by + Math.random() * bh, i % 2 ? "#fde047" : "#f472b6", 16);
-      }
-      setTimeout(() => {
-        clearImg.src = `./assets/ws/postcards/${curCard.file}?v=1`;
-        clearStats.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · ${fmtTime(elapsed)}`;
-        clearOverlay.classList.add("open");
-      }, 650);
-    }
+    if (pieces.length && pieces.every(p => p.locked)) onSolved();
   }
 
   function toBoardCoords(clientX, clientY) {
@@ -644,13 +772,11 @@
     return { x: clientX - r.left, y: clientY - r.top };
   }
 
-  // Global move/up so pulling from tray straight onto board feels effortless!
   window.addEventListener("pointermove", (e) => {
     if (trayPickState && !trayPickState.promoted && e.pointerId === trayPickState.id) {
       const dx = e.clientX - trayPickState.sx;
       const dy = e.clientY - trayPickState.sy;
       if (dy < -12 && Math.abs(dy) >= Math.abs(dx) * 0.7) {
-        // Promote tray piece onto board!
         const p = trayPickState.p;
         trayPickState.promoted = true;
         p.inTray = false;
@@ -678,19 +804,15 @@
   });
 
   window.addEventListener("pointerup", (e) => {
-    if (trayPickState && e.pointerId === trayPickState.id) {
-      trayPickState = null;
-    }
+    if (trayPickState && e.pointerId === trayPickState.id) trayPickState = null;
     if (isDragging && dragGroup && e.pointerId === dragGroup.id) {
       const members = dragGroup.members;
       const tr = trayScroll.getBoundingClientRect();
-      // If dropped back down into tray area as a single unlocked piece -> return neatly to tray!
       if (members.length === 1 && !members[0].locked && e.clientY >= tr.top - 8) {
         members[0].inTray = true;
         renderTray();
         syncStats();
       } else {
-        // Clamp softly within visible board stage
         for (const m of members) {
           m.x = Math.max(-pw * 0.4, Math.min(vw - pw * 0.6, m.x));
           m.y = Math.max(-ph * 0.4, Math.min(vh - ph * 0.6, m.y));
@@ -702,7 +824,6 @@
     }
   });
 
-  // Also allow picking up unlocked pieces directly on the board!
   canvas.addEventListener("pointerdown", (e) => {
     if (solved) return;
     ensureAudio();
@@ -713,7 +834,6 @@
       if (pt.x >= p.x - tabSize * 0.6 && pt.x <= p.x + pw + tabSize * 0.6 &&
           pt.y >= p.y - tabSize * 0.6 && pt.y <= p.y + ph + tabSize * 0.6) {
         const members = getGroupMembers(p.groupId);
-        // Move dragged group to top draw order
         const set = new Set(members);
         pieces = pieces.filter(x => !set.has(x)).concat(members);
         dragGroup = { members, lastX: pt.x, lastY: pt.y, id: e.pointerId };
@@ -724,15 +844,6 @@
     }
   });
 
-  shuffleBtn.addEventListener("click", () => {
-    const others = POSTCARDS.filter(c => c.file !== curCard.file);
-    initPuzzle(others[Math.floor(Math.random() * others.length)]);
-  });
-  nextBtn.addEventListener("click", () => {
-    const others = POSTCARDS.filter(c => c.file !== curCard.file);
-    initPuzzle(others[Math.floor(Math.random() * others.length)]);
-  });
-  closeClearBtn.addEventListener("click", () => clearOverlay.classList.remove("open"));
   window.addEventListener("resize", layoutBoard);
 
   let lastT = performance.now();
@@ -748,10 +859,9 @@
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, vw, vh);
 
-    // Authentic physical wooden jigsaw board: thick raised outer frame + deeply recessed carved pit!
-    const fw = 30; // thick outer board rim displaying the actual postcard border art!
+    // Physical board frame with thick 30px actual postcard border art!
+    const fw = 30;
     ctx.save();
-    // Outer board drop shadow on table
     ctx.shadowColor = "rgba(0,0,0,0.78)";
     ctx.shadowBlur = 22;
     ctx.shadowOffsetY = 10;
@@ -761,20 +871,17 @@
     ctx.fill();
     ctx.restore();
 
-    // Paint the ACTUAL postcard image stretched slightly onto the outer rim — inner pit gets punched out right after!
     if (img) {
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(bx - fw, by - fw, bw + fw * 2, bh + fw * 2, 10);
       ctx.clip();
       ctx.drawImage(img, bx - fw, by - fw, bw + fw * 2, bh + fw * 2);
-      // Slight glossy board varnish so the outer edge band reads as a thick physical cardboard rim
       ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
       ctx.fillRect(bx - fw, by - fw, bw + fw * 2, bh + fw * 2);
       ctx.restore();
     }
 
-    // Subtle beveled highlight on top/left rim & dark shade on bottom/right rim
     ctx.save();
     ctx.strokeStyle = "rgba(255, 224, 178, 0.34)";
     ctx.lineWidth = 1.5;
@@ -788,7 +895,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // Deeply recessed interior pit (mat floor)
     ctx.save();
     ctx.beginPath();
     ctx.rect(bx, by, bw, bh);
@@ -799,7 +905,6 @@
     ctx.fillStyle = pitGrad;
     ctx.fillRect(bx, by, bw, bh);
 
-    // Inner top & left cast shadow so the pit visibly looks carved out!
     const topSh = ctx.createLinearGradient(bx, by, bx, by + 18);
     topSh.addColorStop(0, "rgba(0,0,0,0.78)");
     topSh.addColorStop(1, "rgba(0,0,0,0)");
@@ -812,7 +917,6 @@
     ctx.fillStyle = leftSh;
     ctx.fillRect(bx, by, 16, bh);
 
-    // Subtle carved slot bevel lines (no spoiler picture!)
     if (img) {
       ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
       ctx.lineWidth = 1;
@@ -825,7 +929,7 @@
     }
     ctx.restore();
 
-    // Draw locked pieces flat on board first (with juicy settle pop!)
+    // Locked pieces (with juicy settle pop!)
     for (const p of pieces) {
       if (p.inTray || !p.locked) continue;
       if (p.snapPulse > 0) {
@@ -840,7 +944,7 @@
         ctx.drawImage(p.canvas, p.x - p.pad, p.y - p.pad, p.cw, p.ch);
       }
     }
-    // Draw loose / dragged pieces above with crisp drop shadow!
+    // Loose / dragged pieces
     const dragSet = dragGroup ? new Set(dragGroup.members) : null;
     for (const p of pieces) {
       if (p.inTray || p.locked) continue;
@@ -853,7 +957,7 @@
       ctx.restore();
     }
 
-    // Golden snap sparkles!
+    // Golden snap sparkles
     for (let i = sparkles.length - 1; i >= 0; i--) {
       const s = sparkles[i];
       s.life -= dt;
