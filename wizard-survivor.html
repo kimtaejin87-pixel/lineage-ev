@@ -1757,7 +1757,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 238;
+  const APP_VER = 239;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3392,6 +3392,13 @@
   let pops = [];    // crisp pixel pop bursts
   let potions = []; // dropped Clear White Potions (1% drop, heals +1 HP)
   let drops = [];   // ground drops: Talisman Fragment (green) & Skill Book (red)
+  function trimDrops(max) {
+    while (drops.length >= max) {
+      const idx = drops.findIndex(d => d && (d.type === "gold" || d.type === "frag"));
+      if (idx >= 0) drops.splice(idx, 1);
+      else break; // Never evict book, chest, or gear drops!
+    }
+  }
   let ebolts = [];  // ranged Skeleton Mage dark-purple magic orbs
   let nextMageAt = 12;
   let lasers = [];  // wall-piercing straight laser telegraphs & beams
@@ -4262,7 +4269,7 @@
             const gRanges = [[10, 20], [18, 30], [25, 40], [32, 50], [40, 65], [50, 80]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
-            if (drops.length >= 56) drops.shift();
+            trimDrops(56);
             drops.push({ type: "gold", amt: gamt, x: mx + (Math.random() - 0.5) * 18, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
           }
           // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
@@ -4271,12 +4278,11 @@
             const ranges = [[3, 6], [4, 7], [5, 9], [6, 11], [7, 12], [9, 14]];
             const [lo, hi] = ranges[stIdx];
             const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
-            if (drops.length >= 45) drops.shift();
+            trimDrops(45);
             drops.push({ type: "frag", amt, x: mx + (Math.random() - 0.5) * 14, y: my + (Math.random() - 0.5) * 10, bob: Math.random() * 6.28 });
           }
           // 0.25% chance to drop a red Skill Book on ground (tightened so books stay exciting!)
           if (Math.random() < 0.0025) {
-            if (drops.length >= 48) drops.shift();
             drops.push({ type: "book", x: mx + (Math.random() - 0.5) * 16, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 32, txt: "스킬북 드랍!", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 13 });
           }
@@ -5302,7 +5308,7 @@
             const gRanges = [[10, 20], [18, 30], [25, 40], [32, 50], [40, 65], [50, 80]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
-            if (drops.length >= 56) drops.shift();
+            trimDrops(56);
             drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
           }
           if (Math.random() < 0.22) {
@@ -5310,7 +5316,7 @@
             const fRanges = [[3, 6], [4, 7], [5, 9], [6, 11], [7, 12], [9, 14]];
             const [flo, fhi] = fRanges[stIdx];
             const famt = flo + Math.floor(Math.random() * (fhi - flo + 1));
-            if (drops.length >= 56) drops.shift();
+            trimDrops(56);
             drops.push({ type: "frag", amt: famt, x: mx, y: my, bob: Math.random() * 6.28 });
           }
         }
