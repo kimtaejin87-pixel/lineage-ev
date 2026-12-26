@@ -1773,7 +1773,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 249;
+  const APP_VER = 250;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2533,7 +2533,7 @@
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
     { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 40 + Math.round(((lv - 1) / 9) * 20); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -30%`; } },
-    { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 최대 폭 320px 점점 벌어짐+탄막 소멸 · 쿨 20초" },
+    { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초" },
     { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "10초 3.2배 거대화 · 보스딜 1.5배+강력 밀기 · 쿨 60초" },
   ];
   const gMaxLv = u => u.maxLv || 5;
@@ -5282,8 +5282,8 @@
       redSeaCross.y = player.y - 10;
       redSeaTimer = Math.max(0, redSeaCross.dur - redSeaCross.t);
       const _prog = Math.min(1, redSeaCross.t / redSeaCross.dur);
-      const _openEase = 1 - Math.pow(1 - _prog, 1.85);
-      redSeaCross.curHw = 18 + (160 - 18) * _openEase;
+      const _openEase = Math.pow(_prog, 1.25);
+      redSeaCross.curHw = 5 + (240 - 5) * _openEase;
       const cx = redSeaCross.x, cy = redSeaCross.y, hw = redSeaCross.curHw;
       const reach = 560;
       for (const m of mobs) {
