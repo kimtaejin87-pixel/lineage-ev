@@ -1399,7 +1399,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 199;
+  const APP_VER = 200;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5209,13 +5209,7 @@
         if (im && im.complete && im.naturalWidth > 0) {
           ctx.save();
           if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52;
-          let hurtAlpha = 0;
-          if (player.hurtFlash > 0) hurtAlpha = 1;
-          else if (mode === "play" && maxHp > 0 && hp / maxHp <= 0.40) {
-            const danger = Math.min(1, (0.40 - hp / maxHp) / 0.30);
-            const pulse = 0.5 + 0.5 * Math.sin(now * (0.008 + danger * 0.012));
-            if (pulse > 0.35) hurtAlpha = Math.min(0.85, (pulse - 0.35) * (1.1 + danger * 0.7));
-          }
+          let hurtAlpha = player.hurtFlash > 0 ? 1 : 0;
           const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
           const dw = casting ? 60 : 46;
           const dh = 58;
@@ -5291,7 +5285,7 @@
           ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
           ctx.fillStyle = "#3f0d12";
           ctx.fillRect(bx, by, bw, bh);
-          ctx.fillStyle = ratio <= 0.40 ? (Math.sin(now * 0.02) > 0 ? "#ff4d4f" : "#dc2626") : "#ef4444";
+          ctx.fillStyle = "#ef4444";
           ctx.fillRect(bx, by, bw * ratio, bh);
           ctx.fillStyle = "rgba(255,255,255,0.28)";
           ctx.fillRect(bx, by, bw * ratio, 2);
@@ -5636,17 +5630,6 @@
       ctx.restore();
     }
     ctx.restore();
-    // Low-HP pulsing crimson heartbeat vignette!
-    if (mode === "play" && maxHp > 0 && hp / maxHp <= 0.40) {
-      const danger = Math.min(1, (0.40 - hp / maxHp) / 0.30);
-      const beat = 0.45 + 0.55 * Math.sin(now * (0.006 + danger * 0.01));
-      const alpha = (0.14 + danger * 0.26) * beat;
-      const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.25, VW / 2, VH / 2, Math.max(VW, VH) * 0.72);
-      vg.addColorStop(0, "rgba(220,38,38,0)");
-      vg.addColorStop(1, `rgba(220,38,38,${alpha.toFixed(3)})`);
-      ctx.fillStyle = vg;
-      ctx.fillRect(0, 0, VW, VH);
-    }
     // Tactical corner radar minimap (walls, player, mobs, bosses, golden goblin, rare drops)
     if (mode === "play" || mode === "pause") {
       const mmSize = Math.max(82, Math.min(104, Math.round(VW * 0.24)));
