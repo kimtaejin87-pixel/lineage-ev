@@ -1249,7 +1249,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 193;
+  const APP_VER = 194;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2228,14 +2228,13 @@
         }
         const msgLine = msgs.join("<br>") || "운영자 선물이 도착했습니다!";
         const scr = document.getElementById("synthResScreen");
-        const bd = document.getElementById("synthResBody");
-        if (scr && bd) {
-          bd.innerHTML = `<div style="text-align:center;padding:8px 4px;">
-            <div style="font-size:28px;margin-bottom:6px;">🎁</div>
-            <div style="font-size:16px;font-weight:900;color:#fde047;margin-bottom:6px;">운영자 선물 도착!</div>
-            <div style="font-size:12.5px;color:#e2e8f0;line-height:1.45;margin-bottom:10px;">${msgLine}</div>
-            ${totalGold > 0 ? `<div style="font-size:20px;font-weight:900;color:#4ade80;">+${totalGold.toLocaleString()}G 지급!</div>` : ""}
-          </div>`;
+        const ttl = scr?.querySelector(".res-title");
+        const sm = document.getElementById("synthResSummary");
+        const ls = document.getElementById("synthResList");
+        if (scr && ls) {
+          if (ttl) ttl.textContent = "🎁 운영자 선물 도착!";
+          if (sm) sm.textContent = totalGold > 0 ? `+${totalGold.toLocaleString()}G 자동 지급 완료!` : "";
+          ls.innerHTML = `<div style="text-align:center;width:100%;padding:8px 6px;font-size:13px;color:#e2e8f0;line-height:1.5;font-weight:700;">${msgLine}</div>`;
           scr.classList.add("open");
         }
         if (typeof showToast === "function") showToast(`🎁 선물 도착! +${totalGold.toLocaleString()}G`);
