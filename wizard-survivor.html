@@ -1773,7 +1773,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 250;
+  const APP_VER = 251;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2534,7 +2534,7 @@
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
     { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 40 + Math.round(((lv - 1) / 9) * 20); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -30%`; } },
     { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초" },
-    { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "10초 3.2배 거대화 · 보스딜 1.5배+강력 밀기 · 쿨 60초" },
+    { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "즉시 3.6배 팍 거대화+초장거리 밀기 · 10초간 서서히 복귀 · 보스딜 1.5배 · 쿨 60초" },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -4860,11 +4860,25 @@
     if (mode !== "play" || gLv("titan") <= 0 || titanCd > 0 || titanTimer > 0) return;
     titanCd = titanMaxCd();
     titanTimer = TITAN_DUR;
-    shake = Math.max(shake, 11);
+    shake = Math.max(shake, 15);
     sfx.lvup();
-    pops.push({ ring: true, x: player.x, y: player.y - 12, r: 14, maxR: 220, life: 0.55, maxLife: 0.55, color: "#2dd4bf" });
-    pops.push({ ring: true, x: player.x, y: player.y - 12, r: 8, maxR: 150, life: 0.45, maxLife: 0.45, color: "#fef08a" });
-    showToast("✨ 거신 강림!! (10초 3.2배)");
+    sfx.whip();
+    // ONE colossal instant shockwave blast flinging nearby mobs WAY back!
+    for (const m of mobs) {
+      if (m.isBoss || m.isGoblin) continue;
+      const dx = m.x - player.x, dy = m.y - player.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 320) {
+        const nx = d > 1 ? dx / d : (Math.random() - 0.5);
+        const ny = d > 1 ? dy / d : (Math.random() - 0.5);
+        const targetD = 340 + (1 - d / 320) * 140;
+        m.x = player.x + nx * targetD;
+        m.y = player.y + ny * targetD;
+      }
+    }
+    pops.push({ ring: true, x: player.x, y: player.y - 12, r: 22, maxR: 380, life: 0.62, maxLife: 0.62, color: "#2dd4bf" });
+    pops.push({ ring: true, x: player.x, y: player.y - 12, r: 14, maxR: 270, life: 0.48, maxLife: 0.48, color: "#fef08a" });
+    showToast("✨ 거신 강림!!");
     syncHUD();
   }
   bindMultiTouchBtn("kingAutoBtn", () => {
@@ -5265,16 +5279,6 @@
     if (titanCd > 0) titanCd = Math.max(0, titanCd - dt);
     if (titanTimer > 0) {
       titanTimer = Math.max(0, titanTimer - dt);
-      for (const m of mobs) {
-        if (m.isBoss || m.isGoblin) continue;
-        const dx = m.x - player.x, dy = m.y - player.y;
-        const d = Math.hypot(dx, dy);
-        if (d > 1 && d < 155) {
-          const push = (155 - d) * 18.0 * dt;
-          m.x += (dx / d) * push;
-          m.y += (dy / d) * push;
-        }
-      }
     }
     if (redSeaCross) {
       redSeaCross.t += dt;
@@ -6156,11 +6160,9 @@
           let _titanScale = 1;
           if (titanTimer > 0) {
             const _tEl = TITAN_DUR - titanTimer;
-            let _ease = 1;
-            if (_tEl < 0.55) { const p = _tEl / 0.55; _ease = 1 - Math.pow(1 - p, 3); }
-            else if (titanTimer < 0.55) { const p = titanTimer / 0.55; _ease = 1 - Math.pow(1 - p, 3); }
-            const _breath = 1 + Math.sin(now * 0.008) * 0.035;
-            _titanScale = 1 + 2.2 * _ease * _breath;
+            const _punch = _tEl < 0.12 ? (0.45 + 0.65 * (_tEl / 0.12)) : 1.0;
+            const _ease = Math.max(0, titanTimer / TITAN_DUR) * _punch;
+            _titanScale = 1 + 2.6 * _ease;
             ctx.save();
             ctx.globalAlpha = 0.72 * _ease;
             const _tg = ctx.createRadialGradient(0, 2, 6, 0, 2, 86 * _ease);
