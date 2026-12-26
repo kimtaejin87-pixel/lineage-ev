@@ -1591,7 +1591,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 220;
+  const APP_VER = 221;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3561,7 +3561,7 @@
       // Gate [안식의 블랙홀] by character level 30+!
       if (u.id === "black_hole" && lv < 30) return false;
       // Gate [대천사의 날개] by character level 50+!
-      if (u.id === "angel_wing" && lv < 50) return false;
+      if (u.id === "angel_wing" && lv < 40) return false;
       // Gate [타임 슬로우] by character level 50+!
       if (u.id === "time_slow" && lv < 50) return false;
       return true;
