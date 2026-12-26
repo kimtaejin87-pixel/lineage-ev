@@ -1175,6 +1175,10 @@
         <input class="pin-input" id="playerPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="개인 저장 PIN (4자리)" autocomplete="off" />
         <button class="load-pin-btn" id="loadSaveBtn" type="button">불러오기</button>
       </div>
+      <div id="resumeBar" style="display:none;width:100%;gap:6px;margin-bottom:6px;align-items:stretch;">
+        <button id="resumeRunBtn" type="button" style="flex:1;min-width:0;padding:10px 8px;border-radius:10px;border:1.5px solid #e2b96f;background:linear-gradient(180deg,#3d2f18,#241b0d);color:#fef3c7;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔄 이어하기</button>
+        <button id="discardResumeBtn" type="button" aria-label="이어하기 삭제" style="flex:0 0 34px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#94a3b8;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🎒 장비</button>
@@ -1753,7 +1757,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 236;
+  const APP_VER = 237;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3548,6 +3552,7 @@
     if (rtEl) rtEl.textContent = earnedTickets > 0 ? `+${earnedTickets}장 (보유 ${meta.skinTickets}장)` : `0장 (보유 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))}장)`;
     renderRankList("resRankList", top);
     renderRankList("rankList", top);
+    if (typeof clearResumeRun === "function") clearResumeRun();
     const goScr = document.getElementById("gameOverSplash");
     const goImg = document.getElementById("gameOverSplashImg");
     const resScr = document.getElementById("resultScreen");
@@ -4388,6 +4393,102 @@
     startGameWithLoading = function () { _elShownAt = Date.now(); _origStart(); };
     _elScr.addEventListener("click", () => { if (Date.now() - _elShownAt > 450) _finishEnterLoading(); });
   }
+  // Lightweight auto-save resume (every 10s during play + visibilitychange/pagehide/pause)
+  const RESUME_KEY = "ws_resume_v1";
+  function saveResumeRun() {
+    try {
+      if (mode !== "play" && mode !== "pause") return;
+      if (elapsed < 5) return;
+      const snap = {
+        ts: Date.now(),
+        elapsed, hp, maxHp, lv, exp, kills, runGold, talismanFrags,
+        selectedCharId, selectedBoot, bossSpdBonus, bossMoveBonus, revivedUsed,
+        bossIdx, nextPatternAt, nextGoblinCheck, nextLaserAt, nextMageAt, lastStageIdx,
+        px: Math.round(player.x || 0), py: Math.round(player.y || 0),
+        pendingLevelUps, pendingSkillBooks, sigSpellCd, kingTuCd,
+        upgLv: Object.assign({}, upgLv),
+        taliLv: Object.assign({}, taliLv),
+        taliFail: Object.assign({}, taliFail),
+      };
+      localStorage.setItem(RESUME_KEY, JSON.stringify(snap));
+    } catch (e) {}
+  }
+  function clearResumeRun() {
+    try { localStorage.removeItem(RESUME_KEY); } catch (e) {}
+    const bar = document.getElementById("resumeBar");
+    if (bar) bar.style.display = "none";
+  }
+  function loadResumeRun() {
+    try {
+      const raw = localStorage.getItem(RESUME_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s || !s.ts || (Date.now() - s.ts) > 2 * 60 * 60 * 1000) return null;
+      if ((Number(s.elapsed) || 0) < 5) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function refreshResumeBar() {
+    const bar = document.getElementById("resumeBar");
+    const btn = document.getElementById("resumeRunBtn");
+    if (!bar || !btn) return;
+    const s = loadResumeRun();
+    if (!s) { bar.style.display = "none"; return; }
+    btn.textContent = `🔄 이어하기 (${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}킬)`;
+    bar.style.display = "flex";
+  }
+  function applyResumeRun() {
+    const s = loadResumeRun();
+    if (!s) { refreshResumeBar(); return; }
+    try { ensureAudio(); } catch (e) {}
+    if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId)) selectedCharId = s.selectedCharId;
+    resetGame();
+    elapsed = Number(s.elapsed) || 0;
+    maxHp = Number(s.maxHp) || maxHp;
+    hp = Math.max(1, Math.min(maxHp, Number(s.hp) || maxHp));
+    lv = Number(s.lv) || 1;
+    exp = Number(s.exp) || 0;
+    kills = Number(s.kills) || 0;
+    runGold = Number(s.runGold) || 0;
+    talismanFrags = Number(s.talismanFrags) || 0;
+    selectedBoot = s.selectedBoot || null;
+    bossSpdBonus = Number(s.bossSpdBonus) || 0;
+    bossMoveBonus = Number(s.bossMoveBonus) || 0;
+    revivedUsed = !!s.revivedUsed;
+    bossIdx = Number(s.bossIdx) || 0;
+    nextPatternAt = Number(s.nextPatternAt) || 75;
+    nextGoblinCheck = Number(s.nextGoblinCheck) || 60;
+    nextLaserAt = Number(s.nextLaserAt) || 360;
+    nextMageAt = Number(s.nextMageAt) || 12;
+    lastStageIdx = (typeof s.lastStageIdx === "number") ? s.lastStageIdx : -1;
+    player.x = Number(s.px) || 0;
+    player.y = Number(s.py) || 0;
+    pendingLevelUps = Number(s.pendingLevelUps) || 0;
+    pendingSkillBooks = Number(s.pendingSkillBooks) || 0;
+    sigSpellCd = Number(s.sigSpellCd) || 0;
+    kingTuCd = Number(s.kingTuCd) || 0;
+    if (s.upgLv && typeof s.upgLv === "object") Object.keys(s.upgLv).forEach(k => { upgLv[k] = Number(s.upgLv[k]) || 0; });
+    if (s.taliLv && typeof s.taliLv === "object") Object.keys(s.taliLv).forEach(k => { taliLv[k] = Number(s.taliLv[k]) || 0; });
+    if (s.taliFail && typeof s.taliFail === "object") Object.keys(s.taliFail).forEach(k => { taliFail[k] = Number(s.taliFail[k]) || 0; });
+    invuln = 2.0;
+    document.getElementById("titleScreen").classList.remove("open");
+    document.getElementById("resultScreen").classList.remove("open");
+    document.getElementById("hud").style.display = "flex";
+    document.getElementById("fabStack").classList.add("show");
+    syncHUD();
+    mode = "pause";
+    document.getElementById("pauseScreen").classList.add("open");
+    showToast("이전 판을 불러왔어요! 준비되면 계속하기를 눌러주세요");
+  }
+  const _resumeRunBtn = document.getElementById("resumeRunBtn");
+  const _discardResumeBtn = document.getElementById("discardResumeBtn");
+  if (_resumeRunBtn) _resumeRunBtn.addEventListener("click", applyResumeRun);
+  if (_discardResumeBtn) _discardResumeBtn.addEventListener("click", () => { clearResumeRun(); showToast("이전 판 기록을 지웠어요"); });
+  setInterval(() => { if (mode === "play") saveResumeRun(); }, 10000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden && (mode === "play" || mode === "pause")) saveResumeRun(); });
+  window.addEventListener("pagehide", () => { if (mode === "play" || mode === "pause") saveResumeRun(); });
+  refreshResumeBar();
+
   document.getElementById("startBtn").addEventListener("click", startGameWithLoading);
   document.getElementById("retryBtn").addEventListener("click", startGame);
   document.getElementById("toTitleBtn").addEventListener("click", () => {
@@ -4408,6 +4509,7 @@
   });
   document.getElementById("pauseBtn").addEventListener("click", () => {
     if (mode !== "play") return;
+    if (typeof saveResumeRun === "function") saveResumeRun();
     mode = "pause";
     document.getElementById("pauseScreen").classList.add("open");
   });
@@ -4416,10 +4518,12 @@
     document.getElementById("pauseScreen").classList.remove("open");
   });
   document.getElementById("quitBtn").addEventListener("click", () => {
+    if (typeof clearResumeRun === "function") clearResumeRun();
     mode = "title";
     document.getElementById("pauseScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
+    if (typeof refreshResumeBar === "function") refreshResumeBar();
     document.getElementById("specBar").classList.remove("show");
     document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("specScreen").classList.remove("open");
