@@ -1219,7 +1219,7 @@
         <button class="tree-open-btn" id="openPatchBtn" type="button" style="flex:1;font-size:11.5px;padding:7px 4px;border-radius:9px;background:linear-gradient(180deg,#3b0764,#0f172a);border-color:#c084fc;color:#f3e8ff;">📋 패치</button>
       </div>
       <div class="rank-box">
-        <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;position:relative;"><button type="button" data-open-past-week="1" style="font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #f59e0b;background:rgba(120,53,15,0.55);color:#fde68a;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">◀ 지난 주</button><div class="rank-title" data-weekly-title="1" style="margin:0;">순위표 TOP 100 (12/20~12/26)</div></div>
         <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 6px;">
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 종합</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
@@ -1333,6 +1333,18 @@
     </div>
   </div>
 
+  <!-- Past Weekly TOP 3 Hall of Fame Modal -->
+  <div class="overlay" id="pastWeekScreen" style="z-index:118;">
+    <div class="panel" style="max-width:340px;max-height:80vh;display:flex;flex-direction:column;gap:8px;padding:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-size:15px;font-weight:900;color:#fde047;">🏆 지난 주간 랭킹 (TOP 3)</div>
+        <button id="closePastWeekBtn" type="button" style="font:inherit;padding:3px 9px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:11px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:10.5px;color:#94a3b8;text-align:center;">매주 일요일 0시 자동 초기화 · 1~3위만 명예의 전당 보관</div>
+      <div id="pastWeekList" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;max-height:58vh;"></div>
+    </div>
+  </div>
+
   <!-- Patch Notes Modal -->
   <div class="overlay" id="patchScreen" style="z-index:92;">
     <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
@@ -1433,7 +1445,7 @@
         <div class="res-stat" style="grid-column:span 2;padding:5px 8px;"><span>획득 스킨권 (5분당 1장)</span><strong id="resTickets" style="color:#f472b6;">+0장</strong></div>
       </div>
       <div class="rank-box">
-        <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;position:relative;"><button type="button" data-open-past-week="1" style="font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #f59e0b;background:rgba(120,53,15,0.55);color:#fde68a;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">◀ 지난 주</button><div class="rank-title" data-weekly-title="1" style="margin:0;">순위표 TOP 100 (12/20~12/26)</div></div>
         <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 6px;">
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 종합</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
@@ -1793,7 +1805,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 271;
+  const APP_VER = 272;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1810,7 +1822,23 @@
     if (document.visibilityState === "visible") checkForceRefresh();
   });
 
-  const FB_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/ranks.json";
+  const FB_WEEKLY_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/weekly_ranks";
+  function getWeekSundayKey(offsetWeeks = 0) {
+    const nowK = new Date(Date.now() + 9 * 3600 * 1000);
+    const day = nowK.getUTCDay(); // 0=Sun .. 6=Sat
+    const sun = new Date(nowK.getTime() - (day - offsetWeeks * 7) * 86400000);
+    return sun.toISOString().slice(0, 10);
+  }
+  function formatWeekRangeFromSunKey(sunKey) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(sunKey);
+    if (!m) return sunKey;
+    const sun = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    const sat = new Date(sun.getTime() + 6 * 86400000);
+    const f = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    return `${f(sun)}~${f(sat)}`;
+  }
+  const getFbRanksUrl = () => `${FB_WEEKLY_BASE}/${getWeekSundayKey(0)}.json`;
+  const FB_RANKS_URL = getFbRanksUrl();
   const FB_PLAYS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/plays";
   const FB_LIVE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/live";
   const LIVE_SID = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -1996,6 +2024,49 @@
     document.querySelectorAll('[data-weekly-title="1"]').forEach(el => { el.textContent = txt; });
   }
   updateWeeklyRankTitle();
+  async function openPastWeekModal() {
+    const scr = document.getElementById("pastWeekScreen");
+    const listEl = document.getElementById("pastWeekList");
+    if (!scr || !listEl) return;
+    scr.classList.add("open");
+    listEl.innerHTML = "<div style=\"text-align:center;color:#94a3b8;font-size:11.5px;padding:16px 0;\">불러오는 중...</div>";
+    try {
+      const curKey = getWeekSundayKey(0);
+      const res = await fetch(`${FB_WEEKLY_BASE}.json`, { cache: "no-store" });
+      const data = res.ok ? await res.json() : null;
+      const pastKeys = data && typeof data === "object"
+        ? Object.keys(data).filter(k => k < curKey && data[k] && typeof data[k] === "object").sort().reverse()
+        : [];
+      if (!pastKeys.length) {
+        listEl.innerHTML = "<div style=\"text-align:center;color:#94a3b8;font-size:11.5px;padding:18px 8px;line-height:1.5;\">아직 지난 주간 랭킹 기록이 없어요.<br>매주 일요일 0시에 자동으로 1~3위가 보관돼요!</div>";
+        return;
+      }
+      const medals = ["🥇", "🥈", "🥉"];
+      listEl.innerHTML = pastKeys.map(wk => {
+        const rows = sortTop5(Object.values(data[wk])).slice(0, 3);
+        const body = rows.length ? rows.map((r, i) => {
+          const nm = escHtml(r.playerName || "익명");
+          const tm = fmtTime(r.time || 0);
+          const kl = Number(r.kills || 0).toLocaleString();
+          const lvv = Number(r.lv || 1);
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:7px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.2);font-size:11px;">
+            <div style="display:flex;align-items:center;gap:5px;min-width:0;"><span>${medals[i] || (i+1)}</span><strong style="color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${nm}</strong></div>
+            <div style="color:#fde68a;font-weight:800;white-space:nowrap;">${tm} <span style="color:#94a3b8;font-weight:600;">· ${kl}킬 · Lv.${lvv}</span></div>
+          </div>`;
+        }).join("") : "<div style=\"font-size:10.5px;color:#64748b;text-align:center;padding:4px;\">기록 없음</div>";
+        return `<div style="padding:8px;border-radius:10px;background:rgba(30,41,59,0.72);border:1px solid rgba(245,158,11,0.35);display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:11.5px;font-weight:900;color:#fcd34d;">📅 ${formatWeekRangeFromSunKey(wk)}</div>
+          ${body}
+        </div>`;
+      }).join("");
+    } catch (e) {
+      listEl.innerHTML = "<div style=\"text-align:center;color:#fca5a5;font-size:11.5px;padding:16px 0;\">불러오기에 실패했어요. 잠시 후 다시 시도해 주세요.</div>";
+    }
+  }
+  document.querySelectorAll("[data-open-past-week=\"1\"]").forEach(btn => btn.addEventListener("click", openPastWeekModal));
+  document.getElementById("closePastWeekBtn")?.addEventListener("click", () => {
+    document.getElementById("pastWeekScreen")?.classList.remove("open");
+  });
 
   const kstDateKey = () => {
     const d = new Date(Date.now() + 9 * 3600 * 1000);
@@ -2059,7 +2130,7 @@
   }
   async function syncGlobalRanks(targetIds = ["rankList"]) {
     try {
-      const res = await fetch(FB_RANKS_URL, { cache: "no-store" });
+      const res = await fetch(getFbRanksUrl(), { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       const list = (!data || typeof data !== "object") ? [] : sortTop5(Object.values(data));
@@ -2073,7 +2144,7 @@
     const top = sortTop5(arr);
     try { localStorage.setItem(RANK_KEY, JSON.stringify(top)); } catch (e) {}
     // Push live to shared Firebase Realtime Database & refresh global TOP 100!
-    fetch(FB_RANKS_URL, {
+    fetch(getFbRanksUrl(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...entry, ts: Date.now() }),
