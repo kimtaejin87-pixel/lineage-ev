@@ -1997,7 +1997,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 286;
+  const APP_VER = 287;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4342,7 +4342,7 @@
       isBoss: true,
       isFinal: cfg.final,
       stageTheme: cfg.stage ?? curStageIdx(),
-      patIdx: 0,
+      summonCd: cfg.final ? 45 : 999,
       patCd: cfg.final ? 2.4 : 2.2,
       chargeState: "none",
       chargeT: 0,
@@ -6588,7 +6588,7 @@
         m.x += (dx / d) * m.speed * sDt;
         m.y += (dy / d) * m.speed * sDt;
         if (m.isBoss && m.isFinal) {
-          // Final Boss 데빌로드: Strict 4-pattern rotation (탄막 -> 돌진 -> 레이저 -> 포위 소환!)
+          // Final Boss 데빌로드: Random patterns (탄막/돌진/레이저) + 포위 소환 once per 60s!
           if (m.chargeState === "tele") {
             m.chargeT -= dt;
             if (m.chargeT <= 0) {
@@ -6605,10 +6605,11 @@
             resolveObstacles(m, m.radius);
             if (m.chargeT <= 0) m.chargeState = "none";
           } else {
+            m.summonCd = (m.summonCd ?? 45) - dt;
             m.patCd = (m.patCd ?? 2.6) - dt;
             if (m.patCd <= 0 && d < 900) {
-              const pat = (m.patIdx || 0) % 4;
-              m.patIdx = (m.patIdx || 0) + 1;
+              const pat = m.summonCd <= 0 ? 3 : Math.floor(Math.random() * 3);
+              if (pat === 3) m.summonCd = 60;
               if (pat === 0) {
                 // 1) 탄막: 12-way hellfire ring + aimed burst!
                 m.patCd = 2.6;
