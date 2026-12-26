@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>마법사 직소 퍼즐 (테스트)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: rgba(15, 23, 42, 0.92);
+    --gold: #fde047;
+    --gold-dim: #ca8a04;
+    --line: rgba(250, 204, 21, 0.35);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 25%, #1e293b 0%, #090d16 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    touch-action: none;
+  }
+  #app {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #topbar {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 10px; background: rgba(9, 13, 22, 0.85);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18); z-index: 20;
+  }
+  .tb-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .tb-title { font-size: 13.5px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+  .tb-pill {
+    font-size: 10.5px; font-weight: 800; color: #e2e8f0;
+    background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+    padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .tb-right { display: flex; align-items: center; gap: 5px; }
+  .btn {
+    font: inherit; font-size: 11px; font-weight: 800; color: #f8fafc;
+    background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px; padding: 5px 8px; cursor: pointer; white-space: nowrap;
+  }
+  .btn.active { border-color: var(--gold); color: var(--gold); background: rgba(113, 63, 18, 0.45); }
+  .btn.primary { border-color: #f59e0b; background: linear-gradient(180deg, #d97706, #92400e); color: #fff; }
+  #stageWrap {
+    position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #boardCanvas {
+    display: block; width: 100%; height: 100%; touch-action: none;
+  }
+  #trayWrap {
+    flex: 0 0 118px; position: relative;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(9, 13, 22, 0.99));
+    border-top: 2px solid rgba(250, 204, 21, 0.32);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+    display: flex; flex-direction: column; z-index: 15;
+  }
+  #trayHead {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 10px; font-size: 10px; font-weight: 800; color: #cbd5e1;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  #trayScroll {
+    flex: 1 1 auto; display: flex; align-items: center; gap: 10px;
+    padding: 6px 12px; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; touch-action: pan-x;
+  }
+  #trayScroll::-webkit-scrollbar { height: 4px; }
+  #trayScroll::-webkit-scrollbar-thumb { background: rgba(250, 204, 21, 0.35); border-radius: 99px; }
+  .tray-item {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+    padding: 2px; border-radius: 8px;
+    background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(148, 163, 184, 0.18);
+    cursor: grab; touch-action: none;
+  }
+  .tray-item:active { cursor: grabbing; }
+  .tray-item canvas { display: block; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65)); }
+  #clearOverlay {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+    background: rgba(5, 8, 15, 0.86); backdrop-filter: blur(6px); padding: 18px;
+  }
+  #clearOverlay.open { display: flex; animation: fadeIn 0.35s ease; }
+  #clearImg {
+    max-width: min(86vw, 360px); max-height: 64vh; border-radius: 14px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 38px rgba(250, 204, 21, 0.55), 0 18px 40px rgba(0,0,0,0.75);
+  }
+  .clear-title {
+    font-size: 26px; font-weight: 900; color: var(--gold);
+    text-shadow: 0 2px 16px rgba(250, 204, 21, 0.7);
+  }
+  .clear-sub { font-size: 13px; font-weight: 800; color: #e2e8f0; }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="tb-left">
+      <div class="tb-title">🧩 직소</div>
+      <div class="tb-pill" id="progPill">0 / 35</div>
+      <div class="tb-pill" id="timePill">00:00</div>
+    </div>
+    <div class="tb-right">
+      <button class="btn active" id="hintBtn" type="button">👁 밑그림</button>
+      <button class="btn" id="edgeBtn" type="button">테두리만</button>
+      <button class="btn primary" id="shuffleBtn" type="button">새 엽서</button>
+    </div>
+  </div>
+  <div id="stageWrap">
+    <canvas id="boardCanvas"></canvas>
+  </div>
+  <div id="trayWrap">
+    <div id="trayHead">
+      <span id="cardLabel">5×7 · 35조각 (옆으로 밀어서 찾기)</span>
+      <span id="remainTxt" style="color:#fde047;">남은 조각 35개</span>
+    </div>
+    <div id="trayScroll"></div>
+  </div>
+</div>
+
+<div id="clearOverlay">
+  <div class="clear-title">🎉 퍼즐 완성!</div>
+  <img id="clearImg" src="" alt="완성 엽서" />
+  <div class="clear-sub" id="clearStats">클리어 시간 00:00</div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn primary" id="nextBtn" type="button" style="padding:9px 18px;font-size:13px;">다음 엽서 테스트</button>
+    <button class="btn" id="closeClearBtn" type="button" style="padding:9px 14px;font-size:13px;">감상 닫기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const POSTCARDS = [
+    { file: "lib_default.jpg", name: "미러 기본" },
+    { file: "lib_swim.jpg", name: "미러 수영복" },
+    { file: "lib_school.jpg", name: "미러 교복" },
+    { file: "lib_pajama.jpg", name: "미러 파자마" },
+    { file: "lib_santa.jpg", name: "미러 산타" },
+    { file: "lib_beggar.jpg", name: "미러 거지" },
+    { file: "kwon_default.jpg", name: "스톱 기본" },
+    { file: "kwon_swim.jpg", name: "스톱 수영복" },
+    { file: "kwon_school.jpg", name: "스톱 교복" },
+    { file: "kwon_pajama.jpg", name: "스톱 파자마" },
+    { file: "kwon_santa.jpg", name: "스톱 산타" },
+    { file: "kwon_beggar.jpg", name: "스톱 거지" },
+    { file: "ae_default.jpg", name: "배리어 기본" },
+    { file: "ae_swim.jpg", name: "배리어 수영복" },
+    { file: "ae_school.jpg", name: "배리어 교복" },
+    { file: "ae_pajama.jpg", name: "배리어 파자마" },
+    { file: "ae_santa.jpg", name: "배리어 산타" },
+    { file: "ae_beggar.jpg", name: "배리어 거지" },
+  ];
+
+  // Start right at juicy 5x7 = 35 pieces (a proper few-minute jigsaw!)
+  const params = new URLSearchParams(location.search);
+  const COLS = Math.max(3, Math.min(8, Number(params.get("c")) || 5));
+  const ROWS = Math.max(4, Math.min(10, Number(params.get("r")) || 7));
+  const TOTAL = COLS * ROWS;
+
+  const canvas = document.getElementById("boardCanvas");
+  const ctx = canvas.getContext("2d");
+  const stageWrap = document.getElementById("stageWrap");
+  const trayScroll = document.getElementById("trayScroll");
+  const progPill = document.getElementById("progPill");
+  const timePill = document.getElementById("timePill");
+  const remainTxt = document.getElementById("remainTxt");
+  const cardLabel = document.getElementById("cardLabel");
+  const hintBtn = document.getElementById("hintBtn");
+  const edgeBtn = document.getElementById("edgeBtn");
+  const shuffleBtn = document.getElementById("shuffleBtn");
+  const clearOverlay = document.getElementById("clearOverlay");
+  const clearImg = document.getElementById("clearImg");
+  const clearStats = document.getElementById("clearStats");
+  const nextBtn = document.getElementById("nextBtn");
+  const closeClearBtn = document.getElementById("closeClearBtn");
+
+  // Audio feedback: crisp wooden snap + bright fanfare!
+  let actx = null;
+  function ensureAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+  }
+  function playSnap(big = false) {
+    try {
+      ensureAudio();
+      if (!actx) return;
+      const t = actx.currentTime;
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(big ? 540 : 420, t);
+      o.frequency.exponentialRampToValueAtTime(big ? 920 : 680, t + 0.055);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + 0.1);
+    } catch (e) {}
+  }
+  function playPick() {
+    try {
+      ensureAudio();
+      if (!actx) return;
+      const t = actx.currentTime;
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(280, t);
+      o.frequency.exponentialRampToValueAtTime(360, t + 0.03);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + 0.05);
+    } catch (e) {}
+  }
+  function playClear() {
+    try {
+      ensureAudio();
+      if (!actx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        const t = actx.currentTime + i * 0.11;
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(n, t);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t); o.stop(t + 0.45);
+      });
+    } catch (e) {}
+  }
+
+  let dpr = Math.min(2, window.devicePixelRatio || 1);
+  let vw = 360, vh = 500;
+  let bx = 0, by = 0, bw = 270, bh = 360;
+  let pw = 54, ph = 51.4, tabSize = 11;
+  let img = null;
+  let curCard = POSTCARDS[0];
+  let pieces = [];
+  let hEdges = []; // horizontal edges (ROWS-1) x COLS, +1 knob down, -1 knob up
+  let vEdges = []; // vertical edges ROWS x (COLS-1), +1 knob right, -1 knob left
+  let showHint = true;
+  let edgeOnly = false;
+  let solved = false;
+  let elapsed = 0;
+  let startTs = 0;
+  let sparkles = [];
+  let dragGroup = null; // { members: [piece...], offX, offY, fromTrayPiece }
+  let dragScreenX = 0, dragScreenY = 0;
+  let isDragging = false;
+  let trayPickState = null;
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  // Draw one classic rounded interlocking edge segment from (x1,y1) -> (x2,y2)
+  // dir = 0 flat, +1 outward right of vector, -1 inward left of vector
+  function drawJigsawEdge(c, x1, y1, x2, y2, dir) {
+    if (dir === 0) {
+      c.lineTo(x2, y2);
+      return;
+    }
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    const ux = dx / len, uy = dy / len;
+    // normal pointing outward when dir = +1
+    const nx = -uy * dir, ny = ux * dir;
+    const h = Math.min(pw, ph) * 0.255;
+    const p = (t, n) => [x1 + dx * t + nx * (n * h), y1 + dy * t + ny * (n * h)];
+
+    c.lineTo(...p(0.35, 0));
+    c.bezierCurveTo(...p(0.38, 0.04), ...p(0.39, 0.26), ...p(0.33, 0.44));
+    c.bezierCurveTo(...p(0.27, 0.72), ...p(0.35, 1.00), ...p(0.50, 1.00));
+    c.bezierCurveTo(...p(0.65, 1.00), ...p(0.73, 0.72), ...p(0.67, 0.44));
+    c.bezierCurveTo(...p(0.61, 0.26), ...p(0.62, 0.04), ...p(0.65, 0));
+    c.lineTo(x2, y2);
+  }
+
+  function tracePiecePath(c, ox, oy, w, h, top, right, bottom, left) {
+    c.beginPath();
+    c.moveTo(ox, oy);
+    drawJigsawEdge(c, ox, oy, ox + w, oy, -top);       // top outward is -y
+    drawJigsawEdge(c, ox + w, oy, ox + w, oy + h, -right); // right outward is +x
+    drawJigsawEdge(c, ox + w, oy + h, ox, oy + h, -bottom);
+    drawJigsawEdge(c, ox, oy + h, ox, oy, -left);
+    c.closePath();
+  }
+
+  function buildPieceCanvas(p) {
+    const pad = Math.ceil(Math.min(pw, ph) * 0.34) + 3;
+    const cw = Math.ceil(pw + pad * 2);
+    const ch = Math.ceil(ph + pad * 2);
+    const off = document.createElement("canvas");
+    off.width = Math.ceil(cw * dpr);
+    off.height = Math.ceil(ch * dpr);
+    const oc = off.getContext("2d");
+    oc.scale(dpr, dpr);
+
+    // Clip to classic jigsaw contour
+    oc.save();
+    tracePiecePath(oc, pad, pad, pw, ph, p.top, p.right, p.bottom, p.left);
+    oc.clip();
+
+    // Draw exact slice of full postcard aligned to board coords
+    const sx = (p.c * pw - pad) * (img.naturalWidth / bw);
+    const sy = (p.r * ph - pad) * (img.naturalHeight / bh);
+    const sw = cw * (img.naturalWidth / bw);
+    const sh = ch * (img.naturalHeight / bh);
+    oc.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+    oc.restore();
+
+    // Subtle beveled highlight & crisp dark outline so tabs pop crisply!
+    oc.save();
+    tracePiecePath(oc, pad, pad, pw, ph, p.top, p.right, p.bottom, p.left);
+    oc.lineWidth = 1.6;
+    oc.strokeStyle = "rgba(0,0,0,0.68)";
+    oc.stroke();
+    oc.lineWidth = 0.9;
+    oc.strokeStyle = "rgba(255,255,255,0.42)";
+    oc.stroke();
+    oc.restore();
+
+    p.canvas = off;
+    p.pad = pad;
+    p.cw = cw;
+    p.ch = ch;
+  }
+
+  function layoutBoard() {
+    const r = stageWrap.getBoundingClientRect();
+    vw = Math.max(300, r.width);
+    vh = Math.max(300, r.height);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.ceil(vw * dpr);
+    canvas.height = Math.ceil(vh * dpr);
+    canvas.style.width = vw + "px";
+    canvas.style.height = vh + "px";
+
+    const maxW = vw - 22;
+    const maxH = vh - 22;
+    const ratio = 3 / 4; // postcards are 720x960 (3:4)
+    if (maxW / maxH > ratio) {
+      bh = Math.floor(maxH);
+      bw = Math.floor(bh * ratio);
+    } else {
+      bw = Math.floor(maxW);
+      bh = Math.floor(bw / ratio);
+    }
+    bx = Math.floor((vw - bw) / 2);
+    by = Math.floor((vh - bh) / 2);
+    pw = bw / COLS;
+    ph = bh / ROWS;
+    tabSize = Math.min(pw, ph) * 0.255;
+
+    if (img && pieces.length) {
+      for (const p of pieces) {
+        buildPieceCanvas(p);
+        if (p.locked) {
+          p.x = bx + p.c * pw;
+          p.y = by + p.r * ph;
+        }
+      }
+      renderTray();
+    }
+  }
+
+  function shuffleArr(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function initPuzzle(card) {
+    curCard = card || POSTCARDS[Math.floor(Math.random() * POSTCARDS.length)];
+    solved = false;
+    sparkles = [];
+    dragGroup = null;
+    isDragging = false;
+    elapsed = 0;
+    startTs = performance.now();
+    clearOverlay.classList.remove("open");
+    cardLabel.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각)`;
+
+    const loaded = new Image();
+    loaded.onload = () => {
+      img = loaded;
+      // Generate matching interlocking edges!
+      hEdges = [];
+      for (let r = 0; r < ROWS - 1; r++) {
+        hEdges[r] = [];
+        for (let c = 0; c < COLS; c++) hEdges[r][c] = Math.random() < 0.5 ? 1 : -1;
+      }
+      vEdges = [];
+      for (let r = 0; r < ROWS; r++) {
+        vEdges[r] = [];
+        for (let c = 0; c < COLS - 1; c++) vEdges[r][c] = Math.random() < 0.5 ? 1 : -1;
+      }
+
+      pieces = [];
+      let gid = 1;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const isEdge = r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1;
+          pieces.push({
+            id: r * COLS + c,
+            r, c,
+            top: r === 0 ? 0 : -hEdges[r - 1][c],
+            bottom: r === ROWS - 1 ? 0 : hEdges[r][c],
+            left: c === 0 ? 0 : -vEdges[r][c - 1],
+            right: c === COLS - 1 ? 0 : vEdges[r][c],
+            isEdge,
+            inTray: true,
+            locked: false,
+            groupId: gid++,
+            x: 0, y: 0,
+            canvas: null, pad: 0, cw: 0, ch: 0,
+          });
+        }
+      }
+      shuffleArr(pieces);
+      layoutBoard();
+      syncStats();
+    };
+    loaded.src = `./assets/ws/postcards/${curCard.file}?v=1`;
+  }
+
+  function syncStats() {
+    const lockedCnt = pieces.filter(p => p.locked).length;
+    const trayCnt = pieces.filter(p => p.inTray).length;
+    progPill.textContent = `${lockedCnt} / ${TOTAL}`;
+    remainTxt.textContent = `트레이 ${trayCnt}개`;
+  }
+
+  function renderTray() {
+    trayScroll.innerHTML = "";
+    const list = pieces.filter(p => p.inTray && (!edgeOnly || p.isEdge));
+    const maxThumb = 66;
+    for (const p of list) {
+      const item = document.createElement("div");
+      item.className = "tray-item";
+      const scale = Math.min(maxThumb / p.cw, maxThumb / p.ch);
+      const tw = Math.max(36, Math.round(p.cw * scale));
+      const th = Math.max(36, Math.round(p.ch * scale));
+      const tc = document.createElement("canvas");
+      tc.width = Math.ceil(tw * dpr);
+      tc.height = Math.ceil(th * dpr);
+      tc.style.width = tw + "px";
+      tc.style.height = th + "px";
+      const tctx = tc.getContext("2d");
+      tctx.drawImage(p.canvas, 0, 0, tc.width, tc.height);
+      item.appendChild(tc);
+
+      // Start dragging from tray once user pulls UP cleanly (so horizontal scrolling works smoothly!)
+      item.addEventListener("pointerdown", (e) => {
+        if (solved) return;
+        ensureAudio();
+        trayPickState = {
+          p,
+          id: e.pointerId,
+          sx: e.clientX,
+          sy: e.clientY,
+          promoted: false,
+        };
+      });
+      trayScroll.appendChild(item);
+    }
+  }
+
+  function spawnSparkles(x, y, color = "#fde047", n = 10) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 90;
+      sparkles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 2 + Math.random() * 2.5,
+        life: 0.42 + Math.random() * 0.25,
+        maxLife: 0.67,
+        color,
+      });
+    }
+  }
+
+  function getGroupMembers(gid) {
+    return pieces.filter(p => p.groupId === gid && !p.inTray);
+  }
+
+  function checkSnap(members) {
+    const tol = Math.max(15, Math.min(pw, ph) * 0.34);
+    let snapped = false;
+    let lockedNow = false;
+
+    // 1) Snap to exact board slot!
+    for (const p of members) {
+      if (p.locked) continue;
+      const tx = bx + p.c * pw;
+      const ty = by + p.r * ph;
+      if (Math.hypot(p.x - tx, p.y - ty) <= tol) {
+        const dx = tx - p.x;
+        const dy = ty - p.y;
+        for (const m of members) {
+          m.x += dx; m.y += dy;
+          m.locked = true;
+          m.groupId = 0; // master locked group
+        }
+        spawnSparkles(tx + pw / 2, ty + ph / 2, "#fde047", 14);
+        playSnap(true);
+        snapped = true;
+        lockedNow = true;
+        break;
+      }
+    }
+
+    // 2) Or snap to an adjacent matching piece group!
+    if (!lockedNow) {
+      const myGid = members[0].groupId;
+      for (const p of members) {
+        for (const q of pieces) {
+          if (q.inTray || q.groupId === myGid) continue;
+          const dc = q.c - p.c;
+          const dr = q.r - p.r;
+          if (Math.abs(dc) + Math.abs(dr) !== 1) continue;
+          const expX = p.x + dc * pw;
+          const expY = p.y + dr * ph;
+          if (Math.hypot(q.x - expX, q.y - expY) <= tol) {
+            const dx = (q.x - dc * pw) - p.x;
+            const dy = (q.y - dr * ph) - p.y;
+            const targetGid = q.locked ? 0 : q.groupId;
+            for (const m of members) {
+              m.x += dx; m.y += dy;
+              m.groupId = targetGid;
+              if (q.locked) m.locked = true;
+            }
+            spawnSparkles((p.x + q.x + pw) / 2, (p.y + q.y + ph) / 2, "#5eead4", 10);
+            playSnap(q.locked);
+            snapped = true;
+            break;
+          }
+        }
+        if (snapped) break;
+      }
+    }
+
+    syncStats();
+
+    // Check full completion!
+    if (pieces.length && pieces.every(p => p.locked)) {
+      solved = true;
+      playClear();
+      for (let i = 0; i < 6; i++) {
+        spawnSparkles(bx + Math.random() * bw, by + Math.random() * bh, i % 2 ? "#fde047" : "#f472b6", 16);
+      }
+      setTimeout(() => {
+        clearImg.src = `./assets/ws/postcards/${curCard.file}?v=1`;
+        clearStats.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · ${fmtTime(elapsed)}`;
+        clearOverlay.classList.add("open");
+      }, 650);
+    }
+  }
+
+  function toBoardCoords(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    return { x: clientX - r.left, y: clientY - r.top };
+  }
+
+  // Global move/up so pulling from tray straight onto board feels effortless!
+  window.addEventListener("pointermove", (e) => {
+    if (trayPickState && !trayPickState.promoted && e.pointerId === trayPickState.id) {
+      const dx = e.clientX - trayPickState.sx;
+      const dy = e.clientY - trayPickState.sy;
+      if (dy < -12 && Math.abs(dy) >= Math.abs(dx) * 0.7) {
+        // Promote tray piece onto board!
+        const p = trayPickState.p;
+        trayPickState.promoted = true;
+        p.inTray = false;
+        const pt = toBoardCoords(e.clientX, e.clientY);
+        p.x = pt.x - pw / 2;
+        p.y = pt.y - ph / 2;
+        dragGroup = { members: [p], lastX: pt.x, lastY: pt.y, id: e.pointerId };
+        isDragging = true;
+        playPick();
+        renderTray();
+        syncStats();
+      }
+      return;
+    }
+    if (isDragging && dragGroup && e.pointerId === dragGroup.id) {
+      const pt = toBoardCoords(e.clientX, e.clientY);
+      const dx = pt.x - dragGroup.lastX;
+      const dy = pt.y - dragGroup.lastY;
+      dragGroup.lastX = pt.x;
+      dragGroup.lastY = pt.y;
+      for (const m of dragGroup.members) {
+        m.x += dx; m.y += dy;
+      }
+    }
+  });
+
+  window.addEventListener("pointerup", (e) => {
+    if (trayPickState && e.pointerId === trayPickState.id) {
+      trayPickState = null;
+    }
+    if (isDragging && dragGroup && e.pointerId === dragGroup.id) {
+      const members = dragGroup.members;
+      const tr = trayScroll.getBoundingClientRect();
+      // If dropped back down into tray area as a single unlocked piece -> return neatly to tray!
+      if (members.length === 1 && !members[0].locked && e.clientY >= tr.top - 8) {
+        members[0].inTray = true;
+        renderTray();
+        syncStats();
+      } else {
+        // Clamp softly within visible board stage
+        for (const m of members) {
+          m.x = Math.max(-pw * 0.4, Math.min(vw - pw * 0.6, m.x));
+          m.y = Math.max(-ph * 0.4, Math.min(vh - ph * 0.6, m.y));
+        }
+        checkSnap(members);
+      }
+      dragGroup = null;
+      isDragging = false;
+    }
+  });
+
+  // Also allow picking up unlocked pieces directly on the board!
+  canvas.addEventListener("pointerdown", (e) => {
+    if (solved) return;
+    ensureAudio();
+    const pt = toBoardCoords(e.clientX, e.clientY);
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      const p = pieces[i];
+      if (p.inTray || p.locked) continue;
+      if (pt.x >= p.x - tabSize * 0.6 && pt.x <= p.x + pw + tabSize * 0.6 &&
+          pt.y >= p.y - tabSize * 0.6 && pt.y <= p.y + ph + tabSize * 0.6) {
+        const members = getGroupMembers(p.groupId);
+        // Move dragged group to top draw order
+        const set = new Set(members);
+        pieces = pieces.filter(x => !set.has(x)).concat(members);
+        dragGroup = { members, lastX: pt.x, lastY: pt.y, id: e.pointerId };
+        isDragging = true;
+        playPick();
+        break;
+      }
+    }
+  });
+
+  hintBtn.addEventListener("click", () => {
+    showHint = !showHint;
+    hintBtn.classList.toggle("active", showHint);
+  });
+  edgeBtn.addEventListener("click", () => {
+    edgeOnly = !edgeOnly;
+    edgeBtn.classList.toggle("active", edgeOnly);
+    renderTray();
+  });
+  shuffleBtn.addEventListener("click", () => {
+    const others = POSTCARDS.filter(c => c.file !== curCard.file);
+    initPuzzle(others[Math.floor(Math.random() * others.length)]);
+  });
+  nextBtn.addEventListener("click", () => {
+    const others = POSTCARDS.filter(c => c.file !== curCard.file);
+    initPuzzle(others[Math.floor(Math.random() * others.length)]);
+  });
+  closeClearBtn.addEventListener("click", () => clearOverlay.classList.remove("open"));
+  window.addEventListener("resize", layoutBoard);
+
+  let lastT = performance.now();
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (!solved && img) {
+      elapsed = (now - startTs) / 1000;
+      timePill.textContent = fmtTime(elapsed);
+    }
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, vw, vh);
+
+    // Subtle tabletop frame around board
+    ctx.fillStyle = "rgba(8, 12, 22, 0.78)";
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.42)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx - 5, by - 5, bw + 10, bh + 10, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Ghost hint image inside board
+    if (img) {
+      if (showHint) {
+        ctx.save();
+        ctx.globalAlpha = 0.2;
+        ctx.drawImage(img, bx, by, bw, bh);
+        ctx.restore();
+      }
+      // Subtle grid guide lines
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let c = 1; c < COLS; c++) {
+        ctx.beginPath(); ctx.moveTo(bx + c * pw, by); ctx.lineTo(bx + c * pw, by + bh); ctx.stroke();
+      }
+      for (let r = 1; r < ROWS; r++) {
+        ctx.beginPath(); ctx.moveTo(bx, by + r * ph); ctx.lineTo(bx + bw, by + r * ph); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Draw locked pieces flat on board first
+    for (const p of pieces) {
+      if (p.inTray || !p.locked) continue;
+      ctx.drawImage(p.canvas, p.x - p.pad, p.y - p.pad, p.cw, p.ch);
+    }
+    // Draw loose / dragged pieces above with crisp drop shadow!
+    const dragSet = dragGroup ? new Set(dragGroup.members) : null;
+    for (const p of pieces) {
+      if (p.inTray || p.locked) continue;
+      const lifted = dragSet && dragSet.has(p);
+      ctx.save();
+      ctx.shadowColor = lifted ? "rgba(0,0,0,0.72)" : "rgba(0,0,0,0.48)";
+      ctx.shadowBlur = lifted ? 16 : 6;
+      ctx.shadowOffsetY = lifted ? 9 : 3;
+      ctx.drawImage(p.canvas, p.x - p.pad, p.y - p.pad, p.cw, p.ch);
+      ctx.restore();
+    }
+
+    // Golden snap sparkles!
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+      const s = sparkles[i];
+      s.life -= dt;
+      if (s.life <= 0) { sparkles.splice(i, 1); continue; }
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vx *= 0.94;
+      s.vy *= 0.94;
+      const a = Math.max(0, s.life / s.maxLife);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * a + 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+    requestAnimationFrame(render);
+  }
+
+  initPuzzle();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
