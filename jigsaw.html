@@ -109,7 +109,6 @@
       <div class="tb-pill" id="timePill">00:00</div>
     </div>
     <div class="tb-right">
-      <button class="btn" id="edgeBtn" type="button">테두리만</button>
       <button class="btn primary" id="shuffleBtn" type="button">새 엽서</button>
     </div>
   </div>
@@ -172,7 +171,6 @@
   const timePill = document.getElementById("timePill");
   const remainTxt = document.getElementById("remainTxt");
   const cardLabel = document.getElementById("cardLabel");
-  const edgeBtn = document.getElementById("edgeBtn");
   const shuffleBtn = document.getElementById("shuffleBtn");
   const clearOverlay = document.getElementById("clearOverlay");
   const clearImg = document.getElementById("clearImg");
@@ -249,7 +247,6 @@
   let pieces = [];
   let hEdges = []; // horizontal edges (ROWS-1) x COLS, +1 knob down, -1 knob up
   let vEdges = []; // vertical edges ROWS x (COLS-1), +1 knob right, -1 knob left
-  let edgeOnly = false;
   let solved = false;
   let elapsed = 0;
   let startTs = 0;
@@ -431,7 +428,9 @@
           });
         }
       }
-      shuffleArr(pieces);
+      const edgePcs = shuffleArr(pieces.filter(p => p.isEdge));
+      const innerPcs = shuffleArr(pieces.filter(p => !p.isEdge));
+      pieces = edgePcs.concat(innerPcs);
       layoutBoard();
       syncStats();
     };
@@ -447,7 +446,7 @@
 
   function renderTray() {
     trayScroll.innerHTML = "";
-    const list = pieces.filter(p => p.inTray && (!edgeOnly || p.isEdge));
+    const list = pieces.filter(p => p.inTray);
     const maxThumb = 66;
     for (const p of list) {
       const item = document.createElement("div");
@@ -658,11 +657,6 @@
     }
   });
 
-  edgeBtn.addEventListener("click", () => {
-    edgeOnly = !edgeOnly;
-    edgeBtn.classList.toggle("active", edgeOnly);
-    renderTray();
-  });
   shuffleBtn.addEventListener("click", () => {
     const others = POSTCARDS.filter(c => c.file !== curCard.file);
     initPuzzle(others[Math.floor(Math.random() * others.length)]);
