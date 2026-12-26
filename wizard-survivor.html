@@ -1072,6 +1072,10 @@
       <button id="closePatchBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#e9d5ff;text-align:center;">📋 패치노트</div>
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(56,189,248,0.55);background:rgba(15,23,42,0.92);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#e0f2fe;margin-bottom:4px;"><span>편의 · 랭킹 업데이트</span><span style="color:#38bdf8;font-size:10.5px;">2026-12-26</span></div>
+          <div style="color:#cbd5e1;">• 모바일 화면 시야 소폭 확장 (회피 쾌적도 개선)<br>• 순위표 💰 부자 랭킹 탭 추가<br>• 운영자 선물 자동 우편함 기능 추가<br>• 첫 한줄평 작성 보상 상향<br>• 스킬트리 최대 체력 비용 조정 · 대마법사의 반향 효과 개편</div>
+        </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(192,132,252,0.45);background:rgba(15,23,42,0.92);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#f3e8ff;margin-bottom:4px;"><span>밸런스 업데이트</span><span style="color:#c084fc;font-size:10.5px;">2026-12-26</span></div>
           <div style="color:#cbd5e1;">• 마법사의 신발 하향 / 아이오니아·광전사·신속·헤르메스 상향<br>• 체인 턴 언데드 하향<br>• 타임 슬로우 습득 레벨 하향 및 최대 레벨 확장 (효과·페널티 조정)<br>• 대천사의 날개·텔레키네시스 최대 레벨 확장<br>• 분주한도서관(미러)·권진아(스톱) 쿨타임 감소<br>• 후반 골드·조각 획득량 하향 및 장비 뽑기 비용 조정<br>• 1,000회 뽑기 추가<br>• 몬스터·보스 장비 드랍 영웅 등급 이상으로 개편</div>
@@ -1249,7 +1253,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 195;
+  const APP_VER = 196;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
