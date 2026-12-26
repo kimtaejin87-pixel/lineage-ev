@@ -1067,10 +1067,35 @@
     60% { transform: translateX(-5px); }
     80% { transform: translateX(5px); }
   }
-  .bless-charging .bless-pendant-img { animation: blessCharge 1.35s ease-in forwards !important; border-color: #fef08a !important; box-shadow: 0 0 48px rgba(250,204,21,0.95) !important; }
-  .bless-charging .bless-ring { animation: blessSpin 0.45s linear infinite !important; border: 3px solid #fef08a !important; box-shadow: 0 0 28px rgba(250,204,21,0.9) !important; }
-  .bless-win-pop .bless-pendant-img { animation: blessWinFlash 0.65s ease-out !important; }
-  .bless-fail-pop .bless-pendant-img { animation: blessFailShake 0.48s ease-out !important; }
+  .bless-orb-track { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; }
+  .bless-orb { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle, #ffffff 0%, #fef08a 45%, rgba(250,204,21,0) 78%); box-shadow: 0 0 20px 6px rgba(254,240,138,0.95), -14px 3px 16px rgba(251,191,36,0.65); }
+  .bless-sparkle { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 92px; color: #fef9c3; text-shadow: 0 0 28px #fde047, 0 0 56px #fff; pointer-events: none; opacity: 0; transform: scale(0.2) rotate(0deg); }
+  @keyframes blessOrbSpin {
+    0%   { opacity: 1; transform: rotate(0deg); }
+    65%  { opacity: 1; transform: rotate(540deg); }
+    100% { opacity: 1; transform: rotate(1080deg); }
+  }
+  @keyframes blessSparklePop {
+    0%   { opacity: 0; transform: scale(0.25) rotate(0deg); }
+    35%  { opacity: 1; transform: scale(1.18) rotate(22deg); }
+    100% { opacity: 0; transform: scale(1.55) rotate(45deg); }
+  }
+  @keyframes blessFailDeflate {
+    0%   { opacity: 1; transform: scale(1); filter: brightness(1.0) sepia(0.85) hue-rotate(-52deg) saturate(2.2); box-shadow: 0 0 36px rgba(239,68,68,0.9); }
+    35%  { transform: translateY(4px) scale(0.94); filter: brightness(0.72) sepia(0.9) hue-rotate(-52deg) saturate(2.0); }
+    100% { transform: translateY(0) scale(1); filter: brightness(0.88); box-shadow: 0 0 0 rgba(239,68,68,0); }
+  }
+  @keyframes blessFailRing {
+    0%   { opacity: 0.9; transform: scale(1); border-color: #ef4444; box-shadow: 0 0 24px rgba(239,68,68,0.85); }
+    100% { opacity: 0; transform: scale(1.26); border-color: #7f1d1d; box-shadow: 0 0 0 rgba(239,68,68,0); }
+  }
+  .bless-charging .bless-orb-track { opacity: 1; animation: blessOrbSpin 1.35s cubic-bezier(0.35, 0.05, 0.25, 1) forwards; }
+  .bless-charging .bless-pendant-img { animation: blessCharge 1.35s ease-in forwards !important; border-color: #fef08a !important; box-shadow: 0 0 42px rgba(250,204,21,0.85) !important; }
+  .bless-charging .bless-ring { animation: blessSpin 0.55s linear infinite !important; border: 2.5px solid #fde047 !important; box-shadow: 0 0 20px rgba(250,204,21,0.75) !important; }
+  .bless-win-pop .bless-pendant-img { animation: blessWinFlash 0.72s ease-out !important; }
+  .bless-win-pop .bless-sparkle { animation: blessSparklePop 0.75s ease-out forwards; }
+  .bless-fail-pop .bless-pendant-img { animation: blessFailDeflate 0.65s ease-out !important; }
+  .bless-fail-pop .bless-ring { animation: blessFailRing 0.65s ease-out !important; }
 
     /* === 3D Drum Casino Slot Machine (v283) === */
     .slot-cab {
@@ -1593,6 +1618,8 @@
       <div style="font-size:17px;font-weight:900;color:#fef08a;text-align:center;letter-spacing:0.3px;">🔮 마법사의 가호</div>
       <div id="blessStageWrap" class="bless-stage bless-t0">
         <div class="bless-ring"></div>
+        <div class="bless-orb-track"><div class="bless-orb"></div></div>
+        <div class="bless-sparkle">✦</div>
         <img src="./assets/ws/blessing_pendant.jpg" alt="마법사의 가호 팬던트" class="bless-pendant-img" />
       </div>
       <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(226,185,111,0.38);background:rgba(15,23,42,0.88);text-align:center;display:flex;flex-direction:column;gap:4px;">
@@ -2074,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 305;
+  const APP_VER = 306;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
