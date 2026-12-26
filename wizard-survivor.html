@@ -2101,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 312;
+  const APP_VER = 313;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3027,7 +3027,8 @@
     { name: "오만한 탑 9층", mob: "zombie_dragon", tint: "rgba(110, 12, 24, 0.42)",  wallTop: "#dc2626", wallMid: "#450a0a" },
     { name: "악마의 사원",   mob: "black_demon",   tint: "rgba(155, 10, 18, 0.50)",  wallTop: "#ef4444", wallMid: "#3b0606" },
   ];
-  const curStageIdx = () => Math.min(6, Math.floor(elapsed / 180));
+  let bossKills = 0;
+  const curStageIdx = () => Math.min(6, bossKills);
   const curStage = () => STAGES[curStageIdx()];
   let lastStageIdx = -1;
 
@@ -4070,7 +4071,7 @@
   function resetGame() {
     elapsed = 0; maxHp = meta.godHp ? 999999 : (2 + pmLv("sv_hp") + eqVal("helm")); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
-    invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
+    invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; bossKills = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
@@ -4080,10 +4081,10 @@
       UPGRADES.forEach(u => { upgLv[u.id] = gMaxLv(u); });
       maxHp = 100; hp = 100;
       if (TEST_DEVIL_MODE === "2") {
-        elapsed = 1257; bossIdx = 6; // 20:57 -> 3s to 최종보스 데빌로드!
+        elapsed = 1257; bossIdx = 6; bossKills = 6; // 20:57 -> 3s to 최종보스 데빌로드!
         nextLaserAt = 1265; nextGoblinCheck = 1320;
       } else {
-        elapsed = 1080; bossIdx = 5; // 18:00 -> 악마의 사원 진입 + 좀비드래곤킹!
+        elapsed = 1080; bossIdx = 5; bossKills = 5; // 18:00 -> 악마의 사원 진입 + 좀비드래곤킹!
         nextLaserAt = 1088; nextGoblinCheck = 1140;
       }
       lastStageIdx = -1;
@@ -4114,7 +4115,7 @@
         nextMageAt = 901;
         nextLaserAt = 903;
         nextGoblinCheck = 920;
-        bossIdx = 3;
+        bossIdx = 3; bossKills = 4;
       }
     }
     joy.active = false; joy.dx = 0; joy.dy = 0;
@@ -5296,6 +5297,7 @@
           }
           addExp(m.exp);
           if (!m.isFinal) {
+            bossKills = Math.min(6, bossKills + 1);
             pendingBossRewards++;
             if (bossDelayTimer <= 0) bossDelayTimer = 1.1;
             sfx.lvup();
@@ -5315,7 +5317,7 @@
           }
           // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!)
           if (Math.random() < 0.05) {
-            const gSt = Math.min(5, Math.floor(elapsed / 180));
+            const gSt = Math.min(5, curStageIdx());
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
@@ -5324,7 +5326,7 @@
           }
           // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
           if (Math.random() < 0.04) {
-            const stIdx = Math.min(5, Math.floor(elapsed / 180));
+            const stIdx = Math.min(5, curStageIdx());
             const ranges = [[16, 33], [23, 39], [28, 49], [33, 61], [39, 67], [49, 77]];
             const [lo, hi] = ranges[stIdx];
             const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
@@ -5533,7 +5535,7 @@
         ts: Date.now(),
         elapsed, hp, maxHp, lv, exp, kills, runGold, talismanFrags,
         selectedCharId, selectedBoot, bossSpdBonus, bossMoveBonus, revivedUsed,
-        bossIdx, nextPatternAt, nextGoblinCheck, nextLaserAt, nextMageAt, lastStageIdx,
+        bossIdx, bossKills, nextPatternAt, nextGoblinCheck, nextLaserAt, nextMageAt, lastStageIdx,
         px: Math.round(player.x || 0), py: Math.round(player.y || 0),
         pendingLevelUps, pendingSkillBooks, sigSpellCd, kingTuCd,
         upgLv: Object.assign({}, upgLv),
@@ -5586,6 +5588,7 @@
     bossMoveBonus = Number(s.bossMoveBonus) || 0;
     revivedUsed = !!s.revivedUsed;
     bossIdx = Number(s.bossIdx) || 0;
+    bossKills = Number(s.bossKills) || Math.min(6, Math.max(0, lastStageIdx));
     nextPatternAt = Number(s.nextPatternAt) || 75;
     nextGoblinCheck = Number(s.nextGoblinCheck) || 60;
     nextLaserAt = Number(s.nextLaserAt) || 360;
@@ -6555,6 +6558,7 @@
                 return;
               }
               addExp(m.exp);
+              bossKills = Math.min(6, bossKills + 1);
               pendingBossRewards++;
               if (bossDelayTimer <= 0) bossDelayTimer = 1.1;
               sfx.lvup();
@@ -6584,7 +6588,7 @@
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
           if (Math.random() < 0.05) {
-            const gSt = Math.min(5, Math.floor(elapsed / 180));
+            const gSt = Math.min(5, curStageIdx());
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
@@ -6592,7 +6596,7 @@
             drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
           }
           if (Math.random() < 0.04) {
-            const stIdx = Math.min(5, Math.floor(elapsed / 180));
+            const stIdx = Math.min(5, curStageIdx());
             const fRanges = [[16, 33], [23, 39], [28, 49], [33, 61], [39, 67], [49, 77]];
             const [flo, fhi] = fRanges[stIdx];
             const famt = flo + Math.floor(Math.random() * (fhi - flo + 1));
