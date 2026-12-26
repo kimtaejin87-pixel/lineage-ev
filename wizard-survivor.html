@@ -2101,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 315;
+  const APP_VER = 316;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3034,13 +3034,13 @@
 
   // Boss schedule: 3~18 min themed mid-bosses + 21 min final raid boss (데빌로드!)
   const BOSS_SCHEDULE = [
-    { time: 180,  hp: 30,   name: "지하감옥의 원혼",          stage: 0, final: false },
-    { time: 360,  hp: 80,   name: "오만한 탑 4층 해골 기사",   stage: 1, final: false },
-    { time: 540,  hp: 200,  name: "상한 탑 8층 처형인",       stage: 2, final: false },
-    { time: 720,  hp: 450,  name: "오만한 탑 6층 부패의 군주", stage: 3, final: false },
-    { time: 900,  hp: 1000, name: "얼음동굴의 여왕",          stage: 4, final: false },
-    { time: 1080, hp: 2000, name: "좀비드래곤킹",             stage: 5, final: false },
-    { time: 1260, hp: 3500, name: "데빌로드",                stage: 6, final: true  },
+    { time: 180,  hp: 60,   name: "지하감옥의 원혼",          stage: 0, final: false },
+    { time: 360,  hp: 160,   name: "오만한 탑 4층 해골 기사",   stage: 1, final: false },
+    { time: 540,  hp: 400,  name: "상한 탑 8층 처형인",       stage: 2, final: false },
+    { time: 720,  hp: 900,  name: "오만한 탑 6층 부패의 군주", stage: 3, final: false },
+    { time: 900,  hp: 2000, name: "얼음동굴의 여왕",          stage: 4, final: false },
+    { time: 1080, hp: 4000, name: "좀비드래곤킹",             stage: 5, final: false },
+    { time: 1260, hp: 7000, name: "데빌로드",                stage: 6, final: true  },
   ];
 
   // Dark, heavy, eerie Gothic Web Audio SFX
