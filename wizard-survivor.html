@@ -2101,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 313;
+  const APP_VER = 314;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -7047,6 +7047,82 @@
       // Dynamic dungeon biome floor tint!
       ctx.fillStyle = curStage().tint;
       ctx.fillRect(camX - 192, camY - 192, viewW + 384, viewH + 384);
+    }
+    // Stage-themed procedural floor decor objects (zero-lag, deterministic grid!)
+    {
+      const _si = curStageIdx();
+      const _DC = 240;
+      const _dx0 = Math.floor(camX / _DC) - 1, _dx1 = Math.floor((camX + viewW) / _DC) + 1;
+      const _dy0 = Math.floor(camY / _DC) - 1, _dy1 = Math.floor((camY + viewH) / _DC) + 1;
+      ctx.save();
+      for (let gy = _dy0; gy <= _dy1; gy++) {
+        for (let gx = _dx0; gx <= _dx1; gx++) {
+          const h = Math.abs(Math.sin(gx * 157.3 + gy * 283.9) * 41231.5) % 1;
+          if (h > 0.56) continue;
+          const h2 = Math.abs(Math.sin(gx * 313.7 + gy * 127.1) * 19823.2) % 1;
+          const x = gx * _DC + 36 + h2 * (_DC - 72);
+          const y = gy * _DC + 36 + ((h * 7.3) % 1) * (_DC - 72);
+          if (_si === 0) {
+            // 지하감옥: iron chain links & tiny bone/skull
+            ctx.fillStyle = "rgba(148,163,184,0.22)";
+            ctx.fillRect(x - 14, y - 2, 28, 3);
+            ctx.beginPath(); ctx.arc(x - 12, y, 4, 0, Math.PI * 2); ctx.arc(x + 12, y, 4, 0, Math.PI * 2); ctx.fill();
+            if (h < 0.22) { ctx.fillStyle = "rgba(226,232,240,0.34)"; ctx.beginPath(); ctx.arc(x, y - 8, 5.5, 0, Math.PI * 2); ctx.fill(); }
+          } else if (_si === 1) {
+            // 오만한 탑 4층: golden floor rune diamond
+            ctx.strokeStyle = "rgba(250,204,21,0.24)"; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(x, y - 16); ctx.lineTo(x + 14, y); ctx.lineTo(x, y + 16); ctx.lineTo(x - 14, y); ctx.closePath(); ctx.stroke();
+            ctx.fillStyle = "rgba(253,224,71,0.12)"; ctx.fill();
+          } else if (_si === 2) {
+            // 상한 탑 8층: scorched ash ring & glowing ember candle
+            ctx.fillStyle = "rgba(15,10,8,0.42)";
+            ctx.beginPath(); ctx.ellipse(x, y, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = `rgba(251,146,60,${0.45 + 0.25 * Math.sin(now * 0.008 + gx)})`;
+            ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+          } else if (_si === 3) {
+            // 오만한 탑 6층: toxic moss patch & small bubbles
+            ctx.fillStyle = "rgba(74,222,128,0.18)";
+            ctx.beginPath(); ctx.ellipse(x, y, 22, 13, h2 * 3, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(134,239,172,0.26)"; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(x + 6, y - 2, 4 + 2 * Math.sin(now * 0.005 + gy), 0, Math.PI * 2); ctx.stroke();
+          } else if (_si === 4) {
+            // 얼음동굴: shimmering ice crystal shard cluster
+            ctx.fillStyle = "rgba(186,230,253,0.34)";
+            ctx.beginPath(); ctx.moveTo(x, y - 18); ctx.lineTo(x + 9, y); ctx.lineTo(x, y + 7); ctx.lineTo(x - 9, y); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.1; ctx.stroke();
+            ctx.fillStyle = "rgba(125,211,252,0.22)";
+            ctx.beginPath(); ctx.moveTo(x + 12, y - 10); ctx.lineTo(x + 18, y + 2); ctx.lineTo(x + 8, y + 5); ctx.closePath(); ctx.fill();
+          } else if (_si === 5) {
+            // 오만한 탑 9층: crimson floor cracks
+            ctx.strokeStyle = "rgba(220,38,38,0.34)"; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(x - 20, y - 6); ctx.lineTo(x - 4, y + 2); ctx.lineTo(x + 12, y - 8); ctx.lineTo(x + 22, y + 8); ctx.stroke();
+          } else {
+            // 악마의 사원: glowing demonic ritual circle & lava fissure!
+            const p = 0.28 + 0.16 * Math.sin(now * 0.004 + gx + gy);
+            if (h < 0.22) {
+              ctx.strokeStyle = `rgba(239,68,68,${p})`; ctx.lineWidth = 1.8;
+              ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(x, y - 22); ctx.lineTo(x + 19, y + 11); ctx.lineTo(x - 19, y + 11); ctx.closePath(); ctx.stroke();
+            } else {
+              ctx.strokeStyle = `rgba(249,115,22,${p + 0.1})`; ctx.lineWidth = 2.4;
+              ctx.beginPath(); ctx.moveTo(x - 18, y + 6); ctx.lineTo(x - 2, y - 4); ctx.lineTo(x + 16, y + 9); ctx.stroke();
+            }
+          }
+        }
+      }
+      // Subtle floating ambient atmosphere particles (snow in Ice Cave, toxic spores, red embers!)
+      if (_si === 3 || _si === 4 || _si >= 5) {
+        const pCol = _si === 4 ? "rgba(224,242,254,0.68)" : _si === 3 ? "rgba(134,239,172,0.52)" : "rgba(251,146,60,0.62)";
+        ctx.fillStyle = pCol;
+        const t = now * 0.001;
+        for (let i = 0; i < 18; i++) {
+          const px = camX + (((i * 97.3 + (_si === 4 ? t * 22 : t * 14)) % viewW) + viewW) % viewW;
+          const py = camY + (((i * 63.7 + (_si === 4 ? t * 38 : -t * 32)) % viewH) + viewH) % viewH;
+          const pr = _si === 4 ? (1.8 + (i % 3) * 0.8) : (1.5 + (i % 2) * 1.1);
+          ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
     }
 
     // Draw big gothic maze walls in view
