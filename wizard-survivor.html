@@ -1780,7 +1780,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 257;
+  const APP_VER = 258;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5170,7 +5170,7 @@
     }
 
     // Archangel Wing HP regen (+0.05 * Lv / s, maxLv 20 = +1.00/s) & Time Slow toggle drain (-30% current HP/s)
-    if (gLv("angel_wing") > 0 && hp > 0 && hp < maxHp) {
+    if (gLv("angel_wing") > 0 && hp > 0 && hp < maxHp && invuln <= 0) {
       hp = Math.min(maxHp, hp + 0.05 * gLv("angel_wing") * dt);
     }
     const slowBtn = document.getElementById("slowToggleBtn");
