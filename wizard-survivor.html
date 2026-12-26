@@ -1173,7 +1173,7 @@
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🌳 스킬</button>
       </div>
       <div class="ng-summary-card" style="width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.42);background:rgba(19,27,44,0.92);display:flex;flex-direction:column;gap:4px;box-sizing:border-box;">
-        <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:12px;">💰 보유 골드: <span id="titleGoldAmt">0</span>G</div>
+        <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:12px;">💰 보유 골드: <span id="titleGoldAmt">0</span>G <span style="color:#64748b;margin:0 4px;">·</span> <span style="color:#f472b6;">🎫 스킨권: <span id="titleSkinTicketAmt">0</span>장</span></div>
         <div id="myWeeklyBar" style="width:100%;margin:0;padding:4px 0 0;border:none;border-top:1px solid rgba(51,65,85,0.65);background:transparent;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.3;"></div>
       </div>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
@@ -1429,7 +1429,7 @@
           : `<button type="button" data-skin-buy="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid ${tickets >= s.price ? "#e2b96f" : "#475569"};background:${tickets >= s.price ? "linear-gradient(180deg,#b45309,#78350f)" : "#1e293b"};color:${tickets >= s.price ? "#fef3c7" : "#94a3b8"};font-size:11px;font-weight:900;cursor:pointer;">🎫 ${s.price}장 구매</button>`;
       return `
         <div style="background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;">
-          <div style="font-size:12px;font-weight:900;color:#f8f3e6;">${owned ? s.name : "??? (미보유)"}</div>
+          <div style="font-size:12px;font-weight:900;color:#f8f3e6;">${s.name}</div>
           ${previewHtml}
           ${btnHtml}
         </div>
@@ -1535,7 +1535,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 203;
+  const APP_VER = 204;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2475,6 +2475,8 @@
   function syncMetaUI() {
     const tEl = document.getElementById("titleGoldAmt");
     if (tEl) tEl.textContent = meta.gold.toLocaleString();
+    const tkTitleEl = document.getElementById("titleSkinTicketAmt");
+    if (tkTitleEl) tkTitleEl.textContent = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)).toLocaleString();
     const mEl = document.getElementById("treeGoldAmt");
     if (mEl) mEl.textContent = meta.gold.toLocaleString();
     const eEl = document.getElementById("equipGoldAmt");
@@ -2501,19 +2503,23 @@
       const data = await res.json();
       if (!data || typeof data !== "object") return;
       let totalGold = 0;
+      let totalTickets = 0;
       const msgs = [];
       for (const [id, entry] of Object.entries(data)) {
         if (!entry || typeof entry !== "object") continue;
         const g = Math.max(0, Math.floor(Number(entry.gold) || 0));
-        if (g <= 0 && !entry.msg) continue;
+        const tk = Math.max(0, Math.floor(Number(entry.skinTickets) || 0));
+        if (g <= 0 && tk <= 0 && !entry.msg) continue;
         const del = await fetch(`${base}/${key}/${encodeURIComponent(id)}.json`, { method: "DELETE" });
         if (!del.ok) continue;
         totalGold += g;
+        totalTickets += tk;
         if (entry.msg) msgs.push(String(entry.msg));
       }
-      if (totalGold > 0 || msgs.length > 0) {
-        if (totalGold > 0 && typeof meta === "object" && meta) {
-          meta.gold = (Number(meta.gold) || 0) + totalGold;
+      if (totalGold > 0 || totalTickets > 0 || msgs.length > 0) {
+        if ((totalGold > 0 || totalTickets > 0) && typeof meta === "object" && meta) {
+          if (totalGold > 0) meta.gold = (Number(meta.gold) || 0) + totalGold;
+          if (totalTickets > 0) meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + totalTickets;
           if (typeof saveMetaLocal === "function") saveMetaLocal();
           if (typeof pushMetaToCloud === "function") pushMetaToCloud();
         }
@@ -2524,11 +2530,14 @@
         const ls = document.getElementById("synthResList");
         if (scr && ls) {
           if (ttl) ttl.textContent = "🎁 운영자 선물 도착!";
-          if (sm) sm.textContent = totalGold > 0 ? `+${totalGold.toLocaleString()}G 자동 지급 완료!` : "";
+          const parts = [];
+          if (totalGold > 0) parts.push(`+${totalGold.toLocaleString()}G`);
+          if (totalTickets > 0) parts.push(`스킨권 +${totalTickets.toLocaleString()}장`);
+          if (sm) sm.textContent = parts.length ? `${parts.join(" · ")} 자동 지급 완료!` : "";
           ls.innerHTML = `<div style="text-align:center;width:100%;padding:8px 6px;font-size:13px;color:#e2e8f0;line-height:1.5;font-weight:700;">${msgLine}</div>`;
           scr.classList.add("open");
         }
-        if (typeof showToast === "function") showToast(`🎁 선물 도착! +${totalGold.toLocaleString()}G`);
+        if (typeof showToast === "function") showToast(`🎁 선물 도착! ${totalTickets > 0 ? `스킨권 +${totalTickets}장` : `+${totalGold.toLocaleString()}G`}`);
       }
     } catch (e) {} finally {
       _mailChecking = false;
