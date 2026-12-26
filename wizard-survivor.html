@@ -1012,6 +1012,137 @@
   #equipScreen .res-card {
     border-color: var(--ng-gold-soft) !important;
   }
+
+    /* === 3-Reel Arcade Treasure Chest Slot Machine (v282) === */
+    .slot-cab {
+      position: relative;
+      background: linear-gradient(180deg, #1e1635 0%, #100c1e 60%, #1a122e 100%);
+      border: 2.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 12px 10px 10px;
+      box-shadow: 0 0 0 2px #451a03, 0 10px 28px rgba(0,0,0,0.68), inset 0 1px 0 rgba(254,240,138,0.35);
+      overflow: hidden;
+    }
+    .slot-cab.reach {
+      border-color: #fde047;
+      box-shadow: 0 0 0 2px #b45309, 0 0 26px rgba(253,224,71,0.55), inset 0 0 18px rgba(253,224,71,0.18);
+    }
+    .slot-cab.jackpot {
+      border-color: #fef08a;
+      animation: slotCabPulse 0.45s ease-in-out infinite alternate;
+    }
+    .slot-cab.fakeout {
+      animation: slotFakeShake 0.42s ease-in-out;
+    }
+    @keyframes slotCabPulse {
+      from { box-shadow: 0 0 0 2px #ca8a04, 0 0 24px rgba(253,224,71,0.65), inset 0 0 20px rgba(253,224,71,0.28); }
+      to   { box-shadow: 0 0 0 2px #fde047, 0 0 42px rgba(244,114,182,0.85), inset 0 0 28px rgba(254,240,138,0.45); }
+    }
+    @keyframes slotFakeShake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1deg); }
+      40% { transform: translateX(6px) rotate(1deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .slot-bulbs {
+      display: flex; justify-content: space-between; padding: 0 6px 8px;
+    }
+    .slot-bulb {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 6px #facc15;
+      animation: slotBulbBlink 0.7s infinite alternate;
+    }
+    .slot-bulb:nth-child(even) { background: #f472b6; box-shadow: 0 0 6px #ec4899; animation-delay: 0.35s; }
+    @keyframes slotBulbBlink { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
+    .slot-reels {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 8px;
+      background: #07050f;
+      border: 2px solid #78350f;
+      border-radius: 12px;
+      box-shadow: inset 0 6px 14px rgba(0,0,0,0.85);
+    }
+    .slot-payline {
+      position: absolute; left: 2px; right: 2px; top: 50%; height: 2px; margin-top: -1px;
+      background: linear-gradient(90deg, rgba(253,224,71,0.15), rgba(253,224,71,0.85), rgba(253,224,71,0.15));
+      pointer-events: none; z-index: 3;
+    }
+    .slot-reel {
+      position: relative;
+      height: 92px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #1e293b 0%, #f8fafc 16%, #ffffff 50%, #f1f5f9 84%, #1e293b 100%);
+      border: 2px solid #475569;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden;
+      transition: border-color 0.18s, box-shadow 0.18s, transform 0.12s;
+    }
+    .slot-reel::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.18) 26%, transparent 50%, rgba(0,0,0,0.42) 100%);
+    }
+    .slot-reel.spinning .slot-sym {
+      filter: blur(0.6px);
+      animation: slotSymRoll 0.11s linear infinite;
+    }
+    @keyframes slotSymRoll {
+      0% { transform: translateY(-22px) scale(0.95); opacity: 0.7; }
+      50% { transform: translateY(0px) scale(1.02); opacity: 1; }
+      100% { transform: translateY(22px) scale(0.95); opacity: 0.7; }
+    }
+    .slot-reel.stopped {
+      animation: slotReelLand 0.18s cubic-bezier(.22,1.4,.36,1);
+    }
+    @keyframes slotReelLand {
+      0% { transform: translateY(7px) scale(0.96); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .slot-reel.reach-glow {
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(253,224,71,0.85), inset 0 0 12px rgba(253,224,71,0.45);
+    }
+    .slot-reel.win-glow {
+      border-color: #facc15;
+      box-shadow: 0 0 22px rgba(250,204,21,0.95), inset 0 0 14px rgba(253,224,71,0.5);
+    }
+    .slot-reel.miss-dim {
+      opacity: 0.65;
+      filter: grayscale(0.45);
+    }
+    .slot-sym {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px;
+    }
+    .slot-sym svg { width: 52px; height: 52px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.28)); }
+    .slot-lbl {
+      font-size: 9.5px; font-weight: 900; color: #0f172a; line-height: 1;
+      background: rgba(255,255,255,0.85); padding: 1.5px 5px; border-radius: 99px;
+      white-space: nowrap;
+    }
+    .slot-status {
+      margin-top: 9px; min-height: 24px;
+      font-size: 14px; font-weight: 900; color: #fde047;
+      text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+      letter-spacing: -0.2px;
+    }
+    .slot-banner {
+      display: inline-block; padding: 3px 10px; border-radius: 99px;
+      font-size: 11px; font-weight: 900; margin-bottom: 7px;
+      letter-spacing: 0.3px;
+    }
+    .slot-hist {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px;
+    }
+    .slot-chip {
+      font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 99px;
+      background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.35); color: #e2e8f0;
+    }
 </style>
 </head>
 <body>
@@ -1822,7 +1953,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 281;
+  const APP_VER = 282;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3670,6 +3801,7 @@
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
   const TEST_VID_MODE = new URLSearchParams(location.search).get("testvid") === "1";
   const TEST_END_MODE = new URLSearchParams(location.search).get("testend") || "";
+  const TEST_CHEST_MODE = new URLSearchParams(location.search).get("testchest") === "1";
   let kingFlash = 0;
   let texts = [];   // floating text
   let nextId = 1;
@@ -4331,70 +4463,343 @@
 
   function triggerLevelUp() { triggerUpgradeModal(false); }
 
-  function openTreasureChest() {
+  // === v282: 9 Cute Cohesive Custom SVG Slot Icons (bold rounded outline + glossy highlight) ===
+  const SLOT_SYMS = {
+    book3: {
+      id: "book3", name: "스킬북", full: "스킬북 3권", prob: 30.00, col: "#60a5fa",
+      svg: `<svg viewBox="0 0 64 64"><rect x="12" y="9" width="40" height="46" rx="8" fill="#3b82f6" stroke="#1e293b" stroke-width="4"/><rect x="18" y="13" width="28" height="38" rx="4" fill="#60a5fa"/><path d="M12 43h40v4a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#e0f2fe" stroke="#1e293b" stroke-width="3"/><rect x="14" y="11" width="7" height="36" rx="3" fill="#1d4ed8"/><path d="M32 19l2.8 6.2 6.7.7-5 4.6 1.4 6.6-5.9-3.4-5.9 3.4 1.4-6.6-5-4.6 6.7-.7z" fill="#fef08a" stroke="#1e293b" stroke-width="2"/><ellipse cx="26" cy="18" rx="5" ry="2.2" fill="rgba(255,255,255,0.55)"/></svg>`
+    },
+    gbook5: {
+      id: "gbook5", name: "황금북", full: "황금 스킬북 5권", prob: 10.00, col: "#fde047",
+      svg: `<svg viewBox="0 0 64 64"><rect x="11" y="9" width="42" height="46" rx="8" fill="#f59e0b" stroke="#451a03" stroke-width="4"/><rect x="17" y="13" width="30" height="38" rx="4" fill="#fde047"/><path d="M11 43h42v4a8 8 0 0 1-8 8H19a8 8 0 0 1-8-8z" fill="#fef9c3" stroke="#451a03" stroke-width="3"/><rect x="13" y="11" width="8" height="36" rx="3" fill="#b45309"/><path d="M23 32l4-8 6 5 6-5 4 8z" fill="#ef4444" stroke="#451a03" stroke-width="2.2" stroke-linejoin="round"/><circle cx="33" cy="21" r="3" fill="#fff"/><ellipse cx="26" cy="16" rx="6" ry="2.3" fill="rgba(255,255,255,0.75)"/></svg>`
+    },
+    pot3: {
+      id: "pot3", name: "하얀물약", full: "체력 +3 회복", prob: 10.00, col: "#e2e8f0",
+      svg: `<svg viewBox="0 0 64 64"><rect x="24" y="7" width="16" height="9" rx="3" fill="#d97706" stroke="#1e293b" stroke-width="3.5"/><path d="M22 16h20v8l11 16c4 6 0 16-10 16H21c-10 0-14-10-10-16l11-16z" fill="#e0f2fe" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><path d="M15 39h34c2 6-1 13-9 13H24c-8 0-11-7-9-13z" fill="#ffffff"/><path d="M29 29h6v18h-6zM23 35h18v6H23z" fill="#ef4444" opacity="0.85"/><ellipse cx="24" cy="31" rx="3.2" ry="6" transform="rotate(-18 24 31)" fill="rgba(255,255,255,0.85)"/></svg>`
+    },
+    skin3: {
+      id: "skin3", name: "스킨권", full: "스킨권 3장", prob: 10.00, col: "#f472b6",
+      svg: `<svg viewBox="0 0 64 64"><path d="M8 20a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v7a5 5 0 0 0 0 10v7a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5v-7a5 5 0 0 0 0-10z" fill="#f472b6" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="21" width="36" height="22" rx="4" fill="#fbcfe8" stroke="#be185d" stroke-width="2" stroke-dasharray="3 2"/><path d="M32 23l2.7 5.5 6 .8-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6-.8z" fill="#fde047" stroke="#1e293b" stroke-width="2"/><ellipse cx="24" cy="18" rx="7" ry="1.8" fill="rgba(255,255,255,0.65)"/></svg>`
+    },
+    hero: {
+      id: "hero", name: "영웅템", full: "영웅 랜덤 장비", prob: 4.00, col: "#f87171",
+      svg: `<svg viewBox="0 0 64 64"><path d="M32 7l20 7v17c0 13-8.5 22-20 26C20.5 53 12 44 12 31V14z" fill="#ef4444" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><path d="M32 13l14 5v12c0 9.5-6 16.5-14 20-8-3.5-14-10.5-14-20V18z" fill="#fca5a5" opacity="0.45"/><polygon points="32,17 41,30 32,46 23,30" fill="#fee2e2" stroke="#7f1d1d" stroke-width="2.5"/><polygon points="32,17 41,30 32,30" fill="#fff"/><ellipse cx="24" cy="21" rx="4" ry="2" transform="rotate(-15 24 21)" fill="rgba(255,255,255,0.8)"/></svg>`
+    },
+    leg: {
+      id: "leg", name: "전설템", full: "전설 랜덤 장비", prob: 0.40, col: "#c084fc",
+      svg: `<svg viewBox="0 0 64 64"><polygon points="32,6 54,23 45,54 19,54 10,23" fill="#9333ea" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><polygon points="32,12 47,25 32,49 17,25" fill="#d8b4fe"/><polygon points="32,12 47,25 32,27" fill="#faf5ff"/><circle cx="32" cy="30" r="6" fill="#fde047" stroke="#581c87" stroke-width="2.5"/><ellipse cx="22" cy="20" rx="5" ry="2.2" transform="rotate(-32 22 20)" fill="rgba(255,255,255,0.85)"/></svg>`
+    },
+    myth: {
+      id: "myth", name: "신화템", full: "신화 랜덤 장비", prob: 0.05, col: "#fde047",
+      svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fef08a" opacity="0.35"/><path d="M9 46L14 19l11 11 7-18 7 18 11-11 5 27z" fill="#facc15" stroke="#451a03" stroke-width="4" stroke-linejoin="round"/><rect x="12" y="45" width="40" height="9" rx="4" fill="#f59e0b" stroke="#451a03" stroke-width="3.5"/><circle cx="32" cy="34" r="5" fill="#ef4444" stroke="#451a03" stroke-width="2"/><circle cx="20" cy="39" r="3" fill="#38bdf8"/><circle cx="44" cy="39" r="3" fill="#38bdf8"/><circle cx="32" cy="11" r="3.5" fill="#fff"/></svg>`
+    },
+    jackpot: {
+      id: "jackpot", name: "777!", full: "1,000,000G 잭팟!!", prob: 1.00, col: "#facc15",
+      svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#fef08a" stroke="#b45309" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><path d="M18 18h28v10L30 51H19l14-23H18z" fill="#fef08a" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/><ellipse cx="24" cy="16" rx="6" ry="2.5" fill="rgba(255,255,255,0.7)"/></svg>`
+    },
+    kakao: {
+      id: "kakao", name: "카카오", full: "100원 사탕 후원 당첨!", prob: 1.00, col: "#FEE500",
+      svg: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="30" rx="25" ry="20" fill="#FEE500" stroke="#3c1e1e" stroke-width="4"/><path d="M22 47l-5 10 14-8z" fill="#FEE500" stroke="#3c1e1e" stroke-width="3.5" stroke-linejoin="round"/><path d="M24 44h10v6H24z" fill="#FEE500"/><path d="M32 39c-9-6-13-11-10-16 2.5-4 8-3 10 1 2-4 7.5-5 10-1 3 5-1 10-10 16z" fill="#3c1e1e"/><ellipse cx="22" cy="19" rx="5" ry="2.2" transform="rotate(-18 22 19)" fill="rgba(255,255,255,0.75)"/></svg>`
+    },
+  };
+  const SLOT_KEYS = Object.keys(SLOT_SYMS);
+  const SLOT_TABLE = [
+    { id: "miss",    prob: 33.55 },
+    { id: "book3",   prob: 30.00 },
+    { id: "gbook5",  prob: 10.00 },
+    { id: "pot3",    prob: 10.00 },
+    { id: "skin3",   prob: 10.00 },
+    { id: "hero",    prob: 4.00  },
+    { id: "leg",     prob: 0.40  },
+    { id: "myth",    prob: 0.05  },
+    { id: "jackpot", prob: 1.00  },
+    { id: "kakao",   prob: 1.00  },
+  ];
+  function rollSlotOutcome() {
+    let r = Math.random() * 100;
+    for (const row of SLOT_TABLE) {
+      r -= row.prob;
+      if (r <= 0) return row.id;
+    }
+    return "miss";
+  }
+  function symHtml(id) {
+    const o = SLOT_SYMS[id] || SLOT_SYMS.book3;
+    return `<div class="slot-sym">${o.svg}<span class="slot-lbl" style="border:1.5px solid ${o.col};">${o.name}</span></div>`;
+  }
+  function grantRandomSlotGear(tier) {
+    const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+    const k = `${sl.id}_${tier}`;
+    meta.inv = meta.inv && typeof meta.inv === "object" ? meta.inv : {};
+    meta.inv[k] = (meta.inv[k] || 0) + 1;
+    const tObj = TU_TIERS[tier] || TU_TIERS[3];
+    return `${tObj.name} ${sl.name}`;
+  }
+  window._slotTestStats = { spins: 0, wins: 0, hist: [] };
+
+  function openTreasureChest(forceId = null, forceFake = false) {
     mode = "level";
-    const r = Math.random();
-    // 50% 일반 (+1), 35% 희귀 (+3), 15% 대박 (+5 & 조각 +100)!
-    const tier = r < 0.50 ? { name: "일반", count: 1, frags: 0, col: "#e2e8f0" }
-               : r < 0.85 ? { name: "희귀", count: 3, frags: 0, col: "#60a5fa" }
-               :            { name: "대박!!", count: 5, frags: 100, col: "#fde047" };
+    const outcome = forceId || rollSlotOutcome();
+    const isWin = outcome !== "miss";
+    const isBigWin = ["gbook5", "hero", "leg", "myth", "jackpot", "kakao"].includes(outcome);
+    const doFakeout = isWin && (forceFake || (isBigWin && Math.random() < 0.65) || (outcome === "skin3" && Math.random() < 0.35));
+    let r1, r2, r3, fakeR3 = null;
+    if (isWin) {
+      r1 = r2 = r3 = outcome;
+      if (doFakeout) {
+        const others = SLOT_KEYS.filter(k => k !== outcome);
+        fakeR3 = others[Math.floor(Math.random() * others.length)];
+      }
+    } else {
+      const isReachMiss = Math.random() < 0.55;
+      r1 = SLOT_KEYS[Math.floor(Math.random() * SLOT_KEYS.length)];
+      if (isReachMiss) {
+        r2 = r1;
+        const others = SLOT_KEYS.filter(k => k !== r1);
+        r3 = others[Math.floor(Math.random() * others.length)];
+      } else {
+        const others = SLOT_KEYS.filter(k => k !== r1);
+        r2 = others[Math.floor(Math.random() * others.length)];
+        r3 = SLOT_KEYS[Math.floor(Math.random() * SLOT_KEYS.length)];
+      }
+    }
+    const isReach = (r1 === r2);
+
     const lvScreen = document.getElementById("levelScreen");
     const heading = document.getElementById("lvHeading");
     const wrap = document.getElementById("choicesWrap");
-    heading.textContent = "보물상자 개봉 중...";
-    wrap.innerHTML = `<div style="text-align:center;padding:18px 8px;">
-      <img src="./assets/ws/chest.png" alt="보물상자" style="width:68px;height:74px;image-rendering:pixelated;filter:drop-shadow(0 0 12px rgba(253,224,71,0.75));" />
-      <div id="chestSpinTxt" style="margin-top:10px;font-size:18px;font-weight:900;color:#fde047;">두구두구...</div>
-    </div>`;
+    heading.textContent = TEST_CHEST_MODE ? `🎰 슬롯 테스트 (#${window._slotTestStats.spins + 1}회)` : "🎰 보물상자 슬롯!";
+    wrap.innerHTML = `
+      <div class="slot-cab" id="slotCab">
+        <div class="slot-bulbs">${'<span class="slot-bulb"></span>'.repeat(11)}</div>
+        <div style="text-align:center;"><span class="slot-banner" id="slotBanner" style="background:rgba(250,204,21,0.18);color:#fde047;border:1px solid rgba(253,224,71,0.45);">SPINNING!</span></div>
+        <div class="slot-reels">
+          <div class="slot-payline"></div>
+          <div class="slot-reel spinning" id="sReel0">${symHtml(SLOT_KEYS[0])}</div>
+          <div class="slot-reel spinning" id="sReel1">${symHtml(SLOT_KEYS[2])}</div>
+          <div class="slot-reel spinning" id="sReel2">${symHtml(SLOT_KEYS[4])}</div>
+        </div>
+        <div class="slot-status" id="slotStatus">휘리릭~ 두구두구두구...</div>
+        <div id="slotActions" style="margin-top:8px;"></div>
+        ${TEST_CHEST_MODE ? `<div class="slot-hist" id="slotHist"></div>` : ""}
+      </div>
+    `;
     lvScreen.classList.add("open");
-    const labels = [
-      { txt: "일반 · 스킬 +1", col: "#e2e8f0" },
-      { txt: "희귀 · 스킬 +3", col: "#60a5fa" },
-      { txt: "대박!! · 스킬 +5 + 조각 100", col: "#fde047" },
-    ];
-    const delays = [65, 65, 70, 75, 85, 95, 110, 130, 155, 190, 235, 290, 360, 460, 620];
-    let step = 0;
-    const tick = () => {
-      const el = document.getElementById("chestSpinTxt");
-      const cur = labels[step % labels.length];
-      if (el) {
-        el.textContent = cur.txt;
-        el.style.color = cur.col;
-      }
-      sfx.whip();
-      step++;
-      if (step < delays.length) {
-        setTimeout(tick, delays[step]);
-      } else {
-        // Dramatic half-second suspense pause right before revealing the actual tier!
-        if (el) {
-          el.textContent = "...!";
-          el.style.color = tier.col;
+
+    const renderHist = () => {
+      const hEl = document.getElementById("slotHist");
+      if (!hEl) return;
+      hEl.innerHTML = window._slotTestStats.hist.slice(0, 7).map(h =>
+        `<span class="slot-chip" style="border-color:${h.col}55;color:${h.col};">${h.txt}</span>`
+      ).join("");
+    };
+    renderHist();
+
+    const reels = [0, 1, 2].map(i => document.getElementById(`sReel${i}`));
+    const cab = document.getElementById("slotCab");
+    const banner = document.getElementById("slotBanner");
+    const status = document.getElementById("slotStatus");
+    const stopped = [false, false, false];
+    let tickIdx = 0;
+
+    const spinTimer = setInterval(() => {
+      tickIdx++;
+      for (let i = 0; i < 3; i++) {
+        if (!stopped[i] && reels[i]) {
+          const rk = SLOT_KEYS[(tickIdx + i * 3 + Math.floor(Math.random() * 2)) % SLOT_KEYS.length];
+          reels[i].innerHTML = symHtml(rk);
         }
-        setTimeout(() => {
-          pendingSkillBooks += tier.count;
-          if (tier.frags > 0) talismanFrags += tier.frags;
-          if (tier.count >= 5) { sfx.clear(); shake = Math.max(shake, 14); } else sfx.taliOk();
-          syncHUD();
-          heading.textContent = `보물상자 · ${tier.name}`;
-          wrap.innerHTML = `<div style="text-align:center;padding:10px 8px 6px;">
-            <img src="./assets/ws/chest.png" alt="보물상자" style="width:64px;height:70px;image-rendering:pixelated;filter:drop-shadow(0 0 18px ${tier.col});" />
-            <div style="margin:8px 0 6px;font-size:19px;font-weight:900;color:${tier.col};">스킬북 ${tier.count}권 획득!${tier.frags ? ` + 조각 ${tier.frags}` : ""}</div>
-            <div style="font-size:11.5px;color:#e2e8f0;line-height:1.6;margin-bottom:10px;">확인 후 원하는 스킬을 직접 ${tier.count}번 선택합니다!</div>
-            <button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">스킬 선택하기</button>
-          </div>`;
-          document.getElementById("chestOkBtn").addEventListener("click", () => {
-            lvScreen.classList.remove("open");
-            mode = "play";
-            syncHUD();
-            if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
-            else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
-            else mode = "play";
-          });
-        }, 420);
+      }
+      if (tickIdx % 2 === 0) sfx.whip();
+    }, 68);
+
+    const finishReveal = () => {
+      clearInterval(spinTimer);
+      let resTitle = "", resSub = "", resCol = "#94a3b8", isJackpotStyle = false, chipTxt = "꽝";
+      if (!isWin) {
+        cab?.classList.remove("reach");
+        reels.forEach(el => el?.classList.add("miss-dim"));
+        if (banner) { banner.textContent = "MISS..."; banner.style.color = "#cbd5e1"; banner.style.background = "rgba(100,116,139,0.25)"; banner.style.borderColor = "rgba(148,163,184,0.4)"; }
+        resTitle = isReach ? "아깝다... 1칸 빗나감! 꽝!" : "아쉽게 꽝!";
+        resSub = "다음 보물상자에서 다시 노려보세요!";
+        resCol = "#94a3b8";
+        chipTxt = isReach ? "리치꽝" : "꽝";
+        sfx.hurt();
+      } else {
+        const sym = SLOT_SYMS[outcome];
+        resCol = sym.col;
+        chipTxt = sym.name;
+        isJackpotStyle = isBigWin;
+        cab?.classList.add("jackpot");
+        reels.forEach(el => { el?.classList.remove("reach-glow"); el?.classList.add("win-glow"); });
+        if (banner) {
+          banner.textContent = outcome === "jackpot" ? "🔥 777 JACKPOT!! 🔥" : outcome === "myth" ? "👑 MYTHIC WIN!! 👑" : outcome === "kakao" ? "💛 SPECIAL!! 💛" : (doFakeout ? "⚡ 반전 당첨!! ⚡" : "🎉 WIN!! 🎉");
+          banner.style.color = "#0f172a"; banner.style.background = sym.col; banner.style.borderColor = "#fff";
+        }
+        if (outcome === "book3") {
+          if (!TEST_CHEST_MODE) pendingSkillBooks += 3;
+          resTitle = "📘 스킬북 3권 당첨!";
+          resSub = "확인 후 원하는 스킬을 3번 선택합니다!";
+          sfx.taliOk();
+        } else if (outcome === "gbook5") {
+          if (!TEST_CHEST_MODE) pendingSkillBooks += 5;
+          resTitle = "📒 황금 스킬북 5권 대박!!";
+          resSub = "확인 후 원하는 스킬을 5번 선택합니다!";
+          sfx.clear(); shake = Math.max(shake, 14);
+        } else if (outcome === "pot3") {
+          if (!TEST_CHEST_MODE) hp = Math.min(maxHp, hp + 3);
+          resTitle = "🧪 하얀 물약 ×3 당첨!";
+          resSub = "체력을 즉시 +3 회복했습니다!";
+          sfx.taliOk();
+        } else if (outcome === "skin3") {
+          if (!TEST_CHEST_MODE) {
+            meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + 3;
+            saveMetaLocal(); pushMetaToCloud();
+          }
+          resTitle = "🎟️ 스킨권 3장 당첨!";
+          resSub = "스킨 상점에서 바로 사용할 수 있어요!";
+          sfx.clear();
+        } else if (outcome === "hero" || outcome === "leg" || outcome === "myth") {
+          const tierNum = outcome === "hero" ? 3 : outcome === "leg" ? 4 : 5;
+          const gotName = TEST_CHEST_MODE ? `${TU_TIERS[tierNum].name} 랜덤 장비` : grantRandomSlotGear(tierNum);
+          if (!TEST_CHEST_MODE) { saveMetaLocal(); pushMetaToCloud(); }
+          resTitle = `✨ ${gotName} 당첨!!`;
+          resSub = "장비창 인벤토리에 지급되었습니다!";
+          sfx.clear(); shake = Math.max(shake, tierNum === 5 ? 18 : 12);
+        } else if (outcome === "jackpot") {
+          if (!TEST_CHEST_MODE) {
+            meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + 1000000;
+            saveMetaLocal(); pushMetaToCloud();
+          }
+          resTitle = "7️⃣ 777 잭팟!! +1,000,000G!!";
+          resSub = "축하합니다! 전설의 백만 골드 당첨!";
+          sfx.clear(); shake = Math.max(shake, 22);
+        } else if (outcome === "kakao") {
+          resTitle = "💛 제작자에게 100원 사탕 후원 당첨!";
+          resSub = "영광의 당첨! 부담 없이 패스해도 스킬북 1권 드려요 🙂";
+          sfx.clear(); shake = Math.max(shake, 14);
+        }
+      }
+
+      if (TEST_CHEST_MODE) {
+        window._slotTestStats.spins++;
+        if (isWin) window._slotTestStats.wins++;
+        window._slotTestStats.hist.unshift({ txt: doFakeout ? `반전·${chipTxt}` : chipTxt, col: isWin ? resCol : "#94a3b8" });
+        if (window._slotTestStats.hist.length > 10) window._slotTestStats.hist.pop();
+        renderHist();
+      }
+      heading.textContent = TEST_CHEST_MODE
+        ? `🎰 테스트 (${window._slotTestStats.spins}회 · 당첨 ${window._slotTestStats.wins})`
+        : (isWin ? `보물상자 · ${SLOT_SYMS[outcome].name}` : "보물상자 · 꽝");
+
+      if (status) {
+        status.innerHTML = `<div style="color:${resCol};font-size:${isJackpotStyle ? 16 : 14.5}px;">${resTitle}</div><div style="font-size:11px;color:#cbd5e1;font-weight:700;margin-top:3px;">${resSub}</div>`;
+      }
+      syncHUD();
+
+      const act = document.getElementById("slotActions");
+      if (!act) return;
+      if (TEST_CHEST_MODE) {
+        const kakaoBtn = outcome === "kakao"
+          ? `<a href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" class="play-btn" style="display:block;width:100%;text-align:center;text-decoration:none;background:linear-gradient(180deg,#FEE500,#facc15);color:#3c1e1e;margin-bottom:6px;">🍬 100원 사탕 후원하기</a>`
+          : "";
+        act.innerHTML = `
+          ${kakaoBtn}
+          <button class="play-btn" id="slotSpinAgainBtn" type="button" style="width:100%;margin-bottom:6px;">🔁 다시 돌리기</button>
+          <div style="display:flex;gap:6px;">
+            <button class="ghost-btn" id="slotFakeTestBtn" type="button" style="flex:1;padding:7px 4px;font-size:10.5px;">⚡ 대박 반전 보기</button>
+            <button class="ghost-btn" id="slotBackBtn" type="button" style="flex:1;padding:7px 4px;font-size:10.5px;">← 본게임</button>
+          </div>
+        `;
+        document.getElementById("slotSpinAgainBtn")?.addEventListener("click", () => openTreasureChest());
+        document.getElementById("slotFakeTestBtn")?.addEventListener("click", () => {
+          const picks = ["jackpot", "myth", "leg", "kakao", "gbook5"];
+          openTreasureChest(picks[Math.floor(Math.random() * picks.length)], true);
+        });
+        document.getElementById("slotBackBtn")?.addEventListener("click", () => {
+          location.href = location.pathname;
+        });
+        return;
+      }
+
+      if (outcome === "kakao") {
+        act.innerHTML = `
+          <a id="slotKakaoGoBtn" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" class="play-btn" style="display:block;width:100%;text-align:center;text-decoration:none;background:linear-gradient(180deg,#FEE500,#facc15);color:#3c1e1e;margin-bottom:6px;">🍬 100원 사탕 후원하기</a>
+          <button class="ghost-btn" id="slotKakaoSkipBtn" type="button" style="width:100%;padding:9px;font-size:12px;">괜찮아요 (스킬북 1권)</button>
+        `;
+        const closeWithOneBook = () => {
+          pendingSkillBooks += 1;
+          lvScreen.classList.remove("open");
+          mode = "play"; syncHUD();
+          if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
+          else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
+        };
+        document.getElementById("slotKakaoGoBtn")?.addEventListener("click", () => setTimeout(closeWithOneBook, 80));
+        document.getElementById("slotKakaoSkipBtn")?.addEventListener("click", closeWithOneBook);
+      } else {
+        act.innerHTML = `<button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">확인</button>`;
+        document.getElementById("chestOkBtn")?.addEventListener("click", () => {
+          lvScreen.classList.remove("open");
+          mode = "play"; syncHUD();
+          if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
+          else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
+        });
       }
     };
-    setTimeout(tick, delays[0]);
+
+    const stopReel = (idx, symId) => {
+      stopped[idx] = true;
+      if (reels[idx]) {
+        reels[idx].classList.remove("spinning");
+        reels[idx].classList.remove("stopped");
+        void reels[idx].offsetWidth;
+        reels[idx].classList.add("stopped");
+        reels[idx].innerHTML = symHtml(symId);
+      }
+      sfx.taliOk();
+    };
+
+    setTimeout(() => stopReel(0, r1), 650);
+    setTimeout(() => {
+      stopReel(1, r2);
+      if (isReach) {
+        cab?.classList.add("reach");
+        reels[2]?.classList.add("reach-glow");
+        if (banner) { banner.textContent = "⚡ REACH!! 리치!! ⚡"; banner.style.color = "#0f172a"; banner.style.background = "#fde047"; }
+        if (status) status.innerHTML = `<span style="color:#fde047;">2개 일치! 마지막 한 칸...!!</span>`;
+      }
+    }, 1250);
+
+    const r3StopAt = isReach ? 2350 : 1780;
+    setTimeout(() => {
+      if (doFakeout) {
+        stopReel(2, fakeR3);
+        cab?.classList.remove("reach");
+        reels[2]?.classList.remove("reach-glow");
+        reels[2]?.classList.add("miss-dim");
+        if (banner) { banner.textContent = "MISS...?"; banner.style.color = "#cbd5e1"; banner.style.background = "rgba(100,116,139,0.28)"; }
+        if (status) status.innerHTML = `<span style="color:#94a3b8;">아... 꽝인가...?</span>`;
+        sfx.hurt();
+        setTimeout(() => {
+          if (banner) { banner.textContent = "⚡ 잠깐!! 한 칸 더!! ⚡"; banner.style.color = "#0f172a"; banner.style.background = "#f472b6"; }
+          if (status) status.innerHTML = `<span style="color:#fde047;">어어?! 다시 돌아간다!!</span>`;
+          cab?.classList.add("fakeout");
+          cab?.classList.add("reach");
+          reels[2]?.classList.remove("miss-dim");
+          reels[2]?.classList.add("reach-glow");
+          reels[2]?.classList.add("spinning");
+          stopped[2] = false;
+          sfx.lvup();
+          setTimeout(() => {
+            stopReel(2, r3);
+            finishReveal();
+          }, 920);
+        }, 780);
+      } else {
+        stopReel(2, r3);
+        finishReveal();
+      }
+    }, r3StopAt);
   }
   function showBossRewardModal() {
     mode = "level";
@@ -7758,6 +8163,9 @@
   });
 
   requestAnimationFrame(loop);
+  if (TEST_CHEST_MODE) {
+    setTimeout(() => openTreasureChest(), 180);
+  }
 })();
 </script>
 </body>
