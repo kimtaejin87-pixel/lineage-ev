@@ -1234,7 +1234,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(244,114,182,0.5);background:rgba(19,27,44,0.92);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fce7f3;margin-bottom:4px;"><span>스킨 상점 &amp; 최적화 업데이트</span><span style="color:#f472b6;font-size:10.5px;">2026-12-26</span></div>
-          <div style="color:#e2e8f0;">• 캐릭터 스킨 상점 및 스킨권 시스템 추가 (플레이 시간 비례 지급)<br>• 신규 코스튬 추가: 산타 복장 3종 · 파자마 3종 (외형 전용)<br>• 캐릭터 선택·순위표 표기를 특수스킬명으로 통일<br>• 저체력 구간 및 모바일 프레임 저하(렉) 개선</div>
+          <div style="color:#e2e8f0;">• 캐릭터 스킨 상점 및 스킨권 시스템 추가 (플레이 시간 비례 지급)<br>• 신규 코스튬 추가: 산타 복장 3종 · 파자마 3종 · 교복 3종 (외형 전용)<br>• 캐릭터 선택·순위표 표기를 특수스킬명으로 통일<br>• 저체력 구간 및 모바일 프레임 저하(렉) 개선</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(226,185,111,0.5);background:rgba(19,27,44,0.92);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#f8f3e6;margin-bottom:4px;"><span>편의 · 랭킹 · UI 리뉴얼</span><span style="color:#e2b96f;font-size:10.5px;">2026-12-26</span></div>
@@ -1371,16 +1371,19 @@
       { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=2" },
       { id: "santa",   name: "산타 복장",   price: 5,  idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=1" },
       { id: "pajama",  name: "별빛 파자마", price: 10, idle: "wizPajamaIdle",cast: "wizPajamaCast",img: "./assets/ws/wiz_pajama_idle.png?v=1" },
+      { id: "school",  name: "블레이저 교복", price: 10, idle: "wizSchoolIdle", cast: "wizSchoolCast", img: "./assets/ws/wiz_school_idle.png?v=1" },
     ],
     kwon: [
       { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=2" },
       { id: "santa",   name: "산타 복장",   price: 5,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=1" },
       { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=1" },
+      { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=1" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
       { id: "santa",   name: "산타 복장",     price: 5,  idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=1" },
       { id: "pajama",  name: "곰돌이 파자마", price: 10, idle: "aePajamaIdle",cast: "aePajamaCast",img: "./assets/ws/ae_pajama_idle.png?v=1" },
+      { id: "school",  name: "꼬마 학생복",   price: 10, idle: "aeSchoolIdle", cast: "aeSchoolCast", img: "./assets/ws/ae_school_idle.png?v=1" },
     ],
   };
   let selectedCharId = "lib";
@@ -1519,18 +1522,24 @@
     wizSantaCast: "./assets/ws/wiz_santa_cast.png?v=1",
     wizPajamaIdle: "./assets/ws/wiz_pajama_idle.png?v=1",
     wizPajamaCast: "./assets/ws/wiz_pajama_cast.png?v=1",
+    wizSchoolIdle: "./assets/ws/wiz_school_idle.png?v=1",
+    wizSchoolCast: "./assets/ws/wiz_school_cast.png?v=1",
     kwonIdle: "./assets/ws/kwon_idle.png?v=2",
     kwonCast: "./assets/ws/kwon_cast.png?v=2",
     kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=1",
     kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=1",
     kwonPajamaIdle: "./assets/ws/kwon_pajama_idle.png?v=1",
     kwonPajamaCast: "./assets/ws/kwon_pajama_cast.png?v=1",
+    kwonSchoolIdle: "./assets/ws/kwon_school_idle.png?v=1",
+    kwonSchoolCast: "./assets/ws/kwon_school_cast.png?v=1",
     aeIdle: "./assets/ws/ae_idle.png?v=1",
     aeCast: "./assets/ws/ae_cast.png?v=1",
     aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=1",
     aeSantaCast: "./assets/ws/ae_santa_cast.png?v=1",
     aePajamaIdle: "./assets/ws/ae_pajama_idle.png?v=1",
     aePajamaCast: "./assets/ws/ae_pajama_cast.png?v=1",
+    aeSchoolIdle: "./assets/ws/ae_school_idle.png?v=1",
+    aeSchoolCast: "./assets/ws/ae_school_cast.png?v=1",
     skel: "./assets/ws/skel.png",
     zombie: "./assets/ws/zombie.png",
     ghost: "./assets/ws/ghost.png",
@@ -1552,7 +1561,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 208;
+  const APP_VER = 209;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
