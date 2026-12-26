@@ -861,6 +861,149 @@
     border-color: #c084fc; background: rgba(88, 28, 135, 0.72); color: #f3e8ff;
   }
   .eq-act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ===== v198 Unified Dark Navy + Warm Antique Gold Theme ===== */
+  :root {
+    --ng-bg: #0e1523;
+    --ng-card: rgba(19, 27, 44, 0.94);
+    --ng-card-deep: rgba(12, 18, 30, 0.92);
+    --ng-btn: linear-gradient(180deg, #1f2b42 0%, #151e30 100%);
+    --ng-btn-hover: linear-gradient(180deg, #273552 0%, #1a253b 100%);
+    --ng-gold: #e2b96f;
+    --ng-gold-soft: rgba(226, 185, 111, 0.42);
+    --ng-gold-line: rgba(226, 185, 111, 0.28);
+    --ng-cream: #f8f3e6;
+    --ng-muted: #b8ad96;
+  }
+  #titleScreen .title-card {
+    background: linear-gradient(180deg, rgba(20, 29, 46, 0.97) 0%, rgba(12, 18, 30, 0.98) 100%) !important;
+    border: 1.5px solid var(--ng-gold-soft) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(248, 243, 230, 0.08) !important;
+  }
+  #titleScreen .title-sub {
+    color: var(--ng-gold) !important;
+    letter-spacing: 2px !important;
+    opacity: 0.9 !important;
+  }
+  #titleScreen .title-logo {
+    color: var(--ng-cream) !important;
+    text-shadow: 0 2px 0 #5b4118, 0 4px 16px rgba(226, 185, 111, 0.28) !important;
+  }
+  #titleScreen #playCountTxt {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--ng-gold-line);
+    background: var(--ng-card-deep);
+    color: #f3d89c !important;
+    font-size: 10.5px !important;
+    margin: 2px 0 4px !important;
+  }
+  #titleScreen #livePlayersBox {
+    color: #93c5aa !important;
+  }
+  #titleScreen .char-card {
+    background: linear-gradient(180deg, #1b263b 0%, #111929 100%) !important;
+    border: 1.5px solid var(--ng-gold-line) !important;
+    border-radius: 12px !important;
+    color: var(--ng-cream) !important;
+    box-shadow: none !important;
+  }
+  #titleScreen .char-card.sel {
+    border-color: var(--ng-gold) !important;
+    background: linear-gradient(180deg, #273247 0%, #182133 100%) !important;
+    box-shadow: 0 0 0 1px rgba(226, 185, 111, 0.45), 0 0 16px rgba(226, 185, 111, 0.28) !important;
+  }
+  #titleScreen .char-name { color: var(--ng-cream) !important; }
+  #titleScreen .char-spec, #titleScreen .char-skill { color: var(--ng-muted) !important; }
+  #titleScreen .nick-input,
+  #titleScreen .pin-input,
+  #titleScreen #chatInput {
+    background: var(--ng-card-deep) !important;
+    border: 1px solid var(--ng-gold-line) !important;
+    border-radius: 9px !important;
+    color: var(--ng-cream) !important;
+  }
+  #titleScreen .nick-input::placeholder,
+  #titleScreen .pin-input::placeholder,
+  #titleScreen #chatInput::placeholder {
+    color: #7c7566 !important;
+  }
+  /* Primary CTA — the ONLY bold accent button */
+  #titleScreen #startBtn {
+    background: linear-gradient(180deg, #189e72 0%, #0d6f50 100%) !important;
+    border: 1.5px solid var(--ng-gold) !important;
+    border-radius: 12px !important;
+    color: #fffdf7 !important;
+    box-shadow: 0 4px 0 #074432, 0 8px 20px rgba(16, 150, 108, 0.28) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+  }
+  /* Unified secondary buttons (장비 / 스킬 / 한줄평 / 패치 / 불러오기 / 전송) */
+  #titleScreen .tree-open-btn,
+  #titleScreen .equip-open-btn,
+  #titleScreen .load-pin-btn,
+  #titleScreen #chatSendBtn,
+  #titleScreen #openFbBtn,
+  #titleScreen #openPatchBtn {
+    background: var(--ng-btn) !important;
+    border: 1px solid var(--ng-gold-soft) !important;
+    border-radius: 10px !important;
+    color: var(--ng-cream) !important;
+    box-shadow: inset 0 1px 0 rgba(248, 243, 230, 0.06) !important;
+    text-shadow: none !important;
+  }
+  #titleScreen .tree-open-btn:active,
+  #titleScreen .load-pin-btn:active,
+  #titleScreen #chatSendBtn:active {
+    background: var(--ng-btn-hover) !important;
+  }
+  /* Unified info, leaderboard & chat boxes */
+  #titleScreen .rank-box,
+  #titleScreen .ng-summary-card {
+    background: var(--ng-card) !important;
+    border: 1px solid var(--ng-gold-soft) !important;
+    border-radius: 12px !important;
+  }
+  #titleScreen .rank-title {
+    color: var(--ng-gold) !important;
+    font-weight: 900 !important;
+  }
+  #titleScreen .meta-gold-banner {
+    color: #f3d89c !important;
+  }
+  #titleScreen #myWeeklyBar {
+    border-top-color: var(--ng-gold-line) !important;
+    color: #dfd6c1 !important;
+  }
+  #titleScreen #chatList {
+    background: var(--ng-card-deep) !important;
+    border: 1px solid var(--ng-gold-line) !important;
+    border-radius: 9px !important;
+  }
+  #titleScreen #chatOnlineCnt {
+    color: #93c5aa !important;
+  }
+  #titleScreen .ng-support-btn {
+    background: var(--ng-btn) !important;
+    border: 1px solid var(--ng-gold-line) !important;
+    border-radius: 10px !important;
+    color: #efe6d1 !important;
+  }
+  #titleScreen .ng-support-btn .ng-support-sub {
+    color: var(--ng-muted) !important;
+  }
+  #titleScreen .title-hint {
+    color: #8c8474 !important;
+  }
+  #titleScreen .rank-row {
+    border-bottom-color: rgba(226, 185, 111, 0.12) !important;
+  }
+  #patchScreen .title-card,
+  #treeScreen .res-card,
+  #equipScreen .res-card {
+    border-color: var(--ng-gold-soft) !important;
+  }
 </style>
 </head>
 <body>
@@ -1030,7 +1173,7 @@
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🎒 장비</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🌳 스킬</button>
       </div>
-      <div style="width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid #334155;background:rgba(15,23,42,0.88);display:flex;flex-direction:column;gap:4px;box-sizing:border-box;">
+      <div class="ng-summary-card" style="width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.42);background:rgba(19,27,44,0.92);display:flex;flex-direction:column;gap:4px;box-sizing:border-box;">
         <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:12px;">💰 보유 골드: <span id="titleGoldAmt">0</span>G</div>
         <div id="myWeeklyBar" style="width:100%;margin:0;padding:4px 0 0;border:none;border-top:1px solid rgba(51,65,85,0.65);background:transparent;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.3;"></div>
       </div>
@@ -1058,11 +1201,11 @@
           <button id="chatSendBtn" type="button" style="font:inherit;padding:0 12px;border-radius:7px;border:1px solid #34d399;background:#059669;color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;flex-shrink:0;">전송</button>
         </div>
       </div>
-      <a href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(254,229,0,0.55);background:rgba(254,229,0,0.10);color:#fef08a;font-size:11px;font-weight:800;text-decoration:none;box-sizing:border-box;text-align:center;">
-        <span style="font-size:10px;font-weight:700;color:#e2e8f0;opacity:0.9;">정식 출시 준비 중 · 작은 응원이 큰 힘이 됩니다</span>
+      <a class="ng-support-btn" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:11px;font-weight:800;text-decoration:none;box-sizing:border-box;text-align:center;">
+        <span class="ng-support-sub" style="font-size:10px;font-weight:700;color:#b8ad96;opacity:0.95;">정식 출시 준비 중 · 작은 응원이 큰 힘이 됩니다</span>
         <span>🍬 개발자에게 사탕 100원 사주기 (카카오페이)</span>
       </a>
-      <a href="https://link.coupang.com/a/jMItV0qNxY" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(251,146,60,0.65);background:rgba(249,115,22,0.12);color:#fed7aa;font-size:11.5px;font-weight:900;text-decoration:none;box-sizing:border-box;">
+      <a class="ng-support-btn" href="https://link.coupang.com/a/jMItV0qNxY" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:11.5px;font-weight:900;text-decoration:none;box-sizing:border-box;">
         <span>🛒 쿠팡으로 장보고 개발자 응원해주기</span>
       </a>
       <div style="font-size:9px;color:#64748b;text-align:center;line-height:1.3;margin-top:2px;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
@@ -1076,9 +1219,9 @@
       <button id="closePatchBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#e9d5ff;text-align:center;">📋 패치노트</div>
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
-        <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(56,189,248,0.55);background:rgba(15,23,42,0.92);">
-          <div style="display:flex;justify-content:space-between;font-weight:900;color:#e0f2fe;margin-bottom:4px;"><span>편의 · 랭킹 업데이트</span><span style="color:#38bdf8;font-size:10.5px;">2026-12-26</span></div>
-          <div style="color:#cbd5e1;">• 모바일 화면 시야 소폭 확장 (회피 쾌적도 개선)<br>• 순위표 💰 부자 랭킹 탭 추가<br>• 운영자 선물 자동 우편함 기능 추가<br>• 첫 한줄평 작성 보상 상향<br>• 스킬트리 최대 체력 비용 조정 · 대마법사의 반향 효과 개편</div>
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(226,185,111,0.5);background:rgba(19,27,44,0.92);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#f8f3e6;margin-bottom:4px;"><span>편의 · 랭킹 · UI 리뉴얼</span><span style="color:#e2b96f;font-size:10.5px;">2026-12-26</span></div>
+          <div style="color:#d8cfb8;">• 전체 타이틀 UI 통일감 개편 (다크 네이비 &amp; 골드)<br>• 모바일 화면 시야 소폭 확장 (회피 쾌적도 개선)<br>• 순위표 💰 부자 랭킹 탭 추가<br>• 운영자 선물 자동 우편함 기능 추가<br>• 첫 한줄평 작성 보상 상향<br>• 스킬트리 최대 체력 비용 조정 · 대마법사의 반향 효과 개편</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(192,132,252,0.45);background:rgba(15,23,42,0.92);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#f3e8ff;margin-bottom:4px;"><span>밸런스 업데이트</span><span style="color:#c084fc;font-size:10.5px;">2026-12-26</span></div>
@@ -1257,7 +1400,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 197;
+  const APP_VER = 198;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -1745,8 +1888,9 @@
     const mode = window._rankMode || "main";
     document.querySelectorAll("[data-rank-tabs] button[data-rm]").forEach(btn => {
       const active = btn.getAttribute("data-rm") === mode;
-      btn.style.borderColor = active ? "#38bdf8" : "#334155";
-      btn.style.background = active ? "#0369a1" : "#1e293b";
+      btn.style.borderColor = active ? "#e2b96f" : "rgba(226,185,111,0.28)";
+      btn.style.background = active ? "#3d2f18" : "#172033";
+      btn.style.color = active ? "#fef3c7" : "#d8cfb8";
       btn.style.color = active ? "#fff" : "#cbd5e1";
     });
     const el = document.getElementById(id);
