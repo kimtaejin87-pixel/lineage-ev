@@ -1212,6 +1212,16 @@
     </div>
   </div>
 
+  <!-- Skin Shop / Select Modal -->
+  <div class="overlay" id="skinScreen" style="z-index:93;">
+    <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:10px;padding:16px 14px;">
+      <button id="closeSkinBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;" id="skinModalTitle">👗 스킨 선택</div>
+      <div style="text-align:center;font-size:12px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.35);border-radius:9px;padding:6px 10px;">보유 스킨권: <span id="skinTicketAmt" style="color:#fde047;font-size:13.5px;">0</span>장 <span style="color:#94a3b8;font-size:10.5px;">(5분당 1장 지급)</span></div>
+      <div id="skinGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <!-- Patch Notes Modal -->
   <div class="overlay" id="patchScreen" style="z-index:92;">
     <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
@@ -1299,6 +1309,7 @@
         <div class="res-stat"><span>처치 수</span><strong id="resKills">0</strong></div>
         <div class="res-stat"><span>최종 레벨</span><strong id="resLv">LV.1</strong></div>
         <div class="res-stat"><span>획득 골드</span><strong id="resGold" style="color:#fde047;">+0G</strong></div>
+        <div class="res-stat" style="grid-column:span 2;padding:5px 8px;"><span>획득 스킨권 (5분당 1장)</span><strong id="resTickets" style="color:#f472b6;">+0장</strong></div>
       </div>
       <div class="rank-box">
         <div class="rank-title" data-weekly-title="1">순위표 TOP 100 (12/20~12/26)</div>
@@ -1341,28 +1352,141 @@
   window.addEventListener("resize", resize);
   resize();
 
-  // 3 Playable Characters
+  // 3 Playable Characters + Skins (purely cosmetic)
   const CHARS = [
     { id: "lib",  name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, img: "./assets/ws/ae_idle.png?v=1" },
   ];
+  const SKINS = {
+    lib: [
+      { id: "default", name: "기본 스킨", price: 0, idle: "wizIdle", cast: "wizCast", img: "./assets/ws/wiz_idle.png?v=2" },
+      { id: "santa",   name: "산타 복장", price: 5, idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=1" },
+    ],
+    kwon: [
+      { id: "default", name: "기본 스킨", price: 0, idle: "kwonIdle", cast: "kwonCast", img: "./assets/ws/kwon_idle.png?v=2" },
+      { id: "santa",   name: "산타 복장", price: 5, idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=1" },
+    ],
+    ae: [
+      { id: "default", name: "기본 스킨", price: 0, idle: "aeIdle", cast: "aeCast", img: "./assets/ws/ae_idle.png?v=1" },
+      { id: "santa",   name: "산타 복장", price: 5, idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=1" },
+    ],
+  };
   let selectedCharId = "lib";
+  let skinModalCharId = "lib";
   const curChar = () => CHARS.find(c => c.id === selectedCharId) || CHARS[0];
+  function getEquippedSkinId(cid) {
+    const eq = (typeof meta === "object" && meta && meta.equippedSkins && meta.equippedSkins[cid]) || "default";
+    return (SKINS[cid] && SKINS[cid].some(s => s.id === eq)) ? eq : "default";
+  }
+  function isSkinOwned(cid, sid) {
+    if (sid === "default") return true;
+    return !!(typeof meta === "object" && meta && meta.ownedSkins && meta.ownedSkins[`${cid}_${sid}`]);
+  }
+  function getActiveSkin(cid) {
+    const sid = getEquippedSkinId(cid);
+    const list = SKINS[cid] || [];
+    if (sid !== "default" && isSkinOwned(cid, sid)) {
+      return list.find(s => s.id === sid) || list[0];
+    }
+    return list[0];
+  }
+  function openSkinModal(cid) {
+    skinModalCharId = cid;
+    selectedCharId = cid;
+    renderCharGrid();
+    renderSkinModal();
+    const scr = document.getElementById("skinScreen");
+    if (scr) scr.classList.add("open");
+  }
+  function renderSkinModal() {
+    const c = CHARS.find(x => x.id === skinModalCharId) || CHARS[0];
+    const ttl = document.getElementById("skinModalTitle");
+    if (ttl) ttl.textContent = `👗 ${c.name} 스킨`;
+    const tkEl = document.getElementById("skinTicketAmt");
+    const tickets = Math.max(0, Math.floor(Number((typeof meta === "object" && meta && meta.skinTickets) || 0)));
+    if (tkEl) tkEl.textContent = tickets.toLocaleString();
+    const grid = document.getElementById("skinGrid");
+    if (!grid) return;
+    const eqId = getEquippedSkinId(c.id);
+    const list = SKINS[c.id] || [];
+    grid.innerHTML = list.map(s => {
+      const owned = isSkinOwned(c.id, s.id);
+      const active = owned && eqId === s.id;
+      const previewHtml = owned
+        ? `<img src="${s.img}" alt="${s.name}" style="width:76px;height:88px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.65));" />`
+        : `<div style="width:76px;height:88px;border-radius:10px;border:1.5px dashed rgba(226,185,111,0.5);background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#e2b96f;">?</div>`;
+      const btnHtml = active
+        ? `<button type="button" disabled style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#a7f3d0;font-size:11px;font-weight:900;">✓ 착용중</button>`
+        : owned
+          ? `<button type="button" data-skin-equip="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid #e2b96f;background:#273247;color:#fef3c7;font-size:11px;font-weight:900;cursor:pointer;">착용하기</button>`
+          : `<button type="button" data-skin-buy="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid ${tickets >= s.price ? "#e2b96f" : "#475569"};background:${tickets >= s.price ? "linear-gradient(180deg,#b45309,#78350f)" : "#1e293b"};color:${tickets >= s.price ? "#fef3c7" : "#94a3b8"};font-size:11px;font-weight:900;cursor:pointer;">🎫 ${s.price}장 구매</button>`;
+      return `
+        <div style="background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;">
+          <div style="font-size:12px;font-weight:900;color:#f8f3e6;">${owned ? s.name : "??? (미보유)"}</div>
+          ${previewHtml}
+          ${btnHtml}
+        </div>
+      `;
+    }).join("");
+    grid.querySelectorAll("[data-skin-equip]").forEach(b => {
+      b.addEventListener("click", () => {
+        if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {};
+        meta.equippedSkins[c.id] = b.dataset.skinEquip;
+        saveMetaLocal();
+        pushMetaToCloud();
+        renderCharGrid();
+        renderSkinModal();
+        showToast("스킨을 착용했어요!");
+      });
+    });
+    grid.querySelectorAll("[data-skin-buy]").forEach(b => {
+      b.addEventListener("click", () => {
+        const sid = b.dataset.skinBuy;
+        const sk = (SKINS[c.id] || []).find(x => x.id === sid);
+        if (!sk) return;
+        const curT = Math.max(0, Math.floor(Number(meta.skinTickets) || 0));
+        if (curT < sk.price) { showToast(`스킨권이 ${sk.price - curT}장 부족해요!`); return; }
+        meta.skinTickets = curT - sk.price;
+        if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {};
+        meta.ownedSkins[`${c.id}_${sk.id}`] = true;
+        if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {};
+        meta.equippedSkins[c.id] = sk.id;
+        saveMetaLocal();
+        pushMetaToCloud();
+        renderCharGrid();
+        renderSkinModal();
+        if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk();
+        showToast(`🎁 [${sk.name}] 획득 & 자동 착용!`);
+      });
+    });
+  }
+  const _closeSkinBtn = document.getElementById("closeSkinBtn");
+  if (_closeSkinBtn) _closeSkinBtn.addEventListener("click", () => document.getElementById("skinScreen")?.classList.remove("open"));
 
   function renderCharGrid() {
     const g = document.getElementById("charGrid");
-    g.innerHTML = CHARS.map(c => `
-      <button class="char-card ${c.id === selectedCharId ? "active" : ""}" type="button" data-cid="${c.id}">
+    g.innerHTML = CHARS.map(c => {
+      const sk = getActiveSkin(c.id);
+      const dispImg = (sk && sk.img) ? sk.img : c.img;
+      return `
+      <div class="char-card ${c.id === selectedCharId ? "active" : ""}" role="button" tabindex="0" data-cid="${c.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
         <span class="char-nick">${c.name}</span>
-        <img src="${c.img}" alt="${c.name}" />
-        <span class="char-perk">${c.perk}</span>
-      </button>
-    `).join("");
+        <img src="${dispImg}" alt="${c.name}" />
+        <button type="button" data-open-skin="${c.id}" style="margin-top:2px;width:92%;padding:4px 2px;border-radius:7px;border:1px solid rgba(226,185,111,0.55);background:rgba(15,23,42,0.88);color:#fde68a;font-size:10px;font-weight:900;cursor:pointer;">스킨선택</button>
+      </div>
+    `;
+    }).join("");
     g.querySelectorAll(".char-card").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedCharId = btn.dataset.cid;
         renderCharGrid();
+      });
+    });
+    g.querySelectorAll("[data-open-skin]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openSkinModal(btn.dataset.openSkin);
       });
     });
   }
@@ -1374,10 +1498,16 @@
     floor: "./assets/ws/floor.jpg",
     wizIdle: "./assets/ws/wiz_idle.png?v=2",
     wizCast: "./assets/ws/wiz_cast.png?v=2",
+    wizSantaIdle: "./assets/ws/wiz_santa_idle.png?v=1",
+    wizSantaCast: "./assets/ws/wiz_santa_cast.png?v=1",
     kwonIdle: "./assets/ws/kwon_idle.png?v=2",
     kwonCast: "./assets/ws/kwon_cast.png?v=2",
+    kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=1",
+    kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=1",
     aeIdle: "./assets/ws/ae_idle.png?v=1",
     aeCast: "./assets/ws/ae_cast.png?v=1",
+    aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=1",
+    aeSantaCast: "./assets/ws/ae_santa_cast.png?v=1",
     skel: "./assets/ws/skel.png",
     zombie: "./assets/ws/zombie.png",
     ghost: "./assets/ws/ghost.png",
@@ -1399,7 +1529,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 200;
+  const APP_VER = 201;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2318,6 +2448,9 @@
           nodes: (raw.nodes && typeof raw.nodes === "object") ? raw.nodes : {},
           inv: (raw.inv && typeof raw.inv === "object") ? raw.inv : {},
           equipped: (raw.equipped && typeof raw.equipped === "object") ? raw.equipped : {},
+          skinTickets: Math.max(0, Math.floor(Number(raw.skinTickets) || 0)),
+          ownedSkins: (raw.ownedSkins && typeof raw.ownedSkins === "object") ? raw.ownedSkins : {},
+          equippedSkins: (raw.equippedSkins && typeof raw.equippedSkins === "object") ? raw.equippedSkins : {},
         };
       }
     } catch (e) {}
@@ -2326,6 +2459,7 @@
       if (pInp) pInp.value = localStorage.getItem(PIN_KEY) || "";
     } catch (e) {}
     syncMetaUI();
+    if (typeof renderCharGrid === "function") renderCharGrid();
   }
   function saveMetaLocal() {
     try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
@@ -2429,7 +2563,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -2463,9 +2597,13 @@
         nodes: (data.nodes && typeof data.nodes === "object") ? data.nodes : {},
         inv: (data.inv && typeof data.inv === "object") ? data.inv : {},
         equipped: (data.equipped && typeof data.equipped === "object") ? data.equipped : {},
+        skinTickets: Math.max(0, Math.floor(Number(data.skinTickets) || 0)),
+        ownedSkins: (data.ownedSkins && typeof data.ownedSkins === "object") ? data.ownedSkins : {},
+        equippedSkins: (data.equippedSkins && typeof data.equippedSkins === "object") ? data.equippedSkins : {},
         ...(data.godHp ? { godHp: true } : {}),
       };
       saveMetaLocal();
+      if (typeof renderCharGrid === "function") renderCharGrid();
       renderSkillTree();
       renderEquipModal();
       const st = document.getElementById("treeSaveState");
@@ -3075,11 +3213,15 @@
     document.getElementById("resTime").textContent = fmtTime(elapsed);
     document.getElementById("resKills").textContent = kills;
     meta.gold += runGold;
+    const earnedTickets = Math.floor(Math.max(0, elapsed) / 300);
+    if (earnedTickets > 0) meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + earnedTickets;
     saveMetaLocal();
     pushMetaToCloud();
     document.getElementById("resLv").textContent = `LV.${lv}`;
     const rg = document.getElementById("resGold");
     if (rg) rg.textContent = `+${runGold.toLocaleString()}G`;
+    const rtEl = document.getElementById("resTickets");
+    if (rtEl) rtEl.textContent = earnedTickets > 0 ? `+${earnedTickets}장 (보유 ${meta.skinTickets}장)` : `0장 (보유 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))}장)`;
     renderRankList("resRankList", top);
     renderRankList("rankList", top);
     document.getElementById("resultScreen").classList.add("open");
@@ -5204,7 +5346,8 @@
           ctx.beginPath(); ctx.arc(player.x, player.y - 18, 28, 0, Math.PI * 2); ctx.stroke();
         }
         const casting = player.castAnim > 0;
-        const chKey = casting ? ch.cast : ch.idle;
+        const _sk = (typeof getActiveSkin === "function") ? getActiveSkin(ch.id) : null;
+        const chKey = casting ? ((_sk && _sk.cast) || ch.cast) : ((_sk && _sk.idle) || ch.idle);
         const im = imgs[chKey];
         if (im && im.complete && im.naturalWidth > 0) {
           ctx.save();
