@@ -305,7 +305,8 @@
 <script>
 (() => {
   const META_KEY = "ws_meta_v1";
-  const ENTRY_FEE = 10000;
+  const TEST_MODE = new URLSearchParams(location.search).get("test") === "1";
+  const ENTRY_FEE = TEST_MODE ? 0 : 10000;
   const STAGE_ID = "stage_1_ghost_v2";
   const GRID_N = 48;     // 48x48 = 2,304 rich knitted stitches!
   const TRAY_COLS = 9;   // 9 dense columns
@@ -357,9 +358,15 @@
     const pb = document.getElementById("playBtn");
     const rb = document.getElementById("retryBtn");
     const warn = document.getElementById("goldWarnTxt");
-    if (pb) pb.disabled = !canAfford;
-    if (rb) rb.disabled = !canAfford;
-    if (warn) warn.style.display = canAfford ? "none" : "block";
+    if (pb) {
+      pb.disabled = !canAfford;
+      pb.textContent = TEST_MODE ? "무료 테스트 시작 (TEST)" : "도전하기 (-10,000G)";
+    }
+    if (rb) {
+      rb.disabled = !canAfford;
+      rb.textContent = TEST_MODE ? "다시 테스트 (무료)" : "다시 도전 (-10,000G)";
+    }
+    if (warn) warn.style.display = (!TEST_MODE && !canAfford) ? "block" : "none";
   }
 
   let toastTimer = null;
@@ -897,7 +904,7 @@
     const desc = document.getElementById("resDesc");
     const rb = document.getElementById("retryBtn");
     if (win) {
-      const firstClear = !meta.puzzleCleared[STAGE_ID];
+      const firstClear = !TEST_MODE && !meta.puzzleCleared[STAGE_ID];
       if (firstClear) {
         meta.puzzleCleared[STAGE_ID] = true;
         meta.skinTickets += 1;
@@ -906,7 +913,9 @@
         desc.innerHTML = `2,304개 도트를 전부 풀었어요!<br/>최초 클리어 보상으로 <b style="color:#f472b6;">🎫 스킨권 +1장</b> 지급! (보유 ${meta.skinTickets}장)`;
       } else {
         title.textContent = "🎉 1탄 클리어!";
-        desc.innerHTML = `2,304개 도트를 깔끔하게 다 풀었어요!<br/>(최초 클리어 보상은 이미 수령 완료)`;
+        desc.innerHTML = TEST_MODE
+          ? `2,304개 도트를 전부 풀었어요! (테스트 모드)`
+          : `2,304개 도트를 깔끔하게 다 풀었어요!<br/>(최초 클리어 보상은 이미 수령 완료)`;
       }
       if (rb) rb.style.display = "none";
       cuteWin();
@@ -926,8 +935,10 @@
       showToast("골드가 부족해요! (10,000G 필요)");
       return;
     }
-    meta.gold -= ENTRY_FEE;
-    saveMeta();
+    if (!TEST_MODE) {
+      meta.gold -= ENTRY_FEE;
+      saveMeta();
+    }
     document.getElementById("startModal").classList.add("hide");
     document.getElementById("resModal").classList.add("hide");
 
@@ -945,7 +956,7 @@
     renderBoard();
     renderSlots();
     renderTray();
-    showToast("1탄 시작! (-10,000G)");
+    showToast(TEST_MODE ? "1탄 무료 테스트 시작!" : "1탄 시작! (-10,000G)");
   }
 
   document.getElementById("playBtn").addEventListener("click", startStage);
