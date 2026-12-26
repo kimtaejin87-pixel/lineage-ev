@@ -1591,7 +1591,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 218;
+  const APP_VER = 219;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3364,7 +3364,7 @@
       for (let i = 0; i < mobs.length; i++) if (mobs[i].isShield) shCnt++;
       if (shCnt < shCap) isShield = true;
     }
-    const maxHp = isShield ? 3 : 1;
+    const maxHp = isShield ? 10 : 1;
     mobs.push({
       id: nextId++,
       kind: st.mob,
@@ -5044,12 +5044,12 @@
           m.chargeT -= sDt;
           if (m.chargeT <= 0) {
             m.chargeState = "dash";
-            m.chargeT = 0.42;
+            m.chargeT = 0.70;
             texts.push({ x: m.x, y: m.y - 34, txt: "돌진!", color: "#fb923c", life: 0.45, maxLife: 0.45, size: 11 });
           }
         } else if (m.chargeState === "dash") {
-          m.x += m.chargeDx * m.speed * 3.9 * sDt;
-          m.y += m.chargeDy * m.speed * 3.9 * sDt;
+          m.x += m.chargeDx * m.speed * 4.2 * sDt;
+          m.y += m.chargeDy * m.speed * 4.2 * sDt;
           m.chargeT -= sDt;
           if (m.chargeT <= 0) {
             m.chargeState = "walk";
@@ -5059,7 +5059,7 @@
           m.x += (dx / d) * m.speed * sDt;
           m.y += (dy / d) * m.speed * sDt;
           m.chargeCd -= sDt;
-          if (m.chargeCd <= 0 && d < 340 && d > 55) {
+          if (m.chargeCd <= 0 && d < 390 && d > 55) {
             m.chargeState = "tele";
             m.chargeT = 0.65;
             m.chargeDx = dx / d;
@@ -5689,7 +5689,7 @@
             ctx.setLineDash([8, 6]);
             ctx.beginPath();
             ctx.moveTo(m.x, m.y - 12);
-            ctx.lineTo(m.x + m.chargeDx * 210, m.y - 12 + m.chargeDy * 210);
+            ctx.lineTo(m.x + m.chargeDx * 350, m.y - 12 + m.chargeDy * 350);
             ctx.stroke();
             ctx.restore();
           }
@@ -5698,16 +5698,14 @@
           ctx.drawImage(drawIm, -dw / 2, -dh + 6, dw, dh);
           ctx.restore();
           if (m.isShield && m.maxHp > 1) {
-            for (let si = 0; si < m.maxHp; si++) {
-              const px = m.x + (si - (m.maxHp - 1) / 2) * 9;
-              ctx.fillStyle = si < m.hp ? "#38bdf8" : "rgba(15,23,42,0.75)";
-              ctx.strokeStyle = "#e0f2fe";
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.arc(px, m.y - dh + 2, 3.2, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
-            }
+            const bw = 34, bh = 4.5, bx = m.x - bw / 2, by = m.y - dh - 2;
+            ctx.fillStyle = "rgba(15,23,42,0.85)";
+            ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(bx, by, bw * Math.max(0, m.hp / m.maxHp), bh);
+            ctx.strokeStyle = "#e0f2fe";
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
           }
         }
       }
