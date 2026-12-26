@@ -1249,7 +1249,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 194;
+  const APP_VER = 195;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4761,25 +4761,29 @@
     ctx.fillStyle = "#161922";
     ctx.fillRect(0, 0, VW, VH);
 
-    const camX = player.x - VW / 2;
-    const camY = player.y - VH / 2;
+    const camZoom = VW <= 600 ? 0.85 : 1.0;
+    const viewW = VW / camZoom;
+    const viewH = VH / camZoom;
+    const camX = player.x - viewW / 2;
+    const camY = player.y - viewH / 2;
 
     // Infinite tiled mossy stone floor
     ctx.save();
+    ctx.scale(camZoom, camZoom);
     ctx.translate(-camX, -camY);
     if (floorPattern) {
       ctx.fillStyle = floorPattern;
-      ctx.fillRect(camX - 192, camY - 192, VW + 384, VH + 384);
+      ctx.fillRect(camX - 192, camY - 192, viewW + 384, viewH + 384);
       // Dynamic dungeon biome floor tint!
       ctx.fillStyle = curStage().tint;
-      ctx.fillRect(camX - 192, camY - 192, VW + 384, VH + 384);
+      ctx.fillRect(camX - 192, camY - 192, viewW + 384, viewH + 384);
     }
 
     // Draw big gothic maze walls in view
     const wx0 = Math.floor(camX / WALL_CELL) - 1;
-    const wx1 = Math.floor((camX + VW) / WALL_CELL) + 1;
+    const wx1 = Math.floor((camX + viewW) / WALL_CELL) + 1;
     const wy0 = Math.floor(camY / WALL_CELL) - 1;
-    const wy1 = Math.floor((camY + VH) / WALL_CELL) + 1;
+    const wy1 = Math.floor((camY + viewH) / WALL_CELL) + 1;
     for (let wy = wy0; wy <= wy1; wy++) {
       for (let wx = wx0; wx <= wx1; wx++) {
         const ws = getMazeWalls(wx, wy);
