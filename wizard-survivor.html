@@ -1992,7 +1992,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 293;
+  const APP_VER = 294;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5343,10 +5343,8 @@
     document.getElementById("killTxt").textContent = `${kills}킬`;
     document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
 
-    const chips = UPGRADES.filter(u => gLv(u.id) > 0).map(u =>
-      `<span class="b-chip ${u.kind}">${u.short} ${gLv(u.id)}</span>`
-    );
-    document.getElementById("buildStrip").innerHTML = chips.join("");
+    const _bs = document.getElementById("buildStrip");
+    if (_bs) { _bs.innerHTML = ""; _bs.style.display = "none"; }
 
     const activeBoss = mobs.find(m => m.isBoss);
     const bb = document.getElementById("bossBar");
@@ -8297,7 +8295,7 @@
     });
   });
 
-  document.getElementById("slowToggleBtn")?.addEventListener("click", () => {
+  bindMultiTouchBtn("slowToggleBtn", () => {
     if (window._slowOn) {
       showToast("⏳ 발동 중엔 해제할 수 없어요!");
       return;
