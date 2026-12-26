@@ -1402,7 +1402,7 @@
   function renderSkinModal() {
     const c = CHARS.find(x => x.id === skinModalCharId) || CHARS[0];
     const ttl = document.getElementById("skinModalTitle");
-    if (ttl) ttl.textContent = `👗 ${c.name} 스킨`;
+    if (ttl) ttl.textContent = `👗 ${c.sigName} 스킨`;
     const tkEl = document.getElementById("skinTicketAmt");
     const tickets = Math.max(0, Math.floor(Number((typeof meta === "object" && meta && meta.skinTickets) || 0)));
     if (tkEl) tkEl.textContent = tickets.toLocaleString();
@@ -1471,7 +1471,7 @@
       const dispImg = (sk && sk.img) ? sk.img : c.img;
       return `
       <div class="char-card ${c.id === selectedCharId ? "active" : ""}" role="button" tabindex="0" data-cid="${c.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-        <span class="char-nick">${c.name}</span>
+        <span class="char-nick" style="color:#c084fc !important;font-size:10.5px;">${c.sigName}</span>
         <img src="${dispImg}" alt="${c.name}" />
         <button type="button" data-open-skin="${c.id}" style="margin-top:2px;width:92%;padding:4px 2px;border-radius:7px;border:1px solid rgba(226,185,111,0.55);background:rgba(15,23,42,0.88);color:#fde68a;font-size:10px;font-weight:900;cursor:pointer;">스킨선택</button>
       </div>
@@ -1529,7 +1529,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 201;
+  const APP_VER = 202;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
