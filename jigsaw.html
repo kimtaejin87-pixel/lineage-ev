@@ -109,6 +109,7 @@
       <div class="tb-pill" id="timePill">00:00</div>
     </div>
     <div class="tb-right">
+      <button class="btn active" id="bgmBtn" type="button">🔊</button>
       <button class="btn primary" id="shuffleBtn" type="button">새 엽서</button>
     </div>
   </div>
@@ -159,8 +160,8 @@
 
   // Start right at juicy 5x7 = 35 pieces (a proper few-minute jigsaw!)
   const params = new URLSearchParams(location.search);
-  const COLS = Math.max(3, Math.min(8, Number(params.get("c")) || 5));
-  const ROWS = Math.max(4, Math.min(10, Number(params.get("r")) || 7));
+  const COLS = Math.max(3, Math.min(8, Number(params.get("c")) || 4));
+  const ROWS = Math.max(4, Math.min(10, Number(params.get("r")) || 5));
   const TOTAL = COLS * ROWS;
 
   const canvas = document.getElementById("boardCanvas");
@@ -179,8 +180,27 @@
   const closeClearBtn = document.getElementById("closeClearBtn");
 
   // Audio feedback: crisp wooden snap + bright fanfare!
+  const bgmBtn = document.getElementById("bgmBtn");
+  const bgmAudio = new Audio("./assets/ws/jigsaw_bgm.mp3?v=7");
+  bgmAudio.loop = true;
+  bgmAudio.volume = 0.34;
+  let bgmOn = true;
+  let bgmStarted = false;
+  function tryPlayBgm() {
+    if (!bgmOn || bgmStarted) return;
+    bgmAudio.play().then(() => { bgmStarted = true; }).catch(() => {});
+  }
+  bgmBtn.addEventListener("click", () => {
+    bgmOn = !bgmOn;
+    bgmBtn.textContent = bgmOn ? "🔊" : "🔇";
+    bgmBtn.classList.toggle("active", bgmOn);
+    if (bgmOn) { bgmAudio.play().then(() => { bgmStarted = true; }).catch(() => {}); }
+    else { bgmAudio.pause(); }
+  });
+
   let actx = null;
   function ensureAudio() {
+    tryPlayBgm();
     if (!actx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) actx = new AC();
@@ -192,15 +212,26 @@
       ensureAudio();
       if (!actx) return;
       const t = actx.currentTime;
-      const o = actx.createOscillator();
-      const g = actx.createGain();
-      o.type = "triangle";
-      o.frequency.setValueAtTime(big ? 540 : 420, t);
-      o.frequency.exponentialRampToValueAtTime(big ? 920 : 680, t + 0.055);
-      g.gain.setValueAtTime(0.18, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      o.connect(g); g.connect(actx.destination);
-      o.start(t); o.stop(t + 0.1);
+      // Rich sticky double-layer wooden click + warm chime pop!
+      const o1 = actx.createOscillator();
+      const g1 = actx.createGain();
+      o1.type = "triangle";
+      o1.frequency.setValueAtTime(big ? 240 : 190, t);
+      o1.frequency.exponentialRampToValueAtTime(big ? 520 : 410, t + 0.045);
+      g1.gain.setValueAtTime(0.24, t);
+      g1.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+      o1.connect(g1); g1.connect(actx.destination);
+      o1.start(t); o1.stop(t + 0.095);
+
+      const o2 = actx.createOscillator();
+      const g2 = actx.createGain();
+      o2.type = "sine";
+      o2.frequency.setValueAtTime(big ? 880 : 660, t + 0.025);
+      o2.frequency.exponentialRampToValueAtTime(big ? 1175 : 880, t + 0.12);
+      g2.gain.setValueAtTime(0.13, t + 0.025);
+      g2.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o2.connect(g2); g2.connect(actx.destination);
+      o2.start(t + 0.025); o2.stop(t + 0.24);
     } catch (e) {}
   }
   function playPick() {
@@ -261,10 +292,10 @@
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   }
 
-  // Draw one classic rounded interlocking edge segment from (x1,y1) -> (x2,y2)
-  // dir = 0 flat, +1 outward right of vector, -1 inward left of vector
-  function drawJigsawEdge(c, x1, y1, x2, y2, dir) {
-    if (dir === 0) {
+  // Draw one ORGANIC unique die-cut jigsaw edge from (x1,y1) -> (x2,y2)
+  // spec = { dir: -1|0|1, shift, skew, width, depth, wave } — flipped cleanly on reverse traversal!
+  function drawJigsawEdge(c, x1, y1, x2, y2, spec, rev = false) {
+    if (!spec || spec.dir === 0) {
       c.lineTo(x2, y2);
       return;
     }
@@ -272,31 +303,53 @@
     const dy = y2 - y1;
     const len = Math.hypot(dx, dy);
     const ux = dx / len, uy = dy / len;
-    // normal pointing outward when dir = +1
-    const nx = -uy * dir, ny = ux * dir;
-    const h = Math.min(pw, ph) * 0.255;
+    const d = rev ? -spec.dir : spec.dir;
+    const nx = -uy * d, ny = ux * d;
+    const sh = rev ? -spec.shift : spec.shift;
+    const sk = rev ? -spec.skew : spec.skew;
+    const wv = rev ? -spec.wave : spec.wave;
+    const h = Math.min(pw, ph) * spec.depth;
+    const ctr = 0.5 + sh;
+    const hw = 0.15 * spec.width;
     const p = (t, n) => [x1 + dx * t + nx * (n * h), y1 + dy * t + ny * (n * h)];
 
-    c.lineTo(...p(0.35, 0));
-    c.bezierCurveTo(...p(0.38, 0.04), ...p(0.39, 0.26), ...p(0.33, 0.44));
-    c.bezierCurveTo(...p(0.27, 0.72), ...p(0.35, 1.00), ...p(0.50, 1.00));
-    c.bezierCurveTo(...p(0.65, 1.00), ...p(0.73, 0.72), ...p(0.67, 0.44));
-    c.bezierCurveTo(...p(0.61, 0.26), ...p(0.62, 0.04), ...p(0.65, 0));
-    c.lineTo(x2, y2);
+    // Subtle organic wavy shoulder leading into the knob
+    c.quadraticCurveTo(...p(ctr * 0.48, wv * 0.16), ...p(ctr - hw, 0));
+    c.bezierCurveTo(
+      ...p(ctr - hw * 0.78, 0.05),
+      ...p(ctr - hw * 0.72 + sk * 0.4, 0.28),
+      ...p(ctr - hw * 1.15 + sk * 0.7, 0.46)
+    );
+    c.bezierCurveTo(
+      ...p(ctr - hw * 1.56 + sk, 0.76),
+      ...p(ctr - hw * 0.96 + sk, 1.04),
+      ...p(ctr + sk * 0.5, 1.00)
+    );
+    c.bezierCurveTo(
+      ...p(ctr + hw * 0.96 + sk, 1.04),
+      ...p(ctr + hw * 1.56 + sk, 0.76),
+      ...p(ctr + hw * 1.15 + sk * 0.7, 0.46)
+    );
+    c.bezierCurveTo(
+      ...p(ctr + hw * 0.72 + sk * 0.4, 0.28),
+      ...p(ctr + hw * 0.78, 0.05),
+      ...p(ctr + hw, 0)
+    );
+    c.quadraticCurveTo(...p(ctr + hw + (1 - ctr - hw) * 0.52, -wv * 0.14), x2, y2);
   }
 
   function tracePiecePath(c, ox, oy, w, h, top, right, bottom, left) {
     c.beginPath();
     c.moveTo(ox, oy);
-    drawJigsawEdge(c, ox, oy, ox + w, oy, -top);       // top outward is -y
-    drawJigsawEdge(c, ox + w, oy, ox + w, oy + h, -right); // right outward is +x
-    drawJigsawEdge(c, ox + w, oy + h, ox, oy + h, -bottom);
-    drawJigsawEdge(c, ox, oy + h, ox, oy, -left);
+    drawJigsawEdge(c, ox, oy, ox + w, oy, top.spec, top.rev);
+    drawJigsawEdge(c, ox + w, oy, ox + w, oy + h, right.spec, right.rev);
+    drawJigsawEdge(c, ox + w, oy + h, ox, oy + h, bottom.spec, bottom.rev);
+    drawJigsawEdge(c, ox, oy + h, ox, oy, left.spec, left.rev);
     c.closePath();
   }
 
   function buildPieceCanvas(p) {
-    const pad = Math.ceil(Math.min(pw, ph) * 0.34) + 3;
+    const pad = Math.ceil(Math.min(pw, ph) * 0.40) + 4;
     const cw = Math.ceil(pw + pad * 2);
     const ch = Math.ceil(ph + pad * 2);
     const off = document.createElement("canvas");
@@ -395,16 +448,25 @@
     const loaded = new Image();
     loaded.onload = () => {
       img = loaded;
-      // Generate matching interlocking edges!
+      // Generate unique ORGANIC die-cut edge specs (every seam is subtly different!)
+      const makeEdgeSpec = () => ({
+        dir: Math.random() < 0.5 ? 1 : -1,
+        shift: (Math.random() - 0.5) * 0.14,   // off-center wiggle
+        skew: (Math.random() - 0.5) * 0.08,    // asymmetric knob tilt
+        width: 0.86 + Math.random() * 0.28,    // varied neck/head width
+        depth: 0.22 + Math.random() * 0.09,    // varied knob protrusion
+        wave: (Math.random() - 0.5) * 0.8,     // gentle wavy shoulders
+      });
+      const FLAT = { spec: { dir: 0 }, rev: false };
       hEdges = [];
       for (let r = 0; r < ROWS - 1; r++) {
         hEdges[r] = [];
-        for (let c = 0; c < COLS; c++) hEdges[r][c] = Math.random() < 0.5 ? 1 : -1;
+        for (let c = 0; c < COLS; c++) hEdges[r][c] = makeEdgeSpec();
       }
       vEdges = [];
       for (let r = 0; r < ROWS; r++) {
         vEdges[r] = [];
-        for (let c = 0; c < COLS - 1; c++) vEdges[r][c] = Math.random() < 0.5 ? 1 : -1;
+        for (let c = 0; c < COLS - 1; c++) vEdges[r][c] = makeEdgeSpec();
       }
 
       pieces = [];
@@ -415,10 +477,12 @@
           pieces.push({
             id: r * COLS + c,
             r, c,
-            top: r === 0 ? 0 : -hEdges[r - 1][c],
-            bottom: r === ROWS - 1 ? 0 : hEdges[r][c],
-            left: c === 0 ? 0 : -vEdges[r][c - 1],
-            right: c === COLS - 1 ? 0 : vEdges[r][c],
+            // Shared edge objects with opposite rev flags guarantee pixel-exact mating!
+            top:    r === 0 ? FLAT : { spec: hEdges[r - 1][c], rev: false },
+            bottom: r === ROWS - 1 ? FLAT : { spec: hEdges[r][c], rev: true },
+            left:   c === 0 ? FLAT : { spec: vEdges[r][c - 1], rev: true },
+            right:  c === COLS - 1 ? FLAT : { spec: vEdges[r][c], rev: false },
+            snapPulse: 0,
             isEdge,
             inTray: true,
             locked: false,
@@ -500,7 +564,8 @@
   }
 
   function checkSnap(members) {
-    const tol = Math.max(15, Math.min(pw, ph) * 0.34);
+    // Generous, sticky magnetic snap tolerance!
+    const tol = Math.max(26, Math.min(pw, ph) * 0.62);
     let snapped = false;
     let lockedNow = false;
 
@@ -516,6 +581,7 @@
           m.x += dx; m.y += dy;
           m.locked = true;
           m.groupId = 0; // master locked group
+          m.snapPulse = 1.0;
         }
         spawnSparkles(tx + pw / 2, ty + ph / 2, "#fde047", 14);
         playSnap(true);
@@ -544,6 +610,7 @@
               m.x += dx; m.y += dy;
               m.groupId = targetGid;
               if (q.locked) m.locked = true;
+              m.snapPulse = 1.0;
             }
             spawnSparkles((p.x + q.x + pw) / 2, (p.y + q.y + ph) / 2, "#5eead4", 10);
             playSnap(q.locked);
@@ -758,10 +825,42 @@
     }
     ctx.restore();
 
-    // Draw locked pieces flat on board first
+    // Live magnetic pull preview: glow target slot gently when dragged piece gets close!
+    if (isDragging && dragGroup && img) {
+      const mTol = Math.max(26, Math.min(pw, ph) * 0.62);
+      for (const p of dragGroup.members) {
+        const tx = bx + p.c * pw;
+        const ty = by + p.r * ph;
+        if (Math.hypot(p.x - tx, p.y - ty) <= mTol) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.9)";
+          ctx.fillStyle = "rgba(253, 224, 71, 0.14)";
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = "rgba(253, 224, 71, 0.7)";
+          ctx.shadowBlur = 12;
+          tracePiecePath(ctx, tx, ty, pw, ph, p.top, p.right, p.bottom, p.left);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          break;
+        }
+      }
+    }
+
+    // Draw locked pieces flat on board first (with juicy settle pop!)
     for (const p of pieces) {
       if (p.inTray || !p.locked) continue;
-      ctx.drawImage(p.canvas, p.x - p.pad, p.y - p.pad, p.cw, p.ch);
+      if (p.snapPulse > 0) {
+        p.snapPulse = Math.max(0, p.snapPulse - dt * 5.2);
+        const sc = 1 + Math.sin(p.snapPulse * Math.PI) * 0.085;
+        ctx.save();
+        ctx.translate(p.x + pw / 2, p.y + ph / 2);
+        ctx.scale(sc, sc);
+        ctx.drawImage(p.canvas, -pw / 2 - p.pad, -ph / 2 - p.pad, p.cw, p.ch);
+        ctx.restore();
+      } else {
+        ctx.drawImage(p.canvas, p.x - p.pad, p.y - p.pad, p.cw, p.ch);
+      }
     }
     // Draw loose / dragged pieces above with crisp drop shadow!
     const dragSet = dragGroup ? new Set(dragGroup.members) : null;
