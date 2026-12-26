@@ -1783,7 +1783,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 266;
+  const APP_VER = 267;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3566,6 +3566,21 @@
       upgLv.time_slow = 5; upgLv.red_sea = 1; upgLv.titan = 1;
       maxHp = Math.max(maxHp, TEST_VID_MODE ? 12 : 10); hp = maxHp;
       if (TEST_VID_MODE) {
+        // Full authentic Lv.60 endgame build so recording looks insanely satisfying!
+        upgLv.turn_undead = 8;
+        upgLv.enchant_acc = 10;
+        upgLv.adv_spirit = 20;
+        upgLv.holy_walk = 10;
+        upgLv.immune_harm = 10;
+        upgLv.rec_barrier = 10;
+        upgLv.king_cd = 30;
+        upgLv.telekinesis = 10;
+        upgLv.chain_turn = 35;
+        upgLv.black_hole = 20;
+        upgLv.angel_wing = 15;
+        upgLv.time_slow = 8;
+        upgLv.red_sea = 1;
+        upgLv.titan = 1;
         elapsed = 900; // 15:00 intense late-game start for video recording!
         nextPatternAt = 902;
         nextMageAt = 901;
