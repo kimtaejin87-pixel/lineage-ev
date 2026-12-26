@@ -1013,35 +1013,35 @@
     border-color: var(--ng-gold-soft) !important;
   }
 
-    /* === 3-Reel Arcade Treasure Chest Slot Machine (v282) === */
+    /* === 3D Drum Casino Slot Machine (v283) === */
     .slot-cab {
       position: relative;
-      background: linear-gradient(180deg, #1e1635 0%, #100c1e 60%, #1a122e 100%);
-      border: 2.5px solid #f59e0b;
+      background: linear-gradient(180deg, #161026 0%, #090612 52%, #18102b 100%);
+      border: 3px solid #d97706;
       border-radius: 16px;
-      padding: 12px 10px 10px;
-      box-shadow: 0 0 0 2px #451a03, 0 10px 28px rgba(0,0,0,0.68), inset 0 1px 0 rgba(254,240,138,0.35);
+      padding: 12px 10px 11px;
+      box-shadow: 0 0 0 2px #2e1005, 0 14px 36px rgba(0,0,0,0.82), inset 0 2px 0 rgba(253,224,71,0.42), inset 0 -4px 12px rgba(0,0,0,0.7);
       overflow: hidden;
     }
     .slot-cab.reach {
       border-color: #fde047;
-      box-shadow: 0 0 0 2px #b45309, 0 0 26px rgba(253,224,71,0.55), inset 0 0 18px rgba(253,224,71,0.18);
+      box-shadow: 0 0 0 2px #92400e, 0 0 30px rgba(253,224,71,0.65), inset 0 0 20px rgba(253,224,71,0.22);
     }
     .slot-cab.jackpot {
       border-color: #fef08a;
-      animation: slotCabPulse 0.45s ease-in-out infinite alternate;
+      animation: slotCabPulse 0.42s ease-in-out infinite alternate;
     }
     .slot-cab.fakeout {
       animation: slotFakeShake 0.42s ease-in-out;
     }
     @keyframes slotCabPulse {
-      from { box-shadow: 0 0 0 2px #ca8a04, 0 0 24px rgba(253,224,71,0.65), inset 0 0 20px rgba(253,224,71,0.28); }
-      to   { box-shadow: 0 0 0 2px #fde047, 0 0 42px rgba(244,114,182,0.85), inset 0 0 28px rgba(254,240,138,0.45); }
+      from { box-shadow: 0 0 0 2px #b45309, 0 0 26px rgba(253,224,71,0.72), inset 0 0 22px rgba(253,224,71,0.3); }
+      to   { box-shadow: 0 0 0 2px #fef08a, 0 0 46px rgba(244,114,182,0.88), inset 0 0 32px rgba(254,240,138,0.48); }
     }
     @keyframes slotFakeShake {
       0%,100% { transform: translateX(0); }
-      20% { transform: translateX(-6px) rotate(-1deg); }
-      40% { transform: translateX(6px) rotate(1deg); }
+      20% { transform: translateX(-7px) rotate(-1.2deg); }
+      40% { transform: translateX(7px) rotate(1.2deg); }
       60% { transform: translateX(-4px); }
       80% { transform: translateX(4px); }
     }
@@ -1050,98 +1050,130 @@
     }
     .slot-bulb {
       width: 7px; height: 7px; border-radius: 50%;
-      background: #fef08a;
-      box-shadow: 0 0 6px #facc15;
-      animation: slotBulbBlink 0.7s infinite alternate;
+      background: #fde047;
+      box-shadow: 0 0 7px #facc15;
+      animation: slotBulbBlink 0.55s infinite alternate;
     }
-    .slot-bulb:nth-child(even) { background: #f472b6; box-shadow: 0 0 6px #ec4899; animation-delay: 0.35s; }
-    @keyframes slotBulbBlink { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
+    .slot-bulb:nth-child(even) { background: #fb7185; box-shadow: 0 0 7px #f43f5e; animation-delay: 0.27s; }
+    @keyframes slotBulbBlink { from { opacity: 0.3; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
     .slot-reels {
       position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
       padding: 8px;
-      background: #07050f;
-      border: 2px solid #78350f;
+      background: linear-gradient(180deg, #040309, #0b0816, #040309);
+      border: 2.5px solid #92400e;
       border-radius: 12px;
-      box-shadow: inset 0 6px 14px rgba(0,0,0,0.85);
+      box-shadow: inset 0 8px 18px rgba(0,0,0,0.95);
+      perspective: 420px;
     }
     .slot-payline {
-      position: absolute; left: 2px; right: 2px; top: 50%; height: 2px; margin-top: -1px;
-      background: linear-gradient(90deg, rgba(253,224,71,0.15), rgba(253,224,71,0.85), rgba(253,224,71,0.15));
-      pointer-events: none; z-index: 3;
+      position: absolute; left: 3px; right: 3px; top: 50%; height: 64px; margin-top: -32px;
+      border-top: 2px solid rgba(253,224,71,0.55);
+      border-bottom: 2px solid rgba(253,224,71,0.55);
+      background: linear-gradient(90deg, rgba(253,224,71,0.06), rgba(253,224,71,0.0), rgba(253,224,71,0.06));
+      pointer-events: none; z-index: 4;
+      border-radius: 6px;
     }
+    /* 3D Cylindrical Drum Window */
     .slot-reel {
       position: relative;
-      height: 92px;
+      height: 138px;
       border-radius: 10px;
-      background: linear-gradient(180deg, #1e293b 0%, #f8fafc 16%, #ffffff 50%, #f1f5f9 84%, #1e293b 100%);
-      border: 2px solid #475569;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(180deg,
+        #090d16 0%,
+        #1e293b 18%,
+        #334155 36%,
+        #475569 50%,
+        #334155 64%,
+        #1e293b 82%,
+        #090d16 100%);
+      border: 2px solid #64748b;
       overflow: hidden;
-      transition: border-color 0.18s, box-shadow 0.18s, transform 0.12s;
+      transform-style: preserve-3d;
+      box-shadow: inset 0 18px 20px -10px rgba(0,0,0,0.95), inset 0 -18px 20px -10px rgba(0,0,0,0.95);
+      transition: border-color 0.16s, box-shadow 0.16s, opacity 0.2s;
     }
-    .slot-reel::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.18) 26%, transparent 50%, rgba(0,0,0,0.42) 100%);
+    .slot-reel::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 3; pointer-events: none;
+      background: linear-gradient(180deg,
+        rgba(3,4,10,0.86) 0%,
+        rgba(3,4,10,0.34) 22%,
+        rgba(255,255,255,0.10) 42%,
+        rgba(255,255,255,0.0) 56%,
+        rgba(3,4,10,0.38) 78%,
+        rgba(3,4,10,0.88) 100%);
     }
-    .slot-reel.spinning .slot-sym {
-      filter: blur(0.6px);
-      animation: slotSymRoll 0.11s linear infinite;
+    .slot-drum {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0;
+      will-change: transform;
+      image-rendering: pixelated;
     }
-    @keyframes slotSymRoll {
-      0% { transform: translateY(-22px) scale(0.95); opacity: 0.7; }
-      50% { transform: translateY(0px) scale(1.02); opacity: 1; }
-      100% { transform: translateY(22px) scale(0.95); opacity: 0.7; }
+    .slot-cell {
+      width: 100%; height: 60px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
     }
-    .slot-reel.stopped {
-      animation: slotReelLand 0.18s cubic-bezier(.22,1.4,.36,1);
+    .slot-cell.top { transform: perspective(180px) rotateX(42deg) scale(0.82); opacity: 0.58; margin-bottom: -14px; }
+    .slot-cell.mid { transform: scale(1.0); z-index: 2; }
+    .slot-cell.bot { transform: perspective(180px) rotateX(-42deg) scale(0.82); opacity: 0.58; margin-top: -14px; }
+    .slot-reel.spinning .slot-drum {
+      animation: slotDrumStep 0.14s steps(4, end) infinite;
     }
-    @keyframes slotReelLand {
-      0% { transform: translateY(7px) scale(0.96); }
-      100% { transform: translateY(0) scale(1); }
+    @keyframes slotDrumStep {
+      0%   { transform: translateY(-20px); }
+      50%  { transform: translateY(0px); }
+      100% { transform: translateY(20px); }
+    }
+    .slot-reel.stopped .slot-drum {
+      animation: slotDrumStop 0.22s cubic-bezier(.18,1.5,.38,1);
+    }
+    @keyframes slotDrumStop {
+      0%   { transform: translateY(14px); }
+      65%  { transform: translateY(-4px); }
+      100% { transform: translateY(0); }
     }
     .slot-reel.reach-glow {
       border-color: #fde047;
-      box-shadow: 0 0 18px rgba(253,224,71,0.85), inset 0 0 12px rgba(253,224,71,0.45);
+      box-shadow: 0 0 20px rgba(253,224,71,0.9), inset 0 18px 20px -10px rgba(0,0,0,0.9), inset 0 -18px 20px -10px rgba(0,0,0,0.9);
     }
     .slot-reel.win-glow {
       border-color: #facc15;
-      box-shadow: 0 0 22px rgba(250,204,21,0.95), inset 0 0 14px rgba(253,224,71,0.5);
+      box-shadow: 0 0 24px rgba(250,204,21,0.98), inset 0 0 16px rgba(253,224,71,0.38);
     }
     .slot-reel.miss-dim {
-      opacity: 0.65;
-      filter: grayscale(0.45);
+      opacity: 0.58;
+      filter: grayscale(0.5);
     }
-    .slot-sym {
-      position: relative; z-index: 2;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px;
-    }
-    .slot-sym svg { width: 52px; height: 52px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.28)); }
+    .slot-cell svg { width: 52px; height: 52px; display: block; image-rendering: pixelated; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.65)); }
     .slot-lbl {
-      font-size: 9.5px; font-weight: 900; color: #0f172a; line-height: 1;
-      background: rgba(255,255,255,0.85); padding: 1.5px 5px; border-radius: 99px;
+      position: absolute; bottom: 1px;
+      font-size: 8.5px; font-weight: 900; color: #fef3c7; line-height: 1;
+      background: rgba(9,13,22,0.88); padding: 1.5px 5px; border-radius: 4px;
+      letter-spacing: -0.2px;
       white-space: nowrap;
+      text-shadow: 0 1px 2px #000;
     }
     .slot-status {
-      margin-top: 9px; min-height: 24px;
-      font-size: 14px; font-weight: 900; color: #fde047;
-      text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+      margin-top: 10px; min-height: 28px;
+      font-size: 16px; font-weight: 900; color: #fde047;
+      text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,0.85);
       letter-spacing: -0.2px;
     }
     .slot-banner {
-      display: inline-block; padding: 3px 10px; border-radius: 99px;
-      font-size: 11px; font-weight: 900; margin-bottom: 7px;
-      letter-spacing: 0.3px;
+      display: inline-block; padding: 3px 12px; border-radius: 99px;
+      font-size: 11px; font-weight: 900; margin-bottom: 8px;
+      letter-spacing: 0.4px;
     }
     .slot-hist {
       display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px;
     }
     .slot-chip {
       font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 99px;
-      background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.35); color: #e2e8f0;
+      background: rgba(15,23,42,0.9); border: 1px solid rgba(148,163,184,0.35); color: #e2e8f0;
     }
 </style>
 </head>
@@ -1953,7 +1985,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 282;
+  const APP_VER = 283;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4463,43 +4495,113 @@
 
   function triggerLevelUp() { triggerUpgradeModal(false); }
 
-  // === v282: 9 Cute Cohesive Custom SVG Slot Icons (bold rounded outline + glossy highlight) ===
+  // === v283: Heavy Metallic Dark-Gold Pixel-Style Casino Icons + WebAudio Casino Chimes ===
+  function _casinoAudioCtx() {
+    if (!window._casinoAC) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) window._casinoAC = new AC();
+    }
+    if (window._casinoAC && window._casinoAC.state === "suspended") {
+      window._casinoAC.resume().catch(() => {});
+    }
+    return window._casinoAC;
+  }
+  function _tone(freq, dur, type = "triangle", vol = 0.08, delay = 0, slideTo = null) {
+    const ac = _casinoAudioCtx();
+    if (!ac) return;
+    const t0 = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(ac.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  const casinoSfx = {
+    spinStep(i) {
+      // Bright classic "띠로롱!" casino arpeggio bell notes (never harsh whip noise!)
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25];
+      const f = notes[i % notes.length];
+      _tone(f, 0.11, "triangle", 0.065, 0);
+      _tone(f * 2, 0.08, "sine", 0.025, 0.01);
+    },
+    stop(idx) {
+      // Crisp weighted mechanical reel lock chime
+      const base = [392.0, 493.88, 587.33][idx] || 440;
+      _tone(base, 0.14, "triangle", 0.09, 0);
+      _tone(base * 1.5, 0.10, "sine", 0.04, 0.02);
+      _tone(120, 0.06, "square", 0.04, 0, 70);
+    },
+    reach() {
+      // Exciting ascending casino "띠리링~!" tension bell
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => _tone(f, 0.18, "triangle", 0.075, k * 0.065));
+    },
+    miss() {
+      _tone(330, 0.18, "triangle", 0.07, 0, 196);
+      _tone(246.9, 0.24, "sine", 0.055, 0.10, 146.8);
+    },
+    win() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, k) => {
+        _tone(f, 0.24, "triangle", 0.085, k * 0.06);
+        _tone(f * 1.5, 0.16, "sine", 0.03, k * 0.06 + 0.02);
+      });
+    },
+    fakeRev() {
+      // Dramatic reversal riser "띠로롱~ 팡!!"
+      _tone(293.66, 0.45, "sawtooth", 0.045, 0, 880);
+      [587.33, 739.99, 880, 1174.66].forEach((f, k) => _tone(f, 0.15, "triangle", 0.06, 0.08 + k * 0.07));
+    },
+    jackpot() {
+      // Huge glittering casino coin-shower fanfare!
+      const seq = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5, 1567.98];
+      seq.forEach((f, k) => {
+        _tone(f, 0.30, "triangle", 0.095, k * 0.075);
+        _tone(f * 2, 0.20, "sine", 0.04, k * 0.075 + 0.015);
+      });
+    },
+  };
+
+  // Heavy dark-metallic rim + rich deep jewel SVG icons (pixel-crisp feel!)
   const SLOT_SYMS = {
     book3: {
-      id: "book3", name: "스킬북", full: "스킬북 3권", prob: 30.00, col: "#60a5fa",
-      svg: `<svg viewBox="0 0 64 64"><rect x="12" y="9" width="40" height="46" rx="8" fill="#3b82f6" stroke="#1e293b" stroke-width="4"/><rect x="18" y="13" width="28" height="38" rx="4" fill="#60a5fa"/><path d="M12 43h40v4a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#e0f2fe" stroke="#1e293b" stroke-width="3"/><rect x="14" y="11" width="7" height="36" rx="3" fill="#1d4ed8"/><path d="M32 19l2.8 6.2 6.7.7-5 4.6 1.4 6.6-5.9-3.4-5.9 3.4 1.4-6.6-5-4.6 6.7-.7z" fill="#fef08a" stroke="#1e293b" stroke-width="2"/><ellipse cx="26" cy="18" rx="5" ry="2.2" fill="rgba(255,255,255,0.55)"/></svg>`
+      id: "book3", name: "스킬북", full: "스킬북 +3", prob: 30.00, col: "#60a5fa",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#0f172a" stroke="#475569" stroke-width="3"/><rect x="14" y="12" width="36" height="40" rx="5" fill="#1d4ed8" stroke="#020617" stroke-width="3.5"/><rect x="20" y="15" width="24" height="32" rx="2" fill="#2563eb"/><rect x="14" y="42" width="36" height="8" rx="2" fill="#cbd5e1" stroke="#020617" stroke-width="2.5"/><rect x="15" y="13" width="7" height="31" fill="#1e3a8a"/><path d="M33 21l2.4 5 5.4.6-4 3.8 1.1 5.4-4.9-2.7-4.9 2.7 1.1-5.4-4-3.8 5.4-.6z" fill="#fde047" stroke="#020617" stroke-width="1.8"/></svg>`
     },
     gbook5: {
-      id: "gbook5", name: "황금북", full: "황금 스킬북 5권", prob: 10.00, col: "#fde047",
-      svg: `<svg viewBox="0 0 64 64"><rect x="11" y="9" width="42" height="46" rx="8" fill="#f59e0b" stroke="#451a03" stroke-width="4"/><rect x="17" y="13" width="30" height="38" rx="4" fill="#fde047"/><path d="M11 43h42v4a8 8 0 0 1-8 8H19a8 8 0 0 1-8-8z" fill="#fef9c3" stroke="#451a03" stroke-width="3"/><rect x="13" y="11" width="8" height="36" rx="3" fill="#b45309"/><path d="M23 32l4-8 6 5 6-5 4 8z" fill="#ef4444" stroke="#451a03" stroke-width="2.2" stroke-linejoin="round"/><circle cx="33" cy="21" r="3" fill="#fff"/><ellipse cx="26" cy="16" rx="6" ry="2.3" fill="rgba(255,255,255,0.75)"/></svg>`
+      id: "gbook5", name: "황금북", full: "황금북 +5", prob: 10.00, col: "#fde047",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#2a1604" stroke="#f59e0b" stroke-width="3.5"/><rect x="14" y="12" width="36" height="40" rx="5" fill="#b45309" stroke="#1c0d02" stroke-width="3.5"/><rect x="20" y="15" width="24" height="32" rx="2" fill="#f59e0b"/><rect x="14" y="42" width="36" height="8" rx="2" fill="#fef08a" stroke="#1c0d02" stroke-width="2.5"/><rect x="15" y="13" width="7" height="31" fill="#78350f"/><path d="M24 33l3.5-8 5.5 5 5.5-5 3.5 8z" fill="#dc2626" stroke="#1c0d02" stroke-width="2"/><circle cx="33" cy="21" r="2.6" fill="#fff"/></svg>`
     },
     pot3: {
-      id: "pot3", name: "하얀물약", full: "체력 +3 회복", prob: 10.00, col: "#e2e8f0",
-      svg: `<svg viewBox="0 0 64 64"><rect x="24" y="7" width="16" height="9" rx="3" fill="#d97706" stroke="#1e293b" stroke-width="3.5"/><path d="M22 16h20v8l11 16c4 6 0 16-10 16H21c-10 0-14-10-10-16l11-16z" fill="#e0f2fe" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><path d="M15 39h34c2 6-1 13-9 13H24c-8 0-11-7-9-13z" fill="#ffffff"/><path d="M29 29h6v18h-6zM23 35h18v6H23z" fill="#ef4444" opacity="0.85"/><ellipse cx="24" cy="31" rx="3.2" ry="6" transform="rotate(-18 24 31)" fill="rgba(255,255,255,0.85)"/></svg>`
+      id: "pot3", name: "하얀물약", full: "체력 +3", prob: 10.00, col: "#f1f5f9",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/><rect x="25" y="10" width="14" height="8" rx="2" fill="#92400e" stroke="#020617" stroke-width="3"/><path d="M23 18h18v7l9 14c3 5 0 13-8 13H22c-8 0-11-8-8-13l9-14z" fill="#334155" stroke="#020617" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 38h30c2 5-1 11-7 11H24c-6 0-9-6-7-11z" fill="#f8fafc"/><path d="M29.5 29h5v16h-5zM24 34.5h16v5H24z" fill="#dc2626"/></svg>`
     },
     skin3: {
-      id: "skin3", name: "스킨권", full: "스킨권 3장", prob: 10.00, col: "#f472b6",
-      svg: `<svg viewBox="0 0 64 64"><path d="M8 20a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v7a5 5 0 0 0 0 10v7a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5v-7a5 5 0 0 0 0-10z" fill="#f472b6" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="21" width="36" height="22" rx="4" fill="#fbcfe8" stroke="#be185d" stroke-width="2" stroke-dasharray="3 2"/><path d="M32 23l2.7 5.5 6 .8-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6-.8z" fill="#fde047" stroke="#1e293b" stroke-width="2"/><ellipse cx="24" cy="18" rx="7" ry="1.8" fill="rgba(255,255,255,0.65)"/></svg>`
+      id: "skin3", name: "스킨권", full: "스킨권 +3", prob: 10.00, col: "#f472b6",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#230b1d" stroke="#db2777" stroke-width="3"/><path d="M11 22a4 4 0 0 1 4-4h34a4 4 0 0 1 4 4v5a4 4 0 0 0 0 10v5a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4v-5a4 4 0 0 0 0-10z" fill="#be185d" stroke="#09030b" stroke-width="3.5" stroke-linejoin="round"/><rect x="17" y="23" width="30" height="18" rx="3" fill="#f472b6" stroke="#831843" stroke-width="2" stroke-dasharray="3 2"/><path d="M32 25l2.1 4.3 4.8.6-3.5 3.3.9 4.7-4.3-2.3-4.3 2.3.9-4.7-3.5-3.3 4.8-.6z" fill="#fef08a" stroke="#1e1b4b" stroke-width="1.5"/></svg>`
     },
     hero: {
-      id: "hero", name: "영웅템", full: "영웅 랜덤 장비", prob: 4.00, col: "#f87171",
-      svg: `<svg viewBox="0 0 64 64"><path d="M32 7l20 7v17c0 13-8.5 22-20 26C20.5 53 12 44 12 31V14z" fill="#ef4444" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><path d="M32 13l14 5v12c0 9.5-6 16.5-14 20-8-3.5-14-10.5-14-20V18z" fill="#fca5a5" opacity="0.45"/><polygon points="32,17 41,30 32,46 23,30" fill="#fee2e2" stroke="#7f1d1d" stroke-width="2.5"/><polygon points="32,17 41,30 32,30" fill="#fff"/><ellipse cx="24" cy="21" rx="4" ry="2" transform="rotate(-15 24 21)" fill="rgba(255,255,255,0.8)"/></svg>`
+      id: "hero", name: "영웅템", full: "영웅 장비", prob: 4.00, col: "#f87171",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#23090c" stroke="#dc2626" stroke-width="3.5"/><path d="M32 11l17 6v14c0 11-7 18-17 22-10-4-17-11-17-22V17z" fill="#b91c1c" stroke="#090202" stroke-width="3.5" stroke-linejoin="round"/><polygon points="32,17 40,29 32,44 24,29" fill="#fca5a5" stroke="#450a0a" stroke-width="2.2"/><polygon points="32,17 40,29 32,29" fill="#fff"/></svg>`
     },
     leg: {
-      id: "leg", name: "전설템", full: "전설 랜덤 장비", prob: 0.40, col: "#c084fc",
-      svg: `<svg viewBox="0 0 64 64"><polygon points="32,6 54,23 45,54 19,54 10,23" fill="#9333ea" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/><polygon points="32,12 47,25 32,49 17,25" fill="#d8b4fe"/><polygon points="32,12 47,25 32,27" fill="#faf5ff"/><circle cx="32" cy="30" r="6" fill="#fde047" stroke="#581c87" stroke-width="2.5"/><ellipse cx="22" cy="20" rx="5" ry="2.2" transform="rotate(-32 22 20)" fill="rgba(255,255,255,0.85)"/></svg>`
+      id: "leg", name: "전설템", full: "전설 장비", prob: 0.40, col: "#c084fc",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#1a092a" stroke="#9333ea" stroke-width="3.5"/><polygon points="32,10 50,24 42,50 22,50 14,24" fill="#6b21a8" stroke="#090212" stroke-width="3.5" stroke-linejoin="round"/><polygon points="32,15 44,26 32,45 20,26" fill="#c084fc"/><polygon points="32,15 44,26 32,27" fill="#f3e8ff"/><circle cx="32" cy="30" r="5" fill="#fde047" stroke="#3b0764" stroke-width="2"/></svg>`
     },
     myth: {
-      id: "myth", name: "신화템", full: "신화 랜덤 장비", prob: 0.05, col: "#fde047",
-      svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fef08a" opacity="0.35"/><path d="M9 46L14 19l11 11 7-18 7 18 11-11 5 27z" fill="#facc15" stroke="#451a03" stroke-width="4" stroke-linejoin="round"/><rect x="12" y="45" width="40" height="9" rx="4" fill="#f59e0b" stroke="#451a03" stroke-width="3.5"/><circle cx="32" cy="34" r="5" fill="#ef4444" stroke="#451a03" stroke-width="2"/><circle cx="20" cy="39" r="3" fill="#38bdf8"/><circle cx="44" cy="39" r="3" fill="#38bdf8"/><circle cx="32" cy="11" r="3.5" fill="#fff"/></svg>`
+      id: "myth", name: "신화템", full: "신화 장비", prob: 0.05, col: "#fde047",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#241604" stroke="#facc15" stroke-width="3.8"/><path d="M12 44l4-22 9 9 7-16 7 16 9-9 4 22z" fill="#eab308" stroke="#1c0d02" stroke-width="3.5" stroke-linejoin="round"/><rect x="14" y="43" width="36" height="8" rx="3" fill="#b45309" stroke="#1c0d02" stroke-width="3"/><circle cx="32" cy="34" r="4.5" fill="#dc2626" stroke="#1c0d02" stroke-width="1.8"/><circle cx="21" cy="38" r="2.8" fill="#38bdf8"/><circle cx="43" cy="38" r="2.8" fill="#38bdf8"/></svg>`
     },
     jackpot: {
-      id: "jackpot", name: "777!", full: "1,000,000G 잭팟!!", prob: 1.00, col: "#facc15",
-      svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#fef08a" stroke="#b45309" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><path d="M18 18h28v10L30 51H19l14-23H18z" fill="#fef08a" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/><ellipse cx="24" cy="16" rx="6" ry="2.5" fill="rgba(255,255,255,0.7)"/></svg>`
+      id: "jackpot", name: "777", full: "1,000,000G!", prob: 1.00, col: "#facc15",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#2a0a0a" stroke="#facc15" stroke-width="3.8"/><rect x="12" y="12" width="40" height="40" rx="7" fill="#991b1b" stroke="#450a0a" stroke-width="2.5"/><path d="M19 18h26v9L30 48H20l13-21H19z" fill="#fde047" stroke="#2e1005" stroke-width="3" stroke-linejoin="round"/></svg>`
     },
     kakao: {
-      id: "kakao", name: "카카오", full: "100원 사탕 후원 당첨!", prob: 1.00, col: "#FEE500",
-      svg: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="30" rx="25" ry="20" fill="#FEE500" stroke="#3c1e1e" stroke-width="4"/><path d="M22 47l-5 10 14-8z" fill="#FEE500" stroke="#3c1e1e" stroke-width="3.5" stroke-linejoin="round"/><path d="M24 44h10v6H24z" fill="#FEE500"/><path d="M32 39c-9-6-13-11-10-16 2.5-4 8-3 10 1 2-4 7.5-5 10-1 3 5-1 10-10 16z" fill="#3c1e1e"/><ellipse cx="22" cy="19" rx="5" ry="2.2" transform="rotate(-18 22 19)" fill="rgba(255,255,255,0.75)"/></svg>`
+      id: "kakao", name: "카카오", full: "사탕 후원!", prob: 1.00, col: "#FEE500",
+      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#1c1603" stroke="#FEE500" stroke-width="3.5"/><ellipse cx="32" cy="29" rx="20" ry="15" fill="#FEE500" stroke="#271408" stroke-width="3.5"/><path d="M24 42l-4 9 11-7z" fill="#FEE500" stroke="#271408" stroke-width="3" stroke-linejoin="round"/><rect x="25" y="39" width="8" height="5" fill="#FEE500"/><path d="M32 36c-7-4.5-10-8.5-7.5-12.5 2-3 6-2.5 7.5.8 1.5-3.3 5.5-3.8 7.5-.8 2.5 4-.5 8-7.5 12.5z" fill="#3c1e1e"/></svg>`
     },
   };
   const SLOT_KEYS = Object.keys(SLOT_SYMS);
@@ -4523,9 +4625,15 @@
     }
     return "miss";
   }
-  function symHtml(id) {
-    const o = SLOT_SYMS[id] || SLOT_SYMS.book3;
-    return `<div class="slot-sym">${o.svg}<span class="slot-lbl" style="border:1.5px solid ${o.col};">${o.name}</span></div>`;
+  function drumHtml(centerId) {
+    const idx = Math.max(0, SLOT_KEYS.indexOf(centerId));
+    const topId = SLOT_KEYS[(idx - 1 + SLOT_KEYS.length) % SLOT_KEYS.length];
+    const botId = SLOT_KEYS[(idx + 1) % SLOT_KEYS.length];
+    const cell = (id, pos) => {
+      const o = SLOT_SYMS[id] || SLOT_SYMS.book3;
+      return `<div class="slot-cell ${pos}">${o.svg}${pos === "mid" ? `<span class="slot-lbl" style="border:1px solid ${o.col};color:${o.col};">${o.name}</span>` : ""}</div>`;
+    };
+    return `<div class="slot-drum">${cell(topId, "top")}${cell(centerId, "mid")}${cell(botId, "bot")}</div>`;
   }
   function grantRandomSlotGear(tier) {
     const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
@@ -4541,14 +4649,14 @@
     mode = "level";
     const outcome = forceId || rollSlotOutcome();
     const isWin = outcome !== "miss";
-    const isBigWin = ["gbook5", "hero", "leg", "myth", "jackpot", "kakao"].includes(outcome);
-    const doFakeout = isWin && (forceFake || (isBigWin && Math.random() < 0.65) || (outcome === "skin3" && Math.random() < 0.35));
+    const isBigWin = ["hero", "leg", "myth", "jackpot", "kakao"].includes(outcome);
+    const doFakeout = isWin && (forceFake || (isBigWin && Math.random() < 0.65));
     let r1, r2, r3, fakeR3 = null;
     if (isWin) {
       r1 = r2 = r3 = outcome;
       if (doFakeout) {
-        const others = SLOT_KEYS.filter(k => k !== outcome);
-        fakeR3 = others[Math.floor(Math.random() * others.length)];
+        const idx = SLOT_KEYS.indexOf(outcome);
+        fakeR3 = SLOT_KEYS[(idx + 1) % SLOT_KEYS.length]; // 1 slot off!
       }
     } else {
       const isReachMiss = Math.random() < 0.55;
@@ -4568,18 +4676,18 @@
     const lvScreen = document.getElementById("levelScreen");
     const heading = document.getElementById("lvHeading");
     const wrap = document.getElementById("choicesWrap");
-    heading.textContent = TEST_CHEST_MODE ? `🎰 슬롯 테스트 (#${window._slotTestStats.spins + 1}회)` : "🎰 보물상자 슬롯!";
+    heading.textContent = TEST_CHEST_MODE ? `🎰 슬롯 (${window._slotTestStats.spins + 1})` : "🎰 보물상자";
     wrap.innerHTML = `
       <div class="slot-cab" id="slotCab">
         <div class="slot-bulbs">${'<span class="slot-bulb"></span>'.repeat(11)}</div>
-        <div style="text-align:center;"><span class="slot-banner" id="slotBanner" style="background:rgba(250,204,21,0.18);color:#fde047;border:1px solid rgba(253,224,71,0.45);">SPINNING!</span></div>
+        <div style="text-align:center;"><span class="slot-banner" id="slotBanner" style="background:rgba(250,204,21,0.18);color:#fde047;border:1px solid rgba(253,224,71,0.45);">SPIN</span></div>
         <div class="slot-reels">
           <div class="slot-payline"></div>
-          <div class="slot-reel spinning" id="sReel0">${symHtml(SLOT_KEYS[0])}</div>
-          <div class="slot-reel spinning" id="sReel1">${symHtml(SLOT_KEYS[2])}</div>
-          <div class="slot-reel spinning" id="sReel2">${symHtml(SLOT_KEYS[4])}</div>
+          <div class="slot-reel spinning" id="sReel0">${drumHtml(SLOT_KEYS[0])}</div>
+          <div class="slot-reel spinning" id="sReel1">${drumHtml(SLOT_KEYS[3])}</div>
+          <div class="slot-reel spinning" id="sReel2">${drumHtml(SLOT_KEYS[6])}</div>
         </div>
-        <div class="slot-status" id="slotStatus">휘리릭~ 두구두구두구...</div>
+        <div class="slot-status" id="slotStatus">♪ 띠로롱~</div>
         <div id="slotActions" style="margin-top:8px;"></div>
         ${TEST_CHEST_MODE ? `<div class="slot-hist" id="slotHist"></div>` : ""}
       </div>
@@ -4589,7 +4697,7 @@
     const renderHist = () => {
       const hEl = document.getElementById("slotHist");
       if (!hEl) return;
-      hEl.innerHTML = window._slotTestStats.hist.slice(0, 7).map(h =>
+      hEl.innerHTML = window._slotTestStats.hist.slice(0, 8).map(h =>
         `<span class="slot-chip" style="border-color:${h.col}55;color:${h.col};">${h.txt}</span>`
       ).join("");
     };
@@ -4606,78 +4714,69 @@
       tickIdx++;
       for (let i = 0; i < 3; i++) {
         if (!stopped[i] && reels[i]) {
-          const rk = SLOT_KEYS[(tickIdx + i * 3 + Math.floor(Math.random() * 2)) % SLOT_KEYS.length];
-          reels[i].innerHTML = symHtml(rk);
+          const rk = SLOT_KEYS[(tickIdx + i * 3) % SLOT_KEYS.length];
+          reels[i].innerHTML = drumHtml(rk);
         }
       }
-      if (tickIdx % 2 === 0) sfx.whip();
-    }, 68);
+      casinoSfx.spinStep(tickIdx);
+    }, 88);
 
     const finishReveal = () => {
       clearInterval(spinTimer);
-      let resTitle = "", resSub = "", resCol = "#94a3b8", isJackpotStyle = false, chipTxt = "꽝";
+      let resTitle = "", resCol = "#94a3b8", chipTxt = "꽝";
       if (!isWin) {
         cab?.classList.remove("reach");
         reels.forEach(el => el?.classList.add("miss-dim"));
-        if (banner) { banner.textContent = "MISS..."; banner.style.color = "#cbd5e1"; banner.style.background = "rgba(100,116,139,0.25)"; banner.style.borderColor = "rgba(148,163,184,0.4)"; }
-        resTitle = isReach ? "아깝다... 1칸 빗나감! 꽝!" : "아쉽게 꽝!";
-        resSub = "다음 보물상자에서 다시 노려보세요!";
+        if (banner) { banner.textContent = "MISS"; banner.style.color = "#cbd5e1"; banner.style.background = "rgba(100,116,139,0.28)"; banner.style.borderColor = "rgba(148,163,184,0.4)"; }
+        resTitle = isReach ? "아깝다! 꽝" : "꽝";
         resCol = "#94a3b8";
-        chipTxt = isReach ? "리치꽝" : "꽝";
-        sfx.hurt();
+        chipTxt = "꽝";
+        casinoSfx.miss();
       } else {
         const sym = SLOT_SYMS[outcome];
         resCol = sym.col;
         chipTxt = sym.name;
-        isJackpotStyle = isBigWin;
         cab?.classList.add("jackpot");
         reels.forEach(el => { el?.classList.remove("reach-glow"); el?.classList.add("win-glow"); });
         if (banner) {
-          banner.textContent = outcome === "jackpot" ? "🔥 777 JACKPOT!! 🔥" : outcome === "myth" ? "👑 MYTHIC WIN!! 👑" : outcome === "kakao" ? "💛 SPECIAL!! 💛" : (doFakeout ? "⚡ 반전 당첨!! ⚡" : "🎉 WIN!! 🎉");
+          banner.textContent = outcome === "jackpot" ? "777 JACKPOT" : outcome === "myth" ? "MYTHIC" : outcome === "kakao" ? "SPECIAL" : (doFakeout ? "역전!" : "WIN");
           banner.style.color = "#0f172a"; banner.style.background = sym.col; banner.style.borderColor = "#fff";
         }
         if (outcome === "book3") {
           if (!TEST_CHEST_MODE) pendingSkillBooks += 3;
-          resTitle = "📘 스킬북 3권 당첨!";
-          resSub = "확인 후 원하는 스킬을 3번 선택합니다!";
-          sfx.taliOk();
+          resTitle = "스킬북 +3";
+          casinoSfx.win();
         } else if (outcome === "gbook5") {
           if (!TEST_CHEST_MODE) pendingSkillBooks += 5;
-          resTitle = "📒 황금 스킬북 5권 대박!!";
-          resSub = "확인 후 원하는 스킬을 5번 선택합니다!";
-          sfx.clear(); shake = Math.max(shake, 14);
+          resTitle = "황금 스킬북 +5";
+          casinoSfx.jackpot(); shake = Math.max(shake, 14);
         } else if (outcome === "pot3") {
           if (!TEST_CHEST_MODE) hp = Math.min(maxHp, hp + 3);
-          resTitle = "🧪 하얀 물약 ×3 당첨!";
-          resSub = "체력을 즉시 +3 회복했습니다!";
-          sfx.taliOk();
+          resTitle = "체력 +3";
+          casinoSfx.win();
         } else if (outcome === "skin3") {
           if (!TEST_CHEST_MODE) {
             meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + 3;
             saveMetaLocal(); pushMetaToCloud();
           }
-          resTitle = "🎟️ 스킨권 3장 당첨!";
-          resSub = "스킨 상점에서 바로 사용할 수 있어요!";
-          sfx.clear();
+          resTitle = "스킨권 +3";
+          casinoSfx.win();
         } else if (outcome === "hero" || outcome === "leg" || outcome === "myth") {
           const tierNum = outcome === "hero" ? 3 : outcome === "leg" ? 4 : 5;
-          const gotName = TEST_CHEST_MODE ? `${TU_TIERS[tierNum].name} 랜덤 장비` : grantRandomSlotGear(tierNum);
+          const gotName = TEST_CHEST_MODE ? `${TU_TIERS[tierNum].name} 장비` : grantRandomSlotGear(tierNum);
           if (!TEST_CHEST_MODE) { saveMetaLocal(); pushMetaToCloud(); }
-          resTitle = `✨ ${gotName} 당첨!!`;
-          resSub = "장비창 인벤토리에 지급되었습니다!";
-          sfx.clear(); shake = Math.max(shake, tierNum === 5 ? 18 : 12);
+          resTitle = `${gotName}`;
+          casinoSfx.jackpot(); shake = Math.max(shake, tierNum === 5 ? 18 : 12);
         } else if (outcome === "jackpot") {
           if (!TEST_CHEST_MODE) {
             meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + 1000000;
             saveMetaLocal(); pushMetaToCloud();
           }
-          resTitle = "7️⃣ 777 잭팟!! +1,000,000G!!";
-          resSub = "축하합니다! 전설의 백만 골드 당첨!";
-          sfx.clear(); shake = Math.max(shake, 22);
+          resTitle = "777 +1,000,000G";
+          casinoSfx.jackpot(); shake = Math.max(shake, 22);
         } else if (outcome === "kakao") {
-          resTitle = "💛 제작자에게 100원 사탕 후원 당첨!";
-          resSub = "영광의 당첨! 부담 없이 패스해도 스킬북 1권 드려요 🙂";
-          sfx.clear(); shake = Math.max(shake, 14);
+          resTitle = "100원 사탕 후원 당첨!";
+          casinoSfx.jackpot(); shake = Math.max(shake, 14);
         }
       }
 
@@ -4689,11 +4788,11 @@
         renderHist();
       }
       heading.textContent = TEST_CHEST_MODE
-        ? `🎰 테스트 (${window._slotTestStats.spins}회 · 당첨 ${window._slotTestStats.wins})`
-        : (isWin ? `보물상자 · ${SLOT_SYMS[outcome].name}` : "보물상자 · 꽝");
+        ? `🎰 ${window._slotTestStats.spins}회 · 당첨 ${window._slotTestStats.wins}`
+        : (isWin ? `🎰 ${SLOT_SYMS[outcome].name}` : "🎰 꽝");
 
       if (status) {
-        status.innerHTML = `<div style="color:${resCol};font-size:${isJackpotStyle ? 16 : 14.5}px;">${resTitle}</div><div style="font-size:11px;color:#cbd5e1;font-weight:700;margin-top:3px;">${resSub}</div>`;
+        status.innerHTML = `<span style="color:${resCol};">${resTitle}</span>`;
       }
       syncHUD();
 
@@ -4707,13 +4806,13 @@
           ${kakaoBtn}
           <button class="play-btn" id="slotSpinAgainBtn" type="button" style="width:100%;margin-bottom:6px;">🔁 다시 돌리기</button>
           <div style="display:flex;gap:6px;">
-            <button class="ghost-btn" id="slotFakeTestBtn" type="button" style="flex:1;padding:7px 4px;font-size:10.5px;">⚡ 대박 반전 보기</button>
+            <button class="ghost-btn" id="slotFakeTestBtn" type="button" style="flex:1;padding:7px 4px;font-size:10.5px;">⚡ 반전 보기</button>
             <button class="ghost-btn" id="slotBackBtn" type="button" style="flex:1;padding:7px 4px;font-size:10.5px;">← 본게임</button>
           </div>
         `;
         document.getElementById("slotSpinAgainBtn")?.addEventListener("click", () => openTreasureChest());
         document.getElementById("slotFakeTestBtn")?.addEventListener("click", () => {
-          const picks = ["jackpot", "myth", "leg", "kakao", "gbook5"];
+          const picks = ["jackpot", "myth", "leg", "kakao"];
           openTreasureChest(picks[Math.floor(Math.random() * picks.length)], true);
         });
         document.getElementById("slotBackBtn")?.addEventListener("click", () => {
@@ -4754,23 +4853,24 @@
         reels[idx].classList.remove("stopped");
         void reels[idx].offsetWidth;
         reels[idx].classList.add("stopped");
-        reels[idx].innerHTML = symHtml(symId);
+        reels[idx].innerHTML = drumHtml(symId);
       }
-      sfx.taliOk();
+      casinoSfx.stop(idx);
     };
 
-    setTimeout(() => stopReel(0, r1), 650);
+    setTimeout(() => stopReel(0, r1), 680);
     setTimeout(() => {
       stopReel(1, r2);
       if (isReach) {
         cab?.classList.add("reach");
         reels[2]?.classList.add("reach-glow");
-        if (banner) { banner.textContent = "⚡ REACH!! 리치!! ⚡"; banner.style.color = "#0f172a"; banner.style.background = "#fde047"; }
-        if (status) status.innerHTML = `<span style="color:#fde047;">2개 일치! 마지막 한 칸...!!</span>`;
+        if (banner) { banner.textContent = "REACH!"; banner.style.color = "#0f172a"; banner.style.background = "#fde047"; }
+        if (status) status.innerHTML = `<span style="color:#fde047;">리치!</span>`;
+        casinoSfx.reach();
       }
-    }, 1250);
+    }, 1300);
 
-    const r3StopAt = isReach ? 2350 : 1780;
+    const r3StopAt = isReach ? 2380 : 1850;
     setTimeout(() => {
       if (doFakeout) {
         stopReel(2, fakeR3);
@@ -4778,23 +4878,23 @@
         reels[2]?.classList.remove("reach-glow");
         reels[2]?.classList.add("miss-dim");
         if (banner) { banner.textContent = "MISS...?"; banner.style.color = "#cbd5e1"; banner.style.background = "rgba(100,116,139,0.28)"; }
-        if (status) status.innerHTML = `<span style="color:#94a3b8;">아... 꽝인가...?</span>`;
-        sfx.hurt();
+        if (status) status.innerHTML = `<span style="color:#94a3b8;">꽝...?</span>`;
+        casinoSfx.miss();
         setTimeout(() => {
-          if (banner) { banner.textContent = "⚡ 잠깐!! 한 칸 더!! ⚡"; banner.style.color = "#0f172a"; banner.style.background = "#f472b6"; }
-          if (status) status.innerHTML = `<span style="color:#fde047;">어어?! 다시 돌아간다!!</span>`;
+          if (banner) { banner.textContent = "한 칸 더!"; banner.style.color = "#0f172a"; banner.style.background = "#fb7185"; }
+          if (status) status.innerHTML = `<span style="color:#fde047;">잠깐!!</span>`;
           cab?.classList.add("fakeout");
           cab?.classList.add("reach");
           reels[2]?.classList.remove("miss-dim");
           reels[2]?.classList.add("reach-glow");
           reels[2]?.classList.add("spinning");
           stopped[2] = false;
-          sfx.lvup();
+          casinoSfx.fakeRev();
           setTimeout(() => {
             stopReel(2, r3);
             finishReveal();
           }, 920);
-        }, 780);
+        }, 760);
       } else {
         stopReel(2, r3);
         finishReveal();
