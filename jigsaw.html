@@ -314,7 +314,7 @@
     const p = (t, n) => [x1 + dx * t + nx * (n * h), y1 + dy * t + ny * (n * h)];
 
     // Subtle organic wavy shoulder leading into the knob
-    c.quadraticCurveTo(...p(ctr * 0.48, wv * 0.16), ...p(ctr - hw, 0));
+    c.quadraticCurveTo(...p(ctr * 0.46, wv * 0.26), ...p(ctr - hw, wv * 0.08));
     c.bezierCurveTo(
       ...p(ctr - hw * 0.78, 0.05),
       ...p(ctr - hw * 0.72 + sk * 0.4, 0.28),
@@ -335,7 +335,7 @@
       ...p(ctr + hw * 0.78, 0.05),
       ...p(ctr + hw, 0)
     );
-    c.quadraticCurveTo(...p(ctr + hw + (1 - ctr - hw) * 0.52, -wv * 0.14), x2, y2);
+    c.quadraticCurveTo(...p(ctr + hw + (1 - ctr - hw) * 0.50, -wv * 0.24), x2, y2);
   }
 
   function tracePiecePath(c, ox, oy, w, h, top, right, bottom, left) {
@@ -349,7 +349,7 @@
   }
 
   function buildPieceCanvas(p) {
-    const pad = Math.ceil(Math.min(pw, ph) * 0.40) + 4;
+    const pad = Math.ceil(Math.min(pw, ph) * 0.48) + 6;
     const cw = Math.ceil(pw + pad * 2);
     const ch = Math.ceil(ph + pad * 2);
     const off = document.createElement("canvas");
@@ -451,11 +451,11 @@
       // Generate unique ORGANIC die-cut edge specs (every seam is subtly different!)
       const makeEdgeSpec = () => ({
         dir: Math.random() < 0.5 ? 1 : -1,
-        shift: (Math.random() - 0.5) * 0.14,   // off-center wiggle
-        skew: (Math.random() - 0.5) * 0.08,    // asymmetric knob tilt
-        width: 0.86 + Math.random() * 0.28,    // varied neck/head width
-        depth: 0.22 + Math.random() * 0.09,    // varied knob protrusion
-        wave: (Math.random() - 0.5) * 0.8,     // gentle wavy shoulders
+        shift: (Math.random() - 0.5) * 0.28,   // bold off-center shift!
+        skew: (Math.random() - 0.5) * 0.18,    // noticeable organic tilt!
+        width: 0.68 + Math.random() * 0.52,    // skinny stems vs plump knobs!
+        depth: 0.20 + Math.random() * 0.15,    // shallow vs dramatic deep tabs!
+        wave: (Math.random() - 0.5) * 2.2,     // strongly curvy wavy shoulders!
       });
       const FLAT = { spec: { dir: 0 }, rev: false };
       hEdges = [];
@@ -824,28 +824,6 @@
       }
     }
     ctx.restore();
-
-    // Live magnetic pull preview: glow target slot gently when dragged piece gets close!
-    if (isDragging && dragGroup && img) {
-      const mTol = Math.max(26, Math.min(pw, ph) * 0.62);
-      for (const p of dragGroup.members) {
-        const tx = bx + p.c * pw;
-        const ty = by + p.r * ph;
-        if (Math.hypot(p.x - tx, p.y - ty) <= mTol) {
-          ctx.save();
-          ctx.strokeStyle = "rgba(253, 224, 71, 0.9)";
-          ctx.fillStyle = "rgba(253, 224, 71, 0.14)";
-          ctx.lineWidth = 2.5;
-          ctx.shadowColor = "rgba(253, 224, 71, 0.7)";
-          ctx.shadowBlur = 12;
-          tracePiecePath(ctx, tx, ty, pw, ph, p.top, p.right, p.bottom, p.left);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-          break;
-        }
-      }
-    }
 
     // Draw locked pieces flat on board first (with juicy settle pop!)
     for (const p of pieces) {
