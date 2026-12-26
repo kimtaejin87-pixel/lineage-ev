@@ -119,67 +119,80 @@
   }
   .spool {
     width: 100%; aspect-ratio: 1 / 1.02;
-    border-radius: 8px; position: relative;
+    border-radius: 9px; position: relative; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 10px; color: #fff;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.95);
-    border: 1.5px solid rgba(255,255,255,0.18);
-    box-shadow: inset 0 3px 0 rgba(255,255,255,0.22), inset 0 -4px 0 rgba(0,0,0,0.38);
-    transition: transform 0.1s ease;
+    font-weight: 900; font-size: 11px; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,1);
+    border: 1.5px solid rgba(255,255,255,0.28);
+    background-image: repeating-linear-gradient(
+      -28deg,
+      rgba(255,255,255,0.10) 0px,
+      rgba(255,255,255,0.10) 2px,
+      rgba(0,0,0,0.10) 2px,
+      rgba(0,0,0,0.10) 4px
+    );
+    box-shadow: inset 0 4px 6px rgba(255,255,255,0.26), inset 0 -5px 6px rgba(0,0,0,0.42), 0 2px 4px rgba(0,0,0,0.45);
+    transition: transform 0.1s ease, filter 0.12s ease;
     cursor: default;
   }
-  /* Stacked flat circle look for lower rows */
-  .spool.locked::after {
-    content: ""; position: absolute; width: 62%; height: 62%; border-radius: 50%;
-    border: 1.5px solid rgba(255,255,255,0.22);
-    box-shadow: inset 0 2px 3px rgba(0,0,0,0.28);
+  .spool::after {
+    content: ""; position: absolute; left: 10%; right: 10%; top: 10%; height: 24%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0));
     pointer-events: none;
   }
-  /* Prominent 3D bobbin look for clickable top row */
+  /* Prominent clickable top row */
   .spool.top {
     border-radius: 10px;
-    border-color: rgba(253,224,71,0.78);
-    box-shadow: inset 0 4px 0 rgba(255,255,255,0.34), inset 0 -5px 0 rgba(0,0,0,0.36), 0 3px 8px rgba(0,0,0,0.55);
+    border: 2px solid rgba(253,224,71,0.9);
+    box-shadow: inset 0 4px 6px rgba(255,255,255,0.36), inset 0 -5px 6px rgba(0,0,0,0.38), 0 3px 9px rgba(0,0,0,0.62);
     cursor: pointer;
   }
   .spool.top:active { transform: scale(0.9); }
   .spool.top.needed {
-    box-shadow: inset 0 4px 0 rgba(255,255,255,0.38), inset 0 -5px 0 rgba(0,0,0,0.35), 0 0 10px rgba(250,204,21,0.75);
+    box-shadow: inset 0 4px 6px rgba(255,255,255,0.40), inset 0 -5px 6px rgba(0,0,0,0.35), 0 0 12px rgba(250,204,21,0.88);
   }
   /* Mystery ? spool */
   .spool.mystery {
     background: linear-gradient(180deg, #475569, #1e293b) !important;
-    border-color: rgba(148,163,184,0.55) !important;
+    border-color: rgba(148,163,184,0.68) !important;
   }
   .spool.mystery .badge-q {
-    position: relative; z-index: 2; font-size: 13px; font-weight: 900; color: #f8fafc;
+    position: relative; z-index: 2; font-size: 16px; font-weight: 900; color: #f8fafc;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.95);
   }
-  /* Antique gold chain lock (instead of ice!) */
+  /* Clean antique gold lock (NO X chains!) */
   .spool.chained {
     cursor: default !important;
+    filter: brightness(0.68) saturate(0.75);
+    border: 2px solid #facc15 !important;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.55), 0 0 8px rgba(250,204,21,0.38);
   }
   .spool.chained::before {
-    content: ""; position: absolute; inset: -1px; border-radius: 8px; z-index: 2;
-    background:
-      linear-gradient(135deg, transparent 40%, rgba(250,204,21,0.85) 45%, rgba(161,98,7,0.95) 50%, rgba(250,204,21,0.85) 55%, transparent 60%),
-      linear-gradient(45deg, transparent 40%, rgba(250,204,21,0.85) 45%, rgba(161,98,7,0.95) 50%, rgba(250,204,21,0.85) 55%, transparent 60%),
-      rgba(15, 23, 42, 0.36);
-    border: 1.5px solid #facc15;
+    content: ""; position: absolute; inset: 0; z-index: 2;
+    background: rgba(9, 13, 24, 0.56);
     pointer-events: none;
   }
   .spool .lock-num {
-    position: relative; z-index: 3; font-size: 10px; font-weight: 900;
-    background: rgba(15,23,42,0.88); color: #fde047;
-    border: 1px solid rgba(250,204,21,0.8); border-radius: 6px; padding: 0 3px; line-height: 1.25;
+    position: relative; z-index: 3; font-size: 12px; font-weight: 900;
+    color: #fef08a; background: rgba(15,23,42,0.92);
+    border: 1.5px solid #facc15; border-radius: 7px;
+    padding: 1px 4px; line-height: 1.2;
+    text-shadow: 0 1px 2px #000;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.65);
   }
   .spool .rem-num {
-    position: relative; z-index: 1; font-size: 8.5px; font-weight: 900;
-    background: rgba(0,0,0,0.45); padding: 0 3px; border-radius: 5px; line-height: 1.25;
+    position: relative; z-index: 2; font-size: 11px; font-weight: 900;
+    color: #ffffff; background: rgba(0,0,0,0.72);
+    padding: 1px 4px; border-radius: 6px; line-height: 1.15;
+    border: 1px solid rgba(255,255,255,0.22);
+    text-shadow: 0 1px 2px #000;
+    letter-spacing: -0.02em;
   }
   .slot .spool {
-    width: 90%; height: 90%; border-radius: 8px;
+    width: 92%; height: 92%; border-radius: 9px;
   }
-  .slot .spool .rem-num { font-size: 9.5px; }
+  .slot .spool .rem-num { font-size: 12.5px; padding: 1px 5px; }
 
   .hint-line {
     text-align: center; font-size: 10px; color: #94a3b8; padding: 1px 0; font-weight: 700;
@@ -268,7 +281,7 @@
 
   <div class="tray-wrap" id="trayWrap"></div>
 
-  <div class="hint-line">맨 윗줄 실타래 탭! · 막 누르면 7칸 터집니다 · 🔒 금색 사슬은 다른 실을 뽑아 해제</div>
+  <div class="hint-line">맨 윗줄 실타래 탭! · 막 누르면 7칸 터집니다 · 🔒 잠금은 다른 실을 뽑아 해제</div>
 </div>
 
 <canvas id="fxCanvas"></canvas>
@@ -284,7 +297,7 @@
     <div class="rules">
       • <b>48×48 (2,304도트)</b> 풀 배경 V자 니트 태피스트리<br/>
       • <b>최하단 도트</b>부터 같은 색 실타래가 자동으로 빨아들임<br/>
-      • <b>?</b> 물음표는 맨 위로 오면 색 공개 · <b>🔒 금색 사슬</b>은 다른 실을 뽑은 횟수만큼 줄어 해제<br/>
+      • <b>?</b> 물음표는 맨 위로 오면 색 공개 · <b>🔒 잠금</b>은 다른 실을 뽑은 횟수만큼 줄어 해제<br/>
       • 대기 슬롯 <b>7칸</b> 꽉 차면 실패! (입장료 <b style="color:#fde047;">10,000G</b>)
     </div>
     <button class="btn-primary" id="playBtn" type="button">도전하기 (-10,000G)</button>
@@ -685,7 +698,7 @@
     if (lockedByChain) {
       const ln = document.createElement("span");
       ln.className = "lock-num";
-      ln.textContent = String(sp.lock);
+      ln.textContent = `🔒${sp.lock}`;
       d.appendChild(ln);
     } else if (hideColor) {
       const q = document.createElement("span");
@@ -731,7 +744,7 @@
           el.addEventListener("click", () => pickSpool(c));
         } else if (isTop && sp.lock > 0) {
           el.addEventListener("click", () => {
-            showToast(`금색 사슬! 다른 실타래 ${sp.lock}번 더 뽑으면 열려요`);
+            showToast(`🔒 잠김! 다른 실타래 ${sp.lock}번 더 뽑으면 열려요`);
             beep(210, 0.06, "square", 0.05);
           });
         }
@@ -858,8 +871,15 @@
       for (let sIdx = 0; sIdx < slots.length; sIdx++) {
         const sp = slots[sIdx];
         if (!sp || sp.rem <= 0) continue;
-        // Scan bottom row for a matching dot
-        const bIdx = boardCols.findIndex(col => col.length && col[col.length - 1] === sp.color);
+        // Always clear from the TRUE lowest row first (largest col.length), NOT leftmost column!
+        let bIdx = -1, bestLen = -1;
+        for (let c = 0; c < boardCols.length; c++) {
+          const col = boardCols[c];
+          if (col.length && col[col.length - 1] === sp.color && col.length > bestLen) {
+            bestLen = col.length;
+            bIdx = c;
+          }
+        }
         if (bIdx >= 0) {
           boardCols[bIdx].pop();
           clearedDots++;
