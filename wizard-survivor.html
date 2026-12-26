@@ -1323,6 +1323,16 @@
     </div>
   </div>
 
+  <!-- Full-screen CLEAR Splash (before resultScreen card) -->
+  <div id="clearSplash" style="position:fixed;inset:0;z-index:119;display:none;align-items:center;justify-content:center;background:#090b10;opacity:0;transition:opacity 0.3s ease;overflow:hidden;touch-action:none;">
+    <img src="./assets/ws/clear_keyart.jpg?v=269" alt="CLEAR!" id="clearSplashImg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;transform:scale(1);transition:transform 2.2s ease-out;" />
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(253,224,71,0.06) 0%,rgba(5,7,13,0.32) 62%,rgba(5,7,13,0.82) 100%);"></div>
+    <div style="position:relative;z-index:2;width:min(88vw,340px);margin-top:auto;margin-bottom:58px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;">
+      <div style="font-size:36px;font-weight:900;color:#fef08a;letter-spacing:0.14em;text-shadow:0 3px 18px rgba(0,0,0,0.95),0 0 28px rgba(250,204,21,0.9);">CLEAR!</div>
+      <div style="font-size:11px;font-weight:700;color:rgba(254,249,195,0.85);text-shadow:0 1px 6px rgba(0,0,0,0.95);">화면을 터치하면 결과를 바로 볼 수 있어요</div>
+    </div>
+  </div>
+
   <!-- Patch Notes Modal -->
   <div class="overlay" id="patchScreen" style="z-index:92;">
     <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
@@ -1783,7 +1793,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 268;
+  const APP_VER = 269;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3457,6 +3467,7 @@
   let titanTimer = 0;
   const TITAN_DUR = 5.0;
   let dyingTimer = 0;
+  let clearingTimer = 0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
   const TEST_VID_MODE = new URLSearchParams(location.search).get("testvid") === "1";
   let kingFlash = 0;
@@ -3564,7 +3575,7 @@
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
-    redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0;
+    redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     if (TEST_SKILL_MODE || TEST_VID_MODE) {
       lv = TEST_VID_MODE ? 60 : 70;
       upgLv.turn_undead = 8; upgLv.king_cd = 10; upgLv.telekinesis = 5;
@@ -3693,8 +3704,32 @@
     if (typeof clearResumeRun === "function") clearResumeRun();
     const goScr = document.getElementById("gameOverSplash");
     const goImg = document.getElementById("gameOverSplashImg");
+    const clScr = document.getElementById("clearSplash");
+    const clImg = document.getElementById("clearSplashImg");
     const resScr = document.getElementById("resultScreen");
-    if (!isClear && goScr) {
+    if (isClear && clScr) {
+      let done = false;
+      const shownAt = Date.now();
+      let tm = null;
+      const showRes = () => {
+        if (done) return;
+        done = true;
+        if (tm) { clearTimeout(tm); tm = null; }
+        clScr.removeEventListener("click", onTap);
+        resScr.classList.add("open");
+        clScr.style.opacity = "0";
+        setTimeout(() => { clScr.style.display = "none"; }, 310);
+      };
+      const onTap = () => { if (Date.now() - shownAt > 400) showRes(); };
+      clScr.style.display = "flex";
+      clScr.style.opacity = "0";
+      if (clImg) { clImg.style.transition = "none"; clImg.style.transform = "scale(1)"; }
+      void clScr.offsetWidth;
+      clScr.style.opacity = "1";
+      if (clImg) { clImg.style.transition = "transform 2.2s ease-out"; clImg.style.transform = "scale(1.06)"; }
+      clScr.addEventListener("click", onTap);
+      tm = setTimeout(showRes, 2200);
+    } else if (!isClear && goScr) {
       let done = false;
       const shownAt = Date.now();
       let tm = null;
@@ -4358,7 +4393,12 @@
             }
           }
           if (m.isFinal) {
-            finishGame(true);
+            mode = "clearing";
+            clearingTimer = 2.0;
+            joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+            shake = 12;
+            sfx.clear();
+            texts.push({ x: player.x, y: player.y - 52, txt: "CLEAR!", color: "#fef08a", life: 2.0, maxLife: 2.0, size: 28 });
             return;
           }
           addExp(m.exp);
@@ -5518,7 +5558,15 @@
               mobs.splice(j, 1);
               kills++;
               texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
-              if (m.isFinal) { finishGame(true); return; }
+              if (m.isFinal) {
+                mode = "clearing";
+                clearingTimer = 2.0;
+                joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+                shake = 12;
+                sfx.clear();
+                texts.push({ x: player.x, y: player.y - 52, txt: "CLEAR!", color: "#fef08a", life: 2.0, maxLife: 2.0, size: 28 });
+                return;
+              }
               addExp(m.exp);
               showBossRewardModal();
             }
@@ -6841,6 +6889,15 @@
       ctx.fillStyle = _dg;
       ctx.fillRect(0, 0, VW, VH);
     }
+    // Radiant golden victory aura while celebrating CLEAR (2.0s before CLEAR artwork!)
+    if (mode === "clearing") {
+      const _cp = Math.min(1, (2.0 - Math.max(0, clearingTimer)) / 0.9);
+      const _cg = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.08, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.72);
+      _cg.addColorStop(0, `rgba(254, 240, 138, ${0.18 + _cp * 0.22})`);
+      _cg.addColorStop(1, `rgba(202, 138, 4, ${0.12 + _cp * 0.34})`);
+      ctx.fillStyle = _cg;
+      ctx.fillRect(0, 0, VW, VH);
+    }
     // Tactical corner radar minimap (walls, player, mobs, bosses, golden goblin, rare drops)
     if (mode === "play" || mode === "pause") {
       const mmSize = Math.max(82, Math.min(104, Math.round(VW * 0.24)));
@@ -7129,6 +7186,13 @@
         if (dyingTimer <= 0) {
           dyingTimer = 0;
           finishGame(false);
+        }
+      } else if (mode === "clearing") {
+        clearingTimer -= dt;
+        if (shake > 0) shake = Math.max(0, shake - dt * 16);
+        if (clearingTimer <= 0) {
+          clearingTimer = 0;
+          finishGame(true);
         }
       } else if (mode === "play") {
         const subSteps = gameSpeed === 1 ? 1 : 2;
