@@ -1377,11 +1377,11 @@
       { id: "school",  name: "블레이저 교복", price: 10, idle: "wizSchoolIdle", cast: "wizSchoolCast", img: "./assets/ws/wiz_school_idle.png?v=1" },
     ],
     kwon: [
-      { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=2" },
-      { id: "santa",   name: "산타 복장",   price: 5,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=1" },
-      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=1" },
-      { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=1" },
-      { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=1" },
+      { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=3" },
+      { id: "santa",   name: "산타 복장",   price: 5,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=2" },
+      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=2" },
+      { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=2" },
+      { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=2" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -1531,16 +1531,16 @@
     wizSchoolCast: "./assets/ws/wiz_school_cast.png?v=1",
     wizBeggarIdle: "./assets/ws/wiz_beggar_idle.png?v=1",
     wizBeggarCast: "./assets/ws/wiz_beggar_cast.png?v=1",
-    kwonIdle: "./assets/ws/kwon_idle.png?v=2",
-    kwonCast: "./assets/ws/kwon_cast.png?v=2",
-    kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=1",
-    kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=1",
-    kwonPajamaIdle: "./assets/ws/kwon_pajama_idle.png?v=1",
-    kwonPajamaCast: "./assets/ws/kwon_pajama_cast.png?v=1",
-    kwonSchoolIdle: "./assets/ws/kwon_school_idle.png?v=1",
-    kwonSchoolCast: "./assets/ws/kwon_school_cast.png?v=1",
-    kwonBeggarIdle: "./assets/ws/kwon_beggar_idle.png?v=1",
-    kwonBeggarCast: "./assets/ws/kwon_beggar_cast.png?v=1",
+    kwonIdle: "./assets/ws/kwon_idle.png?v=3",
+    kwonCast: "./assets/ws/kwon_cast.png?v=3",
+    kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=2",
+    kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=2",
+    kwonPajamaIdle: "./assets/ws/kwon_pajama_idle.png?v=2",
+    kwonPajamaCast: "./assets/ws/kwon_pajama_cast.png?v=2",
+    kwonSchoolIdle: "./assets/ws/kwon_school_idle.png?v=2",
+    kwonSchoolCast: "./assets/ws/kwon_school_cast.png?v=2",
+    kwonBeggarIdle: "./assets/ws/kwon_beggar_idle.png?v=2",
+    kwonBeggarCast: "./assets/ws/kwon_beggar_cast.png?v=2",
     aeIdle: "./assets/ws/ae_idle.png?v=1",
     aeCast: "./assets/ws/ae_cast.png?v=1",
     aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=1",
@@ -1572,7 +1572,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 211;
+  const APP_VER = 212;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
