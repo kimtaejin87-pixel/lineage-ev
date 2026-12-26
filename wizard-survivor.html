@@ -93,9 +93,10 @@
   }
   .hud-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 3px 5px;
   }
   .hearts {
     display: flex;
@@ -120,17 +121,19 @@
   }
   .hud-right {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 3px;
+    justify-content: flex-end;
+    gap: 2px;
     pointer-events: auto;
-    flex-shrink: 0;
+    max-width: 100%;
   }
   .kill-pill {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 900;
     background: rgba(0,0,0,0.55);
     border: 1.5px solid rgba(255,255,255,0.18);
-    padding: 2px 6px;
+    padding: 2px 4.5px;
     border-radius: 6px;
     font-variant-numeric: tabular-nums;
     color: var(--gold);
@@ -1780,7 +1783,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 258;
+  const APP_VER = 259;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
