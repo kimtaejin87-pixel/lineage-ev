@@ -2160,7 +2160,7 @@
     meta.gold = Math.max(0, Math.floor((meta.gold || 0) - JIGSAW_ENTRY_COST));
     saveMetaLocal();
     await pushMetaToCloud();
-    location.href = `./jigsaw.html?v=10&stage=${nextStage}&paid=1`;
+    location.href = `./jigsaw.html?v=11&stage=${nextStage}&paid=1`;
   });
   setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 

@@ -300,7 +300,7 @@
     m.gold = Math.max(0, Math.floor(Number(m.gold) - ENTRY_COST));
     saveMeta(m);
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=10&stage=${nxt}&paid=1`;
+    location.href = `./jigsaw.html?v=11&stage=${nxt}&paid=1`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -528,10 +528,13 @@
     tracePiecePath(oc, pad, pad, pw, ph, p.top, p.right, p.bottom, p.left);
     oc.clip();
 
-    const sx = (p.c * pw - pad) * (img.naturalWidth / bw);
-    const sy = (p.r * ph - pad) * (img.naturalHeight / bh);
-    const sw = cw * (img.naturalWidth / bw);
-    const sh = ch * (img.naturalHeight / bh);
+    const fw = 30;
+    const fullW = bw + fw * 2;
+    const fullH = bh + fw * 2;
+    const sx = (fw + p.c * pw - pad) * (img.naturalWidth / fullW);
+    const sy = (fw + p.r * ph - pad) * (img.naturalHeight / fullH);
+    const sw = cw * (img.naturalWidth / fullW);
+    const sh = ch * (img.naturalHeight / fullH);
     oc.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
     oc.restore();
 
