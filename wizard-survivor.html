@@ -1010,9 +1010,44 @@
   }
   #patchScreen .title-card,
   #treeScreen .res-card,
-  #equipScreen .res-card {
+  #equipScreen .res-card,
+  #blessScreen .res-card {
     border-color: var(--ng-gold-soft) !important;
   }
+  .bless-stage {
+    position: relative;
+    width: 174px; height: 174px;
+    margin: 2px auto 6px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(15,23,42,0.9) 40%, rgba(7,10,19,0) 72%);
+    transition: box-shadow 0.35s, filter 0.35s;
+  }
+  .bless-ring {
+    position: absolute; inset: 4px; border-radius: 50%;
+    border: 2px solid rgba(226,185,111,0.28);
+    pointer-events: none;
+  }
+  .bless-pendant-img {
+    width: 146px; height: 146px; border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid #475569;
+    transition: filter 0.35s, border-color 0.35s, box-shadow 0.35s;
+  }
+  @keyframes blessSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes blessPulse {
+    0%, 100% { transform: scale(1); filter: brightness(1.12); }
+    50%      { transform: scale(1.035); filter: brightness(1.36); }
+  }
+  .bless-t0 .bless-pendant-img { border-color: #64748b; filter: saturate(0.75) brightness(0.88); }
+  .bless-t1 .bless-pendant-img { border-color: #38bdf8; filter: saturate(1.12) brightness(1.05); box-shadow: 0 0 22px rgba(56,189,248,0.58); }
+  .bless-t1 .bless-ring { border-color: rgba(56,189,248,0.55); box-shadow: inset 0 0 18px rgba(56,189,248,0.32); }
+  .bless-t2 .bless-pendant-img { border-color: #facc15; filter: saturate(1.22) brightness(1.12); box-shadow: 0 0 32px rgba(250,204,21,0.75); }
+  .bless-t2 .bless-ring { border: 2px dashed rgba(250,204,21,0.72); animation: blessSpin 14s linear infinite; }
+  .bless-t3 .bless-pendant-img { border-color: #c084fc; filter: saturate(1.3) brightness(1.18); box-shadow: 0 0 42px rgba(192,132,252,0.88), 0 0 18px rgba(250,204,21,0.65); }
+  .bless-t3 .bless-ring { border: 2.5px dashed rgba(232,121,249,0.85); animation: blessSpin 8s linear infinite; }
+  .bless-t4 .bless-pendant-img { border-color: #fef08a; box-shadow: 0 0 56px rgba(254,240,138,0.96), 0 0 28px rgba(251,146,60,0.9); animation: blessPulse 1.6s ease-in-out infinite; }
+  .bless-t4 .bless-ring { border: 3px double rgba(254,240,138,0.95); box-shadow: 0 0 26px rgba(250,204,21,0.75); animation: blessSpin 5s linear infinite; }
 
     /* === 3D Drum Casino Slot Machine (v283) === */
     .slot-cab {
@@ -1369,8 +1404,9 @@
       <button class="play-btn" id="startBtn" type="button">게임 시작</button>
       <button id="openJigsawBtn" type="button" style="width:100%;max-width:260px;margin:6px auto 0;display:block;padding:10px 8px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fefce8;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,0.7);box-shadow:0 3px 10px rgba(217,119,6,0.35);"><span id="openJigsawBtnTxt">🧩 엽서 퍼즐 시작 (0/18)</span></button>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
-        <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🎒 장비</button>
-        <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:12px;padding:9px 4px;border-radius:9px;">🌳 스킬</button>
+        <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:11.5px;padding:9px 3px;border-radius:9px;">🎒 장비</button>
+        <button class="tree-open-btn" id="openTreeBtn" type="button" style="flex:1;font-size:11.5px;padding:9px 3px;border-radius:9px;">🌳 스킬트리</button>
+        <button class="tree-open-btn" id="openBlessBtn" type="button" style="flex:1;font-size:11.5px;padding:9px 3px;border-radius:9px;border-color:rgba(226,185,111,0.85);color:#fef08a;">🔮 가호</button>
       </div>
       <div class="ng-summary-card" style="width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.42);background:rgba(19,27,44,0.92);display:flex;flex-direction:column;gap:4px;box-sizing:border-box;">
         <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:11px;line-height:1.25;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;white-space:nowrap;">
@@ -1524,6 +1560,26 @@
       </div>
       <div style="font-size:10.5px;color:#94a3b8;text-align:center;">매주 일요일 0시 자동 초기화 · 1~3위만 명예의 전당 보관</div>
       <div id="pastWeekList" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;max-height:58vh;"></div>
+    </div>
+  </div>
+
+  <!-- Wizard's Blessing Modal (v301) -->
+  <div class="overlay" id="blessScreen" style="z-index:91;">
+    <div class="res-card" style="position:relative;max-width:360px;width:92vw;display:flex;flex-direction:column;gap:8px;padding:16px 14px;background:linear-gradient(180deg,#12182b,#090d18);box-shadow:0 16px 40px rgba(0,0,0,0.85);">
+      <button id="closeBlessBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid rgba(226,185,111,0.45);background:rgba(15,23,42,0.9);color:#f8f3e6;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div style="font-size:17px;font-weight:900;color:#fef08a;text-align:center;letter-spacing:0.3px;">🔮 마법사의 가호</div>
+      <div id="blessStageWrap" class="bless-stage bless-t0">
+        <div class="bless-ring"></div>
+        <img src="./assets/ws/blessing_pendant.jpg" alt="마법사의 가호 팬던트" class="bless-pendant-img" />
+      </div>
+      <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(226,185,111,0.38);background:rgba(15,23,42,0.88);text-align:center;display:flex;flex-direction:column;gap:4px;">
+        <div style="font-size:16px;font-weight:900;color:#f8f3e6;">현재 강화단계 <span id="blessLvTxt" style="color:#fde047;">+0</span></div>
+        <div style="font-size:13px;font-weight:900;color:#7dd3fc;">보스 데미지 <span id="blessMulTxt">1.0</span>배 적용</div>
+        <div id="blessRateRow" style="font-size:11px;font-weight:800;color:#cbd5e1;margin-top:2px;">성공 확률 10% (보정 +0%)</div>
+        <div style="font-size:10.5px;font-weight:800;color:#94a3b8;">보유 골드: <b id="blessGoldTxt" style="color:#facc15;">0G</b></div>
+      </div>
+      <div id="blessMsg" style="min-height:18px;font-size:12px;font-weight:900;text-align:center;color:#fde047;"></div>
+      <button id="blessEnhBtn" type="button" class="play-btn" style="width:100%;max-width:none;padding:11px 10px;font-size:13.5px;">강화하기 (100,000G)</button>
     </div>
   </div>
 
@@ -1995,7 +2051,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 300;
+  const APP_VER = 301;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3199,6 +3255,10 @@
     const s = EQUIP_SLOTS.find(x => x.id === slotId);
     return s ? (s.vals[t] || 0) : 0;
   };
+  const BLESS_COSTS = [100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000];
+  const blessLv = () => Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0)));
+  const blessFail = () => Math.max(0, Math.floor(Number(meta.blessFail) || 0));
+  const blessDmgMul = () => 1 + blessLv() * 0.1;
   const goldMul = () => 1 + pmLv("wl_gold") * 0.10 + eqVal("earring") / 100;
   const expMul = () => 1 + pmLv("wl_exp") * 0.06 + eqVal("ring") / 100;
   const eqCdr = () => Math.max(0.5, 1 - eqVal("necklace") / 100);
@@ -3218,6 +3278,8 @@
           puzzleCleared: (raw.puzzleCleared && typeof raw.puzzleCleared === "object") ? raw.puzzleCleared : {},
           jigsawOrder: Array.isArray(raw.jigsawOrder) && raw.jigsawOrder.length === 18 ? raw.jigsawOrder : undefined,
           jigsawCleared: Array.isArray(raw.jigsawCleared) ? raw.jigsawCleared : [],
+          blessLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessLv) || 0))),
+          blessFail: Math.max(0, Math.floor(Number(raw.blessFail) || 0)),
         };
       }
     } catch (e) {}
@@ -3339,7 +3401,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -3392,6 +3454,8 @@
           }
           return cloudClr;
         })(),
+        blessLv: Math.max(0, Math.min(10, Math.floor(Number(data.blessLv) || 0))),
+        blessFail: Math.max(0, Math.floor(Number(data.blessFail) || 0)),
         ...(data.godHp ? { godHp: true } : {}),
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
@@ -5110,6 +5174,9 @@
       if (titanTimer > 0 && (m.isBoss || m.isShield)) {
         dmg = Math.max(dmg + 1, Math.round(dmg * 1.5));
       }
+      if (m.isBoss && blessLv() > 0) {
+        dmg = Math.max(dmg, +(dmg * blessDmgMul()).toFixed(1));
+      }
       m.hp -= dmg;
       if (m.isBoss) {
         texts.push({ x: m.x + (Math.random() - 0.5) * 18, y: m.y - 36, txt: `-${dmg}`, color: tier.color, life: 0.55, maxLife: 0.55, size: 14 + tier.lv });
@@ -6374,7 +6441,7 @@
         if (d > pullR) continue;
         if (m.isBoss) {
           if (doBossTick && d < bh.r) {
-            const dmg = curTuTier().lv;
+            const dmg = +(curTuTier().lv * blessDmgMul()).toFixed(1);
             m.hp -= dmg;
             m.hitFlash = 0.12;
             texts.push({ x: m.x, y: m.y - 42, txt: `-${dmg}`, color: "#c084fc", life: 0.55, maxLife: 0.55, size: 14 });
@@ -8514,6 +8581,69 @@
   });
   document.getElementById("closePatchBtn")?.addEventListener("click", () => {
     document.getElementById("patchScreen")?.classList.remove("open");
+  });
+
+  function renderBlessModal(msgHtml = "") {
+    const lvNow = blessLv();
+    const flNow = blessFail();
+    const isMax = lvNow >= 10;
+    const cost = isMax ? 0 : BLESS_COSTS[lvNow];
+    const ratePct = isMax ? 100 : Math.min(100, 10 + flNow);
+    const tierCls = lvNow >= 10 ? "bless-t4" : lvNow >= 7 ? "bless-t3" : lvNow >= 4 ? "bless-t2" : lvNow >= 1 ? "bless-t1" : "bless-t0";
+    const sw = document.getElementById("blessStageWrap");
+    if (sw) sw.className = `bless-stage ${tierCls}`;
+    const lt = document.getElementById("blessLvTxt");
+    if (lt) lt.textContent = `+${lvNow}${isMax ? " (MAX)" : ""}`;
+    const mt = document.getElementById("blessMulTxt");
+    if (mt) mt.textContent = (1 + lvNow * 0.1).toFixed(1);
+    const rr = document.getElementById("blessRateRow");
+    if (rr) rr.textContent = isMax ? "최대 강화 달성!" : `성공 확률 ${ratePct}% (기본 10% + 보정 +${flNow}%)`;
+    const gt = document.getElementById("blessGoldTxt");
+    if (gt) gt.textContent = `${Math.floor(Number(meta.gold) || 0).toLocaleString()}G`;
+    const bm = document.getElementById("blessMsg");
+    if (bm) bm.innerHTML = msgHtml;
+    const eb = document.getElementById("blessEnhBtn");
+    if (eb) {
+      if (isMax) {
+        eb.textContent = "MAX 강화 완료!";
+        eb.disabled = true;
+      } else {
+        eb.textContent = `강화하기 (${cost.toLocaleString()}G)`;
+        eb.disabled = (Number(meta.gold) || 0) < cost;
+      }
+    }
+  }
+  document.getElementById("openBlessBtn")?.addEventListener("click", () => {
+    renderBlessModal("");
+    document.getElementById("blessScreen")?.classList.add("open");
+  });
+  document.getElementById("closeBlessBtn")?.addEventListener("click", () => {
+    document.getElementById("blessScreen")?.classList.remove("open");
+  });
+  document.getElementById("blessEnhBtn")?.addEventListener("click", () => {
+    const lvNow = blessLv();
+    if (lvNow >= 10) return;
+    const cost = BLESS_COSTS[lvNow];
+    if ((Number(meta.gold) || 0) < cost) {
+      renderBlessModal(`<span style="color:#fca5a5;">골드가 부족해요!</span>`);
+      return;
+    }
+    meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - cost);
+    const rate = Math.min(1.0, 0.10 + blessFail() * 0.01);
+    if (Math.random() < rate) {
+      meta.blessLv = lvNow + 1;
+      meta.blessFail = 0;
+      if (typeof sfx !== "undefined" && sfx.lvup) sfx.lvup();
+      saveMetaLocal();
+      pushMetaToCloud();
+      renderBlessModal(`<span style="color:#fef08a;">✨ 강화 성공! +${meta.blessLv} 달성!</span>`);
+    } else {
+      meta.blessFail = blessFail() + 1;
+      if (typeof sfx !== "undefined" && sfx.taliFail) sfx.taliFail();
+      saveMetaLocal();
+      pushMetaToCloud();
+      renderBlessModal(`<span style="color:#fca5a5;">실패... 성공 보정 +${meta.blessFail}% 누적</span>`);
+    }
   });
 
   requestAnimationFrame(loop);
