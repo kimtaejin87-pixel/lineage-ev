@@ -1062,7 +1062,7 @@
     </div>
   </div>
   <div class="alert-toast" id="toast"></div>
-  <button id="speedBtn" type="button" style="display:none;position:fixed;right:10px;top:212px;z-index:22;border:1.5px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.90);color:#fef08a;border-radius:9px;padding:4px 6px;font-size:11px;font-weight:900;min-width:58px;cursor:pointer;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,0.55);">⏩ 1×</button>
+  <button id="speedBtn" type="button" style="display:none;position:fixed;right:10px;top:81px;z-index:22;border:1.5px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.90);color:#fef08a;border-radius:9px;padding:4px 6px;font-size:11px;font-weight:900;min-width:58px;cursor:pointer;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,0.55);">⏩ 1×</button>
   <div class="fab-stack" id="fabStack">
     <div class="fab-row" id="slowRow" style="display:none;">
       <button class="auto-pill" id="slowStatePill" type="button">OFF</button>
@@ -1780,7 +1780,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 256;
+  const APP_VER = 257;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -6738,7 +6738,7 @@
       const mmX = VW - mmSize - 10;
       const mmY = 108;
       const _spBtn = document.getElementById("speedBtn");
-      if (_spBtn) { _spBtn.style.display = "block"; _spBtn.style.top = (mmY + mmSize + 6) + "px"; _spBtn.style.right = "10px"; _spBtn.style.width = mmSize + "px"; }
+      if (_spBtn) { _spBtn.style.display = "block"; _spBtn.style.top = (mmY - 27) + "px"; _spBtn.style.right = "10px"; _spBtn.style.width = mmSize + "px"; }
       const mmR = 1100; // world radius shown on minimap
       const mmScale = (mmSize * 0.5) / mmR;
       const mmCx = mmX + mmSize * 0.5;
