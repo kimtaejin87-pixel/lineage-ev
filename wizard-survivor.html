@@ -2101,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 316;
+  const APP_VER = 317;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -6482,7 +6482,7 @@
             lz.hit = true;
             const d = hitDmg();
             hp = Math.max(0, Math.round((hp - d) * 100) / 100);
-            invuln = 0.45;
+            invuln = 0.30;
             player.hurtFlash = 0.3;
             shake = 10;
             sfx.hurt();
@@ -6675,7 +6675,7 @@
         ebolts.splice(i, 1);
         const d = hitDmg();
         hp = Math.max(0, Math.round((hp - d) * 100) / 100);
-        invuln = 0.5;
+        invuln = 0.30;
         player.hurtFlash = 0.25;
         shake = 9;
         sfx.hurt();
@@ -6980,7 +6980,7 @@
           const d = hitDmg();
           sfx.hurt();
           hp = Math.max(0, Math.round((hp - d) * 100) / 100);
-          invuln = 0.55;
+          invuln = 0.30;
           player.hurtFlash = 0.35;
           texts.push({ x: player.x, y: player.y - 42, txt: `-${d} ♥`, color: dmgReduce() > 0 ? "#c084fc" : "#f87171", life: 0.65, maxLife: 0.65, size: 15 });
           // Small knockback on nearby mobs so one touch doesn't trap you
