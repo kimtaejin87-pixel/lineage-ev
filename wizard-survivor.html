@@ -1974,9 +1974,17 @@
     armed_skel: "./assets/ws/armed_skel.png",
     yeti: "./assets/ws/yeti.png",
     zombie_dragon: "./assets/ws/zombie_dragon.png",
+    black_demon: "./assets/ws/black_demon.png",
     goldGoblin: "./assets/ws/gold_goblin.png",
     chest: "./assets/ws/chest.png",
     boss: "./assets/ws/boss.png",
+    boss0: "./assets/ws/bosses/wraith.png",
+    boss1: "./assets/ws/bosses/knight.png",
+    boss2: "./assets/ws/bosses/exec.png",
+    boss3: "./assets/ws/bosses/lord.png",
+    boss4: "./assets/ws/bosses/icequeen.png",
+    boss5: "./assets/ws/bosses/zdragon.png",
+    boss6: "./assets/ws/bosses/devil.png",
   };
   let floorPattern = null;
   Object.entries(srcs).forEach(([k, s]) => {
@@ -1989,7 +1997,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 285;
+  const APP_VER = 286;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2913,19 +2921,21 @@
     { name: "오만한 탑 6층", mob: "zombie",       tint: "rgba(22, 54, 24, 0.34)",  wallTop: "#365314", wallMid: "#1a2e05" },
     { name: "얼음동굴",      mob: "yeti",          tint: "rgba(56, 150, 210, 0.32)", wallTop: "#7dd3fc", wallMid: "#0c4a6e" },
     { name: "오만한 탑 9층", mob: "zombie_dragon", tint: "rgba(110, 12, 24, 0.42)",  wallTop: "#dc2626", wallMid: "#450a0a" },
+    { name: "악마의 사원",   mob: "black_demon",   tint: "rgba(155, 10, 18, 0.50)",  wallTop: "#ef4444", wallMid: "#3b0606" },
   ];
-  const curStageIdx = () => Math.min(5, Math.floor(elapsed / 180));
+  const curStageIdx = () => Math.min(6, Math.floor(elapsed / 180));
   const curStage = () => STAGES[curStageIdx()];
   let lastStageIdx = -1;
 
-  // Boss schedule: 3, 6, 9, 12, 15 min themed mini-bosses + 18 min final boss (좀비드래곤킹!)
+  // Boss schedule: 3~18 min themed mid-bosses + 21 min final raid boss (데빌로드!)
   const BOSS_SCHEDULE = [
     { time: 180,  hp: 30,   name: "지하감옥의 원혼",          stage: 0, final: false },
     { time: 360,  hp: 80,   name: "오만한 탑 4층 해골 기사",   stage: 1, final: false },
     { time: 540,  hp: 200,  name: "상한 탑 8층 처형인",       stage: 2, final: false },
     { time: 720,  hp: 450,  name: "오만한 탑 6층 부패의 군주", stage: 3, final: false },
     { time: 900,  hp: 1200, name: "얼음동굴의 여왕",          stage: 4, final: false },
-    { time: 1080, hp: 3000, name: "좀비드래곤킹",             stage: 5, final: true  },
+    { time: 1080, hp: 3000, name: "좀비드래곤킹",             stage: 5, final: false },
+    { time: 1260, hp: 6000, name: "데빌로드",                stage: 6, final: true  },
   ];
 
   // Dark, heavy, eerie Gothic Web Audio SFX
@@ -3790,6 +3800,8 @@
   let spawnTimer = 0.2;
   let nextPatternAt = 75;
   let bossIdx = 0;
+  let finalBannerTimer = 0;
+  let finalBannerText = "";
   let pendingLevelUps = 0;
   let lvDelayTimer = 0; // 1.4s celebratory delay showing big "LEVEL UP!" before modal opens
   let pendingSkillBooks = 0;
@@ -3947,7 +3959,7 @@
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     if (TEST_SKILL_MODE || TEST_VID_MODE) {
       lv = TEST_VID_MODE ? 60 : 70;
@@ -4317,6 +4329,12 @@
   function spawnBoss(cfg) {
     const ang = Math.random() * Math.PI * 2;
     const dist = Math.max(VW, VH) * 0.54 + 45;
+    if (cfg.final) {
+      finalBannerTimer = 3.2;
+      finalBannerText = `최종보스 ${cfg.name} 등장!`;
+      shake = Math.max(shake, 22);
+      sfx.boss();
+    }
     mobs.push({
       id: nextId++,
       kind: "boss",
@@ -4324,10 +4342,16 @@
       isBoss: true,
       isFinal: cfg.final,
       stageTheme: cfg.stage ?? curStageIdx(),
+      patIdx: 0,
+      patCd: cfg.final ? 2.4 : 2.2,
+      chargeState: "none",
+      chargeT: 0,
+      chargeDx: 0,
+      chargeDy: 0,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: (cfg.final ? 205 : 108 + bossIdx * 22) * curDiff().bossSpdMul,
-      radius: 30,
+      speed: (cfg.final ? 148 : 108 + bossIdx * 22) * curDiff().bossSpdMul,
+      radius: cfg.final ? 44 : 32,
       hp: cfg.hp,
       maxHp: cfg.hp,
       exp: cfg.final ? 0 : 8,
@@ -6390,8 +6414,10 @@
         spawnGoldGoblin();
       }
     }
+    if (finalBannerTimer > 0) finalBannerTimer = Math.max(0, finalBannerTimer - dt);
+    const hasFinalBoss = mobs.some(m => m.isFinal);
     spawnTimer -= dt;
-    if (spawnTimer <= 0 && mobs.length < maxMobs) {
+    if (!hasFinalBoss && spawnTimer <= 0 && mobs.length < maxMobs) {
       const burstCount = mins >= 12 ? 5 : mins >= 9 ? 4 : mins >= 6 ? 3 : mins >= 3 ? 3 : 2;
       for (let i = 0; i < burstCount && mobs.length < maxMobs; i++) spawnRegular();
       spawnTimer = spawnGap;
@@ -6561,18 +6587,86 @@
       } else {
         m.x += (dx / d) * m.speed * sDt;
         m.y += (dy / d) * m.speed * sDt;
-        if (m.isBoss) {
-          // Raid Boss Skill 1: Themed fan barrage (3 -> 5 -> Final 7 orbs!)
+        if (m.isBoss && m.isFinal) {
+          // Final Boss 데빌로드: Strict 4-pattern rotation (탄막 -> 돌진 -> 레이저 -> 포위 소환!)
+          if (m.chargeState === "tele") {
+            m.chargeT -= dt;
+            if (m.chargeT <= 0) {
+              m.chargeState = "dash";
+              m.chargeT = 0.72;
+              sfx.boss();
+              shake = Math.max(shake, 8);
+              texts.push({ x: m.x, y: m.y - 96, txt: "돌진!", color: "#f87171", life: 0.7, maxLife: 0.7, size: 16 });
+            }
+          } else if (m.chargeState === "dash") {
+            m.chargeT -= dt;
+            m.x += m.chargeDx * 540 * dt;
+            m.y += m.chargeDy * 540 * dt;
+            resolveObstacles(m, m.radius);
+            if (m.chargeT <= 0) m.chargeState = "none";
+          } else {
+            m.patCd = (m.patCd ?? 2.6) - dt;
+            if (m.patCd <= 0 && d < 900) {
+              const pat = (m.patIdx || 0) % 4;
+              m.patIdx = (m.patIdx || 0) + 1;
+              if (pat === 0) {
+                // 1) 탄막: 12-way hellfire ring + aimed burst!
+                m.patCd = 2.6;
+                const baseAng = Math.atan2(dy, dx);
+                for (let bi = 0; bi < 12; bi++) {
+                  const ang = baseAng + (bi / 12) * Math.PI * 2;
+                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * 305, vy: Math.sin(ang) * 305, life: 3.4, col: "#ef4444" });
+                }
+                for (let bi = -2; bi <= 2; bi++) {
+                  const ang = baseAng + bi * 0.16;
+                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * 375, vy: Math.sin(ang) * 375, life: 3.2, col: "#fde047" });
+                }
+                sfx.whip();
+                texts.push({ x: m.x, y: m.y - 96, txt: "🔥 지옥 탄막!", color: "#f87171", life: 0.8, maxLife: 0.8, size: 15 });
+              } else if (pat === 1) {
+                // 2) 돌진: red telegraph line then ultra-fast rush!
+                m.patCd = 3.0;
+                const ang = Math.atan2(dy, dx);
+                m.chargeDx = Math.cos(ang);
+                m.chargeDy = Math.sin(ang);
+                m.chargeState = "tele";
+                m.chargeT = 0.72;
+                texts.push({ x: m.x, y: m.y - 96, txt: "⚠ 돌진 준비!", color: "#fb923c", life: 0.72, maxLife: 0.72, size: 15 });
+              } else if (pat === 2) {
+                // 3) 레이저: Twin thick crimson beams!
+                m.patCd = 3.1;
+                const baseAng = Math.atan2((player.y - 16) - (m.y - 36), player.x - m.x);
+                lasers.push({ x: m.x, y: m.y - 36, ang: baseAng - 0.14, len: 1300, phase: "tele", t: 0.95, maxTele: 0.95, hit: false });
+                lasers.push({ x: m.x, y: m.y - 36, ang: baseAng + 0.14, len: 1300, phase: "tele", t: 0.95, maxTele: 0.95, hit: false });
+                sfx.boss();
+                texts.push({ x: m.x, y: m.y - 96, txt: "⚡ 지옥 레이저!", color: "#fca5a5", life: 0.85, maxLife: 0.85, size: 15 });
+              } else {
+                // 4) 포위 소환: Summon a ring of 검은 악마 around the player!
+                m.patCd = 3.4;
+                const ringCnt = 24;
+                const baseR = Math.min(VW, VH) * 0.44 + 70;
+                for (let ri = 0; ri < ringCnt; ri++) {
+                  const a = (ri / ringCnt) * Math.PI * 2;
+                  spawnMobAt(player.x + Math.cos(a) * baseR, player.y + Math.sin(a) * baseR);
+                }
+                sfx.boss();
+                shake = Math.max(shake, 10);
+                texts.push({ x: m.x, y: m.y - 96, txt: "💀 악마 포위 소환!", color: "#e879f9", life: 0.9, maxLife: 0.9, size: 15 });
+              }
+            }
+          }
+        } else if (m.isBoss) {
+          // Mid-bosses (3~18m): themed fan barrage + blink leap
           m.bossBoltCd = (m.bossBoltCd ?? 2.2) - dt;
           if (m.bossBoltCd <= 0 && d < 560) {
-            m.bossBoltCd = m.isFinal ? 1.3 : (m.stageTheme >= 4 ? 1.7 : (m.stageTheme >= 3 ? 2.4 : 3.2));
+            m.bossBoltCd = m.stageTheme >= 5 ? 1.5 : (m.stageTheme >= 4 ? 1.7 : (m.stageTheme >= 3 ? 2.4 : 3.2));
             const ti = m.stageTheme ?? 0;
-            const bCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd", "#ef4444"];
+            const bCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd", "#ef4444", "#dc2626"];
             const col = bCols[ti] || "#f87171";
-            const cnt = m.isFinal ? 9 : ti >= 4 ? 7 : ti >= 2 ? 5 : 3;
+            const cnt = ti >= 5 ? 8 : ti >= 4 ? 7 : ti >= 2 ? 5 : 3;
             const baseAng = Math.atan2(dy, dx);
             const spread = 0.22;
-            const bspd = m.isFinal ? 335 : (ti >= 4 ? 305 : 275);
+            const bspd = ti >= 5 ? 320 : (ti >= 4 ? 305 : 275);
             for (let bi = 0; bi < cnt; bi++) {
               const ang = baseAng + (bi - (cnt - 1) / 2) * spread;
               ebolts.push({
@@ -6586,13 +6680,12 @@
             sfx.whip();
             texts.push({ x: m.x, y: m.y - 62, txt: "탄막!", color: col, life: 0.55, maxLife: 0.55, size: 13 });
           }
-          // Raid Boss Skill 2: Blink/Dash leap toward player (safe >= 105px gap so it's intense & fair!)
           m.bossDashCd = (m.bossDashCd ?? 4.8) - dt;
           if (m.bossDashCd <= 0 && d > 165 && d < 620) {
-            m.bossDashCd = m.isFinal ? 2.6 : (m.stageTheme >= 4 ? 3.2 : (m.stageTheme >= 3 ? 4.5 : 6.0));
-            const step = Math.min(m.isFinal ? 180 : (m.stageTheme >= 4 ? 160 : 130), d - 105);
+            m.bossDashCd = m.stageTheme >= 5 ? 2.9 : (m.stageTheme >= 4 ? 3.2 : (m.stageTheme >= 3 ? 4.5 : 6.0));
+            const step = Math.min(m.stageTheme >= 5 ? 165 : (m.stageTheme >= 4 ? 160 : 130), d - 105);
             const ti = m.stageTheme ?? 0;
-            const dCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd", "#ef4444"];
+            const dCols = ["#38bdf8", "#f87171", "#fb923c", "#4ade80", "#bae6fd", "#ef4444", "#dc2626"];
             const dCol = dCols[ti] || "#fde047";
             pops.push({ ring: true, x: m.x, y: m.y - 20, r: 10, maxR: 46, life: 0.28, maxLife: 0.28, color: dCol });
             m.x += (dx / d) * step;
@@ -7196,9 +7289,11 @@
         }
       } else {
         const m = it.m;
-        const im = imgs[m.kind];
-        const dw = m.isBoss ? 78 : (m.isGoblin ? 48 : 42);
-        const dh = m.isBoss ? 84 : (m.isGoblin ? 50 : 48);
+        const bossSpriteKey = m.isBoss ? `boss${Math.min(6, Math.max(0, m.stageTheme ?? 0))}` : null;
+        const im = (bossSpriteKey && imgs[bossSpriteKey] && imgs[bossSpriteKey].complete && imgs[bossSpriteKey].naturalWidth > 0)
+          ? imgs[bossSpriteKey] : imgs[m.kind];
+        const dw = m.isFinal ? 136 : (m.isBoss ? 98 : (m.isGoblin ? 48 : 42));
+        const dh = m.isFinal ? 142 : (m.isBoss ? 104 : (m.isGoblin ? 50 : 48));
         const face = m.isGoblin ? (player.x > m.x ? 1 : -1) : (player.x < m.x ? 1 : -1); // goblin flees!
         const bob = Math.sin(now * 0.008 + m.bobOff) * (m.isBoss ? 3.5 : (m.isGoblin ? 3.8 : 2));
         if (m.isGoblin) {
@@ -7215,7 +7310,8 @@
           const sp = m.species;
           let drawIm = im;
           if (m.hitFlash > 0) {
-            drawIm = getBakedSprite(m.kind, "brightness(3)", `${m.kind}_flash`) || im;
+            const fk = bossSpriteKey || m.kind;
+            drawIm = getBakedSprite(fk, "brightness(3)", `${fk}_flash`) || im;
           } else if (m.isLaser) {
             drawIm = getBakedSprite(m.kind, "hue-rotate(-30deg) saturate(3.2) brightness(1.25)", `${m.kind}_laser`) || im;
           } else if (m.isMage) {
@@ -7226,17 +7322,8 @@
             drawIm = getBakedSprite(m.kind, "hue-rotate(175deg) saturate(1.9) brightness(1.16)", `${m.kind}_shield`) || im;
           } else if (sp === "ghost") {
             ctx.globalAlpha = 0.86;
-          } else if (m.isBoss) {
-            const bFilters = [
-              "hue-rotate(180deg) saturate(1.8) brightness(1.35)",
-              "contrast(1.18) brightness(1.12)",
-              "hue-rotate(-22deg) saturate(1.8) brightness(1.15)",
-              "hue-rotate(92deg) saturate(2.1) brightness(1.1)",
-              "hue-rotate(175deg) saturate(2.2) brightness(1.55)",
-              "hue-rotate(-35deg) saturate(2.6) contrast(1.25) brightness(1.18)",
-            ];
-            const ti = m.stageTheme ?? 0;
-            drawIm = getBakedSprite(m.kind, bFilters[ti] || bFilters[0], `${m.kind}_boss_${ti}`) || im;
+          } else if (m.isBoss && bossSpriteKey) {
+            drawIm = im; // Native crisp dark-fantasy custom boss art!
           }
           if (m.isLaser) {
             const lg = ctx.createRadialGradient(m.x, m.y - 20, 4, m.x, m.y - 20, 34);
@@ -7255,15 +7342,17 @@
               : m.stageTheme === 2 ? "rgba(249,115,22,0.42)"
               : m.stageTheme === 3 ? "rgba(74,222,128,0.42)"
               : m.stageTheme === 4 ? "rgba(125,211,252,0.58)"
-              : m.stageTheme === 5 ? "rgba(239,68,68,0.72)"
+              : m.stageTheme === 5 ? "rgba(134,239,172,0.55)"
+              : m.stageTheme === 6 ? "rgba(239,68,68,0.82)"
               : "rgba(248,113,113,0.42)";
-            const bg = ctx.createRadialGradient(m.x, m.y - 28, 6, m.x, m.y - 28, 48);
+            const auraR = m.isFinal ? 78 : 54;
+            const bg = ctx.createRadialGradient(m.x, m.y - (m.isFinal ? 52 : 34), 8, m.x, m.y - (m.isFinal ? 52 : 34), auraR);
             bg.addColorStop(0, bCol);
             bg.addColorStop(1, "rgba(0,0,0,0)");
             ctx.fillStyle = bg;
-            ctx.beginPath(); ctx.arc(m.x, m.y - 28, 48, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(m.x, m.y - (m.isFinal ? 52 : 34), auraR, 0, Math.PI * 2); ctx.fill();
           }
-          if (m.isCharger && m.chargeState === "tele") {
+          if ((m.isCharger || m.isFinal) && m.chargeState === "tele") {
             ctx.save();
             ctx.strokeStyle = "rgba(248, 113, 113, 0.85)";
             ctx.lineWidth = 3;
@@ -7278,7 +7367,27 @@
           ctx.scale(face, 1);
           ctx.drawImage(drawIm, -dw / 2, -dh + 6, dw, dh);
           ctx.restore();
-          if (m.isShield && m.maxHp > 1) {
+          if (m.isFinal && m.maxHp > 1) {
+            // Long imposing HP bar directly above Final Boss 데빌로드!
+            const bw = 186, bh = 12, bx = m.x - bw / 2, by = m.y - dh - 14;
+            const ratio = Math.max(0, Math.min(1, m.hp / m.maxHp));
+            ctx.save();
+            ctx.fillStyle = "rgba(9,6,14,0.94)";
+            ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+            const grad = ctx.createLinearGradient(bx, by, bx + bw, by);
+            grad.addColorStop(0, "#7f1d1d"); grad.addColorStop(0.5, "#dc2626"); grad.addColorStop(1, "#f97316");
+            ctx.fillStyle = grad;
+            ctx.fillRect(bx, by, bw * ratio, bh);
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
+            ctx.font = '900 10px "Noto Sans KR", sans-serif';
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#fff";
+            ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
+            ctx.fillText(`데빌로드 ${Math.ceil(m.hp).toLocaleString()} / ${m.maxHp.toLocaleString()}`, m.x, by - 5);
+            ctx.restore();
+          } else if (m.isShield && m.maxHp > 1) {
             const bw = 34, bh = 4.5, bx = m.x - bw / 2, by = m.y - dh - 2;
             ctx.fillStyle = "rgba(15,23,42,0.85)";
             ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
@@ -7671,6 +7780,32 @@
     }
     // Tactical corner radar minimap (walls, player, mobs, bosses, golden goblin, rare drops)
     if (mode === "play" || mode === "pause") {
+      // Dramatic Full-Screen Center Banner when Final Boss 데빌로드 spawns!
+      if (finalBannerTimer > 0 && mode === "play") {
+        const p = finalBannerTimer / 3.2;
+        const alpha = p > 0.85 ? (1 - p) / 0.15 : (p < 0.25 ? p / 0.25 : 1);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.fillStyle = "rgba(25, 0, 4, 0.56)";
+        ctx.fillRect(0, VH * 0.36, VW, VH * 0.24);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(0, VH * 0.36, VW, 3);
+        ctx.fillRect(0, VH * 0.60 - 3, VW, 3);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "#000"; ctx.shadowBlur = 16;
+        ctx.font = '900 13px "Noto Sans KR", sans-serif';
+        ctx.fillStyle = "#fca5a5";
+        ctx.fillText("악 마 의   사 원", VW / 2, VH * 0.435);
+        const fs = Math.min(34, Math.max(22, Math.floor(VW * 0.072)));
+        ctx.font = `900 ${fs}px "Noto Sans KR", sans-serif`;
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#2a0202";
+        ctx.strokeText(finalBannerText || "최종보스 데빌로드 등장!", VW / 2, VH * 0.505);
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(finalBannerText || "최종보스 데빌로드 등장!", VW / 2, VH * 0.505);
+        ctx.restore();
+      }
       const mmSize = Math.max(82, Math.min(104, Math.round(VW * 0.24)));
       const mmX = VW - mmSize - 10;
       const mmY = 108;
