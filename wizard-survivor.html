@@ -1776,7 +1776,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 253;
+  const APP_VER = 254;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2537,7 +2537,7 @@
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
     { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 40 + Math.round(((lv - 1) / 9) * 20); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -30%`; } },
     { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초" },
-    { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "즉시 3.6배 팍 거대화+초장거리 밀기 · 10초간 서서히 복귀 · 보스딜 1.5배 · 쿨 60초" },
+    { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초" },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -3443,7 +3443,7 @@
   let redSeaCross = null;
   let titanCd = 0;
   let titanTimer = 0;
-  const TITAN_DUR = 10.0;
+  const TITAN_DUR = 5.0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
   let kingFlash = 0;
   let texts = [];   // floating text
@@ -5292,6 +5292,7 @@
     if (titanCd > 0) titanCd = Math.max(0, titanCd - dt);
     if (titanTimer > 0) {
       titanTimer = Math.max(0, titanTimer - dt);
+      if (hp > 0 && hp < maxHp) hp = Math.min(maxHp, hp + (1.0 / TITAN_DUR) * dt);
     }
     if (redSeaCross) {
       redSeaCross.t += dt;
