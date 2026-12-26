@@ -232,10 +232,12 @@
   .auto-pill {
     touch-action: none;
     font-family: inherit;
-    font-size: 9.5px;
+    font-size: 8.5px;
     font-weight: 900;
-    padding: 6px 7px;
-    border-radius: 8px;
+    padding: 4px 5px;
+    min-width: 38px;
+    text-align: center;
+    border-radius: 7px;
     border: 1.5px solid #475569;
     background: rgba(15, 23, 42, 0.88);
     color: #94a3b8;
@@ -252,14 +254,16 @@
   .fab-btn {
     touch-action: none;
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: 10px;
     font-weight: 900;
-    padding: 8px 11px;
-    border-radius: 10px;
+    padding: 5px 6px;
+    width: 116px;
+    white-space: nowrap;
+    border-radius: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     cursor: pointer;
     box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 6px 14px rgba(0,0,0,0.45);
   }
@@ -1058,10 +1062,10 @@
     </div>
   </div>
   <div class="alert-toast" id="toast"></div>
+  <button id="speedBtn" type="button" style="display:none;position:fixed;right:10px;top:212px;z-index:22;border:1.5px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.90);color:#fef08a;border-radius:9px;padding:4px 6px;font-size:11px;font-weight:900;min-width:58px;cursor:pointer;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,0.55);">⏩ 1×</button>
   <div class="fab-stack" id="fabStack">
-    <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;">
-      <button id="slowToggleBtn" type="button" style="display:none;border:2px solid #f472b6;background:rgba(15,23,42,0.92);color:#fbcfe8;border-radius:11px;padding:6px 10px;font-size:12px;font-weight:900;cursor:pointer;touch-action:none;pointer-events:auto;box-shadow:0 4px 12px rgba(0,0,0,0.55);">⏳ OFF</button>
-      <button id="speedBtn" type="button" style="border:2px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.92);color:#fef08a;border-radius:11px;padding:6px 12px;font-size:13px;font-weight:900;min-width:68px;cursor:pointer;touch-action:none;pointer-events:auto;box-shadow:0 4px 12px rgba(0,0,0,0.55);">⏩ 1×</button>
+    <div style="display:flex;justify-content:flex-end;gap:4px;align-items:center;">
+      <button id="slowToggleBtn" type="button" style="display:none;border:1.5px solid #fde047;background:rgba(15,23,42,0.92);color:#fef08a;border-radius:8px;padding:4px 6px;width:116px;font-size:10px;font-weight:900;cursor:pointer;touch-action:none;pointer-events:auto;box-shadow:0 3px 10px rgba(0,0,0,0.55);">⏳ OFF</button>
     </div>
     <div class="fab-row">
       <button class="auto-pill" id="sigAutoBtn" type="button">AUTO</button>
@@ -1769,7 +1773,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 247;
+  const APP_VER = 248;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2529,8 +2533,8 @@
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
     { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 40 + Math.round(((lv - 1) / 9) * 20); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -30%`; } },
-    { id: "red_sea",     kind: "skill", maxLv: 10, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: lv => `십자가 길 트기(몹 밀기+탄막 소멸) · 쿨 ${Math.max(9, 19 - lv)}초 · 폭 ${96 + (lv - 1) * 6}px` },
-    { id: "titan",       kind: "skill", maxLv: 10, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: lv => `10초 3.2배 거대화 · 보스딜 1.5배+몹 밀기 · 쿨 ${Math.round(75 - (lv - 1) * (25 / 9))}초` },
+    { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 폭 200px 길 트기+탄막 소멸 · 쿨 20초" },
+    { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "10초 3.2배 거대화 · 보스딜 1.5배+강력 밀기 · 쿨 60초" },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -3547,7 +3551,7 @@
       lv = 70;
       upgLv.turn_undead = 8; upgLv.king_cd = 10; upgLv.telekinesis = 5;
       upgLv.chain_turn = 10; upgLv.black_hole = 5; upgLv.angel_wing = 10;
-      upgLv.time_slow = 5; upgLv.red_sea = 5; upgLv.titan = 5;
+      upgLv.time_slow = 5; upgLv.red_sea = 1; upgLv.titan = 1;
       maxHp = Math.max(maxHp, 10); hp = maxHp;
     }
     joy.active = false; joy.dx = 0; joy.dy = 0;
@@ -4467,6 +4471,8 @@
       else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = `✨ 거신 (${Math.ceil(titanCd)}초)`; }
       else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = "✨ 거신 강림"; }
     }
+    const _spVis = document.getElementById("speedBtn");
+    if (_spVis && mode !== "play" && mode !== "pause") _spVis.style.display = "none";
     const sb = document.getElementById("specBar");
     if (sb) {
       const pct = v => `${Math.round(v * 100)}%`;
@@ -4831,16 +4837,14 @@
     syncHUD();
   });
   function redSeaMaxCd() {
-    const lvR = Math.max(1, gLv("red_sea"));
-    return Math.max(9, 19 - lvR) * (selectedBoot === "cdr" ? 0.70 : 1.0) * eqCdr();
+    return 20 * (selectedBoot === "cdr" ? 0.70 : 1.0) * eqCdr();
   }
   function castRedSea() {
     if (mode !== "play" || gLv("red_sea") <= 0 || redSeaCd > 0) return;
-    const lvR = gLv("red_sea");
     redSeaCd = redSeaMaxCd();
-    redSeaTimer = 2.2;
-    const hw = 48 + (lvR - 1) * 3;
-    redSeaCross = { x: player.x, y: player.y - 10, hw, t: 0, dur: 2.2 };
+    redSeaTimer = 3.0;
+    const hw = 100;
+    redSeaCross = { x: player.x, y: player.y - 10, hw, t: 0, dur: 3.0 };
     shake = Math.max(shake, 9);
     sfx.lvup();
     sfx.whip();
@@ -4850,8 +4854,7 @@
     syncHUD();
   }
   function titanMaxCd() {
-    const lvT = Math.max(1, gLv("titan"));
-    return Math.round(75 - (lvT - 1) * (25 / 9)) * (selectedBoot === "cdr" ? 0.70 : 1.0) * eqCdr();
+    return 60 * (selectedBoot === "cdr" ? 0.70 : 1.0) * eqCdr();
   }
   function castTitan() {
     if (mode !== "play" || gLv("titan") <= 0 || titanCd > 0 || titanTimer > 0) return;
@@ -5266,8 +5269,8 @@
         if (m.isBoss || m.isGoblin) continue;
         const dx = m.x - player.x, dy = m.y - player.y;
         const d = Math.hypot(dx, dy);
-        if (d > 1 && d < 96) {
-          const push = (96 - d) * 6.5 * dt;
+        if (d > 1 && d < 155) {
+          const push = (155 - d) * 18.0 * dt;
           m.x += (dx / d) * push;
           m.y += (dy / d) * push;
         }
@@ -5275,6 +5278,8 @@
     }
     if (redSeaCross) {
       redSeaCross.t += dt;
+      redSeaCross.x = player.x;
+      redSeaCross.y = player.y - 10;
       redSeaTimer = Math.max(0, redSeaCross.dur - redSeaCross.t);
       const cx = redSeaCross.x, cy = redSeaCross.y, hw = redSeaCross.hw;
       const reach = 560;
@@ -6679,6 +6684,8 @@
       const mmSize = Math.max(82, Math.min(104, Math.round(VW * 0.24)));
       const mmX = VW - mmSize - 10;
       const mmY = 108;
+      const _spBtn = document.getElementById("speedBtn");
+      if (_spBtn) { _spBtn.style.display = "block"; _spBtn.style.top = (mmY + mmSize + 6) + "px"; _spBtn.style.right = "10px"; _spBtn.style.width = mmSize + "px"; }
       const mmR = 1100; // world radius shown on minimap
       const mmScale = (mmSize * 0.5) / mmR;
       const mmCx = mmX + mmSize * 0.5;
