@@ -1995,7 +1995,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 297;
+  const APP_VER = 298;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2905,7 +2905,7 @@
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.025).toFixed(3).replace(/0$/, "")} 재생 · 등 뒤 빛의 날개` },
-    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 70 + Math.round(((lv - 1) / 9) * 20); const mySp = 50 + Math.round(((lv - 1) / 9) * 20); return `몹·탄막 ${sp}% · 내 이속 ${mySp}% 슬로우 (수동 해제 불가) · 초당 HP -30% · HP 2 해제 + 쿨 5초`; } },
+    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 70 + Math.round(((lv - 1) / 9) * 20); const mySp = 50 + Math.round(((lv - 1) / 9) * 10); return `몹·탄막 ${sp}% · 내 이속 ${mySp}% 슬로우 (수동 해제 불가) · 초당 HP -30% · HP 2 해제 + 쿨 5초`; } },
     { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초" },
     { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초" },
   ];
@@ -4353,6 +4353,8 @@
       isBoss: true,
       isFinal: cfg.final,
       stageTheme: cfg.stage ?? curStageIdx(),
+      bossAge: 0,
+      rageStage: 0,
       summonCd: cfg.final ? 45 : 999,
       patCd: cfg.final ? 2.4 : 2.2,
       chargeState: "none",
@@ -6006,7 +6008,7 @@
     if (len > 1) { mx /= len; my /= len; }
     if (len > 0.08) {
       const _slLv = gLv("time_slow");
-      const _mySlowPct = (window._slowOn && _slLv > 0 && hp > 2) ? (50 + Math.round(((Math.max(1, _slLv) - 1) / 9) * 20)) : 0;
+      const _mySlowPct = (window._slowOn && _slLv > 0 && hp > 2) ? (50 + Math.round(((Math.max(1, _slLv) - 1) / 9) * 10)) : 0;
       const sp = moveSpeed() * (1 - _mySlowPct / 100);
       player.x += mx * sp * dt;
       player.y += my * sp * dt;
@@ -6620,20 +6622,32 @@
         m.x += (dx / d) * m.speed * sDt;
         m.y += (dy / d) * m.speed * sDt;
         if (m.isBoss && m.isFinal) {
-          // Final Boss 데빌로드: Random patterns (탄막/돌진/레이저) + 포위 소환 once per 60s!
+          // Final Boss 데빌로드: Escalating rage over 3 minutes + random patterns!
+          m.bossAge = (m.bossAge || 0) + dt;
+          const rage = Math.min(1, m.bossAge / 180); // 0 -> 1 over 3 minutes!
+          const newRS = rage >= 1 ? 3 : rage >= 0.66 ? 2 : rage >= 0.33 ? 1 : 0;
+          if (newRS > (m.rageStage || 0)) {
+            m.rageStage = newRS;
+            const labels = ["", "🔥 데빌로드 광폭화 1단계!", "🔥🔥 데빌로드 광폭화 2단계!", "💀 데빌로드 최종 폭주!!"];
+            showToast(labels[newRS]);
+            shake = Math.max(shake, 14 + newRS * 3);
+            sfx.boss();
+          }
+          const cdMul = 1 - rage * 0.52; // 1.0x -> 0.48x cooldown!
           if (m.chargeState === "tele") {
             m.chargeT -= dt;
             if (m.chargeT <= 0) {
               m.chargeState = "dash";
-              m.chargeT = 0.72;
+              m.chargeT = 0.72 + rage * 0.14;
               sfx.boss();
-              shake = Math.max(shake, 8);
-              texts.push({ x: m.x, y: m.y - 96, txt: "돌진!", color: "#f87171", life: 0.7, maxLife: 0.7, size: 16 });
+              shake = Math.max(shake, 8 + rage * 6);
+              texts.push({ x: m.x, y: m.y - 96, txt: rage >= 0.66 ? "광폭 돌진!" : "돌진!", color: "#f87171", life: 0.7, maxLife: 0.7, size: 16 });
             }
           } else if (m.chargeState === "dash") {
             m.chargeT -= dt;
-            m.x += m.chargeDx * 540 * dt;
-            m.y += m.chargeDy * 540 * dt;
+            const dashSpd = 540 + rage * 190;
+            m.x += m.chargeDx * dashSpd * dt;
+            m.y += m.chargeDy * dashSpd * dt;
             resolveObstacles(m, m.radius);
             if (m.chargeT <= 0) m.chargeState = "none";
           } else {
@@ -6641,49 +6655,57 @@
             m.patCd = (m.patCd ?? 2.6) - dt;
             if (m.patCd <= 0 && d < 900) {
               const pat = m.summonCd <= 0 ? 3 : Math.floor(Math.random() * 3);
-              if (pat === 3) m.summonCd = 60;
+              if (pat === 3) m.summonCd = 60 - rage * 15; // 60s -> 45s
               if (pat === 0) {
-                // 1) 탄막: 12-way hellfire ring + aimed burst!
-                m.patCd = 2.6;
+                // 1) 탄막: 12 -> 20-way hellfire ring + 5 -> 9 aimed golden bolts!
+                m.patCd = Math.max(1.25, 2.6 * cdMul);
                 const baseAng = Math.atan2(dy, dx);
-                for (let bi = 0; bi < 12; bi++) {
-                  const ang = baseAng + (bi / 12) * Math.PI * 2;
-                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * 305, vy: Math.sin(ang) * 305, life: 3.4, col: "#ef4444" });
+                const ringN = Math.round(12 + rage * 8);
+                const bSpd = 305 + rage * 80;
+                for (let bi = 0; bi < ringN; bi++) {
+                  const ang = baseAng + (bi / ringN) * Math.PI * 2;
+                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * bSpd, vy: Math.sin(ang) * bSpd, life: 3.4, col: "#ef4444" });
                 }
-                for (let bi = -2; bi <= 2; bi++) {
-                  const ang = baseAng + bi * 0.16;
-                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * 375, vy: Math.sin(ang) * 375, life: 3.2, col: "#fde047" });
+                const fanHalf = 2 + Math.round(rage * 2);
+                const gSpd = 375 + rage * 85;
+                for (let bi = -fanHalf; bi <= fanHalf; bi++) {
+                  const ang = baseAng + bi * 0.14;
+                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * gSpd, vy: Math.sin(ang) * gSpd, life: 3.2, col: "#fde047" });
                 }
                 sfx.whip();
-                texts.push({ x: m.x, y: m.y - 96, txt: "🔥 지옥 탄막!", color: "#f87171", life: 0.8, maxLife: 0.8, size: 15 });
+                texts.push({ x: m.x, y: m.y - 96, txt: rage >= 0.66 ? "🔥 폭주 탄막!" : "🔥 지옥 탄막!", color: "#f87171", life: 0.8, maxLife: 0.8, size: 15 });
               } else if (pat === 1) {
-                // 2) 돌진: red telegraph line then ultra-fast rush!
-                m.patCd = 3.0;
+                // 2) 돌진: faster telegraph + faster dash as rage rises!
+                m.patCd = Math.max(1.4, 3.0 * cdMul);
                 const ang = Math.atan2(dy, dx);
                 m.chargeDx = Math.cos(ang);
                 m.chargeDy = Math.sin(ang);
                 m.chargeState = "tele";
-                m.chargeT = 0.72;
-                texts.push({ x: m.x, y: m.y - 96, txt: "⚠ 돌진 준비!", color: "#fb923c", life: 0.72, maxLife: 0.72, size: 15 });
+                m.chargeT = Math.max(0.42, 0.72 - rage * 0.30);
+                texts.push({ x: m.x, y: m.y - 96, txt: "⚠ 돌진 준비!", color: "#fb923c", life: m.chargeT, maxLife: m.chargeT, size: 15 });
               } else if (pat === 2) {
-                // 3) 레이저: Twin thick crimson beams!
-                m.patCd = 3.1;
+                // 3) 레이저: 2 -> 3 -> 4 thick crimson beams!
+                m.patCd = Math.max(1.45, 3.1 * cdMul);
                 const baseAng = Math.atan2((player.y - 16) - (m.y - 36), player.x - m.x);
-                lasers.push({ x: m.x, y: m.y - 36, ang: baseAng - 0.14, len: 1300, phase: "tele", t: 0.95, maxTele: 0.95, hit: false });
-                lasers.push({ x: m.x, y: m.y - 36, ang: baseAng + 0.14, len: 1300, phase: "tele", t: 0.95, maxTele: 0.95, hit: false });
+                const lCnt = rage >= 0.66 ? 4 : (rage >= 0.33 ? 3 : 2);
+                const teleT = Math.max(0.62, 0.95 - rage * 0.33);
+                for (let li = 0; li < lCnt; li++) {
+                  const off = (li - (lCnt - 1) / 2) * 0.18;
+                  lasers.push({ x: m.x, y: m.y - 36, ang: baseAng + off, len: 1300, phase: "tele", t: teleT, maxTele: teleT, hit: false });
+                }
                 sfx.boss();
-                texts.push({ x: m.x, y: m.y - 96, txt: "⚡ 지옥 레이저!", color: "#fca5a5", life: 0.85, maxLife: 0.85, size: 15 });
+                texts.push({ x: m.x, y: m.y - 96, txt: lCnt >= 4 ? "⚡ 4연 지옥 레이저!" : "⚡ 지옥 레이저!", color: "#fca5a5", life: 0.85, maxLife: 0.85, size: 15 });
               } else {
-                // 4) 포위 소환: Summon a ring of 검은 악마 around the player!
-                m.patCd = 3.4;
-                const ringCnt = 24;
+                // 4) 포위 소환: 24 -> 36 검은 악마!
+                m.patCd = Math.max(1.8, 3.4 * cdMul);
+                const ringCnt = Math.round(24 + rage * 12);
                 const baseR = Math.min(VW, VH) * 0.44 + 70;
                 for (let ri = 0; ri < ringCnt; ri++) {
                   const a = (ri / ringCnt) * Math.PI * 2;
                   spawnMobAt(player.x + Math.cos(a) * baseR, player.y + Math.sin(a) * baseR);
                 }
                 sfx.boss();
-                shake = Math.max(shake, 10);
+                shake = Math.max(shake, 10 + rage * 4);
                 texts.push({ x: m.x, y: m.y - 96, txt: "💀 악마 포위 소환!", color: "#e879f9", life: 0.9, maxLife: 0.9, size: 15 });
               }
             }
