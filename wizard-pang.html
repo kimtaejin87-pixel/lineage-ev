@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>마법사 팡 — Wizard Survivor Mini-Game</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(14, 21, 38, 0.94);
+    --gold: #facc15;
+    --gold-soft: #fde68a;
+    --line: rgba(226, 185, 111, 0.42);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 0%, #172544 0%, #090e1c 55%, #050810 100%);
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  .wrap {
+    width: 100%; max-width: 440px; height: 100dvh;
+    margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  /* Header */
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--panel); border: 1.5px solid var(--line);
+    border-radius: 13px; padding: 7px 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  .brand { display: flex; align-items: center; gap: 7px; }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 900; color: #fef08a; letter-spacing: -0.02em; }
+  .stage-pill {
+    font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+    background: rgba(250,204,21,0.16); border: 1px solid rgba(250,204,21,0.6); color: #fde68a;
+  }
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    width: 31px; height: 31px; border-radius: 9px; border: 1px solid rgba(148,163,184,0.35);
+    background: rgba(15,23,42,0.9); color: #f8fafc; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
+  }
+  /* HUD Stats */
+  .hud-grid {
+    display: grid; grid-template-columns: 78px 1fr 86px; gap: 7px;
+  }
+  .hud-card {
+    background: var(--panel); border: 1.5px solid rgba(148,163,184,0.28);
+    border-radius: 12px; padding: 6px 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .hud-card.moves { border-color: rgba(250,204,21,0.62); }
+  .hud-card.moves.low { border-color: #f87171; animation: pulseLow 0.7s infinite alternate; }
+  @keyframes pulseLow { from { box-shadow: 0 0 0 rgba(248,113,113,0); } to { box-shadow: 0 0 12px rgba(248,113,113,0.75); } }
+  .hud-label { font-size: 9.5px; font-weight: 800; color: #94a3b8; letter-spacing: 0.04em; }
+  .hud-val { font-size: 20px; font-weight: 900; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+  .hud-card.moves .hud-val { color: #fde047; }
+  .hud-card.score .hud-val { font-size: 16px; color: #e2e8f0; }
+
+  .goals-row {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap;
+  }
+  .goal-chip {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(8,13,26,0.9); border: 1px solid rgba(148,163,184,0.3);
+    border-radius: 9px; padding: 3px 7px; font-size: 12px; font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+  .goal-chip.done { border-color: #4ade80; background: rgba(20,83,45,0.45); color: #86efac; }
+  .goal-chip img { width: 20px; height: 20px; image-rendering: pixelated; object-fit: contain; }
+
+  /* Board */
+  .board-outer {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .board-frame {
+    width: 100%; max-width: 416px; aspect-ratio: 1 / 1;
+    background: linear-gradient(180deg, rgba(16,24,44,0.98), rgba(8,12,24,0.99));
+    border: 2px solid rgba(226,185,111,0.58);
+    border-radius: 16px; padding: 6px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65), inset 0 0 24px rgba(0,0,0,0.6);
+    position: relative;
+  }
+  #boardCanvas {
+    width: 100%; height: 100%; display: block; border-radius: 11px;
+    touch-action: none;
+  }
+  /* Legend */
+  .legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    background: var(--panel); border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 11px; padding: 6px 10px; font-size: 10.5px; color: #cbd5e1; font-weight: 700;
+  }
+  .legend b { color: #fde047; }
+
+  .combo-toast {
+    position: fixed; left: 50%; top: 24%; transform: translateX(-50%) scale(0.8);
+    pointer-events: none; z-index: 50;
+    font-size: 26px; font-weight: 900; color: #fef08a;
+    text-shadow: 0 3px 0 #713f12, 0 0 18px rgba(250,204,21,0.9);
+    opacity: 0; transition: transform 0.18s ease-out, opacity 0.25s ease-out;
+  }
+  .combo-toast.show { opacity: 1; transform: translateX(-50%) scale(1.08); }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(4, 7, 15, 0.88);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .overlay.hide { display: none; }
+  .modal {
+    width: 100%; max-width: 340px;
+    background: linear-gradient(180deg, #16223d, #0b1224);
+    border: 2px solid var(--gold); border-radius: 18px;
+    padding: 20px 18px; text-align: center;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.75);
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 22px; color: #fef08a; }
+  .modal p { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: #cbd5e1; }
+  .btn-primary {
+    width: 100%; border: none; border-radius: 12px; padding: 12px;
+    font-size: 15px; font-weight: 900; color: #1c1917;
+    background: linear-gradient(180deg, #fef08a, #eab308);
+    box-shadow: 0 4px 0 #a16207; cursor: pointer;
+  }
+  .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #a16207; }
+  .btn-sec {
+    width: 100%; margin-top: 9px; border: 1px solid rgba(148,163,184,0.45);
+    border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 800;
+    background: rgba(15,23,42,0.92); color: #e2e8f0; cursor: pointer; text-decoration: none; display: block;
+  }
+  .test-badge {
+    display: inline-block; margin-bottom: 8px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(56,189,248,0.18); border: 1px solid #38bdf8; color: #7dd3fc;
+    font-size: 10.5px; font-weight: 900;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div class="brand">
+      <h1>✨ 마법사 팡</h1>
+      <span class="stage-pill" id="stageTxt">STAGE 1</span>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" id="soundBtn" type="button" title="사운드">🔊</button>
+      <a class="icon-btn" href="wizard-survivor.html" title="본게임">🏠</a>
+    </div>
+  </div>
+
+  <div class="hud-grid">
+    <div class="hud-card moves" id="movesCard">
+      <span class="hud-label">이동</span>
+      <span class="hud-val" id="movesTxt">20</span>
+    </div>
+    <div class="hud-card">
+      <span class="hud-label">목표</span>
+      <div class="goals-row" id="goalsRow"></div>
+    </div>
+    <div class="hud-card score">
+      <span class="hud-label">점수</span>
+      <span class="hud-val" id="scoreTxt">0</span>
+    </div>
+  </div>
+
+  <div class="board-outer">
+    <div class="board-frame">
+      <canvas id="boardCanvas"></canvas>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span>4매치 <b>가로/세로 빔</b></span>
+    <span>L·T매치 <b>3×3 폭발</b></span>
+    <span>5매치 <b>왕 턴</b></span>
+  </div>
+</div>
+
+<div class="combo-toast" id="comboToast"></div>
+
+<!-- Start Modal -->
+<div class="overlay" id="startModal">
+  <div class="modal">
+    <div class="test-badge" id="testBadge" style="display:none;">🧪 무료 테스트 모드</div>
+    <h2>✨ 마법사 팡</h2>
+    <p id="startDesc">
+      제한 이동 횟수 안에 목표 캐릭터·몬스터를 모아 클리어!<br/>
+      같은 그림 <b>3개</b>를 스와이프 또는 탭해서 맞추세요.
+    </p>
+    <button class="btn-primary" id="startBtn" type="button">게임 시작</button>
+    <a class="btn-sec" href="wizard-survivor.html">본게임으로 돌아가기</a>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="overlay hide" id="resModal">
+  <div class="modal">
+    <h2 id="resTitle">🎉 클리어!</h2>
+    <p id="resDesc"></p>
+    <button class="btn-primary" id="nextBtn" type="button">다음 스테이지</button>
+    <button class="btn-sec" id="retryBtn" type="button" style="display:none;">다시 도전</button>
+    <a class="btn-sec" href="wizard-survivor.html">본게임으로 돌아가기</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  const N = 7;
+  const TEST_MODE = new URLSearchParams(location.search).get("test") === "1";
+  const META_KEY = "ws_meta_v1";
+
+  // 6 unmistakable pixel sprites from Wizard Survivor
+  const KINDS = [
+    { id: 0, name: "미러",   src: "assets/ws/wiz_idle.png",  bg: "#0c2d48", bd: "#38bdf8", glow: "rgba(56,189,248,0.55)" },
+    { id: 1, name: "스톱",   src: "assets/ws/kwon_idle.png", bg: "#451225", bd: "#f43f5e", glow: "rgba(244,63,94,0.55)" },
+    { id: 2, name: "배리어", src: "assets/ws/ae_idle.png",   bg: "#0f3d2e", bd: "#22c55e", glow: "rgba(34,197,94,0.55)" },
+    { id: 3, name: "해골",   src: "assets/ws/skel.png",      bg: "#262b38", bd: "#e2e8f0", glow: "rgba(226,232,240,0.45)" },
+    { id: 4, name: "유령",   src: "assets/ws/ghost.png",     bg: "#2a1647", bd: "#a855f7", glow: "rgba(168,85,247,0.55)" },
+    { id: 5, name: "상자",   src: "assets/ws/chest.png",     bg: "#3f2e08", bd: "#facc15", glow: "rgba(250,204,21,0.55)" },
+  ];
+
+  // Stage configs
+  function stageCfg(st) {
+    if (st === 1) return { moves: 22, goals: [{ kind: 3, need: 18 }, { kind: 4, need: 18 }] };
+    if (st === 2) return { moves: 22, goals: [{ kind: 0, need: 20 }, { kind: 5, need: 18 }] };
+    if (st === 3) return { moves: 24, goals: [{ kind: 1, need: 22 }, { kind: 2, need: 22 }, { kind: 3, need: 18 }] };
+    const extra = Math.min(20, (st - 3) * 4);
+    const k1 = (st * 2) % 6, k2 = (st * 2 + 2) % 6, k3 = (st * 2 + 4) % 6;
+    return { moves: Math.max(18, 25 - Math.floor(st / 3)), goals: [{ kind: k1, need: 22 + extra }, { kind: k2, need: 22 + extra }, { kind: k3, need: 18 + Math.floor(extra * 0.7) }] };
+  }
+
+  // Audio (marimba/bubble pop)
+  let audioCtx = null, soundOn = true;
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(freq, dur = 0.09, vol = 0.09, endFreq = null, type = "sine") {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    swap: () => tone(360, 0.06, 0.06, 520),
+    bad: () => tone(210, 0.1, 0.07, 150, "triangle"),
+    pop: (combo) => {
+      const notes = [523, 587, 659, 784, 880, 1046, 1175, 1319];
+      const f = notes[Math.min(notes.length - 1, Math.max(0, combo - 1))];
+      tone(f, 0.11, 0.1, f * 1.15);
+    },
+    special: () => { tone(660, 0.16, 0.12, 1320, "triangle"); setTimeout(() => tone(990, 0.2, 0.1, 1480), 50); },
+    king: () => { [523, 659, 784, 1046, 1568].forEach((f, i) => setTimeout(() => tone(f, 0.22, 0.11, f * 1.04), i * 55)); },
+    win: () => { [523, 659, 784, 1046, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.2, 0.11, f * 1.02), i * 75)); },
+    lose: () => { [392, 349, 311, 261].forEach((f, i) => setTimeout(() => tone(f, 0.18, 0.09, f * 0.9), i * 95)); },
+  };
+  document.getElementById("soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  });
+
+  // Load sprites
+  const imgs = {};
+  KINDS.forEach(k => {
+    const im = new Image();
+    im.src = k.src;
+    imgs[k.id] = im;
+  });
+
+  // Canvas setup
+  const canvas = document.getElementById("boardCanvas");
+  const ctx = canvas.getContext("2d");
+  let size = 400, cell = 400 / N, dpr = 1;
+  function resizeCanvas() {
+    const r = canvas.getBoundingClientRect();
+    size = Math.max(240, Math.floor(r.width));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(size * dpr);
+    canvas.height = Math.floor(size * dpr);
+    cell = size / N;
+  }
+  window.addEventListener("resize", resizeCanvas);
+
+  // Game state
+  // tile: { id, kind, spec: null | "hbeam" | "vbeam" | "bomb" | "king", y, scale, alpha }
+  let nextTileId = 1;
+  let grid = [];
+  let stage = 1, moves = 22, score = 0, goals = [];
+  let selected = null;
+  let busy = false, playing = false;
+  let comboCount = 0;
+  let particles = [], beams = [], shakeT = 0;
+  let dragStart = null;
+  let animSwap = null; // { r1,c1,r2,c2,t,dur,revert }
+
+  if (TEST_MODE) document.getElementById("testBadge").style.display = "inline-block";
+
+  function newTile(kind, startY, spec = null) {
+    return { id: nextTileId++, kind, spec, y: startY, xOff: 0, scale: 1, alpha: 1 };
+  }
+
+  function makeBoard() {
+    grid = Array.from({ length: N }, () => Array(N).fill(null));
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        let k, guard = 0;
+        do {
+          k = Math.floor(Math.random() * KINDS.length);
+          guard++;
+        } while (
+          guard < 25 &&
+          ((c >= 2 && grid[r][c - 1].kind === k && grid[r][c - 2].kind === k) ||
+           (r >= 2 && grid[r - 1][c].kind === k && grid[r - 2][c].kind === k))
+        );
+        grid[r][c] = newTile(k, r - 1.5 - Math.random() * 1.2);
+      }
+    }
+    if (!hasValidMove()) shuffleBoard(false);
+  }
+
+  function syncHUD() {
+    document.getElementById("stageTxt").textContent = `STAGE ${stage}`;
+    document.getElementById("movesTxt").textContent = String(moves);
+    document.getElementById("movesCard").classList.toggle("low", moves <= 5 && playing);
+    document.getElementById("scoreTxt").textContent = score.toLocaleString();
+    const row = document.getElementById("goalsRow");
+    row.innerHTML = "";
+    goals.forEach(g => {
+      const k = KINDS[g.kind];
+      const rem = Math.max(0, g.need - g.got);
+      const chip = document.createElement("div");
+      chip.className = "goal-chip" + (rem === 0 ? " done" : "");
+      chip.innerHTML = `<img src="${k.src}" alt="${k.name}"><span>${rem === 0 ? "✓" : rem}</span>`;
+      row.appendChild(chip);
+    });
+  }
+
+  function showCombo(n) {
+    if (n < 2) return;
+    const el = document.getElementById("comboToast");
+    el.textContent = `${n} COMBO!`;
+    el.classList.add("show");
+    clearTimeout(showCombo._t);
+    showCombo._t = setTimeout(() => el.classList.remove("show"), 650);
+  }
+
+  function burst(r, c, color, count = 8) {
+    const cx = (c + 0.5) * cell, cy = (r + 0.5) * cell;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 55 + Math.random() * 125;
+      particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.42, max: 0.42, col: color, r: 2.5 + Math.random() * 3 });
+    }
+  }
+
+  function startStage(st) {
+    stage = st;
+    const cfg = stageCfg(st);
+    moves = cfg.moves;
+    goals = cfg.goals.map(g => ({ kind: g.kind, need: g.need, got: 0 }));
+    if (st === 1) score = 0;
+    selected = null; busy = false; playing = true; comboCount = 0;
+    particles = []; beams = []; animSwap = null;
+    makeBoard();
+    syncHUD();
+    document.getElementById("startModal").classList.add("hide");
+    document.getElementById("resModal").classList.add("hide");
+  }
+
+  function findMatches() {
+    const runs = [];
+    // Horizontal
+    for (let r = 0; r < N; r++) {
+      let c = 0;
+      while (c < N) {
+        const t = grid[r][c];
+        if (!t || t.spec === "king") { c++; continue; }
+        let e = c + 1;
+        while (e < N && grid[r][e] && grid[r][e].spec !== "king" && grid[r][e].kind === t.kind) e++;
+        if (e - c >= 3) {
+          const cells = [];
+          for (let x = c; x < e; x++) cells.push({ r, c: x });
+          runs.push({ dir: "h", kind: t.kind, cells });
+        }
+        c = e;
+      }
+    }
+    // Vertical
+    for (let c = 0; c < N; c++) {
+      let r = 0;
+      while (r < N) {
+        const t = grid[r][c];
+        if (!t || t.spec === "king") { r++; continue; }
+        let e = r + 1;
+        while (e < N && grid[e][c] && grid[e][c].spec !== "king" && grid[e][c].kind === t.kind) e++;
+        if (e - r >= 3) {
+          const cells = [];
+          for (let x = r; x < e; x++) cells.push({ r: x, c });
+          runs.push({ dir: "v", kind: t.kind, cells });
+        }
+        r = e;
+      }
+    }
+    return runs;
+  }
+
+  function hasValidMove() {
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (grid[r][c] && grid[r][c].spec === "king") return true;
+        const dirs = [[0, 1], [1, 0]];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= N || nc >= N) continue;
+          const a = grid[r][c], b = grid[nr][nc];
+          if (!a || !b) continue;
+          grid[r][c] = b; grid[nr][nc] = a;
+          const ok = findMatches().length > 0;
+          grid[r][c] = a; grid[nr][nc] = b;
+          if (ok) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function shuffleBoard(showMsg = true) {
+    const kinds = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] && grid[r][c].spec !== "king") kinds.push(grid[r][c].kind);
+    for (let i = kinds.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+    }
+    let idx = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] && grid[r][c].spec !== "king") grid[r][c].kind = kinds[idx++];
+    if (showMsg) {
+      const el = document.getElementById("comboToast");
+      el.textContent = "섞기!";
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 650);
+    }
+    if (!hasValidMove()) makeBoard();
+  }
+
+  function recordGoal(kind) {
+    for (const g of goals) if (g.kind === kind && g.got < g.need) g.got++;
+  }
+  function allGoalsDone() { return goals.every(g => g.got >= g.need); }
+
+  function expandSpecial(r, c, toClear, triggered) {
+    const key = `${r},${c}`;
+    if (triggered.has(key)) return;
+    const t = grid[r]?.[c];
+    if (!t || !t.spec) return;
+    triggered.add(key);
+    if (t.spec === "hbeam") {
+      beams.push({ type: "h", r, c, life: 0.28, max: 0.28, col: "#38bdf8" });
+      sfx.special(); shakeT = 0.16;
+      for (let x = 0; x < N; x++) { toClear.add(`${r},${x}`); expandSpecial(r, x, toClear, triggered); }
+    } else if (t.spec === "vbeam") {
+      beams.push({ type: "v", r, c, life: 0.28, max: 0.28, col: "#38bdf8" });
+      sfx.special(); shakeT = 0.16;
+      for (let y = 0; y < N; y++) { toClear.add(`${y},${c}`); expandSpecial(y, c, toClear, triggered); }
+    } else if (t.spec === "bomb") {
+      beams.push({ type: "bomb", r, c, life: 0.32, max: 0.32, col: "#facc15" });
+      sfx.special(); shakeT = 0.22;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N) { toClear.add(`${nr},${nc}`); expandSpecial(nr, nc, toClear, triggered); }
+      }
+    }
+  }
+
+  function resolveMatches(pivot = null) {
+    const runs = findMatches();
+    if (!runs.length) {
+      busy = false;
+      comboCount = 0;
+      if (allGoalsDone()) { finishStage(true); return; }
+      if (moves <= 0) { finishStage(false); return; }
+      if (!hasValidMove()) shuffleBoard(true);
+      syncHUD();
+      return;
+    }
+    comboCount++;
+    showCombo(comboCount);
+    sfx.pop(comboCount);
+
+    const toClear = new Set();
+    const spawned = [];
+    const cellCount = new Map();
+
+    for (const run of runs) {
+      for (const p of run.cells) {
+        const k = `${p.r},${p.c}`;
+        toClear.add(k);
+        cellCount.set(k, (cellCount.get(k) || 0) + 1);
+      }
+    }
+
+    // Detect L/T intersections (3x3 bomb), 5+ (king), 4 (beam)
+    const usedSp = new Set();
+    for (const [k, cnt] of cellCount.entries()) {
+      if (cnt >= 2) {
+        const [r, c] = k.split(",").map(Number);
+        spawned.push({ r, c, kind: grid[r][c].kind, spec: "bomb" });
+        usedSp.add(k);
+      }
+    }
+    for (const run of runs) {
+      const len = run.cells.length;
+      if (len >= 5) {
+        const p = run.cells.find(x => pivot && x.r === pivot.r && x.c === pivot.c) || run.cells[Math.floor(len / 2)];
+        const pk = `${p.r},${p.c}`;
+        if (!usedSp.has(pk)) { spawned.push({ r: p.r, c: p.c, kind: run.kind, spec: "king" }); usedSp.add(pk); }
+      } else if (len === 4) {
+        const p = run.cells.find(x => pivot && x.r === pivot.r && x.c === pivot.c) || run.cells[1];
+        const pk = `${p.r},${p.c}`;
+        if (!usedSp.has(pk)) { spawned.push({ r: p.r, c: p.c, kind: run.kind, spec: run.dir === "h" ? "vbeam" : "hbeam" }); usedSp.add(pk); }
+      }
+    }
+
+    // Trigger any existing specials caught in the clear
+    const triggered = new Set();
+    for (const k of Array.from(toClear)) {
+      const [r, c] = k.split(",").map(Number);
+      expandSpecial(r, c, toClear, triggered);
+    }
+
+    // Remove & score
+    let cleared = 0;
+    for (const k of toClear) {
+      const [r, c] = k.split(",").map(Number);
+      const t = grid[r][c];
+      if (!t) continue;
+      recordGoal(t.kind);
+      burst(r, c, KINDS[t.kind].bd, 6);
+      grid[r][c] = null;
+      cleared++;
+    }
+    score += cleared * 35 * comboCount;
+
+    // Place newly created special tiles
+    for (const sp of spawned) {
+      grid[sp.r][sp.c] = newTile(sp.kind, sp.r, sp.spec);
+      grid[sp.r][sp.c].scale = 1.35;
+    }
+
+    dropAndRefill();
+    syncHUD();
+    setTimeout(() => resolveMatches(null), 220);
+  }
+
+  function dropAndRefill() {
+    for (let c = 0; c < N; c++) {
+      let write = N - 1;
+      for (let r = N - 1; r >= 0; r--) {
+        if (grid[r][c]) {
+          grid[write][c] = grid[r][c];
+          if (write !== r) grid[r][c] = null;
+          write--;
+        }
+      }
+      for (let r = write; r >= 0; r--) {
+        const k = Math.floor(Math.random() * KINDS.length);
+        grid[r][c] = newTile(k, r - (write + 1.5));
+      }
+    }
+  }
+
+  function trySwap(r1, c1, r2, c2) {
+    if (busy || !playing) return;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+    const a = grid[r1][c1], b = grid[r2][c2];
+    if (!a || !b) return;
+    ensureAudio();
+    selected = null;
+    busy = true;
+    sfx.swap();
+
+    // King Turn special swap clears all of target kind!
+    if (a.spec === "king" || b.spec === "king") {
+      moves--;
+      const targetKind = a.spec === "king" ? b.kind : a.kind;
+      sfx.king(); shakeT = 0.28;
+      beams.push({ type: "king", r: r1, c: c1, life: 0.36, max: 0.36, col: "#fde047" });
+      const toClear = new Set([`${r1},${c1}`, `${r2},${c2}`]);
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] && grid[r][c].kind === targetKind) toClear.add(`${r},${c}`);
+      let cleared = 0;
+      for (const k of toClear) {
+        const [r, c] = k.split(",").map(Number);
+        const t = grid[r][c]; if (!t) continue;
+        recordGoal(t.kind);
+        burst(r, c, "#fde047", 8);
+        grid[r][c] = null; cleared++;
+      }
+      score += cleared * 60;
+      dropAndRefill();
+      syncHUD();
+      setTimeout(() => resolveMatches(null), 260);
+      return;
+    }
+
+    animSwap = { r1, c1, r2, c2, t: 0, dur: 0.13, revert: false };
+  }
+
+  function finishStage(win) {
+    playing = false; busy = false;
+    const title = document.getElementById("resTitle");
+    const desc = document.getElementById("resDesc");
+    const nextBtn = document.getElementById("nextBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    if (win) {
+      sfx.win();
+      title.textContent = `🎉 STAGE ${stage} 클리어!`;
+      desc.innerHTML = `점수 <b>${score.toLocaleString()}</b> · 남은 이동 <b>${moves}</b>회` + (TEST_MODE ? "<br/>(테스트 모드)" : "");
+      nextBtn.style.display = "block";
+      retryBtn.style.display = "none";
+      if (!TEST_MODE && stage === 1) {
+        try {
+          const m = JSON.parse(localStorage.getItem(META_KEY) || "{}");
+          m.pangCleared = m.pangCleared || {};
+          if (!m.pangCleared["s1"]) {
+            m.pangCleared["s1"] = true;
+            m.skinTickets = (m.skinTickets || 0) + 1;
+            localStorage.setItem(META_KEY, JSON.stringify(m));
+            desc.innerHTML += "<br/><b style='color:#fde047;'>최초 클리어 보상: 스킨권 +1장!</b>";
+          }
+        } catch {}
+      }
+    } else {
+      sfx.lose();
+      title.textContent = "😵 이동 횟수 소진!";
+      desc.innerHTML = `아깝다! 점수 <b>${score.toLocaleString()}</b>`;
+      nextBtn.style.display = "none";
+      retryBtn.style.display = "block";
+    }
+    document.getElementById("resModal").classList.remove("hide");
+  }
+
+  // Pointer controls (both tap-to-swap and swipe!)
+  function cellAt(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    const c = Math.floor(x * N), r = Math.floor(y * N);
+    if (r < 0 || r >= N || c < 0 || c >= N) return null;
+    return { r, c, px: e.clientX, py: e.clientY };
+  }
+  canvas.addEventListener("pointerdown", e => {
+    if (!playing || busy) return;
+    ensureAudio();
+    const p = cellAt(e); if (!p) return;
+    dragStart = p;
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!dragStart || !playing || busy) return;
+    const dx = e.clientX - dragStart.px, dy = e.clientY - dragStart.py;
+    if (Math.hypot(dx, dy) >= 18) {
+      let nr = dragStart.r, nc = dragStart.c;
+      if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1;
+      else nr += dy > 0 ? 1 : -1;
+      const sr = dragStart.r, sc = dragStart.c;
+      dragStart = null;
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N) trySwap(sr, sc, nr, nc);
+    }
+  });
+  canvas.addEventListener("pointerup", e => {
+    if (!dragStart || !playing || busy) { dragStart = null; return; }
+    const p = dragStart; dragStart = null;
+    if (!selected) { selected = { r: p.r, c: p.c }; tone(480, 0.04, 0.04); }
+    else if (selected.r === p.r && selected.c === p.c) selected = null;
+    else if (Math.abs(selected.r - p.r) + Math.abs(selected.c - p.c) === 1) trySwap(selected.r, selected.c, p.r, p.c);
+    else { selected = { r: p.r, c: p.c }; tone(480, 0.04, 0.04); }
+  });
+
+  // Render loop
+  let lastT = performance.now();
+  function roundRect(x, y, w, h, rad) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, rad);
+    else ctx.rect(x, y, w, h);
+  }
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    // Update swap animation
+    if (animSwap) {
+      animSwap.t += dt;
+      if (animSwap.t >= animSwap.dur) {
+        const s = animSwap;
+        animSwap = null;
+        if (s.revert) {
+          busy = false;
+        } else {
+          const a = grid[s.r1][s.c1], b = grid[s.r2][s.c2];
+          grid[s.r1][s.c1] = b; grid[s.r2][s.c2] = a;
+          if (findMatches().length > 0) {
+            moves--;
+            syncHUD();
+            resolveMatches({ r: s.r2, c: s.c2 });
+          } else {
+            grid[s.r1][s.c1] = a; grid[s.r2][s.c2] = b;
+            sfx.bad();
+            animSwap = { r1: s.r1, c1: s.c1, r2: s.r2, c2: s.c2, t: 0, dur: 0.13, revert: true };
+          }
+        }
+      }
+    }
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (shakeT > 0) {
+      shakeT = Math.max(0, shakeT - dt);
+      ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    }
+
+    // Background grid sockets
+    ctx.fillStyle = "#090f1d";
+    ctx.fillRect(0, 0, size, size);
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? "rgba(30,41,59,0.58)" : "rgba(15,23,42,0.72)";
+        roundRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4, 9);
+        ctx.fill();
+      }
+    }
+
+    // Tiles
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const t = grid[r][c];
+        if (!t) continue;
+        // Gravity ease
+        t.y += (r - t.y) * Math.min(1, dt * 16);
+        t.scale += (1 - t.scale) * Math.min(1, dt * 12);
+        let dx = 0, dy = 0;
+        if (animSwap) {
+          const p = Math.min(1, animSwap.t / animSwap.dur);
+          const e = animSwap.revert ? (1 - Math.abs(p * 2 - 1)) : p;
+          if (r === animSwap.r1 && c === animSwap.c1) { dx = (animSwap.c2 - c) * cell * e; dy = (animSwap.r2 - r) * cell * e; }
+          if (r === animSwap.r2 && c === animSwap.c2) { dx = (animSwap.c1 - c) * cell * e; dy = (animSwap.r1 - r) * cell * e; }
+        }
+        const k = KINDS[t.kind];
+        const isSel = selected && selected.r === r && selected.c === c;
+        const cx = (c + 0.5) * cell + dx;
+        const cy = (t.y + 0.5) * cell + dy;
+        const pad = 3.5;
+        const tw = (cell - pad * 2) * t.scale * (isSel ? 1.07 : 1);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        // Tile card
+        if (t.spec === "king") {
+          const g = ctx.createRadialGradient(0, 0, 2, 0, 0, tw * 0.65);
+          g.addColorStop(0, "#fef9c3"); g.addColorStop(0.55, "#eab308"); g.addColorStop(1, "#713f12");
+          ctx.fillStyle = g;
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
+          roundRect(-tw / 2, -tw / 2, tw, tw, 11); ctx.fill(); ctx.stroke();
+          ctx.font = `900 ${Math.round(tw * 0.52)}px system-ui`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillStyle = "#fff";
+          ctx.fillText("⚡", 0, 1);
+        } else {
+          ctx.fillStyle = k.bg;
+          ctx.strokeStyle = isSel ? "#fef08a" : k.bd;
+          ctx.lineWidth = isSel ? 3 : 2;
+          if (isSel) { ctx.shadowColor = "#fde047"; ctx.shadowBlur = 12; }
+          roundRect(-tw / 2, -tw / 2, tw, tw, 10);
+          ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          const im = imgs[t.kind];
+          if (im && im.complete && im.naturalWidth > 0) {
+            ctx.imageSmoothingEnabled = false;
+            const sImg = tw * 0.84;
+            ctx.drawImage(im, -sImg / 2, -sImg / 2, sImg, sImg);
+          }
+
+          // Special tile indicator
+          if (t.spec === "hbeam" || t.spec === "vbeam") {
+            ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            if (t.spec === "hbeam") { ctx.moveTo(-tw * 0.42, 0); ctx.lineTo(tw * 0.42, 0); }
+            else { ctx.moveTo(0, -tw * 0.42); ctx.lineTo(0, tw * 0.42); }
+            ctx.stroke();
+          } else if (t.spec === "bomb") {
+            ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, tw * 0.42, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Beams
+    for (let i = beams.length - 1; i >= 0; i--) {
+      const b = beams[i];
+      b.life -= dt;
+      if (b.life <= 0) { beams.splice(i, 1); continue; }
+      const a = b.life / b.max;
+      ctx.save();
+      ctx.globalAlpha = a * 0.85;
+      ctx.fillStyle = b.col;
+      if (b.type === "h") ctx.fillRect(0, (b.r + 0.25) * cell, size, cell * 0.5);
+      else if (b.type === "v") ctx.fillRect((b.c + 0.25) * cell, 0, cell * 0.5, size);
+      else if (b.type === "bomb") {
+        ctx.beginPath(); ctx.arc((b.c + 0.5) * cell, (b.r + 0.5) * cell, cell * (1.8 - a * 0.5), 0, Math.PI * 2); ctx.fill();
+      } else if (b.type === "king") {
+        ctx.fillStyle = "rgba(253,224,71,0.55)"; ctx.fillRect(0, 0, size, size);
+      }
+      ctx.restore();
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 180 * dt;
+      ctx.globalAlpha = p.life / p.max;
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+
+  document.getElementById("startBtn").addEventListener("click", () => { ensureAudio(); startStage(1); });
+  document.getElementById("nextBtn").addEventListener("click", () => { ensureAudio(); startStage(stage + 1); });
+  document.getElementById("retryBtn").addEventListener("click", () => { ensureAudio(); startStage(stage); });
+
+  resizeCanvas();
+  makeBoard();
+  syncHUD();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
