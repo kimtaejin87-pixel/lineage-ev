@@ -1822,7 +1822,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 280;
+  const APP_VER = 281;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2967,7 +2967,7 @@
       nodes: [
         { id: "tu_acc", name: "턴 성공률", maxLv: 5, baseCost: 5000, sub: "+2%/단", req: null, reqLv: 0 },
         { id: "tu_spd", name: "시전 속도", maxLv: 5, baseCost: 8000, sub: "+3%/단", req: "tu_acc", reqLv: 1 },
-        { id: "tu_chain", name: "체인 턴 확률", maxLv: 5, baseCost: 12000, sub: "+2%/단", req: "tu_spd", reqLv: 1 },
+        { id: "tu_chain", name: "체인 턴 확률", maxLv: 5, baseCost: 12000, sub: "+1%/단", req: "tu_spd", reqLv: 1 },
         { id: "ks_magic", name: "★ 대마법사의 반향", maxLv: 1, baseCost: 120000, sub: "체인 턴 확률 +10%", req: "tu_chain", reqLv: 3, keystone: true },
       ],
     },
@@ -3243,7 +3243,7 @@
       const p = [];
       if (pmLv("tu_acc") > 0) p.push(`<span style="color:#c084fc;">턴 +${pmLv("tu_acc") * 2}%</span>`);
       if (pmLv("tu_spd") > 0) p.push(`<span style="color:#c084fc;">시속 +${pmLv("tu_spd") * 3}%</span>`);
-      if (pmLv("tu_chain") > 0) p.push(`<span style="color:#c084fc;">체인 +${pmLv("tu_chain") * 2}%</span>`);
+      if (pmLv("tu_chain") > 0) p.push(`<span style="color:#c084fc;">체인 +${pmLv("tu_chain")}%</span>`);
       if (pmLv("ks_magic") > 0) p.push(`<span style="color:#fde047;">★체인 +10%</span>`);
       if (pmLv("sv_hp") > 0) p.push(`<span style="color:#4ade80;">체력 +${pmLv("sv_hp")}</span>`);
       if (pmLv("sv_evade") > 0) p.push(`<span style="color:#4ade80;">회피 +${pmLv("sv_evade") * 2}%</span>`);
@@ -3752,7 +3752,7 @@
   const chainChance = () => {
     const lv = gLv("chain_turn");
     if (lv <= 0) return 0; // Require learning 체인 턴 (Lv.20+) before tree/equip chain bonuses activate!
-    return 0.30 + ((lv - 1) / 49) * 0.40 + pmLv("tu_chain") * 0.02 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100;
+    return 0.30 + ((lv - 1) / 49) * 0.40 + pmLv("tu_chain") * 0.01 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100;
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
   const moveSpeed = () => 132 * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
