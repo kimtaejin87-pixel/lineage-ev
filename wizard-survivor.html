@@ -1783,7 +1783,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 265;
+  const APP_VER = 266;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3452,6 +3452,7 @@
   let titanTimer = 0;
   const TITAN_DUR = 5.0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
+  const TEST_VID_MODE = new URLSearchParams(location.search).get("testvid") === "1";
   let kingFlash = 0;
   let texts = [];   // floating text
   let nextId = 1;
@@ -3558,16 +3559,25 @@
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0;
-    if (TEST_SKILL_MODE) {
-      lv = 70;
+    if (TEST_SKILL_MODE || TEST_VID_MODE) {
+      lv = TEST_VID_MODE ? 60 : 70;
       upgLv.turn_undead = 8; upgLv.king_cd = 10; upgLv.telekinesis = 5;
       upgLv.chain_turn = 10; upgLv.black_hole = 5; upgLv.angel_wing = 10;
       upgLv.time_slow = 5; upgLv.red_sea = 1; upgLv.titan = 1;
-      maxHp = Math.max(maxHp, 10); hp = maxHp;
+      maxHp = Math.max(maxHp, TEST_VID_MODE ? 12 : 10); hp = maxHp;
+      if (TEST_VID_MODE) {
+        elapsed = 900; // 15:00 intense late-game start for video recording!
+        nextPatternAt = 902;
+        nextMageAt = 901;
+        nextLaserAt = 903;
+        nextGoblinCheck = 920;
+        bossIdx = 3;
+      }
     }
     joy.active = false; joy.dx = 0; joy.dy = 0;
-    // Initial gentle ring of undead
-    for (let i = 0; i < 6; i++) spawnRegular();
+    // Initial ring of undead (massive swarm in ?testvid=1 for instant cinematic recording!)
+    const initCnt = TEST_VID_MODE ? 55 : 6;
+    for (let i = 0; i < initCnt; i++) spawnRegular();
     syncHUD();
   }
 
@@ -3640,7 +3650,7 @@
     mode = "result";
     if (isClear) sfx.clear(); else sfx.hurt();
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
-    const top = TEST_SKILL_MODE ? loadRanks() : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
+    const top = (TEST_SKILL_MODE || TEST_VID_MODE) ? loadRanks() : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
