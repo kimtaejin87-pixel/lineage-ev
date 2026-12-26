@@ -7,7 +7,6 @@
 <style>
   :root {
     --bg: #070b14;
-    --panel: rgba(15, 23, 42, 0.94);
     --gold: #e2b96f;
     --gold-hi: #fde047;
     --text: #f8fafc;
@@ -22,58 +21,59 @@
   .app {
     position: relative; width: 100%; max-width: 460px; height: 100dvh; margin: 0 auto;
     display: flex; flex-direction: column;
-    background: radial-gradient(circle at 50% 0%, #17233f 0%, #090e1a 55%, #050810 100%);
-    padding: env(safe-area-inset-top) 10px max(10px, env(safe-area-inset-bottom));
+    background: radial-gradient(circle at 50% 0%, #1b2847 0%, #090e1a 52%, #050810 100%);
+    padding: env(safe-area-inset-top) 6px max(8px, env(safe-area-inset-bottom));
+    gap: 5px;
   }
   .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 8px 4px 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    padding: 6px 4px 2px;
   }
   .back-btn {
     border: 1px solid rgba(226,185,111,0.55); background: rgba(15,23,42,0.92); color: #fef3c7;
-    border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-    text-decoration: none;
+    border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800;
+    text-decoration: none; white-space: nowrap;
   }
   .stage-pill {
-    font-size: 13px; font-weight: 900; color: #fde68a; letter-spacing: 0.2px;
+    font-size: 12px; font-weight: 900; color: #fde68a; white-space: nowrap;
   }
   .res-pills {
-    display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800;
   }
   .pill {
-    padding: 4px 7px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35);
+    padding: 3px 6px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35);
     background: rgba(15,23,42,0.9); white-space: nowrap;
   }
   .pill.gold { border-color: rgba(250,204,21,0.55); color: #fde047; }
   .pill.tkt { border-color: rgba(244,114,182,0.55); color: #f9a8d4; }
 
   .progress-row {
-    display: flex; align-items: center; gap: 8px; padding: 0 4px 6px;
-    font-size: 11px; font-weight: 800; color: #cbd5e1;
+    display: flex; align-items: center; gap: 6px; padding: 0 4px;
+    font-size: 10.5px; font-weight: 800; color: #cbd5e1;
   }
   .pbar {
-    flex: 1; height: 8px; border-radius: 999px; background: rgba(30,41,59,0.95);
+    flex: 1; height: 7px; border-radius: 999px; background: rgba(30,41,59,0.95);
     border: 1px solid rgba(226,185,111,0.35); overflow: hidden;
   }
   .pbar > i {
     display: block; height: 100%; width: 0%;
     background: linear-gradient(90deg, #38bdf8, #e2b96f, #fde047);
-    transition: width 0.22s ease;
+    transition: width 0.2s ease;
   }
 
-  /* Upper knitted pixel board */
+  /* Upper 48x48 full knitted tapestry */
   .board-wrap {
-    position: relative; flex: 1.05; min-height: 200px;
+    position: relative; flex: 0 0 auto; height: min(44dvh, 336px);
     display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(180deg, rgba(19,27,44,0.92), rgba(10,15,28,0.95));
-    border: 1.5px solid rgba(226,185,111,0.45);
-    border-radius: 16px; padding: 10px;
-    box-shadow: inset 0 0 24px rgba(0,0,0,0.65);
+    background: linear-gradient(180deg, #101829, #080d17);
+    border: 1.5px solid rgba(226,185,111,0.52);
+    border-radius: 13px; padding: 4px;
+    box-shadow: inset 0 0 22px rgba(0,0,0,0.72);
     overflow: hidden;
   }
   #artCanvas {
-    width: 100%; height: 100%; max-width: 300px; max-height: 300px;
-    display: block; image-rendering: pixelated;
+    height: 100%; aspect-ratio: 1 / 1; max-width: 100%;
+    display: block; border-radius: 8px;
   }
   #fxCanvas {
     position: fixed; inset: 0; width: 100%; height: 100%;
@@ -82,142 +82,161 @@
 
   /* Middle waiting slots (7 slots) */
   .slot-bar {
-    display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
-    padding: 9px 4px; margin: 6px 0 4px;
-    background: rgba(15,23,42,0.88);
-    border: 1px solid rgba(226,185,111,0.38);
-    border-radius: 13px;
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    padding: 5px 5px;
+    background: rgba(15,23,42,0.92);
+    border: 1px solid rgba(226,185,111,0.42);
+    border-radius: 11px;
   }
   .slot {
-    aspect-ratio: 1 / 1; border-radius: 10px;
-    border: 1.5px dashed rgba(148,163,184,0.32);
-    background: rgba(7,11,20,0.85);
+    aspect-ratio: 1 / 1; border-radius: 9px;
+    border: 1.5px dashed rgba(148,163,184,0.3);
+    background: rgba(7,11,20,0.86);
     display: flex; align-items: center; justify-content: center;
     position: relative;
   }
   .slot.filled {
-    border-style: solid; border-color: rgba(255,255,255,0.28);
-    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    border-style: solid; border-color: rgba(255,255,255,0.22);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
   }
   .slot.active-match {
     border-color: #fde047;
-    box-shadow: 0 0 12px rgba(250,204,21,0.75);
+    box-shadow: 0 0 11px rgba(250,204,21,0.82);
   }
 
-  /* Lower yarn spool columns */
+  /* Lower dense 9-column x 8-row spool grid */
   .tray-wrap {
-    flex: 1; min-height: 195px;
-    background: linear-gradient(180deg, rgba(15,23,42,0.94), rgba(8,12,22,0.98));
-    border: 1.5px solid rgba(226,185,111,0.38);
-    border-radius: 16px; padding: 10px 8px;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
+    flex: 1; min-height: 220px;
+    background: linear-gradient(180deg, rgba(16,24,42,0.96), rgba(7,11,20,0.99));
+    border: 1.5px solid rgba(226,185,111,0.42);
+    border-radius: 13px; padding: 6px 4px;
+    display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px;
     overflow: hidden;
   }
   .col {
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    gap: 6px; padding-top: 2px;
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    gap: 3px;
   }
   .spool {
-    width: 100%; max-width: 66px; aspect-ratio: 1 / 0.96;
-    border-radius: 13px; position: relative;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 13px; color: #fff;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
-    border: 2px solid rgba(255,255,255,0.24);
-    box-shadow: inset 0 4px 0 rgba(255,255,255,0.22), inset 0 -5px 0 rgba(0,0,0,0.35), 0 4px 8px rgba(0,0,0,0.45);
-    transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
-    cursor: pointer;
+    width: 100%; aspect-ratio: 1 / 1.02;
+    border-radius: 8px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 10px; color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.95);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.22), inset 0 -4px 0 rgba(0,0,0,0.38);
+    transition: transform 0.1s ease;
+    cursor: default;
   }
-  /* subtle yarn coil ridges */
-  .spool::before {
-    content: ""; position: absolute; inset: 4px 6px; border-radius: 8px;
-    background: repeating-linear-gradient(180deg, rgba(255,255,255,0.14) 0 3px, rgba(0,0,0,0.08) 3px 6px);
+  /* Stacked flat circle look for lower rows */
+  .spool.locked::after {
+    content: ""; position: absolute; width: 62%; height: 62%; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    box-shadow: inset 0 2px 3px rgba(0,0,0,0.28);
     pointer-events: none;
   }
-  .spool .cnt {
-    position: relative; z-index: 1; font-size: 13px; font-weight: 900;
-    background: rgba(0,0,0,0.42); padding: 1px 6px; border-radius: 999px;
-  }
+  /* Prominent 3D bobbin look for clickable top row */
   .spool.top {
-    border-color: rgba(253,224,71,0.75);
-    box-shadow: inset 0 4px 0 rgba(255,255,255,0.3), inset 0 -5px 0 rgba(0,0,0,0.32), 0 0 12px rgba(250,204,21,0.28);
+    border-radius: 10px;
+    border-color: rgba(253,224,71,0.78);
+    box-shadow: inset 0 4px 0 rgba(255,255,255,0.34), inset 0 -5px 0 rgba(0,0,0,0.36), 0 3px 8px rgba(0,0,0,0.55);
+    cursor: pointer;
   }
-  .spool.top:active { transform: scale(0.92); }
+  .spool.top:active { transform: scale(0.9); }
   .spool.top.needed {
-    animation: pulseNeeded 1.1s ease-in-out infinite;
+    box-shadow: inset 0 4px 0 rgba(255,255,255,0.38), inset 0 -5px 0 rgba(0,0,0,0.35), 0 0 10px rgba(250,204,21,0.75);
   }
-  @keyframes pulseNeeded {
-    0%, 100% { box-shadow: inset 0 4px 0 rgba(255,255,255,0.3), inset 0 -5px 0 rgba(0,0,0,0.32), 0 0 8px rgba(250,204,21,0.35); }
-    50% { box-shadow: inset 0 4px 0 rgba(255,255,255,0.4), inset 0 -5px 0 rgba(0,0,0,0.32), 0 0 18px rgba(250,204,21,0.92); }
+  /* Mystery ? spool */
+  .spool.mystery {
+    background: linear-gradient(180deg, #475569, #1e293b) !important;
+    border-color: rgba(148,163,184,0.55) !important;
   }
-  .spool.locked {
-    opacity: 0.62; filter: brightness(0.8); cursor: default;
+  .spool.mystery .badge-q {
+    position: relative; z-index: 2; font-size: 13px; font-weight: 900; color: #f8fafc;
+  }
+  /* Antique gold chain lock (instead of ice!) */
+  .spool.chained {
+    cursor: default !important;
+  }
+  .spool.chained::before {
+    content: ""; position: absolute; inset: -1px; border-radius: 8px; z-index: 2;
+    background:
+      linear-gradient(135deg, transparent 40%, rgba(250,204,21,0.85) 45%, rgba(161,98,7,0.95) 50%, rgba(250,204,21,0.85) 55%, transparent 60%),
+      linear-gradient(45deg, transparent 40%, rgba(250,204,21,0.85) 45%, rgba(161,98,7,0.95) 50%, rgba(250,204,21,0.85) 55%, transparent 60%),
+      rgba(15, 23, 42, 0.36);
+    border: 1.5px solid #facc15;
+    pointer-events: none;
+  }
+  .spool .lock-num {
+    position: relative; z-index: 3; font-size: 10px; font-weight: 900;
+    background: rgba(15,23,42,0.88); color: #fde047;
+    border: 1px solid rgba(250,204,21,0.8); border-radius: 6px; padding: 0 3px; line-height: 1.25;
+  }
+  .spool .rem-num {
+    position: relative; z-index: 1; font-size: 8.5px; font-weight: 900;
+    background: rgba(0,0,0,0.45); padding: 0 3px; border-radius: 5px; line-height: 1.25;
   }
   .slot .spool {
-    width: 92%; max-width: none; height: 92%; aspect-ratio: auto;
-    border-radius: 8px; cursor: default; font-size: 11px;
+    width: 90%; height: 90%; border-radius: 8px;
   }
-  .slot .spool .cnt { font-size: 10.5px; padding: 0 4px; }
+  .slot .spool .rem-num { font-size: 9.5px; }
 
   .hint-line {
-    text-align: center; font-size: 11px; color: #94a3b8; padding: 5px 0 1px; font-weight: 700;
+    text-align: center; font-size: 10px; color: #94a3b8; padding: 1px 0; font-weight: 700;
   }
 
   /* Overlay modals */
   .overlay {
     position: fixed; inset: 0; z-index: 40;
-    background: rgba(5, 8, 16, 0.88);
-    display: flex; align-items: center; justify-content: center; padding: 18px;
+    background: rgba(5, 8, 16, 0.9);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .overlay.hide { display: none; }
   .card {
-    width: min(92vw, 370px);
+    width: min(92vw, 360px);
     background: linear-gradient(180deg, #162138, #0c1220);
     border: 1.5px solid var(--gold);
-    border-radius: 18px; padding: 20px 18px; text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.72);
+    border-radius: 18px; padding: 18px 16px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
   }
   .card h1, .card h2 {
-    margin: 0 0 6px; font-size: 20px; color: #fde68a; letter-spacing: 0.3px;
+    margin: 0 0 6px; font-size: 20px; color: #fde68a;
   }
   .card p {
-    margin: 6px 0; font-size: 12.5px; line-height: 1.5; color: #cbd5e1;
+    margin: 5px 0; font-size: 12px; line-height: 1.5; color: #cbd5e1;
   }
   .preview-box {
-    width: 116px; height: 116px; margin: 12px auto;
-    border-radius: 14px; border: 1.5px solid rgba(226,185,111,0.5);
-    background: radial-gradient(circle, rgba(30,41,59,0.95), rgba(9,14,26,0.95));
-    display: flex; align-items: center; justify-content: center;
+    width: 112px; height: 112px; margin: 10px auto;
+    border-radius: 13px; border: 1.5px solid rgba(226,185,111,0.55);
+    overflow: hidden; background: #0b1220;
   }
-  .preview-box img {
-    width: 92px; height: 92px; image-rendering: pixelated; object-fit: contain;
-  }
+  .preview-box canvas { width: 100%; height: 100%; display: block; }
   .rules {
-    text-align: left; font-size: 11.5px; line-height: 1.55; color: #cbd5e1;
-    background: rgba(7,11,20,0.7); border: 1px solid rgba(148,163,184,0.22);
+    text-align: left; font-size: 11.2px; line-height: 1.55; color: #cbd5e1;
+    background: rgba(7,11,20,0.72); border: 1px solid rgba(148,163,184,0.22);
     border-radius: 11px; padding: 9px 11px; margin: 10px 0 12px;
   }
   .btn-primary {
     width: 100%; border: 1.5px solid #fde047;
     background: linear-gradient(180deg, #926626, #5c3d13);
-    color: #fef3c7; border-radius: 12px; padding: 12px 10px;
-    font-size: 14.5px; font-weight: 900; cursor: pointer;
+    color: #fef3c7; border-radius: 12px; padding: 11px 10px;
+    font-size: 14px; font-weight: 900; cursor: pointer;
   }
   .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-sec {
     width: 100%; margin-top: 8px;
     border: 1px solid rgba(148,163,184,0.4); background: rgba(15,23,42,0.92); color: #cbd5e1;
-    border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+    border-radius: 11px; padding: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer;
     text-decoration: none; display: block;
   }
   .stage-badge {
-    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 900;
-    border: 1px solid rgba(250,204,21,0.5); background: rgba(61,47,24,0.85); color: #fde68a;
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+    border: 1px solid rgba(250,204,21,0.55); background: rgba(61,47,24,0.9); color: #fde68a;
   }
   .toast {
-    position: fixed; left: 50%; top: 72px; transform: translateX(-50%);
-    background: rgba(15,23,42,0.95); border: 1px solid #fde047; color: #fef3c7;
-    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    position: fixed; left: 50%; top: 64px; transform: translateX(-50%);
+    background: rgba(15,23,42,0.96); border: 1px solid #fde047; color: #fef3c7;
+    padding: 6px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
     z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     white-space: nowrap;
   }
@@ -228,7 +247,7 @@
 <div class="app">
   <div class="topbar">
     <a class="back-btn" href="./wizard-survivor.html">← 본게임</a>
-    <div class="stage-pill" id="stageTitle">1탄 · 유령</div>
+    <div class="stage-pill" id="stageTitle">1탄 · 유령 (48×48)</div>
     <div class="res-pills">
       <span class="pill gold">💰 <span id="goldAmt">0</span>G</span>
       <span class="pill tkt">🎫 <span id="tktAmt">0</span></span>
@@ -236,46 +255,44 @@
   </div>
 
   <div class="progress-row">
-    <span id="dotStat">도트 0 / 0</span>
+    <span id="spoolStat">실타래 0 / 0</span>
     <div class="pbar"><i id="pbarFill"></i></div>
     <span id="pctTxt">0%</span>
   </div>
 
   <div class="board-wrap">
-    <canvas id="artCanvas" width="320" height="320"></canvas>
+    <canvas id="artCanvas" width="384" height="384"></canvas>
   </div>
 
   <div class="slot-bar" id="slotBar"></div>
 
   <div class="tray-wrap" id="trayWrap"></div>
 
-  <div class="hint-line">맨 위 실타래를 탭! · 최하단 도트와 같은 색이면 자동으로 풀려요</div>
+  <div class="hint-line">맨 윗줄 실타래 탭! · 막 누르면 7칸 터집니다 · 🔒 금색 사슬은 다른 실을 뽑아 해제</div>
 </div>
 
 <canvas id="fxCanvas"></canvas>
 <div class="toast" id="toast"></div>
 
-<!-- Start / Lobby Modal -->
 <div class="overlay" id="startModal">
   <div class="card">
-    <span class="stage-badge">STAGE 1 · 입문</span>
+    <span class="stage-badge">STAGE 1 · 48×48 · 8색</span>
     <h1>🧶 실타래 퍼즐</h1>
-    <div class="preview-box"><img src="./assets/ws/ghost.png" alt="유령" /></div>
-    <p style="font-weight:800;color:#f8fafc;margin-bottom:2px;">1탄: 지하감옥 유령</p>
+    <div class="preview-box"><canvas id="previewCanvas" width="144" height="144"></canvas></div>
+    <p style="font-weight:900;color:#f8fafc;margin-bottom:2px;">1탄: 지하감옥 유령</p>
     <p id="clearStatusTxt" style="font-size:11.5px;color:#38bdf8;margin-top:0;">최초 클리어 보상: 🎫 스킨권 +1장</p>
     <div class="rules">
-      • <b>최하단 도트</b>부터 같은 색 실타래가 자동으로 빨아들여요<br/>
-      • 도트가 사라지면 <b>위 칸이 아래로 떨어집니다</b><br/>
-      • 대기 슬롯 <b>7칸</b>이 모두 차면 실패!<br/>
-      • 도전 입장료: <b style="color:#fde047;">10,000G</b> (본게임 골드 연동)
+      • <b>48×48 (2,304도트)</b> 풀 배경 V자 니트 태피스트리<br/>
+      • <b>최하단 도트</b>부터 같은 색 실타래가 자동으로 빨아들임<br/>
+      • <b>?</b> 물음표는 맨 위로 오면 색 공개 · <b>🔒 금색 사슬</b>은 다른 실을 뽑은 횟수만큼 줄어 해제<br/>
+      • 대기 슬롯 <b>7칸</b> 꽉 차면 실패! (입장료 <b style="color:#fde047;">10,000G</b>)
     </div>
     <button class="btn-primary" id="playBtn" type="button">도전하기 (-10,000G)</button>
-    <p id="goldWarnTxt" style="display:none;color:#fca5a5;font-size:11.5px;margin:7px 0 0;">골드가 부족해요! 본게임에서 10,000G를 모아오세요.</p>
+    <p id="goldWarnTxt" style="display:none;color:#fca5a5;font-size:11px;margin:6px 0 0;">골드가 부족해요! 본게임에서 10,000G를 모아오세요.</p>
     <a class="btn-sec" href="./wizard-survivor.html">본게임으로 돌아가기</a>
   </div>
 </div>
 
-<!-- Result Modal -->
 <div class="overlay hide" id="resModal">
   <div class="card">
     <h2 id="resTitle">🎉 클리어!</h2>
@@ -289,34 +306,22 @@
 (() => {
   const META_KEY = "ws_meta_v1";
   const ENTRY_FEE = 10000;
-  const STAGE_ID = "stage_1_ghost";
-  const GRID_COLS = 12;
-  const GRID_ROWS = 12;
-  const TRAY_COLS = 5;
-  const WAIT_MAX = 7;
+  const STAGE_ID = "stage_1_ghost_v2";
+  const GRID_N = 48;     // 48x48 = 2,304 rich knitted stitches!
+  const TRAY_COLS = 9;   // 9 dense columns
+  const WAIT_MAX = 7;    // 7 strict waiting slots
+  const VISIBLE_ROWS = 8;
 
-  // Palette for Stage 1 (4 clean easy colors, dark-navy friendly contrast!)
+  // High-contrast 8-color gothic knit palette (distinct & gorgeous on dark navy!)
   const PALETTE = [
-    { id: 0, name: "하양",   hex: "#e2e8f0", dark: "#94a3b8" },
-    { id: 1, name: "하늘",   hex: "#38bdf8", dark: "#0284c7" },
-    { id: 2, name: "보라",   hex: "#a855f7", dark: "#6b21a8" },
-    { id: 3, name: "남색",   hex: "#475569", dark: "#1e293b" },
-  ];
-
-  // Fallback crisp ghost matrix if image fails to load for any reason
-  const GHOST_FALLBACK = [
-    "....0000....",
-    "...000000...",
-    "..00011000..",
-    "..00300300..",
-    "..00000000..",
-    "..01100110..",
-    "..00111100..",
-    "..02000020..",
-    "..02200220..",
-    "..00222200..",
-    "..0.00.0.0..",
-    "............",
+    { id: 0, name: "아이보리", hex: "#e2e8f0", dark: "#94a3b8", rgb: [226, 232, 240] },
+    { id: 1, name: "하늘",     hex: "#38bdf8", dark: "#0284c7", rgb: [56, 189, 248] },
+    { id: 2, name: "딥블루",   hex: "#2563eb", dark: "#1e3a8a", rgb: [37, 99, 235] },
+    { id: 3, name: "보라",     hex: "#a855f7", dark: "#6b21a8", rgb: [168, 85, 247] },
+    { id: 4, name: "자주",     hex: "#ec4899", dark: "#9d174d", rgb: [236, 72, 153] },
+    { id: 5, name: "청록",     hex: "#14b8a6", dark: "#0f766e", rgb: [20, 184, 166] },
+    { id: 6, name: "황금",     hex: "#eab308", dark: "#a16207", rgb: [234, 179, 8] },
+    { id: 7, name: "차콜",     hex: "#475569", dark: "#1e293b", rgb: [71, 85, 105] },
   ];
 
   let meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, puzzleCleared: {} };
@@ -345,17 +350,15 @@
     const cleared = !!meta.puzzleCleared[STAGE_ID];
     const st = document.getElementById("clearStatusTxt");
     if (st) {
-      st.textContent = cleared
-        ? "✅ 이미 최초 클리어 보상(스킨권 +1장)을 받았어요!"
-        : "최초 클리어 보상: 🎫 스킨권 +1장";
+      st.textContent = cleared ? "✅ 최초 클리어 보상(스킨권 +1장) 수령 완료!" : "최초 클리어 보상: 🎫 스킨권 +1장";
       st.style.color = cleared ? "#4ade80" : "#38bdf8";
     }
     const canAfford = meta.gold >= ENTRY_FEE;
-    const playBtn = document.getElementById("playBtn");
-    const retryBtn = document.getElementById("retryBtn");
+    const pb = document.getElementById("playBtn");
+    const rb = document.getElementById("retryBtn");
     const warn = document.getElementById("goldWarnTxt");
-    if (playBtn) playBtn.disabled = !canAfford;
-    if (retryBtn) retryBtn.disabled = !canAfford;
+    if (pb) pb.disabled = !canAfford;
+    if (rb) rb.disabled = !canAfford;
     if (warn) warn.style.display = canAfford ? "none" : "block";
   }
 
@@ -368,9 +371,8 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
   }
 
-  // Tiny crisp Web Audio beep (optional, fails silently on strict devices)
   let actx = null;
-  function beep(freq, dur = 0.06, type = "triangle", vol = 0.08) {
+  function beep(freq, dur = 0.045, type = "triangle", vol = 0.06) {
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === "suspended") actx.resume();
@@ -385,83 +387,115 @@
     } catch (e) {}
   }
 
-  // Build 12x12 quantized matrix from real assets/ws/ghost.png
-  function nearestColor(r, g, b) {
-    let best = 0, bestD = 1e9;
-    const targets = [
-      [226, 232, 240], // 0 white
-      [56, 189, 248],  // 1 sky
-      [168, 85, 247],  // 2 purple
-      [55, 65, 81],    // 3 dark slate
-    ];
-    for (let i = 0; i < targets.length; i++) {
-      const dr = r - targets[i][0], dg = g - targets[i][1], db = b - targets[i][2];
+  function nearestPal(r, g, b) {
+    let best = 0, bestD = 1e12;
+    for (let i = 0; i < PALETTE.length; i++) {
+      const [tr, tg, tb] = PALETTE[i].rgb;
+      const dr = r - tr, dg = g - tg, db = b - tb;
       const d = dr * dr + dg * dg + db * db;
       if (d < bestD) { bestD = d; best = i; }
     }
-    // Encourage bright neutral ghost pixels to stay white/sky so Stage 1 feels cheerful & clear
-    const lum = r * 0.299 + g * 0.587 + b * 0.114;
-    if (lum > 185) return 0;
-    if (lum > 110 && b > r) return 1;
-    if (lum < 72) return 3;
     return best;
   }
 
-  function loadGhostCols() {
+  // Paint rich full-bleed 48x48 dungeon scene + real ghost.png centered!
+  function buildDungeonGhostCols() {
     return new Promise(resolve => {
       const img = new Image();
-      img.onload = () => {
-        try {
-          const c = document.createElement("canvas");
-          c.width = GRID_COLS; c.height = GRID_ROWS;
-          const x = c.getContext("2d");
+      const renderScene = (loadedImg) => {
+        const c = document.createElement("canvas");
+        c.width = GRID_N; c.height = GRID_N;
+        const x = c.getContext("2d");
+
+        // Rich gothic dungeon backdrop so ALL 2,304 cells are vibrant yarn!
+        const bg = x.createLinearGradient(0, 0, 0, GRID_N);
+        bg.addColorStop(0, "#1e3a8a"); // deep blue upper wall
+        bg.addColorStop(0.55, "#6b21a8"); // royal purple middle band
+        bg.addColorStop(1, "#0f766e"); // teal dungeon floor
+        x.fillStyle = bg;
+        x.fillRect(0, 0, GRID_N, GRID_N);
+
+        // Stained-glass arch behind the ghost
+        x.fillStyle = "#2563eb";
+        x.beginPath();
+        x.arc(24, 22, 16, Math.PI, 0);
+        x.lineTo(40, 40);
+        x.lineTo(8, 40);
+        x.closePath();
+        x.fill();
+
+        // Twin golden torches left & right
+        x.fillStyle = "#eab308";
+        x.fillRect(4, 15, 3, 5);
+        x.fillRect(41, 15, 3, 5);
+        x.fillStyle = "#ec4899";
+        x.fillRect(5, 13, 2, 3);
+        x.fillRect(41, 13, 2, 3);
+        x.fillStyle = "#475569";
+        x.fillRect(4, 20, 3, 14);
+        x.fillRect(41, 20, 3, 14);
+
+        // Checkered floor stones
+        for (let fx = 0; fx < GRID_N; fx += 6) {
+          x.fillStyle = (fx / 6) % 2 === 0 ? "#475569" : "#14b8a6";
+          x.fillRect(fx, 39, 6, 9);
+        }
+        // Bright gold trim band along bottom arch
+        x.fillStyle = "#eab308";
+        x.fillRect(0, 38, GRID_N, 2);
+
+        // Draw crisp pixel ghost in center
+        if (loadedImg) {
           x.imageSmoothingEnabled = false;
-          x.drawImage(img, 0, 0, GRID_COLS, GRID_ROWS);
-          const d = x.getImageData(0, 0, GRID_COLS, GRID_ROWS).data;
-          // cols[colIdx] = array from TOP (0) to BOTTOM (last = exposed!)
-          const cols = Array.from({ length: GRID_COLS }, () => []);
-          let count = 0;
-          for (let col = 0; col < GRID_COLS; col++) {
-            for (let row = 0; row < GRID_ROWS; row++) {
-              const i = (row * GRID_COLS + col) * 4;
-              if (d[i + 3] > 90) {
-                cols[col].push(nearestColor(d[i], d[i + 1], d[i + 2]));
-                count++;
-              }
-            }
+          x.drawImage(loadedImg, 9, 6, 30, 32);
+        } else {
+          x.fillStyle = "#e2e8f0";
+          x.beginPath(); x.arc(24, 20, 12, Math.PI, 0); x.lineTo(36, 35); x.lineTo(12, 35); x.closePath(); x.fill();
+          x.fillStyle = "#475569";
+          x.fillRect(19, 18, 3, 4); x.fillRect(26, 18, 3, 4);
+        }
+
+        // Convert to 48 gravity columns (index 0 = TOP, last = BOTTOM collectible!)
+        const data = x.getImageData(0, 0, GRID_N, GRID_N).data;
+        const cols = Array.from({ length: GRID_N }, () => []);
+        for (let col = 0; col < GRID_N; col++) {
+          for (let row = 0; row < GRID_N; row++) {
+            const i = (row * GRID_N + col) * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            // Keep bright ghost crisp white/sky so foreground pops clearly
+            const lum = r * 0.299 + g * 0.587 + b * 0.114;
+            let pid;
+            if (col >= 10 && col <= 37 && row >= 7 && row <= 36 && lum > 175 && Math.abs(r - b) < 35) pid = 0;
+            else if (col >= 10 && col <= 37 && row >= 7 && row <= 36 && lum < 58) pid = 7;
+            else pid = nearestPal(r, g, b);
+            cols[col].push(pid);
           }
-          if (count >= 25) return resolve(cols);
-        } catch (e) {}
-        resolve(fallbackCols());
+        }
+        resolve(cols);
       };
-      img.onerror = () => resolve(fallbackCols());
+      img.onload = () => renderScene(img);
+      img.onerror = () => renderScene(null);
       img.src = "./assets/ws/ghost.png";
     });
   }
-  function fallbackCols() {
-    const cols = Array.from({ length: GRID_COLS }, () => []);
-    for (let col = 0; col < GRID_COLS; col++) {
-      for (let row = 0; row < GRID_ROWS; row++) {
-        const ch = (GHOST_FALLBACK[row] || "")[col];
-        if (ch && ch !== ".") cols[col].push(Number(ch));
-      }
-    }
-    return cols;
-  }
 
-  // Game state
-  let boardCols = [];   // array of columns, each element is colorId; last item = BOTTOM (collectible!)
+  // State
+  let boardCols = [];
   let totalDots = 0;
   let clearedDots = 0;
-  let slots = [];       // array of waiting spool objects { id, color, rem, max }
-  let tray = [];        // 5 columns of spool objects; index 0 = TOP (clickable!)
+  let totalSpools = 0;
+  let clearedSpools = 0;
+  let slots = [];
+  let tray = [];
   let nextSpoolId = 1;
   let playing = false;
+  let pullsMade = 0;
   let resolveTimer = null;
-  let flights = [];     // animated yarn threads flying from bottom dot -> slot
+  let flights = [];
 
   const artCanvas = document.getElementById("artCanvas");
   const artCtx = artCanvas.getContext("2d");
+  const previewCanvas = document.getElementById("previewCanvas");
   const fxCanvas = document.getElementById("fxCanvas");
   const fxCtx = fxCanvas.getContext("2d");
 
@@ -476,120 +510,148 @@
 
   function exposedColors() {
     const s = new Set();
-    for (const col of boardCols) {
-      if (col.length) s.add(col[col.length - 1]);
-    }
+    for (const c of boardCols) if (c.length) s.add(c[c.length - 1]);
     return s;
   }
 
-  function buildEasySpools(cols) {
-    // Extract exact dot counts in waves from BOTTOM -> TOP so Stage 1 is ALWAYS comfortably solvable!
+  // Strategic spool generator: exact bottom-up peel + challenging wide shuffle + ? + gold chains!
+  function buildChallengingSpools(cols) {
     const sim = cols.map(c => c.slice());
     const spools = [];
-    const CHUNK = 4; // 4 stitches per spool feels super snappy!
+    const CHUNK = 28; // ~82-86 rich spools for 2,304 dots!
     let guard = 0;
-    while (sim.some(c => c.length > 0) && guard++ < 600) {
-      // Count exposed bottom colors right now
+    while (sim.some(c => c.length > 0) && guard++ < 500) {
       const counts = new Map();
       for (const c of sim) {
         if (!c.length) continue;
         const col = c[c.length - 1];
         counts.set(col, (counts.get(col) || 0) + 1);
       }
-      // Pick the color with the MOST exposed dots first
+      // Peel up to CHUNK of the most-exposed color (realistic layered order)
       let pickCol = -1, best = -1;
       for (const [k, v] of counts.entries()) {
         if (v > best) { best = v; pickCol = k; }
       }
       if (pickCol < 0) break;
-      // Peel up to CHUNK dots of pickCol from bottom layers
       let taken = 0;
       while (taken < CHUNK) {
-        let found = false;
+        let hit = false;
         for (const c of sim) {
           if (c.length && c[c.length - 1] === pickCol) {
             c.pop();
             taken++;
-            found = true;
+            hit = true;
             if (taken >= CHUNK) break;
           }
         }
-        if (!found) break;
+        if (!hit) break;
       }
-      spools.push({ id: nextSpoolId++, color: pickCol, rem: taken, max: taken });
+      spools.push({ id: nextSpoolId++, color: pickCol, rem: taken, max: taken, mystery: false, lock: 0 });
     }
-    // Gentle local shuffle (keep early spools accessible so Stage 1 feels fun & fair!)
-    for (let i = 0; i < spools.length; i += 5) {
-      const end = Math.min(spools.length, i + 5);
+
+    // Strategic wide shuffle (keep bottom-needed spools reachable, mix upper colors in to punish blind tapping!)
+    for (let i = 0; i < spools.length; i += 14) {
+      const end = Math.min(spools.length, i + 18);
       for (let j = end - 1; j > i; j--) {
         const r = i + Math.floor(Math.random() * (j - i + 1));
-        const tmp = spools[j]; spools[j] = spools[r]; spools[r] = tmp;
+        const t = spools[j]; spools[j] = spools[r]; spools[r] = t;
       }
     }
-    // Distribute evenly into 5 columns (row-major so top row is immediately playable!)
+
+    // Sprinkle ? mystery spools on lower rows + antique gold chain locks (Stage 1 fair taste!)
     const colsTray = Array.from({ length: TRAY_COLS }, () => []);
     spools.forEach((sp, idx) => {
-      colsTray[idx % TRAY_COLS].push(sp);
+      const colIdx = idx % TRAY_COLS;
+      const rowIdx = Math.floor(idx / TRAY_COLS);
+      if (rowIdx >= 2 && rowIdx <= 6 && Math.random() < 0.16) sp.mystery = true;
+      colsTray[colIdx].push(sp);
     });
-    return colsTray;
+    // Add 4 antique gold chain locks on strategic mid-top positions
+    const chainSpots = [
+      { c: 2, r: 0, n: 5 },
+      { c: 6, r: 0, n: 8 },
+      { c: 4, r: 1, n: 14 },
+      { c: 1, r: 2, n: 22 },
+    ];
+    for (const cs of chainSpots) {
+      if (colsTray[cs.c] && colsTray[cs.c][cs.r]) {
+        colsTray[cs.c][cs.r].lock = cs.n;
+        colsTray[cs.c][cs.r].mystery = false;
+      }
+    }
+    return { colsTray, total: spools.length };
   }
 
-  function renderBoard() {
-    const w = artCanvas.width, h = artCanvas.height;
-    artCtx.clearRect(0, 0, w, h);
-    const cell = Math.floor(Math.min(w, h) / GRID_COLS);
-    const offX = Math.floor((w - cell * GRID_COLS) / 2);
-    const bottomY = h - 10;
-    const exposed = new Set();
-
-    for (let c = 0; c < GRID_COLS; c++) {
-      const col = boardCols[c] || [];
+  // Draw crisp knitted V-stitch (\\//) on target canvas
+  function renderTapestry(canvas, cols) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#080d17";
+    ctx.fillRect(0, 0, w, h);
+    const cell = w / GRID_N;
+    for (let c = 0; c < GRID_N; c++) {
+      const col = cols[c] || [];
       for (let idx = 0; idx < col.length; idx++) {
-        // Gravity stack anchored at bottom! idx = col.length - 1 sits at the very bottom row.
         const distFromBottom = (col.length - 1) - idx;
-        const colorId = col[idx];
-        const pal = PALETTE[colorId] || PALETTE[0];
-        const x = offX + c * cell;
-        const y = bottomY - (distFromBottom + 1) * cell;
-        const isBottom = distFromBottom === 0;
-        if (isBottom) exposed.add(c);
-
-        // Knitted stitch block
-        artCtx.fillStyle = pal.dark;
-        artCtx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
-        artCtx.fillStyle = pal.hex;
-        artCtx.fillRect(x + 2, y + 2, cell - 4, cell - 5);
-        // Subtle knit chevron highlight
-        artCtx.fillStyle = "rgba(255,255,255,0.28)";
-        artCtx.fillRect(x + 4, y + 4, Math.max(2, cell / 4), 2);
-        artCtx.fillRect(x + cell - 4 - Math.max(2, cell / 4), y + 4, Math.max(2, cell / 4), 2);
-        if (isBottom) {
-          artCtx.strokeStyle = "rgba(253,224,71,0.9)";
-          artCtx.lineWidth = 2;
-          artCtx.strokeRect(x + 1, y + 1, cell - 2, cell - 2);
+        const pal = PALETTE[col[idx]] || PALETTE[0];
+        const x = c * cell;
+        const y = h - (distFromBottom + 1) * cell;
+        // Yarn shadow bed
+        ctx.fillStyle = pal.dark;
+        ctx.fillRect(x, y, cell, cell);
+        // V-knit left & right lobes
+        ctx.fillStyle = pal.hex;
+        const pad = Math.max(0.4, cell * 0.12);
+        const half = cell * 0.5 - pad;
+        ctx.fillRect(x + pad, y + pad, half, cell - pad * 1.8);
+        ctx.fillRect(x + cell * 0.5 + pad * 0.3, y + pad, half, cell - pad * 1.8);
+        // Highlight exposed bottom stitch row slightly
+        if (distFromBottom === 0) {
+          ctx.fillStyle = "rgba(253,224,71,0.45)";
+          ctx.fillRect(x, y + cell - Math.max(1.2, cell * 0.2), cell, Math.max(1.2, cell * 0.2));
         }
       }
     }
-    // Bottom tray baseline
-    artCtx.fillStyle = "rgba(226,185,111,0.5)";
-    artCtx.fillRect(offX, bottomY + 1, cell * GRID_COLS, 3);
+  }
 
-    // Update progress HUD
-    document.getElementById("dotStat").textContent = `도트 ${clearedDots} / ${totalDots}`;
+  function renderBoard() {
+    renderTapestry(artCanvas, boardCols);
+    document.getElementById("spoolStat").textContent = `실타래 ${clearedSpools} / ${totalSpools}`;
     const pct = totalDots ? Math.round((clearedDots / totalDots) * 100) : 0;
     document.getElementById("pbarFill").style.width = `${pct}%`;
     document.getElementById("pctTxt").textContent = `${pct}%`;
   }
 
-  function spoolEl(sp, isTop, isNeeded) {
+  function createSpoolEl(sp, isTop, isNeeded) {
     const pal = PALETTE[sp.color] || PALETTE[0];
     const d = document.createElement("div");
-    d.className = "spool" + (isTop ? " top" : " locked") + (isTop && isNeeded ? " needed" : "");
-    d.style.background = `linear-gradient(180deg, ${pal.hex}, ${pal.dark})`;
-    const cnt = document.createElement("span");
-    cnt.className = "cnt";
-    cnt.textContent = String(sp.rem);
-    d.appendChild(cnt);
+    const lockedByChain = sp.lock > 0;
+    const hideColor = sp.mystery && !isTop;
+    let cls = "spool " + (isTop ? "top" : "locked");
+    if (isTop && isNeeded && !lockedByChain) cls += " needed";
+    if (hideColor) cls += " mystery";
+    if (lockedByChain) cls += " chained";
+    d.className = cls;
+    if (!hideColor) {
+      d.style.background = `linear-gradient(180deg, ${pal.hex}, ${pal.dark})`;
+    }
+    if (lockedByChain) {
+      const ln = document.createElement("span");
+      ln.className = "lock-num";
+      ln.textContent = String(sp.lock);
+      d.appendChild(ln);
+    } else if (hideColor) {
+      const q = document.createElement("span");
+      q.className = "badge-q";
+      q.textContent = "?";
+      d.appendChild(q);
+    } else if (isTop) {
+      const rn = document.createElement("span");
+      rn.className = "rem-num";
+      rn.textContent = String(sp.rem);
+      d.appendChild(rn);
+    }
     return d;
   }
 
@@ -601,7 +663,7 @@
       const box = document.createElement("div");
       const sp = slots[i];
       box.className = "slot" + (sp ? " filled" : "") + (sp && exp.has(sp.color) ? " active-match" : "");
-      if (sp) box.appendChild(spoolEl(sp, true, false));
+      if (sp) box.appendChild(createSpoolEl(sp, true, false));
       bar.appendChild(box);
     }
   }
@@ -614,12 +676,19 @@
       const colDiv = document.createElement("div");
       colDiv.className = "col";
       const list = tray[c] || [];
-      // Show up to 4 stacked spools cleanly on mobile
-      const vis = list.slice(0, 4);
+      const vis = list.slice(0, VISIBLE_ROWS);
       vis.forEach((sp, r) => {
         const isTop = r === 0;
-        const el = spoolEl(sp, isTop, isTop && exp.has(sp.color));
-        if (isTop) el.addEventListener("click", () => pickSpool(c));
+        if (isTop && sp.mystery) sp.mystery = false; // Reveal ? as soon as it reaches the top!
+        const el = createSpoolEl(sp, isTop, isTop && exp.has(sp.color));
+        if (isTop && sp.lock <= 0) {
+          el.addEventListener("click", () => pickSpool(c));
+        } else if (isTop && sp.lock > 0) {
+          el.addEventListener("click", () => {
+            showToast(`금색 사슬! 다른 실타래 ${sp.lock}번 더 뽑으면 열려요`);
+            beep(210, 0.06, "square", 0.05);
+          });
+        }
         colDiv.appendChild(el);
       });
       wrap.appendChild(colDiv);
@@ -628,26 +697,23 @@
 
   function spawnThreadFlight(boardColIdx, slotIdx, colorId) {
     const ar = artCanvas.getBoundingClientRect();
-    const cell = Math.min(ar.width, ar.height) / GRID_COLS;
-    const offX = (ar.width - cell * GRID_COLS) / 2;
-    const sx = ar.left + offX + (boardColIdx + 0.5) * cell;
-    const sy = ar.top + ar.height - 16;
-
+    const sx = ar.left + ((boardColIdx + 0.5) / GRID_N) * ar.width;
+    const sy = ar.top + ar.height - 6;
     const slotEls = document.querySelectorAll("#slotBar .slot");
     const targetEl = slotEls[slotIdx];
-    let tx = window.innerWidth / 2, ty = window.innerHeight * 0.55;
+    let tx = window.innerWidth / 2, ty = window.innerHeight * 0.5;
     if (targetEl) {
       const tr = targetEl.getBoundingClientRect();
       tx = tr.left + tr.width / 2;
       ty = tr.top + tr.height / 2;
     }
-    flights.push({ sx, sy, tx, ty, color: (PALETTE[colorId] || PALETTE[0]).hex, t: 0, dur: 0.24 });
+    flights.push({ sx, sy, tx, ty, color: (PALETTE[colorId] || PALETTE[0]).hex, t: 0, dur: 0.16 });
   }
 
-  let lastFxTime = performance.now();
+  let lastFx = performance.now();
   function fxLoop(now) {
-    const dt = Math.min(0.05, (now - lastFxTime) / 1000);
-    lastFxTime = now;
+    const dt = Math.min(0.05, (now - lastFx) / 1000);
+    lastFx = now;
     if (flights.length) {
       fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       for (let i = flights.length - 1; i >= 0; i--) {
@@ -655,18 +721,14 @@
         f.t += dt;
         const p = Math.min(1, f.t / f.dur);
         const mx = f.sx + (f.tx - f.sx) * p;
-        const my = f.sy + (f.ty - f.sy) * p - Math.sin(p * Math.PI) * 28;
+        const my = f.sy + (f.ty - f.sy) * p - Math.sin(p * Math.PI) * 18;
         fxCtx.strokeStyle = f.color;
-        fxCtx.lineWidth = 5 * (1 - p * 0.45);
+        fxCtx.lineWidth = 3.5;
         fxCtx.lineCap = "round";
         fxCtx.beginPath();
         fxCtx.moveTo(f.sx + (f.tx - f.sx) * Math.max(0, p - 0.35), f.sy + (f.ty - f.sy) * Math.max(0, p - 0.35));
         fxCtx.lineTo(mx, my);
         fxCtx.stroke();
-        fxCtx.fillStyle = "#fef08a";
-        fxCtx.beginPath();
-        fxCtx.arc(mx, my, 4.5, 0, Math.PI * 2);
-        fxCtx.fill();
         if (p >= 1) flights.splice(i, 1);
       }
       if (!flights.length) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -675,18 +737,34 @@
   }
   requestAnimationFrame(fxLoop);
 
+  function decrementChains() {
+    for (const col of tray) {
+      for (const sp of col) {
+        if (sp.lock > 0) {
+          sp.lock--;
+          if (sp.lock === 0) beep(920, 0.06, "triangle", 0.07);
+        }
+      }
+    }
+  }
+
   function pickSpool(colIdx) {
     if (!playing) return;
     if (slots.length >= WAIT_MAX) {
       showToast("대기 슬롯이 가득 찼어요!");
-      beep(180, 0.08, "square", 0.06);
+      beep(170, 0.08, "square", 0.06);
       return;
     }
     const list = tray[colIdx];
     if (!list || !list.length) return;
-    const sp = list.shift();
+    const sp = list[0];
+    if (sp.lock > 0) return;
+    list.shift();
+    sp.mystery = false;
     slots.push(sp);
-    beep(520, 0.05, "triangle", 0.08);
+    pullsMade++;
+    decrementChains();
+    beep(510, 0.04, "triangle", 0.07);
     renderSlots();
     renderTray();
     scheduleResolve();
@@ -694,30 +772,39 @@
 
   function scheduleResolve() {
     clearTimeout(resolveTimer);
-    resolveTimer = setTimeout(stepResolve, 110);
+    resolveTimer = setTimeout(stepResolve, 45);
   }
 
   function stepResolve() {
     if (!playing) return;
-    // Try pulling ONE matching bottom dot per tick for super juicy unraveling feel!
-    let matched = false;
-    for (let sIdx = 0; sIdx < slots.length; sIdx++) {
-      const sp = slots[sIdx];
-      if (!sp || sp.rem <= 0) continue;
-      const bIdx = boardCols.findIndex(col => col.length && col[col.length - 1] === sp.color);
-      if (bIdx >= 0) {
-        boardCols[bIdx].pop();
-        clearedDots++;
-        sp.rem--;
-        spawnThreadFlight(bIdx, sIdx, sp.color);
-        beep(640 + Math.min(300, (clearedDots % 8) * 35), 0.045, "sine", 0.06);
-        if (sp.rem <= 0) {
-          slots.splice(sIdx, 1);
-          beep(880, 0.07, "triangle", 0.08);
+    // Pull up to 2 matching bottom dots per tick so 2,304 dots unravel smoothly & briskly!
+    let matchedCount = 0;
+    for (let burst = 0; burst < 2; burst++) {
+      let hit = false;
+      for (let sIdx = 0; sIdx < slots.length; sIdx++) {
+        const sp = slots[sIdx];
+        if (!sp || sp.rem <= 0) continue;
+        // Scan bottom row for a matching dot
+        const bIdx = boardCols.findIndex(col => col.length && col[col.length - 1] === sp.color);
+        if (bIdx >= 0) {
+          boardCols[bIdx].pop();
+          clearedDots++;
+          sp.rem--;
+          if (burst === 0) spawnThreadFlight(bIdx, sIdx, sp.color);
+          if (sp.rem <= 0) {
+            slots.splice(sIdx, 1);
+            clearedSpools++;
+            beep(880, 0.055, "triangle", 0.07);
+          }
+          hit = true;
+          matchedCount++;
+          break;
         }
-        matched = true;
-        break;
       }
+      if (!hit) break;
+    }
+    if (matchedCount > 0 && clearedDots % 5 === 0) {
+      beep(620 + Math.min(260, (clearedDots % 12) * 22), 0.03, "sine", 0.045);
     }
     renderBoard();
     renderSlots();
@@ -727,11 +814,10 @@
       finishGame(true);
       return;
     }
-    if (matched) {
+    if (matchedCount > 0) {
       scheduleResolve();
       return;
     }
-    // Check failure: all 7 slots filled and NO slot can match any exposed bottom dot
     if (slots.length >= WAIT_MAX) {
       finishGame(false);
     }
@@ -742,27 +828,26 @@
     clearTimeout(resolveTimer);
     const title = document.getElementById("resTitle");
     const desc = document.getElementById("resDesc");
+    const rb = document.getElementById("retryBtn");
     if (win) {
       const firstClear = !meta.puzzleCleared[STAGE_ID];
       if (firstClear) {
         meta.puzzleCleared[STAGE_ID] = true;
         meta.skinTickets += 1;
         saveMeta();
-        title.textContent = "🎉 1탄 클리어!";
-        desc.innerHTML = `최초 클리어 보상으로 <b style="color:#f472b6;">🎫 스킨권 +1장</b>을 받았어요!<br/>(현재 보유: ${meta.skinTickets}장 · 골드 ${meta.gold.toLocaleString()}G)`;
+        title.textContent = "🎉 1탄 클리어!!";
+        desc.innerHTML = `2,304개 도트를 전부 풀었어요!<br/>최초 클리어 보상으로 <b style="color:#f472b6;">🎫 스킨권 +1장</b> 지급! (보유 ${meta.skinTickets}장)`;
       } else {
         title.textContent = "🎉 1탄 클리어!";
-        desc.innerHTML = `깔끔하게 다 풀었어요! (최초 클리어 보상은 이미 수령 완료)`;
+        desc.innerHTML = `2,304개 도트를 깔끔하게 다 풀었어요!<br/>(최초 클리어 보상은 이미 수령 완료)`;
       }
-      const rb = document.getElementById("retryBtn");
       if (rb) rb.style.display = "none";
       beep(1046, 0.14, "triangle", 0.12);
     } else {
-      title.textContent = "😵 슬롯 가득 참!";
-      desc.innerHTML = `대기 슬롯 7칸이 모두 찼어요.<br/>진행도 <b>${Math.round((clearedDots / Math.max(1, totalDots)) * 100)}%</b> (${clearedDots}/${totalDots})`;
-      const rb = document.getElementById("retryBtn");
+      title.textContent = "😵 슬롯 7칸 가득 참!";
+      desc.innerHTML = `막 누르면 7칸이 금방 막혀요!<br/>진행도 <b>${Math.round((clearedDots / Math.max(1, totalDots)) * 100)}%</b> (${clearedSpools}/${totalSpools} 실타래)`;
       if (rb) rb.style.display = "block";
-      beep(170, 0.18, "sawtooth", 0.08);
+      beep(165, 0.18, "sawtooth", 0.08);
     }
     syncMetaUI();
     document.getElementById("resModal").classList.remove("hide");
@@ -779,11 +864,15 @@
     document.getElementById("startModal").classList.add("hide");
     document.getElementById("resModal").classList.add("hide");
 
-    boardCols = await loadGhostCols();
+    boardCols = await buildDungeonGhostCols();
     totalDots = boardCols.reduce((a, c) => a + c.length, 0);
     clearedDots = 0;
+    pullsMade = 0;
     slots = [];
-    tray = buildEasySpools(boardCols);
+    const gen = buildChallengingSpools(boardCols);
+    tray = gen.colsTray;
+    totalSpools = gen.total;
+    clearedSpools = 0;
     flights = [];
     playing = true;
     renderBoard();
@@ -795,10 +884,11 @@
   document.getElementById("playBtn").addEventListener("click", startStage);
   document.getElementById("retryBtn").addEventListener("click", startStage);
   loadMeta();
-  loadGhostCols().then(cols => {
+  buildDungeonGhostCols().then(cols => {
     boardCols = cols;
     totalDots = cols.reduce((a, c) => a + c.length, 0);
     renderBoard();
+    renderTapestry(previewCanvas, cols);
     renderSlots();
   });
 })();
