@@ -1024,9 +1024,8 @@
       <div class="exp-fill" id="expFill"></div>
       <div class="exp-txt" id="expTxt">LV.1</div>
     </div>
-    <div id="slowBanner" style="display:none;width:100%;margin:2px 0 3px;padding:4px 10px;border-radius:7px;background:linear-gradient(90deg,rgba(120,53,15,0.92),rgba(202,138,4,0.92),rgba(120,53,15,0.92));border:1.5px solid #fde047;box-shadow:0 0 14px rgba(253,224,71,0.65);color:#fef9c3;font-size:12px;font-weight:900;text-align:center;letter-spacing:0.06em;text-shadow:0 1px 2px #000;">⏳ TIME SLOW ON · 체력 초당 -50%</div>
+    <div class="hearts" id="hearts" style="width:100%;margin:2px 0 2px;"></div>
     <div class="hud-row">
-      <div class="hearts" id="hearts"></div>
       <div class="timer-pill" id="timerTxt">00:00</div>
       <div class="hud-right">
         <span class="kill-pill" id="goldTxt" style="color:#fde047;display:inline-flex;align-items:center;gap:3px;">
@@ -1784,7 +1783,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 262;
+  const APP_VER = 263;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4403,21 +4402,12 @@
     const pct = Math.min(100, Math.floor((exp / need) * 100));
     document.getElementById("expFill").style.width = `${pct}%`;
     document.getElementById("expTxt").textContent = `LV.${lv}`;
-    const _sb = document.getElementById("slowBanner");
-    if (_sb) {
-      const _sOn = !!(window._slowOn && gLv("time_slow") > 0 && (mode === "play" || mode === "pause"));
-      _sb.style.display = _sOn ? "block" : "none";
-      if (_sOn) {
-        const _sp = 40 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
-        _sb.textContent = `⏳ TIME SLOW -${_sp}% · 체력 초당 -50%`;
-      }
-    }
     const hpPct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0;
     const hpDisp = Number.isInteger(hp) ? hp : hp.toFixed(1);
     document.getElementById("hearts").innerHTML =
-      `<div style="position:relative;width:128px;height:15px;border-radius:5px;background:rgba(15,23,42,0.92);border:1px solid rgba(248,113,113,0.65);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,0.75);">
+      `<div style="position:relative;width:100%;height:22px;border-radius:7px;background:rgba(15,23,42,0.92);border:1.5px solid rgba(248,113,113,0.78);overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,0.8), 0 2px 6px rgba(0,0,0,0.45);">
         <div style="height:100%;width:${hpPct}%;background:linear-gradient(90deg,#991b1b,#ef4444,#f87171);transition:width 0.14s;"></div>
-        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:0.2px;">HP ${hpDisp} / ${maxHp}</div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:0.4px;">HP ${hpDisp} / ${maxHp}</div>
       </div>`;
     const sIdx = curStageIdx();
     if (sIdx !== lastStageIdx) {
@@ -5204,14 +5194,7 @@
       }
     }
     const slowActive = !!(window._slowOn && gLv("time_slow") > 0);
-    const _sbLive = document.getElementById("slowBanner");
-    if (_sbLive) {
-      _sbLive.style.display = slowActive ? "block" : "none";
-      if (slowActive) {
-        const _sp2 = 40 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
-        _sbLive.textContent = `⏳ TIME SLOW -${_sp2}% · 체력 초당 -50%`;
-      }
-    }
+
     if (slowActive && hp > 0.1) {
       hp = Math.max(0.1, hp - hp * 0.50 * dt);
     }
@@ -6270,10 +6253,69 @@
           }
           ctx.restore();
         }
+        // Huge translucent golden hourglass right over the player when Time Slow is ON!
+        if (window._slowOn && gLv("time_slow") > 0) {
+          const hx = player.x, hy = player.y - 24;
+          const hSway = Math.sin(now * 0.004) * 0.06;
+          const hPulse = 0.5 + 0.5 * Math.sin(now * 0.007);
+          const flow = (now * 0.0012) % 1;
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.rotate(hSway);
+          ctx.globalAlpha = 0.42 + hPulse * 0.14;
+          // Soft outer glow
+          const hg = ctx.createRadialGradient(0, 0, 8, 0, 0, 62);
+          hg.addColorStop(0, "rgba(253, 224, 71, 0.42)");
+          hg.addColorStop(1, "rgba(234, 179, 8, 0)");
+          ctx.fillStyle = hg;
+          ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill();
+          // Glass bulbs
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 3.2;
+          ctx.fillStyle = "rgba(254, 249, 195, 0.22)";
+          ctx.beginPath();
+          ctx.moveTo(-26, -38); ctx.lineTo(26, -38);
+          ctx.quadraticCurveTo(24, -12, 4, 0);
+          ctx.quadraticCurveTo(24, 12, 26, 38);
+          ctx.lineTo(-26, 38);
+          ctx.quadraticCurveTo(-24, 12, -4, 0);
+          ctx.quadraticCurveTo(-24, -12, -26, -38);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          // Top & bottom gold caps
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(-31, -44, 62, 7);
+          ctx.fillRect(-31, 37, 62, 7);
+          // Draining top sand + filling bottom sand
+          ctx.fillStyle = "rgba(253, 224, 71, 0.85)";
+          const topH = 26 * (1 - flow * 0.65);
+          ctx.beginPath();
+          ctx.moveTo(-18 * (topH / 26), -topH - 4);
+          ctx.lineTo(18 * (topH / 26), -topH - 4);
+          ctx.lineTo(2, -3);
+          ctx.lineTo(-2, -3);
+          ctx.closePath();
+          ctx.fill();
+          const botH = 8 + flow * 20;
+          ctx.beginPath();
+          ctx.moveTo(-22, 35);
+          ctx.lineTo(22, 35);
+          ctx.lineTo(12 * (botH / 28), 35 - botH);
+          ctx.lineTo(-12 * (botH / 28), 35 - botH);
+          ctx.closePath();
+          ctx.fill();
+          // Falling sand stream
+          ctx.strokeStyle = "rgba(254, 240, 138, 0.9)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, 34); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
         // Overhead mini red HP bar + player's own nickname (black outline + deep sky blue!)
         {
-          const bw = 46, bh = 6;
-          const bx = player.x - bw / 2, by = player.y - 61;
+          const bw = 62, bh = 7;
+          const bx = player.x - bw / 2, by = player.y - 63;
           const ratio = Math.max(0, Math.min(1, hp / Math.max(0.01, maxHp)));
           ctx.save();
           ctx.fillStyle = "rgba(0,0,0,0.78)";
