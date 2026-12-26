@@ -1591,7 +1591,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 219;
+  const APP_VER = 220;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2282,7 +2282,7 @@
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
-    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 50 + Math.round(((lv - 1) / 9) * 30); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -20%`; } },
+    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 50 + Math.round(((lv - 1) / 9) * 30); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -30%`; } },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -4576,7 +4576,7 @@
       player.walkBob += dt * 13;
     }
 
-    // Archangel Wing HP regen (+0.05 * Lv / s, maxLv 20 = +1.00/s) & Time Slow toggle drain (-20% current HP/s)
+    // Archangel Wing HP regen (+0.05 * Lv / s, maxLv 20 = +1.00/s) & Time Slow toggle drain (-30% current HP/s)
     if (gLv("angel_wing") > 0 && hp > 0 && hp < maxHp) {
       hp = Math.min(maxHp, hp + 0.05 * gLv("angel_wing") * dt);
     }
@@ -4585,7 +4585,7 @@
       const hasSlow = gLv("time_slow") > 0;
       slowBtn.style.display = hasSlow ? "inline-flex" : "none";
       if (hasSlow) {
-        slowBtn.textContent = window._slowOn ? "⏳ ON (-20%/s)" : "⏳ OFF";
+        slowBtn.textContent = window._slowOn ? "⏳ ON (-30%/s)" : "⏳ OFF";
         slowBtn.style.background = window._slowOn ? "rgba(190,24,93,0.92)" : "rgba(15,23,42,0.92)";
         slowBtn.style.color = window._slowOn ? "#fdf2f8" : "#fbcfe8";
         slowBtn.style.boxShadow = window._slowOn ? "0 0 14px rgba(244,114,182,0.85)" : "0 4px 12px rgba(0,0,0,0.55)";
@@ -4593,7 +4593,7 @@
     }
     const slowActive = !!(window._slowOn && gLv("time_slow") > 0);
     if (slowActive && hp > 0.1) {
-      hp = Math.max(0.1, hp - hp * 0.20 * dt);
+      hp = Math.max(0.1, hp - hp * 0.30 * dt);
     }
     const slowPct = 50 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 30);
     const sDt = slowActive ? dt * (1 - slowPct / 100) : dt; // Lv.1 50% -> Lv.10 80% slow!
