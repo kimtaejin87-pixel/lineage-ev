@@ -1075,6 +1075,18 @@
         <span id="kingFabTxt">⚡ 왕 턴 언데드</span>
       </button>
     </div>
+    <div class="fab-row" id="redSeaRow" style="display:none;">
+      <button class="auto-pill" id="redSeaAutoBtn" type="button">AUTO</button>
+      <button class="fab-btn" id="redSeaFab" type="button" style="border-color:#f472b6;background:linear-gradient(180deg,#500724,#1f0814);color:#fbcfe8;">
+        <span id="redSeaFabTxt">✝️ 홍해의 십자가</span>
+      </button>
+    </div>
+    <div class="fab-row" id="titanRow" style="display:none;">
+      <button class="auto-pill" id="titanAutoBtn" type="button">AUTO</button>
+      <button class="fab-btn" id="titanFab" type="button" style="border-color:#2dd4bf;background:linear-gradient(180deg,#0f3f3a,#071c1b);color:#99f6e4;">
+        <span id="titanFabTxt">✨ 거신 강림</span>
+      </button>
+    </div>
     <button class="fab-btn tali-fab" id="taliFab" type="button">
       <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
         <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
@@ -1757,7 +1769,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 246;
+  const APP_VER = 247;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2517,6 +2529,8 @@
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.05).toFixed(2)} 재생 · 등 뒤 빛의 날개` },
     { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 40 + Math.round(((lv - 1) / 9) * 20); return `ON/OFF: 몹·탄막 ${sp}% 슬로우 · ⚠ 초당 현재HP -30%`; } },
+    { id: "red_sea",     kind: "skill", maxLv: 10, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: lv => `십자가 길 트기(몹 밀기+탄막 소멸) · 쿨 ${Math.max(9, 19 - lv)}초 · 폭 ${96 + (lv - 1) * 6}px` },
+    { id: "titan",       kind: "skill", maxLv: 10, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: lv => `10초 3.2배 거대화 · 보스딜 1.5배+몹 밀기 · 쿨 ${Math.round(75 - (lv - 1) * (25 / 9))}초` },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -3415,6 +3429,15 @@
   let mirrorTimer = 0;  // 분주한도서관: 5s 3-clone mirror image
   let autoSig = localStorage.getItem("ws_auto_sig") === "1";
   let autoKing = localStorage.getItem("ws_auto_king") === "1";
+  let autoRedSea = localStorage.getItem("ws_auto_redsea") === "1";
+  let autoTitan = localStorage.getItem("ws_auto_titan") === "1";
+  let redSeaCd = 0;
+  let redSeaTimer = 0;
+  let redSeaCross = null;
+  let titanCd = 0;
+  let titanTimer = 0;
+  const TITAN_DUR = 10.0;
+  const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
   let kingFlash = 0;
   let texts = [];   // floating text
   let nextId = 1;
@@ -3519,6 +3542,14 @@
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; lvDelayTimer = 0; lastStageIdx = -1;
+    redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0;
+    if (TEST_SKILL_MODE) {
+      lv = 70;
+      upgLv.turn_undead = 8; upgLv.king_cd = 10; upgLv.telekinesis = 5;
+      upgLv.chain_turn = 10; upgLv.black_hole = 5; upgLv.angel_wing = 10;
+      upgLv.time_slow = 5; upgLv.red_sea = 5; upgLv.titan = 5;
+      maxHp = Math.max(maxHp, 10); hp = maxHp;
+    }
     joy.active = false; joy.dx = 0; joy.dy = 0;
     // Initial gentle ring of undead
     for (let i = 0; i < 6; i++) spawnRegular();
@@ -3594,7 +3625,7 @@
     mode = "result";
     if (isClear) sfx.clear(); else sfx.hurt();
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
-    const top = saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
+    const top = TEST_SKILL_MODE ? loadRanks() : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
@@ -3855,12 +3886,14 @@
       if (gLv(u.id) >= gMaxLv(u)) return false;
       // Gate [턴 언데드] tier upgrades strictly by every 10 character levels (Lv.10=고급, 20=희귀, ..., 70=유일!)
       if (u.id === "turn_undead" && lv < gLv("turn_undead") * 10) return false;
-      // Gate [안식의 블랙홀] by character level 30+!
-      if (u.id === "black_hole" && lv < 30) return false;
-      // Gate [대천사의 날개] by character level 50+!
-      if (u.id === "angel_wing" && lv < 40) return false;
-      // Gate [타임 슬로우] by character level 50+!
-      if (u.id === "time_slow" && lv < 50) return false;
+      // 10-level skill unlock ladder (일반~유일)
+      if (u.id === "telekinesis" && lv < 10) return false;
+      if (u.id === "chain_turn"  && lv < 20) return false;
+      if (u.id === "black_hole"  && lv < 30) return false;
+      if (u.id === "angel_wing"  && lv < 40) return false;
+      if (u.id === "time_slow"   && lv < 50) return false;
+      if (u.id === "red_sea"     && lv < 60) return false;
+      if (u.id === "titan"       && lv < 70) return false;
       return true;
     });
     if (!pool.length) {
@@ -3901,6 +3934,31 @@
     }
     document.getElementById("lvHeading").textContent = onlySkills ? "스킬북 획득!" : `LEVEL ${lv}!`;
     const wrap = document.getElementById("choicesWrap");
+    const _tierOverview = [
+      { id: "turn_undead", label: "일반·턴", req: 1,  col: "#f8fafc" },
+      { id: "telekinesis", label: "고급·텔", req: 10, col: "#4ade80" },
+      { id: "chain_turn",  label: "희귀·체", req: 20, col: "#38bdf8" },
+      { id: "black_hole",  label: "영웅·블", req: 30, col: "#f87171" },
+      { id: "angel_wing",  label: "전설·날", req: 40, col: "#c084fc" },
+      { id: "time_slow",   label: "신화·슬", req: 50, col: "#fde047" },
+      { id: "red_sea",     label: "초월·십", req: 60, col: "#f472b6" },
+      { id: "titan",       label: "유일·거", req: 70, col: "#2dd4bf" },
+    ];
+    let _ovEl = document.getElementById("tierOverviewBar");
+    if (!_ovEl && wrap && wrap.parentElement) {
+      _ovEl = document.createElement("div");
+      _ovEl.id = "tierOverviewBar";
+      _ovEl.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:100%;margin:0 0 8px;";
+      wrap.parentElement.insertBefore(_ovEl, wrap);
+    }
+    if (_ovEl) {
+      _ovEl.innerHTML = _tierOverview.map(t => {
+        const curL = gLv(t.id);
+        const locked = lv < t.req;
+        const txt = locked ? `Lv.${t.req}` : (curL > 0 ? `Lv.${curL}` : "미습득");
+        return `<div style="border:1px solid ${locked ? "#334155" : t.col};background:${locked ? "rgba(15,23,42,0.72)" : "rgba(19,27,44,0.95)"};border-radius:6px;padding:2px 3px;text-align:center;line-height:1.18;opacity:${locked ? "0.62" : "1"};"><div style="font-size:8.5px;font-weight:900;color:${locked ? "#94a3b8" : t.col};white-space:nowrap;">${t.label}</div><div style="font-size:8.5px;font-weight:800;color:${locked ? "#64748b" : "#f8fafc"};">${txt}</div></div>`;
+      }).join("");
+    }
     wrap.innerHTML = picks.map(u => {
       const cur = gLv(u.id);
       const next = cur + 1;
@@ -3915,8 +3973,10 @@
         chain_turn:  { tag: "강화", col: "#38bdf8" },
         king_cd:     { tag: "패시브", col: "#fde047" },
         telekinesis: { tag: "편의", col: "#4ade80" },
-        angel_wing:  { tag: "패시브", col: "#c084fc" },
-        time_slow:   { tag: "초월", col: "#f472b6" },
+        angel_wing:  { tag: "전설", col: "#c084fc" },
+        time_slow:   { tag: "신화", col: "#fde047" },
+        red_sea:     { tag: "초월", col: "#f472b6" },
+        titan:       { tag: "유일", col: "#2dd4bf" },
         enchant_acc: { tag: "패시브", col: "#f8fafc" },
         adv_spirit:  { tag: "패시브", col: "#f8fafc" },
         holy_walk:   { tag: "패시브", col: "#f8fafc" },
@@ -4191,7 +4251,10 @@
       }
       pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8 * sc, maxR: (m.isBoss ? 48 : 34) * sc, life: 0.22, maxLife: 0.22, color: tier.color });
 
-      const dmg = m.isBoss ? tier.lv : 1;
+      let dmg = m.isBoss ? tier.lv : 1;
+      if (titanTimer > 0 && (m.isBoss || m.isShield)) {
+        dmg = Math.max(dmg + 1, Math.round(dmg * 1.5));
+      }
       m.hp -= dmg;
       if (m.isBoss) {
         texts.push({ x: m.x + (Math.random() - 0.5) * 18, y: m.y - 36, txt: `-${dmg}`, color: tier.color, life: 0.55, maxLife: 0.55, size: 14 + tier.lv });
@@ -4382,6 +4445,27 @@
         kf.classList.add("ready");
         kt.textContent = "⚡ 왕 턴 언데드";
       }
+    }
+    const rsRow = document.getElementById("redSeaRow");
+    const rsA = document.getElementById("redSeaAutoBtn");
+    const rsF = document.getElementById("redSeaFab");
+    const rsT = document.getElementById("redSeaFabTxt");
+    if (rsRow) rsRow.style.display = gLv("red_sea") > 0 ? "flex" : "none";
+    if (rsA) { rsA.classList.toggle("on", autoRedSea); rsA.textContent = autoRedSea ? "AUTO ON" : "AUTO"; }
+    if (rsF && rsT && gLv("red_sea") > 0) {
+      if (redSeaCd > 0) { rsF.disabled = true; rsF.classList.remove("ready"); rsT.textContent = `✝️ 십자가 (${Math.ceil(redSeaCd)}초)`; }
+      else { rsF.disabled = false; rsF.classList.add("ready"); rsT.textContent = "✝️ 홍해의 십자가"; }
+    }
+    const tiRow = document.getElementById("titanRow");
+    const tiA = document.getElementById("titanAutoBtn");
+    const tiF = document.getElementById("titanFab");
+    const tiT = document.getElementById("titanFabTxt");
+    if (tiRow) tiRow.style.display = gLv("titan") > 0 ? "flex" : "none";
+    if (tiA) { tiA.classList.toggle("on", autoTitan); tiA.textContent = autoTitan ? "AUTO ON" : "AUTO"; }
+    if (tiF && tiT && gLv("titan") > 0) {
+      if (titanTimer > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = `✨ 강림 중 (${Math.ceil(titanTimer)}초)`; }
+      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = `✨ 거신 (${Math.ceil(titanCd)}초)`; }
+      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = "✨ 거신 강림"; }
     }
     const sb = document.getElementById("specBar");
     if (sb) {
@@ -4746,9 +4830,55 @@
     localStorage.setItem("ws_auto_sig", autoSig ? "1" : "0");
     syncHUD();
   });
+  function redSeaMaxCd() {
+    const lvR = Math.max(1, gLv("red_sea"));
+    return Math.max(9, 19 - lvR) * (selectedBoot === "cdr" ? 0.70 : 1.0) * eqCdr();
+  }
+  function castRedSea() {
+    if (mode !== "play" || gLv("red_sea") <= 0 || redSeaCd > 0) return;
+    const lvR = gLv("red_sea");
+    redSeaCd = redSeaMaxCd();
+    redSeaTimer = 2.2;
+    const hw = 48 + (lvR - 1) * 3;
+    redSeaCross = { x: player.x, y: player.y - 10, hw, t: 0, dur: 2.2 };
+    shake = Math.max(shake, 9);
+    sfx.lvup();
+    sfx.whip();
+    pops.push({ ring: true, x: player.x, y: player.y - 10, r: 16, maxR: 260, life: 0.5, maxLife: 0.5, color: "#f472b6" });
+    pops.push({ ring: true, x: player.x, y: player.y - 10, r: 10, maxR: 180, life: 0.42, maxLife: 0.42, color: "#fde047" });
+    showToast("✝️ 홍해의 십자가!!");
+    syncHUD();
+  }
+  function titanMaxCd() {
+    const lvT = Math.max(1, gLv("titan"));
+    return Math.round(75 - (lvT - 1) * (25 / 9)) * (selectedBoot === "cdr" ? 0.70 : 1.0) * eqCdr();
+  }
+  function castTitan() {
+    if (mode !== "play" || gLv("titan") <= 0 || titanCd > 0 || titanTimer > 0) return;
+    titanCd = titanMaxCd();
+    titanTimer = TITAN_DUR;
+    shake = Math.max(shake, 11);
+    sfx.lvup();
+    pops.push({ ring: true, x: player.x, y: player.y - 12, r: 14, maxR: 220, life: 0.55, maxLife: 0.55, color: "#2dd4bf" });
+    pops.push({ ring: true, x: player.x, y: player.y - 12, r: 8, maxR: 150, life: 0.45, maxLife: 0.45, color: "#fef08a" });
+    showToast("✨ 거신 강림!! (10초 3.2배)");
+    syncHUD();
+  }
   bindMultiTouchBtn("kingAutoBtn", () => {
     autoKing = !autoKing;
     localStorage.setItem("ws_auto_king", autoKing ? "1" : "0");
+    syncHUD();
+  });
+  bindMultiTouchBtn("redSeaFab", castRedSea);
+  bindMultiTouchBtn("redSeaAutoBtn", () => {
+    autoRedSea = !autoRedSea;
+    localStorage.setItem("ws_auto_redsea", autoRedSea ? "1" : "0");
+    syncHUD();
+  });
+  bindMultiTouchBtn("titanFab", castTitan);
+  bindMultiTouchBtn("titanAutoBtn", () => {
+    autoTitan = !autoTitan;
+    localStorage.setItem("ws_auto_titan", autoTitan ? "1" : "0");
     syncHUD();
   });
   document.getElementById("closeSpecBtn").addEventListener("click", () => {
@@ -5128,9 +5258,52 @@
     if (sigSpellCd > 0) sigSpellCd = Math.max(0, sigSpellCd - dt);
     if (stopTimer > 0) stopTimer = Math.max(0, stopTimer - dt);
     if (mirrorTimer > 0) mirrorTimer = Math.max(0, mirrorTimer - dt);
+    if (redSeaCd > 0) redSeaCd = Math.max(0, redSeaCd - dt);
+    if (titanCd > 0) titanCd = Math.max(0, titanCd - dt);
+    if (titanTimer > 0) {
+      titanTimer = Math.max(0, titanTimer - dt);
+      for (const m of mobs) {
+        if (m.isBoss || m.isGoblin) continue;
+        const dx = m.x - player.x, dy = m.y - player.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 1 && d < 96) {
+          const push = (96 - d) * 6.5 * dt;
+          m.x += (dx / d) * push;
+          m.y += (dy / d) * push;
+        }
+      }
+    }
+    if (redSeaCross) {
+      redSeaCross.t += dt;
+      redSeaTimer = Math.max(0, redSeaCross.dur - redSeaCross.t);
+      const cx = redSeaCross.x, cy = redSeaCross.y, hw = redSeaCross.hw;
+      const reach = 560;
+      for (const m of mobs) {
+        if (m.isBoss || m.isGoblin) continue;
+        const dx = m.x - cx, dy = m.y - cy;
+        if (Math.abs(dy) < hw && Math.abs(dx) < reach) {
+          const signY = dy >= 0 ? 1 : -1;
+          m.y += signY * (hw + 14 - Math.abs(dy)) * Math.min(1, dt * 14);
+        } else if (Math.abs(dx) < hw && Math.abs(dy) < reach) {
+          const signX = dx >= 0 ? 1 : -1;
+          m.x += signX * (hw + 14 - Math.abs(dx)) * Math.min(1, dt * 14);
+        }
+      }
+      for (let i = ebolts.length - 1; i >= 0; i--) {
+        const eb = ebolts[i];
+        const dx = eb.x - cx, dy = eb.y - cy;
+        if ((Math.abs(dy) < hw && Math.abs(dx) < reach) || (Math.abs(dx) < hw && Math.abs(dy) < reach)) {
+          pops.push({ ring: true, x: eb.x, y: eb.y, r: 2, maxR: 16, life: 0.16, maxLife: 0.16, color: "#f9a8d4" });
+          ebolts.splice(i, 1);
+        }
+      }
+      if (redSeaCross.t >= redSeaCross.dur) { redSeaCross = null; redSeaTimer = 0; }
+    }
     if (mobs.length > 0) {
       if (autoSig && sigSpellCd <= 0) castSigSpell();
       if (autoKing && gLv("king_cd") > 0 && kingTuCd <= 0) castKingTurn();
+      if (autoRedSea && gLv("red_sea") > 0 && redSeaCd <= 0) castRedSea();
+      if (autoTitan && gLv("titan") > 0 && titanCd <= 0 && titanTimer <= 0) castTitan();
     }
     if (barrierTimer > 0) {
       barrierTimer = Math.max(0, barrierTimer - dt);
@@ -5972,7 +6145,31 @@
             }
           }
           ctx.translate(player.x, player.y + bob);
-          ctx.scale(player.facing, 1);
+          let _titanScale = 1;
+          if (titanTimer > 0) {
+            const _tEl = TITAN_DUR - titanTimer;
+            let _ease = 1;
+            if (_tEl < 0.55) { const p = _tEl / 0.55; _ease = 1 - Math.pow(1 - p, 3); }
+            else if (titanTimer < 0.55) { const p = titanTimer / 0.55; _ease = 1 - Math.pow(1 - p, 3); }
+            const _breath = 1 + Math.sin(now * 0.008) * 0.035;
+            _titanScale = 1 + 2.2 * _ease * _breath;
+            ctx.save();
+            ctx.globalAlpha = 0.72 * _ease;
+            const _tg = ctx.createRadialGradient(0, 2, 6, 0, 2, 86 * _ease);
+            _tg.addColorStop(0, "rgba(45,212,191,0.55)");
+            _tg.addColorStop(0.65, "rgba(94,234,212,0.22)");
+            _tg.addColorStop(1, "rgba(45,212,191,0)");
+            ctx.fillStyle = _tg;
+            ctx.beginPath(); ctx.ellipse(0, 4, 86 * _ease, 42 * _ease, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#5eead4";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([12, 8]);
+            ctx.lineDashOffset = -now * 0.06;
+            ctx.beginPath(); ctx.ellipse(0, 4, 68 * _ease, 32 * _ease, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+          ctx.scale(player.facing * _titanScale, _titanScale);
           // Archangel Wings (2x larger, multi-feathered radiant wings!)
           if (gLv("angel_wing") > 0) {
             const flap = Math.sin(now * 0.01) * 9;
@@ -6144,6 +6341,62 @@
           }
         }
       }
+    }
+
+    // Draw ✝️ 홍해의 십자가 (rose-pink & molten-gold gothic parting beams!)
+    if (redSeaCross) {
+      const rsc = redSeaCross;
+      const fadeIn = Math.min(1, rsc.t / 0.16);
+      const fadeOut = Math.min(1, (rsc.dur - rsc.t) / 0.38);
+      const alpha = Math.max(0, Math.min(fadeIn, fadeOut));
+      const pulse = 1 + Math.sin(rsc.t * 16) * 0.06;
+      const hw = rsc.hw * pulse;
+      const reach = 560;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const gH = ctx.createLinearGradient(0, rsc.y - hw, 0, rsc.y + hw);
+      gH.addColorStop(0, "rgba(244,114,182,0)");
+      gH.addColorStop(0.2, "rgba(244,114,182,0.38)");
+      gH.addColorStop(0.5, "rgba(255,241,242,0.82)");
+      gH.addColorStop(0.8, "rgba(244,114,182,0.38)");
+      gH.addColorStop(1, "rgba(244,114,182,0)");
+      ctx.fillStyle = gH;
+      ctx.fillRect(rsc.x - reach, rsc.y - hw, reach * 2, hw * 2);
+
+      const gV = ctx.createLinearGradient(rsc.x - hw, 0, rsc.x + hw, 0);
+      gV.addColorStop(0, "rgba(244,114,182,0)");
+      gV.addColorStop(0.2, "rgba(244,114,182,0.38)");
+      gV.addColorStop(0.5, "rgba(255,241,242,0.82)");
+      gV.addColorStop(0.8, "rgba(244,114,182,0.38)");
+      gV.addColorStop(1, "rgba(244,114,182,0)");
+      ctx.fillStyle = gV;
+      ctx.fillRect(rsc.x - hw, rsc.y - reach, hw * 2, reach * 2);
+
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([14, 10]);
+      ctx.lineDashOffset = -rsc.t * 95;
+      ctx.beginPath();
+      ctx.moveTo(rsc.x - reach, rsc.y - hw + 2); ctx.lineTo(rsc.x + reach, rsc.y - hw + 2);
+      ctx.moveTo(rsc.x - reach, rsc.y + hw - 2); ctx.lineTo(rsc.x + reach, rsc.y + hw - 2);
+      ctx.moveTo(rsc.x - hw + 2, rsc.y - reach); ctx.lineTo(rsc.x - hw + 2, rsc.y + reach);
+      ctx.moveTo(rsc.x + hw - 2, rsc.y - reach); ctx.lineTo(rsc.x + hw - 2, rsc.y + reach);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.fillRect(rsc.x - reach, rsc.y - 4, reach * 2, 8);
+      ctx.fillRect(rsc.x - 4, rsc.y - reach, 8, reach * 2);
+
+      ctx.translate(rsc.x, rsc.y);
+      ctx.rotate(rsc.t * 1.4);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, hw * 0.85, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#f9a8d4";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-hw * 0.56, -hw * 0.56, hw * 1.12, hw * 1.12);
+      ctx.restore();
     }
 
     // Draw 안식의 블랙홀 (swirling void vortex!)
