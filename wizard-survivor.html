@@ -2101,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 310;
+  const APP_VER = 311;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5925,22 +5925,63 @@
   const WALL_CELL = 440;
   function getMazeWalls(wx, wy) {
     if (wx === 0 && wy === 0) return []; // keep starting hall open
-    // Macro 2x2 chunk plaza/labyrinth contrast: ~38% giant open plazas (880x880px), ~62% dense maze!
-    const zx = Math.floor(wx / 2), zy = Math.floor(wy / 2);
+    // Macro 3x3 dungeon zones (v311): Grand Plazas, Long Connected Corridors, Dead-end Fortresses, Classic Maze!
+    const zx = Math.floor(wx / 3), zy = Math.floor(wy / 3);
+    const lx = ((wx % 3) + 3) % 3, ly = ((wy % 3) + 3) % 3;
     const zh = Math.abs(Math.sin(zx * 57.1 + zy * 131.7) * 41923.13) % 1;
-    if (zh > 0.62) return []; // Giant open plaza zone!
-    const h = Math.abs(Math.sin(wx * 91.7 + wy * 213.3) * 19283.45) % 1;
-    const h2 = Math.abs(Math.sin(wx * 311.1 + wy * 149.9) * 31415.92) % 1;
-    const h3 = Math.abs(Math.sin(wx * 173.3 + wy * 421.7) * 27182.81) % 1;
     const thick = 32;
-    const arm = 160 + Math.floor(h * 72);
-    const cx = wx * WALL_CELL + WALL_CELL * 0.5;
-    const cy = wy * WALL_CELL + WALL_CELL * 0.5;
-    const kind = Math.floor(h2 * 15);
-    const rot = Math.floor(h3 * 4);
     const out = [];
     const addH = (x, y, len) => out.push({ x, y, w: len, h: thick, horiz: true });
     const addV = (x, y, len) => out.push({ x, y, w: thick, h: len, horiz: false });
+    const x0 = wx * WALL_CELL, y0 = wy * WALL_CELL;
+    const cx = x0 + WALL_CELL * 0.5, cy = y0 + WALL_CELL * 0.5;
+    if (zh < 0.28) {
+      // 1) Grand open plaza (1320x1320px!) — zero walls inside!
+      return [];
+    }
+    if (zh < 0.54) {
+      // 2) Long continuous horizontal/vertical castle corridor walls spanning ALL 3 cells (1320px!)
+      const isHoriz = (Math.abs(zx * 19 + zy * 37) % 2) === 0;
+      if (isHoriz) {
+        // Middle lane clear, continuous north & south walls with doorway in middle cell
+        if (ly === 0) {
+          if (lx === 1) { addH(x0, y0 + WALL_CELL - thick, 145); addH(x0 + WALL_CELL - 145, y0 + WALL_CELL - thick, 145); }
+          else addH(x0, y0 + WALL_CELL - thick, WALL_CELL);
+        } else if (ly === 2) {
+          if (lx === 1) { addH(x0, y0, 145); addH(x0 + WALL_CELL - 145, y0, 145); }
+          else addH(x0, y0, WALL_CELL);
+        }
+        return out;
+      } else {
+        if (lx === 0) {
+          if (ly === 1) { addV(x0 + WALL_CELL - thick, y0, 145); addV(x0 + WALL_CELL - thick, y0 + WALL_CELL - 145, 145); }
+          else addV(x0 + WALL_CELL - thick, y0, WALL_CELL);
+        } else if (lx === 2) {
+          if (ly === 1) { addV(x0, y0, 145); addV(x0, y0 + WALL_CELL - 145, 145); }
+          else addV(x0, y0, WALL_CELL);
+        }
+        return out;
+      }
+    }
+    if (zh < 0.76) {
+      // 3) Deep dead-end fortress alcove (closed on 3 sides across macro edges, open south/east/etc.)
+      const openDir = Math.abs(zx * 7 + zy * 13) % 4; // 0=S,1=N,2=E,3=W
+      if (ly === 0 && openDir !== 1) addH(x0, y0 + 20, WALL_CELL);
+      if (ly === 2 && openDir !== 0) addH(x0, y0 + WALL_CELL - thick - 20, WALL_CELL);
+      if (lx === 0 && openDir !== 3) addV(x0 + 20, y0, WALL_CELL);
+      if (lx === 2 && openDir !== 2) addV(x0 + WALL_CELL - thick - 20, y0, WALL_CELL);
+      if (lx === 1 && ly === 1) {
+        addH(cx - 80, cy - thick / 2, 160);
+      }
+      return out;
+    }
+    // 4) Classic varied maze patterns (24%!)
+    const h = Math.abs(Math.sin(wx * 91.7 + wy * 213.3) * 19283.45) % 1;
+    const h2 = Math.abs(Math.sin(wx * 311.1 + wy * 149.9) * 31415.92) % 1;
+    const h3 = Math.abs(Math.sin(wx * 173.3 + wy * 421.7) * 27182.81) % 1;
+    const arm = 160 + Math.floor(h * 72);
+    const kind = Math.floor(h2 * 15);
+    const rot = Math.floor(h3 * 4);
     if (kind === 12) {
       // Double-bend narrow S-corridor
       const ox = arm * 0.62, oy = arm * 0.42;
