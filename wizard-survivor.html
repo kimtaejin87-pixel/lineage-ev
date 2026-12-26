@@ -1024,6 +1024,7 @@
       <div class="exp-fill" id="expFill"></div>
       <div class="exp-txt" id="expTxt">LV.1</div>
     </div>
+    <div id="slowBanner" style="display:none;width:100%;margin:2px 0 3px;padding:4px 10px;border-radius:7px;background:linear-gradient(90deg,rgba(120,53,15,0.92),rgba(202,138,4,0.92),rgba(120,53,15,0.92));border:1.5px solid #fde047;box-shadow:0 0 14px rgba(253,224,71,0.65);color:#fef9c3;font-size:12px;font-weight:900;text-align:center;letter-spacing:0.06em;text-shadow:0 1px 2px #000;">⏳ TIME SLOW ON · 체력 초당 -50%</div>
     <div class="hud-row">
       <div class="hearts" id="hearts"></div>
       <div class="timer-pill" id="timerTxt">00:00</div>
@@ -1783,7 +1784,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 259;
+  const APP_VER = 260;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4402,6 +4403,15 @@
     const pct = Math.min(100, Math.floor((exp / need) * 100));
     document.getElementById("expFill").style.width = `${pct}%`;
     document.getElementById("expTxt").textContent = `LV.${lv}`;
+    const _sb = document.getElementById("slowBanner");
+    if (_sb) {
+      const _sOn = !!(window._slowOn && gLv("time_slow") > 0 && (mode === "play" || mode === "pause"));
+      _sb.style.display = _sOn ? "block" : "none";
+      if (_sOn) {
+        const _sp = 40 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
+        _sb.textContent = `⏳ TIME SLOW -${_sp}% · 체력 초당 -50%`;
+      }
+    }
     const hpPct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0;
     const hpDisp = Number.isInteger(hp) ? hp : hp.toFixed(1);
     document.getElementById("hearts").innerHTML =
@@ -5190,12 +5200,20 @@
         slowBtn.style.background = window._slowOn ? "linear-gradient(180deg,#a16207,#422006)" : "linear-gradient(180deg,#422006,#1c1004)";
         slowBtn.style.color = window._slowOn ? "#fef9c3" : "#fde047";
         slowBtn.style.borderColor = window._slowOn ? "#fef08a" : "#eab308";
-        slowBtn.style.boxShadow = window._slowOn ? "0 0 14px rgba(244,114,182,0.85)" : "0 4px 12px rgba(0,0,0,0.55)";
+        slowBtn.style.boxShadow = window._slowOn ? "0 0 16px rgba(253,224,71,0.92)" : "0 4px 12px rgba(0,0,0,0.55)";
       }
     }
     const slowActive = !!(window._slowOn && gLv("time_slow") > 0);
+    const _sbLive = document.getElementById("slowBanner");
+    if (_sbLive) {
+      _sbLive.style.display = slowActive ? "block" : "none";
+      if (slowActive) {
+        const _sp2 = 40 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
+        _sbLive.textContent = `⏳ TIME SLOW -${_sp2}% · 체력 초당 -50%`;
+      }
+    }
     if (slowActive && hp > 0.1) {
-      hp = Math.max(0.1, hp - hp * 0.30 * dt);
+      hp = Math.max(0.1, hp - hp * 0.50 * dt);
     }
     const slowPct = 40 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
     const sDt = slowActive ? dt * (1 - slowPct / 100) : dt; // Lv.1 40% -> Lv.10 60% slow!
@@ -6841,12 +6859,47 @@
       else ctx.rect(mmX, mmY, mmSize, mmSize);
       ctx.stroke();
 
-      // Subtle pink Time Slow aura border when ON
+      // Unmistakable Mythic yellow Time Slow vignette + clock dial + badge when ON
       if (window._slowOn && gLv("time_slow") > 0) {
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
+        const sPct = 40 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
         ctx.save();
-        ctx.strokeStyle = `rgba(244, 114, 182, ${(0.35 + Math.sin(now * 0.008) * 0.12).toFixed(2)})`;
+        // 1) Golden-amber edge vignette
+        const vigR = Math.hypot(VW, VH) * 0.56;
+        const vg = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.24, VW * 0.5, VH * 0.5, vigR);
+        vg.addColorStop(0, "rgba(253, 224, 71, 0)");
+        vg.addColorStop(0.7, `rgba(234, 179, 8, ${(0.08 + pulse * 0.06).toFixed(3)})`);
+        vg.addColorStop(1, `rgba(180, 83, 9, ${(0.32 + pulse * 0.14).toFixed(3)})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, VW, VH);
+        // 2) Crisp pulsing Mythic gold frame border
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(0.58 + pulse * 0.30).toFixed(2)})`;
         ctx.lineWidth = 10;
         ctx.strokeRect(0, 0, VW, VH);
+        // 3) Subtle rotating clock dial around screen center
+        const cx = VW * 0.5, cy = VH * 0.5, cr = Math.min(VW, VH) * 0.36;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.14 + pulse * 0.08).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 10]);
+        ctx.beginPath(); ctx.arc(0, 0, cr - 8, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        for (let k = 0; k < 12; k++) {
+          const ang = (k / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * (cr - 14), Math.sin(ang) * (cr - 14));
+          ctx.lineTo(Math.cos(ang) * cr, Math.sin(ang) * cr);
+          ctx.stroke();
+        }
+        const hAng = (now * 0.0008) - Math.PI * 0.5;
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(0.22 + pulse * 0.10).toFixed(3)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(hAng) * cr * 0.72, Math.sin(hAng) * cr * 0.72); ctx.stroke();
+        ctx.restore();
+        // Big wide #slowBanner is shown right above HP bar in #hud
         ctx.restore();
       }
 
