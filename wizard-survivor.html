@@ -1995,7 +1995,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 299;
+  const APP_VER = 300;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -7422,25 +7422,32 @@
           ctx.scale(face, 1);
           ctx.drawImage(drawIm, -dw / 2, -dh + 6, dw, dh);
           ctx.restore();
-          if (m.isFinal && m.maxHp > 1) {
-            // Long imposing HP bar directly above Final Boss 데빌로드!
-            const bw = 186, bh = 12, bx = m.x - bw / 2, by = m.y - dh - 14;
+          if (m.isBoss && m.maxHp > 1) {
+            // Sleek number-free HP bar above ALL bosses (mid-bosses & final 데빌로드)!
+            const bw = m.isFinal ? 186 : 96;
+            const bh = m.isFinal ? 12 : 8;
+            const bx = m.x - bw / 2;
+            const by = m.y - dh - (m.isFinal ? 14 : 10);
             const ratio = Math.max(0, Math.min(1, m.hp / m.maxHp));
             ctx.save();
-            ctx.fillStyle = "rgba(9,6,14,0.94)";
+            ctx.fillStyle = "rgba(9,6,14,0.92)";
             ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
             const grad = ctx.createLinearGradient(bx, by, bx + bw, by);
-            grad.addColorStop(0, "#7f1d1d"); grad.addColorStop(0.5, "#dc2626"); grad.addColorStop(1, "#f97316");
+            if (m.isFinal) {
+              grad.addColorStop(0, "#7f1d1d"); grad.addColorStop(0.5, "#dc2626"); grad.addColorStop(1, "#f97316");
+            } else {
+              grad.addColorStop(0, "#991b1b"); grad.addColorStop(1, "#ef4444");
+            }
             ctx.fillStyle = grad;
             ctx.fillRect(bx, by, bw * ratio, bh);
-            ctx.strokeStyle = "#fde047";
-            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = m.isFinal ? "#fde047" : "rgba(254,202,202,0.85)";
+            ctx.lineWidth = m.isFinal ? 1.6 : 1.1;
             ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
-            ctx.font = '900 10px "Noto Sans KR", sans-serif';
+            ctx.font = m.isFinal ? '900 10.5px "Noto Sans KR", sans-serif' : '900 9px "Noto Sans KR", sans-serif';
             ctx.textAlign = "center";
-            ctx.fillStyle = "#fff";
+            ctx.fillStyle = m.isFinal ? "#fef08a" : "#f8fafc";
             ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
-            ctx.fillText(`데빌로드 ${Math.ceil(m.hp).toLocaleString()} / ${m.maxHp.toLocaleString()}`, m.x, by - 5);
+            ctx.fillText(m.name || "보스", m.x, by - 5);
             ctx.restore();
           } else if (m.isShield && m.maxHp > 1) {
             const bw = 34, bh = 4.5, bx = m.x - bw / 2, by = m.y - dh - 2;
