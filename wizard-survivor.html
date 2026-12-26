@@ -1822,7 +1822,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 277;
+  const APP_VER = 278;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2163,7 +2163,7 @@
     meta.gold = Math.max(0, Math.floor((meta.gold || 0) - JIGSAW_ENTRY_COST));
     saveMetaLocal();
     await pushMetaToCloud();
-    location.href = `./jigsaw.html?v=12&stage=${nextStage}&paid=1`;
+    location.href = `./jigsaw.html?v=13&stage=${nextStage}&paid=1`;
   });
   setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 
