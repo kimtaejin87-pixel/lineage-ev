@@ -1591,7 +1591,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 223;
+  const APP_VER = 224;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2316,7 +2316,7 @@
   // Eerie Gothic Dungeon BGM (MP3 loop, unlocked on first user gesture)
   const bgm = new Audio("assets/ws/bgm_eerie.mp3?v=2");
   bgm.loop = true;
-  bgm.volume = 0.25;
+  bgm.volume = 0.20;
   bgm.preload = "auto";
   function syncBgm() {
     if (!soundOn || mode === "title" || mode === "gameover") {
@@ -2350,6 +2350,7 @@
   function unlockAudioGesture() {
     if (!soundOn) return;
     ensureAudio();
+    if (typeof unlockSfxHtml === "function") unlockSfxHtml();
     if (actx) {
       try {
         const b = actx.createBuffer(1, 1, 22050);
@@ -2402,91 +2403,86 @@
     src.connect(f); f.connect(g); g.connect(actx.destination);
     src.start(t); src.stop(t + dur + 0.02);
   }
-  const lastSfx = { whip: 0, pop: 0, resist: 0 };
-  const canPlaySfx = (key, gapMs) => {
-    const t = performance.now();
-    if (t - lastSfx[key] < gapMs) return false;
-    lastSfx[key] = t;
-    return true;
+  const SFX_DEF = {
+    whip:     { vol: 0.38, pool: 3, gap: 95 },
+    pop:      { vol: 0.65, pool: 3, gap: 70 },
+    resist:   { vol: 0.32, pool: 2, gap: 85 },
+    miss:     { vol: 0.45, pool: 2, gap: 60 },
+    block:    { vol: 0.55, pool: 2, gap: 60 },
+    taliOk:   { vol: 0.60, pool: 2, gap: 50 },
+    taliFail: { vol: 0.55, pool: 2, gap: 50 },
+    hurt:     { vol: 0.65, pool: 2, gap: 60 },
+    lvup:     { vol: 0.55, pool: 2, gap: 80 },
+    boss:     { vol: 0.62, pool: 1, gap: 200 },
+    clear:    { vol: 0.65, pool: 1, gap: 200 },
   };
+  const sfxPools = {};
+  const sfxIdx = {};
+  const lastSfx = {};
+  let sfxUnlocked = false;
+  function initSfxPools() {
+    for (const [name, cfg] of Object.entries(SFX_DEF)) {
+      sfxPools[name] = [];
+      sfxIdx[name] = 0;
+      lastSfx[name] = 0;
+      for (let i = 0; i < cfg.pool; i++) {
+        const a = new Audio(`assets/ws/sfx/${name}.wav?v=1`);
+        a.preload = "auto";
+        a.volume = cfg.vol;
+        sfxPools[name].push(a);
+      }
+    }
+  }
+  initSfxPools();
+  function unlockSfxHtml() {
+    if (sfxUnlocked) return;
+    sfxUnlocked = true;
+    for (const [name, arr] of Object.entries(sfxPools)) {
+      const cfg = SFX_DEF[name];
+      for (const a of arr) {
+        try {
+          a.muted = true;
+          const p = a.play();
+          if (p && p.then) {
+            p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; a.volume = cfg.vol; })
+             .catch(() => { a.muted = false; a.volume = cfg.vol; });
+          } else {
+            a.pause(); a.currentTime = 0; a.muted = false; a.volume = cfg.vol;
+          }
+        } catch (e) { a.muted = false; }
+      }
+    }
+  }
+  function playSfxWav(name) {
+    if (!soundOn) return;
+    const cfg = SFX_DEF[name];
+    const pool = sfxPools[name];
+    if (!cfg || !pool || !pool.length) return;
+    const now = performance.now();
+    if (now - (lastSfx[name] || 0) < cfg.gap) return;
+    lastSfx[name] = now;
+    const idx = sfxIdx[name] % pool.length;
+    sfxIdx[name] = idx + 1;
+    const a = pool[idx];
+    try {
+      a.muted = false;
+      a.volume = cfg.vol;
+      a.currentTime = 0;
+      a.play().catch(() => {});
+    } catch (e) {}
+  }
   const sfx = {
-    // Silky wind-thread whisper ("수르루루룩..." — pure filtered noise, zero pew!)
-    whip: () => {
-      if (!canPlaySfx("whip", 100)) return;
-      darkNoise(0.22, 0.12, "bandpass", 950, 1650, 0);
-    },
-    // Dry, tight, satisfying thump ("...퍽!" — throttled so multi-kills never clip!)
-    pop: () => {
-      if (!canPlaySfx("pop", 75)) return;
-      darkTone(96, 0.10, "sine", 0.32, 34, 220, 0);
-      darkNoise(0.08, 0.20, "bandpass", 520, 120, 0);
-    },
-    // Dull hollow fizzle / heavy stone thud ("삑" — throttled!)
-    resist: () => {
-      if (!canPlaySfx("resist", 90)) return;
-      darkTone(90, 0.08, "square", 0.07, 46, 180, 0);
-      darkNoise(0.06, 0.05, "lowpass", 220, 90, 0);
-    },
-    // Shadowy low swoosh evade
-    miss: () => {
-      darkNoise(0.13, 0.12, "bandpass", 720, 260, 0);
-      darkTone(210, 0.10, "triangle", 0.08, 105, 380, 0);
-    },
-    // Deep iron clang shield block
-    block: () => {
-      darkTone(230, 0.20, "sawtooth", 0.16, 130, 680, 0);
-      darkTone(105, 0.24, "triangle", 0.22, 62, 260, 0);
-    },
-    // Unmistakable bright golden crystal success chime for Talisman!
-    taliOk: () => {
-      if (!soundOn) return;
-      ensureAudio();
-      if (!actx) return;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((f, i) => {
-        const t = actx.currentTime + i * 0.065;
-        const o = actx.createOscillator();
-        const g = actx.createGain();
-        o.type = "triangle";
-        o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-        o.connect(g); g.connect(actx.destination);
-        o.start(t); o.stop(t + 0.30);
-      });
-    },
-    // Heavy metallic shatter failure thud for Talisman!
-    taliFail: () => {
-      darkTone(110, 0.32, "sawtooth", 0.19, 44, 240, 0);
-      darkTone(82, 0.36, "square", 0.12, 36, 180, 0.05);
-      darkNoise(0.24, 0.14, "lowpass", 420, 80, 0);
-    },
-    // Brutal heavy impact on player hurt
-    hurt: () => {
-      darkTone(88, 0.34, "sawtooth", 0.18, 28, 280, 0);
-      darkNoise(0.28, 0.14, "lowpass", 420, 70, 0);
-    },
-    // Dark cathedral organ minor chord on level-up
-    lvup: () => {
-      [146.8, 174.6, 220, 293.7].forEach((fr, i) =>
-        darkTone(fr, 0.38, "sawtooth", 0.055, fr * 0.99, 520, i * 0.075)
-      );
-      darkTone(73.4, 0.5, "triangle", 0.09, 73.4, 180, 0);
-    },
-    // Ominous low tritone boss horn
-    boss: () => {
-      darkTone(73.4, 0.62, "sawtooth", 0.13, 55, 310, 0);
-      darkTone(103.8, 0.62, "sawtooth", 0.10, 78, 340, 0.04);
-      darkNoise(0.45, 0.09, "lowpass", 260, 70, 0.05);
-    },
-    // Solemn dark victorious brass/organ cadence on clear
-    clear: () => {
-      [146.8, 220, 293.7, 369.9].forEach((fr, i) =>
-        darkTone(fr, 0.55, "sawtooth", 0.065, null, 680, i * 0.12)
-      );
-      darkTone(73.4, 0.8, "triangle", 0.12, 73.4, 220, 0.12);
-    },
+    whip:     () => playSfxWav("whip"),
+    pop:      () => playSfxWav("pop"),
+    resist:   () => playSfxWav("resist"),
+    miss:     () => playSfxWav("miss"),
+    block:    () => playSfxWav("block"),
+    taliOk:   () => playSfxWav("taliOk"),
+    taliFail: () => playSfxWav("taliFail"),
+    hurt:     () => playSfxWav("hurt"),
+    lvup:     () => playSfxWav("lvup"),
+    boss:     () => playSfxWav("boss"),
+    clear:    () => playSfxWav("clear"),
   };
 
   // Game state
