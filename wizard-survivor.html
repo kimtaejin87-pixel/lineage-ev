@@ -1591,7 +1591,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 222;
+  const APP_VER = 223;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2326,6 +2326,11 @@
     bgm.play().catch(() => {});
   }
   function ensureAudio() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
     if (!actx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
@@ -2337,9 +2342,29 @@
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       }
     }
-    if (actx && actx.state === "suspended") actx.resume();
+    if (actx && (actx.state === "suspended" || actx.state === "interrupted")) {
+      actx.resume().catch(() => {});
+    }
     syncBgm();
   }
+  function unlockAudioGesture() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (actx) {
+      try {
+        const b = actx.createBuffer(1, 1, 22050);
+        const s = actx.createBufferSource();
+        s.buffer = b;
+        s.connect(actx.destination);
+        s.start(0);
+      } catch (e) {}
+    }
+  }
+  window.addEventListener("pointerdown", unlockAudioGesture, { passive: true });
+  window.addEventListener("touchstart", unlockAudioGesture, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && soundOn) ensureAudio();
+  });
   function darkTone(freq, dur, type = "sawtooth", vol = 0.08, endF = null, lpFreq = 420, delay = 0) {
     if (!soundOn) return;
     ensureAudio();
