@@ -255,6 +255,7 @@
     box-shadow: 0 0 8px rgba(74, 222, 128, 0.45), 0 2px 0 rgba(0,0,0,0.45);
   }
   .fab-btn {
+    box-sizing: border-box;
     touch-action: none;
     font-family: inherit;
     font-size: 10px;
@@ -1259,14 +1260,16 @@
         <span id="titanFabTxt">✨ 거신</span>
       </button>
     </div>
-    <button class="fab-btn tali-fab" id="taliFab" type="button">
-      <svg width="13" height="13" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
-        <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
+    <div class="fab-row">
+      <button class="fab-btn tali-fab" id="taliFab" type="button">
+        <svg width="12" height="12" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
+          <path d="M3 0h2v1h1v1h1v3H6v1H5v1H3V6H2V5H1V2h1V1h1z" fill="#14532d"/>
         <path d="M3 1h2v1h1v3H5v1H3V5H2V2h1z" fill="#22c55e"/>
         <path d="M3 1h1v1H3v1H2V2h1z" fill="#86efac"/>
       </svg>
-      <span>탈리스만 강화</span>
-    </button>
+        <span>탈리스만</span>
+      </button>
+    </div>
   </div>
   <div class="spec-bar" id="specBar"></div>
 
@@ -1992,7 +1995,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 294;
+  const APP_VER = 295;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2902,7 +2905,7 @@
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
     { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
     { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.025).toFixed(3).replace(/0$/, "")} 재생 · 등 뒤 빛의 날개` },
-    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 50 + Math.round(((lv - 1) / 9) * 30); return `발동 시 몹·탄막 ${sp}% 슬로우 (수동 해제 불가) · 초당 현재HP -30% · HP 2 자동 해제 + 쿨 5초`; } },
+    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 70 + Math.round(((lv - 1) / 9) * 20); return `발동 시 몹·탄막 ${sp}% 슬로우 (수동 해제 불가) · 초당 현재HP -30% · HP 2 자동 해제 + 쿨 5초`; } },
     { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초" },
     { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초" },
   ];
@@ -6061,8 +6064,8 @@
         showToast("⏳ HP 2 이하 — 자동 해제! (5초 쿨)");
       }
     }
-    const slowPct = 50 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 30);
-    const sDt = slowActive ? dt * (1 - slowPct / 100) : dt; // Lv.1 50% -> Lv.10 80% slow!
+    const slowPct = 70 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
+    const sDt = slowActive ? dt * (1 - slowPct / 100) : dt; // Lv.1 70% -> Lv.10 90% slow!
     // Pick up dropped Talisman Fragments & red Skill Books (Telekinesis pulls them in!)
     const pr = pickupRadius();
     for (let i = drops.length - 1; i >= 0; i--) {
@@ -7941,7 +7944,7 @@
       // Unmistakable Mythic yellow Time Slow vignette + clock dial + badge when ON
       if (window._slowOn && gLv("time_slow") > 0) {
         const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
-        const sPct = 50 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 30);
+        const sPct = 70 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
         ctx.save();
         // 1) Golden-amber edge vignette
         const vigR = Math.hypot(VW, VH) * 0.56;
