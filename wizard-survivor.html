@@ -1048,6 +1048,29 @@
   .bless-t3 .bless-ring { border: 2.5px dashed rgba(232,121,249,0.85); animation: blessSpin 8s linear infinite; }
   .bless-t4 .bless-pendant-img { border-color: #fef08a; box-shadow: 0 0 56px rgba(254,240,138,0.96), 0 0 28px rgba(251,146,60,0.9); animation: blessPulse 1.6s ease-in-out infinite; }
   .bless-t4 .bless-ring { border: 3px double rgba(254,240,138,0.95); box-shadow: 0 0 26px rgba(250,204,21,0.75); animation: blessSpin 5s linear infinite; }
+  @keyframes blessCharge {
+    0%   { transform: translate(0, 0) scale(1); filter: brightness(1.0); }
+    20%  { transform: translate(-2px, 1px) scale(1.04); filter: brightness(1.25); }
+    40%  { transform: translate(3px, -2px) scale(1.08); filter: brightness(1.45); }
+    60%  { transform: translate(-3px, -1px) scale(1.12); filter: brightness(1.7); }
+    80%  { transform: translate(4px, 2px) scale(1.16); filter: brightness(2.0); }
+    100% { transform: translate(0, 0) scale(1.18); filter: brightness(2.2); }
+  }
+  @keyframes blessWinFlash {
+    0%   { box-shadow: 0 0 0 0 rgba(254,240,138,1); filter: brightness(2.6); transform: scale(1.16); }
+    100% { box-shadow: 0 0 70px 18px rgba(254,240,138,0); filter: brightness(1.1); transform: scale(1); }
+  }
+  @keyframes blessFailShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); filter: brightness(0.7) sepia(0.8) hue-rotate(-50deg); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .bless-charging .bless-pendant-img { animation: blessCharge 1.35s ease-in forwards !important; border-color: #fef08a !important; box-shadow: 0 0 48px rgba(250,204,21,0.95) !important; }
+  .bless-charging .bless-ring { animation: blessSpin 0.45s linear infinite !important; border: 3px solid #fef08a !important; box-shadow: 0 0 28px rgba(250,204,21,0.9) !important; }
+  .bless-win-pop .bless-pendant-img { animation: blessWinFlash 0.65s ease-out !important; }
+  .bless-fail-pop .bless-pendant-img { animation: blessFailShake 0.48s ease-out !important; }
 
     /* === 3D Drum Casino Slot Machine (v283) === */
     .slot-cab {
@@ -2051,7 +2074,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 304;
+  const APP_VER = 305;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4242,7 +4265,7 @@
     const mins = elapsed / 60;
     const st = curStage();
     const isEarly = mins < 3;
-    const baseSpd = isEarly ? 62 : st.mob === "zombie" ? 72 : st.mob === "black_demon" ? 102 : 86;
+    const baseSpd = isEarly ? 62 : st.mob === "zombie" ? 72 : 86;
     const isDevilStage = mins >= 18;
     let isCharger = false, isShield = false;
     const chProb = isDevilStage ? 0.12 : Math.min(0.045, 0.022 + (mins - 3) * 0.0018);
@@ -5264,8 +5287,8 @@
           }
           // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!)
           if (Math.random() < 0.35) {
-            const gSt = Math.min(6, Math.floor(elapsed / 180));
-            const gRanges = [[20, 40], [36, 60], [50, 80], [64, 100], [80, 130], [100, 160], [130, 200]];
+            const gSt = Math.min(5, Math.floor(elapsed / 180));
+            const gRanges = [[20, 40], [36, 60], [50, 80], [64, 100], [80, 130], [100, 160]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
             trimDrops(56);
@@ -5273,8 +5296,8 @@
           }
           // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
           if (Math.random() < 0.22) {
-            const stIdx = Math.min(6, Math.floor(elapsed / 180));
-            const ranges = [[3, 6], [4, 7], [5, 9], [6, 11], [7, 12], [9, 14], [12, 18]];
+            const stIdx = Math.min(5, Math.floor(elapsed / 180));
+            const ranges = [[3, 6], [4, 7], [5, 9], [6, 11], [7, 12], [9, 14]];
             const [lo, hi] = ranges[stIdx];
             const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
             trimDrops(45);
@@ -6492,16 +6515,16 @@
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
           if (Math.random() < 0.35) {
-            const gSt = Math.min(6, Math.floor(elapsed / 180));
-            const gRanges = [[20, 40], [36, 60], [50, 80], [64, 100], [80, 130], [100, 160], [130, 200]];
+            const gSt = Math.min(5, Math.floor(elapsed / 180));
+            const gRanges = [[20, 40], [36, 60], [50, 80], [64, 100], [80, 130], [100, 160]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
             trimDrops(56);
             drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
           }
           if (Math.random() < 0.22) {
-            const stIdx = Math.min(6, Math.floor(elapsed / 180));
-            const fRanges = [[3, 6], [4, 7], [5, 9], [6, 11], [7, 12], [9, 14], [12, 18]];
+            const stIdx = Math.min(5, Math.floor(elapsed / 180));
+            const fRanges = [[3, 6], [4, 7], [5, 9], [6, 11], [7, 12], [9, 14]];
             const [flo, fhi] = fRanges[stIdx];
             const famt = flo + Math.floor(Math.random() * (fhi - flo + 1));
             trimDrops(56);
@@ -8623,7 +8646,28 @@
   document.getElementById("closeBlessBtn")?.addEventListener("click", () => {
     document.getElementById("blessScreen")?.classList.remove("open");
   });
+  let blessBusy = false;
+  function playBlessTension() {
+    try {
+      ensureAudio();
+      if (!audioCtx || !soundOn) return;
+      const t0 = audioCtx.currentTime;
+      const notes = [293.66, 329.63, 369.99, 440.0, 523.25, 659.25];
+      notes.forEach((f, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t0 + idx * 0.19);
+        g.gain.setValueAtTime(0.001, t0 + idx * 0.19);
+        g.gain.exponentialRampToValueAtTime(0.09 + idx * 0.015, t0 + idx * 0.19 + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + idx * 0.19 + 0.18);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0 + idx * 0.19); o.stop(t0 + idx * 0.19 + 0.2);
+      });
+    } catch (e) {}
+  }
   document.getElementById("blessEnhBtn")?.addEventListener("click", () => {
+    if (blessBusy) return;
     const lvNow = blessLv();
     if (lvNow >= 10) return;
     const cost = BLESS_COSTS[lvNow];
@@ -8631,22 +8675,40 @@
       renderBlessModal(`<span style="color:#fca5a5;">골드가 부족해요!</span>`);
       return;
     }
+    blessBusy = true;
     meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - cost);
-    const rate = Math.min(1.0, 0.10 + blessFail() * 0.01);
-    if (Math.random() < rate) {
-      meta.blessLv = lvNow + 1;
-      meta.blessFail = 0;
-      if (typeof sfx !== "undefined" && sfx.lvup) sfx.lvup();
-      saveMetaLocal();
-      pushMetaToCloud();
-      renderBlessModal(`<span style="color:#fef08a;">✨ 강화 성공! +${meta.blessLv} 달성!</span>`);
-    } else {
-      meta.blessFail = blessFail() + 1;
-      if (typeof sfx !== "undefined" && sfx.taliFail) sfx.taliFail();
-      saveMetaLocal();
-      pushMetaToCloud();
-      renderBlessModal(`<span style="color:#fca5a5;">실패... 성공 보정 +${meta.blessFail}% 누적</span>`);
-    }
+    saveMetaLocal();
+    const sw = document.getElementById("blessStageWrap");
+    const bm = document.getElementById("blessMsg");
+    const eb = document.getElementById("blessEnhBtn");
+    const gt = document.getElementById("blessGoldTxt");
+    if (gt) gt.textContent = `${Math.floor(Number(meta.gold) || 0).toLocaleString()}G`;
+    if (eb) { eb.disabled = true; eb.textContent = "강화 판정 중..."; }
+    if (bm) bm.innerHTML = `<span style="color:#fde68a;">✨ 기운이 모이는 중...</span>`;
+    if (sw) { sw.classList.remove("bless-win-pop", "bless-fail-pop"); sw.classList.add("bless-charging"); }
+    playBlessTension();
+    setTimeout(() => { if (bm && blessBusy) bm.innerHTML = `<span style="color:#fef08a;">🔥 두근두근...!!</span>`; }, 720);
+    setTimeout(() => {
+      if (sw) sw.classList.remove("bless-charging");
+      const rate = Math.min(1.0, 0.10 + blessFail() * 0.01);
+      if (Math.random() < rate) {
+        meta.blessLv = lvNow + 1;
+        meta.blessFail = 0;
+        if (typeof sfx !== "undefined" && sfx.lvup) sfx.lvup();
+        saveMetaLocal();
+        pushMetaToCloud();
+        renderBlessModal(`<span style="color:#fef08a;font-size:13px;">🎉 강화 성공!! +${meta.blessLv} 달성!</span>`);
+        if (sw) { void sw.offsetWidth; sw.classList.add("bless-win-pop"); }
+      } else {
+        meta.blessFail = blessFail() + 1;
+        if (typeof sfx !== "undefined" && sfx.taliFail) sfx.taliFail();
+        saveMetaLocal();
+        pushMetaToCloud();
+        renderBlessModal(`<span style="color:#fca5a5;">💥 실패... 성공 보정 +${meta.blessFail}% 누적</span>`);
+        if (sw) { void sw.offsetWidth; sw.classList.add("bless-fail-pop"); }
+      }
+      blessBusy = false;
+    }, 1350);
   });
 
   requestAnimationFrame(loop);
