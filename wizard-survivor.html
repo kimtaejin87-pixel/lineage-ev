@@ -1783,7 +1783,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 264;
+  const APP_VER = 265;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3707,7 +3707,7 @@
       for (let i = 0; i < mobs.length; i++) if (mobs[i].isShield) shCnt++;
       if (shCnt < shCap) isShield = true;
     }
-    const maxHp = isShield ? 10 : 1;
+    const maxHp = isShield ? 20 : 1;
     mobs.push({
       id: nextId++,
       kind: st.mob,
@@ -5417,7 +5417,7 @@
           const lenSq = vx * vx + vy * vy || 1;
           const proj = Math.max(0, Math.min(1, (px * vx + py * vy) / lenSq));
           const distToLine = Math.hypot(px - vx * proj, py - vy * proj);
-          if (distToLine < 20) {
+          if (distToLine < 38) {
             lz.hit = true;
             const d = hitDmg();
             hp = Math.max(0, Math.round((hp - d) * 100) / 100);
@@ -5671,7 +5671,7 @@
         m.shootCd -= dt;
         if (m.shootCd <= 0 && d < 420) {
           m.shootCd = 2.4;
-          const bspd = 195;
+          const bspd = 285;
           const bCols = ["#38bdf8", "#c084fc", "#fb923c", "#4ade80", "#bae6fd", "#ef4444"];
           ebolts.push({
             x: m.x, y: m.y - 18,
@@ -5686,12 +5686,12 @@
           m.chargeT -= sDt;
           if (m.chargeT <= 0) {
             m.chargeState = "dash";
-            m.chargeT = 0.70;
+            m.chargeT = 1.05;
             texts.push({ x: m.x, y: m.y - 34, txt: "돌진!", color: "#fb923c", life: 0.45, maxLife: 0.45, size: 11 });
           }
         } else if (m.chargeState === "dash") {
-          m.x += m.chargeDx * m.speed * 4.2 * sDt;
-          m.y += m.chargeDy * m.speed * 4.2 * sDt;
+          m.x += m.chargeDx * m.speed * 5.6 * sDt;
+          m.y += m.chargeDy * m.speed * 5.6 * sDt;
           m.chargeT -= sDt;
           if (m.chargeT <= 0) {
             m.chargeState = "walk";
@@ -5722,7 +5722,7 @@
             const cnt = m.isFinal ? 9 : ti >= 4 ? 7 : ti >= 2 ? 5 : 3;
             const baseAng = Math.atan2(dy, dx);
             const spread = 0.22;
-            const bspd = m.isFinal ? 265 : (ti >= 4 ? 240 : 215);
+            const bspd = m.isFinal ? 335 : (ti >= 4 ? 305 : 275);
             for (let bi = 0; bi < cnt; bi++) {
               const ang = baseAng + (bi - (cnt - 1) / 2) * spread;
               ebolts.push({
@@ -6585,13 +6585,13 @@
         const a = Math.max(0, lz.t / 0.36);
         ctx.lineCap = "round";
         ctx.strokeStyle = `rgba(239, 68, 68, ${a * 0.45})`;
-        ctx.lineWidth = 34 * a + 10;
+        ctx.lineWidth = 68 * a + 16;
         ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(ex, ey); ctx.stroke();
         ctx.strokeStyle = `rgba(255, 90, 110, ${a * 0.9})`;
-        ctx.lineWidth = 18 * a + 4;
+        ctx.lineWidth = 36 * a + 8;
         ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(ex, ey); ctx.stroke();
         ctx.strokeStyle = `rgba(255, 255, 255, ${a})`;
-        ctx.lineWidth = 7 * a + 2;
+        ctx.lineWidth = 14 * a + 4;
         ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(ex, ey); ctx.stroke();
       }
       ctx.restore();
