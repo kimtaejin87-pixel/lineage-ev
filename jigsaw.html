@@ -348,8 +348,8 @@
     canvas.style.width = vw + "px";
     canvas.style.height = vh + "px";
 
-    const maxW = vw - 36;
-    const maxH = vh - 36;
+    const maxW = vw - 44;
+    const maxH = vh - 44;
     const ratio = 3 / 4; // postcards are 720x960 (3:4)
     if (maxW / maxH > ratio) {
       bh = Math.floor(maxH);
@@ -688,21 +688,30 @@
     ctx.clearRect(0, 0, vw, vh);
 
     // Authentic physical wooden jigsaw board: thick raised outer frame + deeply recessed carved pit!
-    const fw = 12; // thick raised wooden rim
+    const fw = 15; // thick outer board rim displaying the actual postcard border art!
     ctx.save();
     // Outer board drop shadow on table
-    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowColor = "rgba(0,0,0,0.78)";
     ctx.shadowBlur = 22;
     ctx.shadowOffsetY = 10;
-    const fGrad = ctx.createLinearGradient(bx - fw, by - fw, bx + bw + fw, by + bh + fw);
-    fGrad.addColorStop(0, "#5c3d22");
-    fGrad.addColorStop(0.5, "#3e2715");
-    fGrad.addColorStop(1, "#2a190c");
-    ctx.fillStyle = fGrad;
+    ctx.fillStyle = "#1b1410";
     ctx.beginPath();
     ctx.roundRect(bx - fw, by - fw, bw + fw * 2, bh + fw * 2, 10);
     ctx.fill();
     ctx.restore();
+
+    // Paint the ACTUAL postcard image stretched slightly onto the outer rim — inner pit gets punched out right after!
+    if (img) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(bx - fw, by - fw, bw + fw * 2, bh + fw * 2, 10);
+      ctx.clip();
+      ctx.drawImage(img, bx - fw, by - fw, bw + fw * 2, bh + fw * 2);
+      // Slight glossy board varnish so the outer edge band reads as a thick physical cardboard rim
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.fillRect(bx - fw, by - fw, bw + fw * 2, bh + fw * 2);
+      ctx.restore();
+    }
 
     // Subtle beveled highlight on top/left rim & dark shade on bottom/right rim
     ctx.save();
