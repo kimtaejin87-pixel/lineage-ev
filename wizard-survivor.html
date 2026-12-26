@@ -1355,10 +1355,11 @@
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
 
-  let VW = 390, VH = 780;
+  let VW = 390, VH = 780, curDpr = 1;
   function resize() {
     const r = app.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
+    curDpr = dpr;
     VW = Math.max(300, Math.round(r.width));
     VH = Math.max(400, Math.round(r.height));
     canvas.width = Math.round(VW * dpr);
@@ -1597,7 +1598,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 226;
+  const APP_VER = 227;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2473,8 +2474,13 @@
     try {
       a.muted = false;
       a.volume = cfg.vol;
-      a.currentTime = 0;
-      a.play().catch(() => {});
+      if (a.readyState >= 1) {
+        try { a.currentTime = 0; } catch (e) {}
+      }
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {
+        try { a.load(); } catch (e) {}
+      });
     } catch (e) {}
   }
   const sfx = {
@@ -2503,6 +2509,7 @@
   let kills = 0;
   let talismanFrags = 0;
   let runGold = 0;
+  let shake = 0;
   let revivedUsed = false;
 
   // === Permanent Gold / Skill Tree / Nickname+PIN Cloud Save ===
@@ -5246,6 +5253,8 @@
   }
 
   function draw(now) {
+    ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
     ctx.save();
     ctx.fillStyle = "#161922";
     ctx.fillRect(0, 0, VW, VH);
@@ -6252,6 +6261,7 @@
       draw(now);
     } catch (err) {
       console.error("loop error:", err);
+      try { ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0); } catch (e) {}
     }
     requestAnimationFrame(loop);
   }
