@@ -292,7 +292,7 @@
     if (nxt > 18) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=14&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=15&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -1000,15 +1000,27 @@
 
   const FB_LIVE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/live";
   const LIVE_SID = "pz" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  let livePingOn = false;
+  function getLiveNick() {
+    const n = (localStorage.getItem(NICK_KEY) || "").trim();
+    return (n && n !== "익명") ? n : ""; // 익명·닉네임 없음이면 라이브 표시 안 함
+  }
+  function clearLivePuzzlePing() {
+    if (!livePingOn) return;
+    livePingOn = false;
+    try { fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
+  }
   function sendLivePuzzlePing() {
-    if (solved) return;
-    const nick = (localStorage.getItem(NICK_KEY) || "").trim() || "익명";
+    const nick = getLiveNick();
+    if (solved || !nick) { clearLivePuzzlePing(); return; }
+    livePingOn = true;
     const lockedCnt = pieces.filter(p => p.locked).length;
     fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         nick,
+        mode: "puzzle", // v342: 실시간 플레이 목록 [퍼즐] 배지용
         isPuzzle: true,
         stage: stageNum,
         locked: lockedCnt,
@@ -1018,11 +1030,8 @@
       }),
     }).catch(() => {});
   }
-  function clearLivePuzzlePing() {
-    try { fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
-  }
   sendLivePuzzlePing();
-  const livePingTimer = setInterval(sendLivePuzzlePing, 8000);
+  const livePingTimer = setInterval(sendLivePuzzlePing, 15000); // v342: 15초 간격 (익명은 스킵, 종료 시 정리)
   window.addEventListener("pagehide", clearLivePuzzlePing);
   window.addEventListener("beforeunload", clearLivePuzzlePing);
 
