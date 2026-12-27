@@ -1591,16 +1591,16 @@
   <!-- Title Screen -->
   <div class="overlay open" id="titleScreen">
     <div class="title-card">
-      <!-- v378: 제작 크레딧 + 피클 설치 · 유튜브 채널 한 줄 통합 (타이틀 최상단) -->
-      <div id="titleCreditBar" style="width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:-4px 0 -2px;padding:3px 4px;border-radius:11px;border:1px solid rgba(167,139,250,0.48);background:linear-gradient(180deg,rgba(46,32,90,0.88),rgba(18,16,42,0.94));box-shadow:0 0 14px rgba(124,58,237,0.22),inset 0 1px 0 rgba(233,213,255,0.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-sizing:border-box;">
-        <span id="titleCreditText" style="font-size:9.8px;font-weight:900;color:#ede9fe;white-space:nowrap;letter-spacing:-0.03em;text-shadow:0 1px 2px rgba(0,0,0,0.55);">제작 : 굿가이즈 김태진 & AI피클</span>
-        <span id="titleCreditBtns" style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
+      <!-- v379: 제작 크레딧 + 피클 설치 좌측 밀착 · 유튜브 채널 우측 끝 (한 줄) -->
+      <div id="titleCreditBar" style="width:100%;min-width:0;display:flex;align-items:center;gap:5px;margin:-4px 0 -2px;padding:3px 4px;border-radius:11px;border:1px solid rgba(167,139,250,0.48);background:linear-gradient(180deg,rgba(46,32,90,0.88),rgba(18,16,42,0.94));box-shadow:0 0 14px rgba(124,58,237,0.22),inset 0 1px 0 rgba(233,213,255,0.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-sizing:border-box;">
+        <span id="titleCreditLeft" style="display:inline-flex;align-items:center;gap:4px;min-width:0;">
+          <span id="titleCreditText" style="font-size:9.8px;font-weight:900;color:#ede9fe;white-space:nowrap;letter-spacing:-0.03em;text-shadow:0 1px 2px rgba(0,0,0,0.55);">제작 : 굿가이즈 김태진 & AI피클</span>
           <a id="titlePickleInstallBtn" href="https://pickle.com/i/CW4S4QLVZSXM" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(196,181,253,0.9);background:linear-gradient(180deg,#8b5cf6,#5b21b6);color:#f5f3ff;font-size:9.5px;font-weight:900;letter-spacing:0.01em;text-decoration:none;white-space:nowrap;line-height:1.1;box-shadow:0 2px 8px rgba(76,29,149,0.55),inset 0 1px 0 rgba(255,255,255,0.22);">피클 설치하기</a>
-          <a href="https://www.youtube.com/@nonona0" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(226,185,111,0.38);background:rgba(19,27,44,0.92);color:#efe6d1;font-size:9.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.1;">
-            <svg width="15" height="11" viewBox="0 0 24 17" aria-hidden="true" style="display:block;flex-shrink:0;"><rect width="24" height="17" rx="4" fill="#FF0000"/><path d="M9.6 12.1V4.9L15.8 8.5L9.6 12.1Z" fill="#FFFFFF"/></svg>
-            <span>유튜브 채널</span>
-          </a>
         </span>
+        <a href="https://www.youtube.com/@nonona0" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" style="display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(226,185,111,0.38);background:rgba(19,27,44,0.92);color:#efe6d1;font-size:9.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.1;">
+          <svg width="15" height="11" viewBox="0 0 24 17" aria-hidden="true" style="display:block;flex-shrink:0;"><rect width="24" height="17" rx="4" fill="#FF0000"/><path d="M9.6 12.1V4.9L15.8 8.5L9.6 12.1Z" fill="#FFFFFF"/></svg>
+          <span>유튜브 채널</span>
+        </a>
       </div>
       <div class="title-sub">TURN UNDEAD SURVIVOR</div>
       <div class="title-logo">마법사 서바이버</div>
@@ -2522,7 +2522,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 378;
+  const APP_VER = 379;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
