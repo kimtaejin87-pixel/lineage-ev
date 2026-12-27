@@ -1745,7 +1745,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2209,7 +2209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 330;
+  const APP_VER = 331;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2760,7 +2760,7 @@
         const res = await fetch(`${base}/loot_ranks.json`, { cache: "no-store" });
         const d = res.ok ? await res.json() : null;
         window._lootRanks = d && typeof d === "object"
-          ? Object.values(d).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100)
+          ? Object.values(d).filter(Boolean).filter(r => Number(r.tier) >= 4).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100)
           : [];
       } else if (mode === "gear") {
         const res = await fetch(`${base}/power_ranks.json`, { cache: "no-store" });
@@ -2973,7 +2973,7 @@
     }
     if (mode === "loot") {
       const lr = (window._lootRanks || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      if (!lr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 희귀+ 득템 기록이 없어요!</div>`; return; }
+      if (!lr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 전설+ 득템 기록이 없어요!</div>`; return; }
       const fmtLootTime = (ts) => {
         if (!ts) return "-";
         const dt = new Date(Number(ts));
@@ -2984,7 +2984,8 @@
         return `${mm}/${dd} ${hh}:${mi}`;
       };
       el.innerHTML = lr.slice(0, 50).map((r) => {
-        const tObj = (typeof TU_TIERS !== "undefined" && TU_TIERS[r.tier]) ? TU_TIERS[r.tier] : { name: "희귀", color: "#38bdf8" };
+        const isDia = /💎|다이아/.test(String(r.slotName || ""));
+        const tObj = isDia ? { name: "다이아", color: "#38bdf8" } : ((typeof TU_TIERS !== "undefined" && TU_TIERS[r.tier]) ? TU_TIERS[r.tier] : { name: "전설", color: "#c084fc" });
         return `<div class="rank-row" style="grid-template-columns:64px 1fr auto;gap:6px;">
           <span style="color:#94a3b8;font-size:9.5px;font-weight:700;white-space:nowrap;">${fmtLootTime(r.ts)}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick || "익명")}</span>
@@ -5253,10 +5254,14 @@
       id: "gold50", name: "50만G", full: "500,000G 당첨!", prob: 1.00, col: "#facc15",
       img: "./assets/ws/slot/kakao.jpg?v=325"
     },
+    diamond: {
+      id: "diamond", name: "다이아", full: "1,000만G!", prob: 0.10, col: "#38bdf8",
+      img: "./assets/ws/slot/diamond.jpg?v=331"
+    },
   };
   const SLOT_KEYS = Object.keys(SLOT_SYMS);
   const SLOT_TABLE = [
-    { id: "miss",    prob: 33.55 },
+    { id: "miss",    prob: 33.45 },
     { id: "book3",   prob: 30.00 },
     { id: "gbook5",  prob: 10.00 },
     { id: "pot3",    prob: 10.00 },
@@ -5266,6 +5271,7 @@
     { id: "myth",    prob: 0.05  },
     { id: "jackpot", prob: 1.00  },
     { id: "gold50",  prob: 1.00  },
+    { id: "diamond", prob: 0.10  },
   ];
   function rollSlotOutcome() {
     let r = Math.random() * 100;
@@ -5299,7 +5305,7 @@
     mode = "level";
     const outcome = forceId || rollSlotOutcome();
     const isWin = outcome !== "miss";
-    const isBigWin = ["hero", "leg", "myth", "jackpot", "gold50"].includes(outcome);
+    const isBigWin = ["hero", "leg", "myth", "jackpot", "gold50", "diamond"].includes(outcome);
     const doFakeout = isWin && (forceFake || (isBigWin && Math.random() < 0.65));
     let r1, r2, r3, fakeR3 = null;
     if (isWin) {
@@ -5390,7 +5396,7 @@
         cab?.classList.add("jackpot");
         reels.forEach(el => { el?.classList.remove("reach-glow"); el?.classList.add("win-glow"); });
         if (banner) {
-          banner.textContent = outcome === "jackpot" ? "777 JACKPOT" : outcome === "myth" ? "MYTHIC" : outcome === "gold50" ? "500,000G" : (doFakeout ? "역전!" : "WIN");
+          banner.textContent = outcome === "jackpot" ? "777 JACKPOT" : outcome === "myth" ? "MYTHIC" : outcome === "gold50" ? "500,000G" : outcome === "diamond" ? "DIAMOND!" : (doFakeout ? "역전!" : "WIN");
           banner.style.color = "#0f172a"; banner.style.background = sym.col; banner.style.borderColor = "#fff";
         }
         if (outcome === "book3") {
@@ -5432,8 +5438,16 @@
           }
           resTitle = "500,000G 당첨!";
           casinoSfx.jackpot(); shake = Math.max(shake, 16);
+        } else if (outcome === "diamond") {
+          if (!TEST_CHEST_MODE) {
+            meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + 10000000;
+            saveMetaLocal(); pushMetaToCloud();
+            if (typeof recordLootRank === "function") recordLootRank("💎 1,000만 골드", 5, "보물상자");
+          }
+          resTitle = "💎 다이아 +10,000,000G!";
+          casinoSfx.jackpot(); shake = Math.max(shake, 26);
         }
-        triggerJuice(["leg", "myth", "jackpot", "gold50"].includes(outcome) ? "bigwin" : "success", cab || document.querySelector("#slotCab"));
+        triggerJuice(["leg", "myth", "jackpot", "gold50", "diamond"].includes(outcome) ? "bigwin" : "success", cab || document.querySelector("#slotCab"));
       }
 
       if (TEST_CHEST_MODE) {
@@ -5464,7 +5478,7 @@
         `;
         document.getElementById("slotSpinAgainBtn")?.addEventListener("click", () => openTreasureChest());
         document.getElementById("slotFakeTestBtn")?.addEventListener("click", () => {
-          const picks = ["jackpot", "myth", "leg", "gold50"];
+          const picks = ["jackpot", "myth", "leg", "gold50", "diamond"];
           openTreasureChest(picks[Math.floor(Math.random() * picks.length)], true);
         });
         document.getElementById("slotBackBtn")?.addEventListener("click", () => {
