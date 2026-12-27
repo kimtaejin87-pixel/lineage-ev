@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=338";
+  const MAIN_URL = "./wizard-survivor.html?v=362";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -169,9 +169,12 @@
     { file: "ae_pajama.jpg", name: "배리어 파자마" },
     { file: "ae_santa.jpg", name: "배리어 산타" },
     { file: "ae_beggar.jpg", name: "배리어 거지" },
+    { file: "lib_hanbok.jpg", name: "미러 한복" },
+    { file: "kwon_hanbok.jpg", name: "스톱 한복" },
+    { file: "ae_hanbok.jpg", name: "배리어 한복" },
   ];
 
-  // Exact 18-stage approved progression (total reward = 44 skin tickets!)
+  // v362: 21-stage progression (18 stages + 한복 엽서 3종 · total reward = 61 skin tickets!)
   const STAGES = [
     { c: 4, r: 5, rw: 1 }, // 1 (20)
     { c: 4, r: 5, rw: 1 }, // 2 (20)
@@ -191,6 +194,9 @@
     { c: 7, r: 9, rw: 4 }, // 16 (63)
     { c: 8, r: 9, rw: 4 }, // 17 (72)
     { c: 8, r: 10, rw: 5 }, // 18 (80)
+    { c: 8, r: 10, rw: 5 }, // 19 (80)
+    { c: 9, r: 10, rw: 6 }, // 20 (90)
+    { c: 9, r: 10, rw: 6 }, // 21 (90)
   ];
 
   function loadMeta() {
@@ -210,7 +216,7 @@
     return arr;
   }
   function ensureJigsawOrder(m) {
-    if (!Array.isArray(m.jigsawOrder) || m.jigsawOrder.length !== 18) {
+    if (!Array.isArray(m.jigsawOrder) || m.jigsawOrder.length !== POSTCARDS.length) {
       m.jigsawOrder = shuffleArr(POSTCARDS.map(p => p.file));
       saveMeta(m);
     }
@@ -280,7 +286,7 @@
 
   const params = new URLSearchParams(location.search);
   const meta = ensureJigsawOrder(loadMeta());
-  const stageNum = Math.max(1, Math.min(18, Number(params.get("stage")) || 1));
+  const stageNum = Math.max(1, Math.min(STAGES.length, Number(params.get("stage")) || 1));
 
   const blockOverlay = document.getElementById("blockOverlay");
   const blockTitle = document.getElementById("blockTitle");
@@ -289,10 +295,10 @@
   document.getElementById("doneBackBtn").addEventListener("click", () => { location.href = MAIN_URL; });
   document.getElementById("nextStageBtn").addEventListener("click", async () => {
     const nxt = stageNum + 1;
-    if (nxt > 18) { location.href = MAIN_URL; return; }
+    if (nxt > STAGES.length) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=15&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=16&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -709,13 +715,13 @@
       syncMetaAndPuzzleRank(latestMeta, stageNum, elapsed);
     }
     setTimeout(() => {
-      clearTitle.textContent = stageNum === 18 ? "🏆 전 18단계 올클리어!" : `🎉 ${stageNum}단계 클리어!`;
+      clearTitle.textContent = stageNum === STAGES.length ? `🏆 전 ${STAGES.length}단계 올클리어!` : `🎉 ${stageNum}단계 클리어!`;
       clearImg.src = `./assets/ws/postcards/${curCard.file}?v=10`;
       clearReward.textContent = `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`;
       clearStats.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · ${fmtTime(elapsed)}`;
       const nb = document.getElementById("nextStageBtn");
       if (nb) {
-        if (stageNum >= 18) {
+        if (stageNum >= STAGES.length) {
           nb.style.display = "none";
         } else {
           nb.style.display = "inline-flex";
