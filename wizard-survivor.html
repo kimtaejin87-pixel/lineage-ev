@@ -1702,9 +1702,10 @@
           <input id="chatInput" type="text" maxlength="80" placeholder="채팅 입력 (최대 80자)" autocomplete="off" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font:inherit;font-size:11.5px;min-width:0;" />
           <button id="chatSendBtn" type="button" style="font:inherit;padding:0 12px;border-radius:7px;border:1px solid #34d399;background:#059669;color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;flex-shrink:0;">전송</button>
         </div>
-        <!-- v387: dedicated gold marquee ticker (separate from chat messages) + compact Post button · v388: #tickerBar is display-only (non-interactive) -->
+        <!-- v387: dedicated gold marquee ticker (separate from chat messages) + compact Post button · v388: #tickerBar is display-only (non-interactive) · v389: continuous train scroll + per-type color palette -->
         <div id="tickerRow" style="display:flex;align-items:stretch;gap:5px;width:100%;margin-top:6px;">
-          <div id="tickerBar" aria-hidden="true" style="position:relative;flex:1;min-width:0;height:24px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:6px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none;text-align:left;box-sizing:border-box;display:block;line-height:1;">
+          <div id="tickerBar" aria-hidden="true" style="position:relative;flex:1;min-width:0;height:24px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:6px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none;text-align:left;box-sizing:border-box;display:block;line-height:1;transition:background 0.35s, border-color 0.35s, color 0.35s;">
+            <span id="tickerMeasure" aria-hidden="true" style="position:absolute;left:0;top:0;visibility:hidden;display:block;white-space:nowrap;pointer-events:none;font-weight:800;font-size:11px;line-height:1;"></span>
             <span id="tickerBarText" style="position:absolute;left:0;top:50%;transform:translateY(-50%) translateX(0px);white-space:nowrap;will-change:transform;pointer-events:none;font-weight:800;color:#ffdc7d;line-height:1;">📣 전광판 사용하실분 연락주세요 · kimtaejin87@gmail.com</span>
           </div>
           <button id="tickerPostBtn" type="button" aria-label="전광판 등록" style="flex:0 0 auto;font:inherit;padding:0 10px;border-radius:6px;border:1px solid #f5bd4f;background:linear-gradient(180deg,#7c4a12,#3a2508);color:#ffdc7d;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1;box-sizing:border-box;">등록</button>
@@ -2852,7 +2853,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 388;
+  const APP_VER = 389;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -11181,6 +11182,8 @@
   syncGlobalChat();
 
   // === v387: 전용 골드 전광판(마퀴 티커) + 100,000G 골드 등록(10분·최대 40자·최대 5명) + 영구 내부 감사 로그 ===
+  // === v387: 전용 골드 전광판(마퀴 티커) + 100,000G 골드 등록(10분·최대 40자·최대 5명) + 영구 내부 감사 로그 ===
+  // === v388: #tickerBar 비활성화(표시 전용·pointer-events:none) · v389: 빈틈없는 연속 열차 스크롤(48px 간격) + 항목 종류별 컬러 팔레트 ===
   /* v387-ticker:start */
   const FB_TICKER_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
   const TICKER_SHOUTS_URL = FB_TICKER_BASE + "/ticker_shouts.json";
@@ -11191,7 +11194,10 @@
   const TICKER_DURATION_MS = 10 * 60 * 1000;
   const TICKER_MAX_LEN = 40;
   const TICKER_MAX_ACTIVE = 5;
-  const TICKER_PASS_MS = 20000;
+  const TICKER_SPEED_PX_S = 24;      // v389: constant slow scroll speed (px/sec) — comfortable reading speed
+  const TICKER_GAP = 48;             // v389: gap (px) between consecutive messages in the train (40–60px)
+  const TICKER_PASS_MS = 20000;      // nominal reference only (~20s for an average message to cross the bar)
+  const TICKER_FONT = `800 11px "Noto Sans KR", sans-serif`;
   const TICKER_POLL_SHOUTS_MS = 25000;
   const TICKER_POLL_MARKET_MS = 45000;
   const TICKER_POLL_ADS_MS = 60000;
@@ -11200,17 +11206,34 @@
   const TICKER_CHAT_LIFT = 20;
   const TICKER_CANVAS_H = 17;
   const TICKER_CANVAS_BOTTOM = 55;
+  const TICKER_PREV_SLOTS = 4;       // v389: max previous messages visible behind the leading one (train)
+  // v389: distinct subtle palette per item type — users notice the message change instantly
+  const TICKER_PALETTE = {
+    shout:   { text: "#ffdc7d", bg: "rgba(56,38,8,0.88)",  border: "#f5bd4f" },
+    market:  { text: "#6ee7b7", bg: "rgba(6,44,36,0.88)",  border: "#34d399" },
+    inquiry: { text: "#93c5fd", bg: "rgba(12,34,64,0.88)", border: "#60a5fa" },
+    ad:      { text: "#d8b4fe", bg: "rgba(42,20,64,0.88)", border: "#c084fc" },
+  };
+  function tickerPalette(kind) { return TICKER_PALETTE[kind] || TICKER_PALETTE.shout; }
 
   let _tickerShouts = [];       // active user gold shouts (normalized · sorted ts asc)
   let _tickerListings = [];     // normalized /market/listings
   let _tickerAds = [];          // normalized /ads
   let _tickerQueue = [];        // rotation queue [{ kind, text, url, ... }]
-  let _tickerIdx = 0;
-  let _tickerProgress = 0;      // 0..1 within the current ~20s pass
-  let _tickerPassStart = 0;
+  let _tickerIdx = 0;           // leading item = the message whose head most recently reached the right edge
+  let _tickerElapsed = 0;       // ms since the leading item's head reached the right edge
+  let _tickerPassDur = 1;       // ms until the next item's head reaches the right edge
+  let _tickerPassStart = 0;     // timestamp (ms) when the current pass started
+  let _tickerCurW = 0;          // measured width (px) of the leading item's text
+  let _tickerProgress = 0;      // 0..1 within the current pass
   let _marketTieIdx = 0;        // round-robin cursor for cheapest-price ties
   let _tickerActiveCount = null;
   let _tickerPostBusy = false;
+  let _tickerMeasureSpan = null;
+  let _tickerMeasureCtx = null;
+  const _tickerWidthCache = {};
+  let _tickerPrevEls = null;
+  let _tickerDomKind = "";
 
   function _tickerLang(lang) {
     if (lang === "en" || lang === "ko") return lang;
@@ -11371,7 +11394,7 @@
     return q;
   }
 
-  // ---- rotation / marquee state ----
+  // ---- rotation / marquee state (v389: continuous train — no blank gaps) ----
   function tickerQueueKey(it) {
     if (!it) return "";
     return `${it.kind}|${it.text}`;
@@ -11382,8 +11405,67 @@
     const i = ((_tickerIdx % n) + n) % n;
     return _tickerQueue[i] || null;
   }
+  function tickerItemAtOffset(offset) {
+    const n = _tickerQueue.length;
+    if (!n) return null;
+    const i = (((_tickerIdx + (Number(offset) || 0)) % n) + n) % n;
+    return _tickerQueue[i] || null;
+  }
   function _buildCurrentQueue() {
     return buildTickerQueue({ shouts: _tickerShouts, listings: _tickerListings, ads: _tickerAds, tieIdx: _marketTieIdx, lang: _tickerLang() });
+  }
+  // ---- v389: text width measurement (hidden DOM span -> 2D canvas measureText -> heuristic fallback) ----
+  function tickerEstimateWidth(text) {
+    const s = String(text == null ? "" : text);
+    let w = 0;
+    for (let i = 0; i < s.length; i++) {
+      const code = s.charCodeAt(i);
+      if (code >= 0xD800 && code <= 0xDBFF) { w += 13.5; i++; continue; } // surrogate pair (emoji)
+      if (code > 0x2000) w += 13.5;
+      else if (code > 0x1100) w += 11.2;
+      else if (code === 32) w += 3.3;
+      else w += 6.8;
+    }
+    return Math.ceil(w);
+  }
+  function tickerMeasureWidth(text) {
+    const s = String(text == null ? "" : text);
+    if (!s) return 0;
+    if (Object.prototype.hasOwnProperty.call(_tickerWidthCache, s)) return _tickerWidthCache[s];
+    let w = 0;
+    try {
+      if (_tickerMeasureSpan) {
+        if (_tickerMeasureSpan.textContent !== s) _tickerMeasureSpan.textContent = s;
+        w = _tickerMeasureSpan.scrollWidth || 0;
+      }
+    } catch (e) {}
+    if (!(w > 0)) {
+      try {
+        if (!_tickerMeasureCtx && typeof document !== "undefined" && typeof document.createElement === "function") {
+          const cv = document.createElement("canvas");
+          if (cv && typeof cv.getContext === "function") {
+            _tickerMeasureCtx = cv.getContext("2d");
+            if (_tickerMeasureCtx) _tickerMeasureCtx.font = TICKER_FONT;
+          }
+        }
+        if (_tickerMeasureCtx && typeof _tickerMeasureCtx.measureText === "function") w = _tickerMeasureCtx.measureText(s).width || 0;
+      } catch (e2) {}
+    }
+    if (!(w > 0)) w = tickerEstimateWidth(s);
+    w = Math.max(1, Math.ceil(w));
+    if (Object.keys(_tickerWidthCache).length < 200) _tickerWidthCache[s] = w;
+    return w;
+  }
+  function tickerPassDurForWidth(w) {
+    const v = TICKER_SPEED_PX_S / 1000; // px per ms
+    return Math.max(1, (Math.max(1, Number(w) || 0) + TICKER_GAP) / v);
+  }
+  function tickerRefreshCurW() {
+    const it = tickerCurrentItem();
+    const t = it ? String(it.text || "") : "";
+    _tickerCurW = t ? tickerMeasureWidth(t) : 0;
+    _tickerPassDur = tickerPassDurForWidth(_tickerCurW);
+    return _tickerCurW;
   }
   function applyTickerQueue(nextQueue, opts) {
     const o = opts || {};
@@ -11394,7 +11476,7 @@
     const prevKey = tickerQueueKey(prev);
     _tickerQueue = q;
     if (!_tickerQueue.length) {
-      _tickerIdx = 0; _tickerProgress = 0; _tickerPassStart = nowMs;
+      _tickerIdx = 0; _tickerElapsed = 0; _tickerPassStart = nowMs; _tickerCurW = 0; _tickerPassDur = 1; _tickerProgress = 0;
       renderTickerDom(); return;
     }
     let nextIdx = -1;
@@ -11408,10 +11490,14 @@
     if (nextIdx >= 0) {
       const same = !!prevKey && nextIdx === _tickerIdx && tickerQueueKey(_tickerQueue[nextIdx]) === prevKey;
       _tickerIdx = nextIdx;
-      if (o.resetProgress || !same) { _tickerPassStart = nowMs; _tickerProgress = 0; }
+      if (o.resetProgress || !same) {
+        _tickerPassStart = nowMs; _tickerElapsed = 0; _tickerProgress = 0;
+        tickerRefreshCurW();
+      }
     } else {
       _tickerIdx = Math.max(0, Math.min(_tickerIdx, _tickerQueue.length - 1));
-      _tickerPassStart = nowMs; _tickerProgress = 0;
+      _tickerPassStart = nowMs; _tickerElapsed = 0; _tickerProgress = 0;
+      tickerRefreshCurW();
     }
     renderTickerDom();
   }
@@ -11421,48 +11507,97 @@
     applyTickerQueue(_buildCurrentQueue(), { nowMs: nowMs, jumpKey: o.jumpKey || "", resetProgress: !!o.resetProgress });
   }
   function tickerAdvance(nowMs) {
-    if (!_tickerQueue.length) return;
     const t = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    if (!_tickerQueue.length) return;
     const cur = _tickerQueue[_tickerIdx];
     if (cur && cur.kind === "market") {
       _marketTieIdx = (Math.max(0, Math.floor(Number(_marketTieIdx) || 0)) + 1) % 1000000000;
       rebuildTickerQueue({ nowMs: t });
     }
     _tickerIdx = (_tickerIdx + 1) % _tickerQueue.length;
-    _tickerProgress = 0;
     _tickerPassStart = t;
+    _tickerElapsed = 0;
+    _tickerProgress = 0;
+    tickerRefreshCurW();
     renderTickerDom();
   }
+  // v389: continuous scroll — the next message becomes "leading" the moment its head reaches the right edge,
+  // i.e. after the leading text (+48px gap) has scrolled by; the previous message keeps sliding out on the left.
   function tickerTick(nowMs) {
     const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
-    if (!_tickerPassStart) _tickerPassStart = now;
+    if (!_tickerPassStart) { _tickerPassStart = now; tickerRefreshCurW(); }
     let elapsed = now - _tickerPassStart;
     if (elapsed < 0) { _tickerPassStart = now; elapsed = 0; }
-    if (elapsed >= TICKER_PASS_MS) {
-      const passes = Math.min(5000, Math.floor(elapsed / TICKER_PASS_MS));
-      for (let i = 0; i < passes; i++) {
-        _tickerPassStart += TICKER_PASS_MS;
-        tickerAdvance(_tickerPassStart);
-      }
-      elapsed = now - _tickerPassStart;
+    let guard = 0;
+    while (guard++ < 500) {
+      const dur = (_tickerPassDur > 0) ? _tickerPassDur : tickerPassDurForWidth(_tickerCurW);
+      if (elapsed < dur) break;
+      elapsed -= dur;
+      _tickerPassStart += dur;
+      tickerAdvance(_tickerPassStart);
     }
-    _tickerProgress = Math.max(0, Math.min(1, elapsed / TICKER_PASS_MS));
+    _tickerElapsed = Math.max(0, elapsed);
+    _tickerPassDur = Math.max(1, tickerPassDurForWidth(_tickerCurW));
+    _tickerProgress = Math.max(0, Math.min(1, _tickerElapsed / _tickerPassDur));
     renderTickerDom();
     return _tickerProgress;
+  }
+  function _tickerDomPrevEls() {
+    if (_tickerPrevEls) return _tickerPrevEls;
+    _tickerPrevEls = [];
+    try {
+      const bar = document.getElementById("tickerBar");
+      if (!bar || typeof document.createElement !== "function" || typeof bar.appendChild !== "function") return _tickerPrevEls;
+      for (let i = 0; i < TICKER_PREV_SLOTS; i++) {
+        const el = document.createElement("span");
+        el.className = "tickerPrev";
+        if (el.setAttribute) el.setAttribute("aria-hidden", "true");
+        el.style.cssText = "position:absolute;left:0;top:50%;white-space:nowrap;will-change:transform;pointer-events:none;font-weight:800;line-height:1;display:none;";
+        bar.appendChild(el);
+        _tickerPrevEls.push(el);
+      }
+    } catch (e) {}
+    return _tickerPrevEls;
   }
   function renderTickerDom() {
     try {
       const bar = document.getElementById("tickerBar");
       const txt = document.getElementById("tickerBarText");
       if (!bar || !txt) return;
-      const item = tickerCurrentItem();
-      const s = item ? String(item.text || "") : tickerInquiryText();
+      if (!_tickerMeasureSpan) { const ms = document.getElementById("tickerMeasure"); if (ms) _tickerMeasureSpan = ms; }
+      const cur = tickerCurrentItem();
+      const curKind = cur ? cur.kind : "inquiry";
+      const s = cur ? String(cur.text || "") : tickerInquiryText();
       if (txt.textContent !== s) txt.textContent = s;
+      // v389: per-type palette on the bar (CSS transition eases bg / border-color / color changes)
+      const pal = tickerPalette(curKind);
+      if (_tickerDomKind !== curKind) {
+        _tickerDomKind = curKind;
+        if (bar.style) { bar.style.background = pal.bg; bar.style.borderColor = pal.border; bar.style.color = pal.text; }
+      }
+      if (txt.style) txt.style.color = pal.text;
       const bw = (typeof bar.clientWidth === "number") ? bar.clientWidth : 0;
-      const tw = (typeof txt.scrollWidth === "number") ? txt.scrollWidth : 0;
-      if (bw > 0) {
-        const x = bw - _tickerProgress * (bw + tw);
-        if (txt.style) txt.style.transform = `translateY(-50%) translateX(${x.toFixed(1)}px)`;
+      if (bw <= 0) return; // title screen hidden — the in-game canvas strip renders the same train
+      const v = TICKER_SPEED_PX_S / 1000;
+      const hCur = bw - _tickerElapsed * v; // head x of the leading item (px, relative to bar left)
+      if (typeof txt.scrollWidth === "number" && txt.scrollWidth > 0) {
+        _tickerCurW = txt.scrollWidth; _tickerPassDur = tickerPassDurForWidth(_tickerCurW);
+      }
+      if (txt.style) txt.style.transform = `translateY(-50%) translateX(${hCur.toFixed(1)}px)`;
+      // v389: previous messages train behind on the left, separated by TICKER_GAP (48px)
+      const prevEls = _tickerDomPrevEls();
+      let off = hCur;
+      for (let k = 0; k < prevEls.length; k++) {
+        const it = tickerItemAtOffset(-1 - k);
+        const el = prevEls[k];
+        if (!it) { if (el.style) el.style.display = "none"; continue; }
+        const t = String(it.text || "");
+        if (el.textContent !== t) el.textContent = t;
+        if (el.style) { el.style.display = "block"; el.style.color = tickerPalette(it.kind).text; }
+        const w = (el.scrollWidth > 0) ? el.scrollWidth : tickerMeasureWidth(t);
+        off -= (w + TICKER_GAP);
+        if (off + w <= 0) { if (el.style) el.style.display = "none"; break; }
+        if (el.style) el.style.transform = `translateY(-50%) translateX(${off.toFixed(1)}px)`;
       }
     } catch (e) {}
   }
@@ -11470,34 +11605,58 @@
     try {
       const item = tickerCurrentItem();
       if (!item || !g) return;
-      const text = String(item.text || "");
       const tw = Math.min(250, Math.round(vw * 0.66));
       const th = TICKER_CANVAS_H;
       const tx = 8;
       const ty = vh - TICKER_CANVAS_BOTTOM - th;
+      const curPal = tickerPalette(item.kind);
       g.save();
       g.beginPath();
       if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
-      g.fillStyle = "rgba(56,38,8,0.88)";
+      g.fillStyle = curPal.bg;
       g.fill();
       g.save();
       g.beginPath();
       if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
       g.clip();
-      g.font = `800 9.5px "Noto Sans KR", sans-serif`;
+      g.font = TICKER_FONT;
       g.textAlign = "left";
       g.textBaseline = "middle";
-      const textW = (typeof g.measureText === "function") ? g.measureText(text).width : (text.length * 9);
-      const x = tx + (tw - _tickerProgress * (tw + textW));
-      g.lineWidth = 2.2;
-      g.strokeStyle = "rgba(0,0,0,0.85)";
-      g.strokeText(text, x, ty + th / 2 + 0.5);
-      g.fillStyle = "#ffdc7d";
-      g.fillText(text, x, ty + th / 2 + 0.5);
+      const measure = (t) => {
+        try {
+          const mw = (typeof g.measureText === "function") ? (g.measureText(t).width || 0) : 0;
+          return (mw > 0) ? mw : tickerMeasureWidth(t);
+        } catch (e) { return tickerMeasureWidth(t); }
+      };
+      const v = TICKER_SPEED_PX_S / 1000;
+      const hCur = tw - _tickerElapsed * v;
+      const curText = String(item.text || "");
+      const curW = measure(curText);
+      if (curW > 0) { _tickerCurW = Math.ceil(curW); _tickerPassDur = tickerPassDurForWidth(_tickerCurW); }
+      const drawOne = (it, x) => {
+        const t = String(it.text || "");
+        g.lineWidth = 2.2;
+        g.strokeStyle = "rgba(0,0,0,0.85)";
+        g.strokeText(t, tx + x, ty + th / 2 + 0.5);
+        g.fillStyle = tickerPalette(it.kind).text;
+        g.fillText(t, tx + x, ty + th / 2 + 0.5);
+      };
+      drawOne(item, hCur);
+      // v389: train — previous messages slide out on the left, 48px behind each other (no blank time)
+      let x = hCur;
+      for (let k = 1; k <= TICKER_PREV_SLOTS; k++) {
+        const it = tickerItemAtOffset(-k);
+        if (!it) break;
+        const t = String(it.text || "");
+        const w = measure(t);
+        x -= (w + TICKER_GAP);
+        if (x + w <= 0) break;
+        drawOne(it, x);
+      }
       g.restore();
       g.beginPath();
       if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
-      g.strokeStyle = "#f5bd4f";
+      g.strokeStyle = curPal.border;
       g.lineWidth = 1;
       g.stroke();
       g.restore();
@@ -11738,6 +11897,7 @@
   }
   window.__ws387 = {
     TICKER_COST, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
+    TICKER_SPEED_PX_S, TICKER_GAP, TICKER_FONT, TICKER_PALETTE, TICKER_PREV_SLOTS, tickerPalette, tickerMeasureWidth, tickerEstimateWidth, tickerPassDurForWidth, tickerItemAtOffset, tickerRefreshCurW,
     TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
     tickerComma, tickerKindLabel, tickerShoutText, tickerInquiryText, tickerMarketText, isSafeAdUrl,
     tickerNormalizeShouts, tickerCountActiveShouts, tickerNormalizeListings, tickerNormalizeAds,
@@ -11746,7 +11906,7 @@
     tickerAdvance, tickerTick, tickerCurrentItem, renderTickerDom, applyTickerQueue, rebuildTickerQueue,
     openTickerPostModal, closeTickerPostModal, updateTickerStaticTexts, applyTickerLang, updateTickerSlotsUI,
     syncTickerShouts, syncTickerMarket, syncTickerAds,
-    getState: () => ({ queue: _tickerQueue.map(q => ({ kind: q.kind, text: q.text, url: q.url || "", tieCount: q.tieCount || 0 })), idx: _tickerIdx, progress: _tickerProgress, tieIdx: _marketTieIdx, activeCount: _tickerActiveCount, shouts: _tickerShouts.slice(), listings: _tickerListings.slice(), ads: _tickerAds.slice() }),
+    getState: () => ({ queue: _tickerQueue.map(q => ({ kind: q.kind, text: q.text, url: q.url || "", tieCount: q.tieCount || 0 })), idx: _tickerIdx, progress: _tickerProgress, elapsed: _tickerElapsed, passDur: _tickerPassDur, curW: _tickerCurW, tieIdx: _marketTieIdx, activeCount: _tickerActiveCount, shouts: _tickerShouts.slice(), listings: _tickerListings.slice(), ads: _tickerAds.slice() }),
     setTieIdx: (n) => { _marketTieIdx = Math.max(0, Math.floor(Number(n) || 0)); },
     setShoutsForTest: (arr) => { _tickerShouts = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
     setListingsForTest: (arr) => { _tickerListings = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
