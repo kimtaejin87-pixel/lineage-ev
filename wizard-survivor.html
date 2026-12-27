@@ -1608,6 +1608,7 @@
         <input class="pin-input" id="playerPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="개인 저장 PIN (4자리)" autocomplete="off" />
         <button class="load-pin-btn" id="loadSaveBtn" type="button">불러오기</button>
       </div>
+      <div id="pinOwnerNotice" style="display:none;width:100%;max-width:240px;margin:-4px 0 8px;padding:5px 8px;border-radius:8px;border:1px solid rgba(248,113,113,0.55);background:rgba(127,29,29,0.42);color:#fecaca;font-size:10px;font-weight:800;line-height:1.4;text-align:center;box-sizing:border-box;"></div>
       <div id="resumeBar" style="display:none;width:100%;gap:6px;margin-bottom:6px;align-items:stretch;">
         <button id="resumeRunBtn" type="button" style="flex:1;min-width:0;padding:10px 8px;border-radius:10px;border:1.5px solid #e2b96f;background:linear-gradient(180deg,#3d2f18,#241b0d);color:#fef3c7;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔄 이어하기</button>
         <button id="discardResumeBtn" type="button" aria-label="이어하기 삭제" style="flex:0 0 34px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#94a3b8;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
@@ -2498,7 +2499,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 363;
+  const APP_VER = 364;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3231,6 +3232,11 @@
     const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "";
     if (!nick || typeof meta !== "object" || !meta) return;
     const key = typeof safeNickKey === "function" ? safeNickKey(nick) : encodeURIComponent(nick).replace(/%/g, "_");
+    // v364: 닉네임 소유권(PIN) 확인 실패 시 랭킹(skin_ranks·power_ranks) 덮어쓰기 생략 — 조용히 스킵
+    try {
+      const own = await verifyNickOwnership(nick);
+      if (!own || !own.ok) return;
+    } catch (e) { return; }
     const colInfo = calcCollectionInfo();
     _lastColRankSig = `${colInfo.skins}_${colInfo.cats}_${colInfo.catItems}`;
     if (colInfo.score > 0 && nick !== "요로시쿠") {
@@ -4507,6 +4513,7 @@
   let _lastShelterSnapSig = "";
   let _lastShelterSnapAt = 0;
   let _shelterSnapTimer = 0;
+  let _shelterSnapSeq = 0;
   function _shelterSnapNick() {
     const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
     if (!nick || nick === "익명" || nick.toLowerCase() === "guest") return "";
@@ -4536,13 +4543,25 @@
     if (_shelterSnapTimer) { clearTimeout(_shelterSnapTimer); _shelterSnapTimer = 0; }
     _lastShelterSnapSig = sig;
     _lastShelterSnapAt = now;
-    try {
-      fetch(`${FB_SHELTERS_BASE}/${key}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.assign({}, payload, { ts: Date.now() })),
-      }).catch(() => {});
-    } catch (e) {}
+    const snapSeq = ++_shelterSnapSeq;
+    // v364: 닉네임 소유권(PIN) 확인 후에만 공개 방 스냅샷 PUT — 실패 시 조용히 생략(다른 집사 방 덮어쓰기 방지)
+    (async () => {
+      try {
+        const own = await verifyNickOwnership(nick);
+        if (!own || !own.ok) {
+          if (snapSeq === _shelterSnapSeq && _lastShelterSnapSig === sig) _lastShelterSnapSig = "";
+          return;
+        }
+        if (snapSeq !== _shelterSnapSeq) return; // 더 최신 스냅샷이 예약됨
+        await fetch(`${FB_SHELTERS_BASE}/${key}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({}, payload, { ts: Date.now() })),
+        }).catch(() => {});
+      } catch (e) {
+        if (snapSeq === _shelterSnapSeq && _lastShelterSnapSig === sig) _lastShelterSnapSig = "";
+      }
+    })();
     return true;
   }
   let _mailChecking = false;
@@ -4615,6 +4634,76 @@
     let h = 2166136261;
     for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(16);
+  }
+  // === v364: 닉네임 소유권(PIN) 확인 — 거래소 정산·등록·구매 / 랭킹·고양이방 덮어쓰기 방지 ===
+  const NICK_OWNER_CACHE_MS = 5 * 60 * 1000;
+  const NICK_OWNER_GUARD_TOAST = "이미 등록된 닉네임이에요! 본인 PIN 4자리를 입력해야 정산받을 수 있어요.";
+  const _nickOwnershipCache = new Map(); // key: `${safeNickKey(nick)}|${pinHash || "*"}` -> { ok, hasCloudPin, exp }
+  async function verifyNickOwnership(nick, opts) {
+    const options = (opts && typeof opts === "object") ? opts : {};
+    const strict = !!options.strict;
+    const name = String(nick || "").trim();
+    if (!name) return { ok: false, reason: "no_nick", hasCloudPin: false };
+    const key = typeof safeNickKey === "function" ? safeNickKey(name) : encodeURIComponent(name.toLowerCase()).replace(/%/g, "_").slice(0, 48);
+    const pin = (typeof getPlayerPin === "function") ? getPlayerPin() : "";
+    const hasPin = pin.length === 4;
+    const pinHash = hasPin ? await hashPin(name, pin) : "";
+    const now = Date.now();
+    // 1) 5분 캐시(성공만 저장) — key: 닉네임키|PIN해시, PIN 없이 통과한 닉네임은 닉네임키|*
+    const cacheKeys = [`${key}|${pinHash || "*"}`];
+    if (hasPin) cacheKeys.push(`${key}|*`);
+    for (const ck of cacheKeys) {
+      const hit = _nickOwnershipCache.get(ck);
+      if (hit && hit.exp > now) return { ok: hit.ok, hasCloudPin: hit.hasCloudPin, cached: true };
+    }
+    if (_nickOwnershipCache.size > 60) {
+      for (const [ck, v] of _nickOwnershipCache) { if (!v || v.exp <= now) _nickOwnershipCache.delete(ck); }
+    }
+    const remember = (ok, hasCloudPin, wildcard) => {
+      const exp = Date.now() + NICK_OWNER_CACHE_MS;
+      const entry = { ok, hasCloudPin, exp };
+      if (wildcard) _nickOwnershipCache.set(`${key}|*`, entry);
+      if (hasPin) _nickOwnershipCache.set(`${key}|${pinHash}`, entry);
+    };
+    try {
+      const res = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
+      if (!res || !res.ok) throw new Error("http " + (res ? res.status : "0"));
+      const data = await res.json();
+      // Case A: /saves/{key} 없음(또는 pinHash 없는 옛 저장) → PIN 잠금 없음 · 기존 캐주얼 플레이어 허용
+      if (!data || typeof data !== "object" || !data.pinHash) {
+        remember(true, false, true);
+        return { ok: true, hasCloudPin: false };
+      }
+      // Case B: 클라우드 PIN 존재 → 로컬 PIN 4자리 해시 일치 확인
+      if (!hasPin) return { ok: false, reason: "pin_required", hasCloudPin: true };
+      if (data.pinHash !== pinHash) return { ok: false, reason: "pin_mismatch", hasCloudPin: true };
+      remember(true, true, false);
+      return { ok: true, hasCloudPin: true };
+    } catch (e) {
+      // 네트워크 실패: 거래소(strict)는 차단 · 백그라운드(랭킹·고양이방)는 조용히 스킵
+      return { ok: false, reason: "network", networkError: true, silent: !strict, hasCloudPin: false };
+    }
+  }
+  function showNickOwnerNotice(reason) {
+    const el = document.getElementById("pinOwnerNotice");
+    if (!el) return;
+    const msg = reason === "pin_mismatch"
+      ? "⚠️ 이 닉네임은 이미 다른 PIN으로 등록되어 있어요. 본인 PIN 4자리를 입력해 주세요."
+      : reason === "pin_required"
+      ? "⚠️ 이 닉네임은 PIN으로 보호 중이에요. 본인 PIN 4자리를 입력해 주세요."
+      : reason === "network"
+      ? "⚠️ 닉네임 확인에 실패했어요. 잠시 후 다시 시도해 주세요."
+      : "⚠️ 닉네임 소유 확인이 필요해요.";
+    el.textContent = msg;
+    el.style.display = "block";
+    try {
+      const inp = document.getElementById("playerPinInput");
+      if (inp && reason !== "network") inp.focus();
+    } catch (e) {}
+  }
+  function hideNickOwnerNotice() {
+    const el = document.getElementById("pinOwnerNotice");
+    if (el) el.style.display = "none";
   }
   async function pushMetaToCloud() {
     if (typeof syncShelterSnapshot === "function") syncShelterSnapshot();
@@ -11806,6 +11895,9 @@
     _marketBusy = true;
     let gotTotal = 0, gotCount = 0;
     try {
+      const own = await verifyNickOwnership(me, { strict: true });
+      if (!own || !own.ok) { showNickOwnerNotice(own && own.reason); showToast(NICK_OWNER_GUARD_TOAST); return; }
+      hideNickOwnerNotice();
       await refreshMarketPayouts();
       const keys = Object.keys(window._marketPayouts || {});
       for (const k of keys) {
@@ -11842,6 +11934,9 @@
     if (!me) { showToast("닉네임을 입력해야 매물을 등록할 수 있어요!"); return false; }
     price = Math.floor(Number(price) || 0);
     if (!Number.isFinite(price) || price < 1000) { showToast("최소 가격은 1,000G예요!"); return false; }
+    const own = await verifyNickOwnership(me, { strict: true });
+    if (!own || !own.ok) { showNickOwnerNotice(own && own.reason); showToast(NICK_OWNER_GUARD_TOAST); return false; }
+    hideNickOwnerNotice();
     if (kind === "skin") {
       // v349: 유료 스킨만 거래 — 기본 스킨(price 0)은 절대 등록 불가
       const skInfo = marketSkinFromKey(itemId);
@@ -11928,6 +12023,9 @@
     }
     _marketBusy = true;
     try {
+      const own = await verifyNickOwnership(me, { strict: true });
+      if (!own || !own.ok) { showNickOwnerNotice(own && own.reason); showToast(NICK_OWNER_GUARD_TOAST); return; }
+      hideNickOwnerNotice();
       const url = `${FB_MARKET_BASE}/listings/${encodeURIComponent(listing.key)}.json`;
       // 1) ETag 포함 조건부 GET
       const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
@@ -12603,6 +12701,7 @@
     get isVisiting() { return !!_shelterVisit; },
     openCatShelter, closeCatShelter, renderCatShelter, renderCatDex, renderCatItemDex, openCatPostcard,
     openMarket, closeMarket, renderMarket, refreshMarketListings, refreshMarketPayouts, marketCreateListing, marketBuyListing, marketCancelListing, claimAllMarketPayouts, updateMarketBadges,
+    verifyNickOwnership, showNickOwnerNotice, hideNickOwnerNotice,
     marketSkinFromKey, marketSkinOwned, renderMarketSellPanel,
     catSpriteUrl, catPostcardUrl, catItemSpriteUrl, catItemPostcardUrl,
     getState: () => ({ mode, strayCat, rareItem, gold: meta.gold, cats: meta.cats, catItems: meta.catItems, ownedSkins: meta.ownedSkins, equippedSkins: meta.equippedSkins, shelterLv: meta.shelterLv, churu: churuCount(), listings: window._marketListings || [], payouts: window._marketPayouts || {}, rankMode: window._rankMode, shelterLikes: window._shelterLikes || {} }),
