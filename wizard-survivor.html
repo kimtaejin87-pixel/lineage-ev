@@ -1745,7 +1745,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2209,7 +2209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 326;
+  const APP_VER = 327;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5234,8 +5234,8 @@
       id: "jackpot", name: "777", full: "1,000,000G!", prob: 1.00, col: "#facc15",
       img: "./assets/ws/slot/jackpot.jpg?v=325"
     },
-    kakao: {
-      id: "kakao", name: "카카오", full: "사탕 후원!", prob: 1.00, col: "#FEE500",
+    gold50: {
+      id: "gold50", name: "50만G", full: "500,000G 당첨!", prob: 1.00, col: "#facc15",
       img: "./assets/ws/slot/kakao.jpg?v=325"
     },
   };
@@ -5250,7 +5250,7 @@
     { id: "leg",     prob: 0.40  },
     { id: "myth",    prob: 0.05  },
     { id: "jackpot", prob: 1.00  },
-    { id: "kakao",   prob: 1.00  },
+    { id: "gold50",  prob: 1.00  },
   ];
   function rollSlotOutcome() {
     let r = Math.random() * 100;
@@ -5284,7 +5284,7 @@
     mode = "level";
     const outcome = forceId || rollSlotOutcome();
     const isWin = outcome !== "miss";
-    const isBigWin = ["hero", "leg", "myth", "jackpot", "kakao"].includes(outcome);
+    const isBigWin = ["hero", "leg", "myth", "jackpot", "gold50"].includes(outcome);
     const doFakeout = isWin && (forceFake || (isBigWin && Math.random() < 0.65));
     let r1, r2, r3, fakeR3 = null;
     if (isWin) {
@@ -5375,7 +5375,7 @@
         cab?.classList.add("jackpot");
         reels.forEach(el => { el?.classList.remove("reach-glow"); el?.classList.add("win-glow"); });
         if (banner) {
-          banner.textContent = outcome === "jackpot" ? "777 JACKPOT" : outcome === "myth" ? "MYTHIC" : outcome === "kakao" ? "SPECIAL" : (doFakeout ? "역전!" : "WIN");
+          banner.textContent = outcome === "jackpot" ? "777 JACKPOT" : outcome === "myth" ? "MYTHIC" : outcome === "gold50" ? "500,000G" : (doFakeout ? "역전!" : "WIN");
           banner.style.color = "#0f172a"; banner.style.background = sym.col; banner.style.borderColor = "#fff";
         }
         if (outcome === "book3") {
@@ -5410,11 +5410,15 @@
           }
           resTitle = "777 +1,000,000G";
           casinoSfx.jackpot(); shake = Math.max(shake, 22);
-        } else if (outcome === "kakao") {
-          resTitle = "100원 사탕 후원 당첨!";
-          casinoSfx.jackpot(); shake = Math.max(shake, 14);
+        } else if (outcome === "gold50") {
+          if (!TEST_CHEST_MODE) {
+            meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + 500000;
+            saveMetaLocal(); pushMetaToCloud();
+          }
+          resTitle = "500,000G 당첨!";
+          casinoSfx.jackpot(); shake = Math.max(shake, 16);
         }
-        triggerJuice(["leg", "myth", "jackpot"].includes(outcome) ? "bigwin" : "success", cab || document.querySelector("#slotCab"));
+        triggerJuice(["leg", "myth", "jackpot", "gold50"].includes(outcome) ? "bigwin" : "success", cab || document.querySelector("#slotCab"));
       }
 
       if (TEST_CHEST_MODE) {
@@ -5436,11 +5440,7 @@
       const act = document.getElementById("slotActions");
       if (!act) return;
       if (TEST_CHEST_MODE) {
-        const kakaoBtn = outcome === "kakao"
-          ? `<a href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" class="play-btn" style="display:block;width:100%;text-align:center;text-decoration:none;background:linear-gradient(180deg,#FEE500,#facc15);color:#3c1e1e;margin-bottom:6px;">🍬 100원 사탕 후원하기</a>`
-          : "";
         act.innerHTML = `
-          ${kakaoBtn}
           <button class="play-btn" id="slotSpinAgainBtn" type="button" style="width:100%;margin-bottom:6px;">🔁 다시 돌리기</button>
           <div style="display:flex;gap:6px;">
             <button class="ghost-btn" id="slotFakeTestBtn" type="button" style="flex:1;padding:7px 4px;font-size:10.5px;">⚡ 반전 보기</button>
@@ -5449,7 +5449,7 @@
         `;
         document.getElementById("slotSpinAgainBtn")?.addEventListener("click", () => openTreasureChest());
         document.getElementById("slotFakeTestBtn")?.addEventListener("click", () => {
-          const picks = ["jackpot", "myth", "leg", "kakao"];
+          const picks = ["jackpot", "myth", "leg", "gold50"];
           openTreasureChest(picks[Math.floor(Math.random() * picks.length)], true);
         });
         document.getElementById("slotBackBtn")?.addEventListener("click", () => {
@@ -5458,29 +5458,13 @@
         return;
       }
 
-      if (outcome === "kakao") {
-        act.innerHTML = `
-          <a id="slotKakaoGoBtn" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" class="play-btn" style="display:block;width:100%;text-align:center;text-decoration:none;background:linear-gradient(180deg,#FEE500,#facc15);color:#3c1e1e;margin-bottom:6px;">🍬 100원 사탕 후원하기</a>
-          <button class="ghost-btn" id="slotKakaoSkipBtn" type="button" style="width:100%;padding:9px;font-size:12px;">괜찮아요 (스킬북 1권)</button>
-        `;
-        const closeWithOneBook = () => {
-          pendingSkillBooks += 1;
-          lvScreen.classList.remove("open");
-          mode = "play"; syncHUD();
-          if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
-          else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
-        };
-        document.getElementById("slotKakaoGoBtn")?.addEventListener("click", () => setTimeout(closeWithOneBook, 80));
-        document.getElementById("slotKakaoSkipBtn")?.addEventListener("click", closeWithOneBook);
-      } else {
-        act.innerHTML = `<button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">확인</button>`;
-        document.getElementById("chestOkBtn")?.addEventListener("click", () => {
-          lvScreen.classList.remove("open");
-          mode = "play"; syncHUD();
-          if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
-          else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
-        });
-      }
+      act.innerHTML = `<button class="play-btn" id="chestOkBtn" type="button" style="width:100%;">확인</button>`;
+      document.getElementById("chestOkBtn")?.addEventListener("click", () => {
+        lvScreen.classList.remove("open");
+        mode = "play"; syncHUD();
+        if (pendingSkillBooks > 0) { pendingSkillBooks--; triggerUpgradeModal(true); }
+        else if (pendingLevelUps > 0) { pendingLevelUps--; triggerUpgradeModal(false); }
+      });
     };
 
     const stopReel = (idx, symId) => {
