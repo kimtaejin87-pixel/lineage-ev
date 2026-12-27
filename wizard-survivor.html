@@ -1614,7 +1614,7 @@
         </div>
       </div>
       <div class="title-logo" id="titleLogoTxt">마법사 서바이버</div>
-      <div id="livePlayersBox" style="font-size:10.5px;font-weight:800;color:#4ade80;margin:0 0 6px;min-height:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;">● 현재 플레이 중 0명</div>
+      <div id="livePlayersBox" style="font-size:10.5px;font-weight:800;color:#4ade80;margin:0 0 6px;min-height:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;">● 플레이중 0명 · 대기실 0명</div>
       <div class="char-grid" id="charGrid"></div>
       <input class="nick-input" id="playerNameInput" type="text" maxlength="10" placeholder="랭킹 닉네임 입력 (선택)" autocomplete="off" />
       <div class="pin-row">
@@ -2791,7 +2791,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 384;
+  const APP_VER = 385;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2934,11 +2934,11 @@
     const box = document.getElementById("livePlayersBox");
     if (!box) return;
     if (!active.length) {
-      box.innerHTML = `<span style="color:#94a3b8;">${T("● 현재 플레이 중 0명", "● 0 playing now")}</span>`;
+      box.innerHTML = `<span style="color:#94a3b8;">● ${lobbyHeaderText(0)}</span>`;
       return;
     }
     const arrow = window._liveExpanded ? "▴" : "▾";
-    const toggleBtn = `<button type="button" id="liveToggleBtn" style="font:inherit;background:rgba(20,83,45,0.75);border:1.5px solid #4ade80;color:#86efac;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation;">${T(`● 플레이 중 ${active.length}명 ${arrow}`, `● ${active.length} playing ${arrow}`)}</button>`;
+    const toggleBtn = `<button type="button" id="liveToggleBtn" style="font:inherit;background:rgba(20,83,45,0.75);border:1.5px solid #4ade80;color:#86efac;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation;">● ${lobbyHeaderText(active.length)} ${arrow}</button>`;
     if (!window._liveExpanded) {
       box.innerHTML = toggleBtn;
     } else {
@@ -3010,6 +3010,79 @@
   window.addEventListener("pagehide", clearLivePresence);
   setInterval(pushLiveHeartbeat, 8000);
   syncLivePlayers();
+
+  // === v385: 대기실(타이틀) 인원 표시 — /lobby_online/{sid}.json (15초 하트비트 · 45초 유효 · 닉네임/목록 없이 숫자만) ===
+  /* v385-lobby:start */
+  const FB_LOBBY_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/lobby_online";
+  const LOBBY_HB_MS = 15000;
+  const LOBBY_TTL_MS = 45000;
+  let lobbyActive = false;
+  window._lobbyCount = 0;
+  function isInLobbyNow() {
+    try {
+      if (typeof mode !== "undefined" && mode !== "title") return false;
+      if (typeof _enterLoadingActive !== "undefined" && _enterLoadingActive) return false;
+      const ts = document.getElementById("titleScreen");
+      return !!(ts && ts.classList && ts.classList.contains("open"));
+    } catch (e) { return false; }
+  }
+  function countLobbyOnline(data, nowMs) {
+    const now = (typeof nowMs === "number") ? nowMs : Date.now();
+    let n = 0;
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (v && typeof v === "object" && typeof v.ts === "number" && isFinite(v.ts) && (now - v.ts) < LOBBY_TTL_MS && (now - v.ts) > -LOBBY_TTL_MS) n++;
+      }
+    }
+    return n;
+  }
+  function lobbyHeaderText(activeCount) {
+    const ac = Math.max(0, Math.floor(Number(activeCount) || 0));
+    const lc = Math.max(0, Math.floor(Number(window._lobbyCount) || 0));
+    return T(`플레이중 ${ac}명 · 대기실 ${lc}명`, `Playing ${ac} · Lobby ${lc}`);
+  }
+  function leaveLobbyPresence() {
+    if (!lobbyActive) return;
+    lobbyActive = false;
+    try { fetch(`${FB_LOBBY_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
+  }
+  function applyLobbyOnlineData(data, nowMs) {
+    window._lobbyCount = countLobbyOnline(data, nowMs);
+    return window._lobbyCount;
+  }
+  async function syncLobbyOnline() {
+    try {
+      const res = await fetch(`${FB_LOBBY_BASE}.json`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      applyLobbyOnlineData(data, Date.now());
+      if (typeof renderLivePlayersBox === "function") renderLivePlayersBox();
+    } catch (e) {}
+  }
+  function lobbyHeartbeat() {
+    if (isInLobbyNow() && !(typeof document !== "undefined" && document.hidden)) {
+      lobbyActive = true;
+      try {
+        fetch(`${FB_LOBBY_BASE}/${LIVE_SID}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ts: Date.now() }),
+        }).catch(() => {});
+      } catch (e) {}
+      syncLobbyOnline();
+    } else {
+      leaveLobbyPresence();
+    }
+  }
+  setInterval(lobbyHeartbeat, LOBBY_HB_MS);
+  window.addEventListener("pagehide", leaveLobbyPresence);
+  window.addEventListener("beforeunload", leaveLobbyPresence);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) leaveLobbyPresence();
+    else lobbyHeartbeat();
+  });
+  /* v385-lobby:end */
   function updateWeeklyRankTitle() {
     const nowK = new Date(Date.now() + 9 * 3600 * 1000);
     const day = nowK.getUTCDay(); // 0=Sun .. 6=Sat
@@ -5805,6 +5878,7 @@
     ensureAudio();
     resetGame();
     mode = "play";
+    leaveLobbyPresence();
     document.getElementById("titleScreen").classList.remove("open");
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("levelScreen").classList.remove("open");
@@ -5838,6 +5912,7 @@
           document.getElementById("fabStack").classList.remove("show");
           document.getElementById("specBar").classList.remove("show");
           document.getElementById("titleScreen").classList.add("open");
+          lobbyHeartbeat();
           return;
         }
         selectedBoot = btn.dataset.boot;
@@ -7264,6 +7339,7 @@
   }
   function startGameWithLoading() {
     if (_enterLoadingActive) return;
+    leaveLobbyPresence();
     try { ensureAudio(); } catch (e) {}
     const scr = document.getElementById("enterLoadingScreen");
     const bar = document.getElementById("enterLoadingBar");
@@ -7390,6 +7466,7 @@
     runSlotHits = (s.slotHits && typeof s.slotHits === "object") ? Object.assign({}, s.slotHits) : {};
     lastDamageSource = typeof s.lastDamageSource === "string" ? s.lastDamageSource : "";
     invuln = 2.0;
+    leaveLobbyPresence();
     document.getElementById("titleScreen").classList.remove("open");
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("hud").style.display = "flex";
@@ -7421,6 +7498,7 @@
     document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("specScreen").classList.remove("open");
     document.getElementById("titleScreen").classList.add("open");
+    lobbyHeartbeat();
   });
   document.getElementById("soundBtn").addEventListener("click", () => {
     soundOn = !soundOn;
@@ -7450,6 +7528,7 @@
     document.getElementById("taliScreen").classList.remove("open");
     document.getElementById("specScreen").classList.remove("open");
     document.getElementById("titleScreen").classList.add("open");
+    lobbyHeartbeat();
   });
 
   function renderTalismanModal(resultText = "", resultColor = "#f6d365") {
@@ -13073,6 +13152,7 @@
 
   _bindLangToggle();
   applyLang();
+  try { lobbyHeartbeat(); } catch (e) {}
   requestAnimationFrame(loop);
   if (TEST_CHEST_MODE) {
     setTimeout(() => openTreasureChest(), 180);
