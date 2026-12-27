@@ -1360,6 +1360,7 @@
       <div style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
         <div class="timer-pill" id="timerTxt">00:00</div>
         <span id="runModeBadge" style="display:inline-flex;align-items:center;padding:2px 6px;border-radius:7px;border:1px solid #38bdf8;background:rgba(14,116,144,0.5);color:#bae6fd;font-size:9.5px;font-weight:900;white-space:nowrap;line-height:1.1;">일반</span>
+        <span id="weatherBadge" style="display:inline-flex;align-items:center;padding:2px 6px;border-radius:7px;border:1px solid #94a3b8;background:rgba(15,23,42,0.55);color:#e2e8f0;font-size:9.5px;font-weight:900;white-space:nowrap;line-height:1.1;">☀️ 맑음</span>
       </div>
       <div class="hud-right">
         <span class="kill-pill" id="goldTxt" style="color:#fde047;display:inline-flex;align-items:center;gap:3px;">
@@ -1757,7 +1758,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가<br>• 일반·랭크 모드 및 주간 랭킹 분리 (랭크: 장비·스킬트리·가호 미적용 · 골드 미드랍 · 1.5배속 고정)<br>• 주간 랭킹 보상 추가 (일반·랭크 각 1위 50장 · 2위 30장 · 3위 10장)<br>• 엽서 직소 퍼즐 입장료 무료 (0G)<br>• 스킨 선택창 확장(96vw·480px) · 카드 가독성 개선</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가<br>• 일반·랭크 모드 및 주간 랭킹 분리 (랭크: 장비·스킬트리·가호 미적용 · 골드 미드랍 · 1.5배속 고정)<br>• 주간 랭킹 보상 추가 (일반·랭크 각 1위 50장 · 2위 30장 · 3위 10장)<br>• 엽서 직소 퍼즐 입장료 무료 (0G)<br>• 스킨 선택창 확장(96vw·480px) · 카드 가독성 개선<br>• 판마다 랜덤 날씨 5종 추가 (맑음·흐림·가랑비·폭우·눈, 연출 전용)</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2232,7 +2233,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 339;
+  const APP_VER = 340;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4774,6 +4775,7 @@
   }
 
   function resetGame() {
+    rollRunWeather(); // v340: purely visual random weather per run (zero gameplay impact)
     elapsed = 0; maxHp = meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm")); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     runHitsTaken = 0; runMisses = 0; runBlocks = 0; runSlotSpins = 0; runSlotWins = 0; runSlotHits = {}; lastDamageSource = ""; runLogSent = false;
@@ -6363,6 +6365,7 @@
       const snap = {
         ts: Date.now(),
         runMode,
+        runWeather,
         elapsed, hp, maxHp, lv, exp, kills, runGold, talismanFrags,
         selectedCharId, selectedBoot, bossSpdBonus, bossMoveBonus, revivedUsed,
         bossIdx, bossKills, nextPatternAt, nextGoblinCheck, nextLaserAt, nextMageAt, lastStageIdx,
@@ -6418,6 +6421,7 @@
     window._rankBoard = isRankedRun() ? "ranked" : "normal";
     window._lastRanks = (window._weeklyRanks && window._weeklyRanks[window._rankBoard] && window._weeklyRanks[window._rankBoard].length) ? window._weeklyRanks[window._rankBoard] : loadRanks(window._rankBoard);
     resetGame();
+    if (s.runWeather && WEATHERS[s.runWeather]) setRunWeather(s.runWeather); // v340: restore saved weather; else keep the freshly rolled one
     elapsed = Number(s.elapsed) || 0;
     maxHp = Number(s.maxHp) || maxHp;
     hp = Math.max(1, Math.min(maxHp, Number(s.hp) || maxHp));
@@ -7902,6 +7906,151 @@
     return c;
   }
 
+  // === v340: Random visual-only weather (clear / cloudy / drizzle / storm / snow) — ZERO gameplay impact ===
+  const WEATHERS = {
+    clear:   { id: "clear",   name: "맑음",   icon: "☀️" },
+    cloudy:  { id: "cloudy",  name: "흐림",   icon: "☁️" },
+    drizzle: { id: "drizzle", name: "가랑비", icon: "🌦️" },
+    storm:   { id: "storm",   name: "폭우",   icon: "⛈️" },
+    snow:    { id: "snow",    name: "눈",     icon: "❄️" },
+  };
+  const WEATHER_IDS = ["clear", "cloudy", "drizzle", "storm", "snow"];
+  let runWeather = "clear";
+  let weatherParticles = [];
+  let weatherLastNow = 0;
+  let lightningTimer = 0;
+  let lightningFlash = 0;
+  let thunderTimer = 0;
+  function updateWeatherBadge() {
+    const el = document.getElementById("weatherBadge");
+    if (!el) return;
+    const w = WEATHERS[runWeather] || WEATHERS.clear;
+    el.textContent = `${w.icon} ${w.name}`;
+    el.style.borderColor = runWeather === "storm" ? "#93c5fd" : runWeather === "snow" ? "#bae6fd" : runWeather === "drizzle" ? "#7dd3fc" : "#94a3b8";
+  }
+  function setRunWeather(id) {
+    runWeather = WEATHERS[id] ? id : "clear";
+    weatherParticles = [];
+    weatherLastNow = 0;
+    lightningFlash = 0;
+    thunderTimer = 0;
+    lightningTimer = 0;
+    if (runWeather === "drizzle" || runWeather === "storm") {
+      const cnt = runWeather === "storm" ? 95 : 38;
+      for (let i = 0; i < cnt; i++) weatherParticles.push({ x: Math.random(), y: Math.random(), len: Math.random(), spd: Math.random() });
+      if (runWeather === "storm") lightningTimer = 7 + Math.random() * 9; // first flash in 7~16s
+    } else if (runWeather === "snow") {
+      for (let i = 0; i < 52; i++) weatherParticles.push({ x: Math.random(), y: Math.random(), r: Math.random(), spd: Math.random(), sway: Math.random() * Math.PI * 2, ph: 0.6 + Math.random() * 1.2 });
+    } else if (runWeather === "cloudy") {
+      for (let i = 0; i < 6; i++) weatherParticles.push({ x: Math.random(), y: Math.random() * 0.55, w: 0.25 + Math.random() * 0.35, spd: 0.008 + Math.random() * 0.012, a: 0.05 + Math.random() * 0.05 });
+    }
+    updateWeatherBadge();
+  }
+  function rollRunWeather() {
+    setRunWeather(WEATHER_IDS[Math.floor(Math.random() * WEATHER_IDS.length)]);
+  }
+  function sfxThunder() {
+    if (!soundOn) return;
+    // gentle low rolling thunder — soft volume, never harsh
+    darkNoise(1.1, 0.055, "lowpass", 190, 60, 0);
+    darkNoise(1.8, 0.032, "lowpass", 110, 45, 0.12);
+    darkTone(58, 1.4, "sine", 0.045, 34, 140, 0.02);
+  }
+  function drawWeather(now) {
+    if (mode === "title") return;
+    const w = runWeather;
+    if (!WEATHERS[w] || w === "clear") return;
+    const wt = now / 1000;
+    const wdt = weatherLastNow ? Math.min(0.1, Math.max(0, (now - weatherLastNow) / 1000)) : 0;
+    weatherLastNow = now;
+    ctx.save();
+    if (w === "cloudy") {
+      ctx.fillStyle = "rgba(15,23,42,0.14)";
+      ctx.fillRect(0, 0, VW, VH);
+      for (const p of weatherParticles) {
+        const x = (((p.x + wt * p.spd) % 1) * 1.3 - 0.15) * VW;
+        const y = p.y * VH;
+        const cw = p.w * VW, ch = cw * 0.42;
+        const grd = ctx.createRadialGradient(x, y, 0, x, y, cw * 0.62);
+        grd.addColorStop(0, `rgba(15,23,42,${p.a.toFixed(3)})`);
+        grd.addColorStop(1, "rgba(15,23,42,0)");
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.ellipse(x, y, cw, ch, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (w === "drizzle" || w === "storm") {
+      const storm = w === "storm";
+      ctx.fillStyle = storm ? "rgba(10,16,32,0.28)" : "rgba(15,23,42,0.10)";
+      ctx.fillRect(0, 0, VW, VH);
+      ctx.lineCap = "round";
+      ctx.lineWidth = storm ? 1.15 : 0.8;
+      ctx.strokeStyle = storm ? "rgba(191,219,254,0.42)" : "rgba(186,230,253,0.34)";
+      ctx.beginPath();
+      const fall = storm ? 1.45 : 0.85;
+      for (const p of weatherParticles) {
+        const prog = (p.y + wt * fall * (0.75 + p.spd * 0.5)) % 1;
+        const x = ((p.x + prog * 0.16) % 1) * VW;
+        const y = prog * VH;
+        const len = storm ? (16 + p.len * 22) : (8 + p.len * 11);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - len * 0.20, y - len);
+      }
+      ctx.stroke();
+      // occasional soft tiny ground splash ripples
+      const rippleN = storm ? 6 : 4;
+      const rippleSpd = storm ? 1.25 : 0.8;
+      for (let i = 0; i < rippleN; i++) {
+        const cyc = wt * rippleSpd + i * 0.37;
+        const ph = cyc % 1;
+        const cInt = Math.floor(cyc);
+        const rx = (0.08 + (Math.abs(Math.sin((i + 1) * 12.9898 + cInt * 78.233)) % 1) * 0.84) * VW;
+        const ry = (0.16 + (Math.abs(Math.sin((i + 1) * 39.346 + cInt * 11.135)) % 1) * 0.76) * VH;
+        const rr = 2 + ph * 9;
+        ctx.strokeStyle = `rgba(186,230,253,${((1 - ph) * (storm ? 0.30 : 0.26)).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, rr, rr * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (storm) {
+        if (mode === "play") {
+          if (lightningTimer > 0) lightningTimer -= wdt;
+          if (lightningTimer <= 0 && lightningFlash <= 0 && thunderTimer <= 0) {
+            lightningFlash = 0.26;                       // crisp flash (s)
+            thunderTimer = 0.30 + Math.random() * 0.40;  // delayed low rumble
+            lightningTimer = 7 + Math.random() * 9;      // next flash 7~16s later
+          }
+          if (thunderTimer > 0) {
+            thunderTimer -= wdt;
+            if (thunderTimer <= 0) { thunderTimer = 0; try { sfxThunder(); } catch (e) {} }
+          }
+        }
+        if (lightningFlash > 0) {
+          lightningFlash = Math.max(0, lightningFlash - wdt);
+          const fa = Math.min(0.34, lightningFlash * 1.5);
+          if (fa > 0.01) {
+            ctx.fillStyle = `rgba(219,234,254,${fa.toFixed(3)})`;
+            ctx.fillRect(0, 0, VW, VH);
+          }
+        }
+      }
+    } else if (w === "snow") {
+      ctx.fillStyle = "rgba(148,197,255,0.09)";
+      ctx.fillRect(0, 0, VW, VH);
+      ctx.fillStyle = "rgba(248,250,252,0.86)";
+      for (const p of weatherParticles) {
+        const prog = (p.y + wt * (0.035 + p.spd * 0.05)) % 1;
+        const sway = Math.sin(wt * 0.7 * p.ph + p.sway) * 0.035;
+        const x = ((((p.x + sway) % 1) + 1) % 1) * VW;
+        const y = prog * VH;
+        const s = 1.6 + p.r * 2.4;
+        ctx.fillRect(x, y, s, s);
+      }
+    }
+    ctx.restore();
+  }
+
   function draw(now) {
     ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
@@ -9044,6 +9193,8 @@
       ctx.fillStyle = _cg;
       ctx.fillRect(0, 0, VW, VH);
     }
+    // v340: Visual-only weather overlay (drawn beneath canvas HUD so minimap/TOP3/banners stay crisp)
+    try { drawWeather(now); } catch (e) {}
     // Tactical corner radar minimap (walls, player, mobs, bosses, golden goblin, rare drops)
     if (mode === "play" || mode === "pause") {
       // Dramatic Full-Screen Center Banner when Final Boss 데빌로드 spawns!
