@@ -1284,6 +1284,65 @@
   img[src*="assets/ws/equip/"], img[src*="assets/ws/boots/"], img[src*="assets/ws/slot/"], img[src*="assets/ws/blessing_"] { image-rendering: pixelated; }
   .slot-cell img.slot-ico { width: 52px; height: 52px; display: block; object-fit: cover; border-radius: 10px; border: 2px solid rgba(148,163,184,0.65); background: #0f1422; image-rendering: pixelated; box-shadow: 0 3px 5px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.16); }
   .slot-lbl { pointer-events: none; }
+
+  /* === v326: Tactile Touch Sparks & Success/Failure Visual Juice (crisp pixel, pure DOM/CSS) === */
+  .juice-layer { position: fixed; inset: 0; pointer-events: none; z-index: 99999; overflow: hidden; }
+  .juice-flash { position: fixed; inset: 0; pointer-events: none; z-index: 99998; opacity: 0; will-change: opacity; }
+  .juice-tap-ring {
+    position: fixed; width: 26px; height: 26px; box-sizing: border-box;
+    border: 2.5px solid #fde047; border-radius: 0;
+    box-shadow: 0 0 0 1.5px rgba(6,10,20,0.8), 0 0 10px rgba(253,224,71,0.65);
+    animation: juiceTapRing 280ms steps(5, end) forwards; will-change: transform, opacity;
+  }
+  .juice-px {
+    position: fixed; width: 4px; height: 4px; border-radius: 0;
+    box-shadow: 0 0 0 1.5px rgba(6,10,20,0.88);
+    animation: juiceSparkFly 280ms cubic-bezier(0.16, 0.84, 0.3, 1) forwards; will-change: transform, opacity;
+  }
+  .juice-ring {
+    position: fixed; width: 32px; height: 32px; box-sizing: border-box;
+    border: 3px solid #fde047; border-radius: 0;
+    box-shadow: 0 0 0 1.5px rgba(8,12,24,0.78), 0 0 14px rgba(253,224,71,0.6), inset 0 0 9px rgba(253,224,71,0.35);
+    animation: juiceRingOut var(--dur, 380ms) steps(7, end) forwards; will-change: transform, opacity;
+  }
+  .juice-star, .juice-diamond {
+    position: fixed; border-radius: 0;
+    animation: juiceStarBurst 520ms cubic-bezier(0.18, 0.86, 0.32, 1) forwards; will-change: transform, opacity;
+  }
+  .juice-diamond { width: 8px; height: 8px; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+  .juice-shard {
+    position: fixed; border-radius: 0;
+    animation: juiceShardFall 420ms cubic-bezier(0.3, 0.08, 0.7, 0.92) forwards; will-change: transform, opacity;
+  }
+  @keyframes juiceTapRing {
+    0%   { transform: scale(0.45); opacity: 0.95; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes juiceSparkFly {
+    0%   { transform: translate(0, 0) scale(1.15); opacity: 1; }
+    65%  { opacity: 1; }
+    100% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.2); opacity: 0; }
+  }
+  @keyframes juiceRingOut {
+    0%   { transform: scale(0.35); opacity: 1; }
+    70%  { opacity: 0.9; }
+    100% { transform: scale(var(--s, 7)); opacity: 0; }
+  }
+  @keyframes juiceStarBurst {
+    0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
+    18%  { transform: translate(calc(var(--dx, 0px) * 0.35), calc(var(--dy, 0px) * 0.35)) scale(1.25); opacity: 1; }
+    70%  { opacity: 1; }
+    100% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.35); opacity: 0; }
+  }
+  @keyframes juiceShardFall {
+    0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    28%  { transform: translate(calc(var(--dx, 0px) * 0.55), calc(var(--dy, 0px) * -0.35)) rotate(calc(var(--rot, 0deg) * 0.4)); opacity: 1; }
+    100% { transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg)) scale(0.82); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .juice-tap-ring, .juice-px, .juice-ring, .juice-star, .juice-diamond, .juice-shard { display: none !important; animation: none !important; }
+    .juice-flash { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1686,7 +1745,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2150,7 +2209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 325;
+  const APP_VER = 326;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3352,6 +3411,261 @@
     });
   })();
 
+  // === v326: Tactile Touch Sparks & Success/Failure Visual Juice (crisp pixel DOM/CSS + WebAudio) ===
+  function _juiceReduced() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  let _juiceLayerEl = null;
+  function _juiceLayer() {
+    if (_juiceLayerEl && _juiceLayerEl.isConnected) return _juiceLayerEl;
+    _juiceLayerEl = document.createElement("div");
+    _juiceLayerEl.className = "juice-layer";
+    _juiceLayerEl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(_juiceLayerEl);
+    return _juiceLayerEl;
+  }
+  function _juiceCenter(targetEl) {
+    const r = targetEl && targetEl.getBoundingClientRect ? targetEl.getBoundingClientRect() : null;
+    if (r && r.width > 0 && r.height > 0) {
+      return {
+        x: Math.max(0, Math.min(window.innerWidth, r.left + r.width / 2)),
+        y: Math.max(0, Math.min(window.innerHeight, r.top + r.height / 2)),
+        r,
+      };
+    }
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2, r: null };
+  }
+  function _juiceAnim(el, frames, opts) {
+    if (!el || typeof el.animate !== "function") return null;
+    try { return el.animate(frames, opts); } catch (e) { return null; }
+  }
+  function _juiceFlash(kind, x, y, peak, dur) {
+    const f = document.createElement("div");
+    f.className = "juice-flash";
+    f.style.background = kind === "crimson"
+      ? "radial-gradient(ellipse at 50% 50%, rgba(127,29,29,0) 26%, rgba(153,27,27,0.62) 70%, rgba(185,28,28,0.98) 100%)"
+      : `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, rgba(255,250,214,0.98) 0%, rgba(253,224,71,0.62) 38%, rgba(250,204,21,0.16) 76%, rgba(250,204,21,0) 100%)`;
+    document.body.appendChild(f);
+    const a = _juiceAnim(f, [{ opacity: peak }, { opacity: 0 }], { duration: dur, easing: "ease-out", fill: "both" });
+    if (a && a.finished && a.finished.catch) a.finished.catch(() => {});
+    setTimeout(() => f.remove(), dur + 60);
+  }
+  // 1) Crisp pixel-art tap / touch burst (5~7 tiny 4px pixel sparks + expanding pixel ring, 280ms)
+  function spawnPixelTap(x, y, col = "#fde047") {
+    if (_juiceReduced()) return;
+    const accent = col || "#fde047";
+    const layer = _juiceLayer();
+    const ring = document.createElement("div");
+    ring.className = "juice-tap-ring";
+    ring.style.left = (x - 13) + "px";
+    ring.style.top = (y - 13) + "px";
+    ring.style.borderColor = accent;
+    ring.style.boxShadow = `0 0 0 1.5px rgba(6,10,20,0.8), 0 0 10px ${accent}`;
+    layer.appendChild(ring);
+    setTimeout(() => ring.remove(), 330);
+    const n = 5 + Math.floor(Math.random() * 3); // 5~7
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      s.className = "juice-px";
+      s.style.left = (x - 2) + "px";
+      s.style.top = (y - 2) + "px";
+      s.style.background = i === 0 ? "#fffbe6" : (i % 2 ? accent : "#facc15");
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.6;
+      const dist = 15 + Math.random() * 15;
+      s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+      s.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
+      s.style.animationDelay = Math.round(Math.random() * 24) + "ms";
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), 330);
+    }
+  }
+  function _juiceRing(x, y, big, delayMs) {
+    const layer = _juiceLayer();
+    const ring = document.createElement("div");
+    ring.className = "juice-ring";
+    const sz = big ? 40 : 32;
+    ring.style.width = sz + "px";
+    ring.style.height = sz + "px";
+    ring.style.left = (x - sz / 2) + "px";
+    ring.style.top = (y - sz / 2) + "px";
+    ring.style.animationDelay = delayMs + "ms";
+    ring.style.setProperty("--s", big ? "11" : "7.5");
+    ring.style.setProperty("--dur", (big ? 520 : 380) + "ms");
+    if (delayMs > 0) ring.style.borderColor = "#fff7cc";
+    layer.appendChild(ring);
+    setTimeout(() => ring.remove(), (big ? 520 : 380) + delayMs + 80);
+  }
+  function _juiceBurst(x, y, big) {
+    const layer = _juiceLayer();
+    const n = big ? 26 : 14 + Math.floor(Math.random() * 5); // success 14~18 / bigwin 26
+    const palette = big
+      ? ["#fef08a", "#fde047", "#fbbf24", "#f59e0b", "#ffffff", "#fff7cc"]
+      : ["#fde047", "#facc15", "#fef08a", "#fff7cc", "#fbbf24"];
+    const baseDist = big ? 58 : 40;
+    const spread = big ? 58 : 34;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      const isDiamond = i % 3 === 2;
+      const sz = big ? 5 : 4;
+      const c = palette[i % palette.length];
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.45;
+      const dist = baseDist + Math.random() * spread;
+      s.className = isDiamond ? "juice-diamond" : "juice-star";
+      s.style.left = (x - (isDiamond ? 4 : sz / 2)) + "px";
+      s.style.top = (y - (isDiamond ? 4 : sz / 2)) + "px";
+      s.style.background = c;
+      if (!isDiamond) {
+        s.style.width = sz + "px";
+        s.style.height = sz + "px";
+        s.style.boxShadow = `0 -${sz}px 0 ${c}, 0 ${sz}px 0 ${c}, -${sz}px 0 0 ${c}, ${sz}px 0 0 ${c}`;
+      }
+      s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+      s.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
+      s.style.animationDelay = Math.round(Math.random() * (big ? 80 : 40)) + "ms";
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), big ? 660 : 600);
+    }
+  }
+  function _juiceShards(x, y) {
+    const layer = _juiceLayer();
+    const n = 10 + Math.floor(Math.random() * 5); // 10~14
+    const cols = ["#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#64748b", "#475569", "#94a3b8"];
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      s.className = "juice-shard";
+      const sz = Math.random() < 0.35 ? 6 : 5;
+      s.style.width = sz + "px";
+      s.style.height = sz + "px";
+      s.style.background = cols[i % cols.length];
+      s.style.boxShadow = "0 0 0 1.5px rgba(4,6,10,0.85)";
+      s.style.left = (x - sz / 2 + (Math.random() - 0.5) * 56) + "px";
+      s.style.top = (y - sz / 2 + (Math.random() - 0.5) * 24) + "px";
+      s.style.setProperty("--dx", ((Math.random() - 0.5) * 56).toFixed(1) + "px");
+      s.style.setProperty("--dy", (34 + Math.random() * 46).toFixed(1) + "px");
+      s.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 180) + "deg");
+      s.style.animationDelay = Math.round(Math.random() * 50) + "ms";
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), 540);
+    }
+  }
+  function _juicePop(el, big) {
+    if (!el) return;
+    if (big) {
+      _juiceAnim(el, [
+        { transform: "scale(1)" },
+        { transform: "scale(1.1) translateY(-2px)", offset: 0.36 },
+        { transform: "scale(0.985)", offset: 0.7 },
+        { transform: "scale(1)" },
+      ], { duration: 420, easing: "cubic-bezier(0.22, 1.4, 0.36, 1)" });
+    } else {
+      _juiceAnim(el, [
+        { transform: "scale(1)" },
+        { transform: "scale(1.07)", offset: 0.38 },
+        { transform: "scale(0.985)", offset: 0.7 },
+        { transform: "scale(1)" },
+      ], { duration: 300, easing: "cubic-bezier(0.22, 1.3, 0.4, 1)" });
+    }
+  }
+  function _juiceShake(el) {
+    if (!el) return;
+    _juiceAnim(el, [
+      { transform: "translateX(0)" },
+      { transform: "translateX(-6px)", offset: 0.12 },
+      { transform: "translateX(6px)", offset: 0.27 },
+      { transform: "translateX(-4.5px)", offset: 0.44 },
+      { transform: "translateX(4.5px)", offset: 0.6 },
+      { transform: "translateX(-2.5px)", offset: 0.76 },
+      { transform: "translateX(1.5px)", offset: 0.9 },
+      { transform: "translateX(0)" },
+    ], { duration: 280, easing: "linear" });
+  }
+  function _juiceCameraShake() {
+    const frames = [
+      { transform: "translate(0px, 0px)" },
+      { transform: "translate(-3px, 2px)", offset: 0.15 },
+      { transform: "translate(3px, -2px)", offset: 0.32 },
+      { transform: "translate(-2.5px, -1.5px)", offset: 0.5 },
+      { transform: "translate(2px, 1.5px)", offset: 0.68 },
+      { transform: "translate(-1.2px, 0.8px)", offset: 0.85 },
+      { transform: "translate(0px, 0px)" },
+    ];
+    const opts = { duration: 220, easing: "linear" };
+    _juiceAnim(document.getElementById("app"), frames, opts);
+    _juiceAnim(_juiceLayer(), frames, opts);
+  }
+  function sfxUiSuccess() {
+    if (!soundOn) return;
+    if (!_uiSfxGate("juiceSuccess", 110)) return;
+    // warm bright gold arpeggio (D5-G5-B5-D6) laid softly over the existing SFX
+    [587.33, 783.99, 987.77, 1174.66].forEach((f, i) => _tone(f, 0.22, "triangle", 0.055, i * 0.055));
+    _tone(293.66, 0.26, "sine", 0.04, 0);
+  }
+  function sfxUiBigWin() {
+    if (!soundOn) return;
+    if (!_uiSfxGate("juiceBigWin", 160)) return;
+    // deeper warm triumph chime: low sine bed + glittering high sines layered gently
+    const seq = [392.0, 523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+    seq.forEach((f, i) => _tone(f, 0.34, "triangle", 0.07, 0.02 + i * 0.065));
+    seq.forEach((f, i) => _tone(f * 2, 0.22, "sine", 0.026, 0.03 + i * 0.065));
+    _tone(196.0, 0.72, "sine", 0.055, 0);
+    _tone(261.63, 0.72, "triangle", 0.04, 0.02);
+  }
+  function sfxUiFail() {
+    if (!soundOn) return;
+    if (!_uiSfxGate("juiceFail", 120)) return;
+    // low hollow defeat thud: falling sine + soft low-passed dust puff
+    darkTone(146.83, 0.32, "sine", 0.09, 55, 240);
+    darkTone(110.0, 0.26, "triangle", 0.05, 48, 200, 0.02);
+    darkNoise(0.2, 0.045, "lowpass", 260, 70);
+  }
+  // 2) Unified dramatic juice: "success" | "bigwin" | "fail"
+  function triggerJuice(kind, targetEl = null) {
+    const tc = _juiceCenter(targetEl);
+    const reduced = _juiceReduced();
+    if (kind === "fail") {
+      if (!reduced) {
+        _juiceShake(targetEl);
+        _juiceFlash("crimson", tc.x, tc.y, 0.24, 260);
+        const startY = tc.y + (tc.r ? Math.min(24, tc.r.height * 0.25) : 0);
+        _juiceShards(tc.x, startY);
+      }
+      sfxUiFail();
+      return;
+    }
+    const big = kind === "bigwin";
+    if (!reduced) {
+      _juicePop(targetEl, big);
+      _juiceFlash("warm", tc.x, tc.y, big ? 0.28 : 0.22, big ? 290 : 220);
+      _juiceRing(tc.x, tc.y, big, 0);
+      _juiceRing(tc.x, tc.y, big, big ? 110 : 70);
+      if (big) _juiceCameraShake();
+      _juiceBurst(tc.x, tc.y, big);
+    }
+    if (big) sfxUiBigWin(); else sfxUiSuccess();
+  }
+  // Tactile tap sparks on UI buttons/cards/tabs/modal actions only (canvas joystick untouched)
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const el = e.target instanceof Element
+      ? e.target.closest("button, .choice-card, .eq-slot, .eq-item, [role='button'], .bless-stone-btn, .tali-card, .slot-cab")
+      : null;
+    if (!el || el.disabled) return;
+    if (el.closest("canvas") || el.closest("#game")) return;
+    if (typeof joy !== "undefined" && joy && joy.active) return;
+    const x = e.clientX, y = e.clientY;
+    if (!(x > 0 && y > 0)) return;
+    let col = "#fde047";
+    try {
+      const bc = getComputedStyle(el).borderTopColor || "";
+      const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(bc);
+      if (m && (m[4] === undefined || parseFloat(m[4]) > 0.35)) {
+        const lum = (+m[1] * 0.3 + +m[2] * 0.59 + +m[3] * 0.11) / 255;
+        if (lum > 0.12) col = `rgb(${m[1]}, ${m[2]}, ${m[3]})`;
+      }
+    } catch (err) {}
+    spawnPixelTap(x, y, col);
+  }, { passive: true });
+
   // Game state
   let mode = "title"; // title | play | level | pause | result
   let elapsed = 0;
@@ -3911,6 +4225,7 @@
             pushMetaToCloud();
             renderEquipModal(`<span style="color:${nextT.color};font-size:11px;">🎉 합성 대성공!! [${nextT.name}] ${sel.slot.name} 획득!</span>`);
             openSynthPopup(`합성 성공!! (1 / 1)`, `<span style="padding:5px 8px;border-radius:8px;border:1.5px solid ${nextT.color};background:rgba(15,23,42,0.95);font-size:12px;font-weight:900;color:${nextT.color};">${sel.slot.ico} [${nextT.name}] ${sel.slot.name}</span>`);
+            triggerJuice(sel.tier + 1 >= 4 ? "bigwin" : "success", document.querySelector("#synthResScreen .res-card"));
           } else {
             meta.inv[sel.key] -= 1;
             sfx.taliFail();
@@ -3918,6 +4233,7 @@
             pushMetaToCloud();
             renderEquipModal(`<span style="color:#fca5a5;">💥 합성 실패 (1개 소모 · ${meta.inv[sel.key]}개 유지)</span>`);
             openSynthPopup(`합성 실패 (0 / 1)`, `<span style="font-size:12px;font-weight:800;color:#fca5a5;">1개 소모 · ${meta.inv[sel.key]}개 유지</span>`);
+            triggerJuice("fail", document.querySelector("#synthResScreen .res-card"));
           }
         });
       }
@@ -4046,6 +4362,8 @@
       ? gList.map(x => x.badge).join("")
       : `<span style="font-size:12px;font-weight:800;color:#fca5a5;">아쉽지만 다음 기회에!</span>`;
     openSynthPopup(popSummary, popHtml);
+    const maxGainedTier = gList.length ? gList[0].tier : -1;
+    triggerJuice(wins > 0 ? (maxGainedTier >= 4 ? "bigwin" : "success") : "fail", document.querySelector("#synthResScreen .res-card"));
   });
   loadMetaLocal();
   let invuln = 0;
@@ -5049,6 +5367,7 @@
         resCol = "#94a3b8";
         chipTxt = "꽝";
         casinoSfx.miss();
+        triggerJuice("fail", cab || document.querySelector("#slotCab"));
       } else {
         const sym = SLOT_SYMS[outcome];
         resCol = sym.col;
@@ -5095,6 +5414,7 @@
           resTitle = "100원 사탕 후원 당첨!";
           casinoSfx.jackpot(); shake = Math.max(shake, 14);
         }
+        triggerJuice(["leg", "myth", "jackpot"].includes(outcome) ? "bigwin" : "success", cab || document.querySelector("#slotCab"));
       }
 
       if (TEST_CHEST_MODE) {
@@ -5865,11 +6185,15 @@
           sfx.taliOk();
           syncHUD();
           renderTalismanModal(`성공! ${meta.name} ${taliLv[id]}단 달성`, "#4ade80");
+          const cardNow = document.querySelector(`#taliGrid .tali-btn[data-tid="${id}"]`)?.closest(".tali-card") || document.querySelector("#taliScreen .res-card");
+          triggerJuice(taliLv[id] >= 20 ? "bigwin" : "success", cardNow);
         } else {
           taliFail[id] = tFail(id) + 1;
           sfx.taliFail();
           syncHUD();
           renderTalismanModal(`실패... 보정 +${taliFail[id]}% 누적 (${meta.name} ${cur}단)`, "#ff6b6b");
+          const cardNow = document.querySelector(`#taliGrid .tali-btn[data-tid="${id}"]`)?.closest(".tali-card") || document.querySelector("#taliScreen .res-card");
+          triggerJuice("fail", cardNow);
         }
       });
     });
@@ -9061,6 +9385,7 @@
         pushMetaToCloud();
         renderBlessModal(`<span style="color:#fef08a;font-size:13px;">🎉 ${def.name} +${meta[def.lvKey]} 성공!!</span>`);
         if (sw) { void sw.offsetWidth; sw.classList.add("bless-win-pop"); }
+        triggerJuice(meta[def.lvKey] >= 10 ? "bigwin" : "success", sw || document.querySelector("#blessScreen .res-card"));
       } else {
         meta[def.failKey] = getBlessFail(key) + 1;
         if (typeof sfx !== "undefined" && sfx.taliFail) sfx.taliFail();
@@ -9068,6 +9393,7 @@
         pushMetaToCloud();
         renderBlessModal(`<span style="color:#fca5a5;">💥 실패... 성공 보정 +${meta[def.failKey]}% 누적</span>`);
         if (sw) { void sw.offsetWidth; sw.classList.add("bless-fail-pop"); }
+        triggerJuice("fail", sw || document.querySelector("#blessScreen .res-card"));
       }
       blessBusy = false;
     }, 1350);
