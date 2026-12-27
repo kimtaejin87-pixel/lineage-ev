@@ -1700,6 +1700,13 @@
           <input id="chatInput" type="text" maxlength="80" placeholder="채팅 입력 (최대 80자)" autocomplete="off" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font:inherit;font-size:11.5px;min-width:0;" />
           <button id="chatSendBtn" type="button" style="font:inherit;padding:0 12px;border-radius:7px;border:1px solid #34d399;background:#059669;color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;flex-shrink:0;">전송</button>
         </div>
+        <!-- v387: dedicated gold marquee ticker (separate from chat messages) + compact Post button -->
+        <div id="tickerRow" style="display:flex;align-items:stretch;gap:5px;width:100%;margin-top:6px;">
+          <button id="tickerBar" type="button" aria-label="전광판" style="position:relative;flex:1;min-width:0;height:24px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:6px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:pointer;text-align:left;box-sizing:border-box;display:block;line-height:1;">
+            <span id="tickerBarText" style="position:absolute;left:0;top:50%;transform:translateY(-50%) translateX(0px);white-space:nowrap;will-change:transform;pointer-events:none;font-weight:800;color:#ffdc7d;line-height:1;">📣 전광판 사용하실분 연락주세요 · kimtaejin87@gmail.com</span>
+          </button>
+          <button id="tickerPostBtn" type="button" aria-label="전광판 등록" style="flex:0 0 auto;font:inherit;padding:0 10px;border-radius:6px;border:1px solid #f5bd4f;background:linear-gradient(180deg,#7c4a12,#3a2508);color:#ffdc7d;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1;box-sizing:border-box;">등록</button>
+        </div>
       </div>
       <div style="display:flex;align-items:stretch;gap:6px;width:100%;margin-top:8px;">
         <a id="candySupportBtn" class="ng-support-btn" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 8px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:10.5px;font-weight:800;text-decoration:none;box-sizing:border-box;text-align:center;">
@@ -1899,6 +1906,25 @@
       </div>
       <div id="marketList" style="width:100%;overflow-y:auto;display:flex;flex-direction:column;gap:5px;min-height:120px;max-height:46vh;padding:2px;box-sizing:border-box;"></div>
       <div id="marketState" style="font-size:10px;color:#94a3b8;text-align:center;min-height:13px;"></div>
+    </div>
+  </div>
+
+  <!-- v387: Gold Ticker Post Modal (100,000G · 10분 · 최대 40자 · 최대 5명) -->
+  <div class="overlay" id="tickerPostModal" style="z-index:100;">
+    <div class="title-card" style="position:relative;width:min(92vw,360px);display:flex;flex-direction:column;gap:8px;padding:16px 14px;box-sizing:border-box;">
+      <button id="tickerPostCloseBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div id="tickerPostTitle" style="font-size:16px;font-weight:900;color:#ffdc7d;text-align:center;padding-right:24px;">📢 전광판 등록</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;border:1px solid rgba(245,189,79,0.45);background:rgba(56,38,8,0.88);font-size:11px;font-weight:900;color:#ffdc7d;">
+        <span style="white-space:nowrap;">💰 <span id="tickerPostGoldLbl">보유 골드</span>: <b id="tickerPostGoldAmt" style="color:#fde047;">0</b>G</span>
+        <span id="tickerPostSlots" style="color:#fbbf24;white-space:nowrap;">현재 이용중: -/5</span>
+      </div>
+      <input id="tickerPostInput" type="text" maxlength="40" placeholder="전광판에 남길 문구 (최대 40자)" autocomplete="off" style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid #f5bd4f;background:#0f172a;color:#ffdc7d;font:inherit;font-size:12.5px;font-weight:800;box-sizing:border-box;" />
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#b8ad96;line-height:1.3;">
+        <span id="tickerPostHint">10분 동안 전광판에 표시 · 최대 40자</span>
+        <span id="tickerPostCount" style="color:#f5bd4f;font-weight:800;">0/40</span>
+      </div>
+      <div id="tickerPostMsg" style="min-height:14px;font-size:11px;font-weight:800;color:#fca5a5;text-align:center;line-height:1.35;"></div>
+      <button id="tickerPostSubmitBtn" type="button" style="width:100%;font:inherit;padding:10px 8px;border-radius:10px;border:1.5px solid #f5bd4f;background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">100,000G 등록하기</button>
     </div>
   </div>
 
@@ -2382,6 +2408,8 @@
         renderRankList("resRankList", cur);
       }
     } catch (e) {}
+    // v387: gold ticker static texts + queue (market / inquiry) rebuilt in the active language
+    try { if (typeof applyTickerLang === "function") applyTickerLang(); } catch (e) {}
   }
 
   function setLang(lang) {
@@ -2810,7 +2838,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 386;
+  const APP_VER = 387;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -10726,7 +10754,7 @@
       if (cMsgs.length) {
         const cw = Math.min(250, Math.round(VW * 0.66));
         const ch = 10 + cMsgs.length * 14;
-        const cx = 8, cy = VH - 54 - ch;
+        const cx = 8, cy = VH - 54 - ch - TICKER_CHAT_LIFT; // v387: lifted 20px for the dedicated gold ticker strip below
         ctx.save();
         ctx.fillStyle = "rgba(2, 6, 23, 0.48)";
         ctx.beginPath();
@@ -10748,6 +10776,8 @@
         });
         ctx.restore();
       }
+      // v387: dedicated gold marquee ticker strip right underneath the 3-line chat (canvas · pointer-events none)
+      try { drawTickerCanvas(ctx, VW, VH); } catch (e) {}
       ctx.restore();
     }
   }
@@ -10794,6 +10824,7 @@
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
     try {
+      try { tickerTick(); } catch (e) {}
       if (mode === "dying") {
         dyingTimer -= dt;
         if (shake > 0) shake = Math.max(0, shake - dt * 16);
@@ -11134,6 +11165,612 @@
 
   setInterval(syncGlobalChat, 6000);
   syncGlobalChat();
+
+  // === v387: 전용 골드 전광판(마퀴 티커) + 100,000G 골드 등록(10분·최대 40자·최대 5명) + 영구 내부 감사 로그 ===
+  /* v387-ticker:start */
+  const FB_TICKER_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const TICKER_SHOUTS_URL = FB_TICKER_BASE + "/ticker_shouts.json";
+  const TICKER_AUDIT_URL = FB_TICKER_BASE + "/ticker_shout_logs.json";
+  const TICKER_MARKET_URL = FB_TICKER_BASE + "/market/listings.json";
+  const TICKER_ADS_URL = FB_TICKER_BASE + "/ads.json";
+  const TICKER_COST = 100000;
+  const TICKER_DURATION_MS = 10 * 60 * 1000;
+  const TICKER_MAX_LEN = 40;
+  const TICKER_MAX_ACTIVE = 5;
+  const TICKER_PASS_MS = 20000;
+  const TICKER_POLL_SHOUTS_MS = 25000;
+  const TICKER_POLL_MARKET_MS = 45000;
+  const TICKER_POLL_ADS_MS = 60000;
+  const TICKER_INQUIRY_EMAIL = "kimtaejin87@gmail.com";
+  const TICKER_INQUIRY_MAILTO = "mailto:" + TICKER_INQUIRY_EMAIL;
+  const TICKER_CHAT_LIFT = 20;
+  const TICKER_CANVAS_H = 17;
+  const TICKER_CANVAS_BOTTOM = 55;
+
+  let _tickerShouts = [];       // active user gold shouts (normalized · sorted ts asc)
+  let _tickerListings = [];     // normalized /market/listings
+  let _tickerAds = [];          // normalized /ads
+  let _tickerQueue = [];        // rotation queue [{ kind, text, url, ... }]
+  let _tickerIdx = 0;
+  let _tickerProgress = 0;      // 0..1 within the current ~20s pass
+  let _tickerPassStart = 0;
+  let _marketTieIdx = 0;        // round-robin cursor for cheapest-price ties
+  let _tickerActiveCount = null;
+  let _tickerPostBusy = false;
+
+  function _tickerLang(lang) {
+    if (lang === "en" || lang === "ko") return lang;
+    try { return (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ko"; } catch (e) { return "ko"; }
+  }
+  function tickerComma(n) {
+    const v = Math.floor(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function tickerKindLabel(kind, lang) {
+    if (_tickerLang(lang) === "en") return kind === "skin" ? "Skin" : (kind === "item" ? "Item" : "Cat");
+    return kind === "skin" ? "스킨" : (kind === "item" ? "용품" : "고양이");
+  }
+  function tickerShoutText(nick, text) {
+    return `🗣️ ${String(nick || "익명")}: ${String(text == null ? "" : text)}`;
+  }
+  function tickerInquiryText(lang) {
+    return _tickerLang(lang) === "en"
+      ? `📣 Want to use this ticker? Email ${TICKER_INQUIRY_EMAIL}`
+      : `📣 전광판 사용하실분 연락주세요 · ${TICKER_INQUIRY_EMAIL}`;
+  }
+  function tickerMarketText(listing, lang) {
+    const l = listing || {};
+    const kind = l.kind === "skin" ? "skin" : (l.kind === "item" ? "item" : "cat");
+    const seller = String(l.seller == null ? "" : l.seller).trim() || "익명";
+    const name = String(l.name == null ? "" : l.name);
+    const price = tickerComma(l.price);
+    if (_tickerLang(lang) === "en") return `📢 ${seller} is selling [${tickerKindLabel(kind, "en")}] ${name} for ${price}G!`;
+    return `📢 ${seller}님이 [${tickerKindLabel(kind, "ko")}] ${name}을(를) ${price}G에 판매중이에요!`;
+  }
+  function isSafeAdUrl(u) {
+    if (typeof u !== "string") return false;
+    const s = u.trim();
+    return /^https?:\/\/[^\s]+$/i.test(s);
+  }
+
+  // ---- source normalization (all read-only) ----
+  function tickerShoutExpiry(v) {
+    if (!v || typeof v !== "object") return 0;
+    if (typeof v.expiresAt === "number" && isFinite(v.expiresAt)) return v.expiresAt;
+    if (typeof v.ts === "number" && isFinite(v.ts)) return v.ts + TICKER_DURATION_MS;
+    return 0;
+  }
+  function tickerNormalizeShouts(data, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    const out = [];
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (!v || typeof v !== "object") continue;
+        const exp = tickerShoutExpiry(v);
+        if (!(now < exp)) continue; // expired (includes exact boundary now === expiresAt)
+        const text = String(v.text == null ? "" : v.text).trim().slice(0, TICKER_MAX_LEN);
+        if (!text) continue;
+        const nick = String(v.nick == null ? "" : v.nick).trim().slice(0, 20) || "익명";
+        const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : (exp - TICKER_DURATION_MS);
+        out.push({ key: k, nick, text, ts, expiresAt: exp });
+      }
+    }
+    out.sort((a, b) => ((a.ts - b.ts) || (String(a.key) < String(b.key) ? -1 : (String(a.key) > String(b.key) ? 1 : 0))));
+    return out;
+  }
+  function tickerCountActiveShouts(data, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    let n = 0;
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (!v || typeof v !== "object") continue;
+        const exp = tickerShoutExpiry(v);
+        if (!exp || !(now < exp)) continue;
+        if (!String(v.text == null ? "" : v.text).trim()) continue;
+        n++;
+      }
+    }
+    return n;
+  }
+  function tickerNormalizeListings(data) {
+    const out = [];
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (!v || typeof v !== "object") continue;
+        const price = Math.floor(Number(v.price) || 0);
+        if (!(price > 0)) continue;
+        const kind = v.kind === "skin" ? "skin" : (v.kind === "item" ? "item" : "cat");
+        let name = String(v.name == null ? "" : v.name).trim();
+        if (!name) {
+          try {
+            if (kind === "item" && typeof CAT_ITEM_BY_ID !== "undefined" && CAT_ITEM_BY_ID[v.itemId]) name = CAT_ITEM_BY_ID[v.itemId].name;
+            else if (kind === "cat" && typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[v.itemId]) name = CAT_BY_ID[v.itemId].name;
+          } catch (e) {}
+        }
+        if (!name) name = kind === "skin" ? "스킨" : (kind === "item" ? "용품" : "고양이");
+        const seller = String(v.seller == null ? "" : v.seller).trim() || "익명";
+        const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : 0;
+        out.push({ key: k, kind, name, seller, price, ts });
+      }
+    }
+    return out;
+  }
+  function tickerNormalizeAds(data) {
+    const out = [];
+    let list = [];
+    if (Array.isArray(data)) list = data;
+    else if (data && typeof data === "object") list = Object.keys(data).map(k => data[k]);
+    for (const a of list) {
+      if (!a || typeof a !== "object") continue;
+      if (a.active === false) continue;
+      const text = String(a.text == null ? "" : a.text).trim();
+      if (!text) continue;
+      out.push({ text: text, url: isSafeAdUrl(a.url) ? String(a.url).trim() : "" });
+    }
+    return out;
+  }
+
+  // ---- pure queue builders ----
+  function tickerPickCheapestMarket(listings, tieIdx) {
+    if (!Array.isArray(listings) || !listings.length) return null;
+    let min = null;
+    for (const l of listings) {
+      if (!l || typeof l.price !== "number" || !isFinite(l.price) || l.price <= 0) continue;
+      const p = Math.floor(l.price);
+      if (min === null || p < min) min = p;
+    }
+    if (min === null) return null;
+    const ties = listings.filter(l => l && typeof l.price === "number" && isFinite(l.price) && l.price > 0 && Math.floor(l.price) === min);
+    const n = ties.length;
+    if (!n) return null;
+    const t = Math.floor(Number(tieIdx) || 0);
+    const idx = ((t % n) + n) % n;
+    return { listing: ties[idx], tieCount: n, minPrice: min };
+  }
+  function buildTickerQueue(src) {
+    const s = src || {};
+    const lang = _tickerLang(s.lang);
+    const q = [];
+    // A) active user gold shouts (only the newest up to TICKER_MAX_ACTIVE)
+    let shouts = Array.isArray(s.shouts) ? s.shouts.filter(x => x && String(x.text == null ? "" : x.text).trim()) : [];
+    shouts = shouts.slice().sort((a, b) => ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
+    if (shouts.length > TICKER_MAX_ACTIVE) shouts = shouts.slice(-TICKER_MAX_ACTIVE);
+    for (const sh of shouts) {
+      const txt = String(sh.text).trim().slice(0, TICKER_MAX_LEN);
+      const nick = String(sh.nick == null ? "" : sh.nick).trim() || "익명";
+      q.push({ kind: "shout", text: tickerShoutText(nick, txt), nick, shoutText: txt, ts: Number(sh.ts) || 0, url: "" });
+    }
+    // B) cheapest active market listing (tie round-robin)
+    const pick = tickerPickCheapestMarket(Array.isArray(s.listings) ? s.listings : [], s.tieIdx || 0);
+    if (pick) q.push({ kind: "market", text: tickerMarketText(pick.listing, lang), listing: pick.listing, tieCount: pick.tieCount, url: "" });
+    // C) ticker inquiry (always present)
+    q.push({ kind: "inquiry", text: tickerInquiryText(lang), url: TICKER_INQUIRY_MAILTO });
+    // D) optional external ads
+    const ads = Array.isArray(s.ads) ? s.ads : [];
+    for (const a of ads) {
+      if (!a || !String(a.text == null ? "" : a.text).trim()) continue;
+      q.push({ kind: "ad", text: String(a.text).trim(), url: isSafeAdUrl(a.url) ? String(a.url).trim() : "" });
+    }
+    return q;
+  }
+
+  // ---- rotation / marquee state ----
+  function tickerQueueKey(it) {
+    if (!it) return "";
+    return `${it.kind}|${it.text}`;
+  }
+  function tickerCurrentItem() {
+    if (!_tickerQueue.length) return null;
+    const n = _tickerQueue.length;
+    const i = ((_tickerIdx % n) + n) % n;
+    return _tickerQueue[i] || null;
+  }
+  function _buildCurrentQueue() {
+    return buildTickerQueue({ shouts: _tickerShouts, listings: _tickerListings, ads: _tickerAds, tieIdx: _marketTieIdx, lang: _tickerLang() });
+  }
+  function applyTickerQueue(nextQueue, opts) {
+    const o = opts || {};
+    const nowMs = (typeof o.nowMs === "number" && isFinite(o.nowMs)) ? o.nowMs : Date.now();
+    let q = Array.isArray(nextQueue) ? nextQueue.slice() : [];
+    if (!q.length) q = _buildCurrentQueue();
+    const prev = _tickerQueue[_tickerIdx] || null;
+    const prevKey = tickerQueueKey(prev);
+    _tickerQueue = q;
+    if (!_tickerQueue.length) {
+      _tickerIdx = 0; _tickerProgress = 0; _tickerPassStart = nowMs;
+      renderTickerDom(); return;
+    }
+    let nextIdx = -1;
+    if (o.jumpKey) {
+      for (let i = _tickerQueue.length - 1; i >= 0; i--) {
+        if (tickerQueueKey(_tickerQueue[i]) === o.jumpKey) { nextIdx = i; break; }
+      }
+    }
+    if (nextIdx < 0 && prevKey && !o.resetProgress) nextIdx = _tickerQueue.findIndex(it => tickerQueueKey(it) === prevKey);
+    if (nextIdx < 0 && prev) nextIdx = _tickerQueue.findIndex(it => it.kind === prev.kind);
+    if (nextIdx >= 0) {
+      const same = !!prevKey && nextIdx === _tickerIdx && tickerQueueKey(_tickerQueue[nextIdx]) === prevKey;
+      _tickerIdx = nextIdx;
+      if (o.resetProgress || !same) { _tickerPassStart = nowMs; _tickerProgress = 0; }
+    } else {
+      _tickerIdx = Math.max(0, Math.min(_tickerIdx, _tickerQueue.length - 1));
+      _tickerPassStart = nowMs; _tickerProgress = 0;
+    }
+    renderTickerDom();
+  }
+  function rebuildTickerQueue(opts) {
+    const o = opts || {};
+    const nowMs = (typeof o.nowMs === "number" && isFinite(o.nowMs)) ? o.nowMs : Date.now();
+    applyTickerQueue(_buildCurrentQueue(), { nowMs: nowMs, jumpKey: o.jumpKey || "", resetProgress: !!o.resetProgress });
+  }
+  function tickerAdvance(nowMs) {
+    if (!_tickerQueue.length) return;
+    const t = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    const cur = _tickerQueue[_tickerIdx];
+    if (cur && cur.kind === "market") {
+      _marketTieIdx = (Math.max(0, Math.floor(Number(_marketTieIdx) || 0)) + 1) % 1000000000;
+      rebuildTickerQueue({ nowMs: t });
+    }
+    _tickerIdx = (_tickerIdx + 1) % _tickerQueue.length;
+    _tickerProgress = 0;
+    _tickerPassStart = t;
+    renderTickerDom();
+  }
+  function tickerTick(nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    if (!_tickerPassStart) _tickerPassStart = now;
+    let elapsed = now - _tickerPassStart;
+    if (elapsed < 0) { _tickerPassStart = now; elapsed = 0; }
+    if (elapsed >= TICKER_PASS_MS) {
+      const passes = Math.min(5000, Math.floor(elapsed / TICKER_PASS_MS));
+      for (let i = 0; i < passes; i++) {
+        _tickerPassStart += TICKER_PASS_MS;
+        tickerAdvance(_tickerPassStart);
+      }
+      elapsed = now - _tickerPassStart;
+    }
+    _tickerProgress = Math.max(0, Math.min(1, elapsed / TICKER_PASS_MS));
+    renderTickerDom();
+    return _tickerProgress;
+  }
+  function renderTickerDom() {
+    try {
+      const bar = document.getElementById("tickerBar");
+      const txt = document.getElementById("tickerBarText");
+      if (!bar || !txt) return;
+      const item = tickerCurrentItem();
+      const s = item ? String(item.text || "") : tickerInquiryText();
+      if (txt.textContent !== s) txt.textContent = s;
+      const bw = (typeof bar.clientWidth === "number") ? bar.clientWidth : 0;
+      const tw = (typeof txt.scrollWidth === "number") ? txt.scrollWidth : 0;
+      if (bw > 0) {
+        const x = bw - _tickerProgress * (bw + tw);
+        if (txt.style) txt.style.transform = `translateY(-50%) translateX(${x.toFixed(1)}px)`;
+      }
+      if (bar.setAttribute) bar.setAttribute("aria-label", s);
+    } catch (e) {}
+  }
+  function drawTickerCanvas(g, vw, vh) {
+    try {
+      const item = tickerCurrentItem();
+      if (!item || !g) return;
+      const text = String(item.text || "");
+      const tw = Math.min(250, Math.round(vw * 0.66));
+      const th = TICKER_CANVAS_H;
+      const tx = 8;
+      const ty = vh - TICKER_CANVAS_BOTTOM - th;
+      g.save();
+      g.beginPath();
+      if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
+      g.fillStyle = "rgba(56,38,8,0.88)";
+      g.fill();
+      g.save();
+      g.beginPath();
+      if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
+      g.clip();
+      g.font = `800 9.5px "Noto Sans KR", sans-serif`;
+      g.textAlign = "left";
+      g.textBaseline = "middle";
+      const textW = (typeof g.measureText === "function") ? g.measureText(text).width : (text.length * 9);
+      const x = tx + (tw - _tickerProgress * (tw + textW));
+      g.lineWidth = 2.2;
+      g.strokeStyle = "rgba(0,0,0,0.85)";
+      g.strokeText(text, x, ty + th / 2 + 0.5);
+      g.fillStyle = "#ffdc7d";
+      g.fillText(text, x, ty + th / 2 + 0.5);
+      g.restore();
+      g.beginPath();
+      if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
+      g.strokeStyle = "#f5bd4f";
+      g.lineWidth = 1;
+      g.stroke();
+      g.restore();
+    } catch (e) {}
+  }
+
+  // ---- click destinations (title #tickerBar) ----
+  function tickerClickDestination(item) {
+    if (!item) return { type: "none", url: "" };
+    if (item.kind === "market") return { type: "market", url: "" };
+    if (item.kind === "inquiry") return { type: "mailto", url: TICKER_INQUIRY_MAILTO };
+    if (item.kind === "ad") {
+      const u = String(item.url || "").trim();
+      return isSafeAdUrl(u) ? { type: "url", url: u } : { type: "none", url: "" };
+    }
+    return { type: "none", url: "" };
+  }
+  function handleTickerBarClick() {
+    const dest = tickerClickDestination(tickerCurrentItem());
+    try {
+      if (dest.type === "market") {
+        if (typeof openMarket === "function") openMarket(); // keeps current market tab
+      } else if (dest.type === "mailto") {
+        if (typeof window !== "undefined" && window.location) window.location.href = dest.url;
+      } else if (dest.type === "url") {
+        if (typeof window !== "undefined" && typeof window.open === "function") window.open(dest.url, "_blank", "noopener");
+      }
+    } catch (e) {}
+    return dest;
+  }
+
+  // ---- Firebase read-only polls ----
+  async function fetchTickerShoutsFromServer() {
+    try {
+      const res = await fetch(TICKER_SHOUTS_URL, { cache: "no-store" });
+      if (!res || !res.ok) return { ok: false, data: null };
+      const data = await res.json();
+      return { ok: true, data: data };
+    } catch (e) { return { ok: false, data: null }; }
+  }
+  async function syncTickerShouts(opts) {
+    const o = opts || {};
+    if (!o.force) { try { if (typeof document !== "undefined" && document.hidden) return false; } catch (e) {} }
+    const r = await fetchTickerShoutsFromServer();
+    if (!r.ok) return false;
+    const nowMs = Date.now();
+    _tickerShouts = tickerNormalizeShouts(r.data, nowMs);
+    _tickerActiveCount = tickerCountActiveShouts(r.data, nowMs);
+    updateTickerSlotsUI();
+    rebuildTickerQueue({ nowMs: nowMs });
+    return true;
+  }
+  async function syncTickerMarket(opts) {
+    const o = opts || {};
+    if (!o.force) { try { if (typeof document !== "undefined" && document.hidden) return false; } catch (e) {} }
+    try {
+      const res = await fetch(TICKER_MARKET_URL, { cache: "no-store" });
+      if (!res || !res.ok) return false;
+      const data = await res.json();
+      _tickerListings = tickerNormalizeListings(data);
+      rebuildTickerQueue({ nowMs: Date.now() });
+      return true;
+    } catch (e) { return false; }
+  }
+  async function syncTickerAds(opts) {
+    const o = opts || {};
+    if (!o.force) { try { if (typeof document !== "undefined" && document.hidden) return false; } catch (e) {} }
+    try {
+      const res = await fetch(TICKER_ADS_URL, { cache: "no-store" });
+      if (!res || !res.ok) return false;
+      const data = await res.json();
+      _tickerAds = tickerNormalizeAds(data);
+      rebuildTickerQueue({ nowMs: Date.now() });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // ---- gold shout registration (#tickerPostModal) ----
+  function _tSetTxt(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+  function _tSetPh(id, txt) { const el = document.getElementById(id); if (el) el.placeholder = txt; }
+  function _tSetAria(id, val) { const el = document.getElementById(id); if (el && el.setAttribute) el.setAttribute("aria-label", val); }
+  function tickerSlotsText(activeCount) {
+    const n = (typeof activeCount === "number" && isFinite(activeCount)) ? Math.max(0, Math.floor(activeCount)) : null;
+    if (n === null) return T(`현재 이용중: -/${TICKER_MAX_ACTIVE}`, `Active: -/${TICKER_MAX_ACTIVE}`);
+    return T(`현재 이용중: ${n}/${TICKER_MAX_ACTIVE}`, `Active: ${n}/${TICKER_MAX_ACTIVE}`);
+  }
+  function updateTickerSlotsUI() {
+    const el = document.getElementById("tickerPostSlots");
+    if (el) el.textContent = tickerSlotsText(_tickerActiveCount);
+  }
+  function updateTickerModalGoldUI() {
+    const el = document.getElementById("tickerPostGoldAmt");
+    if (el) el.textContent = tickerComma((typeof meta === "object" && meta) ? meta.gold : 0);
+  }
+  function updateTickerCountUI() {
+    const inp = document.getElementById("tickerPostInput");
+    const el = document.getElementById("tickerPostCount");
+    if (el) {
+      const len = inp ? String(inp.value || "").length : 0;
+      el.textContent = `${Math.min(TICKER_MAX_LEN, len)}/${TICKER_MAX_LEN}`;
+    }
+  }
+  function setTickerPostMsg(text, isError) {
+    const el = document.getElementById("tickerPostMsg");
+    if (!el) return;
+    el.textContent = String(text || "");
+    if (el.style) el.style.color = isError ? "#fca5a5" : "#86efac";
+  }
+  function updateTickerStaticTexts() {
+    _tSetTxt("tickerPostBtn", T("등록", "Post"));
+    _tSetAria("tickerPostBtn", T("전광판 등록", "Post on ticker"));
+    _tSetTxt("tickerPostTitle", T("📢 전광판 등록", "📢 Post on Ticker"));
+    _tSetTxt("tickerPostGoldLbl", T("보유 골드", "Gold"));
+    _tSetTxt("tickerPostSubmitBtn", T("100,000G 등록하기", "Post (100,000G)"));
+    _tSetPh("tickerPostInput", T("전광판에 남길 문구 (최대 40자)", "Message for the ticker (max 40)"));
+    _tSetTxt("tickerPostHint", T("10분 동안 전광판에 표시 · 최대 40자", "Shows for 10 minutes · max 40 chars"));
+    updateTickerSlotsUI();
+    updateTickerModalGoldUI();
+  }
+  function applyTickerLang() {
+    updateTickerStaticTexts();
+    rebuildTickerQueue({ nowMs: Date.now() });
+    renderTickerDom();
+  }
+  function openTickerPostModal() {
+    const m = document.getElementById("tickerPostModal");
+    if (m && m.classList) m.classList.add("open");
+    updateTickerStaticTexts();
+    setTickerPostMsg("", false);
+    const inp = document.getElementById("tickerPostInput");
+    if (inp) { inp.value = ""; try { inp.focus(); } catch (e) {} }
+    updateTickerCountUI();
+    _tickerActiveCount = null;
+    updateTickerSlotsUI();
+    syncTickerShouts({ force: true });
+  }
+  function closeTickerPostModal() {
+    const m = document.getElementById("tickerPostModal");
+    if (m && m.classList) m.classList.remove("open");
+  }
+  function tickerSanitizeInput(raw) {
+    if (raw == null) return "";
+    return String(raw).replace(/[\r\n]+/g, " ").trim().slice(0, TICKER_MAX_LEN).trim();
+  }
+  function tickerKstDate(ts) {
+    const t = (typeof ts === "number" && isFinite(ts)) ? ts : Date.now();
+    const d = new Date(t + 9 * 3600 * 1000);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${dd}`;
+  }
+  function buildTickerAuditEntry(payload) {
+    const p = payload || {};
+    const ts = (typeof p.ts === "number" && isFinite(p.ts)) ? p.ts : Date.now();
+    const expiresAt = (typeof p.expiresAt === "number" && isFinite(p.expiresAt)) ? p.expiresAt : (ts + TICKER_DURATION_MS);
+    return { nick: String(p.nick || "익명"), text: String(p.text || ""), cost: TICKER_COST, ts: ts, expiresAt: expiresAt, kstDate: tickerKstDate(ts) };
+  }
+  function postTickerShoutAudit(payload) {
+    const entry = buildTickerAuditEntry(payload);
+    try {
+      const p = fetch(TICKER_AUDIT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry),
+      });
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (e) {}
+    return entry;
+  }
+  async function submitTickerShout(rawText) {
+    const text = tickerSanitizeInput(rawText);
+    if (!text) {
+      setTickerPostMsg(T("내용을 입력해 주세요!", "Please enter a message!"), true);
+      return { ok: false, reason: "empty" };
+    }
+    const goldBefore = (typeof meta === "object" && meta) ? Math.max(0, Math.floor(Number(meta.gold) || 0)) : 0;
+    if (goldBefore < TICKER_COST) {
+      setTickerPostMsg(T("골드가 부족해요! (100,000G 필요)", "Not enough gold! (100,000G needed)"), true);
+      return { ok: false, reason: "gold" };
+    }
+    if (_tickerPostBusy) return { ok: false, reason: "busy" };
+    _tickerPostBusy = true;
+    try {
+      const nowMs = Date.now();
+      // 1) capacity check — always fetch latest /ticker_shouts.json BEFORE deducting gold
+      const fetched = await fetchTickerShoutsFromServer();
+      let activeCount = null;
+      if (fetched.ok) {
+        activeCount = tickerCountActiveShouts(fetched.data, nowMs);
+        _tickerShouts = tickerNormalizeShouts(fetched.data, nowMs);
+        _tickerActiveCount = activeCount;
+        updateTickerSlotsUI();
+        rebuildTickerQueue({ nowMs: nowMs });
+      } else {
+        const cached = {};
+        for (let i = 0; i < _tickerShouts.length; i++) cached["c" + i] = _tickerShouts[i];
+        activeCount = tickerCountActiveShouts(cached, nowMs);
+      }
+      if (activeCount === null) activeCount = _tickerShouts.length;
+      if (activeCount >= TICKER_MAX_ACTIVE) {
+        _tickerActiveCount = activeCount;
+        updateTickerSlotsUI();
+        setTickerPostMsg(T(`전광판이 꽉 찼어요! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · 잠시 후 다시 시도해 주세요)`, `Ticker is full! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · Please try again later)`), true);
+        return { ok: false, reason: "full", activeCount: activeCount };
+      }
+      // 2) deduct 100,000G locally & save
+      const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 20) : "";
+      const nickDisp = nick || "익명";
+      const payload = { nick: nickDisp, text: text, ts: nowMs, expiresAt: nowMs + TICKER_DURATION_MS };
+      meta.gold = goldBefore - TICKER_COST;
+      saveMetaLocal();
+      if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e) {} }
+      updateTickerModalGoldUI();
+      setTickerPostMsg(T("등록 중...", "Posting..."), false);
+      try {
+        const res = await fetch(TICKER_SHOUTS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res || !res.ok) throw new Error("post " + (res ? res.status : "?"));
+        // success — show the user's new shout right away (next pass starts at this item)
+        if (!_tickerShouts.some(s => s.ts === payload.ts && s.text === payload.text && s.nick === payload.nick)) {
+          _tickerShouts.push({ key: "local_" + payload.ts, nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt });
+        }
+        _tickerShouts.sort((a, b) => (a.ts - b.ts));
+        _tickerActiveCount = _tickerShouts.length;
+        updateTickerSlotsUI();
+        rebuildTickerQueue({ nowMs: Date.now(), jumpKey: `shout|${tickerShoutText(payload.nick, payload.text)}`, resetProgress: true });
+        // 3) permanent internal audit log (/ticker_shout_logs) — non-blocking, never shown, never deleted
+        postTickerShoutAudit(payload);
+        setTickerPostMsg(T("등록 완료! 10분 동안 전광판에 표시돼요.", "Posted! It will show on the ticker for 10 minutes."), false);
+        if (typeof showToast === "function") showToast(T("📢 전광판 등록 완료!", "📢 Posted on the ticker!"));
+        closeTickerPostModal();
+        return { ok: true, payload: payload };
+      } catch (e2) {
+        // refund gold locally on POST failure
+        meta.gold = Math.floor(Number(meta.gold) || 0) + TICKER_COST;
+        saveMetaLocal();
+        if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e3) {} }
+        updateTickerModalGoldUI();
+        setTickerPostMsg(T("등록 실패 — 골드를 돌려드렸어요. 잠시 후 다시 시도해 주세요.", "Post failed — your gold was refunded. Please try again."), true);
+        return { ok: false, reason: "network" };
+      }
+    } finally { _tickerPostBusy = false; }
+  }
+
+  // ---- v387 wiring ----
+  document.getElementById("tickerBar")?.addEventListener("click", () => { handleTickerBarClick(); });
+  document.getElementById("tickerPostBtn")?.addEventListener("click", () => { openTickerPostModal(); });
+  document.getElementById("tickerPostCloseBtn")?.addEventListener("click", () => { closeTickerPostModal(); });
+  document.getElementById("tickerPostModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("tickerPostModal")) closeTickerPostModal(); });
+  document.getElementById("tickerPostSubmitBtn")?.addEventListener("click", () => { const inp = document.getElementById("tickerPostInput"); submitTickerShout(inp ? inp.value : ""); });
+  document.getElementById("tickerPostInput")?.addEventListener("input", () => { updateTickerCountUI(); });
+  document.getElementById("tickerPostInput")?.addEventListener("keydown", (e) => { if (e && e.key === "Enter") { e.preventDefault(); const inp = document.getElementById("tickerPostInput"); submitTickerShout(inp ? inp.value : ""); } });
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("visibilitychange", () => {
+      try { if (document.hidden) return; } catch (e) {}
+      syncTickerShouts(); syncTickerMarket(); syncTickerAds();
+    });
+  }
+  window.__ws387 = {
+    TICKER_COST, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
+    TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
+    tickerComma, tickerKindLabel, tickerShoutText, tickerInquiryText, tickerMarketText, isSafeAdUrl,
+    tickerNormalizeShouts, tickerCountActiveShouts, tickerNormalizeListings, tickerNormalizeAds,
+    tickerPickCheapestMarket, buildTickerQueue, tickerClickDestination, handleTickerBarClick, drawTickerCanvas,
+    tickerSanitizeInput, tickerKstDate, buildTickerAuditEntry, postTickerShoutAudit, submitTickerShout,
+    tickerAdvance, tickerTick, tickerCurrentItem, renderTickerDom, applyTickerQueue, rebuildTickerQueue,
+    openTickerPostModal, closeTickerPostModal, updateTickerStaticTexts, applyTickerLang, updateTickerSlotsUI,
+    syncTickerShouts, syncTickerMarket, syncTickerAds,
+    getState: () => ({ queue: _tickerQueue.map(q => ({ kind: q.kind, text: q.text, url: q.url || "", tieCount: q.tieCount || 0 })), idx: _tickerIdx, progress: _tickerProgress, tieIdx: _marketTieIdx, activeCount: _tickerActiveCount, shouts: _tickerShouts.slice(), listings: _tickerListings.slice(), ads: _tickerAds.slice() }),
+    setTieIdx: (n) => { _marketTieIdx = Math.max(0, Math.floor(Number(n) || 0)); },
+    setShoutsForTest: (arr) => { _tickerShouts = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
+    setListingsForTest: (arr) => { _tickerListings = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
+    setAdsForTest: (arr) => { _tickerAds = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
+  };
+  rebuildTickerQueue({ nowMs: Date.now() });
+  setInterval(() => { syncTickerShouts(); }, TICKER_POLL_SHOUTS_MS);
+  setInterval(() => { syncTickerMarket(); }, TICKER_POLL_MARKET_MS);
+  setInterval(() => { syncTickerAds(); }, TICKER_POLL_ADS_MS);
+  syncTickerShouts();
+  syncTickerMarket();
+  syncTickerAds();
+  /* v387-ticker:end */
 
   document.getElementById("openFbBtn")?.addEventListener("click", () => {
     const scr = document.getElementById("fbScreen");
