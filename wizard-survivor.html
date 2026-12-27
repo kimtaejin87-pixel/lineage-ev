@@ -1432,6 +1432,11 @@
   }
   #resultScreen::after { content: ""; display: block; flex: 0 0 auto; height: max(4px, env(safe-area-inset-bottom)); }
   #resultScreen .res-card { flex: 0 0 auto; overflow: visible; max-height: none; margin: auto 0; }
+  /* === v391: ⚔️ 일반 게임 시작 전 스펙 요약 모달 === */
+  #preRunSpecModal .title-card { border-color: var(--ng-gold-soft) !important; background: linear-gradient(180deg, rgba(20,29,46,0.98) 0%, rgba(12,18,30,0.99) 100%); box-shadow: 0 18px 46px rgba(0,0,0,0.7), inset 0 1px 0 rgba(248,243,230,0.08); }
+  #preRunSpecBody { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
+  .prs-chip { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.45); font-size: 9.5px; font-weight: 900; line-height: 1.5; white-space: nowrap; }
+  #preRunSpecModal .sec-btn { background: rgba(255,255,255,0.08); box-shadow: 0 4px 0 rgba(0,0,0,0.45); }
   /* === v357: 🃏 엽서 짝맞추기 (4×5 Memory Card Flip) + 🐟 츄르 === */
   #cardFlipScreen { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
   #cardFlipScreen .cf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; }
@@ -2106,6 +2111,20 @@
     </div>
   </div>
 
+  <!-- v391: ⚔️ 일반 게임 시작 전 스펙 요약 모달 (일반 게임 전용) -->
+  <div class="overlay" id="preRunSpecModal" style="z-index:93;">
+    <div class="title-card" style="position:relative;width:100%;max-width:390px;max-height:84vh;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:16px 14px;text-align:center;">
+      <button id="closePreRunSpecBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div id="preRunSpecTitle" style="font-size:16px;font-weight:900;color:#fde68a;text-align:center;padding:0 30px;">⚔️ 일반 게임 시작 전 스펙</div>
+      <div id="preRunSpecSub" style="font-size:10px;color:#94a3b8;text-align:center;line-height:1.3;">현재 장비·스킬트리·가호·컬렉션이 이번 판에 적용됩니다</div>
+      <div id="preRunSpecBody" style="display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11px;line-height:1.45;padding-right:2px;min-height:0;flex:1 1 auto;"></div>
+      <div style="display:flex;gap:8px;width:100%;flex:none;margin-top:2px;">
+        <button id="preRunCancelBtn" class="sec-btn" type="button" style="flex:1;min-width:0;font-size:14px;padding:11px 8px;">취소</button>
+        <button id="preRunStartBtn" class="play-btn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15px;padding:11px 8px;">게임 시작</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Feedback Board Modal -->
   <div class="overlay" id="fbScreen" style="display:none;z-index:70;">
     <div class="title-card" style="width:min(94vw,430px);max-height:86vh;display:flex;flex-direction:column;gap:8px;padding:14px;">
@@ -2438,6 +2457,8 @@
     try { if (typeof applyTickerLang === "function") applyTickerLang(); } catch (e) {}
     // v388: devlog button + modal title/entries in the active language
     try { if (typeof applyDevlogLang === "function") applyDevlogLang(); } catch (e) {}
+    // v391: pre-run spec summary modal (normal mode) in the active language
+    try { if (typeof applyPreRunSpecLang === "function") applyPreRunSpecLang(); } catch (e) {}
   }
 
   function setLang(lang) {
@@ -2866,7 +2887,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 390;
+  const APP_VER = 391;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -7563,7 +7584,8 @@
   window.addEventListener("pagehide", () => { if (mode === "play" || mode === "pause") saveResumeRun(); });
   refreshResumeBar();
 
-  document.getElementById("startBtn").addEventListener("click", () => { runMode = "normal"; startGameWithLoading(); });
+  // v391: 일반 게임 클릭 시 시작 전 스펙 요약 모달을 먼저 연다 (게임 시작 → startGameWithLoading / 취소 → 타이틀 유지). 랭크 게임·다시 시작은 그대로 통과
+  document.getElementById("startBtn").addEventListener("click", () => { openPreRunSpec(); });
   document.getElementById("rankedStartBtn").addEventListener("click", () => { runMode = "ranked"; startGameWithLoading(); });
   document.getElementById("retryBtn").addEventListener("click", startGame);
   document.getElementById("toTitleBtn").addEventListener("click", () => {
@@ -12101,6 +12123,205 @@
     devlogDow, devlogHeader, buildDevlogHtml, renderDevlog, openDevlog, closeDevlog, applyDevlogLang,
   };
   /* v388-devlog:end */
+  /* v391-prerun:start */
+  // === v391: ⚔️ 일반 게임 시작 전 스펙 요약 모달 (일반 게임 전용 · 랭크 게임 / 다시 시작은 우회) ===
+  const PRERUN_SLOT_EN = { staff: "Staff", book: "Spellbook", helm: "Helm", armor: "Armor", gloves: "Gloves", boots: "Boots", gaiters: "Gaiters", ring: "Ring", earring: "Earring", necklace: "Necklace" };
+  const PRERUN_STAT_EN = { "턴 성공률": "Turn Chance", "체인 턴": "Chain Turn", "최대 체력": "Max HP", "피해 무시": "Damage Block", "시전 속도": "Cast Speed", "이동 속도": "Move Speed", "회피율": "Evade", "경험치": "EXP Gain", "골드 획득": "Gold Gain", "쿨타임 감소": "Cooldown Reduction" };
+  function _prerunEsc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function preRunEquipModel() {
+    const slots = (typeof EQUIP_SLOTS !== "undefined" && Array.isArray(EQUIP_SLOTS)) ? EQUIP_SLOTS : [];
+    const rarityMap = {};
+    const stats = [];
+    let equipped = 0;
+    slots.forEach(sl => {
+      const tier = (typeof eqTier === "function") ? eqTier(sl.id) : -1;
+      if (tier < 0) return;
+      equipped++;
+      const t = Math.max(0, Math.min(7, Math.floor(tier)));
+      rarityMap[t] = (rarityMap[t] || 0) + 1;
+      const val = (typeof eqVal === "function") ? eqVal(sl.id) : 0;
+      stats.push({
+        slotId: sl.id,
+        slotName: LANG === "en" ? (PRERUN_SLOT_EN[sl.id] || sl.id) : sl.name,
+        statLabel: LANG === "en" ? (PRERUN_STAT_EN[sl.statLabel] || sl.statLabel) : sl.statLabel,
+        value: val,
+        unit: sl.unit || "",
+        tier: t,
+        color: (typeof TU_TIERS !== "undefined" && TU_TIERS[t] && TU_TIERS[t].color) || "#f8fafc",
+      });
+    });
+    const rarity = Object.keys(rarityMap).map(Number).sort((a, b) => b - a).map(t => ({
+      tier: t,
+      name: (typeof tuTierDisp === "function") ? tuTierDisp(t) : String(t),
+      color: (typeof TU_TIERS !== "undefined" && TU_TIERS[t] && TU_TIERS[t].color) || "#f8fafc",
+      count: rarityMap[t],
+    }));
+    return { equipped, totalSlots: slots.length || 10, rarity, stats };
+  }
+  const PRERUN_TREE_DEFS = [
+    { id: "tu_acc", col: "#c084fc", ko: lv => `턴 성공률 +${lv * 2}%`, en: lv => `Turn Chance +${lv * 2}%` },
+    { id: "tu_spd", col: "#c084fc", ko: lv => `시전 속도 +${lv * 3}%`, en: lv => `Cast Speed +${lv * 3}%` },
+    { id: "tu_chain", col: "#c084fc", ko: lv => `체인 턴 확률 +${lv}%`, en: lv => `Chain Turn +${lv}%` },
+    { id: "ks_magic", col: "#fde047", ko: () => `★ 대마법사의 반향 · 체인 턴 확률 +10%`, en: () => `★ Archmage's Echo · Chain Turn +10%` },
+    { id: "sv_hp", col: "#4ade80", ko: lv => `최대 체력 +${lv}`, en: lv => `Max HP +${lv}` },
+    { id: "sv_evade", col: "#4ade80", ko: lv => `회피율 +${lv * 2}%`, en: lv => `Evade +${lv * 2}%` },
+    { id: "sv_block", col: "#4ade80", ko: lv => `피해 무시 +${lv * 2}%`, en: lv => `Damage Block +${lv * 2}%` },
+    { id: "ks_revive", col: "#fde047", ko: () => `★ 불사조의 가호 · 1회 부활`, en: () => `★ Phoenix's Blessing · Revive once` },
+    { id: "wl_gold", col: "#facc15", ko: lv => `골드 획득 +${lv * 10}%`, en: lv => `Gold Gain +${lv * 10}%` },
+    { id: "wl_exp", col: "#facc15", ko: lv => `경험치 획득 +${lv * 6}%`, en: lv => `EXP Gain +${lv * 6}%` },
+    { id: "wl_move", col: "#facc15", ko: lv => `이동 속도 +${lv * 3}%`, en: lv => `Move Speed +${lv * 3}%` },
+    { id: "ks_frag", col: "#fde047", ko: () => `★ 황금의 축복 · 시작 조각 +1,000개`, en: () => `★ Golden Blessing · Start Frags +1,000` },
+  ];
+  function preRunTreeModel() {
+    let points = 0, activeNodes = 0;
+    try {
+      Object.keys(meta.nodes || {}).forEach(k => {
+        const v = Math.max(0, Math.floor(Number(meta.nodes[k]) || 0));
+        if (v > 0) { points += v; activeNodes++; }
+      });
+    } catch (e) {}
+    const effects = [];
+    PRERUN_TREE_DEFS.forEach(def => {
+      const lv = (typeof pmLv === "function") ? Math.max(0, Math.floor(Number(pmLv(def.id)) || 0)) : 0;
+      if (lv > 0) effects.push({ id: def.id, lv, col: def.col, text: (LANG === "en" ? def.en(lv) : def.ko(lv)) });
+    });
+    return { points, activeNodes, effects };
+  }
+  function preRunBlessModel() {
+    const fmt1 = v => v.toFixed(1).replace(/\.0$/, "");
+    const rows = [
+      { key: "destroy", lv: (typeof blessLv === "function") ? blessLv() : 0, col: "#7dd3fc",
+        name: LANG === "en" ? "Blessing of Destruction" : "파괴의 가호",
+        eff: lv => LANG === "en" ? `Boss damage ×${(1 + lv * 0.1).toFixed(1)}` : `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+      { key: "judgment", lv: (typeof blessJLv === "function") ? blessJLv() : 0, col: "#c084fc",
+        name: LANG === "en" ? "Blessing of Judgment" : "심판의 가호",
+        eff: lv => LANG === "en" ? `Turn chance +${lv}% · Chain turn +${fmt1(lv * 0.5)}%` : `턴 성공률 +${lv}% · 체인 턴 +${fmt1(lv * 0.5)}%` },
+      { key: "illusion", lv: (typeof blessILv === "function") ? blessILv() : 0, col: "#4ade80",
+        name: LANG === "en" ? "Blessing of Illusion" : "환영의 가호",
+        eff: lv => LANG === "en" ? `Evade +${lv}% · Damage taken -${lv}% (cap applies)` : `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+      { key: "void", lv: (typeof blessVLv === "function") ? blessVLv() : 0, col: "#d8b4fe",
+        name: LANG === "en" ? "Blessing of the Void" : "공허의 가호",
+        eff: lv => LANG === "en" ? `Black hole size +${fmt1(lv * 1.5)}%` : `블랙홀 크기 +${fmt1(lv * 1.5)}%` },
+    ];
+    return { rows, totalLv: rows.reduce((a, r) => a + r.lv, 0) };
+  }
+  function preRunSkinModel() {
+    const owned = (typeof uniquePaidSkinCount === "function") ? uniquePaidSkinCount() : 0;
+    const total = (typeof totalPaidSkinCount === "function") ? totalPaidSkinCount() : 0;
+    const cdrPct = (typeof skinCdr === "function") ? Math.max(0, (1 - skinCdr()) * 100) : owned * 0.1;
+    return { owned, total, cdrPct };
+  }
+  function preRunCatModel() {
+    const cats = (typeof uniqueCatCount === "function") ? uniqueCatCount() : 0;
+    const items = (typeof uniqueCatItemCount === "function") ? uniqueCatItemCount() : 0;
+    const roomLv = (typeof getShelterLv === "function") ? getShelterLv() : 1;
+    const roomName = (typeof shelterRoomName === "function") ? shelterRoomName(roomLv) : "";
+    return { cats, catTotal: 20, items, itemTotal: 10, roomLv, roomName };
+  }
+  function preRunSpecModel() {
+    return { equip: preRunEquipModel(), tree: preRunTreeModel(), bless: preRunBlessModel(), skin: preRunSkinModel(), cat: preRunCatModel() };
+  }
+  function _prerunSec(iconTitle, right, bodyHtml, border) {
+    return `<div class="prs-sec" style="padding:8px 10px;border-radius:9px;border:1px solid ${border};background:rgba(19,27,44,0.92);text-align:left;">` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">` +
+        `<span style="font-size:12px;font-weight:900;color:#fde68a;">${iconTitle}</span>` +
+        `<span style="font-size:10px;font-weight:900;color:#cbd5e1;white-space:nowrap;">${right}</span>` +
+      `</div>` +
+      `<div style="display:flex;flex-direction:column;gap:3px;">${bodyHtml}</div>` +
+    `</div>`;
+  }
+  function buildPreRunSpecHtml(m) {
+    const dim = "#94a3b8";
+    // 1) 장비
+    const eq = m.equip;
+    let eqBody = "";
+    if (eq.equipped <= 0) {
+      eqBody += `<div style="font-size:10.5px;color:${dim};font-weight:800;">${T("착용 중인 장비 없음", "No gear equipped")}</div>`;
+    } else {
+      eqBody += `<div style="display:flex;flex-wrap:wrap;gap:4px;">` + eq.rarity.map(r => `<span class="prs-chip" style="border-color:${r.color};color:${r.color};">${_prerunEsc(r.name)} ${r.count}</span>`).join("") + `</div>`;
+      eq.stats.forEach(st => {
+        const vTxt = `${st.value > 0 ? "+" : ""}${st.value}${st.unit}`;
+        eqBody += `<div style="display:flex;justify-content:space-between;gap:6px;font-size:10.5px;line-height:1.45;color:#e2e8f0;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:${st.color};font-weight:900;">${_prerunEsc(st.slotName)}</span> · ${_prerunEsc(st.statLabel)}</span><b style="color:#7dd3fc;white-space:nowrap;">${vTxt}</b></div>`;
+      });
+    }
+    const eqSec = _prerunSec(T("🎒 장비", "🎒 Equipment"), `${eq.equipped}/${eq.totalSlots}`, eqBody, "rgba(226,185,111,0.5)");
+
+    // 2) 스킬트리
+    const tr = m.tree;
+    const trBody = tr.effects.length
+      ? tr.effects.map(e => `<div style="font-size:10.5px;line-height:1.45;font-weight:800;color:${e.col};">${_prerunEsc(e.text)}</div>`).join("")
+      : `<div style="font-size:10.5px;color:${dim};font-weight:800;">${T("적용 중인 스킬트리 효과 없음", "No skill tree effects active")}</div>`;
+    const trSec = _prerunSec(T("🌳 스킬트리", "🌳 Skill Tree"), `${T("포인트", "Points")} ${tr.points} · ${T("효과", "Effects")} ${tr.effects.length}`, trBody, "rgba(192,132,252,0.55)");
+
+    // 3) 가호 4종
+    const bl = m.bless;
+    const blBody = bl.rows.map(r => {
+      const lvTxt = `+${r.lv}${r.lv >= 10 ? " MAX" : ""}`;
+      const off = r.lv <= 0;
+      return `<div style="font-size:10.5px;line-height:1.45;">` +
+        `<span style="color:${off ? dim : r.col};font-weight:900;white-space:nowrap;">${_prerunEsc(r.name)} <span style="color:${off ? dim : "#fde047"};">${lvTxt}</span></span>` +
+        ` <span style="color:${off ? dim : "#e2e8f0"};font-weight:700;">${_prerunEsc(r.eff(r.lv))}</span></div>`;
+    }).join("");
+    const blSec = _prerunSec(T("🔮 가호 4종", "🔮 Blessings"), `${T("합계", "Total")} +${bl.totalLv}`, blBody, "rgba(226,185,111,0.5)");
+
+    // 4) 스킨 컬렉션
+    const sk = m.skin;
+    const cdrTxt = `${sk.cdrPct > 0 ? "-" : ""}${sk.cdrPct.toFixed(1)}%`;
+    const skBody = `<div style="font-size:10.5px;line-height:1.45;color:#e2e8f0;font-weight:800;">${T("유료 스킨 컬렉션", "Paid skin collection")} <b style="color:#f472b6;">${sk.owned}/${sk.total}</b> · ${T("쿨감", "Cooldown")} <b style="color:#7dd3fc;">${cdrTxt}</b> <span style="color:${dim};font-weight:700;">(${T("일반 전용", "Normal only")})</span></div>`;
+    const skSec = _prerunSec(T("👗 스킨 컬렉션", "👗 Skin Collection"), `${sk.owned}/${sk.total}`, skBody, "rgba(244,114,182,0.5)");
+
+    // 5) 고양이 컬렉션
+    const ct = m.cat;
+    const ctBody = `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">` +
+      `<span class="prs-chip" style="border-color:rgba(253,186,116,0.7);color:#fed7aa;">${T("고양이", "Cats")} ${ct.cats}/${ct.catTotal}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(253,186,116,0.7);color:#fed7aa;">${T("용품", "Items")} ${ct.items}/${ct.itemTotal}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(148,163,184,0.55);color:#e2e8f0;">${T("방", "Room")} Lv.${ct.roomLv}</span>` +
+      `<span style="font-size:9.5px;color:${dim};font-weight:700;">${T("효과 없음", "No bonus")}</span>` +
+      `</div>`;
+    const ctSec = _prerunSec(T("🐱 고양이 컬렉션", "🐱 Cat Collection"), `${ct.cats + ct.items}/${ct.catTotal + ct.itemTotal}`, ctBody, "rgba(250,204,21,0.45)");
+
+    return eqSec + trSec + blSec + skSec + ctSec;
+  }
+  function renderPreRunSpec() {
+    try {
+      _setTxt("preRunSpecTitle", T("⚔️ 일반 게임 시작 전 스펙", "⚔️ Normal Mode · Pre-Run Stats"));
+      _setTxt("preRunSpecSub", T("현재 장비·스킬트리·가호·컬렉션이 이번 판에 적용됩니다", "Your gear, skill tree, blessings and collections apply to this run"));
+      _setTxt("preRunStartBtn", T("게임 시작", "Start Game"));
+      _setTxt("preRunCancelBtn", T("취소", "Cancel"));
+      _setAriaLabel("closePreRunSpecBtn", T("닫기", "Close"));
+      const body = document.getElementById("preRunSpecBody");
+      if (body) body.innerHTML = buildPreRunSpecHtml(preRunSpecModel());
+    } catch (e) {}
+  }
+  function openPreRunSpec() {
+    renderPreRunSpec();
+    const scr = document.getElementById("preRunSpecModal");
+    if (scr && scr.classList) scr.classList.add("open");
+  }
+  function closePreRunSpec() {
+    const scr = document.getElementById("preRunSpecModal");
+    if (scr && scr.classList) scr.classList.remove("open");
+  }
+  function confirmPreRunSpec() {
+    closePreRunSpec();
+    runMode = "normal";
+    rankedRulesActive = false;
+    if (typeof startGameWithLoading === "function") startGameWithLoading();
+  }
+  function applyPreRunSpecLang() {
+    renderPreRunSpec();
+  }
+  document.getElementById("closePreRunSpecBtn")?.addEventListener("click", () => { closePreRunSpec(); });
+  document.getElementById("preRunCancelBtn")?.addEventListener("click", () => { closePreRunSpec(); });
+  document.getElementById("preRunStartBtn")?.addEventListener("click", () => { confirmPreRunSpec(); });
+  document.getElementById("preRunSpecModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("preRunSpecModal")) closePreRunSpec(); });
+  window.__ws391 = {
+    preRunEquipModel, preRunTreeModel, preRunBlessModel, preRunSkinModel, preRunCatModel, preRunSpecModel,
+    buildPreRunSpecHtml, renderPreRunSpec, openPreRunSpec, closePreRunSpec, confirmPreRunSpec, applyPreRunSpecLang,
+  };
+  /* v391-prerun:end */
 
   const BLESS_DEFS = {
     judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=325", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `턴 성공률 +${lv}% · 체인 턴 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
