@@ -1031,6 +1031,7 @@
     border-bottom-color: rgba(226, 185, 111, 0.12) !important;
   }
   #patchScreen .title-card,
+  #devlogScreen .title-card,
   #treeScreen .res-card,
   #equipScreen .res-card,
   #blessScreen .res-card {
@@ -1672,8 +1673,9 @@
         <div id="myWeeklyBar" style="width:100%;margin:0;padding:4px 0 0;border:none;border-top:1px solid rgba(51,65,85,0.65);background:transparent;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.3;"></div>
       </div>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
-        <button class="tree-open-btn" id="openFbBtn" type="button" style="flex:1;font-size:11.5px;padding:7px 4px;border-radius:9px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;">📝 한줄평</button>
-        <button class="tree-open-btn" id="openPatchBtn" type="button" style="flex:1;font-size:11.5px;padding:7px 4px;border-radius:9px;background:linear-gradient(180deg,#3b0764,#0f172a);border-color:#c084fc;color:#f3e8ff;">📋 패치노트</button>
+        <button class="tree-open-btn" id="openFbBtn" type="button" style="flex:1;min-width:0;font-size:11.5px;padding:7px 4px;border-radius:9px;background:linear-gradient(180deg,#1e3a5f,#0f172a);border-color:#38bdf8;color:#e0f2fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;">📝 한줄평</button>
+        <button class="tree-open-btn" id="openPatchBtn" type="button" style="flex:1;min-width:0;font-size:11.5px;padding:7px 4px;border-radius:9px;background:linear-gradient(180deg,#3b0764,#0f172a);border-color:#c084fc;color:#f3e8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;">📋 패치노트</button>
+        <button class="tree-open-btn" id="openDevlogBtn" type="button" aria-label="제작일지 열기" style="flex:1;min-width:0;font-size:11.5px;padding:7px 4px;border-radius:9px;background:linear-gradient(180deg,#78350f,#0f172a);border-color:#f59e0b;color:#fef3c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;">📓 제작일지</button>
       </div>
       <div class="rank-box">
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;position:relative;"><button type="button" data-open-past-week="1" style="font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #f59e0b;background:rgba(120,53,15,0.55);color:#fde68a;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">◀ 지난 주</button><div class="rank-title" data-weekly-title="1" style="margin:0;">순위표 TOP 100 (12/20~12/26)</div></div>
@@ -1700,11 +1702,11 @@
           <input id="chatInput" type="text" maxlength="80" placeholder="채팅 입력 (최대 80자)" autocomplete="off" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font:inherit;font-size:11.5px;min-width:0;" />
           <button id="chatSendBtn" type="button" style="font:inherit;padding:0 12px;border-radius:7px;border:1px solid #34d399;background:#059669;color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;flex-shrink:0;">전송</button>
         </div>
-        <!-- v387: dedicated gold marquee ticker (separate from chat messages) + compact Post button -->
+        <!-- v387: dedicated gold marquee ticker (separate from chat messages) + compact Post button · v388: #tickerBar is display-only (non-interactive) -->
         <div id="tickerRow" style="display:flex;align-items:stretch;gap:5px;width:100%;margin-top:6px;">
-          <button id="tickerBar" type="button" aria-label="전광판" style="position:relative;flex:1;min-width:0;height:24px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:6px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:pointer;text-align:left;box-sizing:border-box;display:block;line-height:1;">
+          <div id="tickerBar" aria-hidden="true" style="position:relative;flex:1;min-width:0;height:24px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:6px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none;text-align:left;box-sizing:border-box;display:block;line-height:1;">
             <span id="tickerBarText" style="position:absolute;left:0;top:50%;transform:translateY(-50%) translateX(0px);white-space:nowrap;will-change:transform;pointer-events:none;font-weight:800;color:#ffdc7d;line-height:1;">📣 전광판 사용하실분 연락주세요 · kimtaejin87@gmail.com</span>
-          </button>
+          </div>
           <button id="tickerPostBtn" type="button" aria-label="전광판 등록" style="flex:0 0 auto;font:inherit;padding:0 10px;border-radius:6px;border:1px solid #f5bd4f;background:linear-gradient(180deg,#7c4a12,#3a2508);color:#ffdc7d;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1;box-sizing:border-box;">등록</button>
         </div>
       </div>
@@ -2078,6 +2080,16 @@
     </div>
   </div>
 
+  <!-- v388: 📓 제작일지 (Devlog) Modal -->
+  <div class="overlay" id="devlogScreen" style="z-index:91;">
+    <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
+      <button id="closeDevlogBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div id="devlogTitle" style="font-size:16px;font-weight:900;color:#fde68a;text-align:center;">📓 제작일지</div>
+      <div id="devlogSub" style="font-size:10px;color:#94a3b8;text-align:center;line-height:1.3;">개발자가 직접 남기는 제작 기록 · Day 1 → Day 5</div>
+      <div id="devlogList" style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;"></div>
+    </div>
+  </div>
+
   <!-- Feedback Board Modal -->
   <div class="overlay" id="fbScreen" style="display:none;z-index:70;">
     <div class="title-card" style="width:min(94vw,430px);max-height:86vh;display:flex;flex-direction:column;gap:8px;padding:14px;">
@@ -2410,6 +2422,8 @@
     } catch (e) {}
     // v387: gold ticker static texts + queue (market / inquiry) rebuilt in the active language
     try { if (typeof applyTickerLang === "function") applyTickerLang(); } catch (e) {}
+    // v388: devlog button + modal title/entries in the active language
+    try { if (typeof applyDevlogLang === "function") applyDevlogLang(); } catch (e) {}
   }
 
   function setLang(lang) {
@@ -2838,7 +2852,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 387;
+  const APP_VER = 388;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -11450,7 +11464,6 @@
         const x = bw - _tickerProgress * (bw + tw);
         if (txt.style) txt.style.transform = `translateY(-50%) translateX(${x.toFixed(1)}px)`;
       }
-      if (bar.setAttribute) bar.setAttribute("aria-label", s);
     } catch (e) {}
   }
   function drawTickerCanvas(g, vw, vh) {
@@ -11491,30 +11504,7 @@
     } catch (e) {}
   }
 
-  // ---- click destinations (title #tickerBar) ----
-  function tickerClickDestination(item) {
-    if (!item) return { type: "none", url: "" };
-    if (item.kind === "market") return { type: "market", url: "" };
-    if (item.kind === "inquiry") return { type: "mailto", url: TICKER_INQUIRY_MAILTO };
-    if (item.kind === "ad") {
-      const u = String(item.url || "").trim();
-      return isSafeAdUrl(u) ? { type: "url", url: u } : { type: "none", url: "" };
-    }
-    return { type: "none", url: "" };
-  }
-  function handleTickerBarClick() {
-    const dest = tickerClickDestination(tickerCurrentItem());
-    try {
-      if (dest.type === "market") {
-        if (typeof openMarket === "function") openMarket(); // keeps current market tab
-      } else if (dest.type === "mailto") {
-        if (typeof window !== "undefined" && window.location) window.location.href = dest.url;
-      } else if (dest.type === "url") {
-        if (typeof window !== "undefined" && typeof window.open === "function") window.open(dest.url, "_blank", "noopener");
-      }
-    } catch (e) {}
-    return dest;
-  }
+  // ---- v388: #tickerBar is display-only — no click destination / no market · mailto · external URL handlers ----
 
   // ---- Firebase read-only polls ----
   async function fetchTickerShoutsFromServer() {
@@ -11734,7 +11724,6 @@
   }
 
   // ---- v387 wiring ----
-  document.getElementById("tickerBar")?.addEventListener("click", () => { handleTickerBarClick(); });
   document.getElementById("tickerPostBtn")?.addEventListener("click", () => { openTickerPostModal(); });
   document.getElementById("tickerPostCloseBtn")?.addEventListener("click", () => { closeTickerPostModal(); });
   document.getElementById("tickerPostModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("tickerPostModal")) closeTickerPostModal(); });
@@ -11752,7 +11741,7 @@
     TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
     tickerComma, tickerKindLabel, tickerShoutText, tickerInquiryText, tickerMarketText, isSafeAdUrl,
     tickerNormalizeShouts, tickerCountActiveShouts, tickerNormalizeListings, tickerNormalizeAds,
-    tickerPickCheapestMarket, buildTickerQueue, tickerClickDestination, handleTickerBarClick, drawTickerCanvas,
+    tickerPickCheapestMarket, buildTickerQueue, drawTickerCanvas,
     tickerSanitizeInput, tickerKstDate, buildTickerAuditEntry, postTickerShoutAudit, submitTickerShout,
     tickerAdvance, tickerTick, tickerCurrentItem, renderTickerDom, applyTickerQueue, rebuildTickerQueue,
     openTickerPostModal, closeTickerPostModal, updateTickerStaticTexts, applyTickerLang, updateTickerSlotsUI,
@@ -11834,6 +11823,108 @@
   document.getElementById("closePatchBtn")?.addEventListener("click", () => {
     document.getElementById("patchScreen")?.classList.remove("open");
   });
+
+  // === v388: 📓 제작일지 (Devlog) — Day 1 → Day 5 chronological, KO/EN ===
+  /* v388-devlog:start */
+  const DEVLOG_ENTRIES = [
+    {
+      date: "2026-12-24", day: 1, titleKo: "탄생", titleEn: "Birth",
+      bodyKo: "직접 정한 규칙으로 《마법사 서바이버》 첫 제작·배포 (8등급 턴 언데드 · 시작 선택창)",
+      bodyEn: "Designed and launched the first version of Wizard Survivor (8-tier turn-undead & starter screen).",
+    },
+    {
+      date: "2026-12-25", day: 2, titleKo: "온라인 게임화", titleEn: "Going Online",
+      bodyKo: "Firebase 글로벌 랭킹 · 닉네임+PIN 저장 · 10부위 장비 · 스킬트리 · 한줄평 · 전체채팅 구축. 인벤·디시 첫 홍보 & 외부 유저 유입 시작.",
+      bodyEn: "Built global rankings, PIN cloud saves, 10-slot gear, skill tree, feedback board, and global chat. Shared publicly and welcomed our first outside players.",
+    },
+    {
+      date: "2026-12-26", day: 3, titleKo: "꾸미기 & 첫 수익", titleEn: "Skins & First Revenue",
+      bodyKo: "외형 스킨 상점(18종) · 홍해의 십자가·거신 강림 · 주간 랭킹 자동 초기화 · 엽서 직소 퍼즐(18단계). 유튜브 쇼츠 업로드 · 카카오페이 100원 후원 첫 3명.",
+      bodyEn: "Launched the skin shop (18 skins), Red Sea Cross & Titan skills, weekly ranking resets, and 18-stage postcard jigsaw puzzle. Posted Shorts and received our first 3 candy supporters.",
+    },
+    {
+      date: "2026-12-27", day: 4, titleKo: "월드 확장", titleEn: "World Expansion",
+      bodyKo: "일반/랭크 모드 분리 · 랜덤 날씨 5종 · 고양이 임시보호소(20종+용품 10종) & 5단계 방 · 거래소 · 엽서 짝맞추기(츄르) · 한복·고양이 집사 스킨 · 공허의 가호.",
+      bodyEn: "Split Normal/Ranked modes and added 5 weather effects, Stray Cat Shelter (20 cats + 10 items, 5 room tiers), Marketplace, Card Flip (Churu), Hanbok & Cat Butler skins, and Blessing of the Void.",
+    },
+    {
+      date: "2026-12-28", day: 5, titleKo: "글로벌 & 전광판", titleEn: "Global & Ticker",
+      bodyKo: "피클 초대·크레딧 바 · 🇰🇷/🇺🇸 KO/EN 토글 · 대기실 인원 표시 · 전용 전광판·골드 외치기. 해외 웹게임 사이트 첫 등록.",
+      bodyEn: "Added Pickle invite & credit bar, KO/EN toggle, lobby player counter, and the global ticker with gold shouts. Submitted to English browser-game sites.",
+    },
+  ];
+  const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
+  const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const DEVLOG_ACCENTS = [
+    { border: "rgba(250,204,21,0.72)", bg: "rgba(28,20,10,0.95)", title: "#fef08a" },
+    { border: "rgba(56,189,248,0.6)", bg: "rgba(10,24,38,0.95)", title: "#7dd3fc" },
+    { border: "rgba(244,114,182,0.55)", bg: "rgba(30,14,28,0.95)", title: "#f9a8d4" },
+    { border: "rgba(52,211,153,0.6)", bg: "rgba(10,26,24,0.95)", title: "#6ee7b7" },
+    { border: "rgba(226,185,111,0.7)", bg: "rgba(24,20,12,0.95)", title: "#fde68a" },
+  ];
+  function _devlogLang(lang) {
+    if (lang === "en" || lang === "ko") return lang;
+    try { return (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ko"; } catch (e) { return "ko"; }
+  }
+  function _devlogEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+  function _devlogSetTxt(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+  function devlogDow(dateStr, lang) {
+    const p = String(dateStr || "").split("-").map(Number);
+    const d = new Date(Date.UTC(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1));
+    const i = d.getUTCDay();
+    return (_devlogLang(lang) === "en" ? DEVLOG_DOW_EN : DEVLOG_DOW_KO)[i] || "";
+  }
+  function devlogHeader(entry, lang) {
+    const lg = _devlogLang(lang);
+    const e = entry || {};
+    const dow = devlogDow(e.date, lg);
+    const title = lg === "en" ? e.titleEn : e.titleKo;
+    return `${e.date} (${dow}) · Day ${e.day} — ${title}`;
+  }
+  function buildDevlogHtml(lang) {
+    const lg = _devlogLang(lang);
+    const order = DEVLOG_ENTRIES.slice().sort((a, b) => (a.day - b.day)); // chronological: Day 1 at top -> Day 5 at bottom
+    return order.map((e, i) => {
+      const acc = DEVLOG_ACCENTS[i % DEVLOG_ACCENTS.length];
+      const body = lg === "en" ? e.bodyEn : e.bodyKo;
+      return `<div class="devlog-entry" data-day="${e.day}" style="padding:8px 10px;border-radius:9px;border:1px solid ${acc.border};background:${acc.bg};">`
+        + `<div style="display:flex;justify-content:space-between;gap:6px;font-weight:900;color:${acc.title};margin-bottom:4px;"><span>${_devlogEsc(devlogHeader(e, lg))}</span></div>`
+        + `<div style="color:#e2e8f0;line-height:1.45;">${_devlogEsc(body)}</div>`
+        + `</div>`;
+    }).join("");
+  }
+  function renderDevlog() {
+    const lg = _devlogLang();
+    const list = document.getElementById("devlogList");
+    if (list) list.innerHTML = buildDevlogHtml(lg);
+    _devlogSetTxt("devlogTitle", T("📓 제작일지", "📓 Devlog"));
+    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 5", "Notes from the developer · Day 1 → Day 5"));
+    const btn = document.getElementById("openDevlogBtn");
+    if (btn && btn.setAttribute) btn.setAttribute("aria-label", T("제작일지 열기", "Open devlog"));
+  }
+  function openDevlog() {
+    renderDevlog();
+    const scr = document.getElementById("devlogScreen");
+    if (scr && scr.classList) scr.classList.add("open");
+  }
+  function closeDevlog() {
+    const scr = document.getElementById("devlogScreen");
+    if (scr && scr.classList) scr.classList.remove("open");
+  }
+  function applyDevlogLang() {
+    _devlogSetTxt("openDevlogBtn", T("📓 제작일지", "📓 Devlog"));
+    renderDevlog();
+  }
+  document.getElementById("openDevlogBtn")?.addEventListener("click", () => { openDevlog(); });
+  document.getElementById("closeDevlogBtn")?.addEventListener("click", () => { closeDevlog(); });
+  document.getElementById("devlogScreen")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("devlogScreen")) closeDevlog(); });
+  window.__ws388 = {
+    DEVLOG_ENTRIES, DEVLOG_DOW_KO, DEVLOG_DOW_EN, DEVLOG_ACCENTS,
+    devlogDow, devlogHeader, buildDevlogHtml, renderDevlog, openDevlog, closeDevlog, applyDevlogLang,
+  };
+  /* v388-devlog:end */
 
   const BLESS_DEFS = {
     judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=325", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `턴 성공률 +${lv}% · 체인 턴 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
