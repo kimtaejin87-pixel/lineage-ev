@@ -1745,7 +1745,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2209,7 +2209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 332;
+  const APP_VER = 333;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3338,6 +3338,30 @@
     boss:     () => playSfxWav("boss"),
     clear:    () => playSfxWav("clear"),
   };
+
+  // === v333: Weighted Turn Undead kill SFX — dark wood thump + muted holy bell climbing a pentatonic combo ladder ===
+  const _tuKillSfx = { last: 0, combo: 0, lastAt: 0 };
+  const TU_BELL_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]; // C5 D5 E5 G5 A5 C6
+  function sfxTuKill() {
+    if (!soundOn) return;
+    const now = performance.now();
+    if (now - _tuKillSfx.last < 55) return; // 55ms throttle: 20 simultaneous kills stay chunky, never clip or screech
+    _tuKillSfx.last = now;
+    // pentatonic combo climbs on consecutive kills, resets gently after ~0.8s idle
+    if (now - _tuKillSfx.lastAt > 800) _tuKillSfx.combo = 0;
+    else _tuKillSfx.combo = Math.min(TU_BELL_SCALE.length - 1, _tuKillSfx.combo + 1);
+    _tuKillSfx.lastAt = now;
+    const bellF = TU_BELL_SCALE[_tuKillSfx.combo];
+    ensureAudio();
+    if (!actx) { playSfxWav("pop"); return; } // fallback if WebAudio is unavailable
+    // 1) warm low-mid dark wood thump 155 -> 72Hz (~65ms, gentle lowpass) + soft sub body
+    darkTone(155, 0.065, "triangle", 0.13, 72, 380);
+    darkTone(108, 0.055, "sine", 0.07, 62, 240);
+    darkNoise(0.032, 0.026, "lowpass", 560, 150);
+    // 2) delicate muted holy bell overtone (soft attack, short decay, lowpassed)
+    darkTone(bellF, 0.16, "sine", 0.05, null, 2500);
+    darkTone(bellF * 2, 0.085, "triangle", 0.016, null, 3200);
+  }
 
   // === v325: Weighted dark-fantasy UI SFX (warm stone/wood thump, parchment sweep, gold chime) ===
   const _uiSfxLast = {};
@@ -5767,7 +5791,7 @@
     if (idx === -1) return;
     const m = mobs[idx];
     if (w.hit) {
-      sfx.pop();
+      sfxTuKill();
       const tier = curTuTier();
       const sc = tier.scale;
       // Crisp pixel burst scaled & colored by Turn Undead tier!
@@ -7861,6 +7885,51 @@
         ctx.fillText(fragLabel, dr.x, dr.y - 16 + by);
         ctx.restore();
       } else if (dr.type === "chest") {
+        // v333: Tall glowing golden light pillar (gradient amber/gold column + shimmer + ground ring + rising pixel sparkles)
+        const beamH = 360;
+        const bp = 0.72 + 0.28 * Math.sin(now * 0.0052 + dr.bob);
+        const sway = Math.sin(now * 0.0031 + dr.bob * 1.7) * 2.2;
+        ctx.save();
+        const bOut = ctx.createLinearGradient(dr.x, dr.y, dr.x, dr.y - beamH);
+        bOut.addColorStop(0, `rgba(253, 224, 71, ${(0.46 * bp).toFixed(3)})`);
+        bOut.addColorStop(0.18, `rgba(250, 204, 21, ${(0.30 * bp).toFixed(3)})`);
+        bOut.addColorStop(0.55, `rgba(234, 179, 8, ${(0.13 * bp).toFixed(3)})`);
+        bOut.addColorStop(1, "rgba(234, 179, 8, 0)");
+        ctx.fillStyle = bOut;
+        ctx.fillRect(dr.x - 26, dr.y - beamH, 52, beamH);
+        const bCore = ctx.createLinearGradient(dr.x, dr.y, dr.x, dr.y - beamH * 0.92);
+        bCore.addColorStop(0, `rgba(254, 249, 195, ${(0.72 * bp).toFixed(3)})`);
+        bCore.addColorStop(0.3, `rgba(253, 224, 71, ${(0.42 * bp).toFixed(3)})`);
+        bCore.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = bCore;
+        ctx.fillRect(dr.x - 6 + sway, dr.y - beamH * 0.92, 12, beamH * 0.92);
+        // soft shimmer band sweeping up the pillar
+        const sh = (now * 0.00042 + dr.bob) % 1;
+        const shY = dr.y - 18 - sh * (beamH * 0.8);
+        const shG = ctx.createLinearGradient(dr.x, shY - 22, dr.x, shY + 22);
+        shG.addColorStop(0, "rgba(254, 249, 195, 0)");
+        shG.addColorStop(0.5, `rgba(254, 249, 195, ${(0.30 + 0.16 * bp).toFixed(3)})`);
+        shG.addColorStop(1, "rgba(254, 249, 195, 0)");
+        ctx.fillStyle = shG;
+        ctx.fillRect(dr.x - 22, shY - 22, 44, 44);
+        // subtle ground halo rings
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(0.55 + 0.35 * bp).toFixed(3)})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(dr.x, dr.y + 3, 22 + Math.sin(now * 0.006 + dr.bob) * 3, 8, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = `rgba(254, 249, 195, ${(0.35 + 0.25 * bp).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(dr.x, dr.y + 3, 13 + Math.sin(now * 0.006 + dr.bob + 1.4) * 2, 4.6, 0, 0, Math.PI * 2); ctx.stroke();
+        // tiny floating golden pixel sparkles drifting upward
+        for (let k = 0; k < 8; k++) {
+          const cyc = (now * 0.00034 + k * 0.137 + dr.bob) % 1;
+          const px = dr.x + Math.sin(k * 2.1 + now * 0.0018 + dr.bob) * (9 + (k % 4) * 5);
+          const py = dr.y - 6 - cyc * 170;
+          const psz = k % 3 === 0 ? 4 : 3;
+          ctx.globalAlpha = Math.max(0, Math.sin(cyc * Math.PI)) * (0.55 + 0.35 * Math.sin(now * 0.011 + k * 1.7));
+          ctx.fillStyle = k % 2 ? "#fef08a" : "#fde047";
+          ctx.fillRect(Math.round(px - psz / 2), Math.round(py - psz / 2), psz, psz);
+        }
+        ctx.restore();
         const g = ctx.createRadialGradient(dr.x, dr.y - 12 + by, 2, dr.x, dr.y - 12 + by, 28);
         g.addColorStop(0, "rgba(253, 224, 71, 0.78)");
         g.addColorStop(1, "rgba(250, 204, 21, 0)");
@@ -8657,6 +8726,45 @@
         ctx.fill(); ctx.stroke();
         ctx.restore();
       }
+    }
+    // v333: Off-screen Treasure Chest directional arrows (crisp golden pointers clamped inside the viewport edge)
+    for (const dr of drops) {
+      if (dr.type !== "chest") continue;
+      const sx = (dr.x - camX) * camZoom;
+      const sy = (dr.y - camY) * camZoom;
+      const padX = 34, padY = 94;
+      if (sx >= padX && sx <= VW - padX && sy >= padY && sy <= VH - padY) continue; // on-screen: the light pillar shows it
+      const cxs = VW / 2, cys = VH / 2;
+      const dxs = sx - cxs, dys = sy - cys;
+      const tEdge = Math.min((cxs - padX) / Math.max(0.001, Math.abs(dxs)), (cys - padY) / Math.max(0.001, Math.abs(dys)));
+      const ax = cxs + dxs * tEdge, ay = cys + dys * tEdge;
+      const ang = Math.atan2(dys, dxs);
+      const ap = 0.78 + 0.22 * Math.sin(now * 0.009 + dr.bob);
+      ctx.save();
+      ctx.translate(ax, ay);
+      const pg = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
+      pg.addColorStop(0, `rgba(253, 224, 71, ${(0.5 * ap).toFixed(3)})`);
+      pg.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(ang);
+      const asc = 0.92 + 0.1 * ap;
+      ctx.scale(asc, asc);
+      // crisp golden pointer arrow with dark outline
+      ctx.beginPath();
+      ctx.moveTo(15, 0); ctx.lineTo(-8, -10); ctx.lineTo(-3.5, 0); ctx.lineTo(-8, 10); ctx.closePath();
+      ctx.fillStyle = "#fde047";
+      ctx.fill();
+      ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.strokeStyle = "#2a1c02";
+      ctx.stroke();
+      // dark-outlined diamond pip tucked inside the arrow
+      ctx.beginPath();
+      ctx.moveTo(2.5, 0); ctx.lineTo(-1.5, -3.2); ctx.lineTo(-5.5, 0); ctx.lineTo(-1.5, 3.2); ctx.closePath();
+      ctx.fillStyle = "#fef9c3";
+      ctx.fill();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = "#3b2703";
+      ctx.stroke();
+      ctx.restore();
     }
     if (barrierTimer > 0) {
       ctx.save();
