@@ -1745,7 +1745,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -1851,7 +1851,7 @@
         </div>
         <div id="resRankList"></div>
       </div>
-      <button class="play-btn" id="shareRecordBtn" type="button" style="max-width:none;width:100%;font-size:13.5px;padding:9px;margin-bottom:6px;background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">📤 내 기록 자랑하기 (링크 공유)</button>
+      <button class="play-btn" id="shareRecordBtn" type="button" style="max-width:none;width:100%;font-size:13.5px;padding:9px;margin-bottom:6px;background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">🎁 공유하고 스킨권 5장 받기 (오늘 3/3 남음)</button>
       <div class="res-btns">
         <button class="play-btn" id="retryBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">다시 시작</button>
         <button class="sec-btn" id="toTitleBtn" type="button">타이틀로</button>
@@ -2209,7 +2209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 333;
+  const APP_VER = 334;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2558,6 +2558,48 @@
     const d = new Date(Date.now() + 9 * 3600 * 1000);
     return d.toISOString().slice(0, 10);
   };
+  // v334: Daily share reward — +5 skin tickets, up to 3 times per day (KST)
+  const SHARE_REWARD_MAX = 3;
+  const SHARE_REWARD_TICKETS = 5;
+  let shareBtnLabelTimer = null;
+  function getShareRewardState() {
+    const today = kstDateKey();
+    const sameDay = !!(meta && meta.shareRewardDate === today);
+    const count = sameDay ? Math.max(0, Math.min(SHARE_REWARD_MAX, Math.floor(Number(meta.shareRewardCount) || 0))) : 0;
+    return { today, count, rem: Math.max(0, SHARE_REWARD_MAX - count) };
+  }
+  function getShareRecordBtnLabel() {
+    const st = getShareRewardState();
+    return st.rem > 0
+      ? `🎁 공유하고 스킨권 ${SHARE_REWARD_TICKETS}장 받기 (오늘 ${st.rem}/${SHARE_REWARD_MAX} 남음)`
+      : `📤 내 기록 공유하기 (오늘 ${SHARE_REWARD_MAX}/${SHARE_REWARD_MAX} 완료)`;
+  }
+  function updateShareRecordBtnLabel() {
+    if (shareBtnLabelTimer) { clearTimeout(shareBtnLabelTimer); shareBtnLabelTimer = null; }
+    const b = document.getElementById("shareRecordBtn");
+    if (b) b.textContent = getShareRecordBtnLabel();
+  }
+  function showShareBtnTempLabel(msg, ms = 1800) {
+    const b = document.getElementById("shareRecordBtn");
+    if (b) b.textContent = msg;
+    if (shareBtnLabelTimer) clearTimeout(shareBtnLabelTimer);
+    shareBtnLabelTimer = setTimeout(() => { shareBtnLabelTimer = null; updateShareRecordBtnLabel(); }, ms);
+  }
+  function grantShareReward(btn) {
+    const st = getShareRewardState();
+    if (st.rem <= 0) { updateShareRecordBtnLabel(); return false; }
+    const nextCount = st.count + 1;
+    meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + SHARE_REWARD_TICKETS;
+    meta.shareRewardDate = st.today;
+    meta.shareRewardCount = nextCount;
+    saveMetaLocal();
+    if (typeof pushMetaToCloud === "function") pushMetaToCloud();
+    const msg = `✅ 스킨권 +${SHARE_REWARD_TICKETS}장 지급! (오늘 ${nextCount}/${SHARE_REWARD_MAX})`;
+    showShareBtnTempLabel(msg, 1800);
+    if (typeof showToast === "function") showToast(msg);
+    try { triggerJuice("success", btn || document.getElementById("shareRecordBtn")); } catch (e) {}
+    return true;
+  }
   async function syncPlayCount() {
     try {
       const res = await fetch(FB_PLAYS_BASE + ".json", { cache: "no-store" });
@@ -3774,7 +3816,7 @@
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
-  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {} };
+  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0 };
   let selInvKey = null;
   const pmLv = id => (meta.nodes && meta.nodes[id]) || 0;
   const nodeCost = (n, curLv) => (n.keystone ? n.baseCost : n.baseCost * (curLv + 1)) * 10;
@@ -3809,6 +3851,8 @@
           skinTickets: Math.max(0, Math.floor(Number(raw.skinTickets) || 0)),
           ownedSkins: (raw.ownedSkins && typeof raw.ownedSkins === "object") ? raw.ownedSkins : {},
           equippedSkins: (raw.equippedSkins && typeof raw.equippedSkins === "object") ? raw.equippedSkins : {},
+          shareRewardDate: typeof raw.shareRewardDate === "string" ? raw.shareRewardDate : "",
+          shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(raw.shareRewardCount) || 0))),
           puzzleCleared: (raw.puzzleCleared && typeof raw.puzzleCleared === "object") ? raw.puzzleCleared : {},
           jigsawOrder: Array.isArray(raw.jigsawOrder) && raw.jigsawOrder.length === 18 ? raw.jigsawOrder : undefined,
           jigsawCleared: Array.isArray(raw.jigsawCleared) ? raw.jigsawCleared : [],
@@ -3826,6 +3870,7 @@
       if (pInp) pInp.value = localStorage.getItem(PIN_KEY) || "";
     } catch (e) {}
     syncMetaUI();
+    updateShareRecordBtnLabel();
     if (typeof renderCharGrid === "function") renderCharGrid();
   }
   function saveMetaLocal() {
@@ -3939,7 +3984,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -3984,6 +4029,8 @@
         skinTickets: Math.max(0, Math.floor(Number(data.skinTickets) || 0)),
         ownedSkins: (data.ownedSkins && typeof data.ownedSkins === "object") ? data.ownedSkins : {},
         equippedSkins: (data.equippedSkins && typeof data.equippedSkins === "object") ? data.equippedSkins : {},
+        shareRewardDate: typeof data.shareRewardDate === "string" ? data.shareRewardDate : "",
+        shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(data.shareRewardCount) || 0))),
         jigsawOrder: Array.isArray(data.jigsawOrder) && data.jigsawOrder.length === 18 ? data.jigsawOrder : undefined,
         jigsawCleared: (() => {
           const cloudClr = Array.isArray(data.jigsawCleared) ? data.jigsawCleared : [];
@@ -4002,6 +4049,7 @@
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
       saveMetaLocal();
+      updateShareRecordBtnLabel();
       if (typeof renderCharGrid === "function") renderCharGrid();
       renderSkillTree();
       renderEquipModal();
@@ -4827,6 +4875,7 @@
         done = true;
         if (tm) { clearTimeout(tm); tm = null; }
         clScr.removeEventListener("click", onTap);
+        updateShareRecordBtnLabel();
         resScr.classList.add("open");
         clScr.style.opacity = "0";
         setTimeout(() => { clScr.style.display = "none"; }, 310);
@@ -4849,6 +4898,7 @@
         done = true;
         if (tm) { clearTimeout(tm); tm = null; }
         goScr.removeEventListener("click", onTap);
+        updateShareRecordBtnLabel();
         resScr.classList.add("open");
         goScr.style.opacity = "0";
         setTimeout(() => { goScr.style.display = "none"; }, 310);
@@ -4863,6 +4913,7 @@
       goScr.addEventListener("click", onTap);
       tm = setTimeout(showRes, 2200);
     } else {
+      updateShareRecordBtnLabel();
       resScr.classList.add("open");
     }
   }
@@ -9256,23 +9307,33 @@
       : `마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}킬)`;
     const shareText = `${headline}\n${url}`;
     const btn = document.getElementById("shareRecordBtn");
+    let shared = false;
+    let method = "";
     try {
       if (navigator.share) {
         await navigator.share({ title: "마법사 서바이버", text: shareText });
+        shared = true;
+        method = "share";
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // 사용자가 공유 취소 → 보상 없음
+    }
+    if (!shared) {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        shared = true;
+        method = "clipboard";
+      } catch (e) {
+        prompt("아래 내용을 복사해서 공유해 주세요!", shareText);
         return;
       }
-    } catch (e) {
-      if (e && e.name === "AbortError") return;
     }
-    try {
-      await navigator.clipboard.writeText(shareText);
-      if (btn) {
-        const old = btn.textContent;
-        btn.textContent = "✅ 기록 + 링크 복사 완료!";
-        setTimeout(() => { btn.textContent = old; }, 1800);
-      }
-    } catch (e) {
-      prompt("아래 내용을 복사해서 공유해 주세요!", shareText);
+    if (!shared) return;
+    const st = getShareRewardState();
+    if (st.rem > 0) {
+      grantShareReward(btn);
+    } else {
+      showShareBtnTempLabel(method === "share" ? "✅ 공유 완료!" : "✅ 기록 + 링크 복사 완료!", 1800);
     }
   });
 
