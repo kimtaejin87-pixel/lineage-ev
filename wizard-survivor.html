@@ -2512,7 +2512,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 374;
+  const APP_VER = 375;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3500,6 +3500,26 @@
     if (delta.kind === "down") return `<span style="color:#60a5fa;font-size:8.5px;font-weight:900;margin-left:3px;white-space:nowrap;">▼${delta.n}</span>`;
     return "";
   }
+  // v375: 득템 출처 배지 — 저장된 원문(r.src / r.source)을 짧은 한글 태그로 정규화 (드랍 · 보물상자 · 합성 · 뽑기)
+  function lootSrcTag(r) {
+    const raw = String((r && (r.src || r.source || r.from || "")) || "").trim();
+    if (!raw) return "";
+    if (/보물|상자|슬롯|chest|slot/i.test(raw)) return "보물상자";
+    if (/합성|synth/i.test(raw)) return "합성";
+    if (/뽑기|가챠|gacha|pull/i.test(raw)) return "뽑기";
+    if (/드랍|보스|필드|몹|drop|boss/i.test(raw)) return "드랍";
+    return raw.slice(0, 6);
+  }
+  function lootSrcBadge(r) {
+    const tag = lootSrcTag(r);
+    if (!tag) return "";
+    const st = tag === "보물상자" ? { col: "#fde047", bd: "rgba(250,204,21,0.6)", bg: "rgba(120,53,15,0.55)" }
+      : tag === "합성" ? { col: "#6ee7b7", bd: "rgba(52,211,153,0.6)", bg: "rgba(6,78,59,0.55)" }
+      : tag === "뽑기" ? { col: "#d8b4fe", bd: "rgba(168,85,247,0.6)", bg: "rgba(59,7,100,0.55)" }
+      : tag === "드랍" ? { col: "#e2e8f0", bd: "rgba(148,163,184,0.55)", bg: "rgba(51,65,85,0.6)" }
+      : { col: "#cbd5e1", bd: "rgba(148,163,184,0.45)", bg: "rgba(30,41,59,0.6)" };
+    return `<span style="display:inline-block;padding:0 4px;border-radius:5px;border:1px solid ${st.bd};background:${st.bg};color:${st.col};font-size:8px;font-weight:900;line-height:1.5;letter-spacing:-0.02em;white-space:nowrap;vertical-align:middle;">${escHtml(tag)}</span>`;
+  }
   function renderRankList(id, rawList) {
     const mode = window._rankMode || "main";
     if (Array.isArray(rawList) && mode === "main") {
@@ -3547,10 +3567,11 @@
       el.innerHTML = lr.slice(0, 50).map((r) => {
         const isDia = /💎|다이아/.test(String(r.slotName || ""));
         const tObj = isDia ? { name: "다이아", color: "#38bdf8" } : ((typeof TU_TIERS !== "undefined" && TU_TIERS[r.tier]) ? TU_TIERS[r.tier] : { name: "전설", color: "#c084fc" });
-        return `<div class="rank-row" style="grid-template-columns:64px 1fr auto;gap:6px;">
-          <span style="color:#94a3b8;font-size:9.5px;font-weight:700;white-space:nowrap;">${fmtLootTime(r.ts)}</span>
+        const srcBadge = lootSrcBadge(r);
+        return `<div class="rank-row" style="grid-template-columns:auto 1fr auto;gap:6px;">
+          <span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;"><span style="color:#94a3b8;font-size:9.5px;font-weight:700;white-space:nowrap;">${fmtLootTime(r.ts)}</span>${srcBadge}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick || "익명")}</span>
-          <span style="color:${tObj.color};font-weight:900;font-size:10.5px;white-space:nowrap;">[${tObj.name}] ${escHtml(r.slotName || "")}</span>
+          <span style="color:${tObj.color};font-weight:900;font-size:10.5px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;">[${tObj.name}] ${escHtml(r.slotName || "")}</span>
         </div>`;
       }).join("");
       return;
@@ -5072,6 +5093,7 @@
             if (meta.inv[sel.key] <= 0) { delete meta.inv[sel.key]; selInvKey = null; }
             addInv(sel.sid, sel.tier + 1, 1);
             const nextT = TU_TIERS[sel.tier + 1];
+            if (typeof recordLootRank === "function") recordLootRank(sel.slot.name, sel.tier + 1, "합성"); // v375: 합성 성공 출처 기록
             sfx.lvup();
             saveMetaLocal();
             pushMetaToCloud();
