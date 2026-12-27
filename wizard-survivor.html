@@ -1617,7 +1617,7 @@
         <button class="play-btn" id="startBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#0e7490,#155e75);border-color:#67e8f9;color:#ecfeff;text-shadow:0 1px 3px rgba(0,0,0,0.55);">일반 게임</button>
         <button class="play-btn" id="rankedStartBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#b45309,#78350f);border-color:#fde68a;color:#fef3c7;text-shadow:0 1px 3px rgba(0,0,0,0.55);box-shadow:0 5px 0 #451a03, 0 10px 24px rgba(0,0,0,0.5);">랭크 게임</button>
       </div>
-      <div style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">일반: 장비·스킬트리·가호 적용 · 랭크: 미적용 · 골드 미드랍 · 1.5× 고정</div>
+      <div style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">일반: 장비·스킬트리·가호 적용 · 랭크: 장비·스킬트리·가호 미적용 · 탈리스만/골드 드랍 · 1.5× 고정</div>
       <div id="titleQuickRow" style="display:flex;gap:4px;width:100%;margin-top:2px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🎒 장비</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🌳 스킬트리</button>
@@ -2501,7 +2501,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 366;
+  const APP_VER = 367;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5623,7 +5623,7 @@
     }
     document.getElementById("resLv").textContent = `LV.${lv}`;
     const rg = document.getElementById("resGold");
-    if (rg) rg.textContent = isRankedRun() ? "0G (랭크 미드랍)" : `+${runGold.toLocaleString()}G`;
+    if (rg) rg.textContent = `+${runGold.toLocaleString()}G`; // v367: ranked also drops gold (same 1x gold as normal)
     updateRunModeBadge();
     const rtEl = document.getElementById("resTickets");
     if (rtEl) rtEl.textContent = earnedTickets > 0 ? `+${earnedTickets}장 (보유 ${meta.skinTickets}장)` : `0장 (보유 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))}장)`;
@@ -5931,7 +5931,7 @@
     if (!pool.length) {
       if (mode === "level") mode = "play";
       if (onlySkills) {
-        const bonusG = isRankedRulesActive() ? 0 : Math.round(5000 * goldMul());
+        const bonusG = Math.round(5000 * goldMul()); // v367: ranked also grants gold bonus (goldMul()=1 in ranked)
         runGold += bonusG;
         talismanFrags += 50;
         texts.push({ x: player.x, y: player.y - 44, txt: bonusG > 0 ? `MAX! +${bonusG.toLocaleString()}G · 조각+50` : "MAX! 조각+50", color: "#fde047", life: 1.0, maxLife: 1.0, size: 13.5 });
@@ -6725,8 +6725,8 @@
             drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
-          // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!) — v336: suppressed in ranked runs (골드 미드랍)
-          if (!isRankedRulesActive() && Math.random() < 0.05) {
+          // 5% chance to drop Gold Coins (~100,000G total per 18-min clear!) — v367: ranked drops gold too (same 1x as normal)
+          if (Math.random() < 0.05) {
             const gSt = Math.min(5, curStageIdx());
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
@@ -8109,7 +8109,7 @@
             drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
-          if (!isRankedRulesActive() && Math.random() < 0.05) { // v336: ranked → no gold drops from black hole"
+          if (Math.random() < 0.05) { // v367: ranked drops gold from black hole too (same 1x as normal)
             const gSt = Math.min(5, curStageIdx());
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
