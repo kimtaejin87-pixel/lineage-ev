@@ -1745,7 +1745,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2209,7 +2209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 331;
+  const APP_VER = 332;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3684,6 +3684,15 @@
   let runGold = 0;
   let shake = 0;
   let revivedUsed = false;
+  // v332: run-local telemetry counters (silent, never rendered — reset every run)
+  let runHitsTaken = 0;
+  let runMisses = 0;
+  let runBlocks = 0;
+  let runSlotSpins = 0;
+  let runSlotWins = 0;
+  let runSlotHits = {};
+  let lastDamageSource = "";
+  let runLogSent = false;
 
   // === Permanent Gold / Skill Tree / Nickname+PIN Cloud Save ===
   const META_KEY = "ws_meta_v1";
@@ -4534,6 +4543,7 @@
   function resetGame() {
     elapsed = 0; maxHp = meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm")); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
+    runHitsTaken = 0; runMisses = 0; runBlocks = 0; runSlotSpins = 0; runSlotWins = 0; runSlotHits = {}; lastDamageSource = ""; runLogSent = false;
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; bossKills = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0;
@@ -4690,9 +4700,72 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
+  // === v332: End-of-run telemetry (100% invisible · fire-and-forget — never touches UI, gameplay or game-over) ===
+  const FB_RUN_LOGS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/run_logs";
+  function buildRunLog(isClear) {
+    const r2 = v => Math.round(v * 100) / 100;
+    const r3 = v => Math.round(v * 1000) / 1000;
+    const upg = {};
+    for (const k in upgLv) if (upgLv[k] > 0) upg[k] = upgLv[k];
+    const eq = {};
+    if (meta.equipped && typeof meta.equipped === "object") {
+      for (const k in meta.equipped) if (typeof meta.equipped[k] === "number" && meta.equipped[k] >= 0) eq[k] = meta.equipped[k];
+    }
+    return {
+      ts: Date.now(),
+      ver: APP_VER,
+      nick: getPlayerName() || "Guest",
+      clear: isClear ? 1 : 0,
+      time: Math.round(elapsed * 10) / 10,
+      lv,
+      kills,
+      bossKills,
+      stage: curStageIdx(),
+      bootId: selectedBoot || "",
+      charId: selectedCharId || "",
+      goldEarned: Math.round(runGold),
+      deathBy: isClear ? "CLEAR" : (lastDamageSource || "unknown"),
+      hits: runHitsTaken,
+      misses: runMisses,
+      blocks: runBlocks,
+      slotSpins: runSlotSpins,
+      slotWins: runSlotWins,
+      slotHits: Object.assign({}, runSlotHits),
+      bless: { p: blessLv(), j: blessJLv(), i: blessILv() },
+      stats: {
+        maxHp: r2(maxHp),
+        turn: r3(turnChance()),
+        chain: r3(chainChance()),
+        castSpd: r2(0.50 / castInterval()),
+        moveSpd: r2(moveSpeed() / (119 * GLOBAL_PACE)),
+        evade: r3(evadeChance()),
+        block: r3(blockChance()),
+        dmgReduce: r3(dmgReduce()),
+      },
+      tali: Object.assign({}, taliLv),
+      upg,
+      eq,
+    };
+  }
+  function sendRunLog(isClear) {
+    try {
+      if (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_CHEST_MODE || TEST_DEVIL_MODE) return; // test modes: keep telemetry clean
+      if (meta.godHp) return; // 테스트맨 무적(godHp) 계정 제외
+      if (runLogSent) return; // exactly once per run
+      runLogSent = true;
+      const payload = JSON.stringify(buildRunLog(isClear));
+      fetch(`${FB_RUN_LOGS_BASE}/${kstDateKey()}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
   function finishGame(isClear) {
     mode = "result";
     if (isClear) sfx.clear(); else sfx.hurt();
+    sendRunLog(isClear);
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
     const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks() : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
     const rt = document.getElementById("resTitle");
@@ -5456,6 +5529,10 @@
         window._slotTestStats.hist.unshift({ txt: doFakeout ? `반전·${chipTxt}` : chipTxt, col: isWin ? resCol : "#94a3b8" });
         if (window._slotTestStats.hist.length > 10) window._slotTestStats.hist.pop();
         renderHist();
+      } else {
+        runSlotSpins++;
+        if (isWin) runSlotWins++;
+        runSlotHits[outcome] = (runSlotHits[outcome] || 0) + 1;
       }
       heading.textContent = TEST_CHEST_MODE
         ? `🎰 ${window._slotTestStats.spins}회 · 당첨 ${window._slotTestStats.wins}`
@@ -6038,6 +6115,8 @@
         upgLv: Object.assign({}, upgLv),
         taliLv: Object.assign({}, taliLv),
         taliFail: Object.assign({}, taliFail),
+        runHitsTaken, runMisses, runBlocks, runSlotSpins, runSlotWins, lastDamageSource,
+        slotHits: Object.assign({}, runSlotHits),
       };
       localStorage.setItem(RESUME_KEY, JSON.stringify(snap));
     } catch (e) {}
@@ -6100,6 +6179,13 @@
     if (s.upgLv && typeof s.upgLv === "object") Object.keys(s.upgLv).forEach(k => { upgLv[k] = Number(s.upgLv[k]) || 0; });
     if (s.taliLv && typeof s.taliLv === "object") Object.keys(s.taliLv).forEach(k => { taliLv[k] = Number(s.taliLv[k]) || 0; });
     if (s.taliFail && typeof s.taliFail === "object") Object.keys(s.taliFail).forEach(k => { taliFail[k] = Number(s.taliFail[k]) || 0; });
+    runHitsTaken = Number(s.runHitsTaken) || 0;
+    runMisses = Number(s.runMisses) || 0;
+    runBlocks = Number(s.runBlocks) || 0;
+    runSlotSpins = Number(s.runSlotSpins) || 0;
+    runSlotWins = Number(s.runSlotWins) || 0;
+    runSlotHits = (s.slotHits && typeof s.slotHits === "object") ? Object.assign({}, s.slotHits) : {};
+    lastDamageSource = typeof s.lastDamageSource === "string" ? s.lastDamageSource : "";
     invuln = 2.0;
     document.getElementById("titleScreen").classList.remove("open");
     document.getElementById("resultScreen").classList.remove("open");
@@ -6986,6 +7072,7 @@
             const d = hitDmg();
             hp = Math.max(0, Math.round((hp - d) * 100) / 100);
             invuln = 0.20;
+            runHitsTaken++; lastDamageSource = "레이저";
             player.hurtFlash = 0.3;
             shake = 10;
             sfx.hurt();
@@ -7191,6 +7278,7 @@
         const d = hitDmg();
         hp = Math.max(0, Math.round((hp - d) * 100) / 100);
         invuln = 0.20;
+        runHitsTaken++; lastDamageSource = `탄막(${b.src || "몹"})`;
         player.hurtFlash = 0.25;
         shake = 9;
         sfx.hurt();
@@ -7270,6 +7358,7 @@
             vy: (dy / d) * bspd,
             life: 2.6,
             col: bCols[curStageIdx()] || "#c084fc",
+            src: m.name || "해골마법사",
           });
         }
       } else if (m.isCharger) {
@@ -7345,13 +7434,13 @@
                 const bSpd = 305 + rage * 80;
                 for (let bi = 0; bi < ringN; bi++) {
                   const ang = baseAng + (bi / ringN) * Math.PI * 2;
-                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * bSpd, vy: Math.sin(ang) * bSpd, life: 3.4, col: "#ef4444" });
+                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * bSpd, vy: Math.sin(ang) * bSpd, life: 3.4, col: "#ef4444", src: m.name || "보스" });
                 }
                 const fanHalf = 2 + Math.round(rage * 2);
                 const gSpd = 375 + rage * 85;
                 for (let bi = -fanHalf; bi <= fanHalf; bi++) {
                   const ang = baseAng + bi * 0.14;
-                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * gSpd, vy: Math.sin(ang) * gSpd, life: 3.2, col: "#fde047" });
+                  ebolts.push({ x: m.x, y: m.y - 38, vx: Math.cos(ang) * gSpd, vy: Math.sin(ang) * gSpd, life: 3.2, col: "#fde047", src: m.name || "보스" });
                 }
                 sfx.whip();
                 texts.push({ x: m.x, y: m.y - 96, txt: rage >= 0.66 ? "🔥 폭주 탄막!" : "🔥 지옥 탄막!", color: "#f87171", life: 0.8, maxLife: 0.8, size: 15 });
@@ -7411,6 +7500,7 @@
                 vy: Math.sin(ang) * bspd,
                 life: 3.0,
                 col,
+                src: m.name || "보스",
               });
             }
             sfx.whip();
@@ -7485,10 +7575,12 @@
         if (Math.random() < evadeChance()) {
           sfx.miss();
           invuln = 0.125;
+          runMisses++;
           texts.push({ x: player.x, y: player.y - 46, txt: "MISS", color: "#4ade80", life: 0.72, maxLife: 0.72, size: 18 });
         } else if (Math.random() < blockChance()) {
           sfx.block();
           invuln = 0.125;
+          runBlocks++;
           player.blockGlow = 0.45;
           texts.push({ x: player.x, y: player.y - 46, txt: "BLOCK!", color: "#22d3ee", life: 0.72, maxLife: 0.72, size: 18 });
         } else {
@@ -7496,6 +7588,7 @@
           sfx.hurt();
           hp = Math.max(0, Math.round((hp - d) * 100) / 100);
           invuln = 0.20;
+          runHitsTaken++; lastDamageSource = `접촉(${m.name || m.kind || "몹"})`;
           player.hurtFlash = 0.35;
           texts.push({ x: player.x, y: player.y - 42, txt: `-${d} ♥`, color: dmgReduce() > 0 ? "#c084fc" : "#f87171", life: 0.65, maxLife: 0.65, size: 15 });
           // Small knockback on nearby mobs so one touch doesn't trap you
