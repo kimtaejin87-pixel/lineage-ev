@@ -1616,7 +1616,7 @@
         <button class="play-btn" id="startBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#0e7490,#155e75);border-color:#67e8f9;color:#ecfeff;text-shadow:0 1px 3px rgba(0,0,0,0.55);">일반 게임</button>
         <button class="play-btn" id="rankedStartBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#b45309,#78350f);border-color:#fde68a;color:#fef3c7;text-shadow:0 1px 3px rgba(0,0,0,0.55);box-shadow:0 5px 0 #451a03, 0 10px 24px rgba(0,0,0,0.5);">랭크 게임</button>
       </div>
-      <div style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">랭크: 장비·스킬트리·가호 미적용</div>
+      <div style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">랭크: 장비·스킬트리·가호·컬렉션 미적용</div>
       <div id="titleQuickRow" style="display:flex;gap:4px;width:100%;margin-top:2px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🎒 장비</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🌳 스킬트리</button>
@@ -2500,7 +2500,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 369;
+  const APP_VER = 370;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
