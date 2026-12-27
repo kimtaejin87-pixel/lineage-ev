@@ -1417,6 +1417,21 @@
   .cs-cat, .cs-item { touch-action: none; }
   #catShelterScreen .cs-room { touch-action: pan-y; }
   #titleScreen, #resultScreen { touch-action: pan-y; }
+  /* === v390: #resultScreen 스크롤 복구 + 배경 고정(스크롤해도 풀커버) + 다시 시작/타이틀로 버튼 상단 이동 === */
+  #resultScreen {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: max(14px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 50% 42%, rgba(7,10,18,0.28) 0%, rgba(7,10,18,0.68) 65%, rgba(7,10,18,0.92) 100%),
+      linear-gradient(rgba(7,10,18,0.08), rgba(7,10,18,0.08)),
+      url("./assets/ws/gameover_keyart.jpg?v=231") center 38% / cover no-repeat scroll,
+      #070a12;
+  }
+  #resultScreen::after { content: ""; display: block; flex: 0 0 auto; height: max(4px, env(safe-area-inset-bottom)); }
+  #resultScreen .res-card { flex: 0 0 auto; overflow: visible; max-height: none; margin: auto 0; }
   /* === v357: 🃏 엽서 짝맞추기 (4×5 Memory Card Flip) + 🐟 츄르 === */
   #cardFlipScreen { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
   #cardFlipScreen .cf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; }
@@ -2140,9 +2155,7 @@
   </div>
 
   <!-- Game Over / Clear -->
-  <div class="overlay" id="resultScreen" style="overflow:hidden;">
-    <img src="./assets/ws/gameover_keyart.jpg?v=230" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:0;opacity:0.92;pointer-events:none;" />
-    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(7,10,18,0.28) 0%,rgba(7,10,18,0.68) 65%,rgba(7,10,18,0.92) 100%);z-index:1;pointer-events:none;"></div>
+  <div class="overlay" id="resultScreen">
     <div class="res-card" style="position:relative;z-index:2;background:rgba(12,17,28,0.78);border-color:rgba(226,185,111,0.52);">
       <div id="resModeBadge" style="align-self:center;padding:2px 10px;border-radius:999px;border:1px solid #38bdf8;background:rgba(14,116,144,0.35);color:#bae6fd;font-size:10px;font-weight:900;letter-spacing:0.03em;margin-bottom:-6px;">⚔️ 일반 게임</div>
       <div class="res-title" id="resTitle">GAME OVER</div>
@@ -2153,6 +2166,11 @@
         <div class="res-stat"><span id="resGoldLbl">획득 골드</span><strong id="resGold" style="color:#fde047;">+0G</strong></div>
         <div class="res-stat" style="grid-column:span 2;padding:5px 8px;"><span id="resTicketsLbl">획득 스킨권 (5분당 1장)</span><strong id="resTickets" style="color:#f472b6;">+0장</strong></div>
       </div>
+      <div class="res-btns">
+        <button class="play-btn" id="retryBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">다시 시작</button>
+        <button class="sec-btn" id="toTitleBtn" type="button">타이틀로</button>
+      </div>
+      <button class="play-btn" id="shareRecordBtn" type="button" style="max-width:none;width:100%;font-size:13.5px;padding:9px;margin-bottom:0;background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">🎁 공유하고 스킨권 5장 받기 (오늘 3/3 남음)</button>
       <div class="rank-box">
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;position:relative;"><button type="button" data-open-past-week="1" style="font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #f59e0b;background:rgba(120,53,15,0.55);color:#fde68a;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">◀ 지난 주</button><div class="rank-title" data-weekly-title="1" style="margin:0;">순위표 TOP 100 (12/20~12/26)</div></div>
         <div data-rank-rule-hint="1" style="margin:-2px 0 6px;font-size:9.5px;font-weight:800;color:#fde68a;opacity:0.9;text-align:center;line-height:1.3;letter-spacing:-0.01em;">클리어·중간보스 최단 시간 우선 · 동률 킬 순</div>
@@ -2169,11 +2187,6 @@
         </div>
         <div data-weekly-reward-banner="1" style="display:block;margin:0 0 6px;padding:4px 6px;border-radius:7px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(180deg,rgba(120,53,15,0.55),rgba(30,20,10,0.65));color:#fde68a;font-size:9.5px;font-weight:900;text-align:center;line-height:1.3;letter-spacing:-0.01em;">🏆 주간 보상: 1위 스킨권 50장 · 2위 30장 · 3위 10장</div>
         <div id="resRankList"></div>
-      </div>
-      <button class="play-btn" id="shareRecordBtn" type="button" style="max-width:none;width:100%;font-size:13.5px;padding:9px;margin-bottom:6px;background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">🎁 공유하고 스킨권 5장 받기 (오늘 3/3 남음)</button>
-      <div class="res-btns">
-        <button class="play-btn" id="retryBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">다시 시작</button>
-        <button class="sec-btn" id="toTitleBtn" type="button">타이틀로</button>
       </div>
     </div>
   </div>
@@ -2853,7 +2866,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 389;
+  const APP_VER = 390;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -6122,6 +6135,7 @@
         if (tm) { clearTimeout(tm); tm = null; }
         clScr.removeEventListener("click", onTap);
         updateShareRecordBtnLabel();
+        resScr.scrollTop = 0;
         resScr.classList.add("open");
         clScr.style.opacity = "0";
         setTimeout(() => { clScr.style.display = "none"; }, 310);
@@ -6145,6 +6159,7 @@
         if (tm) { clearTimeout(tm); tm = null; }
         goScr.removeEventListener("click", onTap);
         updateShareRecordBtnLabel();
+        resScr.scrollTop = 0;
         resScr.classList.add("open");
         goScr.style.opacity = "0";
         setTimeout(() => { goScr.style.display = "none"; }, 310);
@@ -6160,6 +6175,7 @@
       tm = setTimeout(showRes, 2200);
     } else {
       updateShareRecordBtnLabel();
+      resScr.scrollTop = 0;
       resScr.classList.add("open");
     }
   }
