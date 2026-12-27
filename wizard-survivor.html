@@ -2101,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 318;
+  const APP_VER = 319;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4402,7 +4402,7 @@
       shootCd: 1.6,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: 66 + Math.min(46, mins * 2.5),
+      speed: (66 + Math.min(46, mins * 2.5)) * GLOBAL_PACE,
       radius: 17,
       hp: 1,
       maxHp: 1,
@@ -4423,7 +4423,7 @@
       laserCd: 2.2,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: 58 + Math.min(36, mins * 1.8),
+      speed: (58 + Math.min(36, mins * 1.8)) * GLOBAL_PACE,
       radius: 19,
       hp: 1,
       maxHp: 1,
@@ -4444,7 +4444,7 @@
       isGoblin: true,
       despawnT: 25,
       x: gx, y: gy,
-      speed: 118,
+      speed: 118 * GLOBAL_PACE,
       radius: 19,
       hp: 3,
       maxHp: 3,
@@ -4482,7 +4482,7 @@
       chargeDy: 0,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: (cfg.final ? 148 : 108 + bossIdx * 22) * curDiff().bossSpdMul,
+      speed: (cfg.final ? 148 : 108 + bossIdx * 22) * curDiff().bossSpdMul * GLOBAL_PACE,
       radius: cfg.final ? 44 : 32,
       hp: cfg.hp,
       maxHp: cfg.hp,
