@@ -2101,7 +2101,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 319;
+  const APP_VER = 320;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4055,6 +4055,7 @@
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.05 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
   const GLOBAL_PACE = 0.80;
+  const EBOLT_PACE = 0.80;
   const moveSpeed = () => 119 * GLOBAL_PACE * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
   const expNeed = level => level <= 20
     ? Math.floor(3.5 + (level - 1) * 1.9 + Math.pow(level - 1, 1.12) * 0.40)
@@ -6644,8 +6645,8 @@
     // Update Skeleton Mage purple magic orbs (blocked by obstacles & frozen during Stop!)
     if (stopTimer <= 0) for (let i = ebolts.length - 1; i >= 0; i--) {
       const b = ebolts[i];
-      b.x += b.vx * sDt * GLOBAL_PACE;
-      b.y += b.vy * sDt * GLOBAL_PACE;
+      b.x += b.vx * sDt * GLOBAL_PACE * EBOLT_PACE;
+      b.y += b.vy * sDt * GLOBAL_PACE * EBOLT_PACE;
       b.life -= sDt;
       if (b.life <= 0) { ebolts.splice(i, 1); continue; }
       // Check obstacle block
