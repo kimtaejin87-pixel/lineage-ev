@@ -1615,21 +1615,41 @@
   <div class="overlay" id="blessScreen" style="z-index:91;">
     <div class="res-card" style="position:relative;max-width:360px;width:92vw;display:flex;flex-direction:column;gap:8px;padding:16px 14px;background:linear-gradient(180deg,#12182b,#090d18);box-shadow:0 16px 40px rgba(0,0,0,0.85);">
       <button id="closeBlessBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid rgba(226,185,111,0.45);background:rgba(15,23,42,0.9);color:#f8f3e6;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
-      <div style="font-size:17px;font-weight:900;color:#fef08a;text-align:center;letter-spacing:0.3px;">🔮 마법사의 가호</div>
-      <div id="blessStageWrap" class="bless-stage bless-t0">
+      <div style="font-size:17px;font-weight:900;color:#fef08a;text-align:center;letter-spacing:0.3px;">🔮 가호의 제단</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 2px;">
+        <div style="display:flex;justify-content:center;gap:26px;width:100%;">
+          <button type="button" class="bless-stone-btn" data-bless="judgment" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(192,132,252,0.45);border-radius:12px;padding:5px 7px;cursor:pointer;min-width:86px;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
+            <img src="./assets/ws/blessing_judgment.jpg" alt="심판의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;" />
+            <span style="font-size:10.5px;font-weight:900;color:#e9d5ff;">심판의 가호</span>
+            <span id="bsLv_judgment" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+          </button>
+          <button type="button" class="bless-stone-btn" data-bless="illusion" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(74,222,128,0.45);border-radius:12px;padding:5px 7px;cursor:pointer;min-width:86px;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
+            <img src="./assets/ws/blessing_illusion.jpg" alt="환영의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;" />
+            <span style="font-size:10.5px;font-weight:900;color:#86efac;">환영의 가호</span>
+            <span id="bsLv_illusion" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+          </button>
+        </div>
+        <button type="button" class="bless-stone-btn" data-bless="destroy" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(125,211,252,0.55);border-radius:12px;padding:5px 7px;cursor:pointer;min-width:92px;margin-top:-2px;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
+          <img src="./assets/ws/blessing_pendant.jpg" alt="파괴의 가호" style="width:56px;height:56px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;" />
+          <span style="font-size:10.5px;font-weight:900;color:#7dd3fc;">파괴의 가호</span>
+          <span id="bsLv_destroy" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+        </button>
+      </div>
+      <div id="blessStageWrap" class="bless-stage bless-t0" style="width:118px;height:118px;margin:2px auto;">
         <div class="bless-ring"></div>
         <div class="bless-orb-track"><div class="bless-orb"></div></div>
         <div class="bless-sparkle">✦</div>
-        <img src="./assets/ws/blessing_pendant.jpg" alt="마법사의 가호 팬던트" class="bless-pendant-img" />
+        <img id="blessDetailImg" src="./assets/ws/blessing_pendant.jpg" alt="가호 스톤" class="bless-pendant-img" style="width:102px;height:102px;" />
       </div>
-      <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(226,185,111,0.38);background:rgba(15,23,42,0.88);text-align:center;display:flex;flex-direction:column;gap:4px;">
-        <div style="font-size:16px;font-weight:900;color:#f8f3e6;">현재 강화단계 <span id="blessLvTxt" style="color:#fde047;">+0</span></div>
-        <div style="font-size:13px;font-weight:900;color:#7dd3fc;">보스 데미지 <span id="blessMulTxt">1.0</span>배 적용</div>
+      <div style="padding:9px 11px;border-radius:10px;border:1px solid rgba(226,185,111,0.38);background:rgba(15,23,42,0.88);text-align:center;display:flex;flex-direction:column;gap:3px;">
+        <div id="blessNameTxt" style="font-size:14.5px;font-weight:900;color:#7dd3fc;">파괴의 가호</div>
+        <div style="font-size:14.5px;font-weight:900;color:#f8f3e6;">현재 강화단계 <span id="blessLvTxt" style="color:#fde047;">+0</span></div>
+        <div id="blessEffTxt" style="font-size:12.5px;font-weight:900;color:#7dd3fc;">보스 데미지 1.0배 적용</div>
         <div id="blessRateRow" style="font-size:11px;font-weight:800;color:#cbd5e1;margin-top:2px;">성공 확률 10% (보정 +0%)</div>
         <div style="font-size:10.5px;font-weight:800;color:#94a3b8;">보유 골드: <b id="blessGoldTxt" style="color:#facc15;">0G</b></div>
       </div>
       <div id="blessMsg" style="min-height:18px;font-size:12px;font-weight:900;text-align:center;color:#fde047;"></div>
-      <button id="blessEnhBtn" type="button" class="play-btn" style="width:100%;max-width:none;padding:11px 10px;font-size:13.5px;">강화하기 (100,000G)</button>
+      <button id="blessEnhBtn" type="button" class="play-btn" style="width:100%;max-width:none;padding:11px 10px;font-size:13.5px;">강화하기 (50,000G)</button>
     </div>
   </div>
 
@@ -1641,7 +1661,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 신규 지역 <b>악마의 사원</b> · 최종보스 <b>데빌로드</b> 추가<br>• 보스 7종 전용 외형 리뉴얼<br>• 보물상자 슬롯머신 개편<br>• 스킨 엽서 직소 퍼즐 추가<br>• 주간 랭킹 자동 초기화<br>• 마법사의 가호 추가 · 장비 아이콘 리뉴얼<br>• 타임 슬로우 메커니즘 개편<br>• 던전 벽 · 광장 구조 개편<br>• 보스 처치 연동 지역 전환 · 테마 장식 추가<br>• 신발 7종 · 패시브 개편 및 메디테이션 추가<br>• 밸런스 및 연출 개선</div>
+          <div style="color:#e2e8f0;">• 신규 지역 <b>악마의 사원</b> · 최종보스 <b>데빌로드</b> 추가<br>• 보스 7종 전용 외형 리뉴얼<br>• 보물상자 슬롯머신 개편<br>• 스킨 엽서 직소 퍼즐 추가<br>• 주간 랭킹 자동 초기화<br>• 마법사의 가호 추가 · 장비 아이콘 리뉴얼<br>• 타임 슬로우 메커니즘 개편<br>• 던전 벽 · 광장 구조 개편<br>• 보스 처치 연동 지역 전환 · 테마 장식 추가<br>• 신발 7종 · 패시브 개편 및 메디테이션 추가<br>• 가호 3종 제단 개편 (심판 · 환영 · 파괴)<br>• 밸런스 및 연출 개선</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(45,212,191,0.65);background:rgba(13,31,34,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>✨ 신규 스킬 &amp; UI 개편</span><span style="color:#2dd4bf;font-size:10.5px;">2026-12-26</span></div>
@@ -2101,7 +2121,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 322;
+  const APP_VER = 323;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3309,9 +3329,13 @@
     const s = EQUIP_SLOTS.find(x => x.id === slotId);
     return s ? (s.vals[t] || 0) : 0;
   };
-  const BLESS_COSTS = [100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000];
-  const blessLv = () => Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0)));
+  const BLESS_COSTS = [50000, 100000, 150000, 200000, 250000, 300000, 350000, 400000, 450000, 500000];
+  const blessLv  = () => Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0)));
   const blessFail = () => Math.max(0, Math.floor(Number(meta.blessFail) || 0));
+  const blessJLv = () => Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0)));
+  const blessJFail = () => Math.max(0, Math.floor(Number(meta.blessJFail) || 0));
+  const blessILv = () => Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0)));
+  const blessIFail = () => Math.max(0, Math.floor(Number(meta.blessIFail) || 0));
   const blessDmgMul = () => 1 + blessLv() * 0.1;
   const goldMul = () => 1 + pmLv("wl_gold") * 0.10 + eqVal("earring") / 100;
   const expMul = () => 1 + pmLv("wl_exp") * 0.06 + eqVal("ring") / 100;
@@ -3334,6 +3358,10 @@
           jigsawCleared: Array.isArray(raw.jigsawCleared) ? raw.jigsawCleared : [],
           blessLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessLv) || 0))),
           blessFail: Math.max(0, Math.floor(Number(raw.blessFail) || 0)),
+          blessJLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessJLv) || 0))),
+          blessJFail: Math.max(0, Math.floor(Number(raw.blessJFail) || 0)),
+          blessILv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessILv) || 0))),
+          blessIFail: Math.max(0, Math.floor(Number(raw.blessIFail) || 0)),
         };
       }
     } catch (e) {}
@@ -3455,7 +3483,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -3510,6 +3538,10 @@
         })(),
         blessLv: Math.max(0, Math.min(10, Math.floor(Number(data.blessLv) || 0))),
         blessFail: Math.max(0, Math.floor(Number(data.blessFail) || 0)),
+        blessJLv: Math.max(0, Math.min(10, Math.floor(Number(data.blessJLv) || 0))),
+        blessJFail: Math.max(0, Math.floor(Number(data.blessJFail) || 0)),
+        blessILv: Math.max(0, Math.min(10, Math.floor(Number(data.blessILv) || 0))),
+        blessIFail: Math.max(0, Math.floor(Number(data.blessIFail) || 0)),
         ...(data.godHp ? { godHp: true } : {}),
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
@@ -4045,16 +4077,16 @@
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
   const turnTierSpdBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
-  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100);
+  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100 + blessJLv() * 0.01);
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
-  const evadeChance = () => Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100);
+  const evadeChance = () => Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100 + blessILv() * 0.01);
   const blockChance = () => Math.min(0.50, gLv("rec_barrier") * 0.025 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
-  const dmgReduce = () => Math.min(0.50, gLv("immune_harm") * 0.05);
+  const dmgReduce = () => Math.min(0.50, gLv("immune_harm") * 0.05 + blessILv() * 0.01);
   const hitDmg = () => Math.round((1 - dmgReduce()) * 100) / 100;
   const chainChance = () => {
     const lv = gLv("chain_turn");
     if (lv <= 0) return 0; // Require learning 체인 턴 (Lv.20+) before tree/equip chain bonuses activate!
-    return 0.30 + ((lv - 1) / 49) * 0.40 + pmLv("tu_chain") * 0.01 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100;
+    return 0.30 + ((lv - 1) / 49) * 0.40 + pmLv("tu_chain") * 0.01 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100 + blessJLv() * 0.005;
   };
   const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100);
   const GLOBAL_PACE = 0.80;
@@ -8770,19 +8802,44 @@
     document.getElementById("patchScreen")?.classList.remove("open");
   });
 
+  const BLESS_DEFS = {
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `턴 성공률 +${lv}% · 체인 턴 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+  };
+  let selectedBlessKey = "destroy";
+  function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
+  function getBlessFail(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.floor(Number(meta[d.failKey]) || 0)); }
   function renderBlessModal(msgHtml = "") {
-    const lvNow = blessLv();
-    const flNow = blessFail();
+    const def = BLESS_DEFS[selectedBlessKey] || BLESS_DEFS.destroy;
+    const lvNow = getBlessLv(selectedBlessKey);
+    const flNow = getBlessFail(selectedBlessKey);
     const isMax = lvNow >= 10;
     const cost = isMax ? 0 : BLESS_COSTS[lvNow];
     const ratePct = isMax ? 100 : Math.min(100, 10 + flNow);
     const tierCls = lvNow >= 10 ? "bless-t4" : lvNow >= 7 ? "bless-t3" : lvNow >= 4 ? "bless-t2" : lvNow >= 1 ? "bless-t1" : "bless-t0";
+    Object.keys(BLESS_DEFS).forEach(k => {
+      const el = document.getElementById("bsLv_" + k);
+      const lvK = getBlessLv(k);
+      if (el) el.textContent = `+${lvK}${lvK >= 10 ? " MAX" : ""}`;
+    });
+    document.querySelectorAll(".bless-stone-btn").forEach(b => {
+      const active = b.dataset.bless === selectedBlessKey;
+      const bd = BLESS_DEFS[b.dataset.bless];
+      b.style.borderColor = active ? bd.border : "rgba(148,163,184,0.35)";
+      b.style.boxShadow = active ? `0 0 14px ${bd.border}88` : "none";
+      b.style.transform = active ? "scale(1.06)" : "scale(1)";
+    });
+    const imgEl = document.getElementById("blessDetailImg");
+    if (imgEl) imgEl.src = def.img;
     const sw = document.getElementById("blessStageWrap");
     if (sw) sw.className = `bless-stage ${tierCls}`;
+    const nt = document.getElementById("blessNameTxt");
+    if (nt) { nt.textContent = def.name; nt.style.color = def.col; }
     const lt = document.getElementById("blessLvTxt");
     if (lt) lt.textContent = `+${lvNow}${isMax ? " (MAX)" : ""}`;
-    const mt = document.getElementById("blessMulTxt");
-    if (mt) mt.textContent = (1 + lvNow * 0.1).toFixed(1);
+    const et = document.getElementById("blessEffTxt");
+    if (et) { et.textContent = def.eff(lvNow); et.style.color = def.col; }
     const rr = document.getElementById("blessRateRow");
     if (rr) rr.textContent = isMax ? "최대 강화 달성!" : `성공 확률 ${ratePct}% (기본 10% + 보정 +${flNow}%)`;
     const gt = document.getElementById("blessGoldTxt");
@@ -8795,11 +8852,18 @@
         eb.textContent = "MAX 강화 완료!";
         eb.disabled = true;
       } else {
-        eb.textContent = `강화하기 (${cost.toLocaleString()}G)`;
+        eb.textContent = `${def.name} 강화 (${cost.toLocaleString()}G)`;
         eb.disabled = (Number(meta.gold) || 0) < cost;
       }
     }
   }
+  document.querySelectorAll(".bless-stone-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (blessBusy) return;
+      selectedBlessKey = btn.dataset.bless;
+      renderBlessModal("");
+    });
+  });
   document.getElementById("openBlessBtn")?.addEventListener("click", () => {
     renderBlessModal("");
     document.getElementById("blessScreen")?.classList.add("open");
@@ -8829,7 +8893,9 @@
   }
   document.getElementById("blessEnhBtn")?.addEventListener("click", () => {
     if (blessBusy) return;
-    const lvNow = blessLv();
+    const key = selectedBlessKey;
+    const def = BLESS_DEFS[key] || BLESS_DEFS.destroy;
+    const lvNow = getBlessLv(key);
     if (lvNow >= 10) return;
     const cost = BLESS_COSTS[lvNow];
     if ((Number(meta.gold) || 0) < cost) {
@@ -8851,21 +8917,21 @@
     setTimeout(() => { if (bm && blessBusy) bm.innerHTML = `<span style="color:#fef08a;">🔥 두근두근...!!</span>`; }, 720);
     setTimeout(() => {
       if (sw) sw.classList.remove("bless-charging");
-      const rate = Math.min(1.0, 0.10 + blessFail() * 0.01);
+      const rate = Math.min(1.0, 0.10 + getBlessFail(key) * 0.01);
       if (Math.random() < rate) {
-        meta.blessLv = lvNow + 1;
-        meta.blessFail = 0;
+        meta[def.lvKey] = lvNow + 1;
+        meta[def.failKey] = 0;
         if (typeof sfx !== "undefined" && sfx.lvup) sfx.lvup();
         saveMetaLocal();
         pushMetaToCloud();
-        renderBlessModal(`<span style="color:#fef08a;font-size:13px;">🎉 강화 성공!! +${meta.blessLv} 달성!</span>`);
+        renderBlessModal(`<span style="color:#fef08a;font-size:13px;">🎉 ${def.name} +${meta[def.lvKey]} 성공!!</span>`);
         if (sw) { void sw.offsetWidth; sw.classList.add("bless-win-pop"); }
       } else {
-        meta.blessFail = blessFail() + 1;
+        meta[def.failKey] = getBlessFail(key) + 1;
         if (typeof sfx !== "undefined" && sfx.taliFail) sfx.taliFail();
         saveMetaLocal();
         pushMetaToCloud();
-        renderBlessModal(`<span style="color:#fca5a5;">💥 실패... 성공 보정 +${meta.blessFail}% 누적</span>`);
+        renderBlessModal(`<span style="color:#fca5a5;">💥 실패... 성공 보정 +${meta[def.failKey]}% 누적</span>`);
         if (sw) { void sw.offsetWidth; sw.classList.add("bless-fail-pop"); }
       }
       blessBusy = false;
