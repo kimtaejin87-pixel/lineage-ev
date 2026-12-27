@@ -1932,7 +1932,7 @@
     </div>
   </div>
 
-  <!-- v387: Gold Ticker Post Modal (100,000G · 10분 · 최대 40자 · 최대 5명) -->
+  <!-- v387: Gold Ticker Post Modal (10분 · 최대 40자 · 최대 5명) · v392: 90% 출시 할인 ~~100,000G~~ → 10,000G -->
   <div class="overlay" id="tickerPostModal" style="z-index:100;">
     <div class="title-card" style="position:relative;width:min(92vw,360px);display:flex;flex-direction:column;gap:8px;padding:16px 14px;box-sizing:border-box;">
       <button id="tickerPostCloseBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
@@ -1941,13 +1941,19 @@
         <span style="white-space:nowrap;">💰 <span id="tickerPostGoldLbl">보유 골드</span>: <b id="tickerPostGoldAmt" style="color:#fde047;">0</b>G</span>
         <span id="tickerPostSlots" style="color:#fbbf24;white-space:nowrap;">현재 이용중: -/5</span>
       </div>
+      <div id="tickerPostPriceRow" style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:9px;border:1px solid rgba(245,189,79,0.55);background:linear-gradient(180deg,rgba(124,74,18,0.55),rgba(58,37,8,0.72));font-size:12px;font-weight:900;line-height:1.25;box-sizing:border-box;">
+        <span id="tickerPostOrigPrice" style="color:#94a3b8;text-decoration:line-through;font-size:11px;">100,000G</span>
+        <span style="color:#fbbf24;">→</span>
+        <span id="tickerPostNowPrice" style="color:#fde047;font-size:14px;">10,000G</span>
+        <span id="tickerPostDiscountBadge" style="display:inline-block;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#ef4444,#b91c1c);border:1px solid #fca5a5;color:#fff;font-size:10px;font-weight:900;letter-spacing:0.02em;white-space:nowrap;">90% 할인</span>
+      </div>
       <input id="tickerPostInput" type="text" maxlength="40" placeholder="전광판에 남길 문구 (최대 40자)" autocomplete="off" style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid #f5bd4f;background:#0f172a;color:#ffdc7d;font:inherit;font-size:12.5px;font-weight:800;box-sizing:border-box;" />
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#b8ad96;line-height:1.3;">
         <span id="tickerPostHint">10분 동안 전광판에 표시 · 최대 40자</span>
         <span id="tickerPostCount" style="color:#f5bd4f;font-weight:800;">0/40</span>
       </div>
       <div id="tickerPostMsg" style="min-height:14px;font-size:11px;font-weight:800;color:#fca5a5;text-align:center;line-height:1.35;"></div>
-      <button id="tickerPostSubmitBtn" type="button" style="width:100%;font:inherit;padding:10px 8px;border-radius:10px;border:1.5px solid #f5bd4f;background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">100,000G 등록하기</button>
+      <button id="tickerPostSubmitBtn" type="button" style="width:100%;font:inherit;padding:10px 8px;border-radius:10px;border:1.5px solid #f5bd4f;background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">10,000G 등록하기 (90% 할인)</button>
     </div>
   </div>
 
@@ -2887,7 +2893,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 391;
+  const APP_VER = 392;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -11228,7 +11234,10 @@
   const TICKER_AUDIT_URL = FB_TICKER_BASE + "/ticker_shout_logs.json";
   const TICKER_MARKET_URL = FB_TICKER_BASE + "/market/listings.json";
   const TICKER_ADS_URL = FB_TICKER_BASE + "/ads.json";
-  const TICKER_COST = 100000;
+  // v392: 출시 90% 할인 — 정가 100,000G는 취소선 앵커로만 표시, 실제 차감/환불/로그 cost는 10,000G
+  const TICKER_COST_ORIGINAL = 100000;
+  const TICKER_COST = 10000;
+  const TICKER_DISCOUNT_PCT = 90;
   const TICKER_DURATION_MS = 10 * 60 * 1000;
   const TICKER_MAX_LEN = 40;
   const TICKER_MAX_ACTIVE = 5;
@@ -11785,7 +11794,13 @@
     _tSetAria("tickerPostBtn", T("전광판 등록", "Post on ticker"));
     _tSetTxt("tickerPostTitle", T("📢 전광판 등록", "📢 Post on Ticker"));
     _tSetTxt("tickerPostGoldLbl", T("보유 골드", "Gold"));
-    _tSetTxt("tickerPostSubmitBtn", T("100,000G 등록하기", "Post (100,000G)"));
+    // v392: ~~100,000G~~ → 10,000G + 90% 할인 배지 (KO/EN)
+    const nowPriceTxt = tickerComma(TICKER_COST) + "G";
+    const origPriceTxt = tickerComma(TICKER_COST_ORIGINAL) + "G";
+    _tSetTxt("tickerPostOrigPrice", origPriceTxt);
+    _tSetTxt("tickerPostNowPrice", nowPriceTxt);
+    _tSetTxt("tickerPostDiscountBadge", T(`${TICKER_DISCOUNT_PCT}% 할인`, `${TICKER_DISCOUNT_PCT}% OFF`));
+    _tSetTxt("tickerPostSubmitBtn", T(`${nowPriceTxt} 등록하기 (${TICKER_DISCOUNT_PCT}% 할인)`, `Post · ${nowPriceTxt} (${TICKER_DISCOUNT_PCT}% OFF)`));
     _tSetPh("tickerPostInput", T("전광판에 남길 문구 (최대 40자)", "Message for the ticker (max 40)"));
     _tSetTxt("tickerPostHint", T("10분 동안 전광판에 표시 · 최대 40자", "Shows for 10 minutes · max 40 chars"));
     updateTickerSlotsUI();
@@ -11828,7 +11843,7 @@
     const p = payload || {};
     const ts = (typeof p.ts === "number" && isFinite(p.ts)) ? p.ts : Date.now();
     const expiresAt = (typeof p.expiresAt === "number" && isFinite(p.expiresAt)) ? p.expiresAt : (ts + TICKER_DURATION_MS);
-    return { nick: String(p.nick || "익명"), text: String(p.text || ""), cost: TICKER_COST, ts: ts, expiresAt: expiresAt, kstDate: tickerKstDate(ts) };
+    return { nick: String(p.nick || "익명"), text: String(p.text || ""), cost: TICKER_COST, originalCost: TICKER_COST_ORIGINAL, ts: ts, expiresAt: expiresAt, kstDate: tickerKstDate(ts) };
   }
   function postTickerShoutAudit(payload) {
     const entry = buildTickerAuditEntry(payload);
@@ -11850,7 +11865,7 @@
     }
     const goldBefore = (typeof meta === "object" && meta) ? Math.max(0, Math.floor(Number(meta.gold) || 0)) : 0;
     if (goldBefore < TICKER_COST) {
-      setTickerPostMsg(T("골드가 부족해요! (100,000G 필요)", "Not enough gold! (100,000G needed)"), true);
+      setTickerPostMsg(T(`골드가 부족해요! (${tickerComma(TICKER_COST)}G 필요)`, `Not enough gold! (${tickerComma(TICKER_COST)}G needed)`), true);
       return { ok: false, reason: "gold" };
     }
     if (_tickerPostBusy) return { ok: false, reason: "busy" };
@@ -11878,7 +11893,7 @@
         setTickerPostMsg(T(`전광판이 꽉 찼어요! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · 잠시 후 다시 시도해 주세요)`, `Ticker is full! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · Please try again later)`), true);
         return { ok: false, reason: "full", activeCount: activeCount };
       }
-      // 2) deduct 100,000G locally & save
+      // 2) deduct TICKER_COST (v392: 10,000G · 90% 할인) locally & save
       const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 20) : "";
       const nickDisp = nick || "익명";
       const payload = { nick: nickDisp, text: text, ts: nowMs, expiresAt: nowMs + TICKER_DURATION_MS };
@@ -11934,7 +11949,7 @@
     });
   }
   window.__ws387 = {
-    TICKER_COST, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
+    TICKER_COST, TICKER_COST_ORIGINAL, TICKER_DISCOUNT_PCT, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
     TICKER_SPEED_PX_S, TICKER_GAP, TICKER_FONT, TICKER_PALETTE, TICKER_PREV_SLOTS, tickerPalette, tickerMeasureWidth, tickerEstimateWidth, tickerPassDurForWidth, tickerItemAtOffset, tickerRefreshCurW,
     TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
     tickerComma, tickerKindLabel, tickerShoutText, tickerInquiryText, tickerMarketText, isSafeAdUrl,
