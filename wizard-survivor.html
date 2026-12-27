@@ -431,15 +431,6 @@
     text-shadow: 0 4px 0 #5b3b09, 0 8px 20px rgba(0,0,0,0.8);
     line-height: 1.1;
   }
-  .title-sub {
-    font-size: 12px;
-    font-weight: 700;
-    color: #bbf7d0;
-    background: rgba(34,197,94,0.16);
-    border: 1.5px solid rgba(74,222,128,0.45);
-    border-radius: 999px;
-    padding: 3px 12px;
-  }
   .hero-preview {
     width: 108px;
     height: 128px;
@@ -888,11 +879,6 @@
     border-radius: 16px !important;
     box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(248, 243, 230, 0.08) !important;
   }
-  #titleScreen .title-sub {
-    color: var(--ng-gold) !important;
-    letter-spacing: 2px !important;
-    opacity: 0.9 !important;
-  }
   #titleScreen .title-logo {
     color: var(--ng-cream) !important;
     text-shadow: 0 2px 0 #5b4118, 0 4px 16px rgba(226, 185, 111, 0.28) !important;
@@ -905,7 +891,7 @@
     background: var(--ng-card-deep);
     color: #f3d89c !important;
     font-size: 10.5px !important;
-    margin: 2px 0 4px !important;
+    margin: 2px 0 -2px !important;
   }
   #titleScreen #livePlayersBox {
     color: #93c5aa !important;
@@ -1591,20 +1577,19 @@
   <!-- Title Screen -->
   <div class="overlay open" id="titleScreen">
     <div class="title-card">
-      <!-- v379: 제작 크레딧 + 피클 설치 좌측 밀착 · 유튜브 채널 우측 끝 (한 줄) -->
-      <div id="titleCreditBar" style="width:100%;min-width:0;display:flex;align-items:center;gap:5px;margin:-4px 0 -2px;padding:3px 4px;border-radius:11px;border:1px solid rgba(167,139,250,0.48);background:linear-gradient(180deg,rgba(46,32,90,0.88),rgba(18,16,42,0.94));box-shadow:0 0 14px rgba(124,58,237,0.22),inset 0 1px 0 rgba(233,213,255,0.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-sizing:border-box;">
+      <!-- v380: 크레딧 바 가운데 정렬 · 플레이 카운트 타이틀 위로 · 서브타이틀 제거 -->
+      <div id="titleCreditBar" style="width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0 -2px;padding:3px 4px;border-radius:11px;border:1px solid rgba(167,139,250,0.48);background:linear-gradient(180deg,rgba(46,32,90,0.88),rgba(18,16,42,0.94));box-shadow:0 0 14px rgba(124,58,237,0.22),inset 0 1px 0 rgba(233,213,255,0.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-sizing:border-box;">
         <span id="titleCreditLeft" style="display:inline-flex;align-items:center;gap:4px;min-width:0;">
           <span id="titleCreditText" style="font-size:9.8px;font-weight:900;color:#ede9fe;white-space:nowrap;letter-spacing:-0.03em;text-shadow:0 1px 2px rgba(0,0,0,0.55);">제작 : 굿가이즈 김태진 & AI피클</span>
           <a id="titlePickleInstallBtn" href="https://pickle.com/i/CW4S4QLVZSXM" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(196,181,253,0.9);background:linear-gradient(180deg,#8b5cf6,#5b21b6);color:#f5f3ff;font-size:9.5px;font-weight:900;letter-spacing:0.01em;text-decoration:none;white-space:nowrap;line-height:1.1;box-shadow:0 2px 8px rgba(76,29,149,0.55),inset 0 1px 0 rgba(255,255,255,0.22);">피클 설치하기</a>
         </span>
-        <a href="https://www.youtube.com/@nonona0" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" style="display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(226,185,111,0.38);background:rgba(19,27,44,0.92);color:#efe6d1;font-size:9.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.1;">
+        <a href="https://www.youtube.com/@nonona0" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(226,185,111,0.38);background:rgba(19,27,44,0.92);color:#efe6d1;font-size:9.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.1;">
           <svg width="15" height="11" viewBox="0 0 24 17" aria-hidden="true" style="display:block;flex-shrink:0;"><rect width="24" height="17" rx="4" fill="#FF0000"/><path d="M9.6 12.1V4.9L15.8 8.5L9.6 12.1Z" fill="#FFFFFF"/></svg>
           <span>유튜브 채널</span>
         </a>
       </div>
-      <div class="title-sub">TURN UNDEAD SURVIVOR</div>
+      <div id="playCountTxt" style="font-size:11px;font-weight:800;color:#fde047;margin:2px 0 -2px;letter-spacing:0.3px;">TODAY - · TOTAL -</div>
       <div class="title-logo">마법사 서바이버</div>
-      <div id="playCountTxt" style="font-size:11px;font-weight:800;color:#fde047;margin:-2px 0 4px;letter-spacing:0.3px;">TODAY - · TOTAL -</div>
       <div id="livePlayersBox" style="font-size:10.5px;font-weight:800;color:#4ade80;margin:0 0 6px;min-height:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;">● 현재 플레이 중 0명</div>
       <div class="char-grid" id="charGrid"></div>
       <input class="nick-input" id="playerNameInput" type="text" maxlength="10" placeholder="랭킹 닉네임 입력 (선택)" autocomplete="off" />
@@ -2522,7 +2507,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 379;
+  const APP_VER = 380;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
