@@ -2498,7 +2498,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 362;
+  const APP_VER = 363;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -12169,7 +12169,7 @@
             <span style="flex:0 0 24px;text-align:center;font-size:11.5px;font-weight:900;color:#e2b96f;">${med}</span>
             <div class="m-info">
               <div class="m-name" style="display:flex;align-items:center;gap:4px;"><span style="color:#fde047;font-size:12px;font-weight:900;white-space:nowrap;">${l.price.toLocaleString()}G</span><span style="color:#475569;">·</span>${kTag}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(l.itemName)}</span></div>
-              <div class="m-sub">${escHtml(l.seller || "익명")} <span style="color:#e2b96f;">→</span> ${escHtml(l.buyer || "익명")} · ${fmtLogTime(l.ts)}</div>
+              <div class="m-sub">판매자: ${escHtml(l.seller || "익명")} · ${fmtLogTime(l.ts)}</div>
             </div>
           </div>`;
         }).join("");
