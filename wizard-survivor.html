@@ -1980,7 +1980,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 도트 리마스터 · 터치 및 성공/실패 연출 개편<br>• 일반 / 랭크 모드 및 주간 랭킹·보상 분리<br>• 나의 고양이 임시보호소 (5단계 방·도감·자랑·구경·좋아요)<br>• 거래소 오픈 (고양이·용품·스킨 · 중복 보유 · 거래완료 탭)<br>• 신규 한복 스킨 3종 &amp; 엽서 추가<br>• 고양이 집사 스킨 3종 출시<br>• 미니게임 '엽서 짝맞추기' &amp; 츄르 추가<br>• 공허의 가호 추가 (블랙홀 크기 강화)</div>
+          <div style="color:#e2e8f0;">• 도트 리마스터 · 터치 및 성공/실패 연출 개편<br>• 일반 / 랭크 모드 및 주간 랭킹·보상 분리<br>• 나의 고양이 임시보호소 (5단계 방·도감·자랑·구경·좋아요)<br>• 거래소 오픈 (고양이·용품·스킨 · 중복 보유 · 거래완료 탭)<br>• 신규 한복 스킨 3종 &amp; 엽서 추가<br>• 고양이 집사 스킨 3종 출시<br>• 미니게임 '엽서 짝맞추기' &amp; 츄르 추가<br>• 공허의 가호 추가 (블랙홀 크기 강화)<br>• 보스·특수기 피해량 조정</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2512,7 +2512,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 372;
+  const APP_VER = 373;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5357,7 +5357,7 @@
   const evadeChance = () => Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100 + blessILv() * 0.01);
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
-  const hitDmg = () => Math.round((1 - dmgReduce()) * 100) / 100;
+  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (1 - dmgReduce()) * 100) / 100);
   const chainChance = () => {
     const lv = gLv("chain_turn");
     if (lv <= 0) return 0; // Require learning 체인 턴 (Lv.20+) before tree/equip chain bonuses activate!
@@ -8019,7 +8019,7 @@
           const distToLine = Math.hypot(px - vx * proj, py - vy * proj);
           if (distToLine < 38) {
             lz.hit = true;
-            const d = hitDmg();
+            const d = hitDmg(2.0); // v373: 벽 관통 레이저 2.0배
             hp = Math.max(0, Math.round((hp - d) * 100) / 100);
             invuln = 0.20;
             runHitsTaken++; lastDamageSource = "레이저";
@@ -8226,7 +8226,7 @@
       // Check player hit (ranged attacks cannot be evaded or blocked; Immune to Harm dmg reduction still applies!)
       if (invuln <= 0 && Math.hypot(b.x - player.x, b.y - (player.y - 16)) < 21) {
         ebolts.splice(i, 1);
-        const d = hitDmg();
+        const d = hitDmg(1.5); // v373: 원거리 탄막 1.5배
         hp = Math.max(0, Math.round((hp - d) * 100) / 100);
         invuln = 0.20;
         applyPlayerKnockback(-b.vx, -b.vy, 14); // v341: light knockback opposite the orb's travel direction (wall-safe)
@@ -8536,7 +8536,7 @@
           player.blockGlow = 0.45;
           texts.push({ x: player.x, y: player.y - 46, txt: "BLOCK!", color: "#22d3ee", life: 0.72, maxLife: 0.72, size: 18 });
         } else {
-          const d = hitDmg();
+          const d = hitDmg(m.isBoss ? 2.0 : 1.0); // v373: 보스 접촉 2.0배 · 일반 몹 접촉 1.0배
           sfx.hurt();
           hp = Math.max(0, Math.round((hp - d) * 100) / 100);
           invuln = 0.20;
