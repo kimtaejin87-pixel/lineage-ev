@@ -1592,12 +1592,12 @@
 
   <!-- Skin Shop / Select Modal -->
   <div class="overlay" id="skinScreen" style="z-index:93;">
-    <div class="title-card" style="position:relative;width:min(92vw,420px);max-width:92vw;max-height:82vh;display:flex;flex-direction:column;gap:10px;padding:16px 14px;overflow:hidden;box-sizing:border-box;">
-      <button id="closeSkinBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
-      <div style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;" id="skinModalTitle">👗 스킨 선택</div>
-      <div style="text-align:center;font-size:12px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.35);border-radius:9px;padding:6px 10px;">보유 스킨권: <span id="skinTicketAmt" style="color:#fde047;font-size:13.5px;">0</span>장 <span style="color:#94a3b8;font-size:10.5px;">(5분당 1장 지급)</span></div>
-      <div id="skinGrid" style="display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:8px;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;box-sizing:border-box;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#e2b96f #111929;"></div>
-      <div style="text-align:center;font-size:10.5px;color:#94a3b8;">← 좌우로 밀어서 더 보기 →</div>
+    <div class="title-card" style="position:relative;width:min(92vw,420px);max-width:92vw;max-height:88vh;display:flex;flex-direction:column;gap:7px;padding:12px 12px 10px;overflow:hidden;box-sizing:border-box;">
+      <button id="closeSkinBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:13px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div style="font-size:15px;font-weight:900;color:#fef3c7;text-align:center;line-height:1.15;" id="skinModalTitle">👗 스킨 선택</div>
+      <div style="text-align:center;font-size:11px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.35);border-radius:8px;padding:4px 8px;line-height:1.25;">보유 스킨권: <span id="skinTicketAmt" style="color:#fde047;font-size:13px;">0</span>장 <span style="color:#94a3b8;font-size:10px;">(5분당 1장 지급)</span></div>
+      <div id="skinGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;min-width:0;max-width:100%;overflow:hidden;padding:1px;box-sizing:border-box;align-content:start;"></div>
+      <div style="text-align:center;font-size:9px;color:#94a3b8;line-height:1.25;">4×5 한눈에 보기 · 🖼️ 보유 스킨 엽서 · 🔒 출시 예정</div>
     </div>
   </div>
 
@@ -1745,7 +1745,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -1957,30 +1957,44 @@
     const grid = document.getElementById("skinGrid");
     if (!grid) return;
     const eqId = getEquippedSkinId(c.id);
+    // v335: 4×5 (20-slot) at-a-glance skin grid — all skins + '출시 예정' placeholders, no scrolling
+    const SKIN_SLOT_TOTAL = 20;
     const list = (SKINS[c.id] || []).slice().sort((a, b) => (a.price || 0) - (b.price || 0));
-    grid.innerHTML = list.map(s => {
+    const cardsHtml = list.map(s => {
       const owned = isSkinOwned(c.id, s.id);
       const active = owned && eqId === s.id;
       const previewHtml = owned
-        ? `<img src="${s.img}" alt="${s.name}" style="width:76px;height:88px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.65));" />`
-        : `<div style="width:76px;height:88px;border-radius:10px;border:1.5px dashed rgba(226,185,111,0.5);background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#e2b96f;">?</div>`;
+        ? `<img src="${s.img}" alt="${s.name}" style="height:34px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.65));" />`
+        : `<div style="width:32px;height:32px;border-radius:8px;border:1.5px dashed rgba(226,185,111,0.5);background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#e2b96f;">?</div>`;
       const btnHtml = active
-        ? `<button type="button" disabled style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#a7f3d0;font-size:11px;font-weight:900;white-space:nowrap;">✓ 착용중</button>`
+        ? `<button type="button" disabled style="width:100%;padding:3px 1px;border-radius:6px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#a7f3d0;font-size:9px;font-weight:900;line-height:1.15;white-space:nowrap;">✓ 착용중</button>`
         : owned
-          ? `<button type="button" data-skin-equip="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid #e2b96f;background:#273247;color:#fef3c7;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">착용하기</button>`
-          : `<button type="button" data-skin-buy="${s.id}" style="width:100%;padding:6px 4px;border-radius:8px;border:1px solid ${tickets >= s.price ? "#e2b96f" : "#475569"};background:${tickets >= s.price ? "linear-gradient(180deg,#b45309,#78350f)" : "#1e293b"};color:${tickets >= s.price ? "#fef3c7" : "#94a3b8"};font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🎫 ${s.price}장 구매</button>`;
+          ? `<button type="button" data-skin-equip="${s.id}" style="width:100%;padding:3px 1px;border-radius:6px;border:1px solid #e2b96f;background:#273247;color:#fef3c7;font-size:9px;font-weight:900;line-height:1.15;cursor:pointer;white-space:nowrap;">착용</button>`
+          : `<button type="button" data-skin-buy="${s.id}" style="width:100%;padding:3px 1px;border-radius:6px;border:1px solid ${tickets >= s.price ? "#e2b96f" : "#475569"};background:${tickets >= s.price ? "linear-gradient(180deg,#b45309,#78350f)" : "#1e293b"};color:${tickets >= s.price ? "#fef3c7" : "#94a3b8"};font-size:9px;font-weight:900;line-height:1.15;cursor:pointer;white-space:nowrap;">🎫 ${s.price}장</button>`;
       const postcardBtnHtml = owned
-        ? `<button type="button" data-skin-postcard="${s.id}" style="width:100%;padding:5px 4px;border-radius:8px;border:1px solid rgba(226,185,111,0.5);background:rgba(19,27,44,0.92);color:#e2b96f;font-size:10.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🖼️ 엽서 보기</button>`
+        ? `<button type="button" data-skin-postcard="${s.id}" aria-label="엽서 보기" title="엽서 보기" style="position:absolute;top:-2px;right:-2px;width:20px;height:20px;padding:0;border-radius:6px;border:1px solid rgba(226,185,111,0.6);background:rgba(19,27,44,0.96);color:#e2b96f;font-size:10px;font-weight:900;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;">🖼️</button>`
         : "";
       return `
-        <div style="flex:0 0 124px;scroll-snap-align:start;background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;">
-          <div style="font-size:12px;font-weight:900;color:#f8f3e6;white-space:nowrap;">${s.name}</div>
-          ${previewHtml}
+        <div style="position:relative;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:10px;">
+          <div title="${s.name}" style="max-width:100%;font-size:9px;font-weight:900;color:#f8f3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;letter-spacing:-0.02em;">${s.name}</div>
+          <div style="position:relative;width:100%;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;">
+            ${previewHtml}
+            ${postcardBtnHtml}
+          </div>
           ${btnHtml}
-          ${postcardBtnHtml}
         </div>
       `;
     }).join("");
+    const placeholdersHtml = Array.from({ length: Math.max(0, SKIN_SLOT_TOTAL - list.length) }, () => `
+        <div data-skin-soon="1" style="min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;border:1.5px dashed rgba(100,116,139,0.45);border-radius:10px;background:repeating-linear-gradient(135deg,rgba(15,23,42,0.86) 0 5px,rgba(11,17,30,0.92) 5px 10px);cursor:pointer;">
+          <div style="font-size:18px;font-weight:900;color:#475569;line-height:1;text-shadow:0 1px 0 #0b1220;">🔒</div>
+          <div style="font-size:8.5px;font-weight:800;color:#64748b;white-space:nowrap;letter-spacing:-0.02em;line-height:1.15;">출시 예정</div>
+        </div>
+    `).join("");
+    grid.innerHTML = cardsHtml + placeholdersHtml;
+    grid.querySelectorAll("[data-skin-soon]").forEach(el => {
+      el.addEventListener("click", () => showToast("🔒 출시 예정인 스킨이에요!"));
+    });
     grid.querySelectorAll("[data-skin-postcard]").forEach(b => {
       b.addEventListener("click", () => {
         const sid = b.dataset.skinPostcard;
@@ -2102,16 +2116,6 @@
   }
   if (_closeCandyQrBtn) _closeCandyQrBtn.addEventListener("click", () => _candyQrScreen?.classList.remove("open"));
   if (_candyQrScreen) _candyQrScreen.addEventListener("click", (e) => { if (e.target === _candyQrScreen) _candyQrScreen.classList.remove("open"); });
-  const _skinGridWheel = document.getElementById("skinGrid");
-  if (_skinGridWheel) {
-    _skinGridWheel.addEventListener("wheel", (e) => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        _skinGridWheel.scrollLeft += e.deltaY;
-        e.preventDefault();
-      }
-    }, { passive: false });
-  }
-
   function renderCharGrid() {
     const g = document.getElementById("charGrid");
     g.innerHTML = CHARS.map(c => {
@@ -2209,7 +2213,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 334;
+  const APP_VER = 335;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
