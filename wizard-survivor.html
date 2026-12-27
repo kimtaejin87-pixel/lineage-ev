@@ -1259,6 +1259,31 @@
       font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 99px;
       background: rgba(15,23,42,0.9); border: 1px solid rgba(148,163,184,0.35); color: #e2e8f0;
     }
+  /* === v325: Full Pixel-Art Remaster — UI weight, tactile bevels & crisp pixel icons === */
+  @keyframes ovFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ovSettleIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .overlay.open { animation: ovFadeIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .overlay.open > .res-card,
+  .overlay.open > .title-card,
+  .overlay.open > .lv-card-wrap,
+  .overlay.open > .panel,
+  .overlay.open > .ov-card { animation: ovSettleIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  #fbScreen[style*="display: flex"] { animation: ovFadeIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  #fbScreen[style*="display: flex"] > .title-card { animation: ovSettleIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .overlay.open, .overlay.open > *, #fbScreen[style*="display: flex"], #fbScreen[style*="display: flex"] > * { animation: none !important; }
+  }
+
+  /* Tactile retro bevel + press detent (canvas joystick stays instant, no transition on canvas) */
+  button, .choice-card, .eq-slot, .eq-item { transition: transform 90ms ease, filter 110ms ease, box-shadow 110ms ease, border-color 110ms ease; }
+  button:not(:disabled):active, .choice-card:active, .eq-slot:active, .eq-item:active { transform: translateY(2px) scale(0.985); transition-duration: 90ms; }
+  button:not(:disabled):focus-visible { outline: 2px solid rgba(246, 211, 101, 0.9); outline-offset: 2px; box-shadow: 0 0 0 4px rgba(246, 211, 101, 0.14), 0 0 14px rgba(246, 211, 101, 0.45); }
+  @media (hover: hover) {
+    button:not(:disabled):hover, .choice-card:hover { filter: brightness(1.08); box-shadow: 0 0 12px rgba(246, 211, 101, 0.26), 0 3px 0 rgba(0, 0, 0, 0.45); }
+  }
+  img[src*="assets/ws/equip/"], img[src*="assets/ws/boots/"], img[src*="assets/ws/slot/"], img[src*="assets/ws/blessing_"] { image-rendering: pixelated; }
+  .slot-cell img.slot-ico { width: 52px; height: 52px; display: block; object-fit: cover; border-radius: 10px; border: 2px solid rgba(148,163,184,0.65); background: #0f1422; image-rendering: pixelated; box-shadow: 0 3px 5px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.16); }
+  .slot-lbl { pointer-events: none; }
 </style>
 </head>
 <body>
@@ -1542,7 +1567,7 @@
 
   <!-- Owned Skin Postcard Lightbox Modal -->
   <div class="overlay" id="postcardScreen" style="z-index:96;background:rgba(5,8,16,0.92);">
-    <div style="position:relative;width:min(92vw,390px);max-height:92vh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 12px 14px;border-radius:16px;border:1.5px solid rgba(226,185,111,0.7);background:linear-gradient(180deg,#151e31,#0c1220);box-shadow:0 20px 60px rgba(0,0,0,0.85);box-sizing:border-box;">
+    <div class="ov-card" style="position:relative;width:min(92vw,390px);max-height:92vh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 12px 14px;border-radius:16px;border:1.5px solid rgba(226,185,111,0.7);background:linear-gradient(180deg,#151e31,#0c1220);box-shadow:0 20px 60px rgba(0,0,0,0.85);box-sizing:border-box;">
       <button id="closePostcardBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:9px;border:1px solid rgba(226,185,111,0.55);background:rgba(15,23,42,0.92);color:#fef3c7;font-size:15px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div id="postcardTitle" style="font-size:14.5px;font-weight:900;color:#fef3c7;padding-right:34px;text-align:center;">🖼️ 스킨 엽서</div>
       <img id="postcardImg" src="" alt="스킨 일러스트 엽서" style="width:100%;max-height:74vh;object-fit:contain;border-radius:10px;border:1px solid rgba(226,185,111,0.45);background:#0b101b;" />
@@ -1619,18 +1644,18 @@
       <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 2px;">
         <div style="display:flex;justify-content:center;gap:26px;width:100%;">
           <button type="button" class="bless-stone-btn" data-bless="judgment" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(192,132,252,0.45);border-radius:12px;padding:5px 7px;cursor:pointer;min-width:86px;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-            <img src="./assets/ws/blessing_judgment.jpg" alt="심판의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;" />
+            <img src="./assets/ws/blessing_judgment.jpg?v=325" alt="심판의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
             <span style="font-size:10.5px;font-weight:900;color:#e9d5ff;">심판의 가호</span>
             <span id="bsLv_judgment" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
           </button>
           <button type="button" class="bless-stone-btn" data-bless="illusion" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(74,222,128,0.45);border-radius:12px;padding:5px 7px;cursor:pointer;min-width:86px;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-            <img src="./assets/ws/blessing_illusion.jpg" alt="환영의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;" />
+            <img src="./assets/ws/blessing_illusion.jpg?v=325" alt="환영의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
             <span style="font-size:10.5px;font-weight:900;color:#86efac;">환영의 가호</span>
             <span id="bsLv_illusion" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
           </button>
         </div>
         <button type="button" class="bless-stone-btn" data-bless="destroy" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(125,211,252,0.55);border-radius:12px;padding:5px 7px;cursor:pointer;min-width:92px;margin-top:-2px;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_pendant.jpg" alt="파괴의 가호" style="width:56px;height:56px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;" />
+          <img src="./assets/ws/blessing_pendant.jpg?v=325" alt="파괴의 가호" style="width:56px;height:56px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#7dd3fc;">파괴의 가호</span>
           <span id="bsLv_destroy" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1639,7 +1664,7 @@
         <div class="bless-ring"></div>
         <div class="bless-orb-track"><div class="bless-orb"></div></div>
         <div class="bless-sparkle">✦</div>
-        <img id="blessDetailImg" src="./assets/ws/blessing_pendant.jpg" alt="가호 스톤" class="bless-pendant-img" style="width:102px;height:102px;" />
+        <img id="blessDetailImg" src="./assets/ws/blessing_pendant.jpg?v=325" alt="가호 스톤" class="bless-pendant-img" style="width:102px;height:102px;" />
       </div>
       <div style="padding:9px 11px;border-radius:10px;border:1px solid rgba(226,185,111,0.38);background:rgba(15,23,42,0.88);text-align:center;display:flex;flex-direction:column;gap:3px;">
         <div id="blessNameTxt" style="font-size:14.5px;font-weight:900;color:#7dd3fc;">파괴의 가호</div>
@@ -1659,6 +1684,10 @@
       <button id="closePatchBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#e9d5ff;text-align:center;">📋 패치노트</div>
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)</div>
+        </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
           <div style="color:#e2e8f0;">• 신규 지역 <b>악마의 사원</b> · 최종보스 <b>데빌로드</b> 추가<br>• 보스 7종 전용 외형 리뉴얼<br>• 보물상자 슬롯머신 개편<br>• 스킨 엽서 직소 퍼즐 추가<br>• 주간 랭킹 자동 초기화<br>• 마법사의 가호 추가 · 장비 아이콘 리뉴얼<br>• 타임 슬로우 메커니즘 개편<br>• 던전 벽 · 광장 구조 개편<br>• 보스 처치 연동 지역 전환 · 테마 장식 추가<br>• 신발 7종 · 패시브 개편 및 메디테이션 추가<br>• 가호 3종 제단 개편 (심판 · 환영 · 파괴)<br>• 밸런스 및 연출 개선</div>
@@ -2121,7 +2150,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 324;
+  const APP_VER = 325;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2580,19 +2609,19 @@
 
   const BOOT_LIST = [
     { id: "tank",  name: "판금 장화",       tag: "탱",   desc: "최대 체력 +3개 추가", col: "#cbd5e1",
-      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#334155"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#94a3b8"/><path d="M4 3h3v1H4zM4 5h2v1H4zM3 8h6v1H3z" fill="#e2e8f0"/><rect x="4" y="6" width="1" height="1" fill="#fde047"/><rect x="6" y="6" width="1" height="1" fill="#fde047"/></svg>` },
+      img: "./assets/ws/boots/tank.jpg?v=325" },
     { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 왕 턴 쿨타임 -35%", col: "#38bdf8",
-      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#0c4a6e"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#0ea5e9"/><path d="M4 3h3v1H4zM8 7h1v1H8z" fill="#bae6fd"/><path d="M1 3h2v1H2v1H1z" fill="#fde047"/></svg>` },
+      img: "./assets/ws/boots/cdr.jpg?v=325" },
     { id: "acc",   name: "마법사의 신발",   tag: "명중", desc: "인챈트 어큐러시 마스터(Lv.10)로 시작", col: "#818cf8",
-      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h4v5h3v1h1v2H2V8h1z" fill="#1e1b4b"/><path d="M4 3h2v4h3v1h1v1H3V8h1z" fill="#4f46e5"/><path d="M4 3h2v1H4zM9 8h1v1H9z" fill="#a5b4fc"/><rect x="5" y="5" width="2" height="1" fill="#fde047"/><rect x="9" y="3" width="1" height="1" fill="#fde047"/></svg>` },
+      img: "./assets/ws/boots/acc.jpg?v=325" },
     { id: "spd",   name: "광전사의 군화",   tag: "시속", desc: "어드밴스 스피릿 마스터(Lv.10)로 시작", col: "#f87171",
-      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#450a0a"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#dc2626"/><path d="M4 3h3v1H4z" fill="#fca5a5"/><path d="M3 9h6v1H3z" fill="#7f1d1d"/><rect x="5" y="5" width="2" height="2" fill="#fbbf24"/></svg>` },
+      img: "./assets/ws/boots/spd.jpg?v=325" },
     { id: "move",  name: "신속의 장화",     tag: "이속", desc: "홀리 워크 마스터(Lv.10)로 시작", col: "#2dd4bf",
-      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#134e4a"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#f1f5f9"/><path d="M4 3h3v1H4zM3 8h6v1H3z" fill="#5eead4"/><path d="M0 4h3v1H1v1h2v1H1v1h1z" fill="#e2e8f0"/></svg>` },
+      img: "./assets/ws/boots/move.jpg?v=325" },
     { id: "evade", name: "헤르메스의 발걸음", tag: "감뎀", desc: "이뮨 투 함 마스터(Lv.10)로 시작", col: "#4ade80",
-      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#14532d"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#16a34a"/><path d="M4 3h3v1H4z" fill="#86efac"/><path d="M1 2h2v2H2v1H1z" fill="#fde047"/><rect x="8" y="6" width="1" height="1" fill="#fde047"/></svg>` },
+      img: "./assets/ws/boots/evade.jpg?v=325" },
     { id: "magnet", name: "자석달린 장화",  tag: "자석", desc: "텔레키네시스 마스터(Lv.10)로 시작", col: "#f472b6",
-      svg: `<svg width="28" height="28" viewBox="0 0 12 12" style="image-rendering:pixelated"><path d="M3 2h5v5h2v3H2V8h1z" fill="#500724"/><path d="M4 3h3v4h2v2H3V8h1z" fill="#db2777"/><path d="M4 3h3v1H4z" fill="#f9a8d4"/><path d="M1 4h2v3H1z" fill="#ef4444"/><path d="M1 4h2v1H1z" fill="#e2e8f0"/><path d="M1 6h2v1H1z" fill="#60a5fa"/></svg>` },
+      img: "./assets/ws/boots/magnet.jpg?v=325" },
   ];
 
   window._rankMode = "main";
@@ -2974,7 +3003,7 @@
         const pn = isGuest ? "Guest" : escHtml(rawPn);
         const bObj = r.bootId ? BOOT_LIST.find(b => b.id === r.bootId) : null;
         const bTag = bObj
-          ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;">${bObj.svg.replace(/width="28" height="28"/, 'width="12" height="12"')}${escHtml(bObj.name)}</span>`
+          ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;"><img src="${bObj.img}" alt="" style="width:13px;height:13px;border-radius:3px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${escHtml(bObj.name)}</span>`
           : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(r.bootName)}</span>` : "");
         const _tRank = !isGuest ? _rpRankByNick[rawPn] : null;
         const _tInfo = _tRank ? rpTierInfo(_tRank) : null;
@@ -3247,6 +3276,82 @@
     clear:    () => playSfxWav("clear"),
   };
 
+  // === v325: Weighted dark-fantasy UI SFX (warm stone/wood thump, parchment sweep, gold chime) ===
+  const _uiSfxLast = {};
+  function _uiSfxGate(kind, ms) {
+    const now = performance.now();
+    if (now - (_uiSfxLast[kind] || 0) < ms) return false;
+    _uiSfxLast[kind] = now;
+    return true;
+  }
+  function sfxUiClick() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !_uiSfxGate("click", 45)) return;
+    // low warm wooden/stone thump 180 -> 90Hz + soft high tick (never a harsh beep)
+    darkTone(180, 0.075, "triangle", 0.085, 90, 560);
+    darkTone(340, 0.028, "square", 0.015, 240, 1250);
+    darkNoise(0.035, 0.032, "lowpass", 1300, 320);
+  }
+  function sfxUiOpen() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !_uiSfxGate("open", 70)) return;
+    // short deep parchment/stone drawer sweep
+    darkNoise(0.15, 0.05, "bandpass", 240, 1050);
+    darkTone(146.83, 0.16, "triangle", 0.055, 233.08, 520);
+  }
+  function sfxUiClose() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !_uiSfxGate("close", 120)) return;
+    // soft lower settle thud
+    darkTone(196, 0.13, "triangle", 0.06, 82.41, 420);
+    darkNoise(0.09, 0.038, "lowpass", 520, 130);
+  }
+  function sfxUiConfirm() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !_uiSfxGate("confirm", 80)) return;
+    // warm metallic-gold dual chime (D5 -> A5) with a soft chest-note body
+    darkTone(293.66, 0.16, "sine", 0.05, null, 900);
+    darkTone(587.33, 0.17, "triangle", 0.058, null, 2400);
+    darkTone(880, 0.24, "triangle", 0.05, null, 2800, 0.065);
+  }
+  // One delegated tactile listener for every button/card/tab/close control (canvas joystick untouched)
+  document.addEventListener("click", (e) => {
+    const t = e.target instanceof Element ? e.target.closest("button, .choice-card, .eq-slot, .eq-item, [role='button']") : null;
+    if (!t || t.disabled) return;
+    const id = (t.id || "").toLowerCase();
+    const aria = t.getAttribute("aria-label") || "";
+    const txt = (t.textContent || "").replace(/\s+/g, " ").trim();
+    const isClose = id.startsWith("close") || id.includes("quit") || id.includes("titlereturn") || aria.includes("닫기") || txt === "✕" || txt === "×" || txt === "닫기" || txt.startsWith("타이틀로") || txt.includes("취소");
+    const isConfirm = !isClose && (t.classList.contains("play-btn") || t.classList.contains("choice-card") || t.classList.contains("bless-stone-btn") || t.classList.contains("eq-pull-btn") || t.classList.contains("eq-act-btn") || t.classList.contains("bless-enh-btn") || id === "blessenhbtn" || id === "enterjigsawbtn" || id === "shareRecordBtn" || t.hasAttribute("data-boot") || t.hasAttribute("data-bless"));
+    if (isConfirm) sfxUiConfirm();
+    else if (isClose) sfxUiClose();
+    else sfxUiClick();
+  }, true);
+  // Screen enter/exit weight: watch overlay open state (class .open or inline display:flex)
+  (function watchOverlaySfx() {
+    const wasOpen = new WeakMap();
+    const isOpen = el => el.classList.contains("open") || el.style.display === "flex";
+    const obs = new MutationObserver((muts) => {
+      for (const m of muts) {
+        const el = m.target;
+        if (!(el instanceof HTMLElement) || !el.classList || !el.classList.contains("overlay")) continue;
+        const open = isOpen(el);
+        const prev = !!wasOpen.get(el);
+        if (open === prev) continue;
+        wasOpen.set(el, open);
+        if (open) sfxUiOpen(); else sfxUiClose();
+      }
+    });
+    document.querySelectorAll(".overlay").forEach(el => {
+      wasOpen.set(el, isOpen(el));
+      obs.observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+    });
+  })();
+
   // Game state
   let mode = "title"; // title | play | level | pause | result
   let elapsed = 0;
@@ -3298,25 +3403,25 @@
   const ALL_TREE_NODES = TREE_BRANCHES.flatMap(b => b.nodes);
   const EQUIP_SLOTS = [
     { id: "staff",    name: "지팡이", statLabel: "턴 성공률", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
-      ico: `<img src=\"./assets/ws/equip/staff.jpg\" alt=\"staff\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/staff.jpg?v=325\" alt=\"staff\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "book",     name: "마력서", statLabel: "체인 턴",   unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
-      ico: `<img src=\"./assets/ws/equip/book.jpg\" alt=\"book\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/book.jpg?v=325\" alt=\"book\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "helm",     name: "투구",   statLabel: "최대 체력", unit: "",  vals: [0, 1, 1, 2, 2, 3, 4, 5],
-      ico: `<img src=\"./assets/ws/equip/helm.jpg\" alt=\"helm\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/helm.jpg?v=325\" alt=\"helm\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "armor",    name: "갑옷",   statLabel: "피해 무시", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
-      ico: `<img src=\"./assets/ws/equip/armor.jpg\" alt=\"armor\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/armor.jpg?v=325\" alt=\"armor\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "gloves",   name: "장갑",   statLabel: "시전 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22],
-      ico: `<img src=\"./assets/ws/equip/gloves.jpg\" alt=\"gloves\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/gloves.jpg?v=325\" alt=\"gloves\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "boots",    name: "신발",   statLabel: "이동 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22],
-      ico: `<img src=\"./assets/ws/equip/boots.jpg\" alt=\"boots\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/boots.jpg?v=325\" alt=\"boots\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "gaiters",  name: "각반",   statLabel: "회피율",    unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
-      ico: `<img src=\"./assets/ws/equip/legs.jpg\" alt=\"gaiters\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/legs.jpg?v=325\" alt=\"gaiters\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "ring",     name: "반지",   statLabel: "경험치",    unit: "%", vals: [3, 6, 10, 15, 20, 25, 30, 36],
-      ico: `<img src=\"./assets/ws/equip/ring.jpg\" alt=\"ring\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/ring.jpg?v=325\" alt=\"ring\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "earring",  name: "귀걸이", statLabel: "골드 획득", unit: "%", vals: [5, 10, 16, 22, 28, 35, 42, 50],
-      ico: `<img src=\"./assets/ws/equip/earring.jpg\" alt=\"earring\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/earring.jpg?v=325\" alt=\"earring\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
-      ico: `<img src=\"./assets/ws/equip/necklace.jpg\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;filter:brightness(1.08) saturate(1.12);\" />` },
+      ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
   var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {} };
   let selInvKey = null;
@@ -4206,7 +4311,7 @@
     const wrap = document.getElementById("choicesWrap");
     wrap.innerHTML = BOOT_LIST.map(b => `
       <button class="choice-card skill" type="button" data-boot="${b.id}" style="border-color:${b.col};padding:7px 9px;">
-        <div class="c-badge" style="width:36px;height:36px;min-width:36px;">${b.svg}</div>
+        <div class="c-badge" style="width:36px;height:36px;min-width:36px;padding:0;overflow:hidden;border-color:${b.col};background:#0f1422;"><img src="${b.img}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;" /></div>
         <div class="c-body">
           <div class="c-title"><span style="color:${b.col};">${b.name}</span><span class="c-lv">${b.tag}</span></div>
           <div class="c-desc">${b.desc}</div>
@@ -4714,18 +4819,23 @@
     return window._casinoAC;
   }
   function _tone(freq, dur, type = "triangle", vol = 0.08, delay = 0, slideTo = null) {
+    if (!soundOn) return; // v325: casino/reward blips now respect the mute toggle
     const ac = _casinoAudioCtx();
     if (!ac) return;
     const t0 = ac.currentTime + delay;
     const osc = ac.createOscillator();
     const g = ac.createGain();
+    const lp = ac.createBiquadFilter(); // v325: gentle lowpass rounds brittle highs (keeps bells bright, removes harsh edge)
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.014);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g); g.connect(ac.destination);
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(Math.min(4200, Math.max(1100, freq * 4.2)), t0);
+    lp.Q.setValueAtTime(0.6, t0);
+    osc.connect(lp); lp.connect(g); g.connect(ac.destination);
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
   const casinoSfx = {
@@ -4776,39 +4886,39 @@
   const SLOT_SYMS = {
     book3: {
       id: "book3", name: "스킬북", full: "스킬북 +3", prob: 30.00, col: "#60a5fa",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#0f172a" stroke="#475569" stroke-width="3"/><rect x="14" y="12" width="36" height="40" rx="5" fill="#1d4ed8" stroke="#020617" stroke-width="3.5"/><rect x="20" y="15" width="24" height="32" rx="2" fill="#2563eb"/><rect x="14" y="42" width="36" height="8" rx="2" fill="#cbd5e1" stroke="#020617" stroke-width="2.5"/><rect x="15" y="13" width="7" height="31" fill="#1e3a8a"/><path d="M33 21l2.4 5 5.4.6-4 3.8 1.1 5.4-4.9-2.7-4.9 2.7 1.1-5.4-4-3.8 5.4-.6z" fill="#fde047" stroke="#020617" stroke-width="1.8"/></svg>`
+      img: "./assets/ws/slot/book3.jpg?v=325"
     },
     gbook5: {
       id: "gbook5", name: "황금북", full: "황금북 +5", prob: 10.00, col: "#fde047",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#2a1604" stroke="#f59e0b" stroke-width="3.5"/><rect x="14" y="12" width="36" height="40" rx="5" fill="#b45309" stroke="#1c0d02" stroke-width="3.5"/><rect x="20" y="15" width="24" height="32" rx="2" fill="#f59e0b"/><rect x="14" y="42" width="36" height="8" rx="2" fill="#fef08a" stroke="#1c0d02" stroke-width="2.5"/><rect x="15" y="13" width="7" height="31" fill="#78350f"/><path d="M24 33l3.5-8 5.5 5 5.5-5 3.5 8z" fill="#dc2626" stroke="#1c0d02" stroke-width="2"/><circle cx="33" cy="21" r="2.6" fill="#fff"/></svg>`
+      img: "./assets/ws/slot/gbook5.jpg?v=325"
     },
     pot3: {
       id: "pot3", name: "하얀물약", full: "체력 +3", prob: 10.00, col: "#f1f5f9",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/><rect x="25" y="10" width="14" height="8" rx="2" fill="#92400e" stroke="#020617" stroke-width="3"/><path d="M23 18h18v7l9 14c3 5 0 13-8 13H22c-8 0-11-8-8-13l9-14z" fill="#334155" stroke="#020617" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 38h30c2 5-1 11-7 11H24c-6 0-9-6-7-11z" fill="#f8fafc"/><path d="M29.5 29h5v16h-5zM24 34.5h16v5H24z" fill="#dc2626"/></svg>`
+      img: "./assets/ws/slot/pot3.jpg?v=325"
     },
     skin3: {
       id: "skin3", name: "스킨권", full: "스킨권 +3", prob: 10.00, col: "#f472b6",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#230b1d" stroke="#db2777" stroke-width="3"/><path d="M11 22a4 4 0 0 1 4-4h34a4 4 0 0 1 4 4v5a4 4 0 0 0 0 10v5a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4v-5a4 4 0 0 0 0-10z" fill="#be185d" stroke="#09030b" stroke-width="3.5" stroke-linejoin="round"/><rect x="17" y="23" width="30" height="18" rx="3" fill="#f472b6" stroke="#831843" stroke-width="2" stroke-dasharray="3 2"/><path d="M32 25l2.1 4.3 4.8.6-3.5 3.3.9 4.7-4.3-2.3-4.3 2.3.9-4.7-3.5-3.3 4.8-.6z" fill="#fef08a" stroke="#1e1b4b" stroke-width="1.5"/></svg>`
+      img: "./assets/ws/slot/skin3.jpg?v=325"
     },
     hero: {
       id: "hero", name: "영웅템", full: "영웅 장비", prob: 4.00, col: "#f87171",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#23090c" stroke="#dc2626" stroke-width="3.5"/><path d="M32 11l17 6v14c0 11-7 18-17 22-10-4-17-11-17-22V17z" fill="#b91c1c" stroke="#090202" stroke-width="3.5" stroke-linejoin="round"/><polygon points="32,17 40,29 32,44 24,29" fill="#fca5a5" stroke="#450a0a" stroke-width="2.2"/><polygon points="32,17 40,29 32,29" fill="#fff"/></svg>`
+      img: "./assets/ws/slot/hero.jpg?v=325"
     },
     leg: {
       id: "leg", name: "전설템", full: "전설 장비", prob: 0.40, col: "#c084fc",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#1a092a" stroke="#9333ea" stroke-width="3.5"/><polygon points="32,10 50,24 42,50 22,50 14,24" fill="#6b21a8" stroke="#090212" stroke-width="3.5" stroke-linejoin="round"/><polygon points="32,15 44,26 32,45 20,26" fill="#c084fc"/><polygon points="32,15 44,26 32,27" fill="#f3e8ff"/><circle cx="32" cy="30" r="5" fill="#fde047" stroke="#3b0764" stroke-width="2"/></svg>`
+      img: "./assets/ws/slot/leg.jpg?v=325"
     },
     myth: {
       id: "myth", name: "신화템", full: "신화 장비", prob: 0.05, col: "#fde047",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#241604" stroke="#facc15" stroke-width="3.8"/><path d="M12 44l4-22 9 9 7-16 7 16 9-9 4 22z" fill="#eab308" stroke="#1c0d02" stroke-width="3.5" stroke-linejoin="round"/><rect x="14" y="43" width="36" height="8" rx="3" fill="#b45309" stroke="#1c0d02" stroke-width="3"/><circle cx="32" cy="34" r="4.5" fill="#dc2626" stroke="#1c0d02" stroke-width="1.8"/><circle cx="21" cy="38" r="2.8" fill="#38bdf8"/><circle cx="43" cy="38" r="2.8" fill="#38bdf8"/></svg>`
+      img: "./assets/ws/slot/myth.jpg?v=325"
     },
     jackpot: {
       id: "jackpot", name: "777", full: "1,000,000G!", prob: 1.00, col: "#facc15",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#2a0a0a" stroke="#facc15" stroke-width="3.8"/><rect x="12" y="12" width="40" height="40" rx="7" fill="#991b1b" stroke="#450a0a" stroke-width="2.5"/><path d="M19 18h26v9L30 48H20l13-21H19z" fill="#fde047" stroke="#2e1005" stroke-width="3" stroke-linejoin="round"/></svg>`
+      img: "./assets/ws/slot/jackpot.jpg?v=325"
     },
     kakao: {
       id: "kakao", name: "카카오", full: "사탕 후원!", prob: 1.00, col: "#FEE500",
-      svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="10" fill="#1c1603" stroke="#FEE500" stroke-width="3.5"/><ellipse cx="32" cy="29" rx="20" ry="15" fill="#FEE500" stroke="#271408" stroke-width="3.5"/><path d="M24 42l-4 9 11-7z" fill="#FEE500" stroke="#271408" stroke-width="3" stroke-linejoin="round"/><rect x="25" y="39" width="8" height="5" fill="#FEE500"/><path d="M32 36c-7-4.5-10-8.5-7.5-12.5 2-3 6-2.5 7.5.8 1.5-3.3 5.5-3.8 7.5-.8 2.5 4-.5 8-7.5 12.5z" fill="#3c1e1e"/></svg>`
+      img: "./assets/ws/slot/kakao.jpg?v=325"
     },
   };
   const SLOT_KEYS = Object.keys(SLOT_SYMS);
@@ -4838,7 +4948,7 @@
     const botId = SLOT_KEYS[(idx + 1) % SLOT_KEYS.length];
     const cell = (id, pos) => {
       const o = SLOT_SYMS[id] || SLOT_SYMS.book3;
-      return `<div class="slot-cell ${pos}">${o.svg}${pos === "mid" ? `<span class="slot-lbl" style="border:1px solid ${o.col};color:${o.col};">${o.name}</span>` : ""}</div>`;
+      return `<div class="slot-cell ${pos}"><img class="slot-ico" src="${o.img}" alt="${o.name}" style="border-color:${o.col};" />${pos === "mid" ? `<span class="slot-lbl" style="border:1px solid ${o.col};color:${o.col};">${o.name}</span>` : ""}</div>`;
     };
     return `<div class="slot-drum">${cell(topId, "top")}${cell(centerId, "mid")}${cell(botId, "bot")}</div>`;
   }
@@ -5518,7 +5628,7 @@
       const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
       const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
       const bHtml = bObj
-        ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;">${bObj.svg.replace(/width="28" height="28"/, 'width="16" height="16"')}${bObj.name}</span>`
+        ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;"><img src="${bObj.img}" alt="" style="width:16px;height:16px;border-radius:4px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${bObj.name}</span>`
         : "";
       sb.innerHTML = `${bHtml}<span>턴 <b>${pct(turnChance())}</b></span><span>시속 <b>${castSpdPct}%</b></span><span>이속 <b>${moveSpdPct}%</b></span><span>회피 <b>${pct(evadeChance())}</b></span><span>무효 <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">감뎀 <b>-${pct(dmgReduce())}</b></span>` : ""}`;
     }
@@ -8827,9 +8937,9 @@
   });
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `턴 성공률 +${lv}% · 체인 턴 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=325", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `턴 성공률 +${lv}% · 체인 턴 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=325", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -8899,18 +9009,19 @@
   function playBlessTension() {
     try {
       ensureAudio();
-      if (!audioCtx || !soundOn) return;
-      const t0 = audioCtx.currentTime;
+      const ctx = actx;
+      if (!ctx || !soundOn) return;
+      const t0 = ctx.currentTime;
       const notes = [293.66, 329.63, 369.99, 440.0, 523.25, 659.25];
       notes.forEach((f, idx) => {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
         o.type = "triangle";
         o.frequency.setValueAtTime(f, t0 + idx * 0.19);
         g.gain.setValueAtTime(0.001, t0 + idx * 0.19);
         g.gain.exponentialRampToValueAtTime(0.09 + idx * 0.015, t0 + idx * 0.19 + 0.04);
         g.gain.exponentialRampToValueAtTime(0.001, t0 + idx * 0.19 + 0.18);
-        o.connect(g); g.connect(audioCtx.destination);
+        o.connect(g); g.connect(ctx.destination);
         o.start(t0 + idx * 0.19); o.stop(t0 + idx * 0.19 + 0.2);
       });
     } catch (e) {}
