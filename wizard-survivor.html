@@ -1745,7 +1745,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2209,7 +2209,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 327;
+  const APP_VER = 328;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2681,6 +2681,9 @@
       img: "./assets/ws/boots/evade.jpg?v=325" },
     { id: "magnet", name: "자석달린 장화",  tag: "자석", desc: "텔레키네시스 마스터(Lv.10)로 시작", col: "#f472b6",
       img: "./assets/ws/boots/magnet.jpg?v=325" },
+    { id: "coupang", name: "쿠팡 신발",    tag: "현실", desc: "게임 그만하고 실제 신발 사러가기", col: "#f87171",
+      img: "./assets/ws/equip/boots.jpg?v=325", easter: true, url: "https://link.coupang.com/a/jMItV0qNxY",
+      note: "쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다." },
   ];
 
   window._rankMode = "main";
@@ -4628,16 +4631,22 @@
     document.getElementById("lvHeading").textContent = "신발을 선택해 주세요";
     const wrap = document.getElementById("choicesWrap");
     wrap.innerHTML = BOOT_LIST.map(b => `
-      <button class="choice-card skill" type="button" data-boot="${b.id}" style="border-color:${b.col};padding:7px 9px;">
+      <button class="choice-card skill" type="button" data-boot="${b.id}" style="border-color:${b.col};padding:7px 9px;${b.easter ? "background:linear-gradient(180deg,#3a1717,#1a1014);box-shadow:0 4px 0 rgba(0,0,0,0.45),0 0 12px rgba(248,113,113,0.32);" : ""}">
         <div class="c-badge" style="width:36px;height:36px;min-width:36px;padding:0;overflow:hidden;border-color:${b.col};background:#0f1422;"><img src="${b.img}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;" /></div>
         <div class="c-body">
           <div class="c-title"><span style="color:${b.col};">${b.name}</span><span class="c-lv">${b.tag}</span></div>
           <div class="c-desc">${b.desc}</div>
+          ${b.easter ? `<div style="font-size:9px;color:#94a3b8;margin-top:3px;line-height:1.25;">${b.note}</div>` : ""}
         </div>
       </button>
     `).join("");
     wrap.querySelectorAll(".choice-card").forEach(btn => {
       btn.addEventListener("click", () => {
+        const boot = BOOT_LIST.find(b => b.id === btn.dataset.boot);
+        if (boot && boot.easter) {
+          window.open(boot.url, "_blank", "noopener,noreferrer");
+          return;
+        }
         selectedBoot = btn.dataset.boot;
         if (selectedBoot === "tank") { maxHp += 3; hp = maxHp; }
         if (selectedBoot === "acc") upgLv.enchant_acc = 10;
