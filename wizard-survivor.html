@@ -2103,10 +2103,16 @@
     const eq = (m && m.equippedSkins && m.equippedSkins[cid]) || "default";
     return (SKINS[cid] && SKINS[cid].some(s => s.id === eq)) ? eq : "default";
   }
+  // v350: 유료 스킨 중복 보유 허용 — ownedSkins[key]는 개수(정수). 구버전 true는 1개로 호환
+  function skinOwnedCount(key) {
+    const m = _safeMeta();
+    const v = (m && m.ownedSkins && typeof m.ownedSkins === "object") ? m.ownedSkins[key] : 0;
+    if (v === true) return 1;
+    return Math.max(0, Math.floor(Number(v) || 0));
+  }
   function isSkinOwned(cid, sid) {
     if (sid === "default") return true;
-    const m = _safeMeta();
-    return !!(m && m.ownedSkins && m.ownedSkins[`${cid}_${sid}`]);
+    return skinOwnedCount(`${cid}_${sid}`) > 0;
   }
   function getActiveSkin(cid) {
     const sid = getEquippedSkinId(cid);
@@ -2141,6 +2147,9 @@
     const cardsHtml = list.map(s => {
       const owned = isSkinOwned(c.id, s.id);
       const active = owned && eqId === s.id;
+      // v350: 중복 보유 시 ×N 배지
+      const dupCnt = (owned && s.id !== "default") ? skinOwnedCount(`${c.id}_${s.id}`) : 0;
+      const dupBadge = dupCnt >= 2 ? `<span style="position:absolute;top:2px;left:3px;padding:0 4px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(253,186,116,0.7);color:#fed7aa;font-size:8.6px;font-weight:900;line-height:1.45;z-index:2;">×${dupCnt}</span>` : "";
       const previewHtml = owned
         ? `<img src="${s.img}" alt="${s.name}" style="height:36px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.65));" />`
         : `<div style="width:34px;height:34px;border-radius:8px;border:1.5px dashed rgba(226,185,111,0.5);background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#e2b96f;">?</div>`;
@@ -2154,6 +2163,7 @@
         : "";
       return `
         <div style="position:relative;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:10px;">
+          ${dupBadge}
           <div title="${s.name}" style="max-width:100%;font-size:9.5px;font-weight:900;color:#f8f3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;letter-spacing:-0.02em;">${s.name}</div>
           <div style="position:relative;width:100%;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;">
             ${previewHtml}
@@ -2207,7 +2217,8 @@
         if (curT < sk.price) { showToast(`스킨권이 ${sk.price - curT}장 부족해요!`); return; }
         meta.skinTickets = curT - sk.price;
         if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {};
-        meta.ownedSkins[`${c.id}_${sk.id}`] = true;
+        // v350: 중복 보유 허용 — 기존 개수 + 1
+        meta.ownedSkins[`${c.id}_${sk.id}`] = skinOwnedCount(`${c.id}_${sk.id}`) + 1;
         if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {};
         meta.equippedSkins[c.id] = sk.id;
         saveMetaLocal();
@@ -11420,18 +11431,30 @@
     const ch = (typeof CHARS !== "undefined" && Array.isArray(CHARS)) ? CHARS.find(x => x.id === cid) : null;
     return { cid, sid, sk, skinKey: `${cid}_${sid}`, charName: ch ? ch.name : cid, name: sk.name, img: sk.img };
   }
+  function marketSkinCount(cid, sid) {
+    if (typeof skinOwnedCount === "function") return skinOwnedCount(`${cid}_${sid}`);
+    const v = (meta && meta.ownedSkins) ? meta.ownedSkins[`${cid}_${sid}`] : 0;
+    return v === true ? 1 : Math.max(0, Math.floor(Number(v) || 0));
+  }
   function marketSkinOwned(cid, sid) {
-    return !!(meta && meta.ownedSkins && typeof meta.ownedSkins === "object" && meta.ownedSkins[`${cid}_${sid}`]);
+    return marketSkinCount(cid, sid) > 0;
   }
+  function marketSetSkinCount(cid, sid, n) {
+    if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {};
+    const key = `${cid}_${sid}`;
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if (n > 0) meta.ownedSkins[key] = n; else delete meta.ownedSkins[key];
+    return n;
+  }
+  // v350: 보유 스킨 개수 1개 차감 — 0이 되었을 때만 키 삭제 · 착용 중이면 그때만 기본 스킨으로 복귀
   function marketRemoveOwnedSkin(cid, sid) {
-    if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {};
-    delete meta.ownedSkins[`${cid}_${sid}`];
-    // 착용 중이던 스킨이면 해당 캐릭터의 기본 스킨으로 자동 복귀 (캐릭터가 깨지지 않게)
-    if (meta.equippedSkins && typeof meta.equippedSkins === "object" && meta.equippedSkins[cid] === sid) meta.equippedSkins[cid] = "default";
+    const left = marketSetSkinCount(cid, sid, marketSkinCount(cid, sid) - 1);
+    if (left === 0 && meta.equippedSkins && typeof meta.equippedSkins === "object" && meta.equippedSkins[cid] === sid) meta.equippedSkins[cid] = "default";
+    return left;
   }
+  // 구매·취소·롤백: 보유 개수 +1 (중복 보유 허용)
   function marketRestoreOwnedSkin(cid, sid) {
-    if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {};
-    meta.ownedSkins[`${cid}_${sid}`] = true;
+    return marketSetSkinCount(cid, sid, marketSkinCount(cid, sid) + 1);
   }
   function marketSyncSkinRanks() {
     try { if (typeof syncSkinRanks === "function") syncSkinRanks(); } catch (e) {}
@@ -11658,11 +11681,10 @@
     if (listing.seller === me) { showToast("내가 등록한 매물은 구매할 수 없어요!"); return; }
     const price0 = Math.max(0, Math.floor(Number(listing.price) || 0));
     if (Math.floor(Number(meta.gold) || 0) < price0) { showToast(`골드가 부족해요! (필요: ${price0.toLocaleString()}G)`); return; }
-    // v349: 이미 보유 중인 스킨은 Firebase DELETE·골드 차감 전에 차단
+    // v350: 중복 보유 허용 — 이미 보유 중인 스킨도 구매해 개수를 늘릴 수 있음 (알 수 없는 매물만 조기 차단)
     if (listing.kind === "skin") {
       const preInfo = marketSkinFromKey(listing.skinKey || `${listing.cid || ""}_${listing.sid || ""}`);
       if (!preInfo) { showToast("알 수 없는 매물이라 거래를 취소했어요."); return; }
-      if (marketSkinOwned(preInfo.cid, preInfo.sid)) { showToast("이미 보유 중인 스킨이에요!"); return; }
     }
     _marketBusy = true;
     try {
@@ -11680,12 +11702,11 @@
       }
       const kind = cur.kind === "item" ? "item" : (cur.kind === "skin" ? "skin" : "cat");
       const itemId = Math.floor(Number(cur.itemId) || 0);
-      // v349: 스킨 매물 검증 — 미지의/기본 스킨은 DELETE 전 차단, 이미 보유 중인 스킨도 DELETE 전 차단
+      // v350: 스킨 매물 검증 — 미지의/기본 스킨은 DELETE 전 차단 (이미 보유 중이어도 중복 구매 가능)
       let skInfo = null;
       if (kind === "skin") {
         skInfo = marketSkinFromKey(cur.skinKey || (cur.cid && cur.sid ? `${cur.cid}_${cur.sid}` : ""));
         if (!skInfo) { showToast("알 수 없는 매물이라 거래를 취소했어요."); return; }
-        if (marketSkinOwned(skInfo.cid, skInfo.sid)) { showToast("이미 보유 중인 스킨이에요!"); await refreshMarketListings(); renderMarket(); return; }
       }
       // 3) If-Match 조건부 DELETE
       const del = await fetch(url, { method: "DELETE", headers: { "If-Match": etag } });
@@ -11716,7 +11737,7 @@
       }
       meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - price);
       if (kind === "skin") {
-        marketRestoreOwnedSkin(skInfo.cid, skInfo.sid); // meta.ownedSkins[skinKey] = true
+        marketRestoreOwnedSkin(skInfo.cid, skInfo.sid); // ownedSkins[skinKey] 개수 +1 (중복 보유 허용)
         saveMetaLocal();
         pushMetaToCloud();
         marketSyncSkinRanks();
@@ -11831,7 +11852,9 @@
           if (sk.id === "default" || !(Number(sk.price) > 0)) return;
           if (!marketSkinOwned(ch.id, sk.id)) return;
           const worn = (meta.equippedSkins && meta.equippedSkins[ch.id] === sk.id) ? " (착용중)" : "";
-          skinOpts.push(`<option value="skin:${ch.id}_${sk.id}">스킨: [${escHtml(ch.name)}] ${escHtml(sk.name)}${worn}</option>`);
+          const cnt = marketSkinCount(ch.id, sk.id);
+          const cntTxt = cnt >= 2 ? ` (×${cnt})` : "";
+          skinOpts.push(`<option value="skin:${ch.id}_${sk.id}">스킨: [${escHtml(ch.name)}] ${escHtml(sk.name)}${cntTxt}${worn}</option>`);
         });
       });
     }
@@ -11908,12 +11931,9 @@
             ? `<span style="color:#c4b5fd;">👗 스킨</span><span style="color:#cbd5e1;"> [${escHtml((skInfo && skInfo.charName) || l.charName || "")}]</span>`
             : (l.kind === "item" ? `<span style="color:#6ee7b7;">🧺 용품</span>` : `<span style="color:#fdba74;">🐱 고양이</span>`);
           const canPay = myGold >= l.price;
-          const ownedSkin = isSkin && marketSkinOwned((skInfo && skInfo.cid) || l.cid, (skInfo && skInfo.sid) || l.sid);
           const btn = mine
             ? `<button type="button" class="m-act" data-mcancel="${escHtml(l.key)}" style="border:1px solid #f87171;background:rgba(127,29,29,0.65);color:#fecaca;">취소</button>`
-            : ownedSkin
-              ? `<button type="button" class="m-act" data-mbuy="${escHtml(l.key)}" style="border:1px solid #34d399;background:rgba(6,78,59,0.6);color:#a7f3d0;">보유중</button>`
-              : `<button type="button" class="m-act" data-mbuy="${escHtml(l.key)}" style="border:1px solid ${canPay ? "#fde68a" : "#475569"};background:${canPay ? "linear-gradient(180deg,#d97706,#92400e)" : "#1e293b"};color:${canPay ? "#fff7ed" : "#94a3b8"};">구매하기</button>`;
+            : `<button type="button" class="m-act" data-mbuy="${escHtml(l.key)}" style="border:1px solid ${canPay ? "#fde68a" : "#475569"};background:${canPay ? "linear-gradient(180deg,#d97706,#92400e)" : "#1e293b"};color:${canPay ? "#fff7ed" : "#94a3b8"};">구매하기</button>`;
           return `<div class="market-row" data-mrow="${escHtml(l.key)}">
             <div class="m-pic${isSkin ? " m-pic-skin" : ""}"><img src="${img}" alt="" loading="lazy" draggable="false" /></div>
             <div class="m-info">
@@ -12039,6 +12059,7 @@
     setOwned: (kind, id, n) => { addCatOwned(kind, id, Math.max(0, Math.floor(Number(n) || 0)) - catCountOf(kind, id)); saveMetaLocal(); },
     setShelterLv: (lv) => { meta.shelterLv = Math.max(1, Math.min(5, Math.floor(Number(lv) || 1))); saveMetaLocal(); },
     setOwnedSkin: (cid, sid, on) => { if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {}; if (on) meta.ownedSkins[`${cid}_${sid}`] = true; else delete meta.ownedSkins[`${cid}_${sid}`]; saveMetaLocal(); },
+    setOwnedSkinCount: (cid, sid, n) => { if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {}; const nn = Math.max(0, Math.floor(Number(n) || 0)); if (nn > 0) meta.ownedSkins[`${cid}_${sid}`] = nn; else delete meta.ownedSkins[`${cid}_${sid}`]; saveMetaLocal(); },
     setEquippedSkin: (cid, sid) => { if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {}; meta.equippedSkins[cid] = sid; saveMetaLocal(); },
     setModeForTest: (m) => { mode = m; },
     refreshRankForTest: () => { window._rankMode = "skin"; fetchSideRanks("skin"); },
