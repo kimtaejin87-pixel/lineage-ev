@@ -2121,7 +2121,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 323;
+  const APP_VER = 324;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5363,8 +5363,20 @@
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
-            trimDrops(56);
-            drops.push({ type: "gold", amt: gamt, x: mx + (Math.random() - 0.5) * 18, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+            if (Math.random() < 0.001) {
+              trimDrops(62);
+              for (let gi = 0; gi < 30; gi++) {
+                const ga = (gi / 30) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+                const gd = 18 + Math.random() * 68;
+                drops.push({ type: "gold", amt: Math.round((glo + Math.random() * (ghi - glo)) * goldMul()), x: mx + Math.cos(ga) * gd, y: my + Math.sin(ga) * gd * 0.78, bob: Math.random() * 6.28 });
+              }
+              pops.push({ ring: true, x: mx, y: my, r: 10, maxR: 86, life: 0.55, maxLife: 0.55, color: "#fde047" });
+              texts.push({ x: mx, y: my - 46, txt: "💰 골드 폭발 ×30!!", color: "#fde047", life: 1.5, maxLife: 1.5, size: 17 });
+              if (sfx.lvup) sfx.lvup();
+            } else {
+              trimDrops(56);
+              drops.push({ type: "gold", amt: gamt, x: mx + (Math.random() - 0.5) * 18, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+            }
           }
           // 22% chance to drop green stone Talisman Fragments (scales up by dungeon stage!)
           if (Math.random() < 0.04) {
@@ -6636,8 +6648,20 @@
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
             const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
-            trimDrops(56);
-            drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
+            if (Math.random() < 0.001) {
+              trimDrops(62);
+              for (let gi = 0; gi < 30; gi++) {
+                const ga = (gi / 30) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+                const gd = 18 + Math.random() * 68;
+                drops.push({ type: "gold", amt: Math.round((glo + Math.random() * (ghi - glo)) * goldMul()), x: mx + Math.cos(ga) * gd, y: my + Math.sin(ga) * gd * 0.78, bob: Math.random() * 6.28 });
+              }
+              pops.push({ ring: true, x: mx, y: my, r: 10, maxR: 86, life: 0.55, maxLife: 0.55, color: "#fde047" });
+              texts.push({ x: mx, y: my - 46, txt: "💰 골드 폭발 ×30!!", color: "#fde047", life: 1.5, maxLife: 1.5, size: 17 });
+              if (sfx.lvup) sfx.lvup();
+            } else {
+              trimDrops(56);
+              drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
+            }
           }
           if (Math.random() < 0.04) {
             const stIdx = Math.min(5, curStageIdx());
