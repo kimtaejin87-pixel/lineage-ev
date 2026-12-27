@@ -1357,7 +1357,10 @@
     </div>
     <div class="hearts" id="hearts" style="width:100%;margin:2px 0 2px;"></div>
     <div class="hud-row">
-      <div class="timer-pill" id="timerTxt">00:00</div>
+      <div style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
+        <div class="timer-pill" id="timerTxt">00:00</div>
+        <span id="runModeBadge" style="display:inline-flex;align-items:center;padding:2px 6px;border-radius:7px;border:1px solid #38bdf8;background:rgba(14,116,144,0.5);color:#bae6fd;font-size:9.5px;font-weight:900;white-space:nowrap;line-height:1.1;">일반</span>
+      </div>
       <div class="hud-right">
         <span class="kill-pill" id="goldTxt" style="color:#fde047;display:inline-flex;align-items:center;gap:3px;">
           <svg width="11" height="11" viewBox="0 0 8 8" style="image-rendering:pixelated;flex:none;" aria-hidden="true">
@@ -1533,7 +1536,11 @@
         <button id="resumeRunBtn" type="button" style="flex:1;min-width:0;padding:10px 8px;border-radius:10px;border:1.5px solid #e2b96f;background:linear-gradient(180deg,#3d2f18,#241b0d);color:#fef3c7;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔄 이어하기</button>
         <button id="discardResumeBtn" type="button" aria-label="이어하기 삭제" style="flex:0 0 34px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#94a3b8;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
       </div>
-      <button class="play-btn" id="startBtn" type="button">게임 시작</button>
+      <div style="display:flex;gap:8px;width:100%;">
+        <button class="play-btn" id="startBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#0e7490,#155e75);border-color:#67e8f9;color:#ecfeff;text-shadow:0 1px 3px rgba(0,0,0,0.55);">일반 게임</button>
+        <button class="play-btn" id="rankedStartBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#b45309,#78350f);border-color:#fde68a;color:#fef3c7;text-shadow:0 1px 3px rgba(0,0,0,0.55);box-shadow:0 5px 0 #451a03, 0 10px 24px rgba(0,0,0,0.5);">랭크 게임</button>
+      </div>
+      <div style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">일반: 장비·스킬트리·가호 적용 · 랭크: 미적용 · 골드 미드랍 · 1.5× 고정</div>
       <button id="openJigsawBtn" type="button" style="width:100%;max-width:260px;margin:6px auto 0;display:block;padding:10px 8px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fefce8;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,0.7);box-shadow:0 3px 10px rgba(217,119,6,0.35);"><span id="openJigsawBtnTxt">🧩 엽서 퍼즐 시작 (0/18)</span></button>
       <div style="display:flex;gap:6px;width:100%;margin-top:6px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="flex:1;font-size:11.5px;padding:9px 3px;border-radius:9px;">🎒 장비</button>
@@ -1560,6 +1567,10 @@
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👗 스킨</button>
           <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧩 퍼즐</button>
+        </div>
+        <div data-rank-board-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
+          <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
+          <button type="button" data-rb="ranked" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 랭크 랭킹</button>
         </div>
         <div id="rankList"></div>
       </div>
@@ -1745,7 +1756,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가<br>• 일반·랭크 모드 및 주간 랭킹 분리 (랭크: 장비·스킬트리·가호 미적용 · 골드 미드랍 · 1.5배속 고정)</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -1832,6 +1843,7 @@
     <img src="./assets/ws/gameover_keyart.jpg?v=230" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:0;opacity:0.92;pointer-events:none;" />
     <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(7,10,18,0.28) 0%,rgba(7,10,18,0.68) 65%,rgba(7,10,18,0.92) 100%);z-index:1;pointer-events:none;"></div>
     <div class="res-card" style="position:relative;z-index:2;background:rgba(12,17,28,0.78);border-color:rgba(226,185,111,0.52);">
+      <div id="resModeBadge" style="align-self:center;padding:2px 10px;border-radius:999px;border:1px solid #38bdf8;background:rgba(14,116,144,0.35);color:#bae6fd;font-size:10px;font-weight:900;letter-spacing:0.03em;margin-bottom:-6px;">⚔️ 일반 게임</div>
       <div class="res-title" id="resTitle">GAME OVER</div>
       <div class="res-grid">
         <div class="res-stat"><span>생존 시간</span><strong id="resTime">00:00</strong></div>
@@ -1849,6 +1861,10 @@
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👗 스킨</button>
           <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧩 퍼즐</button>
         </div>
+        <div data-rank-board-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
+          <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
+          <button type="button" data-rb="ranked" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 랭크 랭킹</button>
+        </div>
         <div id="resRankList"></div>
       </div>
       <button class="play-btn" id="shareRecordBtn" type="button" style="max-width:none;width:100%;font-size:13.5px;padding:9px;margin-bottom:6px;background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">🎁 공유하고 스킨권 5장 받기 (오늘 3/3 남음)</button>
@@ -1863,6 +1879,7 @@
 <script>
 (() => {
   const RANK_KEY = "wizard_survivor_top5_v2";
+  const RANK_KEY_RANKED = "wizard_survivor_top5_ranked_v1";
   const app = document.getElementById("app");
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
@@ -2213,7 +2230,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 335;
+  const APP_VER = 336;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2231,6 +2248,7 @@
   });
 
   const FB_WEEKLY_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/weekly_ranks";
+  const FB_WEEKLY_RANKED_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/weekly_ranks_ranked";
   function getWeekSundayKey(offsetWeeks = 0) {
     const nowK = new Date(Date.now() + 9 * 3600 * 1000);
     const day = nowK.getUTCDay(); // 0=Sun .. 6=Sat
@@ -2245,8 +2263,8 @@
     const f = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
     return `${f(sun)}~${f(sat)}`;
   }
-  const getFbRanksUrl = () => `${FB_WEEKLY_BASE}/${getWeekSundayKey(0)}.json`;
-  const FB_RANKS_URL = getFbRanksUrl();
+  const getWeekBoardBase = (board) => (board === "ranked" ? FB_WEEKLY_RANKED_BASE : FB_WEEKLY_BASE);
+  const getFbRanksUrl = (board) => `${getWeekBoardBase(board || window._rankBoard || "normal")}/${getWeekSundayKey(0)}.json`;
   const FB_PLAYS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/plays";
   const FB_LIVE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/live";
   const LIVE_SID = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -2431,10 +2449,24 @@
     const sun = new Date(nowK.getTime() - day * 86400000);
     const sat = new Date(sun.getTime() + 6 * 86400000);
     const fmt = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
-    const txt = `순위표 TOP 100 (${fmt(sun)}~${fmt(sat)})`;
+    const boardLabel = (window._rankBoard || "normal") === "ranked" ? "랭크" : "일반";
+    const txt = `${boardLabel} 순위표 TOP 100 (${fmt(sun)}~${fmt(sat)})`;
     document.querySelectorAll('[data-weekly-title="1"]').forEach(el => { el.textContent = txt; });
   }
-  updateWeeklyRankTitle();
+  function updateRankBoardTabsUI() {
+    const board = (window._rankBoard || "normal") === "ranked" ? "ranked" : "normal";
+    const isMain = (window._rankMode || "main") === "main";
+    document.querySelectorAll('[data-rank-board-tabs="1"]').forEach(el => { el.style.display = isMain ? "flex" : "none"; });
+    document.querySelectorAll('[data-rank-board-tabs="1"] button[data-rb]').forEach(btn => {
+      const rb = btn.getAttribute("data-rb") === "ranked" ? "ranked" : "normal";
+      const active = rb === board;
+      btn.style.borderColor = active ? (rb === "ranked" ? "#fde68a" : "#38bdf8") : "rgba(148,163,184,0.35)";
+      btn.style.background = active ? (rb === "ranked" ? "linear-gradient(180deg,#b45309,#78350f)" : "linear-gradient(180deg,#0369a1,#0c4a6e)") : "#172033";
+      btn.style.color = active ? "#fff" : "#cbd5e1";
+    });
+    updateWeeklyRankTitle();
+  }
+  updateRankBoardTabsUI();
   async function openPastWeekModal() {
     const scr = document.getElementById("pastWeekScreen");
     const listEl = document.getElementById("pastWeekList");
@@ -2443,33 +2475,44 @@
     listEl.innerHTML = "<div style=\"text-align:center;color:#94a3b8;font-size:11.5px;padding:16px 0;\">불러오는 중...</div>";
     try {
       const curKey = getWeekSundayKey(0);
-      const res = await fetch(`${FB_WEEKLY_BASE}.json`, { cache: "no-store" });
-      const data = res.ok ? await res.json() : null;
-      const pastKeys = data && typeof data === "object"
-        ? Object.keys(data).filter(k => k < curKey && data[k] && typeof data[k] === "object").sort().reverse()
-        : [];
+      const [rn, rr] = await Promise.all([
+        fetch(`${FB_WEEKLY_BASE}.json`, { cache: "no-store" }),
+        fetch(`${FB_WEEKLY_RANKED_BASE}.json`, { cache: "no-store" }),
+      ]);
+      const dn = rn.ok ? await rn.json() : null;
+      const dr = rr.ok ? await rr.json() : null;
+      const norm = (dn && typeof dn === "object") ? dn : {};
+      const ranked = (dr && typeof dr === "object") ? dr : {};
+      const pastKeys = Array.from(new Set([...Object.keys(norm), ...Object.keys(ranked)]))
+        .filter(k => k < curKey && ((norm[k] && typeof norm[k] === "object") || (ranked[k] && typeof ranked[k] === "object")))
+        .sort().reverse();
       if (!pastKeys.length) {
         listEl.innerHTML = "<div style=\"text-align:center;color:#94a3b8;font-size:11.5px;padding:18px 8px;line-height:1.5;\">아직 지난 주간 랭킹 기록이 없어요.<br>매주 일요일 0시에 자동으로 1~3위가 보관돼요!</div>";
         return;
       }
       const medals = ["🥇", "🥈", "🥉"];
-      listEl.innerHTML = pastKeys.map(wk => {
-        const rows = sortTop5(Object.values(data[wk])).slice(0, 3);
+      const boardBlock = (src, label, color) => {
+        const rows = (src && typeof src === "object") ? sortTop5(Object.values(src)).slice(0, 3) : [];
         const body = rows.length ? rows.map((r, i) => {
           const nm = escHtml(r.playerName || "익명");
           const tm = fmtTime(r.time || 0);
           const kl = Number(r.kills || 0).toLocaleString();
           const lvv = Number(r.lv || 1);
-          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:7px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.2);font-size:11px;">
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;border-radius:7px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.2);font-size:10.5px;">
             <div style="display:flex;align-items:center;gap:5px;min-width:0;"><span>${medals[i] || (i+1)}</span><strong style="color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${nm}</strong></div>
             <div style="color:#fde68a;font-weight:800;white-space:nowrap;">${tm} <span style="color:#94a3b8;font-weight:600;">· ${kl}킬 · Lv.${lvv}</span></div>
           </div>`;
-        }).join("") : "<div style=\"font-size:10.5px;color:#64748b;text-align:center;padding:4px;\">기록 없음</div>";
-        return `<div style="padding:8px;border-radius:10px;background:rgba(30,41,59,0.72);border:1px solid rgba(245,158,11,0.35);display:flex;flex-direction:column;gap:5px;">
-          <div style="font-size:11.5px;font-weight:900;color:#fcd34d;">📅 ${formatWeekRangeFromSunKey(wk)}</div>
+        }).join("") : "<div style=\"font-size:10px;color:#64748b;text-align:center;padding:3px;\">기록 없음</div>";
+        return `<div style="padding:6px 7px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px solid ${color};display:flex;flex-direction:column;gap:4px;">
+          <div style="font-size:10px;font-weight:900;color:${color};">${label}</div>
           ${body}
         </div>`;
-      }).join("");
+      };
+      listEl.innerHTML = pastKeys.map(wk => `<div style="padding:8px;border-radius:10px;background:rgba(30,41,59,0.72);border:1px solid rgba(245,158,11,0.35);display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:11.5px;font-weight:900;color:#fcd34d;">📅 ${formatWeekRangeFromSunKey(wk)}</div>
+          ${boardBlock(norm[wk], "⚔️ 일반 랭킹", "#38bdf8")}
+          ${boardBlock(ranked[wk], "🏆 랭크 랭킹", "#fde68a")}
+        </div>`).join("");
     } catch (e) {
       listEl.innerHTML = "<div style=\"text-align:center;color:#fca5a5;font-size:11.5px;padding:16px 0;\">불러오기에 실패했어요. 잠시 후 다시 시도해 주세요.</div>";
     }
@@ -2604,6 +2647,23 @@
     try { triggerJuice("success", btn || document.getElementById("shareRecordBtn")); } catch (e) {}
     return true;
   }
+  function updateRunModeBadge() {
+    const ranked = isRankedRun();
+    const hb = document.getElementById("runModeBadge");
+    if (hb) {
+      hb.textContent = ranked ? "랭크" : "일반";
+      hb.style.borderColor = ranked ? "#fde68a" : "#38bdf8";
+      hb.style.background = ranked ? "rgba(120,53,15,0.65)" : "rgba(14,116,144,0.5)";
+      hb.style.color = ranked ? "#fef3c7" : "#bae6fd";
+    }
+    const rb = document.getElementById("resModeBadge");
+    if (rb) {
+      rb.textContent = ranked ? "🏆 랭크 게임" : "⚔️ 일반 게임";
+      rb.style.borderColor = ranked ? "#fde68a" : "#38bdf8";
+      rb.style.background = ranked ? "rgba(120,53,15,0.45)" : "rgba(14,116,144,0.35)";
+      rb.style.color = ranked ? "#fef3c7" : "#bae6fd";
+    }
+  }
   async function syncPlayCount() {
     try {
       const res = await fetch(FB_PLAYS_BASE + ".json", { cache: "no-store" });
@@ -2654,34 +2714,44 @@
     }
     return out;
   }
-  function loadRanks() {
+  function loadRanks(board = window._rankBoard || "normal") {
     try {
-      const a = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+      const key = board === "ranked" ? RANK_KEY_RANKED : RANK_KEY;
+      const a = JSON.parse(localStorage.getItem(key) || "[]");
       return Array.isArray(a) ? a : [];
     } catch (e) { return []; }
   }
-  async function syncGlobalRanks(targetIds = ["rankList"]) {
+  async function syncGlobalRanks(targetIds = ["rankList"], board = window._rankBoard || "normal") {
+    const b = board === "ranked" ? "ranked" : "normal";
     try {
-      const res = await fetch(getFbRanksUrl(), { cache: "no-store" });
+      const res = await fetch(getFbRanksUrl(b), { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       const list = (!data || typeof data !== "object") ? [] : sortTop5(Object.values(data));
-      try { localStorage.setItem(RANK_KEY, JSON.stringify(list)); } catch (e) {}
-      for (const tid of targetIds) renderRankList(tid, list);
+      window._weeklyRanks = window._weeklyRanks || { normal: [], ranked: [] };
+      window._weeklyRanks[b] = list;
+      try { localStorage.setItem(b === "ranked" ? RANK_KEY_RANKED : RANK_KEY, JSON.stringify(list)); } catch (e) {}
+      if ((window._rankBoard || "normal") === b) {
+        window._lastRanks = list;
+        for (const tid of targetIds) renderRankList(tid, list);
+      }
     } catch (e) {}
   }
   function saveRank(entry) {
-    const arr = loadRanks();
+    const board = entry && entry.runMode === "ranked" ? "ranked" : "normal";
+    const arr = loadRanks(board);
     arr.push(entry);
     const top = sortTop5(arr);
-    try { localStorage.setItem(RANK_KEY, JSON.stringify(top)); } catch (e) {}
-    // Push live to shared Firebase Realtime Database & refresh global TOP 100!
-    fetch(getFbRanksUrl(), {
+    try { localStorage.setItem(board === "ranked" ? RANK_KEY_RANKED : RANK_KEY, JSON.stringify(top)); } catch (e) {}
+    window._weeklyRanks = window._weeklyRanks || { normal: [], ranked: [] };
+    window._weeklyRanks[board] = top;
+    // Push live to shared Firebase Realtime Database & refresh global TOP 100 (board by runMode)!
+    fetch(getFbRanksUrl(board), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...entry, ts: Date.now() }),
+      body: JSON.stringify({ ...entry, runMode: board, ts: Date.now() }),
     })
-      .then(() => syncGlobalRanks(["rankList", "resRankList"]))
+      .then(() => { if ((window._rankBoard || "normal") === board) syncGlobalRanks(["rankList", "resRankList"], board); })
       .catch(() => {});
     return top;
   }
@@ -2733,6 +2803,8 @@
   ];
 
   window._rankMode = "main";
+  window._rankBoard = "normal"; // "normal" | "ranked" weekly ranking board
+  window._weeklyRanks = { normal: [], ranked: [] };
   window._lastRanks = [];
   window._lootRanks = [];
   window._gearRanks = [];
@@ -2938,9 +3010,10 @@
     const rpList = Object.entries(rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
     const rpIdx = rpList.findIndex(x => x.nick === myNick);
     const totalLine = `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b></div>`;
+    const boardLabel = (window._rankBoard || "normal") === "ranked" ? "랭크" : "일반";
     const wkLine = myRec
-      ? `<div style="line-height:1.35;color:#cbd5e1;">주간 <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}</div>`
-      : `<div style="line-height:1.35;color:#94a3b8;">주간 기록 없음 (첫 도전 대기!)</div>`;
+      ? `<div style="line-height:1.35;color:#cbd5e1;">주간 ${boardLabel} <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}</div>`
+      : `<div style="line-height:1.35;color:#94a3b8;">주간 ${boardLabel} 기록 없음 (첫 도전 대기!)</div>`;
     el.innerHTML = totalLine + wkLine;
   }
   // Rank delta badges: ▲N (red), ▼N (blue), NEW! (gold) compared to previous local snapshot
@@ -2991,9 +3064,14 @@
     return "";
   }
   function renderRankList(id, rawList) {
-    if (Array.isArray(rawList)) window._lastRanks = rawList;
-    if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar();
     const mode = window._rankMode || "main";
+    if (Array.isArray(rawList) && mode === "main") {
+      window._lastRanks = rawList;
+      window._weeklyRanks = window._weeklyRanks || { normal: [], ranked: [] };
+      window._weeklyRanks[(window._rankBoard || "normal") === "ranked" ? "ranked" : "normal"] = rawList;
+    }
+    if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar();
+    if (typeof updateRankBoardTabsUI === "function") updateRankBoardTabsUI();
     document.querySelectorAll("[data-rank-tabs] button[data-rm]").forEach(btn => {
       const active = btn.getAttribute("data-rm") === mode;
       btn.style.borderColor = active ? "#e2b96f" : "rgba(226,185,111,0.28)";
@@ -3099,7 +3177,7 @@
     const _rpOrdered = Object.entries(_rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
     const _rpRankByNick = {};
     _rpOrdered.forEach((x, idx) => { _rpRankByNick[x.nick] = idx + 1; });
-    const mainDMap = getRankDeltaMap("main", list.slice(0, 100).map(x => (x && x.playerName ? String(x.playerName).trim() : "")));
+    const mainDMap = getRankDeltaMap((window._rankBoard || "normal") === "ranked" ? "main_ranked" : "main", list.slice(0, 100).map(x => (x && x.playerName ? String(x.playerName).trim() : "")));
     for (let i = 0; i < total; i++) {
       const r = list[i];
       if (!r) {
@@ -3821,10 +3899,15 @@
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
   var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0 };
+  // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
+  let runMode = "normal"; // "normal" | "ranked"
+  let rankedRulesActive = false;
+  const isRankedRun = () => runMode === "ranked";
+  const isRankedRulesActive = () => runMode === "ranked" && rankedRulesActive;
   let selInvKey = null;
-  const pmLv = id => (meta.nodes && meta.nodes[id]) || 0;
+  const pmLv = id => isRankedRulesActive() ? 0 : ((meta.nodes && meta.nodes[id]) || 0);
   const nodeCost = (n, curLv) => (n.keystone ? n.baseCost : n.baseCost * (curLv + 1)) * 10;
-  const eqTier = slotId => (meta.equipped && typeof meta.equipped[slotId] === "number") ? meta.equipped[slotId] : -1;
+  const eqTier = slotId => isRankedRulesActive() ? -1 : ((meta.equipped && typeof meta.equipped[slotId] === "number") ? meta.equipped[slotId] : -1);
   const eqVal = slotId => {
     const t = eqTier(slotId);
     if (t < 0) return 0;
@@ -3832,12 +3915,12 @@
     return s ? (s.vals[t] || 0) : 0;
   };
   const BLESS_COSTS = [50000, 100000, 150000, 200000, 250000, 300000, 350000, 400000, 450000, 500000];
-  const blessLv  = () => Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0)));
-  const blessFail = () => Math.max(0, Math.floor(Number(meta.blessFail) || 0));
-  const blessJLv = () => Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0)));
-  const blessJFail = () => Math.max(0, Math.floor(Number(meta.blessJFail) || 0));
-  const blessILv = () => Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0)));
-  const blessIFail = () => Math.max(0, Math.floor(Number(meta.blessIFail) || 0));
+  const blessLv  = () => isRankedRulesActive() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0)));
+  const blessFail = () => isRankedRulesActive() ? 0 : Math.max(0, Math.floor(Number(meta.blessFail) || 0));
+  const blessJLv = () => isRankedRulesActive() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0)));
+  const blessJFail = () => isRankedRulesActive() ? 0 : Math.max(0, Math.floor(Number(meta.blessJFail) || 0));
+  const blessILv = () => isRankedRulesActive() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0)));
+  const blessIFail = () => isRankedRulesActive() ? 0 : Math.max(0, Math.floor(Number(meta.blessIFail) || 0));
   const blessDmgMul = () => 1 + blessLv() * 0.1;
   const goldMul = () => 1 + pmLv("wl_gold") * 0.10 + eqVal("earring") / 100;
   const expMul = () => 1 + pmLv("wl_exp") * 0.06 + eqVal("ring") / 100;
@@ -4675,6 +4758,20 @@
   }
 
   function startGame() {
+    // v336: apply run-mode ruleset (ranked: 1.5× speed lock · board = 랭크; normal: saved speed · board = 일반)
+    rankedRulesActive = isRankedRun();
+    if (isRankedRun()) {
+      gameSpeed = 1.5; speedLocked = true;
+    } else {
+      speedLocked = false;
+      try { const sp = Number(localStorage.getItem("ws_speed_v1")); gameSpeed = (sp === 1.5 || sp === 2) ? sp : 1; } catch (e) { gameSpeed = 1; }
+    }
+    syncSpeedBtn();
+    updateRunModeBadge();
+    window._rankBoard = isRankedRun() ? "ranked" : "normal";
+    const _activeBoard = window._rankBoard;
+    window._lastRanks = (window._weeklyRanks && window._weeklyRanks[_activeBoard] && window._weeklyRanks[_activeBoard].length) ? window._weeklyRanks[_activeBoard] : loadRanks(_activeBoard);
+    syncGlobalRanks(["rankList", "resRankList"], _activeBoard);
     if (!TEST_END_MODE && !TEST_DEVIL_MODE) bumpPlayCount();
     if (TEST_END_MODE === "die") {
       setTimeout(() => {
@@ -4733,6 +4830,7 @@
         if (boot && boot.easter) {
           window.open(boot.url, "_blank", "noopener,noreferrer");
           mode = "title";
+          rankedRulesActive = false;
           document.getElementById("levelScreen").classList.remove("open");
           document.getElementById("hud").style.display = "none";
           document.getElementById("fabStack").classList.remove("show");
@@ -4784,12 +4882,13 @@
     const upg = {};
     for (const k in upgLv) if (upgLv[k] > 0) upg[k] = upgLv[k];
     const eq = {};
-    if (meta.equipped && typeof meta.equipped === "object") {
+    if (!isRankedRulesActive() && meta.equipped && typeof meta.equipped === "object") {
       for (const k in meta.equipped) if (typeof meta.equipped[k] === "number" && meta.equipped[k] >= 0) eq[k] = meta.equipped[k];
     }
     return {
       ts: Date.now(),
       ver: APP_VER,
+      runMode: isRankedRun() ? "ranked" : "normal",
       nick: getPlayerName() || "Guest",
       clear: isClear ? 1 : 0,
       time: Math.round(elapsed * 10) / 10,
@@ -4843,7 +4942,9 @@
     if (isClear) sfx.clear(); else sfx.hurt();
     sendRunLog(isClear);
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
-    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks() : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "" });
+    const runBoard = isRankedRun() ? "ranked" : "normal";
+    window._rankBoard = runBoard;
+    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks(runBoard) : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "", runMode: runBoard });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
@@ -4859,7 +4960,8 @@
     }
     document.getElementById("resLv").textContent = `LV.${lv}`;
     const rg = document.getElementById("resGold");
-    if (rg) rg.textContent = `+${runGold.toLocaleString()}G`;
+    if (rg) rg.textContent = isRankedRun() ? "0G (랭크 미드랍)" : `+${runGold.toLocaleString()}G`;
+    updateRunModeBadge();
     const rtEl = document.getElementById("resTickets");
     if (rtEl) rtEl.textContent = earnedTickets > 0 ? `+${earnedTickets}장 (보유 ${meta.skinTickets}장)` : `0장 (보유 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))}장)`;
     renderRankList("resRankList", top);
@@ -5163,10 +5265,10 @@
     if (!pool.length) {
       if (mode === "level") mode = "play";
       if (onlySkills) {
-        const bonusG = Math.round(5000 * goldMul());
+        const bonusG = isRankedRulesActive() ? 0 : Math.round(5000 * goldMul());
         runGold += bonusG;
         talismanFrags += 50;
-        texts.push({ x: player.x, y: player.y - 44, txt: `MAX! +${bonusG.toLocaleString()}G · 조각+50`, color: "#fde047", life: 1.0, maxLife: 1.0, size: 13.5 });
+        texts.push({ x: player.x, y: player.y - 44, txt: bonusG > 0 ? `MAX! +${bonusG.toLocaleString()}G · 조각+50` : "MAX! 조각+50", color: "#fde047", life: 1.0, maxLife: 1.0, size: 13.5 });
       } else {
         texts.push({ x: player.x, y: player.y - 44, txt: "ALL MAX!", color: "#fde047", life: 0.9, maxLife: 0.9, size: 15 });
       }
@@ -5956,8 +6058,8 @@
             drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
-          // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!)
-          if (Math.random() < 0.05) {
+          // 35% chance to drop Gold Coins (~100,000G total per 18-min clear!) — v336: suppressed in ranked runs (골드 미드랍)
+          if (!isRankedRulesActive() && Math.random() < 0.05) {
             const gSt = Math.min(5, curStageIdx());
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
@@ -6186,6 +6288,7 @@
       if (elapsed < 5) return;
       const snap = {
         ts: Date.now(),
+        runMode,
         elapsed, hp, maxHp, lv, exp, kills, runGold, talismanFrags,
         selectedCharId, selectedBoot, bossSpdBonus, bossMoveBonus, revivedUsed,
         bossIdx, bossKills, nextPatternAt, nextGoblinCheck, nextLaserAt, nextMageAt, lastStageIdx,
@@ -6221,7 +6324,7 @@
     if (!bar || !btn) return;
     const s = loadResumeRun();
     if (!s) { bar.style.display = "none"; return; }
-    btn.textContent = `🔄 이어하기 (${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}킬)`;
+    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}킬)`;
     bar.style.display = "flex";
   }
   function applyResumeRun() {
@@ -6229,6 +6332,17 @@
     if (!s) { refreshResumeBar(); return; }
     try { ensureAudio(); } catch (e) {}
     if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId)) selectedCharId = s.selectedCharId;
+    runMode = s.runMode === "ranked" ? "ranked" : "normal";
+    rankedRulesActive = isRankedRun();
+    if (isRankedRun()) { gameSpeed = 1.5; speedLocked = true; }
+    else {
+      speedLocked = false;
+      try { const sp = Number(localStorage.getItem("ws_speed_v1")); gameSpeed = (sp === 1.5 || sp === 2) ? sp : 1; } catch (e) { gameSpeed = 1; }
+    }
+    syncSpeedBtn();
+    updateRunModeBadge();
+    window._rankBoard = isRankedRun() ? "ranked" : "normal";
+    window._lastRanks = (window._weeklyRanks && window._weeklyRanks[window._rankBoard] && window._weeklyRanks[window._rankBoard].length) ? window._weeklyRanks[window._rankBoard] : loadRanks(window._rankBoard);
     resetGame();
     elapsed = Number(s.elapsed) || 0;
     maxHp = Number(s.maxHp) || maxHp;
@@ -6284,10 +6398,12 @@
   window.addEventListener("pagehide", () => { if (mode === "play" || mode === "pause") saveResumeRun(); });
   refreshResumeBar();
 
-  document.getElementById("startBtn").addEventListener("click", startGameWithLoading);
+  document.getElementById("startBtn").addEventListener("click", () => { runMode = "normal"; startGameWithLoading(); });
+  document.getElementById("rankedStartBtn").addEventListener("click", () => { runMode = "ranked"; startGameWithLoading(); });
   document.getElementById("retryBtn").addEventListener("click", startGame);
   document.getElementById("toTitleBtn").addEventListener("click", () => {
     mode = "title";
+    rankedRulesActive = false;
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
@@ -6315,6 +6431,7 @@
   document.getElementById("quitBtn").addEventListener("click", () => {
     if (typeof clearResumeRun === "function") clearResumeRun();
     mode = "title";
+    rankedRulesActive = false;
     document.getElementById("pauseScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
@@ -7256,7 +7373,7 @@
             drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
-          if (Math.random() < 0.05) {
+          if (!isRankedRulesActive() && Math.random() < 0.05) { // v336: ranked → no gold drops from black hole"
             const gSt = Math.min(5, curStageIdx());
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
@@ -9087,7 +9204,7 @@
         ctx.font = `900 9px "Noto Sans KR", sans-serif`;
         ctx.textAlign = "left";
         ctx.fillStyle = "#fde047";
-        ctx.fillText("🏆 TOP 3", tx + 6, ty + 11);
+        ctx.fillText(isRankedRun() ? "랭크 TOP 3" : "일반 TOP 3", tx + 6, ty + 11);
         const meds = ["🥇", "🥈", "🥉"];
         ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
         top3.forEach((r, idx) => {
@@ -9138,10 +9255,26 @@
 
   let lastT = performance.now();
   let gameSpeed = 1;
+  let speedLocked = false; // v336: ranked runs lock speed at 1.5×
   try { const sp = Number(localStorage.getItem("ws_speed_v1")); if (sp === 1.5 || sp === 2) gameSpeed = sp; } catch (e) {}
   const speedBtnEl = document.getElementById("speedBtn");
   const syncSpeedBtn = () => {
     if (!speedBtnEl) return;
+    if (speedLocked) {
+      speedBtnEl.textContent = "🔒 1.5× 고정";
+      speedBtnEl.style.background = "rgba(30,41,59,0.95)";
+      speedBtnEl.style.borderColor = "#94a3b8";
+      speedBtnEl.style.color = "#cbd5e1";
+      speedBtnEl.style.boxShadow = "none";
+      speedBtnEl.style.cursor = "not-allowed";
+      speedBtnEl.style.opacity = "0.85";
+      speedBtnEl.setAttribute("aria-disabled", "true");
+      return;
+    }
+    speedBtnEl.removeAttribute("aria-disabled");
+    speedBtnEl.style.cursor = "pointer";
+    speedBtnEl.style.opacity = "1";
+    speedBtnEl.style.color = "#fef08a";
     speedBtnEl.textContent = gameSpeed === 2 ? "🔥 2×" : gameSpeed === 1.5 ? "⏩ 1.5×" : "⏩ 1×";
     speedBtnEl.style.background = gameSpeed === 2 ? "rgba(185,28,28,0.95)" : gameSpeed === 1.5 ? "rgba(180,83,9,0.95)" : "rgba(15,23,42,0.92)";
     speedBtnEl.style.borderColor = gameSpeed === 2 ? "#fca5a5" : gameSpeed === 1.5 ? "#fde047" : "rgba(250,204,21,0.88)";
@@ -9151,6 +9284,7 @@
   if (speedBtnEl) {
     speedBtnEl.addEventListener("pointerdown", e => {
       e.preventDefault(); e.stopPropagation();
+      if (speedLocked) { showToast("🔒 랭크 게임은 1.5× 고정이에요!"); return; }
       gameSpeed = gameSpeed === 1 ? 1.5 : gameSpeed === 1.5 ? 2 : 1;
       try { localStorage.setItem("ws_speed_v1", String(gameSpeed)); } catch (er) {}
       syncSpeedBtn();
@@ -9341,9 +9475,28 @@
     }
   });
 
+  function selectRankBoard(board, refetch = true) {
+    const b = board === "ranked" ? "ranked" : "normal";
+    window._rankBoard = b;
+    const cached = (window._weeklyRanks && window._weeklyRanks[b] && window._weeklyRanks[b].length) ? window._weeklyRanks[b] : loadRanks(b);
+    window._lastRanks = cached;
+    renderRankList("rankList", cached);
+    renderRankList("resRankList", cached);
+    if (refetch) syncGlobalRanks(["rankList", "resRankList"], b);
+  }
+  document.querySelectorAll("[data-rank-board-tabs] button[data-rb]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      window._rankMode = "main";
+      selectRankBoard(btn.getAttribute("data-rb"));
+    });
+  });
   document.querySelectorAll("[data-rank-tabs] button[data-rm]").forEach(btn => {
     btn.addEventListener("click", () => {
       window._rankMode = btn.getAttribute("data-rm") || "main";
+      if (window._rankMode === "main") {
+        selectRankBoard(window._rankBoard || "normal");
+        return;
+      }
       renderRankList("rankList", window._lastRanks || []);
       renderRankList("resRankList", window._lastRanks || []);
       if (window._rankMode === "loot" || window._rankMode === "gear" || window._rankMode === "skin" || window._rankMode === "rp") {
