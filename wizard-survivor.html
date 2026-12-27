@@ -1937,8 +1937,9 @@
     <div class="title-card" style="position:relative;width:min(92vw,360px);display:flex;flex-direction:column;gap:8px;padding:16px 14px;box-sizing:border-box;">
       <button id="tickerPostCloseBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div id="tickerPostTitle" style="font-size:16px;font-weight:900;color:#ffdc7d;text-align:center;padding-right:24px;">📢 전광판 등록</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;border:1px solid rgba(245,189,79,0.45);background:rgba(56,38,8,0.88);font-size:11px;font-weight:900;color:#ffdc7d;">
+      <div id="tickerPostPill" style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 9px;border-radius:8px;border:1px solid rgba(245,189,79,0.45);background:rgba(56,38,8,0.88);font-size:11px;font-weight:900;color:#ffdc7d;">
         <span style="white-space:nowrap;">💰 <span id="tickerPostGoldLbl">보유 골드</span>: <b id="tickerPostGoldAmt" style="color:#fde047;">0</b>G</span>
+        <span id="tickerPostPillSep" aria-hidden="true" style="color:#b4833a;flex-shrink:0;line-height:1;">·</span>
         <span id="tickerPostSlots" style="color:#fbbf24;white-space:nowrap;">현재 이용중: -/5</span>
       </div>
       <div id="tickerPostPriceRow" style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:9px;border:1px solid rgba(245,189,79,0.55);background:linear-gradient(180deg,rgba(124,74,18,0.55),rgba(58,37,8,0.72));font-size:12px;font-weight:900;line-height:1.25;box-sizing:border-box;">
@@ -1948,12 +1949,13 @@
         <span id="tickerPostDiscountBadge" style="display:inline-block;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#ef4444,#b91c1c);border:1px solid #fca5a5;color:#fff;font-size:10px;font-weight:900;letter-spacing:0.02em;white-space:nowrap;">90% 할인</span>
       </div>
       <input id="tickerPostInput" type="text" maxlength="40" placeholder="전광판에 남길 문구 (최대 40자)" autocomplete="off" style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid #f5bd4f;background:#0f172a;color:#ffdc7d;font:inherit;font-size:12.5px;font-weight:800;box-sizing:border-box;" />
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#b8ad96;line-height:1.3;">
+      <div id="tickerPostHintRow" style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:1px;font-size:9.5px;color:#b8ad96;line-height:1.3;">
         <span id="tickerPostHint">10분 동안 전광판에 표시 · 최대 40자</span>
-        <span id="tickerPostCount" style="color:#f5bd4f;font-weight:800;">0/40</span>
+        <span id="tickerPostHintSep" aria-hidden="true" style="color:#7c6f57;flex-shrink:0;line-height:1;">·</span>
+        <span id="tickerPostCount" style="color:#f5bd4f;font-weight:800;white-space:nowrap;">0/40</span>
       </div>
       <div id="tickerPostMsg" style="min-height:14px;font-size:11px;font-weight:800;color:#fca5a5;text-align:center;line-height:1.35;"></div>
-      <button id="tickerPostSubmitBtn" type="button" style="width:100%;font:inherit;padding:10px 8px;border-radius:10px;border:1.5px solid #f5bd4f;background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">10,000G 등록하기 (90% 할인)</button>
+      <button id="tickerPostSubmitBtn" type="button" style="width:100%;font:inherit;padding:10px 8px;border-radius:10px;border:1.5px solid #f5bd4f;background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">10분 / 10,000G (90% 할인중)</button>
     </div>
   </div>
 
@@ -2893,7 +2895,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 393;
+  const APP_VER = 394;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -11839,7 +11841,8 @@
     _tSetTxt("tickerPostOrigPrice", origPriceTxt);
     _tSetTxt("tickerPostNowPrice", nowPriceTxt);
     _tSetTxt("tickerPostDiscountBadge", T(`${TICKER_DISCOUNT_PCT}% 할인`, `${TICKER_DISCOUNT_PCT}% OFF`));
-    _tSetTxt("tickerPostSubmitBtn", T(`${nowPriceTxt} 등록하기 (${TICKER_DISCOUNT_PCT}% 할인)`, `Post · ${nowPriceTxt} (${TICKER_DISCOUNT_PCT}% OFF)`));
+    // v394: 버튼 문구 `10분 / 10,000G (90% 할인중)` · EN `10m / 10,000G (90% OFF)`
+    _tSetTxt("tickerPostSubmitBtn", T(`10분 / ${nowPriceTxt} (${TICKER_DISCOUNT_PCT}% 할인중)`, `10m / ${nowPriceTxt} (${TICKER_DISCOUNT_PCT}% OFF)`));
     _tSetPh("tickerPostInput", T("전광판에 남길 문구 (최대 40자)", "Message for the ticker (max 40)"));
     _tSetTxt("tickerPostHint", T("10분 동안 전광판에 표시 · 최대 40자", "Shows for 10 minutes · max 40 chars"));
     updateTickerSlotsUI();
