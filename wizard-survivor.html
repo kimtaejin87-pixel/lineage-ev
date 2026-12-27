@@ -1662,6 +1662,7 @@
       <button id="closeSkinBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:13px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;line-height:1.15;" id="skinModalTitle">👗 스킨 선택</div>
       <div style="text-align:center;font-size:11.5px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.35);border-radius:8px;padding:4px 8px;line-height:1.25;">보유 스킨권: <span id="skinTicketAmt" style="color:#fde047;font-size:13.5px;">0</span>장 <span style="color:#94a3b8;font-size:10px;">(5분당 1장 지급)</span></div>
+      <div id="skinCollectionLine" style="text-align:center;font-size:10.5px;font-weight:800;color:#fde68a;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.28);border-radius:8px;padding:3px 8px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✨ 유료 스킨 컬렉션 0/15 · 쿨감 0.0% (일반 전용)</div>
       <div id="skinGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;min-width:0;max-width:100%;overflow:hidden;padding:1px;box-sizing:border-box;align-content:start;"></div>
       <div style="text-align:center;font-size:9px;color:#94a3b8;line-height:1.25;">4×5 한눈에 보기 · 🖼️ 보유 스킨 엽서 · 🔒 출시 예정</div>
     </div>
@@ -1920,7 +1921,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가<br>• 일반·랭크 모드 및 주간 랭킹 분리 (랭크: 장비·스킬트리·가호 미적용 · 골드 미드랍 · 1.5배속 고정)<br>• 주간 랭킹 보상 추가 (일반·랭크 각 1위 50장 · 2위 30장 · 3위 10장)<br>• 엽서 직소 퍼즐 입장료 무료 (0G)<br>• 스킨 선택창 확장(96vw·480px) · 카드 가독성 개선<br>• 판마다 랜덤 날씨 5종 추가 (맑음·흐림·가랑비·폭우·눈, 연출 전용)<br>• 흐림 날씨 뿌연 안개구름 연출 강화 · 피격 넉백 조정<br>• 실시간 플레이 목록 일반·랭크·퍼즐 구분 표시 · 인게임 모드 배지 강조<br>• 나의 고양이 임시보호소 · 거래소 · 용품 10종 · 컬렉션 랭킹 추가<br>• 랭크 고양이·용품 스폰 2배 · 미획득 도감 숨김 · 투명 스프라이트 · 초반 포위 완화<br>• 거래소 스킨 거래 추가 (유료 스킨 15종 · 기본 스킨 제외)<br>• 고양이 구조 무료화 · 고양이방 5단계 업그레이드 · 방 자랑하기 · 다른 유저 방 구경 및 좋아요 추가<br>• 고양이·용품 스폰률 조정 (2배 하향) · 방 구경 공개 저장 개선<br>• 모바일 더블탭 화면 확대 방지 개선<br>• 이뮨 투 함 밸런스 하향 (-5% → -2.5%/단 · 최대 35%)</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가<br>• 일반·랭크 모드 및 주간 랭킹 분리 (랭크: 장비·스킬트리·가호 미적용 · 골드 미드랍 · 1.5배속 고정)<br>• 주간 랭킹 보상 추가 (일반·랭크 각 1위 50장 · 2위 30장 · 3위 10장)<br>• 엽서 직소 퍼즐 입장료 무료 (0G)<br>• 스킨 선택창 확장(96vw·480px) · 카드 가독성 개선<br>• 판마다 랜덤 날씨 5종 추가 (맑음·흐림·가랑비·폭우·눈, 연출 전용)<br>• 흐림 날씨 뿌연 안개구름 연출 강화 · 피격 넉백 조정<br>• 실시간 플레이 목록 일반·랭크·퍼즐 구분 표시 · 인게임 모드 배지 강조<br>• 나의 고양이 임시보호소 · 거래소 · 용품 10종 · 컬렉션 랭킹 추가<br>• 랭크 고양이·용품 스폰 2배 · 미획득 도감 숨김 · 투명 스프라이트 · 초반 포위 완화<br>• 거래소 스킨 거래 추가 (유료 스킨 15종 · 기본 스킨 제외)<br>• 고양이 구조 무료화 · 고양이방 5단계 업그레이드 · 방 자랑하기 · 다른 유저 방 구경 및 좋아요 추가<br>• 고양이·용품 스폰률 조정 (2배 하향) · 방 구경 공개 저장 개선<br>• 모바일 더블탭 화면 확대 방지 개선<br>• 이뮨 투 함 밸런스 하향 (-5% → -2.5%/단 · 최대 35%)<br>• 유료 스킨 컬렉션 효과 추가 (고유 1종당 쿨감 0.1% · 일반 전용)</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2118,6 +2119,24 @@
     if (sid === "default") return true;
     return skinOwnedCount(`${cid}_${sid}`) > 0;
   }
+  // v355: 유료 스킨 컬렉션 — 고유 유료 스킨 1종당 쿨감 0.1% (일반 전용, 중복 보유·기본 스킨 제외)
+  function uniquePaidSkinCount() {
+    let n = 0;
+    Object.keys(SKINS).forEach(cid => {
+      (SKINS[cid] || []).forEach(sk => {
+        if (sk.price > 0 && isSkinOwned(cid, sk.id)) n++;
+      });
+    });
+    return n;
+  }
+  function totalPaidSkinCount() {
+    let n = 0;
+    Object.keys(SKINS).forEach(cid => {
+      (SKINS[cid] || []).forEach(sk => { if (sk.price > 0) n++; });
+    });
+    return n;
+  }
+  const skinCdr = () => isRankedRulesActive() ? 1.0 : Math.max(0.5, 1 - uniquePaidSkinCount() * 0.001);
   function getActiveSkin(cid) {
     const sid = getEquippedSkinId(cid);
     const list = SKINS[cid] || [];
@@ -2142,6 +2161,12 @@
     const m = _safeMeta();
     const tickets = Math.max(0, Math.floor(Number((m && m.skinTickets) || 0)));
     if (tkEl) tkEl.textContent = tickets.toLocaleString();
+    const colEl = document.getElementById("skinCollectionLine");
+    if (colEl) {
+      const paidOwned = uniquePaidSkinCount();
+      const paidTotal = totalPaidSkinCount();
+      colEl.textContent = `✨ 유료 스킨 컬렉션 ${paidOwned}/${paidTotal} · 쿨감 ${paidOwned > 0 ? "-" : ""}${(paidOwned * 0.1).toFixed(1)}% (일반 전용)`;
+    }
     const grid = document.getElementById("skinGrid");
     if (!grid) return;
     const eqId = getEquippedSkinId(c.id);
@@ -2406,7 +2431,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 354;
+  const APP_VER = 355;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3554,7 +3579,7 @@
     { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: nxt => { const curM = Math.round((moveSpeed() / (119 * GLOBAL_PACE)) * 100); const nxtM = curM + 10; return `이동 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`; } },
     { id: "immune_harm", kind: "skill", maxLv: 10, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: nxt => { const curD = Math.round(dmgReduce() * 1000) / 10; const nxtD = Math.min(35, Math.round((dmgReduce() + 0.025) * 1000) / 10); return `피격 데미지 -2.5%/단 · 현재 <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`; } },
     { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: nxt => { const curB = Math.round(blockChance() * 1000) / 10; const nxtB = Math.min(50, Math.round((blockChance() + 0.025) * 1000) / 10); return `피해 무효 +2.5%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`; } },
-    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = kingMaxCd(); const nxtC = Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, nxt - 1)) * bootCdr() * eqCdr())); return nxt <= 1 ? `맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>` : `왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`; } },
+    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = kingMaxCd(); const nxtC = Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, nxt - 1)) * bootCdr() * eqCdr() * skinCdr())); return nxt <= 1 ? `맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>` : `왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`; } },
     { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: nxt => { const curR = pickupRadius(); const nxtR = 44 + nxt * 42; return `획득 반경 +42px/단 · 현재 <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`; } },
     { id: "meditation",  kind: "skill", maxLv: 10, short: "메디테이션",  name: "메디테이션",   icon: "재생", desc: nxt => { const curH = (0.01 + gLv("meditation") * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); return `초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`; } },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
@@ -6309,8 +6334,8 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr() * eqCdr()));
-  const sigMaxCd  = () => Math.round((curChar().id === "lib" || curChar().id === "kwon" ? 50 : 100) * bootCdr() * eqCdr());
+  const kingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr() * eqCdr() * skinCdr()));
+  const sigMaxCd  = () => Math.round((curChar().id === "lib" || curChar().id === "kwon" ? 50 : 100) * bootCdr() * eqCdr() * skinCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
   function addExp(amt) {
     const testExp = (typeof meta === "object" && meta && meta.godExp) ? 1000 : 1;
