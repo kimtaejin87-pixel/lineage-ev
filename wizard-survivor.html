@@ -1700,15 +1700,23 @@
   <div class="overlay" id="catShelterScreen" style="z-index:97;background:rgba(5,8,16,0.9);padding:10px;">
     <div class="ov-card" id="catShelterCard" style="position:relative;width:100%;max-width:520px;max-height:94vh;display:flex;flex-direction:column;gap:8px;padding:12px 10px;border-radius:16px;border:1.5px solid rgba(226,185,111,0.7);background:linear-gradient(180deg,#1c2438,#0c1220);box-shadow:0 20px 60px rgba(0,0,0,0.85);box-sizing:border-box;overflow-y:auto;">
       <button id="closeCatShelterBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid rgba(226,185,111,0.55);background:rgba(15,23,42,0.92);color:#fef3c7;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
-      <div style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;padding-right:26px;">🐱 나의 고양이 임시보호소</div>
+      <div id="catShelterTitle" style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;padding-right:26px;">🐱 나의 고양이 임시보호소</div>
+      <div id="catShelterRoomBadge" style="text-align:center;font-size:11.5px;font-weight:900;color:#fde68a;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.45);border-radius:8px;padding:3px 8px;line-height:1.3;">🏠 Lv.1 구린 판자집</div>
       <div id="catShelterBuff" style="text-align:center;font-size:10.5px;font-weight:900;color:#a7f3d0;background:rgba(15,23,42,0.85);border:1px solid rgba(52,211,153,0.4);border-radius:8px;padding:4px 8px;line-height:1.3;">체력 회복 +0.000/초 (고양이 0/20 · 용품 0/10 · 일반 전용)</div>
       <div class="cs-room">
-        <img class="cs-room-img" src="./assets/ws/cats/room_empty.jpg?v=343" alt="나의 고양이 임시보호소" draggable="false" />
+        <img class="cs-room-img" id="catShelterRoomImg" src="./assets/ws/cats/room_lv1.jpg?v=350" alt="나의 고양이 임시보호소" draggable="false" />
         <div id="catShelterItems"></div>
         <div id="catShelterCats"></div>
         <div id="catShelterHint" style="position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);font-size:11px;font-weight:900;color:#fff7e6;background:rgba(40,26,14,0.66);border:1px solid rgba(253,230,138,0.5);border-radius:999px;padding:5px 12px;white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none;z-index:3;">던전에서 길고양이를 구조해 보세요</div>
       </div>
-      <div style="display:flex;gap:6px;width:100%;">
+      <div id="shelterVisitRow" style="display:none;gap:6px;width:100%;">
+        <button id="shelterLikeBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:10px 6px;border-radius:10px;border:1px solid rgba(244,114,182,0.8);background:linear-gradient(180deg,#9d174d,#500724);color:#fce7f3;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">❤️ 좋아요 (0)</button>
+      </div>
+      <div id="shelterOwnRow1" style="display:flex;gap:6px;width:100%;">
+        <button id="shelterUpgradeBtn" type="button" style="flex:1.35;min-width:0;font:inherit;padding:9px 4px;border-radius:10px;border:1px solid rgba(253,224,71,0.8);background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⬆️ 업그레이드 (1,000,000G)</button>
+        <button id="shelterShareBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:9px 4px;border-radius:10px;border:1px solid rgba(125,211,252,0.75);background:linear-gradient(180deg,#0c4a6e,#082f49);color:#e0f2fe;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">📤 내 방 자랑하기</button>
+      </div>
+      <div id="shelterOwnRow2" style="display:flex;gap:6px;width:100%;">
         <button id="shelterCatDexBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:9px 4px;border-radius:10px;border:1px solid rgba(253,186,116,0.75);background:linear-gradient(180deg,#3b2a1b,#22170e);color:#ffedd5;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🐾 내 고양이 보기</button>
         <button id="shelterItemDexBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:9px 4px;border-radius:10px;border:1px solid rgba(134,239,172,0.65);background:linear-gradient(180deg,#173328,#0e1f19);color:#dcfce7;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧺 용품 컬렉션</button>
       </div>
@@ -1716,7 +1724,7 @@
         <button id="shelterMarketBtn" type="button" style="position:relative;flex:1;min-width:0;font:inherit;padding:9px 4px;border-radius:10px;border:1px solid rgba(226,185,111,0.75);background:linear-gradient(180deg,#3d2f18,#241b0d);color:#fef3c7;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🏷️ 분양소<span id="shelterMarketBadge" class="m-badge"></span></button>
         <button id="shelterExitBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:9px 4px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🚪 방 나가기</button>
       </div>
-      <div style="font-size:9.5px;color:#94a3b8;text-align:center;line-height:1.3;">고양이를 톡톡 눌러 보세요 · 바닥의 용품을 누르면 엽서를 볼 수 있어요</div>
+      <div id="catShelterTip" style="font-size:9.5px;color:#94a3b8;text-align:center;line-height:1.3;">고양이를 톡톡 눌러 보세요 · 바닥의 용품을 누르면 엽서를 볼 수 있어요</div>
     </div>
   </div>
 
@@ -1751,7 +1759,7 @@
       <div id="catRescueOwn" style="font-size:10.5px;font-weight:900;color:#86efac;">보유 중</div>
       <div id="catRescueMsg" style="min-height:16px;font-size:11.5px;font-weight:800;color:#fde68a;line-height:1.35;">사료를 주면 절반의 확률로 임시보호소에 입주해요!</div>
       <div id="catRescueBtns" style="display:flex;gap:6px;width:100%;">
-        <button id="catRescueFeedBtn" type="button" style="flex:1.3;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff7ed;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">🍚 사료 주기 (10,000G)</button>
+        <button id="catRescueFeedBtn" type="button" style="flex:1.3;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff7ed;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">🍚 사료 주기 (무료)</button>
         <button id="catRescueSkipBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">지나치기</button>
       </div>
       <div id="catRescueGold" style="font-size:10px;font-weight:800;color:#fde047;">💰 보유 골드: 0 G</div>
@@ -1908,7 +1916,7 @@
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(94,234,212,0.6);background:rgba(10,26,30,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#99f6e4;margin-bottom:4px;"><span>🎨 풀 도트 리마스터</span><span style="color:#5eead4;font-size:10.5px;">2026-12-27</span></div>
-          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가<br>• 일반·랭크 모드 및 주간 랭킹 분리 (랭크: 장비·스킬트리·가호 미적용 · 골드 미드랍 · 1.5배속 고정)<br>• 주간 랭킹 보상 추가 (일반·랭크 각 1위 50장 · 2위 30장 · 3위 10장)<br>• 엽서 직소 퍼즐 입장료 무료 (0G)<br>• 스킨 선택창 확장(96vw·480px) · 카드 가독성 개선<br>• 판마다 랜덤 날씨 5종 추가 (맑음·흐림·가랑비·폭우·눈, 연출 전용)<br>• 흐림 날씨 뿌연 안개구름 연출 강화 · 피격 넉백 조정<br>• 실시간 플레이 목록 일반·랭크·퍼즐 구분 표시 · 인게임 모드 배지 강조<br>• 나의 고양이 임시보호소 · 고양이 분양소(거래소) · 용품 10종 · 컬렉션 랭킹 추가<br>• 랭크 고양이·용품 스폰 2배 · 미획득 도감 숨김 · 투명 스프라이트 · 초반 포위 완화<br>• 분양소 스킨 거래 추가 (유료 스킨 15종 · 기본 스킨 제외)</div>
+          <div style="color:#e2e8f0;">• 풀 도트 리마스터 (장비·가호·신발·슬롯 아이콘 · UI 무게감 · 사운드)<br>• 터치 도트 스파크 · 성공/실패 연출 강화<br>• 보물상자 슬롯: 카카오 → 50만 골드 당첨 변경 · 쿠팡 신발 추가<br>• 피격 무적 시간 단축 (0.3초 → 0.2초)<br>• 보물상자 다이아(1,000만G) 추가 · 득템랭킹 전설 이상만 표시<br>• 안정성 및 밸런스 데이터 개선<br>• 턴언데드 킬음 개편 · 보물상자 황금 빛기둥 및 방향 화살표 추가<br>• 게임 종료 공유 시 스킨권 5장 보상 추가 (하루 3회)<br>• 스킨 선택창 4×5(20칸) 한눈에 보기 개편 · 출시 예정 슬롯 추가<br>• 일반·랭크 모드 및 주간 랭킹 분리 (랭크: 장비·스킬트리·가호 미적용 · 골드 미드랍 · 1.5배속 고정)<br>• 주간 랭킹 보상 추가 (일반·랭크 각 1위 50장 · 2위 30장 · 3위 10장)<br>• 엽서 직소 퍼즐 입장료 무료 (0G)<br>• 스킨 선택창 확장(96vw·480px) · 카드 가독성 개선<br>• 판마다 랜덤 날씨 5종 추가 (맑음·흐림·가랑비·폭우·눈, 연출 전용)<br>• 흐림 날씨 뿌연 안개구름 연출 강화 · 피격 넉백 조정<br>• 실시간 플레이 목록 일반·랭크·퍼즐 구분 표시 · 인게임 모드 배지 강조<br>• 나의 고양이 임시보호소 · 고양이 분양소(거래소) · 용품 10종 · 컬렉션 랭킹 추가<br>• 랭크 고양이·용품 스폰 2배 · 미획득 도감 숨김 · 투명 스프라이트 · 초반 포위 완화<br>• 분양소 스킨 거래 추가 (유료 스킨 15종 · 기본 스킨 제외)<br>• 고양이 구조 무료화 · 고양이방 5단계 업그레이드 · 방 자랑하기 · 다른 유저 방 구경 및 좋아요 추가</div>
         </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.72);background:rgba(28,20,10,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span>🔥 악마의 사원 &amp; 보물상자 개편</span><span style="color:#facc15;font-size:10.5px;">2026-12-27</span></div>
@@ -2383,7 +2391,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 349;
+  const APP_VER = 350;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3148,11 +3156,27 @@
           ? Object.values(d).filter(Boolean).sort((a, b) => ((b.score || 0) - (a.score || 0)) || ((b.ts || 0) - (a.ts || 0))).slice(0, 100)
           : [];
       } else if (mode === "skin") {
-        const res = await fetch(`${base}/skin_ranks.json`, { cache: "no-store" });
+        const [res, lres] = await Promise.all([
+          fetch(`${base}/skin_ranks.json`, { cache: "no-store" }),
+          fetch(`${base}/shelter_likes.json`, { cache: "no-store" }).catch(() => null),
+        ]);
         const d = res.ok ? await res.json() : null;
         window._skinRanks = d && typeof d === "object"
           ? Object.values(d).filter(Boolean).map(normCollectionRank).filter(Boolean).sort(collectionRankCmp).slice(0, 100)
           : [];
+        // v350: 방 좋아요 수 (❤️ 배지) — { key: count }
+        try {
+          const ld = (lres && lres.ok) ? await lres.json() : null;
+          const lm = {};
+          if (ld && typeof ld === "object") {
+            Object.keys(ld).forEach(k => {
+              const ent = ld[k];
+              const cnt = (ent && typeof ent === "object") ? Number(ent.count) : Number(ent);
+              if (cnt > 0) lm[k] = Math.floor(cnt);
+            });
+          }
+          window._shelterLikes = lm;
+        } catch (e) { window._shelterLikes = window._shelterLikes || {}; }
       } else if (mode === "rp") {
         const [sr, pr] = await Promise.all([
           fetch(`${base}/season_rp.json`, { cache: "no-store" }),
@@ -3399,14 +3423,20 @@
       const mr = window._skinRanks || [];
       if (!mr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 컬렉션 랭킹이 없어요!</div>`; return; }
       const dMap = getRankDeltaMap("skin", mr.slice(0, 50).map(x => (x.nick || "").trim()));
+      const likesMap = (window._shelterLikes && typeof window._shelterLikes === "object") ? window._shelterLikes : {};
       el.innerHTML = mr.slice(0, 50).map((r, i) => {
         const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
         const rn = (r.nick || "").trim();
         const c = normCollectionRank(r) || { score: 0, skins: 0, cats: 0, catItems: 0 };
-        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;">
+        const likeCnt = rn ? Math.max(0, Math.floor(Number(likesMap[safeNickKey(rn)]) || 0)) : 0;
+        const likeBadge = likeCnt > 0 ? ` <span style="color:#f472b6;font-size:9px;font-weight:900;white-space:nowrap;">❤️ ${likeCnt}</span>` : "";
+        const visitAttr = rn ? ` data-visit-nick="${escHtml(rn)}"` : "";
+        const visitBtn = rn ? `<button type="button" data-visit-nick="${escHtml(rn)}" style="font:inherit;padding:3px 5px;border-radius:6px;border:1px solid rgba(196,181,253,0.65);background:rgba(30,27,75,0.8);color:#ddd6fe;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap;">🏠 구경</button>` : "";
+        return `<div class="rank-row"${visitAttr} style="grid-template-columns:28px 1fr auto auto;gap:4px;align-items:center;cursor:${rn ? "pointer" : "default"};" title="${rn ? escHtml(rn) + "님의 고양이방 구경하기" : ""}">
           <span class="rank-num">${med}</span>
-          <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(rn || "익명")}${rankDeltaHtml(dMap[rn])}</span>
+          <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(rn || "익명")}${likeBadge}${rankDeltaHtml(dMap[rn])}</span>
           <span style="color:#f472b6;font-weight:900;font-size:10.5px;text-align:right;line-height:1.2;"><b style="color:#fde68a;font-size:11.5px;">${c.score}점</b> <span style="color:#94a3b8;font-size:8.8px;font-weight:800;">(스킨 ${c.skins} · 냥 ${c.cats} · 용품 ${c.catItems})</span></span>
+          ${visitBtn}
         </div>`;
       }).join("");
       return;
@@ -4162,7 +4192,7 @@
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
-  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {} };
+  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1 };
   // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
   let runMode = "normal"; // "normal" | "ranked"
   let rankedRulesActive = false;
@@ -4295,6 +4325,7 @@
           blessIFail: Math.max(0, Math.floor(Number(raw.blessIFail) || 0)),
           cats: normCatCountMap(raw.cats, 20),
           catItems: normCatCountMap(raw.catItems, 10),
+          shelterLv: Math.max(1, Math.min(5, Math.floor(Number(raw.shelterLv) || 1))),
         };
       }
     } catch (e) {}
@@ -4418,7 +4449,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 20), catItems: normCatCountMap(meta.catItems, 10), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 20), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -4486,6 +4517,7 @@
         blessIFail: Math.max(0, Math.floor(Number(data.blessIFail) || 0)),
         cats: normCatCountMap(data.cats, 20),
         catItems: normCatCountMap(data.catItems, 10),
+        shelterLv: Math.max(1, Math.min(5, Math.floor(Number(data.shelterLv) || 1))),
         ...(data.godHp ? { godHp: true } : {}),
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
@@ -10693,7 +10725,7 @@
   let catRescueCatId = 0;
   let catRescueBusy = false;
   function _catRescueBtnHtml() {
-    return `<button id="catRescueFeedBtn" type="button" style="flex:1.3;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff7ed;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">🍚 사료 주기 (10,000G)</button><button id="catRescueSkipBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">지나치기</button>`;
+    return `<button id="catRescueFeedBtn" type="button" style="flex:1.3;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff7ed;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">🍚 사료 주기 (무료)</button><button id="catRescueSkipBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">지나치기</button>`;
   }
   function openCatRescueModal() {
     if (!strayCat) return;
@@ -10712,7 +10744,7 @@
       ow.style.color = owned > 0 ? "#93c5fd" : "#86efac";
     }
     const msg = document.getElementById("catRescueMsg");
-    if (msg) msg.textContent = "사료를 주면 절반의 확률로 임시보호소에 입주해요!";
+    if (msg) msg.textContent = "사료를 주면 절반의 확률로 임시보호소에 입주해요! (무료)";
     const gd = document.getElementById("catRescueGold");
     if (gd) gd.textContent = `💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`;
     const btns = document.getElementById("catRescueBtns");
@@ -10725,14 +10757,9 @@
   }
   function catRescueFeed() {
     if (catRescueBusy) return;
-    const cost = 10000;
-    if ((Number(meta.gold) || 0) < cost) {
-      try { showToast("골드가 부족해요! (사료 10,000G 필요)"); } catch (e) {}
-      return;
-    }
+    // v350: 사료 주기 무료 (0G) — 골드 차감·부족 차단 없음 · 구조 확률 50% 유지
     catRescueBusy = true;
     const def = CAT_BY_ID[catRescueCatId] || CAT_LIST[0];
-    meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - cost);
     const ok = Math.random() < 0.5;
     if (ok) addCatOwned("cat", catRescueCatId, 1);
     saveMetaLocal();
@@ -10795,20 +10822,119 @@
     9:  { left: 61, top: 57, w: 10.0 },  // 캣닢 화분 (near window-right)
     10: { left: 29, top: 68, w: 10.2 },  // 츄르 바구니 (mid-left)
   };
+  // --- v350: 고양이방 5단계 업그레이드 · 방 자랑하기 · 다른 유저 방 구경 · 좋아요 ---
+  const SHELTER_ROOMS = [
+    { lv: 1, name: "구린 판자집",            cost: 0 },         // 기본 무료
+    { lv: 2, name: "소박한 단칸방",          cost: 1000000 },   // Lv.1 → Lv.2
+    { lv: 3, name: "아늑한 원목 방",         cost: 2000000 },   // Lv.2 → Lv.3
+    { lv: 4, name: "감성 통창 펜트하우스",   cost: 5000000 },   // Lv.3 → Lv.4
+    { lv: 5, name: "초호화 캣팰리스",        cost: 12000000 },  // Lv.4 → Lv.5 (총 20,000,000G · 외형 전용, 능력치 효과 없음)
+  ];
+  const SHELTER_ROOM_MAX_LV = 5;
+  function normShelterLv(v) {
+    const n = Math.floor(Number(v) || 1);
+    return Math.max(1, Math.min(SHELTER_ROOM_MAX_LV, n));
+  }
+  function getShelterLv() { return normShelterLv(meta && meta.shelterLv); }
+  function shelterRoomInfo(lv) { return SHELTER_ROOMS[normShelterLv(lv) - 1] || SHELTER_ROOMS[0]; }
+  function shelterRoomName(lv) { return shelterRoomInfo(lv).name; }
+  function shelterRoomUrl(lv) { return `./assets/ws/cats/room_lv${normShelterLv(lv)}.jpg?v=350`; }
+  function shelterUpgradeInfo(lv) {
+    lv = normShelterLv(lv);
+    if (lv >= SHELTER_ROOM_MAX_LV) return { maxed: true, cost: 0, nextLv: lv, nextName: shelterRoomName(lv) };
+    const nx = SHELTER_ROOMS[lv]; // index lv = 다음 레벨(lv+1) 항목
+    return { maxed: false, cost: nx.cost, nextLv: nx.lv, nextName: nx.name };
+  }
   let _catRoomWalkers = [];
   let _catRoomRaf = 0;
   let _catRoomLastT = 0;
   let _catRoomOpen = false;
+  let _shelterVisit = null; // null = 내 방 | { nick, key, lv, cats, catItems, likes, likedToday, likedDate }
+  let _shelterLikeBusy = false;
+  function isVisitLikedToday(visit) {
+    if (!visit || !visit.likedToday) return false;
+    return !visit.likedDate || visit.likedDate === kstDateKey(); // KST 날짜가 바뀌면 다시 좋아요 가능
+  }
   function renderCatShelter() {
-    const uc = uniqueCatCount(), ui = uniqueCatItemCount();
-    const bonus = uc * 0.005 + ui * 0.01;
+    const visit = _shelterVisit;
+    const lv = visit ? normShelterLv(visit.lv) : getShelterLv();
+    const room = shelterRoomInfo(lv);
+    const countOf = (kind, id) => {
+      if (!visit) return catCountOf(kind, id);
+      const m = kind === "item" ? visit.catItems : visit.cats;
+      return Math.max(0, Math.floor(Number(m && m[id]) || 0));
+    };
+    const uniqueOf = (kind) => {
+      const max = kind === "item" ? 10 : 20;
+      let n = 0;
+      for (let i = 1; i <= max; i++) if (countOf(kind, i) > 0) n++;
+      return n;
+    };
+    const uc = uniqueOf("cat"), ui = uniqueOf("item");
+    // 방 배경 교체 (Lv.1~5)
+    const roomImg = document.getElementById("catShelterRoomImg");
+    if (roomImg) {
+      const src = shelterRoomUrl(lv);
+      if (roomImg.getAttribute("src") !== src) roomImg.setAttribute("src", src);
+      roomImg.alt = visit ? `${visit.nick}님의 고양이방` : "나의 고양이 임시보호소";
+    }
+    const ttlEl = document.getElementById("catShelterTitle");
+    if (ttlEl) ttlEl.textContent = visit ? `🏠 ${visit.nick}님의 고양이방` : "🐱 나의 고양이 임시보호소";
+    const badgeEl = document.getElementById("catShelterRoomBadge");
+    if (badgeEl) badgeEl.textContent = `🏠 Lv.${lv} ${room.name}`;
     const buffEl = document.getElementById("catShelterBuff");
-    if (buffEl) buffEl.textContent = `체력 회복 +${bonus.toFixed(3)}/초 (고양이 ${uc}/20 · 용품 ${ui}/10 · 일반 전용)`;
+    if (buffEl) {
+      buffEl.textContent = visit
+        ? `🐾 고양이 ${uc}/20 · 🧺 용품 ${ui}/10 · 구경 모드`
+        : `체력 회복 +${(uc * 0.005 + ui * 0.01).toFixed(3)}/초 (고양이 ${uc}/20 · 용품 ${ui}/10 · 일반 전용)`;
+    }
+    // 모드별 버튼 표시/라벨 (방문 모드에서는 업그레이드·도감·분양소 숨김)
+    const ownRow1 = document.getElementById("shelterOwnRow1");
+    const ownRow2 = document.getElementById("shelterOwnRow2");
+    const visitRow = document.getElementById("shelterVisitRow");
+    const mktBtn = document.getElementById("shelterMarketBtn");
+    const upBtn = document.getElementById("shelterUpgradeBtn");
+    const likeBtn = document.getElementById("shelterLikeBtn");
+    const tipEl = document.getElementById("catShelterTip");
+    if (ownRow1) ownRow1.style.display = visit ? "none" : "flex";
+    if (ownRow2) ownRow2.style.display = visit ? "none" : "flex";
+    if (visitRow) visitRow.style.display = visit ? "flex" : "none";
+    if (mktBtn) mktBtn.style.display = visit ? "none" : "";
+    if (tipEl) tipEl.textContent = visit ? "구경 모드 · 고양이를 톡톡 눌러 마음을 전해 보세요" : "고양이를 톡톡 눌러 보세요 · 바닥의 용품을 누르면 엽서를 볼 수 있어요";
+    if (upBtn) {
+      const info = shelterUpgradeInfo(lv);
+      if (info.maxed) {
+        upBtn.textContent = "👑 최고 레벨 (Lv.5)";
+        upBtn.disabled = true;
+        upBtn.style.opacity = "0.88";
+        upBtn.style.cursor = "default";
+        upBtn.style.borderColor = "rgba(253,224,71,0.9)";
+        upBtn.style.background = "linear-gradient(180deg,#854d0e,#422006)";
+        upBtn.style.color = "#fef3c7";
+      } else {
+        upBtn.textContent = `⬆️ 업그레이드 (${info.cost.toLocaleString()}G)`;
+        upBtn.disabled = false;
+        upBtn.style.opacity = "1";
+        upBtn.style.cursor = "pointer";
+        upBtn.style.borderColor = "rgba(253,224,71,0.8)";
+        upBtn.style.background = "linear-gradient(180deg,#b45309,#78350f)";
+        upBtn.style.color = "#fff7ed";
+      }
+    }
+    if (likeBtn) {
+      if (visit) {
+        const likedNow = isVisitLikedToday(visit);
+        likeBtn.textContent = likedNow ? `❤️ 오늘 좋아요 완료 (${visit.likes})` : `❤️ 좋아요 (${visit.likes})`;
+        likeBtn.disabled = false;
+        likeBtn.style.opacity = likedNow ? "0.82" : "1";
+        likeBtn.style.cursor = likedNow ? "default" : "pointer";
+      }
+    }
     const itemsEl = document.getElementById("catShelterItems");
     const catsEl = document.getElementById("catShelterCats");
     const hintEl = document.getElementById("catShelterHint");
     if (!itemsEl || !catsEl) return;
-    itemsEl.innerHTML = CAT_ITEM_LIST.filter(it => catCountOf("item", it.id) > 0).map(it => {
+    itemsEl.innerHTML = CAT_ITEM_LIST.filter(it => countOf("item", it.id) > 0).map(it => {
       const sp = CAT_ROOM_SPOTS[it.id] || { left: 50, top: 70, w: 10 };
       // no CSS transform on wrappers (keeps mix-blend-mode:lighten blending with the room) — anchor bottom-center via left/top math
       const itemLeft = (sp.left - sp.w / 2).toFixed(2);
@@ -10817,7 +10943,7 @@
     }).join("");
     catsEl.innerHTML = "";
     _catRoomWalkers = [];
-    const ownedCats = CAT_LIST.filter(c => catCountOf("cat", c.id) > 0).slice(0, 20);
+    const ownedCats = CAT_LIST.filter(c => countOf("cat", c.id) > 0).slice(0, 20);
     ownedCats.forEach((c, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -10914,6 +11040,20 @@
     layer.appendChild(sp);
     setTimeout(() => { try { sp.remove(); } catch (e) {} }, 1000);
   }
+  function popLikeHeart(btnEl) {
+    if (!btnEl || !document.body) return;
+    const br = btnEl.getBoundingClientRect();
+    const sp = document.createElement("span");
+    sp.className = "cs-heart";
+    sp.textContent = "♥";
+    sp.style.position = "fixed";
+    sp.style.left = (br.left + br.width / 2).toFixed(1) + "px";
+    sp.style.top = (br.top + br.height / 2 - 8).toFixed(1) + "px";
+    sp.style.fontSize = "20px";
+    sp.style.zIndex = "9999";
+    document.body.appendChild(sp);
+    setTimeout(() => { try { sp.remove(); } catch (e) {} }, 1000);
+  }
   function openCatPostcard(kind, id) {
     const scr = document.getElementById("postcardScreen");
     const ttl = document.getElementById("postcardTitle");
@@ -10925,6 +11065,7 @@
     if (scr) scr.classList.add("open");
   }
   function openCatShelter() {
+    _shelterVisit = null;
     renderCatShelter();
     document.getElementById("catShelterScreen")?.classList.add("open");
     _catRoomOpen = true;
@@ -10936,7 +11077,283 @@
   function closeCatShelter() {
     document.getElementById("catShelterScreen")?.classList.remove("open");
     _catRoomOpen = false;
+    _shelterVisit = null;
     if (_catRoomRaf) { cancelAnimationFrame(_catRoomRaf); _catRoomRaf = 0; }
+  }
+
+  // --- v350: 고양이방 업그레이드 (골드 차감 · 로컬/클라우드 저장 · 배경 즉시 교체) ---
+  async function shelterUpgrade() {
+    if (_shelterVisit) return false; // 방문 모드에서는 업그레이드 불가
+    const lv = getShelterLv();
+    const info = shelterUpgradeInfo(lv);
+    if (info.maxed) { showToast("👑 이미 최고 레벨(Lv.5) 고양이방이에요!"); return false; }
+    const cost = info.cost;
+    const gold = Math.floor(Number(meta.gold) || 0);
+    if (gold < cost) { showToast(`골드가 부족해요! (필요: ${cost.toLocaleString()}G)`); return false; }
+    meta.gold = gold - cost;
+    meta.shelterLv = info.nextLv;
+    saveMetaLocal();
+    pushMetaToCloud();
+    renderCatShelter();
+    try { triggerJuice("bigwin", document.getElementById("shelterUpgradeBtn")); } catch (e) {}
+    try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+    showToast(`🏠 고양이방 업그레이드! Lv.${info.nextLv} ${info.nextName}`);
+    return true;
+  }
+
+  // --- v350: 다른 유저 방 구경 + 하루 1회 좋아요 (KST) ---
+  const FB_SHELTER_LIKES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/shelter_likes";
+  async function fetchShelterLikes(targetKey) {
+    try {
+      const res = await fetch(`${FB_SHELTER_LIKES_BASE}/${targetKey}/count.json`, { cache: "no-store" });
+      if (!res.ok) return 0;
+      const v = await res.json();
+      return Math.max(0, Math.floor(Number(v) || 0));
+    } catch (e) { return 0; }
+  }
+  async function hasShelterLikedToday(targetKey, visitorNick) {
+    try {
+      const vk = `${safeNickKey(visitorNick)}_${kstDateKey()}`;
+      const res = await fetch(`${FB_SHELTER_LIKES_BASE}/${targetKey}/voters/${encodeURIComponent(vk)}.json`, { cache: "no-store" });
+      if (!res.ok) return false;
+      const v = await res.json();
+      return !!(v && typeof v === "object");
+    } catch (e) { return false; }
+  }
+  async function bumpShelterLikeCount(targetKey) {
+    const url = `${FB_SHELTER_LIKES_BASE}/${targetKey}/count.json`;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (!g.ok) return null;
+      const etag = g.headers.get("ETag");
+      const cur = await g.json();
+      const curN = Math.max(0, Math.floor(Number(cur) || 0));
+      const nextN = curN + 1;
+      const headers = { "Content-Type": "application/json" };
+      if (etag) headers["If-Match"] = etag;
+      const p = await fetch(url, { method: "PUT", headers, body: JSON.stringify(nextN) });
+      if (p.status === 200 || p.ok) return nextN;
+      if (p.status === 412) continue; // 동시에 다른 사람이 누름 → 최신 카운트로 재시도
+      return null;
+    }
+    return null;
+  }
+  async function openCatShelterVisit(nickRaw) {
+    const targetNick = String(nickRaw || "").trim();
+    if (!targetNick || targetNick === "익명" || targetNick.toLowerCase() === "guest") { showToast("구경할 수 없는 집사예요!"); return false; }
+    const me = marketNick();
+    if (me && me.toLowerCase() === targetNick.toLowerCase()) { openCatShelter(); return true; }
+    const key = safeNickKey(targetNick);
+    try {
+      const [saveRes, likes] = await Promise.all([
+        fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" }),
+        fetchShelterLikes(key),
+      ]);
+      if (!saveRes.ok) throw new Error("save " + saveRes.status);
+      const data = await saveRes.json();
+      if (!data || typeof data !== "object") { showToast(`⚠️ ${targetNick}님의 고양이방을 찾을 수 없어요.`); return false; }
+      // 공개 표시용 정보만 사용: shelterLv · cats · catItems (pinHash·골드 등 사설 필드는 읽지도 저장하지도 않음)
+      const lv = normShelterLv(data.shelterLv);
+      const cats = normCatCountMap(data.cats, 20);
+      const catItems = normCatCountMap(data.catItems, 10);
+      const likedToday = me ? await hasShelterLikedToday(key, me) : false;
+      _shelterVisit = { nick: targetNick, key, lv, cats, catItems, likes: Math.max(0, Math.floor(Number(likes) || 0)), likedToday, likedDate: kstDateKey() };
+      renderCatShelter();
+      document.getElementById("catShelterScreen")?.classList.add("open");
+      _catRoomOpen = true;
+      _catRoomLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
+      if (_catRoomRaf) cancelAnimationFrame(_catRoomRaf);
+      _catRoomRaf = requestAnimationFrame(catWalkerTick);
+      return true;
+    } catch (e) {
+      showToast("방문 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
+      return false;
+    }
+  }
+  async function shelterSendLike() {
+    if (!_shelterVisit) return false;
+    if (_shelterLikeBusy) return false;
+    const target = _shelterVisit;
+    const me = marketNick();
+    if (!me) { showToast("닉네임을 입력해야 좋아요를 누를 수 있어요!"); return false; }
+    if (me.toLowerCase() === String(target.nick).toLowerCase()) { showToast("내 방에는 좋아요를 누를 수 없어요!"); return false; }
+    if (isVisitLikedToday(target)) { showToast(`❤️ 오늘은 이미 좋아요를 눌렀어요! (${target.likes})`); return false; }
+    _shelterLikeBusy = true;
+    try {
+      const dateKey = kstDateKey();
+      const vk = `${safeNickKey(me)}_${dateKey}`;
+      const voterUrl = `${FB_SHELTER_LIKES_BASE}/${target.key}/voters/${encodeURIComponent(vk)}.json`;
+      // 1) 다른 기기에서 이미 눌렀는지 서버 기록 확인 (하루 1회 잠금)
+      const g = await fetch(voterUrl, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (g.ok) {
+        const curV = await g.json();
+        if (curV && typeof curV === "object") {
+          target.likedToday = true;
+          target.likedDate = dateKey;
+          renderCatShelter();
+          showToast(`❤️ 오늘은 이미 좋아요를 눌렀어요! (${target.likes})`);
+          return false;
+        }
+      }
+      // 2) 카운트 안전 증가 (ETag 조건부 PUT · 412 시 재시도)
+      const nextCount = await bumpShelterLikeCount(target.key);
+      if (nextCount == null) { showToast("좋아요 처리에 실패했어요. 잠시 후 다시 시도해 주세요."); return false; }
+      // 3) 방문자 기록 저장 (visitorKey_KST날짜 → 같은 날 중복 불가)
+      try {
+        await fetch(voterUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ by: me, ts: Date.now(), date: dateKey }),
+        });
+      } catch (e) {}
+      target.likes = nextCount;
+      target.likedToday = true;
+      target.likedDate = dateKey;
+      try { if (window._shelterLikes && typeof window._shelterLikes === "object") window._shelterLikes[target.key] = nextCount; } catch (e) {}
+      renderCatShelter();
+      try { popLikeHeart(document.getElementById("shelterLikeBtn")); } catch (e) {}
+      try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+      try { triggerJuice("success", document.getElementById("shelterLikeBtn")); } catch (e) {}
+      showToast(`❤️ 좋아요! ${target.nick}님의 고양이방 (${nextCount})`);
+      return true;
+    } catch (e) {
+      showToast("좋아요 처리 중 오류가 발생했어요.");
+      return false;
+    } finally { _shelterLikeBusy = false; }
+  }
+
+  // --- v350: 내 방 자랑하기 (1280×720 스냅샷 PNG → 네이티브 공유 / 다운로드+복사 폴백) ---
+  const SHELTER_SHARE_URL = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
+  const SHELTER_SNAP_W = 1280, SHELTER_SNAP_H = 720;
+  const SHELTER_SNAP_CAT_SPOTS = [[19,64],[32,76],[46,62],[60,74],[74,64],[87,80],[25,85],[40,64],[54,82],[68,60],[81,87],[14,76],[30,60],[44,86],[58,68],[72,83],[85,65],[21,79],[50,88],[64,89]];
+  function buildShelterShareCaption(info) {
+    info = info || {};
+    const nick = String(info.nick || "익명");
+    const lv = normShelterLv(info.lv);
+    const roomName = shelterRoomName(lv);
+    const cats = Math.max(0, Math.floor(Number(info.cats) || 0));
+    const items = Math.max(0, Math.floor(Number(info.items) || 0));
+    const likes = Math.max(0, Math.floor(Number(info.likes) || 0));
+    return `${nick}님의 고양이방 · Lv.${lv} ${roomName} · 고양이 ${cats}/20 · 용품 ${items}/10 · ❤️ ${likes}`;
+  }
+  function buildShelterSnapshotPlan(lv, catIds, itemIds) {
+    lv = normShelterLv(lv);
+    const W = SHELTER_SNAP_W, H = SHELTER_SNAP_H;
+    const items = (itemIds || []).map(id => {
+      const sp = CAT_ROOM_SPOTS[id] || { left: 50, top: 70, w: 10 };
+      const w = sp.w / 100 * W;
+      return { id, x: sp.left / 100 * W - w / 2, y: sp.top / 100 * H - w, w, h: w };
+    });
+    const catW = 13.5 / 100 * W;
+    const cats = (catIds || []).slice(0, 20).map((id, i) => {
+      const sp = SHELTER_SNAP_CAT_SPOTS[i % SHELTER_SNAP_CAT_SPOTS.length];
+      return { id, x: sp[0] / 100 * W - catW / 2, y: sp[1] / 100 * H - catW, w: catW, h: catW, flip: i % 2 === 1 };
+    });
+    return { lv, width: W, height: H, roomUrl: shelterRoomUrl(lv), items, cats };
+  }
+  function loadImgForCanvas(src) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("img " + src));
+      im.src = src;
+    });
+  }
+  async function renderShelterSnapshotCanvas(canvas, opts) {
+    const lv = normShelterLv(opts.lv);
+    canvas.width = SHELTER_SNAP_W; canvas.height = SHELTER_SNAP_H;
+    const plan = buildShelterSnapshotPlan(lv, opts.catIds, opts.itemIds);
+    const ctx = canvas.getContext("2d");
+    const roomIm = await loadImgForCanvas(plan.roomUrl);
+    ctx.drawImage(roomIm, 0, 0, SHELTER_SNAP_W, SHELTER_SNAP_H);
+    for (const it of plan.items) {
+      try { const im = await loadImgForCanvas(catItemSpriteUrl(it.id)); ctx.drawImage(im, it.x, it.y, it.w, it.h); } catch (e) {}
+    }
+    for (const c of plan.cats) {
+      try {
+        const im = await loadImgForCanvas(catSpriteUrl(c.id));
+        ctx.save();
+        ctx.globalAlpha = 0.26; ctx.fillStyle = "#2e1606";
+        ctx.beginPath(); ctx.ellipse(c.x + c.w * 0.5, c.y + c.h * 0.94, c.w * 0.30, c.h * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        if (c.flip) { ctx.translate(c.x + c.w, c.y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, c.w, c.h); }
+        else ctx.drawImage(im, c.x, c.y, c.w, c.h);
+        ctx.restore();
+      } catch (e) {}
+    }
+    // 하단 캡션 바 (가독성용 그라데이션 + 자동 폰트 축소)
+    const cap = String(opts.caption || "");
+    const bandH = 78;
+    const grad = ctx.createLinearGradient(0, SHELTER_SNAP_H - bandH - 34, 0, SHELTER_SNAP_H);
+    grad.addColorStop(0, "rgba(8,12,22,0)"); grad.addColorStop(0.45, "rgba(8,12,22,0.72)"); grad.addColorStop(1, "rgba(8,12,22,0.92)");
+    ctx.fillStyle = grad; ctx.fillRect(0, SHELTER_SNAP_H - bandH - 34, SHELTER_SNAP_W, bandH + 34);
+    let fs = 27;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const maxW = SHELTER_SNAP_W - 72;
+    for (; fs > 14; fs--) {
+      ctx.font = `900 ${fs}px system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
+      if (ctx.measureText(cap).width <= maxW) break;
+    }
+    ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = "#fff7e6";
+    ctx.fillText(cap, SHELTER_SNAP_W / 2, SHELTER_SNAP_H - bandH / 2 + 2);
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    return plan;
+  }
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve) => {
+      try {
+        if (canvas.toBlob) canvas.toBlob(b => resolve(b), "image/png");
+        else resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  async function shareMyShelterRoom() {
+    if (_shelterVisit) return false; // 방문 모드에서는 내 방 자랑 불가
+    const myNick = marketNick() || "익명";
+    const lv = getShelterLv();
+    const catIds = CAT_LIST.filter(c => catCountOf("cat", c.id) > 0).map(c => c.id);
+    const itemIds = CAT_ITEM_LIST.filter(it => catCountOf("item", it.id) > 0).map(it => it.id);
+    let likes = 0;
+    try { likes = await fetchShelterLikes(safeNickKey(myNick)); } catch (e) {}
+    const caption = buildShelterShareCaption({ nick: myNick, lv, cats: catIds.length, items: itemIds.length, likes });
+    const canvas = document.createElement("canvas");
+    canvas.width = SHELTER_SNAP_W; canvas.height = SHELTER_SNAP_H;
+    try {
+      await renderShelterSnapshotCanvas(canvas, { lv, catIds, itemIds, caption });
+    } catch (e) { showToast("방 스냅샷을 만들지 못했어요. 잠시 후 다시 시도해 주세요."); return false; }
+    const blob = await canvasToPngBlob(canvas);
+    const text = `${caption}\n${SHELTER_SHARE_URL}`;
+    const title = `마법사 서바이버 — ${myNick}님의 고양이방`;
+    const fileName = `shelter_${String(myNick).replace(/[^\w가-힣.-]+/g, "_")}_lv${lv}.png`;
+    const btn = document.getElementById("shelterShareBtn");
+    // 1) 모바일 네이티브 공유 (파일 포함)
+    try {
+      if (blob && navigator.share && typeof File !== "undefined") {
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title, text });
+          try { triggerJuice("success", btn); } catch (e) {}
+          showToast("📤 내 고양이방을 자랑했어요!");
+          return true;
+        }
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return false; // 사용자가 공유 취소
+    }
+    // 2) 폴백: PNG 다운로드 + 자랑 문구·링크 클립보드 복사
+    try {
+      const url = (blob && typeof URL !== "undefined" && URL.createObjectURL) ? URL.createObjectURL(blob) : canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      if (blob && URL.revokeObjectURL) setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+    } catch (e) {}
+    try { if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text); } catch (e) {}
+    try { triggerJuice("success", btn); } catch (e) {}
+    showToast("🖼️ 고양이방 PNG 저장 + 자랑 문구 복사 완료!");
+    return true;
   }
   function renderCatDex() {
     const grid = document.getElementById("catDexGrid");
@@ -11532,6 +11949,18 @@
   document.getElementById("catShelterScreen")?.addEventListener("click", (e) => { if (e.target === document.getElementById("catShelterScreen")) closeCatShelter(); });
   document.getElementById("shelterCatDexBtn")?.addEventListener("click", () => { renderCatDex(); document.getElementById("catDexScreen")?.classList.add("open"); });
   document.getElementById("shelterItemDexBtn")?.addEventListener("click", () => { renderCatItemDex(); document.getElementById("catItemDexScreen")?.classList.add("open"); });
+  // --- v350: 고양이방 업그레이드 · 내 방 자랑하기 · 방 구경 좋아요 · 컬렉션 랭킹 방 구경 ---
+  document.getElementById("shelterUpgradeBtn")?.addEventListener("click", () => { shelterUpgrade(); });
+  document.getElementById("shelterShareBtn")?.addEventListener("click", () => { shareMyShelterRoom(); });
+  document.getElementById("shelterLikeBtn")?.addEventListener("click", () => { shelterSendLike(); });
+  document.querySelectorAll("#rankList, #resRankList").forEach(listEl => {
+    listEl.addEventListener("click", (e) => {
+      const t = (e.target instanceof Element) ? e.target.closest("[data-visit-nick]") : null;
+      if (!t) return;
+      const vnick = t.getAttribute("data-visit-nick") || "";
+      if (vnick) openCatShelterVisit(vnick);
+    });
+  });
   document.getElementById("closeCatDexBtn")?.addEventListener("click", () => document.getElementById("catDexScreen")?.classList.remove("open"));
   document.getElementById("closeCatItemDexBtn")?.addEventListener("click", () => document.getElementById("catItemDexScreen")?.classList.remove("open"));
   document.getElementById("closeMarketBtn")?.addEventListener("click", closeMarket);
@@ -11599,13 +12028,16 @@
   window.__ws343 = {
     spawnStrayCat, spawnRareCatItem, openCatRescueModal, catRescueFeed, catRescueSkip, collectRareCatItem,
     catRegenBonus, uniqueCatCount, uniqueCatItemCount, calcCollectionInfo, normCollectionRank, collectionRankCmp, calcSkinScore,
+    SHELTER_ROOMS, normShelterLv, getShelterLv, shelterRoomUrl, shelterRoomName, shelterUpgradeInfo, shelterUpgrade, openCatShelterVisit, shelterSendLike, bumpShelterLikeCount, fetchShelterLikes, buildShelterShareCaption, buildShelterSnapshotPlan, shareMyShelterRoom,
+    get isVisiting() { return !!_shelterVisit; },
     openCatShelter, closeCatShelter, renderCatShelter, renderCatDex, renderCatItemDex, openCatPostcard,
     openMarket, closeMarket, renderMarket, refreshMarketListings, refreshMarketPayouts, marketCreateListing, marketBuyListing, marketCancelListing, claimAllMarketPayouts, updateMarketBadges,
     marketSkinFromKey, marketSkinOwned, renderMarketSellPanel,
     catSpriteUrl, catPostcardUrl, catItemSpriteUrl, catItemPostcardUrl,
-    getState: () => ({ mode, strayCat, rareItem, gold: meta.gold, cats: meta.cats, catItems: meta.catItems, ownedSkins: meta.ownedSkins, equippedSkins: meta.equippedSkins, listings: window._marketListings || [], payouts: window._marketPayouts || {}, rankMode: window._rankMode }),
+    getState: () => ({ mode, strayCat, rareItem, gold: meta.gold, cats: meta.cats, catItems: meta.catItems, ownedSkins: meta.ownedSkins, equippedSkins: meta.equippedSkins, shelterLv: meta.shelterLv, listings: window._marketListings || [], payouts: window._marketPayouts || {}, rankMode: window._rankMode, shelterLikes: window._shelterLikes || {} }),
     setGold: (g) => { meta.gold = Math.max(0, Math.floor(Number(g) || 0)); saveMetaLocal(); },
     setOwned: (kind, id, n) => { addCatOwned(kind, id, Math.max(0, Math.floor(Number(n) || 0)) - catCountOf(kind, id)); saveMetaLocal(); },
+    setShelterLv: (lv) => { meta.shelterLv = Math.max(1, Math.min(5, Math.floor(Number(lv) || 1))); saveMetaLocal(); },
     setOwnedSkin: (cid, sid, on) => { if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {}; if (on) meta.ownedSkins[`${cid}_${sid}`] = true; else delete meta.ownedSkins[`${cid}_${sid}`]; saveMetaLocal(); },
     setEquippedSkin: (cid, sid) => { if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {}; meta.equippedSkins[cid] = sid; saveMetaLocal(); },
     setModeForTest: (m) => { mode = m; },
