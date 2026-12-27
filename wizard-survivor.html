@@ -1583,7 +1583,7 @@
           <span id="titleCreditText" style="font-size:9.8px;font-weight:900;color:#ede9fe;white-space:nowrap;letter-spacing:-0.03em;text-shadow:0 1px 2px rgba(0,0,0,0.55);">제작 : 굿가이즈 김태진 & AI피클</span>
           <a id="titlePickleInstallBtn" href="https://pickle.com/i/CW4S4QLVZSXM" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(196,181,253,0.9);background:linear-gradient(180deg,#8b5cf6,#5b21b6);color:#f5f3ff;font-size:9.5px;font-weight:900;letter-spacing:0.01em;text-decoration:none;white-space:nowrap;line-height:1.1;box-shadow:0 2px 8px rgba(76,29,149,0.55),inset 0 1px 0 rgba(255,255,255,0.22);">피클 설치하기</a>
         </span>
-        <a href="https://www.youtube.com/@nonona0" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(226,185,111,0.38);background:rgba(19,27,44,0.92);color:#efe6d1;font-size:9.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.1;">
+        <a href="https://www.youtube.com/@nonona0" id="titleYoutubeBtn" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(226,185,111,0.38);background:rgba(19,27,44,0.92);color:#efe6d1;font-size:9.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.1;">
           <svg width="15" height="11" viewBox="0 0 24 17" aria-hidden="true" style="display:block;flex-shrink:0;"><rect width="24" height="17" rx="4" fill="#FF0000"/><path d="M9.6 12.1V4.9L15.8 8.5L9.6 12.1Z" fill="#FFFFFF"/></svg>
           <span>유튜브 채널</span>
         </a>
@@ -1668,7 +1668,7 @@
           <span>후원해주신 분들</span>
         </button>
       </div>
-      <a class="ng-support-btn" href="https://link.coupang.com/a/jMItV0qNxY" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:11.5px;font-weight:900;text-decoration:none;box-sizing:border-box;">
+      <a id="titleCoupangBtn" class="ng-support-btn" href="https://link.coupang.com/a/jMItV0qNxY" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:11.5px;font-weight:900;text-decoration:none;box-sizing:border-box;">
         <span>🛒 쿠팡으로 장보고 개발자 응원해주기</span>
       </a>
       <div style="font-size:9px;color:#64748b;text-align:center;line-height:1.3;margin-top:2px;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
@@ -1707,7 +1707,7 @@
         <img src="./assets/ws/kakaopay_qr.png?v=235" alt="카카오페이 QR코드" style="display:block;width:210px;height:210px;image-rendering:pixelated;" />
       </div>
       <div style="font-size:11.5px;color:#d8cfb8;line-height:1.45;">스마트폰 카메라로 QR코드를 스캔하면<br>카카오페이 송금 화면으로 바로 연결돼요!</div>
-      <a href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:800;color:#e2b96f;text-decoration:underline;">링크 직접 열기</a>
+      <a id="candyQrLink" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:800;color:#e2b96f;text-decoration:underline;">링크 직접 열기</a>
     </div>
   </div>
 
@@ -2331,6 +2331,24 @@
   if (_closePcBtn) _closePcBtn.addEventListener("click", () => _pcScreen?.classList.remove("open"));
   if (_pcScreen) _pcScreen.addEventListener("click", (e) => { if (e.target === _pcScreen) _pcScreen.classList.remove("open"); });
 
+  // v383: passive button click-count telemetry (Firebase RTDB atomic increment · non-blocking · no reward/UI · silent fail)
+  const FB_CLICKS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/metrics/clicks";
+  const BTN_CLICK_KEYS = ["pickle", "youtube", "donate", "coupang", "coupang_boots"];
+  function trackBtnClick(key) {
+    try {
+      if (BTN_CLICK_KEYS.indexOf(key) === -1) return;
+      const kstDate = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const payload = { total: { ".sv": { increment: 1 } }, [kstDate]: { ".sv": { increment: 1 } } };
+      const p = fetch(`${FB_CLICKS_BASE}/${key}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      });
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (e) {}
+  }
+
   // Supporters Popup (live from Firebase /supporters.json)
   const FB_SUPPORTERS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/supporters.json";
   function _escSup(s) {
@@ -2398,6 +2416,13 @@
   }
   if (_closeCandyQrBtn) _closeCandyQrBtn.addEventListener("click", () => _candyQrScreen?.classList.remove("open"));
   if (_candyQrScreen) _candyQrScreen.addEventListener("click", (e) => { if (e.target === _candyQrScreen) _candyQrScreen.classList.remove("open"); });
+  // v383: 버튼 클릭 집계 배선 (비차단 · 보상 없음 · 실패는 조용히 무시)
+  const _wireBtnClick = (el, key) => { if (el) el.addEventListener("click", () => trackBtnClick(key)); };
+  _wireBtnClick(document.getElementById("titlePickleInstallBtn"), "pickle");
+  _wireBtnClick(document.getElementById("titleYoutubeBtn"), "youtube");
+  _wireBtnClick(_candyBtn, "donate");
+  _wireBtnClick(document.getElementById("candyQrLink"), "donate");
+  _wireBtnClick(document.getElementById("titleCoupangBtn"), "coupang");
   function renderCharGrid() {
     const g = document.getElementById("charGrid");
     g.innerHTML = CHARS.map(c => {
@@ -2507,7 +2532,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 382;
+  const APP_VER = 383;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5528,6 +5553,8 @@
       btn.addEventListener("click", () => {
         const boot = BOOT_LIST.find(b => b.id === btn.dataset.boot);
         if (boot && boot.easter) {
+          trackBtnClick("coupang_boots");
+          trackBtnClick("coupang");
           window.open(boot.url, "_blank", "noopener,noreferrer");
           mode = "title";
           rankedRulesActive = false;
