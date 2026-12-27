@@ -883,6 +883,15 @@
     color: var(--ng-cream) !important;
     text-shadow: 0 2px 0 #5b4118, 0 4px 16px rgba(226, 185, 111, 0.28) !important;
   }
+  #titleScreen #playCountRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    margin: 2px 0 -2px;
+  }
   #titleScreen #playCountTxt {
     display: inline-block;
     padding: 2px 10px;
@@ -891,7 +900,15 @@
     background: var(--ng-card-deep);
     color: #f3d89c !important;
     font-size: 10.5px !important;
-    margin: 2px 0 -2px !important;
+    margin: 0 !important;
+    white-space: nowrap;
+  }
+  #titleScreen #langToggle button.active {
+    border-color: var(--ng-gold) !important;
+    background: linear-gradient(180deg, #3d2f18, #241b0d) !important;
+    color: #fef3c7 !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 8px rgba(226, 185, 111, 0.45) !important;
   }
   #titleScreen #livePlayersBox {
     color: #93c5aa !important;
@@ -1464,7 +1481,7 @@
   <div class="fab-stack" id="fabStack">
     <div class="fab-row" id="slowRow" style="display:none;">
       <button class="fab-btn" id="slowToggleBtn" type="button" style="border-color:#eab308;background:linear-gradient(180deg,#422006,#1c1004);color:#fde047;">
-        <span>⏳ 슬로우</span>
+        <span id="slowToggleTxt">⏳ 슬로우</span>
       </button>
     </div>
     <div class="fab-row">
@@ -1498,7 +1515,7 @@
         <path d="M3 1h2v1h1v3H5v1H3V5H2V2h1z" fill="#22c55e"/>
         <path d="M3 1h1v1H3v1H2V2h1z" fill="#86efac"/>
       </svg>
-        <span>탈리스만</span>
+        <span id="taliFabTxt">탈리스만</span>
       </button>
     </div>
   </div>
@@ -1585,11 +1602,18 @@
         </span>
         <a href="https://www.youtube.com/@nonona0" id="titleYoutubeBtn" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;padding:4px 7px;border-radius:8px;border:1px solid rgba(226,185,111,0.38);background:rgba(19,27,44,0.92);color:#efe6d1;font-size:9.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.1;">
           <svg width="15" height="11" viewBox="0 0 24 17" aria-hidden="true" style="display:block;flex-shrink:0;"><rect width="24" height="17" rx="4" fill="#FF0000"/><path d="M9.6 12.1V4.9L15.8 8.5L9.6 12.1Z" fill="#FFFFFF"/></svg>
-          <span>유튜브 채널</span>
+          <span id="titleYoutubeTxt">유튜브 채널</span>
         </a>
       </div>
-      <div id="playCountTxt" style="font-size:11px;font-weight:800;color:#fde047;margin:2px 0 -2px;letter-spacing:0.3px;">TODAY - · TOTAL -</div>
-      <div class="title-logo">마법사 서바이버</div>
+      <!-- v384: playCount pill + KO/EN toggle in one centered row right above the logo -->
+      <div id="playCountRow" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;margin:2px 0 -2px;">
+        <div id="playCountTxt" style="font-size:11px;font-weight:800;color:#fde047;letter-spacing:0.3px;white-space:nowrap;">TODAY - · TOTAL -</div>
+        <div id="langToggle" role="group" aria-label="언어 / Language" style="display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;border:1px solid rgba(226,185,111,0.42);background:rgba(12,18,30,0.92);flex-shrink:0;box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,0.35);">
+          <button id="langKoBtn" type="button" aria-label="한국어" aria-pressed="true" title="한국어" style="font:inherit;display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:999px;border:1px solid transparent;background:transparent;color:#b8ad96;font-size:12px;line-height:1;cursor:pointer;opacity:0.55;">🇰🇷</button>
+          <button id="langEnBtn" type="button" aria-label="English" aria-pressed="false" title="English" style="font:inherit;display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:999px;border:1px solid transparent;background:transparent;color:#b8ad96;font-size:12px;line-height:1;cursor:pointer;opacity:0.55;">🇺🇸</button>
+        </div>
+      </div>
+      <div class="title-logo" id="titleLogoTxt">마법사 서바이버</div>
       <div id="livePlayersBox" style="font-size:10.5px;font-weight:800;color:#4ade80;margin:0 0 6px;min-height:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;">● 현재 플레이 중 0명</div>
       <div class="char-grid" id="charGrid"></div>
       <input class="nick-input" id="playerNameInput" type="text" maxlength="10" placeholder="랭킹 닉네임 입력 (선택)" autocomplete="off" />
@@ -1606,13 +1630,13 @@
         <button class="play-btn" id="startBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#0e7490,#155e75);border-color:#67e8f9;color:#ecfeff;text-shadow:0 1px 3px rgba(0,0,0,0.55);">일반 게임</button>
         <button class="play-btn" id="rankedStartBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#b45309,#78350f);border-color:#fde68a;color:#fef3c7;text-shadow:0 1px 3px rgba(0,0,0,0.55);box-shadow:0 5px 0 #451a03, 0 10px 24px rgba(0,0,0,0.5);">랭크 게임</button>
       </div>
-      <div style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">랭크: 장비·스킬트리·가호·컬렉션 미적용</div>
+      <div id="rankRuleTxt" style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">랭크: 장비·스킬트리·가호·컬렉션 미적용</div>
       <div id="titleQuickRow" style="display:flex;gap:4px;width:100%;margin-top:2px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🎒 장비</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🌳 스킬트리</button>
         <button class="tree-open-btn" id="openBlessBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;border-color:rgba(226,185,111,0.85);color:#fef08a;">🔮 가호</button>
         <button class="tree-open-btn" id="openCatRoomBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;border-color:rgba(253,186,116,0.82);color:#ffedd5;">🐱 고양이방</button>
-        <button class="tree-open-btn" id="openMarketBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;border-color:rgba(134,239,172,0.72);color:#dcfce7;">🏷️ 거래소<span id="titleMarketBadge" class="m-badge"></span></button>
+        <button class="tree-open-btn" id="openMarketBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;border-color:rgba(134,239,172,0.72);color:#dcfce7;"><span id="openMarketTxt">🏷️ 거래소</span><span id="titleMarketBadge" class="m-badge"></span></button>
       </div>
       <div id="titlePostcardRow" style="display:flex;gap:6px;width:100%;margin:6px 0 0;">
         <button id="openJigsawBtn" type="button" style="flex:1 1 0;min-width:0;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fefce8;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,0.7);box-shadow:0 3px 10px rgba(217,119,6,0.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span id="openJigsawBtnTxt">🧩 엽서 퍼즐 (0/24)</span></button>
@@ -1620,11 +1644,11 @@
       </div>
       <div class="ng-summary-card" style="width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.42);background:rgba(19,27,44,0.92);display:flex;flex-direction:column;gap:4px;box-sizing:border-box;">
         <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:11px;line-height:1.25;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px;white-space:nowrap;max-width:100%;">
-          <span style="white-space:nowrap;">💰 골드 <b id="titleGoldAmt">0</b>G</span>
+          <span style="white-space:nowrap;">💰 <span id="titleGoldLbl">골드</span> <b id="titleGoldAmt">0</b>G</span>
           <span style="color:#64748b;">·</span>
-          <span style="color:#f472b6;white-space:nowrap;">🎫 스킨권 <b id="titleSkinTicketAmt">0</b>장</span>
+          <span style="color:#f472b6;white-space:nowrap;">🎫 <span id="titleTicketLbl">스킨권</span> <b id="titleSkinTicketAmt">0</b><span id="titleTicketUnit">장</span></span>
           <span style="color:#64748b;">·</span>
-          <span style="color:#7dd3fc;white-space:nowrap;">🐟 츄르 <span id="titleChuru">0</span>개</span>
+          <span style="color:#7dd3fc;white-space:nowrap;">🐟 <span id="titleChuruLbl">츄르</span> <span id="titleChuru">0</span><span id="titleChuruUnit">개</span></span>
         </div>
         <div id="myWeeklyBar" style="width:100%;margin:0;padding:4px 0 0;border:none;border-top:1px solid rgba(51,65,85,0.65);background:transparent;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.3;"></div>
       </div>
@@ -1650,7 +1674,7 @@
         <div id="rankList"></div>
       </div>
       <div class="rank-box" style="margin-top:8px;border-color:rgba(52,211,153,0.45);">
-        <div class="rank-title" style="color:#6ee7b7;display:flex;align-items:center;justify-content:space-between;padding:0 2px;"><span>💬 전체채팅</span><span id="chatOnlineCnt" style="font-size:10.5px;color:#34d399;font-weight:900;">● 1명</span></div>
+        <div class="rank-title" style="color:#6ee7b7;display:flex;align-items:center;justify-content:space-between;padding:0 2px;"><span id="chatTitleTxt">💬 전체채팅</span><span id="chatOnlineCnt" style="font-size:10.5px;color:#34d399;font-weight:900;">● 1명</span></div>
         <div id="chatList" style="width:100%;height:120px;overflow-y:auto;background:rgba(2,6,23,0.86);border:1px solid #334155;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:4px;text-align:left;font-size:11px;margin-bottom:6px;"></div>
         <div id="chatState" style="font-size:10px;color:#94a3b8;min-height:12px;text-align:center;"></div>
         <div style="display:flex;gap:5px;width:100%;">
@@ -1660,19 +1684,19 @@
       </div>
       <div style="display:flex;align-items:stretch;gap:6px;width:100%;margin-top:8px;">
         <a id="candySupportBtn" class="ng-support-btn" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 8px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:10.5px;font-weight:800;text-decoration:none;box-sizing:border-box;text-align:center;">
-          <span class="ng-support-sub" style="font-size:9px;font-weight:700;color:#b8ad96;opacity:0.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">작은 응원이 큰 힘이 됩니다</span>
-          <span style="white-space:nowrap;">🍬 사탕 100원 사주기</span>
+          <span id="candySupportSub" class="ng-support-sub" style="font-size:9px;font-weight:700;color:#b8ad96;opacity:0.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">작은 응원이 큰 힘이 됩니다</span>
+          <span id="candySupportMain" style="white-space:nowrap;">🍬 사탕 100원 사주기</span>
         </a>
         <button id="openSupportersBtn" type="button" class="ng-support-btn" style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 10px;border-radius:10px;border:1px solid rgba(244,114,182,0.45);background:rgba(19,27,44,0.92);color:#fce7f3;font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer;white-space:nowrap;box-sizing:border-box;">
           <span style="font-size:12px;line-height:1;">💝</span>
-          <span>후원해주신 분들</span>
+          <span id="openSupportersTxt">후원해주신 분들</span>
         </button>
       </div>
       <a id="titleCoupangBtn" class="ng-support-btn" href="https://link.coupang.com/a/jMItV0qNxY" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.32);background:rgba(19,27,44,0.9);color:#efe6d1;font-size:11.5px;font-weight:900;text-decoration:none;box-sizing:border-box;">
-        <span>🛒 쿠팡으로 장보고 개발자 응원해주기</span>
+        <span id="titleCoupangTxt">🛒 쿠팡으로 장보고 개발자 응원해주기</span>
       </a>
       <div style="font-size:9px;color:#64748b;text-align:center;line-height:1.3;margin-top:2px;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
-      <div class="title-hint">화면 터치 드래그로 이동 (PC: 방향키 / WASD)</div>
+      <div class="title-hint" id="titleHintTxt">화면 터치 드래그로 이동 (PC: 방향키 / WASD)</div>
     </div>
   </div>
 
@@ -1779,7 +1803,7 @@
   <!-- v343: 길고양이 구조 모달 (던전 인게임) -->
   <div class="overlay" id="catRescueScreen" style="z-index:117;background:rgba(5,8,16,0.86);">
     <div class="ov-card" style="position:relative;width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px;border-radius:16px;border:1.5px solid rgba(253,186,116,0.75);background:linear-gradient(180deg,#241b14,#0f1420);box-shadow:0 20px 60px rgba(0,0,0,0.85);box-sizing:border-box;text-align:center;">
-      <div style="font-size:15px;font-weight:900;color:#fde68a;">🐈 길고양이를 만났어요!</div>
+      <div id="catRescueTitle" style="font-size:15px;font-weight:900;color:#fde68a;">🐈 길고양이를 만났어요!</div>
       <div id="catRescuePic" style="width:128px;height:128px;border-radius:14px;background:radial-gradient(circle at 50% 45%, #3a2d1c 0%, #141a28 74%);border:1.5px solid rgba(253,186,116,0.5);display:flex;align-items:center;justify-content:center;overflow:hidden;">
         <img id="catRescueImg" src="" alt="길고양이" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block;" />
       </div>
@@ -1864,11 +1888,11 @@
     <img src="./assets/ws/loading_keyart.jpg?v=229" alt="던전 진입" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;transform:scale(1);transition:transform 2.6s ease-out;" id="enterLoadingImg" />
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,18,0.18) 0%,rgba(7,10,18,0.06) 45%,rgba(7,10,18,0.72) 78%,rgba(7,10,18,0.95) 100%);"></div>
     <div style="position:relative;z-index:2;width:min(84vw,320px);margin-top:auto;margin-bottom:58px;display:flex;flex-direction:column;align-items:center;gap:10px;">
-      <div style="font-size:19px;font-weight:900;color:#fef3c7;letter-spacing:0.06em;text-shadow:0 2px 14px rgba(0,0,0,0.95),0 0 18px rgba(226,185,111,0.55);">던전에 진입 중...</div>
+      <div id="enterLoadingTitle" style="font-size:19px;font-weight:900;color:#fef3c7;letter-spacing:0.06em;text-shadow:0 2px 14px rgba(0,0,0,0.95),0 0 18px rgba(226,185,111,0.55);">던전에 진입 중...</div>
       <div style="width:100%;height:7px;border-radius:999px;background:rgba(15,23,42,0.82);border:1px solid rgba(226,185,111,0.55);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.7);">
         <div id="enterLoadingBar" style="width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#b45309,#e2b96f,#fef08a);transition:width 2.45s cubic-bezier(0.22,0.61,0.36,1);"></div>
       </div>
-      <div style="font-size:10.5px;font-weight:700;color:rgba(248,243,230,0.72);text-shadow:0 1px 6px rgba(0,0,0,0.9);">화면을 터치하면 바로 시작할 수 있어요</div>
+      <div id="enterLoadingHint" style="font-size:10.5px;font-weight:700;color:rgba(248,243,230,0.72);text-shadow:0 1px 6px rgba(0,0,0,0.9);">화면을 터치하면 바로 시작할 수 있어요</div>
     </div>
   </div>
 
@@ -1878,7 +1902,7 @@
     <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(5,7,13,0.06) 0%,rgba(5,7,13,0.42) 60%,rgba(5,7,13,0.88) 100%);"></div>
     <div style="position:relative;z-index:2;width:min(88vw,340px);margin-top:auto;margin-bottom:58px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;">
       <div style="font-size:32px;font-weight:900;color:#fca5a5;letter-spacing:0.12em;text-shadow:0 3px 18px rgba(0,0,0,0.98),0 0 26px rgba(220,38,38,0.85);">GAME OVER</div>
-      <div style="font-size:11px;font-weight:700;color:rgba(248,243,230,0.78);text-shadow:0 1px 6px rgba(0,0,0,0.95);">화면을 터치하면 결과를 바로 볼 수 있어요</div>
+      <div id="gameOverSplashHint" style="font-size:11px;font-weight:700;color:rgba(248,243,230,0.78);text-shadow:0 1px 6px rgba(0,0,0,0.95);">화면을 터치하면 결과를 바로 볼 수 있어요</div>
     </div>
   </div>
 
@@ -1888,7 +1912,7 @@
     <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(253,224,71,0.06) 0%,rgba(5,7,13,0.32) 62%,rgba(5,7,13,0.82) 100%);"></div>
     <div style="position:relative;z-index:2;width:min(88vw,340px);margin-top:auto;margin-bottom:58px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;">
       <div style="font-size:36px;font-weight:900;color:#fef08a;letter-spacing:0.14em;text-shadow:0 3px 18px rgba(0,0,0,0.95),0 0 28px rgba(250,204,21,0.9);">CLEAR!</div>
-      <div style="font-size:11px;font-weight:700;color:rgba(254,249,195,0.85);text-shadow:0 1px 6px rgba(0,0,0,0.95);">화면을 터치하면 결과를 바로 볼 수 있어요</div>
+      <div id="clearSplashHint" style="font-size:11px;font-weight:700;color:rgba(254,249,195,0.85);text-shadow:0 1px 6px rgba(0,0,0,0.95);">화면을 터치하면 결과를 바로 볼 수 있어요</div>
     </div>
   </div>
 
@@ -1912,10 +1936,10 @@
   <div class="overlay" id="pastWeekScreen" style="z-index:118;">
     <div class="panel" style="max-width:340px;max-height:80vh;display:flex;flex-direction:column;gap:8px;padding:12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <div style="font-size:15px;font-weight:900;color:#fde047;">🏆 지난 주간 랭킹 (TOP 3)</div>
+        <div id="pastWeekTitle" style="font-size:15px;font-weight:900;color:#fde047;">🏆 지난 주간 랭킹 (TOP 3)</div>
         <button id="closePastWeekBtn" type="button" style="font:inherit;padding:3px 9px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:11px;font-weight:800;cursor:pointer;">✕</button>
       </div>
-      <div style="font-size:10.5px;color:#94a3b8;text-align:center;">매주 일요일 0시 자동 초기화 · 1~3위만 명예의 전당 보관</div>
+      <div id="pastWeekSubTxt" style="font-size:10.5px;color:#94a3b8;text-align:center;">매주 일요일 0시 자동 초기화 · 1~3위만 명예의 전당 보관</div>
       <div id="pastWeekList" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;max-height:58vh;"></div>
     </div>
   </div>
@@ -2041,7 +2065,7 @@
   <div class="overlay" id="levelScreen">
     <div class="lv-card-wrap">
       <div class="lv-heading" id="lvHeading">LEVEL UP!</div>
-      <div class="lv-sub">강화 1개를 골라 주세요</div>
+      <div class="lv-sub" id="lvSubTxt">강화 1개를 골라 주세요</div>
       <div id="choicesWrap" style="display:flex;flex-direction:column;gap:9px;"></div>
     </div>
   </div>
@@ -2049,7 +2073,7 @@
   <!-- Pause Screen -->
   <div class="overlay" id="pauseScreen">
     <div class="res-card">
-      <div class="res-title" style="color:var(--gold);">일시정지</div>
+      <div class="res-title" id="pauseTitle" style="color:var(--gold);">일시정지</div>
       <div class="res-btns">
         <button class="play-btn" id="resumeBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">계속하기</button>
         <button class="sec-btn" id="quitBtn" type="button">타이틀로</button>
@@ -2065,11 +2089,11 @@
       <div id="resModeBadge" style="align-self:center;padding:2px 10px;border-radius:999px;border:1px solid #38bdf8;background:rgba(14,116,144,0.35);color:#bae6fd;font-size:10px;font-weight:900;letter-spacing:0.03em;margin-bottom:-6px;">⚔️ 일반 게임</div>
       <div class="res-title" id="resTitle">GAME OVER</div>
       <div class="res-grid">
-        <div class="res-stat"><span>생존 시간</span><strong id="resTime">00:00</strong></div>
-        <div class="res-stat"><span>처치 수</span><strong id="resKills">0</strong></div>
-        <div class="res-stat"><span>최종 레벨</span><strong id="resLv">LV.1</strong></div>
-        <div class="res-stat"><span>획득 골드</span><strong id="resGold" style="color:#fde047;">+0G</strong></div>
-        <div class="res-stat" style="grid-column:span 2;padding:5px 8px;"><span>획득 스킨권 (5분당 1장)</span><strong id="resTickets" style="color:#f472b6;">+0장</strong></div>
+        <div class="res-stat"><span id="resTimeLbl">생존 시간</span><strong id="resTime">00:00</strong></div>
+        <div class="res-stat"><span id="resKillsLbl">처치 수</span><strong id="resKills">0</strong></div>
+        <div class="res-stat"><span id="resLvLbl">최종 레벨</span><strong id="resLv">LV.1</strong></div>
+        <div class="res-stat"><span id="resGoldLbl">획득 골드</span><strong id="resGold" style="color:#fde047;">+0G</strong></div>
+        <div class="res-stat" style="grid-column:span 2;padding:5px 8px;"><span id="resTicketsLbl">획득 스킨권 (5분당 1장)</span><strong id="resTickets" style="color:#f472b6;">+0장</strong></div>
       </div>
       <div class="rank-box">
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;position:relative;"><button type="button" data-open-past-week="1" style="font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #f59e0b;background:rgba(120,53,15,0.55);color:#fde68a;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">◀ 지난 주</button><div class="rank-title" data-weekly-title="1" style="margin:0;">순위표 TOP 100 (12/20~12/26)</div></div>
@@ -2119,6 +2143,241 @@
   }
   window.addEventListener("resize", resize);
   resize();
+
+  // === v384: KO/EN i18n — Phase 1 core gameplay UI (no reload · KO mode 100% identical to v383) ===
+  /* v384-i18n:start */
+  const LANG_KEY = "ws_lang";
+  function detectLang() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === "ko" || saved === "en") return saved;
+    } catch (e) {}
+    let nav = "";
+    try { nav = String((typeof navigator !== "undefined" && navigator && navigator.language) || "").toLowerCase(); } catch (e) {}
+    return nav.indexOf("ko") === 0 ? "ko" : "en";
+  }
+  let LANG = detectLang();
+  const T = (ko, en) => (LANG === "en" ? en : ko);
+
+  const CHARS_EN = {
+    lib:  { name: "Lib",  sig: "Mirror Image" },
+    kwon: { name: "Kwon", sig: "Stop" },
+    ae:   { name: "Ae",   sig: "Absolute Barrier" },
+  };
+  const SIG_EN = { "미러 이미지": "Mirror Image", "스톱": "Stop", "앱솔루트 배리어": "Absolute Barrier" };
+  const BOOT_EN = {
+    tank:    { name: "Plated Greaves",      tag: "HP",     desc: "Max HP +3" },
+    cdr:     { name: "Ionian Boots",        tag: "CDR",    desc: "Special Spell · King Turn cooldown -35%" },
+    acc:     { name: "Wizard's Shoes",      tag: "ACC",    desc: "Start with Enchant Accuracy Lv.10" },
+    spd:     { name: "Berserker's Greaves", tag: "SPD",    desc: "Start with Advance Spirit Lv.10" },
+    move:    { name: "Boots of Swiftness",  tag: "MOVE",   desc: "Start with Holy Walk Lv.10" },
+    evade:   { name: "Hermes' Step",        tag: "DR",     desc: "Start with Immune to Harm Lv.10" },
+    magnet:  { name: "Magnetic Boots",      tag: "PICKUP", desc: "Start with Telekinesis Lv.10" },
+    coupang: { name: "Coupang Boots",       tag: "IRL",    desc: "Stop grinding and go buy real shoes" },
+  };
+  const UPG_EN = {
+    turn_undead: "Turn Undead",
+    enchant_acc: "Enchant Accuracy",
+    adv_spirit:  "Advance Spirit",
+    holy_walk:   "Holy Walk",
+    immune_harm: "Immune to Harm",
+    rec_barrier: "Recovery Barrier",
+    king_cd:     "King Turn Undead",
+    telekinesis: "Telekinesis",
+    meditation:  "Meditation",
+    chain_turn:  "Chain Turn Undead",
+    black_hole:  "Black Hole of Rest",
+    angel_wing:  "Archangel's Wings",
+    time_slow:   "Time Slow",
+    red_sea:     "Red Sea Cross",
+    titan:       "Titan Descent",
+  };
+  const TU_TIER_EN = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Transcend", "Unique"];
+  const STAGE_EN = ["Underground Cellar", "Tower of Pride 4F", "Tower of Rot 8F", "Tower of Pride 6F", "Ice Cavern", "Tower of Pride 9F", "Devil's Temple"];
+  const BOSS_EN = {
+    "지하감옥의 원혼": "Wraith of the Cellar",
+    "오만한 탑 4층 해골 기사": "Pride Tower 4F Skeleton Knight",
+    "상한 탑 8층 처형인": "Rotting Tower 8F Executioner",
+    "오만한 탑 6층 부패의 군주": "Pride Tower 6F Lord of Decay",
+    "얼음동굴의 여왕": "Ice Cavern Queen",
+    "좀비드래곤킹": "Zombie Dragon King",
+    "데빌로드": "Devil Lord",
+  };
+  const WEATHER_EN = { clear: "Clear", cloudy: "Cloudy", drizzle: "Drizzle", storm: "Storm", snow: "Snow" };
+  const SKILL_TAG_EN = { "공격": "Attack", "강화": "Chain", "패시브": "Passive", "고급": "Uncommon", "전설": "Legendary", "신화": "Mythic", "초월": "Transcend", "유일": "Unique" };
+  const LOOT_SRC_EN = { "보물상자": "Chest", "합성": "Synth", "뽑기": "Gacha", "드랍": "Drop" };
+
+  const charNameDisp = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].name : (c ? c.name : "");
+  const charSigDisp  = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].sig  : (c ? c.sigName : "");
+  function charSigFromRaw(raw) { return (LANG === "en" && SIG_EN[raw]) ? SIG_EN[raw] : raw; }
+  function bootDisp(b) {
+    if (!b) return b;
+    const e = LANG === "en" ? BOOT_EN[b.id] : null;
+    return e ? { name: e.name, tag: e.tag, desc: e.desc } : { name: b.name, tag: b.tag, desc: b.desc };
+  }
+  function bootNameDisp(b) { const d = bootDisp(b); return d ? d.name : ""; }
+  function upgNameDisp(u) { return (LANG === "en" && UPG_EN[u && u.id]) ? UPG_EN[u.id] : (u ? u.name : ""); }
+  function tuTierDisp(idx) {
+    const i = Math.max(0, Math.min(7, Number(idx) || 0));
+    if (LANG === "en") return TU_TIER_EN[i];
+    try { return (typeof TU_TIERS !== "undefined" && TU_TIERS[i]) ? TU_TIERS[i].name : ""; } catch (e) { return ""; }
+  }
+  function skillTagDisp(tag) { return LANG === "en" ? (SKILL_TAG_EN[tag] || tag) : tag; }
+  function stageNameDisp(idx, fallback) {
+    if (LANG === "en" && STAGE_EN[idx]) return STAGE_EN[idx];
+    if (typeof fallback === "string" && fallback) return fallback;
+    try { return (typeof STAGES !== "undefined" && STAGES[idx]) ? STAGES[idx].name : ""; } catch (e) { return ""; }
+  }
+  function bossNameDisp(nm) { return (LANG === "en" && BOSS_EN[nm]) ? BOSS_EN[nm] : nm; }
+  function weatherNameDisp(id) {
+    if (LANG === "en") return WEATHER_EN[id] || id;
+    try { return (typeof WEATHERS !== "undefined" && WEATHERS[id]) ? WEATHERS[id].name : id; } catch (e) { return id; }
+  }
+  function rpTierDisp(ti) { return (LANG === "en" && ti && ti.nameEn) ? ti.nameEn : ((ti && ti.name) || ""); }
+  function lootSrcDisp(tag) { return LANG === "en" ? (LOOT_SRC_EN[tag] || tag) : tag; }
+
+  function _setTxt(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+  function _setPlaceholder(id, txt) { const el = document.getElementById(id); if (el) el.placeholder = txt; }
+  function _setHtml(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+  function _setAriaLabel(id, val) { const el = document.getElementById(id); if (el && el.setAttribute) el.setAttribute("aria-label", val); }
+
+  function _syncLangToggleUI() {
+    const ko = document.getElementById("langKoBtn");
+    const en = document.getElementById("langEnBtn");
+    const onS = { borderColor: "#e2b96f", background: "linear-gradient(180deg,#3d2f18,#241b0d)", color: "#fef3c7", opacity: "1", boxShadow: "0 0 8px rgba(226,185,111,0.45)" };
+    const offS = { borderColor: "transparent", background: "transparent", color: "#b8ad96", opacity: "0.55", boxShadow: "none" };
+    [[ko, LANG !== "en"], [en, LANG === "en"]].forEach(([el, on]) => {
+      if (!el) return;
+      if (el.setAttribute) el.setAttribute("aria-pressed", on ? "true" : "false");
+      if (el.classList) el.classList.toggle("active", on);
+      if (el.style) { const s = on ? onS : offS; el.style.borderColor = s.borderColor; el.style.background = s.background; el.style.color = s.color; el.style.opacity = s.opacity; el.style.boxShadow = s.boxShadow; }
+    });
+  }
+
+  function applyLang() {
+    try { document.documentElement.lang = LANG === "en" ? "en" : "ko"; } catch (e) {}
+    try { document.title = LANG === "en" ? "Wizard Survivor" : "마법사 서바이버"; } catch (e) {}
+    _syncLangToggleUI();
+
+    // ---- Title screen ----
+    _setTxt("titleLogoTxt", T("마법사 서바이버", "Wizard Survivor"));
+    _setTxt("titleCreditText", T("제작 : 굿가이즈 김태진 & AI피클", "Created by GoodGuys Kim Taejin & AI Pickle"));
+    _setTxt("titlePickleInstallBtn", T("피클 설치하기", "Get Pickle"));
+    _setTxt("titleYoutubeTxt", T("유튜브 채널", "YouTube"));
+    _setAriaLabel("titleYoutubeBtn", T("유튜브 채널", "YouTube channel"));
+    _setTxt("startBtn", T("일반 게임", "Normal Mode"));
+    _setTxt("rankedStartBtn", T("랭크 게임", "Ranked Mode"));
+    _setTxt("rankRuleTxt", T("랭크: 장비·스킬트리·가호·컬렉션 미적용", "Ranked: Gear · Skill Tree · Blessings · Collection disabled"));
+    _setTxt("openEquipBtn", T("🎒 장비", "🎒 Gear"));
+    _setTxt("openTreeBtn", T("🌳 스킬트리", "🌳 Skill Tree"));
+    _setTxt("openBlessBtn", T("🔮 가호", "🔮 Blessings"));
+    _setTxt("openCatRoomBtn", T("🐱 고양이방", "🐱 Cat Room"));
+    _setTxt("openMarketTxt", T("🏷️ 거래소", "🏷️ Market"));
+    _setTxt("openCardFlipBtn", T("🃏 엽서 짝맞추기", "🃏 Card Flip"));
+    _setTxt("openFbBtn", T("📝 한줄평", "📝 Feedback"));
+    _setTxt("openPatchBtn", T("📋 패치노트", "📋 Patch Notes"));
+    _setPlaceholder("playerNameInput", T("랭킹 닉네임 입력 (선택)", "Nickname (optional)"));
+    _setPlaceholder("playerPinInput", T("개인 저장 PIN (4자리)", "Save PIN (4 digits)"));
+    _setTxt("loadSaveBtn", T("불러오기", "Load"));
+    _setTxt("resumeRunBtn", T("🔄 이어하기", "🔄 Resume"));
+    _setAriaLabel("discardResumeBtn", T("이어하기 삭제", "Discard saved run"));
+    _setTxt("titleGoldLbl", T("골드", "Gold"));
+    _setTxt("titleTicketLbl", T("스킨권", "Tickets"));
+    _setTxt("titleTicketUnit", T("장", ""));
+    _setTxt("titleChuruLbl", T("츄르", "Churu"));
+    _setTxt("titleChuruUnit", T("개", ""));
+    _setTxt("chatTitleTxt", T("💬 전체채팅", "💬 Global Chat"));
+    _setPlaceholder("chatInput", T("채팅 입력 (최대 80자)", "Type a message (max 80)"));
+    _setTxt("chatSendBtn", T("전송", "Send"));
+    _setTxt("candySupportSub", T("작은 응원이 큰 힘이 됩니다", "Your support keeps the game going"));
+    _setTxt("candySupportMain", T("🍬 사탕 100원 사주기", "🍬 Buy Dev a Candy (₩100 · KakaoPay)"));
+    _setTxt("openSupportersTxt", T("후원해주신 분들", "Supporters"));
+    _setTxt("titleCoupangTxt", T("🛒 쿠팡으로 장보고 개발자 응원해주기", "🛒 Support via Coupang"));
+    _setTxt("titleHintTxt", T("화면 터치 드래그로 이동 (PC: 방향키 / WASD)", "Drag to move (PC: Arrow keys / WASD)"));
+    try { document.querySelectorAll('[data-open-past-week="1"]').forEach(el => { el.textContent = T("◀ 지난 주", "◀ Last Week"); }); } catch (e) {}
+    try { document.querySelectorAll('[data-rank-rule-hint="1"]').forEach(el => { el.textContent = T("클리어·중간보스 최단 시간 우선 · 동률 킬 순", "Clear / fastest mid-boss time first · ties by kills"); }); } catch (e) {}
+    try {
+      const rmMap = { main: ["🏆 종합", "🏆 Overall"], loot: ["🎁 득템", "🎁 Loot"], gear: ["⚔️ 장비", "⚔️ Gear"], skin: ["✨ 컬렉션", "✨ Collection"], rp: ["🧩 퍼즐", "🧩 Puzzle"] };
+      document.querySelectorAll('[data-rank-tabs="1"] button[data-rm]').forEach(btn => { const m = rmMap[btn.getAttribute("data-rm")]; if (m) btn.textContent = T(m[0], m[1]); });
+      const rbMap = { normal: ["⚔️ 일반 랭킹", "⚔️ Normal"], ranked: ["🏆 랭크 랭킹", "🏆 Ranked"] };
+      document.querySelectorAll('[data-rank-board-tabs="1"] button[data-rb]').forEach(btn => { const m = rbMap[btn.getAttribute("data-rb")]; if (m) btn.textContent = T(m[0], m[1]); });
+      document.querySelectorAll('[data-weekly-reward-banner="1"]').forEach(el => { el.textContent = T("🏆 주간 보상: 1위 스킨권 50장 · 2위 30장 · 3위 10장", "🏆 Weekly rewards: 1st 50 tickets · 2nd 30 · 3rd 10"); });
+    } catch (e) {}
+
+    // ---- HUD / pause / result / splash static labels ----
+    _setTxt("slowToggleTxt", T("⏳ 슬로우", "⏳ Slow"));
+    _setTxt("sigFabTxt", T("✨ 특수", "✨ Special"));
+    _setTxt("kingFabTxt", T("⚡ 왕턴", "⚡ King Turn"));
+    _setTxt("redSeaFabTxt", T("✝️ 홍해", "✝️ Red Sea"));
+    _setTxt("titanFabTxt", T("✨ 거신", "✨ Titan"));
+    _setTxt("taliFabTxt", T("탈리스만", "Talisman"));
+    _setTxt("pauseTitle", T("일시정지", "Paused"));
+    _setTxt("resumeBtn", T("계속하기", "Resume"));
+    _setTxt("quitBtn", T("타이틀로", "Quit to Title"));
+    _setTxt("resTimeLbl", T("생존 시간", "Time"));
+    _setTxt("resKillsLbl", T("처치 수", "Kills"));
+    _setTxt("resLvLbl", T("최종 레벨", "Level"));
+    _setTxt("resGoldLbl", T("획득 골드", "Gold"));
+    _setTxt("resTicketsLbl", T("획득 스킨권 (5분당 1장)", "Skin Tickets (1 per 5 min)"));
+    _setTxt("retryBtn", T("다시 시작", "Play Again"));
+    _setTxt("toTitleBtn", T("타이틀로", "Title"));
+    _setTxt("lvSubTxt", T("강화 1개를 골라 주세요", "Choose 1 upgrade"));
+    _setTxt("gameOverSplashHint", T("화면을 터치하면 결과를 바로 볼 수 있어요", "Tap to see results"));
+    _setTxt("clearSplashHint", T("화면을 터치하면 결과를 바로 볼 수 있어요", "Tap to see results"));
+    _setTxt("enterLoadingTitle", T("던전에 진입 중...", "Entering dungeon..."));
+    _setTxt("enterLoadingHint", T("화면을 터치하면 바로 시작할 수 있어요", "Tap to start right away"));
+    _setTxt("pastWeekTitle", T("🏆 지난 주간 랭킹 (TOP 3)", "🏆 Last Week's Ranking (TOP 3)"));
+    _setTxt("pastWeekSubTxt", T("매주 일요일 0시 자동 초기화 · 1~3위만 명예의 전당 보관", "Resets every Sunday 00:00 KST · Top 3 kept in the Hall of Fame"));
+    // Cat rescue popup (static defaults; live text is re-rendered on open)
+    _setTxt("catRescueTitle", T("🐈 길고양이를 만났어요!", "🐈 You found a stray cat!"));
+    _setTxt("catRescueMsg", T("사료를 주면 절반의 확률로 임시보호소에 입주해요!", "Feed for a 50% chance to rescue! Churu is 100%!"));
+    _setTxt("catRescueOwn", T("보유 중", "Owned"));
+    _setTxt("catRescueGold", T("💰 보유 골드: 0 G", "💰 Gold: 0 G"));
+    try { if (typeof _catRescueBtnHtml === "function") _setHtml("catRescueBtns", _catRescueBtnHtml()); } catch (e) {}
+
+    // ---- Mode / weather badges (live values) ----
+    let ranked = false;
+    try { ranked = (typeof isRankedRun === "function") ? !!isRankedRun() : false; } catch (e) {}
+    _setTxt("runModeBadge", ranked ? T("랭크", "RANKED") : T("일반", "NORMAL"));
+    _setTxt("resModeBadge", ranked ? T("🏆 랭크 게임", "🏆 Ranked Mode") : T("⚔️ 일반 게임", "⚔️ Normal Mode"));
+    let wId = "clear";
+    try { if (typeof runWeather !== "undefined" && runWeather) wId = runWeather; } catch (e) {}
+    let wIcon = "☀️";
+    try { if (typeof WEATHERS !== "undefined" && WEATHERS[wId]) wIcon = WEATHERS[wId].icon; } catch (e) {}
+    _setTxt("weatherBadge", `${wIcon} ${weatherNameDisp(wId)}`);
+
+    // ---- Re-render dynamic Phase 1 widgets in the active language ----
+    try { if (typeof updateRunModeBadge === "function") updateRunModeBadge(); } catch (e) {}
+    try { if (typeof updateWeatherBadge === "function") updateWeatherBadge(); } catch (e) {}
+    try { if (typeof renderCharGrid === "function") renderCharGrid(); } catch (e) {}
+    try { if (typeof refreshJigsawBtn === "function") refreshJigsawBtn(); } catch (e) {}
+    try { if (typeof renderLivePlayersBox === "function") renderLivePlayersBox(); } catch (e) {}
+    try { if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar(); } catch (e) {}
+    try { if (typeof updateWeeklyRankTitle === "function") updateWeeklyRankTitle(); } catch (e) {}
+    try { if (typeof updateShareRecordBtnLabel === "function") updateShareRecordBtnLabel(); } catch (e) {}
+    try { if (typeof refreshResumeBar === "function") refreshResumeBar(); } catch (e) {}
+    try {
+      if (typeof renderRankList === "function" && typeof loadRanks === "function") {
+        const cur = (window._lastRanks && window._lastRanks.length) ? window._lastRanks : loadRanks(window._rankBoard || "normal");
+        renderRankList("rankList", cur);
+        renderRankList("resRankList", cur);
+      }
+    } catch (e) {}
+  }
+
+  function setLang(lang) {
+    const next = lang === "en" ? "en" : "ko";
+    LANG = next;
+    try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+    applyLang();
+  }
+  function _bindLangToggle() {
+    const ko = document.getElementById("langKoBtn");
+    const en = document.getElementById("langEnBtn");
+    if (ko) ko.addEventListener("click", () => setLang("ko"));
+    if (en) en.addEventListener("click", () => setLang("en"));
+  }
+  /* v384-i18n:end */
 
   // 3 Playable Characters + Skins (purely cosmetic)
   const CHARS = [
@@ -2217,7 +2476,7 @@
   function renderSkinModal() {
     const c = CHARS.find(x => x.id === skinModalCharId) || CHARS[0];
     const ttl = document.getElementById("skinModalTitle");
-    if (ttl) ttl.textContent = `👗 ${c.sigName} 스킨`;
+    if (ttl) ttl.textContent = `👗 ${charSigDisp(c)} ${T("스킨", "Skins")}`;
     const tkEl = document.getElementById("skinTicketAmt");
     const m = _safeMeta();
     const tickets = Math.max(0, Math.floor(Number((m && m.skinTickets) || 0)));
@@ -2430,9 +2689,9 @@
       const dispImg = (sk && sk.img) ? sk.img : c.img;
       return `
       <div class="char-card ${c.id === selectedCharId ? "active" : ""}" role="button" tabindex="0" data-cid="${c.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-        <span class="char-nick" style="color:#c084fc !important;font-size:10.5px;">${c.sigName}</span>
-        <img src="${dispImg}" alt="${c.name}" />
-        <button type="button" data-open-skin="${c.id}" style="margin-top:2px;width:92%;padding:4px 2px;border-radius:7px;border:1px solid rgba(226,185,111,0.55);background:rgba(15,23,42,0.88);color:#fde68a;font-size:10px;font-weight:900;cursor:pointer;">스킨선택</button>
+        <span class="char-nick" style="color:#c084fc !important;font-size:10.5px;">${charSigDisp(c)}</span>
+        <img src="${dispImg}" alt="${charNameDisp(c)}" />
+        <button type="button" data-open-skin="${c.id}" style="margin-top:2px;width:92%;padding:4px 2px;border-radius:7px;border:1px solid rgba(226,185,111,0.55);background:rgba(15,23,42,0.88);color:#fde68a;font-size:10px;font-weight:900;cursor:pointer;">${T("스킨선택", "Skins")}</button>
       </div>
     `;
     }).join("");
@@ -2532,7 +2791,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 383;
+  const APP_VER = 384;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -2675,24 +2934,24 @@
     const box = document.getElementById("livePlayersBox");
     if (!box) return;
     if (!active.length) {
-      box.innerHTML = `<span style="color:#94a3b8;">● 현재 플레이 중 0명</span>`;
+      box.innerHTML = `<span style="color:#94a3b8;">${T("● 현재 플레이 중 0명", "● 0 playing now")}</span>`;
       return;
     }
     const arrow = window._liveExpanded ? "▴" : "▾";
-    const toggleBtn = `<button type="button" id="liveToggleBtn" style="font:inherit;background:rgba(20,83,45,0.75);border:1.5px solid #4ade80;color:#86efac;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation;">● 플레이 중 ${active.length}명 ${arrow}</button>`;
+    const toggleBtn = `<button type="button" id="liveToggleBtn" style="font:inherit;background:rgba(20,83,45,0.75);border:1.5px solid #4ade80;color:#86efac;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation;">${T(`● 플레이 중 ${active.length}명 ${arrow}`, `● ${active.length} playing ${arrow}`)}</button>`;
     if (!window._liveExpanded) {
       box.innerHTML = toggleBtn;
     } else {
       const modePill = (p) => {
-        if (p.mode === "puzzle" || p.isPuzzle) return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #c4b5fd;background:rgba(76,29,149,0.88);color:#c4b5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">퍼즐</span>`;
-        if (p.runMode === "ranked") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(120,53,15,0.9);color:#fbbf24;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">랭크</span>`;
-        return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #93c5fd;background:rgba(12,74,110,0.9);color:#93c5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">일반</span>`;
+        if (p.mode === "puzzle" || p.isPuzzle) return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #c4b5fd;background:rgba(76,29,149,0.88);color:#c4b5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("퍼즐", "Puzzle")}</span>`;
+        if (p.runMode === "ranked") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(120,53,15,0.9);color:#fbbf24;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("랭크", "Ranked")}</span>`;
+        return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #93c5fd;background:rgba(12,74,110,0.9);color:#93c5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("일반", "Normal")}</span>`;
       };
       const chips = active.map(p => {
         const nm = escHtml((p.nick || "익명").slice(0, 8));
         const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
         if (p.mode === "puzzle" || p.isPuzzle) {
-          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(120,53,15,0.78);border:1px solid rgba(253,224,71,0.72);border-radius:999px;padding:3px 8px;color:#fef3c7;cursor:pointer;touch-action:manipulation;">${modePill(p)}🧩 ${nm} ${p.stage || 1}단계 (${p.locked || 0}/${p.total || 20})</button>`;
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(120,53,15,0.78);border:1px solid rgba(253,224,71,0.72);border-radius:999px;padding:3px 8px;color:#fef3c7;cursor:pointer;touch-action:manipulation;">${modePill(p)}🧩 ${nm} ${T(`${p.stage || 1}단계`, `Stage ${p.stage || 1}`)} (${p.locked || 0}/${p.total || 20})</button>`;
         }
         return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(20,83,45,0.72);border:1px solid rgba(74,222,128,0.68);border-radius:999px;padding:3px 8px;color:#dcfce7;cursor:pointer;touch-action:manipulation;">${modePill(p)}${nm} Lv.${p.lv || 1} ${tm} 👁</button>`;
       }).join("");
@@ -2757,8 +3016,8 @@
     const sun = new Date(nowK.getTime() - day * 86400000);
     const sat = new Date(sun.getTime() + 6 * 86400000);
     const fmt = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
-    const boardLabel = (window._rankBoard || "normal") === "ranked" ? "랭크" : "일반";
-    const txt = `${boardLabel} 순위표 TOP 100 (${fmt(sun)}~${fmt(sat)})`;
+    const boardLabel = (window._rankBoard || "normal") === "ranked" ? T("랭크", "Ranked") : T("일반", "Normal");
+    const txt = LANG === "en" ? `${boardLabel} Ranking TOP 100 (${fmt(sun)}~${fmt(sat)})` : `${boardLabel} 순위표 TOP 100 (${fmt(sun)}~${fmt(sat)})`;
     document.querySelectorAll('[data-weekly-title="1"]').forEach(el => { el.textContent = txt; });
   }
   function updateRankBoardTabsUI() {
@@ -2782,7 +3041,7 @@
     const listEl = document.getElementById("pastWeekList");
     if (!scr || !listEl) return;
     scr.classList.add("open");
-    listEl.innerHTML = "<div style=\"text-align:center;color:#94a3b8;font-size:11.5px;padding:16px 0;\">불러오는 중...</div>";
+    listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:11.5px;padding:16px 0;">${T("불러오는 중...", "Loading...")}</div>`;
     try {
       const curKey = getWeekSundayKey(0);
       const [rn, rr] = await Promise.all([
@@ -2797,7 +3056,7 @@
         .filter(k => k < curKey && ((norm[k] && typeof norm[k] === "object") || (ranked[k] && typeof ranked[k] === "object")))
         .sort().reverse();
       if (!pastKeys.length) {
-        listEl.innerHTML = "<div style=\"text-align:center;color:#94a3b8;font-size:11.5px;padding:18px 8px;line-height:1.5;\">아직 지난 주간 랭킹 기록이 없어요.<br>매주 일요일 0시에 자동으로 1~3위가 보관돼요!</div>";
+        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:11.5px;padding:18px 8px;line-height:1.5;">${T("아직 지난 주간 랭킹 기록이 없어요.<br>매주 일요일 0시에 자동으로 1~3위가 보관돼요!", "No past weekly ranking yet.<br>Top 3 are archived every Sunday 00:00 KST!")}</div>`;
         return;
       }
       const medals = ["🥇", "🥈", "🥉"];
@@ -2810,9 +3069,9 @@
           const lvv = Number(r.lv || 1);
           return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;border-radius:7px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.2);font-size:10.5px;">
             <div style="display:flex;align-items:center;gap:5px;min-width:0;"><span>${medals[i] || (i+1)}</span><strong style="color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${nm}</strong></div>
-            <div style="color:#fde68a;font-weight:800;white-space:nowrap;">${tm} <span style="color:#94a3b8;font-weight:600;">· ${kl}킬 · Lv.${lvv}</span></div>
+            <div style="color:#fde68a;font-weight:800;white-space:nowrap;">${tm} <span style="color:#94a3b8;font-weight:600;">· ${kl}${T("킬", " kills")} · Lv.${lvv}</span></div>
           </div>`;
-        }).join("") : "<div style=\"font-size:10px;color:#64748b;text-align:center;padding:3px;\">기록 없음</div>";
+        }).join("") : `<div style="font-size:10px;color:#64748b;text-align:center;padding:3px;">${T("기록 없음", "No record")}</div>`;
         return `<div style="padding:6px 7px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px solid ${color};display:flex;flex-direction:column;gap:4px;">
           <div style="font-size:10px;font-weight:900;color:${color};">${label}</div>
           ${body}
@@ -2820,11 +3079,11 @@
       };
       listEl.innerHTML = pastKeys.map(wk => `<div style="padding:8px;border-radius:10px;background:rgba(30,41,59,0.72);border:1px solid rgba(245,158,11,0.35);display:flex;flex-direction:column;gap:5px;">
           <div style="font-size:11.5px;font-weight:900;color:#fcd34d;">📅 ${formatWeekRangeFromSunKey(wk)}</div>
-          ${boardBlock(norm[wk], "⚔️ 일반 랭킹", "#38bdf8")}
-          ${boardBlock(ranked[wk], "🏆 랭크 랭킹", "#fde68a")}
+          ${boardBlock(norm[wk], T("⚔️ 일반 랭킹", "⚔️ Normal Ranking"), "#38bdf8")}
+          ${boardBlock(ranked[wk], T("🏆 랭크 랭킹", "🏆 Ranked Ranking"), "#fde68a")}
         </div>`).join("");
     } catch (e) {
-      listEl.innerHTML = "<div style=\"text-align:center;color:#fca5a5;font-size:11.5px;padding:16px 0;\">불러오기에 실패했어요. 잠시 후 다시 시도해 주세요.</div>";
+      listEl.innerHTML = `<div style="text-align:center;color:#fca5a5;font-size:11.5px;padding:16px 0;">${T("불러오기에 실패했어요. 잠시 후 다시 시도해 주세요.", "Failed to load. Please try again shortly.")}</div>`;
     }
   }
   document.querySelectorAll("[data-open-past-week=\"1\"]").forEach(btn => btn.addEventListener("click", openPastWeekModal));
@@ -2868,7 +3127,9 @@
   function refreshJigsawBtn() {
     const { cleared } = getJigsawState();
     const txt = document.getElementById("openJigsawBtnTxt");
-    if (txt) txt.textContent = cleared >= JIGSAW_TOTAL_STAGES ? `🏆 엽서 퍼즐 완료 (${JIGSAW_TOTAL_STAGES}/${JIGSAW_TOTAL_STAGES})` : `🧩 엽서 퍼즐 (${cleared}/${JIGSAW_TOTAL_STAGES})`;
+    if (txt) txt.textContent = cleared >= JIGSAW_TOTAL_STAGES
+      ? T(`🏆 엽서 퍼즐 완료 (${JIGSAW_TOTAL_STAGES}/${JIGSAW_TOTAL_STAGES})`, `🏆 Jigsaw Complete (${JIGSAW_TOTAL_STAGES}/${JIGSAW_TOTAL_STAGES})`)
+      : T(`🧩 엽서 퍼즐 (${cleared}/${JIGSAW_TOTAL_STAGES})`, `🧩 Jigsaw (${cleared}/${JIGSAW_TOTAL_STAGES})`);
   }
   async function syncPuzzleRanks() {
     try {
@@ -2928,8 +3189,8 @@
   function getShareRecordBtnLabel() {
     const st = getShareRewardState();
     return st.rem > 0
-      ? `🎁 공유하고 스킨권 ${SHARE_REWARD_TICKETS}장 받기 (오늘 ${st.rem}/${SHARE_REWARD_MAX} 남음)`
-      : `📤 내 기록 공유하기 (오늘 ${SHARE_REWARD_MAX}/${SHARE_REWARD_MAX} 완료)`;
+      ? T(`🎁 공유하고 스킨권 ${SHARE_REWARD_TICKETS}장 받기 (오늘 ${st.rem}/${SHARE_REWARD_MAX} 남음)`, `🎁 Share & get ${SHARE_REWARD_TICKETS} Skin Tickets (${st.rem}/${SHARE_REWARD_MAX} left today)`)
+      : T(`📤 내 기록 공유하기 (오늘 ${SHARE_REWARD_MAX}/${SHARE_REWARD_MAX} 완료)`, `📤 Share my record (${SHARE_REWARD_MAX}/${SHARE_REWARD_MAX} done today)`);
   }
   function updateShareRecordBtnLabel() {
     if (shareBtnLabelTimer) { clearTimeout(shareBtnLabelTimer); shareBtnLabelTimer = null; }
@@ -2951,7 +3212,7 @@
     meta.shareRewardCount = nextCount;
     saveMetaLocal();
     if (typeof pushMetaToCloud === "function") pushMetaToCloud();
-    const msg = `✅ 스킨권 +${SHARE_REWARD_TICKETS}장 지급! (오늘 ${nextCount}/${SHARE_REWARD_MAX})`;
+    const msg = T(`✅ 스킨권 +${SHARE_REWARD_TICKETS}장 지급! (오늘 ${nextCount}/${SHARE_REWARD_MAX})`, `✅ +${SHARE_REWARD_TICKETS} Skin Tickets! (${nextCount}/${SHARE_REWARD_MAX} today)`);
     showShareBtnTempLabel(msg, 1800);
     if (typeof showToast === "function") showToast(msg);
     try { triggerJuice("success", btn || document.getElementById("shareRecordBtn")); } catch (e) {}
@@ -2961,7 +3222,7 @@
     const ranked = isRankedRun();
     const hb = document.getElementById("runModeBadge");
     if (hb) {
-      hb.textContent = ranked ? "랭크" : "일반";
+      hb.textContent = ranked ? T("랭크", "RANKED") : T("일반", "NORMAL");
       // v342: in-game mode badge — larger, high-contrast pill (랭크: amber/gold · 일반: sky blue)
       hb.style.borderColor = ranked ? "#fde68a" : "#7dd3fc";
       hb.style.background = ranked ? "linear-gradient(180deg,#b45309,#78350f)" : "linear-gradient(180deg,#0369a1,#0c4a6e)";
@@ -2972,7 +3233,7 @@
     }
     const rb = document.getElementById("resModeBadge");
     if (rb) {
-      rb.textContent = ranked ? "🏆 랭크 게임" : "⚔️ 일반 게임";
+      rb.textContent = ranked ? T("🏆 랭크 게임", "🏆 Ranked Mode") : T("⚔️ 일반 게임", "⚔️ Normal Mode");
       rb.style.borderColor = ranked ? "#fde68a" : "#38bdf8";
       rb.style.background = ranked ? "rgba(120,53,15,0.45)" : "rgba(14,116,144,0.35)";
       rb.style.color = ranked ? "#fef3c7" : "#bae6fd";
@@ -3200,6 +3461,22 @@
       img: "./assets/ws/equip/boots.jpg?v=325", easter: true, url: "https://link.coupang.com/a/jMItV0qNxY",
       note: "쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다." },
   ];
+  // v384: boot selection cards (KO/EN — Coupang Boots stays visible in both languages)
+  function buildBootCardsHtml() {
+    return BOOT_LIST.map(b => {
+      const bd = bootDisp(b);
+      return `
+      <button class="choice-card skill" type="button" data-boot="${b.id}" style="border-color:${b.col};padding:7px 9px;${b.easter ? "background:linear-gradient(180deg,#3a1717,#1a1014);box-shadow:0 4px 0 rgba(0,0,0,0.45),0 0 12px rgba(248,113,113,0.32);" : ""}">
+        <div class="c-badge" style="width:36px;height:36px;min-width:36px;padding:0;overflow:hidden;border-color:${b.col};background:#0f1422;"><img src="${b.img}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;" /></div>
+        <div class="c-body">
+          <div class="c-title"><span style="color:${b.col};">${bd.name}</span><span class="c-lv">${bd.tag}</span></div>
+          <div class="c-desc">${bd.desc}</div>
+          ${b.easter ? `<div style="font-size:9px;color:#94a3b8;margin-top:3px;line-height:1.25;">${b.note}</div>` : ""}
+        </div>
+      </button>
+    `;
+    }).join("");
+  }
 
   window._rankMode = "main";
   window._rankBoard = "normal"; // "normal" | "ranked" weekly ranking board
@@ -3373,14 +3650,14 @@
     return 0;
   }
   function rpTierInfo(rank) {
-    if (rank === 1)              return { name: "챌린저",   col: "#fb7185", bg: "rgba(244,63,94,0.22)" };
-    if (rank <= 4)               return { name: "마스터",   col: "#c084fc", bg: "rgba(192,132,252,0.20)" };
-    if (rank <= 20)              return { name: "다이아",   col: "#38bdf8", bg: "rgba(56,189,248,0.20)" };
-    if (rank <= 40)              return { name: "플래티넘", col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
-    if (rank <= 60)              return { name: "골드",     col: "#facc15", bg: "rgba(250,204,21,0.18)" };
-    if (rank <= 80)              return { name: "실버",     col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
-    if (rank <= 95)              return { name: "브론즈",   col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
-    return { name: "아이언", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
+    if (rank === 1)              return { name: "챌린저",   nameEn: "Challenger", col: "#fb7185", bg: "rgba(244,63,94,0.22)" };
+    if (rank <= 4)               return { name: "마스터",   nameEn: "Master",     col: "#c084fc", bg: "rgba(192,132,252,0.20)" };
+    if (rank <= 20)              return { name: "다이아",   nameEn: "Diamond",    col: "#38bdf8", bg: "rgba(56,189,248,0.20)" };
+    if (rank <= 40)              return { name: "플래티넘", nameEn: "Platinum",   col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
+    if (rank <= 60)              return { name: "골드",     nameEn: "Gold",       col: "#facc15", bg: "rgba(250,204,21,0.18)" };
+    if (rank <= 80)              return { name: "실버",     nameEn: "Silver",     col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
+    if (rank <= 95)              return { name: "브론즈",   nameEn: "Bronze",     col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
+    return { name: "아이언", nameEn: "Iron", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
   }
   async function bumpPlayRp(nick, addSec) {
     try {
@@ -3422,7 +3699,7 @@
     }
   }
   function getMyRpTier() {
-    const IRON = { name: "아이언", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
+    const IRON = { name: "아이언", nameEn: "Iron", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
     const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
     if (!myNick || myNick === "익명") return IRON;
     const map = Object.assign({}, window._seasonRp || {});
@@ -3447,9 +3724,9 @@
     if (!el) return;
     const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
     const ti = getMyRpTier();
-    const badge = `<span style="display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:10px;font-weight:900;margin-right:4px;">${ti.name}</span>`;
+    const badge = `<span style="display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:10px;font-weight:900;margin-right:4px;">${rpTierDisp(ti)}</span>`;
     if (!myNick || myNick === "익명") {
-      el.innerHTML = `${badge}<span style="color:#94a3b8;font-weight:800;">Guest</span> · <span style="color:#94a3b8;">닉네임 입력 시 랭킹·기록 표시</span>`;
+      el.innerHTML = `${badge}<span style="color:#94a3b8;font-weight:800;">Guest</span> · <span style="color:#94a3b8;">${T("닉네임 입력 시 랭킹·기록 표시", "Enter a nickname to show ranking & records")}</span>`;
       return;
     }
     const rawMain = (window._lastRanks || []).slice().sort(comparePlayRanks);
@@ -3467,10 +3744,12 @@
     const rpList = Object.entries(rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
     const rpIdx = rpList.findIndex(x => x.nick === myNick);
     const totalLine = `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b></div>`;
-    const boardLabel = (window._rankBoard || "normal") === "ranked" ? "랭크" : "일반";
+    const boardLabel = (window._rankBoard || "normal") === "ranked" ? T("랭크", "Ranked") : T("일반", "Normal");
     const wkLine = myRec
-      ? `<div style="line-height:1.35;color:#cbd5e1;">주간 ${boardLabel} <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}</div>`
-      : `<div style="line-height:1.35;color:#94a3b8;">주간 ${boardLabel} 기록 없음 (첫 도전 대기!)</div>`;
+      ? (LANG === "en"
+          ? `<div style="line-height:1.35;color:#cbd5e1;">Weekly ${boardLabel} <b style="color:#7dd3fc;">#${myRank}</b> · ${fmtTime(myRec.time)} · ${myRec.kills} kills · Lv.${myRec.lv}</div>`
+          : `<div style="line-height:1.35;color:#cbd5e1;">주간 ${boardLabel} <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}</div>`)
+      : T(`<div style="line-height:1.35;color:#94a3b8;">주간 ${boardLabel} 기록 없음 (첫 도전 대기!)</div>`, `<div style="line-height:1.35;color:#94a3b8;">No weekly ${boardLabel} record yet (first run awaits!)</div>`);
     el.innerHTML = totalLine + wkLine;
   }
   // Rank delta badges: ▲N (red), ▼N (blue), NEW! (gold) compared to previous local snapshot
@@ -3533,12 +3812,13 @@
   function lootSrcBadge(r) {
     const tag = lootSrcTag(r);
     if (!tag) return "";
+    const tagDisp = lootSrcDisp(tag);
     const st = tag === "보물상자" ? { col: "#fde047", bd: "rgba(250,204,21,0.6)", bg: "rgba(120,53,15,0.55)" }
       : tag === "합성" ? { col: "#6ee7b7", bd: "rgba(52,211,153,0.6)", bg: "rgba(6,78,59,0.55)" }
       : tag === "뽑기" ? { col: "#d8b4fe", bd: "rgba(168,85,247,0.6)", bg: "rgba(59,7,100,0.55)" }
       : tag === "드랍" ? { col: "#e2e8f0", bd: "rgba(148,163,184,0.55)", bg: "rgba(51,65,85,0.6)" }
       : { col: "#cbd5e1", bd: "rgba(148,163,184,0.45)", bg: "rgba(30,41,59,0.6)" };
-    return `<span style="display:inline-block;padding:0 4px;border-radius:5px;border:1px solid ${st.bd};background:${st.bg};color:${st.col};font-size:8px;font-weight:900;line-height:1.5;letter-spacing:-0.02em;white-space:nowrap;vertical-align:middle;">${escHtml(tag)}</span>`;
+    return `<span style="display:inline-block;padding:0 4px;border-radius:5px;border:1px solid ${st.bd};background:${st.bg};color:${st.col};font-size:8px;font-weight:900;line-height:1.5;letter-spacing:-0.02em;white-space:nowrap;vertical-align:middle;">${escHtml(tagDisp)}</span>`;
   }
   function renderRankList(id, rawList) {
     const mode = window._rankMode || "main";
@@ -3561,20 +3841,20 @@
     if (mode === "rp") {
       const pr = (window._puzzleRanks || []).slice().sort((a, b) => (b.stage || 0) - (a.stage || 0) || (a.time || 99999) - (b.time || 99999));
       if (!pr.length) {
-        el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#fde68a;font-weight:800;padding:18px 8px;">🧩 아직 퍼즐 클리어 기록이 없어요!</div>`;
+        el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#fde68a;font-weight:800;padding:18px 8px;">${T("🧩 아직 퍼즐 클리어 기록이 없어요!", "🧩 No puzzle clears yet!")}</div>`;
         return;
       }
       el.innerHTML = pr.slice(0, 50).map((r, i) => {
         const nm = escHtml(r.playerName || "익명");
         const st = Number(r.stage || 0);
         const tm = fmtTime(r.time || 0);
-        return `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm}</span><span class="rank-time" style="color:#fde047;">${st}/${JIGSAW_TOTAL_STAGES}단계</span><span class="rank-kill" style="color:#94a3b8;">${tm}</span></div>`;
+        return `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm}</span><span class="rank-time" style="color:#fde047;">${T(`${st}/${JIGSAW_TOTAL_STAGES}단계`, `Stage ${st}/${JIGSAW_TOTAL_STAGES}`)}</span><span class="rank-kill" style="color:#94a3b8;">${tm}</span></div>`;
       }).join("");
       return;
     }
     if (mode === "loot") {
       const lr = (window._lootRanks || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      if (!lr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 전설+ 득템 기록이 없어요!</div>`; return; }
+      if (!lr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${T("아직 전설+ 득템 기록이 없어요!", "No legendary+ loot yet!")}</div>`; return; }
       const fmtLootTime = (ts) => {
         if (!ts) return "-";
         const dt = new Date(Number(ts));
@@ -3586,19 +3866,21 @@
       };
       el.innerHTML = lr.slice(0, 50).map((r) => {
         const isDia = /💎|다이아/.test(String(r.slotName || ""));
-        const tObj = isDia ? { name: "다이아", color: "#38bdf8" } : ((typeof TU_TIERS !== "undefined" && TU_TIERS[r.tier]) ? TU_TIERS[r.tier] : { name: "전설", color: "#c084fc" });
+        const _tierIdx = (typeof TU_TIERS !== "undefined" && TU_TIERS[r.tier]) ? r.tier : 4;
+        const tCol = isDia ? "#38bdf8" : ((typeof TU_TIERS !== "undefined" && TU_TIERS[_tierIdx]) ? TU_TIERS[_tierIdx].color : "#c084fc");
+        const tName = isDia ? T("다이아", "Diamond") : tuTierDisp(_tierIdx);
         const srcBadge = lootSrcBadge(r);
         return `<div class="rank-row" style="grid-template-columns:auto 1fr auto;gap:6px;">
           <span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;"><span style="color:#94a3b8;font-size:9.5px;font-weight:700;white-space:nowrap;">${fmtLootTime(r.ts)}</span>${srcBadge}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick || "익명")}</span>
-          <span style="color:${tObj.color};font-weight:900;font-size:10.5px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;">[${tObj.name}] ${escHtml(r.slotName || "")}</span>
+          <span style="color:${tCol};font-weight:900;font-size:10.5px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;">[${tName}] ${escHtml(r.slotName || "")}</span>
         </div>`;
       }).join("");
       return;
     }
     if (mode === "gear") {
       const gr = window._gearRanks || [];
-      if (!gr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 착용 장비 랭킹이 없어요!</div>`; return; }
+      if (!gr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${T("아직 착용 장비 랭킹이 없어요!", "No gear ranking yet!")}</div>`; return; }
       const dMap = getRankDeltaMap("gear", gr.slice(0, 50).map(x => (x.nick || "").trim()));
       el.innerHTML = gr.slice(0, 50).map((r, i) => {
         const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
@@ -3607,14 +3889,14 @@
         return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;">
           <span class="rank-num">${med}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(rn || "익명")}${rankDeltaHtml(dMap[rn])}</span>
-          <span style="color:${tObj.color};font-weight:900;font-size:10.5px;">${Number(r.score || 0).toLocaleString()}점</span>
+          <span style="color:${tObj.color};font-weight:900;font-size:10.5px;">${T(`${Number(r.score || 0).toLocaleString()}점`, `${Number(r.score || 0).toLocaleString()} pts`)}</span>
         </div>`;
       }).join("");
       return;
     }
     if (mode === "skin") {
       const mr = window._skinRanks || [];
-      if (!mr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">아직 컬렉션 랭킹이 없어요!</div>`; return; }
+      if (!mr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${T("아직 컬렉션 랭킹이 없어요!", "No collection ranking yet!")}</div>`; return; }
       const dMap = getRankDeltaMap("skin", mr.slice(0, 50).map(x => (x.nick || "").trim()));
       const likesMap = (window._shelterLikes && typeof window._shelterLikes === "object") ? window._shelterLikes : {};
       el.innerHTML = mr.slice(0, 50).map((r, i) => {
@@ -3624,11 +3906,11 @@
         const likeCnt = rn ? Math.max(0, Math.floor(Number(likesMap[safeNickKey(rn)]) || 0)) : 0;
         const likeBadge = likeCnt > 0 ? ` <span style="color:#f472b6;font-size:9px;font-weight:900;white-space:nowrap;">❤️ ${likeCnt}</span>` : "";
         const visitAttr = rn ? ` data-visit-nick="${escHtml(rn)}"` : "";
-        const visitBtn = rn ? `<button type="button" data-visit-nick="${escHtml(rn)}" style="font:inherit;padding:3px 5px;border-radius:6px;border:1px solid rgba(196,181,253,0.65);background:rgba(30,27,75,0.8);color:#ddd6fe;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap;">🏠 구경</button>` : "";
-        return `<div class="rank-row"${visitAttr} style="grid-template-columns:28px 1fr auto auto;gap:4px;align-items:center;cursor:${rn ? "pointer" : "default"};" title="${rn ? escHtml(rn) + "님의 고양이방 구경하기" : ""}">
+        const visitBtn = rn ? `<button type="button" data-visit-nick="${escHtml(rn)}" style="font:inherit;padding:3px 5px;border-radius:6px;border:1px solid rgba(196,181,253,0.65);background:rgba(30,27,75,0.8);color:#ddd6fe;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap;">${T("🏠 구경", "🏠 Visit Room")}</button>` : "";
+        return `<div class="rank-row"${visitAttr} style="grid-template-columns:28px 1fr auto auto;gap:4px;align-items:center;cursor:${rn ? "pointer" : "default"};" title="${rn ? escHtml(rn) + T("님의 고양이방 구경하기", "'s Cat Room") : ""}">
           <span class="rank-num">${med}</span>
           <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(rn || "익명")}${likeBadge}${rankDeltaHtml(dMap[rn])}</span>
-          <span style="color:#f472b6;font-weight:900;font-size:10.5px;text-align:right;line-height:1.2;"><b style="color:#fde68a;font-size:11.5px;">${c.score}점</b> <span style="color:#94a3b8;font-size:8.8px;font-weight:800;">(스킨 ${c.skins} · 냥 ${c.cats} · 용품 ${c.catItems})</span></span>
+          <span style="color:#f472b6;font-weight:900;font-size:10.5px;text-align:right;line-height:1.2;"><b style="color:#fde68a;font-size:11.5px;">${T(`${c.score}점`, `${c.score} pts`)}</b> <span style="color:#94a3b8;font-size:8.8px;font-weight:800;">${T(`(스킨 ${c.skins} · 냥 ${c.cats} · 용품 ${c.catItems})`, `(Skin ${c.skins}·Cat ${c.cats}·Item ${c.catItems})`)}</span></span>
           ${visitBtn}
         </div>`;
       }).join("");
@@ -3666,27 +3948,29 @@
     for (let i = 0; i < total; i++) {
       const r = list[i];
       if (!r) {
-        rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>기록 없음</span><span>-</span><span>-</span><span>-</span></div>`);
+        rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>${T("기록 없음", "No record")}</span><span>-</span><span>-</span><span>-</span></div>`);
       } else {
         const _rawCn = r.charName || "분주한도서관";
-        const cn = escHtml(({ "분주한도서관": "미러 이미지", "권진아": "스톱", "애": "앱솔루트 배리어" })[_rawCn] || _rawCn);
+        const _cnRaw = ({ "분주한도서관": "미러 이미지", "권진아": "스톱", "애": "앱솔루트 배리어" })[_rawCn] || _rawCn;
+        const cn = escHtml(LANG === "en" ? charSigFromRaw(_cnRaw) : _cnRaw);
         const rawPn = (r.playerName || "").trim();
         const isGuest = !rawPn || rawPn === "익명";
         const pn = isGuest ? "Guest" : escHtml(rawPn);
         const bObj = r.bootId ? BOOT_LIST.find(b => b.id === r.bootId) : null;
+        const _bNameDisp = r.bootName ? (() => { const bf = BOOT_LIST.find(x => x.name === r.bootName); return bf ? bootNameDisp(bf) : r.bootName; })() : "";
         const bTag = bObj
-          ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;"><img src="${bObj.img}" alt="" style="width:13px;height:13px;border-radius:3px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${escHtml(bObj.name)}</span>`
-          : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(r.bootName)}</span>` : "");
+          ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;"><img src="${bObj.img}" alt="" style="width:13px;height:13px;border-radius:3px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${escHtml(bootNameDisp(bObj))}</span>`
+          : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(_bNameDisp)}</span>` : "");
         const _tRank = !isGuest ? _rpRankByNick[rawPn] : null;
         const _tInfo = _tRank ? rpTierInfo(_tRank) : null;
         const _tBadge = _tInfo
-          ? `<span style="display:inline-flex;align-items:center;padding:0 4px;margin-right:4px;border-radius:4px;border:1px solid ${_tInfo.col};background:${_tInfo.bg};color:${_tInfo.col};font-size:8.5px;font-weight:900;vertical-align:middle;">${_tInfo.name}</span>`
+          ? `<span style="display:inline-flex;align-items:center;padding:0 4px;margin-right:4px;border-radius:4px;border:1px solid ${_tInfo.col};background:${_tInfo.bg};color:${_tInfo.col};font-size:8.5px;font-weight:900;vertical-align:middle;">${rpTierDisp(_tInfo)}</span>`
           : "";
         const topLine = `<span style="color:${isGuest ? "#94a3b8" : "#f8fafc"};font-weight:${isGuest ? "800" : "900"};">${_tBadge}${pn}${isGuest ? "" : rankDeltaHtml(mainDMap[rawPn])}</span>`;
         // v366: 랭킹 행에서 보스 처치 배지 제거 (정렬은 comparePlayRanks 유지)
         const subLine = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${cn}</span>${bTag}</div>`;
         const rankBadge = `${i + 1}`;
-        rows.push(`<div class="rank-row"><span class="rank-num">${rankBadge}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${r.kills}킬</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
+        rows.push(`<div class="rank-row"><span class="rank-num">${rankBadge}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${T(`${r.kills}킬`, `${r.kills} kills`)}</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
       }
     }
     el.innerHTML = rows.join("");
@@ -3726,21 +4010,21 @@
 
   // Pure Skills (9 total, including 8-tier Turn Undead!)
   const UPGRADES = [
-    { id: "turn_undead", kind: "skill", maxLv: 8, short: "턴언데드", name: "턴 언데드", icon: "턴", desc: () => "등급·이펙트·시속 +10%/단·보스딜 상승" },
-    { id: "enchant_acc", kind: "skill", maxLv: 10, short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: nxt => { const curP = Math.min(100, Math.round(turnChance() * 100)); const nxtP = Math.min(100, Math.round((turnChance() + 0.03) * 100)); return `턴 성공률 +3%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curP}% → ${nxtP}%</span>`; } },
-    { id: "adv_spirit",  kind: "skill", maxLv: 10, short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: nxt => { const curS = Math.round((0.50 / castInterval()) * 100); const nxtS = curS + 10; return `시전 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curS}% → ${nxtS}%</span>`; } },
-    { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: nxt => { const curM = Math.round((moveSpeed() / (119 * GLOBAL_PACE)) * 100); const nxtM = curM + 10; return `이동 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`; } },
-    { id: "immune_harm", kind: "skill", maxLv: 10, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: nxt => { const curD = Math.round(dmgReduce() * 100); const nxtD = Math.min(30, Math.round((dmgReduce() + 0.02) * 100)); return `피격 데미지 -2%/단 · 현재 <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`; } },
-    { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: nxt => { const curB = Math.round(blockChance() * 100); const nxtB = Math.min(40, Math.round((blockChance() + 0.02) * 100)); return `피해 무효 +2%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`; } },
-    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = kingMaxCd(); const nxtC = Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, nxt - 1)) * bootCdr() * eqCdr() * skinCdr())); return nxt <= 1 ? `맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>` : `왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`; } },
-    { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: nxt => { const curR = pickupRadius(); const nxtR = 44 + nxt * 42; return `획득 반경 +42px/단 · 현재 <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`; } },
-    { id: "meditation",  kind: "skill", maxLv: 10, short: "메디테이션",  name: "메디테이션",   icon: "재생", desc: nxt => { const curH = (0.01 + gLv("meditation") * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); return `초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`; } },
-    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return `턴 성공 시 주변 ${mn}~${mx}명 연쇄`; } },
-    { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return `주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`; } },
-    { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => `초당 체력 +${(lv * 0.025).toFixed(3).replace(/0$/, "")} 재생 · 등 뒤 빛의 날개` },
-    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 70 + Math.round(((lv - 1) / 9) * 20); const mySp = 50 + Math.round(((lv - 1) / 9) * 10); return `몹·탄막 ${sp}% · 내 이속 ${mySp}% 슬로우 (수동 해제 불가) · 초당 HP -30% · HP 2 해제 + 쿨 5초`; } },
-    { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => "3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초" },
-    { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => "즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초" },
+    { id: "turn_undead", kind: "skill", maxLv: 8, short: "턴언데드", name: "턴 언데드", icon: "턴", desc: () => T("등급·이펙트·시속 +10%/단·보스딜 상승", "Tier · effect · cast speed +10%/lv · boss dmg up") },
+    { id: "enchant_acc", kind: "skill", maxLv: 10, short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: nxt => { const curP = Math.min(100, Math.round(turnChance() * 100)); const nxtP = Math.min(100, Math.round((turnChance() + 0.03) * 100)); return T(`턴 성공률 +3%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curP}% → ${nxtP}%</span>`, `Turn success +3%/lv · now <span style="color:#fde047;font-weight:900;">${curP}% → ${nxtP}%</span>`); } },
+    { id: "adv_spirit",  kind: "skill", maxLv: 10, short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: nxt => { const curS = Math.round((0.50 / castInterval()) * 100); const nxtS = curS + 10; return T(`시전 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curS}% → ${nxtS}%</span>`, `Cast speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curS}% → ${nxtS}%</span>`); } },
+    { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: nxt => { const curM = Math.round((moveSpeed() / (119 * GLOBAL_PACE)) * 100); const nxtM = curM + 10; return T(`이동 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`, `Move speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`); } },
+    { id: "immune_harm", kind: "skill", maxLv: 10, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: nxt => { const curD = Math.round(dmgReduce() * 100); const nxtD = Math.min(30, Math.round((dmgReduce() + 0.02) * 100)); return T(`피격 데미지 -2%/단 · 현재 <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`, `Damage taken -2%/lv · now <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`); } },
+    { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: nxt => { const curB = Math.round(blockChance() * 100); const nxtB = Math.min(40, Math.round((blockChance() + 0.02) * 100)); return T(`피해 무효 +2%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`, `Damage negate +2%/lv · now <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`); } },
+    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = kingMaxCd(); const nxtC = Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, nxt - 1)) * bootCdr() * eqCdr() * skinCdr())); return nxt <= 1 ? T(`맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Map-wide instant kill unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Turn cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); } },
+    { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: nxt => { const curR = pickupRadius(); const nxtR = 44 + nxt * 42; return T(`획득 반경 +42px/단 · 현재 <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`, `Pickup radius +42px/lv · now <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`); } },
+    { id: "meditation",  kind: "skill", maxLv: 10, short: "메디테이션",  name: "메디테이션",   icon: "재생", desc: nxt => { const curH = (0.01 + gLv("meditation") * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); return T(`초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); } },
+    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`턴 성공 시 주변 ${mn}~${mx}명 연쇄`, `On turn success, chains to ${mn}~${mx} nearby`); } },
+    { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return T(`주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`, `Summons ${cnt} black hole${cnt > 1 ? "s" : ""} (size 1~${ms})`); } },
+    { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => T(`초당 체력 +${(lv * 0.025).toFixed(3).replace(/0$/, "")} 재생 · 등 뒤 빛의 날개`, `HP regen +${(lv * 0.025).toFixed(3).replace(/0$/, "")}/sec · wings of light behind you`) },
+    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 70 + Math.round(((lv - 1) / 9) * 20); const mySp = 50 + Math.round(((lv - 1) / 9) * 10); return T(`몹·탄막 ${sp}% · 내 이속 ${mySp}% 슬로우 (수동 해제 불가) · 초당 HP -30% · HP 2 해제 + 쿨 5초`, `Slows mobs & bullets ${sp}% · your speed ${mySp}% (can't cancel) · HP -30%/sec · ends at 2 HP · 5s CD`); } },
+    { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => T("3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초", "Follows you for 3s · expands 10px→480px + clears bullets · 20s CD") },
+    { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => T("즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초", "Instant 3.6× + long-range push · returns over 5s with +1 HP · 1.5× boss dmg · 60s CD") },
   ];
   const gMaxLv = u => u.maxLv || 5;
 
@@ -5537,18 +5821,9 @@
   function showBootSelectModal() {
     mode = "level";
     sfx.lvup();
-    document.getElementById("lvHeading").textContent = "신발을 선택해 주세요";
+    document.getElementById("lvHeading").textContent = T("신발을 선택해 주세요", "Pick Your Boots");
     const wrap = document.getElementById("choicesWrap");
-    wrap.innerHTML = BOOT_LIST.map(b => `
-      <button class="choice-card skill" type="button" data-boot="${b.id}" style="border-color:${b.col};padding:7px 9px;${b.easter ? "background:linear-gradient(180deg,#3a1717,#1a1014);box-shadow:0 4px 0 rgba(0,0,0,0.45),0 0 12px rgba(248,113,113,0.32);" : ""}">
-        <div class="c-badge" style="width:36px;height:36px;min-width:36px;padding:0;overflow:hidden;border-color:${b.col};background:#0f1422;"><img src="${b.img}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;" /></div>
-        <div class="c-body">
-          <div class="c-title"><span style="color:${b.col};">${b.name}</span><span class="c-lv">${b.tag}</span></div>
-          <div class="c-desc">${b.desc}</div>
-          ${b.easter ? `<div style="font-size:9px;color:#94a3b8;margin-top:3px;line-height:1.25;">${b.note}</div>` : ""}
-        </div>
-      </button>
-    `).join("");
+    wrap.innerHTML = buildBootCardsHtml();
     wrap.querySelectorAll(".choice-card").forEach(btn => {
       btn.addEventListener("click", () => {
         const boot = BOOT_LIST.find(b => b.id === btn.dataset.boot);
@@ -5583,13 +5858,13 @@
     mode = "level";
     sfx.lvup();
     const t = TU_TIERS[0];
-    document.getElementById("lvHeading").textContent = "시작 스킬 습득";
+    document.getElementById("lvHeading").textContent = T("시작 스킬 습득", "Starter Skill");
     const wrap = document.getElementById("choicesWrap");
     wrap.innerHTML = `<button class="choice-card skill" type="button" id="starterTuBtn" style="border-color:${t.color};">
-      <div class="c-badge"><span>스킬</span><span style="font-size:12px;color:${t.color};font-weight:900;">턴</span></div>
+      <div class="c-badge"><span>${T("스킬", "Skill")}</span><span style="font-size:12px;color:${t.color};font-weight:900;">${T("턴", "TU")}</span></div>
       <div class="c-body">
-        <div class="c-title"><span style="color:${t.color};">[${t.name}] 턴 언데드</span><span class="c-lv">필수</span></div>
-        <div class="c-desc">언데드를 성불시키는 기본 주문</div>
+        <div class="c-title"><span style="color:${t.color};">[${tuTierDisp(0)}] ${T("턴 언데드", "Turn Undead")}</span><span class="c-lv">${T("필수", "Required")}</span></div>
+        <div class="c-desc">${T("언데드를 성불시키는 기본 주문", "Basic spell that puts the undead to rest")}</div>
       </div>
     </button>`;
     document.getElementById("starterTuBtn").addEventListener("click", () => {
@@ -5691,7 +5966,7 @@
     if (rg) rg.textContent = `+${runGold.toLocaleString()}G`; // v367: ranked also drops gold (same 1x gold as normal)
     updateRunModeBadge();
     const rtEl = document.getElementById("resTickets");
-    if (rtEl) rtEl.textContent = earnedTickets > 0 ? `+${earnedTickets}장 (보유 ${meta.skinTickets}장)` : `0장 (보유 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))}장)`;
+    if (rtEl) rtEl.textContent = earnedTickets > 0 ? T(`+${earnedTickets}장 (보유 ${meta.skinTickets}장)`, `+${earnedTickets} (owned ${meta.skinTickets})`) : T(`0장 (보유 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))}장)`, `0 (owned ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))})`);
     renderRankList("resRankList", top);
     renderRankList("rankList", top);
     if (typeof clearResumeRun === "function") clearResumeRun();
@@ -5919,14 +6194,14 @@
     });
     pops.push({ ring: true, x: gx, y: gy - 16, r: 10, maxR: 62, life: 0.48, maxLife: 0.48, color: "#fde047" });
     sfx.lvup();
-    showToast("💰 황금 고블린 출현!! (25초)");
+    showToast(T("💰 황금 고블린 출현!! (25초)", "💰 Golden Goblin appeared!! (25s)"));
   }
   function spawnBoss(cfg) {
     const ang = Math.random() * Math.PI * 2;
     const dist = Math.max(VW, VH) * 0.54 + 45;
     if (cfg.final) {
       finalBannerTimer = 3.2;
-      finalBannerText = `최종보스 ${cfg.name} 등장!`;
+      finalBannerText = T(`최종보스 ${cfg.name} 등장!`, `Final Boss ${bossNameDisp(cfg.name)} appears!`);
       shake = Math.max(shake, 22);
       sfx.boss();
     }
@@ -5956,7 +6231,7 @@
       bobOff: 0,
     });
     sfx.boss();
-    showToast(`${cfg.final ? "최종보스" : "미니보스"} [${cfg.name}] 출현!`);
+    showToast(LANG === "en" ? `${cfg.final ? "Final Boss" : "Mini Boss"} [${bossNameDisp(cfg.name)}] appeared!` : `${cfg.final ? "최종보스" : "미니보스"} [${cfg.name}] 출현!`);
   }
 
   const UPGRADE_SVG = {
@@ -6029,17 +6304,17 @@
       }
       picks = pool.slice(0, 4);
     }
-    document.getElementById("lvHeading").textContent = onlySkills ? "스킬북 획득!" : `LEVEL ${lv}!`;
+    document.getElementById("lvHeading").textContent = onlySkills ? T("스킬북 획득!", "Skill Book!") : `LEVEL ${lv}!`;
     const wrap = document.getElementById("choicesWrap");
     const _tierOverview = [
-      { id: "turn_undead", label: "일반·턴", req: 1,  col: "#f8fafc" },
-      { id: "meditation",  label: "고급·메", req: 10, col: "#4ade80" },
-      { id: "chain_turn",  label: "희귀·체", req: 20, col: "#38bdf8" },
-      { id: "black_hole",  label: "영웅·블", req: 30, col: "#f87171" },
-      { id: "angel_wing",  label: "전설·날", req: 40, col: "#c084fc" },
-      { id: "time_slow",   label: "신화·슬", req: 50, col: "#fde047" },
-      { id: "red_sea",     label: "초월·십", req: 60, col: "#f472b6" },
-      { id: "titan",       label: "유일·거", req: 70, col: "#2dd4bf" },
+      { id: "turn_undead", label: T("일반·턴", "Common·TU"), req: 1,  col: "#f8fafc" },
+      { id: "meditation",  label: T("고급·메", "Uncommon·Med"), req: 10, col: "#4ade80" },
+      { id: "chain_turn",  label: T("희귀·체", "Rare·Chain"), req: 20, col: "#38bdf8" },
+      { id: "black_hole",  label: T("영웅·블", "Epic·Void"), req: 30, col: "#f87171" },
+      { id: "angel_wing",  label: T("전설·날", "Legend·Wing"), req: 40, col: "#c084fc" },
+      { id: "time_slow",   label: T("신화·슬", "Mythic·Slow"), req: 50, col: "#fde047" },
+      { id: "red_sea",     label: T("초월·십", "Transcend·Cross"), req: 60, col: "#f472b6" },
+      { id: "titan",       label: T("유일·거", "Unique·Titan"), req: 70, col: "#2dd4bf" },
     ];
     let _ovEl = document.getElementById("tierOverviewBar");
     if (!_ovEl && wrap && wrap.parentElement) {
@@ -6052,7 +6327,7 @@
       _ovEl.innerHTML = _tierOverview.map(t => {
         const curL = gLv(t.id);
         const locked = lv < t.req;
-        const txt = locked ? `Lv.${t.req}` : (curL > 0 ? `Lv.${curL}` : "미습득");
+        const txt = locked ? `Lv.${t.req}` : (curL > 0 ? `Lv.${curL}` : T("미습득", "Locked"));
         return `<div style="border:1px solid ${locked ? "#334155" : t.col};background:${locked ? "rgba(15,23,42,0.72)" : "rgba(19,27,44,0.95)"};border-radius:6px;padding:2px 3px;text-align:center;line-height:1.18;opacity:${locked ? "0.62" : "1"};"><div style="font-size:8.5px;font-weight:900;color:${locked ? "#94a3b8" : t.col};white-space:nowrap;">${t.label}</div><div style="font-size:8.5px;font-weight:800;color:${locked ? "#64748b" : "#f8fafc"};">${txt}</div></div>`;
       }).join("");
     }
@@ -6060,7 +6335,7 @@
       const cur = gLv(u.id);
       const next = cur + 1;
       const mx = gMaxLv(u);
-      let titleHtml = u.name;
+      let titleHtml = LANG === "en" ? upgNameDisp(u) : u.name;
       let lvLabel = cur === 0 ? "NEW → Lv.1" : `Lv.${cur} → Lv.${next}${next === mx ? " (MAX)" : ""}`;
       let extraStyle = "";
       let iconColor = "#f8fafc";
@@ -6086,13 +6361,13 @@
         const curT = TU_TIERS[Math.max(0, cur - 1)];
         const nxtT = TU_TIERS[Math.max(0, Math.min(7, next - 1))];
         iconColor = nxtT.color;
-        titleHtml = `<span style="color:${nxtT.color};">[공격] [${nxtT.name}] 턴 언데드</span>`;
-        lvLabel = `[${curT.name}] → [${nxtT.name}]${next === 8 ? " (MAX)" : ""}`;
+        titleHtml = `<span style="color:${nxtT.color};">${T("[공격]", "[Attack]")} [${tuTierDisp(next - 1)}] ${T("턴 언데드", "Turn Undead")}</span>`;
+        lvLabel = `[${tuTierDisp(cur - 1)}] → [${tuTierDisp(next - 1)}]${next === 8 ? " (MAX)" : ""}`;
         extraStyle = ` style="border-color:${nxtT.color};"`;
       } else {
         const col = sm.col || "#f8fafc";
         iconColor = col;
-        titleHtml = `<span style="color:${col};">[${sm.tag}] ${u.name}</span>`;
+        titleHtml = `<span style="color:${col};">[${skillTagDisp(sm.tag)}] ${LANG === "en" ? upgNameDisp(u) : u.name}</span>`;
         extraStyle = ` style="border-color:${col};"`;
       }
       return `<button class="choice-card ${u.kind}" type="button" data-id="${u.id}"${extraStyle}>
@@ -6543,19 +6818,19 @@
   function showBossRewardModal() {
     mode = "level";
     sfx.lvup();
-    document.getElementById("lvHeading").textContent = "보스 격파! 확정 스펙업";
+    document.getElementById("lvHeading").textContent = T("보스 격파! 확정 스펙업", "Boss Defeated! Guaranteed Upgrade");
     const rewards = [
-      { id: "hp",     name: "최대 체력 +1 & 전체 회복", desc: "최대 하트 증가 및 모든 체력 회복", icon: "♥", col: "#f87171" },
-      { id: "spd",    name: "시전 속도 대폭 상승",      desc: "턴 언데드 시전 속도 영구 대폭 상승", icon: "⚡", col: "#fde047" },
-      { id: "move",   name: "이동 속도 대폭 상승",      desc: "캐릭터 이동 속도 영구 대폭 상승", icon: "👟", col: "#4ade80" },
-      { id: "books3", name: "스킬북 3개 획득",          desc: "스킬 선택창 연속 3회 획득", icon: "📘", col: "#60a5fa" },
+      { id: "hp",     name: T("최대 체력 +1 & 전체 회복", "Max HP +1 & Full Heal"), desc: T("최대 하트 증가 및 모든 체력 회복", "Increase max hearts and heal to full"), icon: "♥", col: "#f87171" },
+      { id: "spd",    name: T("시전 속도 대폭 상승", "Cast Speed Up (Large)"),      desc: T("턴 언데드 시전 속도 영구 대폭 상승", "Permanently boosts Turn Undead cast speed"), icon: "⚡", col: "#fde047" },
+      { id: "move",   name: T("이동 속도 대폭 상승", "Move Speed Up (Large)"),      desc: T("캐릭터 이동 속도 영구 대폭 상승", "Permanently boosts character move speed"), icon: "👟", col: "#4ade80" },
+      { id: "books3", name: T("스킬북 3개 획득", "Gain 3 Skill Books"),          desc: T("스킬 선택창 연속 3회 획득", "3 skill selections in a row"), icon: "📘", col: "#60a5fa" },
     ];
     const wrap = document.getElementById("choicesWrap");
     wrap.innerHTML = rewards.map(r => `
       <button class="choice-card skill" type="button" data-rid="${r.id}" style="border-color:${r.col};">
-        <div class="c-badge"><span>보상</span><span style="font-size:14px;color:${r.col};">${r.icon}</span></div>
+        <div class="c-badge"><span>${T("보상", "Reward")}</span><span style="font-size:14px;color:${r.col};">${r.icon}</span></div>
         <div class="c-body">
-          <div class="c-title"><span style="color:${r.col};">${r.name}</span><span class="c-lv">확정</span></div>
+          <div class="c-title"><span style="color:${r.col};">${r.name}</span><span class="c-lv">${T("확정", "Guaranteed")}</span></div>
           <div class="c-desc">${r.desc}</div>
         </div>
       </button>
@@ -6871,9 +7146,9 @@
     const sIdx = curStageIdx();
     if (sIdx !== lastStageIdx) {
       lastStageIdx = sIdx;
-      showToast(`${STAGES[sIdx].name} 진입!`);
+      showToast(LANG === "en" ? `Entering ${stageNameDisp(sIdx, STAGES[sIdx].name)}!` : `${STAGES[sIdx].name} 진입!`);
     }
-    document.getElementById("timerTxt").textContent = `${curStage().name} · ${fmtTime(elapsed)}`;
+    document.getElementById("timerTxt").textContent = `${stageNameDisp(sIdx, curStage().name)} · ${fmtTime(elapsed)}`;
     document.getElementById("goldNum").textContent = `${runGold.toLocaleString()}`;
     document.getElementById("fragNum").textContent = `${talismanFrags}`;
     document.getElementById("bookNum").textContent = `${pendingSkillBooks}`;
@@ -6893,11 +7168,11 @@
       if (sigSpellCd > 0) {
         sf.disabled = true;
         sf.classList.remove("ready");
-        st.textContent = `${ch.sigIcon} 특수 (${Math.ceil(sigSpellCd)}초)`;
+        st.textContent = T(`${ch.sigIcon} 특수 (${Math.ceil(sigSpellCd)}초)`, `${ch.sigIcon} Special (${Math.ceil(sigSpellCd)}s)`);
       } else {
         sf.disabled = false;
         sf.classList.add("ready");
-        st.textContent = `${ch.sigIcon} 특수`;
+        st.textContent = T(`${ch.sigIcon} 특수`, `${ch.sigIcon} Special`);
       }
     }
     const sa = document.getElementById("sigAutoBtn");
@@ -6910,15 +7185,15 @@
       if (gLv("king_cd") <= 0) {
         kf.disabled = true;
         kf.classList.remove("ready");
-        kt.textContent = "🔒 왕턴";
+        kt.textContent = T("🔒 왕턴", "🔒 King Turn");
       } else if (kingTuCd > 0) {
         kf.disabled = true;
         kf.classList.remove("ready");
-        kt.textContent = `⚡ 왕턴 (${Math.ceil(kingTuCd)}초)`;
+        kt.textContent = T(`⚡ 왕턴 (${Math.ceil(kingTuCd)}초)`, `⚡ King Turn (${Math.ceil(kingTuCd)}s)`);
       } else {
         kf.disabled = false;
         kf.classList.add("ready");
-        kt.textContent = "⚡ 왕턴";
+        kt.textContent = T("⚡ 왕턴", "⚡ King Turn");
       }
     }
     const rsRow = document.getElementById("redSeaRow");
@@ -6928,8 +7203,8 @@
     if (rsRow) rsRow.style.display = gLv("red_sea") > 0 ? "flex" : "none";
     if (rsA) { rsA.classList.toggle("on", autoRedSea); rsA.textContent = autoRedSea ? "AUTO ON" : "AUTO"; }
     if (rsF && rsT && gLv("red_sea") > 0) {
-      if (redSeaCd > 0) { rsF.disabled = true; rsF.classList.remove("ready"); rsT.textContent = `✝️ 홍해 (${Math.ceil(redSeaCd)}초)`; }
-      else { rsF.disabled = false; rsF.classList.add("ready"); rsT.textContent = "✝️ 홍해"; }
+      if (redSeaCd > 0) { rsF.disabled = true; rsF.classList.remove("ready"); rsT.textContent = T(`✝️ 홍해 (${Math.ceil(redSeaCd)}초)`, `✝️ Red Sea (${Math.ceil(redSeaCd)}s)`); }
+      else { rsF.disabled = false; rsF.classList.add("ready"); rsT.textContent = T("✝️ 홍해", "✝️ Red Sea"); }
     }
     const tiRow = document.getElementById("titanRow");
     const tiA = document.getElementById("titanAutoBtn");
@@ -6938,9 +7213,9 @@
     if (tiRow) tiRow.style.display = gLv("titan") > 0 ? "flex" : "none";
     if (tiA) { tiA.classList.toggle("on", autoTitan); tiA.textContent = autoTitan ? "AUTO ON" : "AUTO"; }
     if (tiF && tiT && gLv("titan") > 0) {
-      if (titanTimer > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = `✨ 거신 중 (${Math.ceil(titanTimer)}초)`; }
-      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = `✨ 거신 (${Math.ceil(titanCd)}초)`; }
-      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = "✨ 거신"; }
+      if (titanTimer > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = T(`✨ 거신 중 (${Math.ceil(titanTimer)}초)`, `✨ Titan (${Math.ceil(titanTimer)}s)`); }
+      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = T(`✨ 거신 (${Math.ceil(titanCd)}초)`, `✨ Titan (${Math.ceil(titanCd)}s)`); }
+      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = T("✨ 거신", "✨ Titan"); }
     }
     const _spVis = document.getElementById("speedBtn");
     if (_spVis && mode !== "play" && mode !== "pause") _spVis.style.display = "none";
@@ -6951,11 +7226,11 @@
       const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
       const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
       const bHtml = bObj
-        ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;"><img src="${bObj.img}" alt="" style="width:16px;height:16px;border-radius:4px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${bObj.name}</span>`
+        ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;"><img src="${bObj.img}" alt="" style="width:16px;height:16px;border-radius:4px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${bootNameDisp(bObj)}</span>`
         : "";
-      sb.innerHTML = `${bHtml}<span>턴 <b>${pct(turnChance())}</b></span><span>시속 <b>${castSpdPct}%</b></span><span>이속 <b>${moveSpdPct}%</b></span><span>회피 <b>${pct(evadeChance())}</b></span><span>무효 <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">감뎀 <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>` : ""}`;
+      sb.innerHTML = `${bHtml}<span>${T("턴", "Turn")} <b>${pct(turnChance())}</b></span><span>${T("시속", "Cast")} <b>${castSpdPct}%</b></span><span>${T("이속", "Move")} <b>${moveSpdPct}%</b></span><span>${T("회피", "Evade")} <b>${pct(evadeChance())}</b></span><span>${T("무효", "Block")} <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">${T("감뎀", "DR")} <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>` : ""}`;
     }
-    document.getElementById("killTxt").textContent = `${kills}킬`;
+    document.getElementById("killTxt").textContent = T(`${kills}킬`, `${kills} kills`);
     document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
 
     const _bs = document.getElementById("buildStrip");
@@ -6965,7 +7240,7 @@
     const bb = document.getElementById("bossBar");
     if (activeBoss) {
       bb.classList.add("show");
-      document.getElementById("bossName").textContent = activeBoss.name;
+      document.getElementById("bossName").textContent = bossNameDisp(activeBoss.name);
       document.getElementById("bossHpTxt").textContent = "";
       document.getElementById("bossFill").style.width = `${Math.max(0, activeBoss.hp / activeBoss.maxHp * 100)}%`;
     } else {
@@ -8686,8 +8961,9 @@
   function updateWeatherBadge() {
     const el = document.getElementById("weatherBadge");
     if (!el) return;
-    const w = WEATHERS[runWeather] || WEATHERS.clear;
-    el.textContent = `${w.icon} ${w.name}`;
+    const wid = WEATHERS[runWeather] ? runWeather : "clear";
+    const w = WEATHERS[wid];
+    el.textContent = `${w.icon} ${weatherNameDisp(wid)}`;
     el.style.borderColor = runWeather === "storm" ? "#93c5fd" : runWeather === "snow" ? "#bae6fd" : runWeather === "drizzle" ? "#7dd3fc" : "#94a3b8";
   }
   function setRunWeather(id) {
@@ -10118,9 +10394,9 @@
         ctx.font = `900 ${fs}px "Noto Sans KR", sans-serif`;
         ctx.lineWidth = 6;
         ctx.strokeStyle = "#2a0202";
-        ctx.strokeText(finalBannerText || "최종보스 데빌로드 등장!", VW / 2, VH * 0.505);
+        ctx.strokeText(finalBannerText || T("최종보스 데빌로드 등장!", "Final Boss Devil Lord appears!"), VW / 2, VH * 0.505);
         ctx.fillStyle = "#fde047";
-        ctx.fillText(finalBannerText || "최종보스 데빌로드 등장!", VW / 2, VH * 0.505);
+        ctx.fillText(finalBannerText || T("최종보스 데빌로드 등장!", "Final Boss Devil Lord appears!"), VW / 2, VH * 0.505);
         ctx.restore();
       }
       const mmSize = Math.max(82, Math.min(104, Math.round(VW * 0.24)));
@@ -10573,15 +10849,15 @@
     const isClr = (document.getElementById("resTitle")?.textContent || "").includes("CLEAR");
     const url = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
     const headline = isClr
-      ? `마법사 서바이버 클리어 ${tStr} (Lv.${lvStr} · ${kStr}킬)`
-      : `마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}킬)`;
+      ? T(`마법사 서바이버 클리어 ${tStr} (Lv.${lvStr} · ${kStr}킬)`, `Wizard Survivor CLEAR ${tStr} (Lv.${lvStr} · ${kStr} kills)`)
+      : T(`마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}킬)`, `Wizard Survivor ${tStr} (Lv.${lvStr} · ${kStr} kills)`);
     const shareText = `${headline}\n${url}`;
     const btn = document.getElementById("shareRecordBtn");
     let shared = false;
     let method = "";
     try {
       if (navigator.share) {
-        await navigator.share({ title: "마법사 서바이버", text: shareText });
+        await navigator.share({ title: T("마법사 서바이버", "Wizard Survivor"), text: shareText });
         shared = true;
         method = "share";
       }
@@ -10594,7 +10870,7 @@
         shared = true;
         method = "clipboard";
       } catch (e) {
-        prompt("아래 내용을 복사해서 공유해 주세요!", shareText);
+        prompt(T("아래 내용을 복사해서 공유해 주세요!", "Copy the text below to share!"), shareText);
         return;
       }
     }
@@ -10747,7 +11023,7 @@
         }
       }
       const el = document.getElementById("chatOnlineCnt");
-      if (el) el.textContent = `● ${Math.max(1, cnt)}명`;
+      if (el) el.textContent = T(`● ${Math.max(1, cnt)}명`, `● ${Math.max(1, cnt)} online`);
     } catch (e) {}
   }
   window.addEventListener("pagehide", () => {
@@ -11080,7 +11356,7 @@
   function _catRescueBtnHtml() {
     const n = churuCount();
     const dis = n <= 0;
-    return `<button id="catRescueChuruBtn" type="button" aria-disabled="${dis ? "true" : "false"}" style="flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #a5f3fc;background:linear-gradient(180deg,#0891b2,#155e75);color:#ecfeff;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;${dis ? "opacity:0.45;filter:saturate(0.55);" : ""}">🐟 츄르 주기 (100% 확정 · 보유 ${n}개)</button><button id="catRescueFeedBtn" type="button" style="flex:1.3;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff7ed;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">🍚 사료 주기 (무료)</button><button id="catRescueSkipBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">지나치기</button>`;
+    return `<button id="catRescueChuruBtn" type="button" aria-disabled="${dis ? "true" : "false"}" style="flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #a5f3fc;background:linear-gradient(180deg,#0891b2,#155e75);color:#ecfeff;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;${dis ? "opacity:0.45;filter:saturate(0.55);" : ""}">${T(`🐟 츄르 주기 (100% 확정 · 보유 ${n}개)`, `🐟 Churu (100% · ${n} left)`)}</button><button id="catRescueFeedBtn" type="button" style="flex:1.3;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff7ed;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">${T("🍚 사료 주기 (무료)", "🍚 Feed (Free · 50%)")}</button><button id="catRescueSkipBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">${T("지나치기", "Pass")}</button>`;
   }
   function openCatRescueModal() {
     if (!strayCat) return;
@@ -11095,13 +11371,13 @@
     const nm = document.getElementById("catRescueName"); if (nm) nm.textContent = def.name;
     const ow = document.getElementById("catRescueOwn");
     if (ow) {
-      ow.textContent = owned > 0 ? `보유 중 (×${owned})` : "신규! 처음 만난 냥이";
+      ow.textContent = owned > 0 ? T(`보유 중 (×${owned})`, `Owned (×${owned})`) : T("신규! 처음 만난 냥이", "New! First time");
       ow.style.color = owned > 0 ? "#93c5fd" : "#86efac";
     }
     const msg = document.getElementById("catRescueMsg");
-    if (msg) msg.textContent = "사료를 주면 절반의 확률로 입주해요! 츄르는 100% 확정 구조! (무료)";
+    if (msg) msg.textContent = T("사료를 주면 절반의 확률로 입주해요! 츄르는 100% 확정 구조! (무료)", "Feed has a 50% chance to rescue · Churu is 100% guaranteed! (Free)");
     const gd = document.getElementById("catRescueGold");
-    if (gd) gd.textContent = `💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`;
+    if (gd) gd.textContent = T(`💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`, `💰 Gold: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`);
     const btns = document.getElementById("catRescueBtns");
     if (btns) {
       btns.innerHTML = _catRescueBtnHtml();
@@ -11121,23 +11397,23 @@
     saveMetaLocal();
     pushMetaToCloud();
     const gd = document.getElementById("catRescueGold");
-    if (gd) gd.textContent = `💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`;
+    if (gd) gd.textContent = T(`💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`, `💰 Gold: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`);
     const msg = document.getElementById("catRescueMsg");
     if (ok) {
       const cnt = catCountOf("cat", catRescueCatId);
-      if (msg) msg.innerHTML = `<span style="color:#86efac;">🎉 구조 성공! 임시보호소에 입주했어요!</span> <span style="color:#fde68a;font-size:10.5px;">(${escHtml(def.name)} ×${cnt})</span>`;
+      if (msg) msg.innerHTML = `${T(`<span style="color:#86efac;">🎉 구조 성공! 임시보호소에 입주했어요!</span>`, `<span style="color:#86efac;">🎉 Rescued! Moved into the shelter!</span>`)} <span style="color:#fde68a;font-size:10.5px;">(${escHtml(def.name)} ×${cnt})</span>`;
       try { triggerJuice("bigwin", document.querySelector("#catRescueScreen .ov-card")); } catch (e) {}
       try { sfxCatSuccess(); } catch (e) {}
       texts.push({ x: player.x, y: player.y - 54, txt: `🐱 ${def.name} 구조 성공!`, color: "#f9a8d4", life: 1.6, maxLife: 1.6, size: 16 });
     } else {
-      if (msg) msg.innerHTML = `<span style="color:#fca5a5;">냥이가 배불리 먹고 총총 도망갔어요...</span>`;
+      if (msg) msg.innerHTML = T(`<span style="color:#fca5a5;">냥이가 배불리 먹고 총총 도망갔어요...</span>`, `<span style="color:#fca5a5;">The cat ate and ran away...</span>`);
       try { sfxCatSoftFail(); } catch (e) {}
     }
     const ow = document.getElementById("catRescueOwn");
-    if (ow) { const owned = catCountOf("cat", catRescueCatId); ow.textContent = owned > 0 ? `보유 중 (×${owned})` : "아직 미보유"; ow.style.color = owned > 0 ? "#93c5fd" : "#94a3b8"; }
+    if (ow) { const owned = catCountOf("cat", catRescueCatId); ow.textContent = owned > 0 ? T(`보유 중 (×${owned})`, `Owned (×${owned})`) : T("아직 미보유", "Not owned yet"); ow.style.color = owned > 0 ? "#93c5fd" : "#94a3b8"; }
     const btns = document.getElementById("catRescueBtns");
     if (btns) {
-      btns.innerHTML = `<button id="catRescueDoneBtn" type="button" style="width:100%;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#b45309,#78350f);color:#fef3c7;font-size:12.5px;font-weight:900;cursor:pointer;">계속하기</button>`;
+      btns.innerHTML = `<button id="catRescueDoneBtn" type="button" style="width:100%;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#b45309,#78350f);color:#fef3c7;font-size:12.5px;font-weight:900;cursor:pointer;">${T("계속하기", "Continue")}</button>`;
       document.getElementById("catRescueDoneBtn")?.addEventListener("click", catRescueSkip);
     }
     try { syncHUD(); } catch (e) {}
@@ -12731,7 +13007,7 @@
   function catRescueChuru() {
     if (catRescueBusy) return false;
     if (churuCount() <= 0) {
-      _cfToast("츄르가 없어요! 엽서 짝맞추기로 획득해 보세요!");
+      _cfToast(T("츄르가 없어요! 엽서 짝맞추기로 획득해 보세요!", "No Churu left! Earn some from Card Flip!"));
       try { sfxUiFail(); } catch (e) {}
       return false;
     }
@@ -12743,22 +13019,22 @@
     if (typeof pushMetaToCloud === "function") pushMetaToCloud();
     const cnt = catCountOf("cat", catRescueCatId);
     const gd = _cfEl("catRescueGold");
-    if (gd) gd.textContent = `💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`;
+    if (gd) gd.textContent = T(`💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`, `💰 Gold: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`);
     const msg = _cfEl("catRescueMsg");
-    if (msg) msg.innerHTML = `<span style="color:#86efac;">🎉 츄르 덕분에 100% 구조 성공!</span> <span style="color:#fde68a;font-size:10.5px;">(${escHtml(def.name)} ×${cnt} · 남은 츄르 ${churuCount()}개)</span>`;
+    if (msg) msg.innerHTML = `${T(`<span style="color:#86efac;">🎉 츄르 덕분에 100% 구조 성공!</span>`, `<span style="color:#86efac;">🎉 100% rescued thanks to Churu!</span>`)} <span style="color:#fde68a;font-size:10.5px;">(${escHtml(def.name)} ×${cnt} · ${T(`남은 츄르 ${churuCount()}개`, `${churuCount()} churu left`)})</span>`;
     try { triggerJuice("bigwin", document.querySelector("#catRescueScreen .ov-card")); } catch (e) {}
     try { sfxCatSuccess(); } catch (e) {}
     try { texts.push({ x: player.x, y: player.y - 54, txt: `🐱 ${def.name} 구조 성공!`, color: "#f9a8d4", life: 1.6, maxLife: 1.6, size: 16 }); } catch (e) {}
     const ow = _cfEl("catRescueOwn");
-    if (ow) { ow.textContent = `보유 중 (×${cnt})`; ow.style.color = "#93c5fd"; }
+    if (ow) { ow.textContent = T(`보유 중 (×${cnt})`, `Owned (×${cnt})`); ow.style.color = "#93c5fd"; }
     const btns = _cfEl("catRescueBtns");
     if (btns) {
-      btns.innerHTML = `<button id="catRescueDoneBtn" type="button" style="width:100%;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#b45309,#78350f);color:#fef3c7;font-size:12.5px;font-weight:900;cursor:pointer;">계속하기</button>`;
+      btns.innerHTML = `<button id="catRescueDoneBtn" type="button" style="width:100%;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#b45309,#78350f);color:#fef3c7;font-size:12.5px;font-weight:900;cursor:pointer;">${T("계속하기", "Continue")}</button>`;
       const done = _cfEl("catRescueDoneBtn");
       if (done) done.addEventListener("click", catRescueSkip);
     }
     try { syncHUD(); } catch (e) {}
-    _cfToast("🎉 츄르 덕분에 100% 구조 성공!");
+    _cfToast(T("🎉 츄르 덕분에 100% 구조 성공!", "🎉 100% rescued thanks to Churu!"));
     return true;
   }
   _cfEl("openCardFlipBtn")?.addEventListener("click", openCardFlip);
@@ -12795,6 +13071,8 @@
     setChuru: (n) => { meta.churu = Math.max(0, Math.floor(Number(n) || 0)); saveMetaLocal(); refreshChuruUI(); updateCardFlipHUD(); },
   };
 
+  _bindLangToggle();
+  applyLang();
   requestAnimationFrame(loop);
   if (TEST_CHEST_MODE) {
     setTimeout(() => openTreasureChest(), 180);
