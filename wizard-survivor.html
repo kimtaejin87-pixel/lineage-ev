@@ -1351,13 +1351,13 @@
   #catShelterScreen .cs-room { position: relative; width: 100%; box-sizing: border-box; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(226,185,111,0.55); background: #1b130c; box-shadow: inset 0 0 28px rgba(0,0,0,0.55), 0 6px 18px rgba(0,0,0,0.5); flex: 0 0 auto; }
   #catShelterScreen .cs-room-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; user-select: none; }
   #catShelterItems, #catShelterCats { position: absolute; inset: 0; pointer-events: none; }
-  /* NOTE: mix-blend-mode:lighten blends against the room backdrop only when NO ancestor between the sprite and the room creates a stacking context (no transform/filter/will-change on wrappers) — transforms live on the blended <img> itself. */
+  /* v347: cat/item sprites are alpha-keyed RGBA PNGs (pure #000000 background flood-filled to transparent) — crisp opaque pixel art on the bright wood floor; transforms live on the <img> itself. */
   .cs-item { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; line-height: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .cs-item img { width: 100%; height: auto; display: block; mix-blend-mode: lighten; image-rendering: pixelated; pointer-events: none; }
+  .cs-item img { width: 100%; height: auto; display: block; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(40, 18, 4, 0.35)); }
   .cs-cat { position: absolute; width: 13.5%; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; line-height: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .cs-cat .cs-cat-body { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; }
   .cs-cat .cs-cat-shadow { position: absolute; left: 16%; right: 16%; bottom: 3%; height: 11%; border-radius: 50%; background: rgba(46, 22, 6, 0.34); }
-  .cs-cat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: lighten; image-rendering: pixelated; pointer-events: none; transform-origin: 50% 88%; }
+  .cs-cat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; pointer-events: none; transform-origin: 50% 88%; }
   .cs-cat:active, .cs-item:active { transform: none !important; }
   .cs-heart { position: absolute; pointer-events: none; font-size: 15px; font-weight: 900; color: #ff7eb6; text-shadow: 0 1px 2px rgba(90, 10, 40, 0.8), 0 0 8px rgba(255, 126, 182, 0.7); animation: csHeartUp 0.95s ease-out forwards; z-index: 5; }
   @keyframes csHeartUp { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); } 18% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -48px) scale(1); } }
@@ -1373,8 +1373,8 @@
   .cs-dex-pic { position: relative; width: 100%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
   .cs-dex-grid:not(.items) .cs-dex-pic { height: 44%; }
   .cs-dex-grid.items .cs-dex-pic { height: 64px; }
-  .cs-dex-pic img.sprite { max-width: 92%; max-height: 100%; object-fit: contain; display: block; mix-blend-mode: lighten; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.55)); }
-  .cs-dex-card.locked .cs-dex-pic img.sprite { filter: brightness(0) invert(0.42); opacity: 0.4; }
+  .cs-dex-pic img.sprite { max-width: 92%; max-height: 100%; object-fit: contain; display: block; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.55)); }
+  .cs-dex-card.locked .cs-dex-pic img.sprite { filter: brightness(0) invert(1); opacity: 0.28; }
   .cs-dex-q { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; color: rgba(148, 163, 184, 0.72); text-shadow: 0 1px 0 #0b1220; }
   .cs-dex-cnt { position: absolute; top: 2px; right: 3px; padding: 0 4px; border-radius: 999px; background: rgba(15,23,42,0.92); border: 1px solid rgba(253, 186, 116, 0.7); color: #fed7aa; font-size: 8.6px; font-weight: 900; line-height: 1.45; }
   .cs-dex-sub { max-width: 100%; font-size: 8px; font-weight: 800; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1382,7 +1382,7 @@
   .m-tab-btn.active { border-color: #f59e0b; background: linear-gradient(180deg, #b45309, #78350f); color: #fef3c7; }
   .market-row { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 9px; border: 1px solid rgba(226,185,111,0.28); background: rgba(15,23,42,0.86); text-align: left; }
   .market-row .m-pic { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 8px; background: #0b1220; border: 1px solid rgba(226,185,111,0.3); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .market-row .m-pic img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: lighten; image-rendering: pixelated; }
+  .market-row .m-pic img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
   .market-row .m-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .market-row .m-name { font-size: 11.5px; font-weight: 900; color: #f8f3e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .market-row .m-sub { font-size: 9.5px; font-weight: 700; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1743,7 +1743,7 @@
     <div class="ov-card" style="position:relative;width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px;border-radius:16px;border:1.5px solid rgba(253,186,116,0.75);background:linear-gradient(180deg,#241b14,#0f1420);box-shadow:0 20px 60px rgba(0,0,0,0.85);box-sizing:border-box;text-align:center;">
       <div style="font-size:15px;font-weight:900;color:#fde68a;">🐈 길고양이를 만났어요!</div>
       <div id="catRescuePic" style="width:128px;height:128px;border-radius:14px;background:radial-gradient(circle at 50% 45%, #3a2d1c 0%, #141a28 74%);border:1.5px solid rgba(253,186,116,0.5);display:flex;align-items:center;justify-content:center;overflow:hidden;">
-        <img id="catRescueImg" src="" alt="길고양이" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:lighten;image-rendering:pixelated;display:block;" />
+        <img id="catRescueImg" src="" alt="길고양이" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block;" />
       </div>
       <div id="catRescueName" style="font-size:14px;font-weight:900;color:#fef3c7;">코숏 / 치즈</div>
       <div id="catRescueOwn" style="font-size:10.5px;font-weight:900;color:#86efac;">보유 중</div>
@@ -2380,7 +2380,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 346;
+  const APP_VER = 347;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4179,7 +4179,7 @@
   const eqCdr = () => Math.max(0.5, 1 - eqVal("necklace") / 100);
 
   // === v343: 나의 고양이 임시보호소 · 고양이 분양소 데이터 ===
-  const CAT_ASSET_V = 343;
+  const CAT_ASSET_V = 347;
   const CAT_LIST = [
     { id: 1, name: "코숏 / 치즈" },
     { id: 2, name: "코숏 / 고등어" },
