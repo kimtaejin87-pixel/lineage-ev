@@ -1407,7 +1407,6 @@
   #cardFlipScreen .cf-paw { font-size: 25px; line-height: 1; opacity: 0.46; filter: sepia(0.35) saturate(0.8); text-shadow: 0 1px 2px rgba(0,0,0,0.75); pointer-events: none; }
   #cardFlipScreen .cf-front { transform: rotateY(180deg); background: #0d1424; border: 1.5px solid rgba(226,185,111,0.72); box-shadow: 0 2px 0 rgba(0,0,0,0.45), 0 4px 8px rgba(0,0,0,0.42); }
   #cardFlipScreen .cf-front img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-  #cardFlipScreen .cf-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 2px 3px; font-size: 8.5px; font-weight: 900; line-height: 1.12; letter-spacing: -0.04em; color: #fff8e7; text-align: center; text-shadow: 0 1px 2px #000, 0 0 3px #000; background: linear-gradient(180deg, rgba(5,8,16,0) 0%, rgba(5,8,16,0.78) 34%, rgba(5,8,16,0.95) 100%); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
   #cardFlipScreen .cf-card.matched .cf-front { border-color: #fde047; box-shadow: 0 0 0 2px #fde047, 0 0 14px 4px rgba(253,224,71,0.72); }
   #cardFlipScreen .cf-card.matched .cf-inner { animation: cfMatchedPulse 900ms ease-out 1; }
   #cardFlipScreen .cf-card.cf-lost .cf-front { filter: brightness(0.62) saturate(0.7); }
@@ -1816,7 +1815,7 @@
         <span style="color:#64748b;">·</span>
         <span id="cardFlipPairs" style="color:#86efac;">맞춘 짝: 0 / 10</span>
       </div>
-      <div id="cardFlipHint" style="min-height:14px;font-size:10.5px;font-weight:900;color:#fca5a5;text-align:center;line-height:1.25;letter-spacing:-0.01em;">👀 외워 두세요! 2.0초</div>
+      <div id="cardFlipHint" style="min-height:14px;font-size:10.5px;font-weight:900;color:#fca5a5;text-align:center;line-height:1.25;letter-spacing:-0.01em;">👀 외워 두세요! 3.0초</div>
       <div id="cardFlipGrid" class="cf-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;"></div>
       <div id="cardFlipBanner" style="display:none;width:100%;text-align:center;font-size:12.5px;font-weight:900;color:#fef08a;border:1px solid rgba(253,224,71,0.8);border-radius:9px;padding:5px 6px;line-height:1.3;box-sizing:border-box;"></div>
       <div style="display:flex;gap:6px;width:100%;margin-top:1px;">
@@ -2501,7 +2500,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 367;
+  const APP_VER = 368;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -12417,7 +12416,7 @@
   const CARD_FLIP_ROWS = 5;
   const CARD_FLIP_PAIRS = 10;
   const CARD_FLIP_MAX_ATTEMPTS = 20;
-  const CARD_FLIP_PEEK_MS = 2000;
+  const CARD_FLIP_PEEK_MS = 3000;
   const CARD_FLIP_MISMATCH_MS = 650;
   function churuCount() {
     return Math.max(0, Math.floor(Number(meta && meta.churu) || 0));
@@ -12496,7 +12495,7 @@
       `<button type="button" class="cf-card flipped" data-cf-idx="${idx}" data-cf-key="${escHtml(c.key)}" aria-label="엽서 카드 ${idx + 1}">` +
       `<span class="cf-inner">` +
       `<span class="cf-face cf-back"><span class="cf-paw">🐾</span></span>` +
-      `<span class="cf-face cf-front"><img src="${c.img}" alt="${escHtml(c.name)}" draggable="false" /><span class="cf-name">${escHtml(c.name)}</span></span>` +
+      `<span class="cf-face cf-front"><img src="${c.img}" alt="${escHtml(c.name)}" draggable="false" /></span>` +
       `</span></button>`
     )).join("");
   }
@@ -12514,7 +12513,7 @@
     cardFlip.locked = true;
     cardFlip.resolved = false;
     cardFlip.lastToast = "";
-    // 10장의 수채화 엽서를 미리 불러와 오프닝 2.0초 암기 동안 바로 보여줌
+    // 10장의 수채화 엽서를 미리 불러와 오프닝 3.0초 암기 동안 바로 보여줌
     if (typeof Image !== "undefined") cardFlip.deck.forEach(c => { try { const im = new Image(); im.src = c.img; } catch (e) {} });
     renderCardFlipBoard();
     const banner = _cfEl("cardFlipBanner");
