@@ -2893,7 +2893,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 392;
+  const APP_VER = 393;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -11290,9 +11290,44 @@
     const v = Math.floor(Number(n) || 0);
     return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
-  function tickerKindLabel(kind, lang) {
-    if (_tickerLang(lang) === "en") return kind === "skin" ? "Skin" : (kind === "item" ? "Item" : "Cat");
-    return kind === "skin" ? "스킨" : (kind === "item" ? "용품" : "고양이");
+  // === v393: 거래소·전광판 전용 캐릭터 표기 — 닉네임(분주한도서관/권진아/애) 대신 시그니처 스킬 태그 ===
+  // (내부 cid lib/kwon/ae · /saves · /market 스키마 · 랭킹 플레이어 닉네임은 그대로 둔다)
+  const CHAR_TAG_KO = { lib: "미러이미지", kwon: "스톱", ae: "앱솔루트" };
+  const CHAR_TAG_EN = { lib: "Mirror", kwon: "Stop", ae: "Absolute" };
+  function charTagFromCid(cid, lang) {
+    const id = String(cid == null ? "" : cid).trim().toLowerCase();
+    if (!id) return "";
+    let lg = (lang === "en" || lang === "ko") ? lang : null;
+    if (!lg) { try { lg = (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ko"; } catch (e) { lg = "ko"; } }
+    const map = lg === "en" ? CHAR_TAG_EN : CHAR_TAG_KO;
+    return map[id] || "";
+  }
+  function charTagFromSkinKey(skinKey, lang) {
+    const s = String(skinKey == null ? "" : skinKey);
+    const i = s.indexOf("_");
+    if (i <= 0) return "";
+    return charTagFromCid(s.slice(0, i), lang);
+  }
+  function skinCharTag(obj, lang) {
+    if (!obj || typeof obj !== "object") return "";
+    const byCid = charTagFromCid(obj.cid, lang);
+    if (byCid) return byCid;
+    return charTagFromSkinKey(obj.skinKey, lang);
+  }
+  function tickerKindLabel(kind, lang, listing) {
+    const lg = _tickerLang(lang);
+    if (lg === "en") {
+      if (kind === "skin") {
+        const tag = skinCharTag(listing, "en");
+        return tag ? `Skin·${tag}` : "Skin";
+      }
+      return kind === "item" ? "Item" : "Cat";
+    }
+    if (kind === "skin") {
+      const tag = skinCharTag(listing, "ko");
+      return tag ? `스킨·${tag}` : "스킨";
+    }
+    return kind === "item" ? "용품" : "고양이";
   }
   function tickerShoutText(nick, text) {
     return `🗣️ ${String(nick || "익명")}: ${String(text == null ? "" : text)}`;
@@ -11308,8 +11343,8 @@
     const seller = String(l.seller == null ? "" : l.seller).trim() || "익명";
     const name = String(l.name == null ? "" : l.name);
     const price = tickerComma(l.price);
-    if (_tickerLang(lang) === "en") return `📢 ${seller} is selling [${tickerKindLabel(kind, "en")}] ${name} for ${price}G!`;
-    return `📢 ${seller}님이 [${tickerKindLabel(kind, "ko")}] ${name}을(를) ${price}G에 판매중이에요!`;
+    if (_tickerLang(lang) === "en") return `📢 ${seller} is selling [${tickerKindLabel(kind, "en", l)}] ${name} for ${price}G!`;
+    return `📢 ${seller}님이 [${tickerKindLabel(kind, "ko", l)}] ${name}을(를) ${price}G에 판매중이에요!`;
   }
   function isSafeAdUrl(u) {
     if (typeof u !== "string") return false;
@@ -11377,7 +11412,11 @@
         if (!name) name = kind === "skin" ? "스킨" : (kind === "item" ? "용품" : "고양이");
         const seller = String(v.seller == null ? "" : v.seller).trim() || "익명";
         const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : 0;
-        out.push({ key: k, kind, name, seller, price, ts });
+        // v393: 스킨 태그([스킨·미러이미지]) 표시용 — 원본 스키마는 건드리지 않고 읽기만 한다
+        const skinKey = String(v.skinKey || (v.cid && v.sid ? `${v.cid}_${v.sid}` : "")).trim();
+        let cid = String(v.cid || "").trim();
+        if (!cid && skinKey && skinKey.indexOf("_") > 0) cid = skinKey.slice(0, skinKey.indexOf("_"));
+        out.push({ key: k, kind, name, seller, price, ts, cid, skinKey });
       }
     }
     return out;
@@ -11953,6 +11992,7 @@
     TICKER_SPEED_PX_S, TICKER_GAP, TICKER_FONT, TICKER_PALETTE, TICKER_PREV_SLOTS, tickerPalette, tickerMeasureWidth, tickerEstimateWidth, tickerPassDurForWidth, tickerItemAtOffset, tickerRefreshCurW,
     TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
     tickerComma, tickerKindLabel, tickerShoutText, tickerInquiryText, tickerMarketText, isSafeAdUrl,
+    CHAR_TAG_KO, CHAR_TAG_EN, charTagFromCid, charTagFromSkinKey, skinCharTag,
     tickerNormalizeShouts, tickerCountActiveShouts, tickerNormalizeListings, tickerNormalizeAds,
     tickerPickCheapestMarket, buildTickerQueue, drawTickerCanvas,
     tickerSanitizeInput, tickerKstDate, buildTickerAuditEntry, postTickerShoutAudit, submitTickerShout,
@@ -13327,6 +13367,10 @@
             seller: String(v.seller || ""),
             buyer: String(v.buyer || ""),
             ts: Number(v.ts) || 0,
+            // v393: 완료 거래의 스킨 스킬 태그 표시용 (읽기 전용)
+            cid: String(v.cid || ""),
+            sid: String(v.sid || ""),
+            skinKey: String(v.skinKey || (v.cid && v.sid ? `${v.cid}_${v.sid}` : "")),
           });
         }
       }
@@ -13779,7 +13823,9 @@
           const worn = (meta.equippedSkins && meta.equippedSkins[ch.id] === sk.id) ? " (착용중)" : "";
           const cnt = marketSkinCount(ch.id, sk.id);
           const cntTxt = cnt >= 2 ? ` (×${cnt})` : "";
-          skinOpts.push(`<option value="skin:${ch.id}_${sk.id}">스킨: [${escHtml(ch.name)}] ${escHtml(sk.name)}${cntTxt}${worn}</option>`);
+          // v393: 드롭다운에도 닉네임 대신 시그니처 스킬 태그 — 스킨: [미러이미지] / Skin: [Mirror]
+          const _tagNm = charTagFromCid(ch.id) || charNameDisp(ch);
+          skinOpts.push(`<option value="skin:${ch.id}_${sk.id}">${T("스킨", "Skin")}: [${escHtml(_tagNm)}] ${escHtml(sk.name)}${cntTxt}${worn}</option>`);
         });
       });
     }
@@ -13850,10 +13896,12 @@
         el.innerHTML = logs.slice(0, 50).map((l, i) => {
           const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
           const kTag = l.kind === "skin" ? `<span style="color:#c4b5fd;">👗 스킨</span>` : (l.kind === "item" ? `<span style="color:#6ee7b7;">🧺 용품</span>` : `<span style="color:#fdba74;">🐱 고양이</span>`);
+          const logSkinTag = l.kind === "skin" ? skinCharTag(l, LANG) : "";
+          const logNameHtml = (logSkinTag ? `<span style="color:#c4b5fd;font-weight:900;">[${escHtml(logSkinTag)}]</span> ` : "") + escHtml(l.itemName);
           return `<div class="market-row" style="padding:5px 7px;">
             <span style="flex:0 0 24px;text-align:center;font-size:11.5px;font-weight:900;color:#e2b96f;">${med}</span>
             <div class="m-info">
-              <div class="m-name" style="display:flex;align-items:center;gap:4px;"><span style="color:#fde047;font-size:12px;font-weight:900;white-space:nowrap;">${l.price.toLocaleString()}G</span><span style="color:#475569;">·</span>${kTag}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(l.itemName)}</span></div>
+              <div class="m-name" style="display:flex;align-items:center;gap:4px;"><span style="color:#fde047;font-size:12px;font-weight:900;white-space:nowrap;">${l.price.toLocaleString()}G</span><span style="color:#475569;">·</span>${kTag}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${logNameHtml}</span></div>
               <div class="m-sub">판매자: ${escHtml(l.seller || "익명")} · ${fmtLogTime(l.ts)}</div>
             </div>
           </div>`;
@@ -13871,14 +13919,16 @@
         const myGold = Math.floor(Number(meta.gold) || 0);
         el.innerHTML = arr.slice(0, 80).map(l => {
           const isSkin = l.kind === "skin";
-          const skInfo = isSkin && l.skinKey ? marketSkinFromKey(l.skinKey) : null;
+          const skInfo = isSkin && (l.skinKey || (l.cid && l.sid)) ? marketSkinFromKey(l.skinKey || `${l.cid}_${l.sid}`) : null;
+          const skinTag = isSkin ? (skinCharTag({ cid: (skInfo && skInfo.cid) || l.cid || "", skinKey: l.skinKey || (skInfo && skInfo.skinKey) || "" }, LANG)) : "";
           const img = isSkin
             ? ((skInfo && skInfo.img) || l.img || "")
             : (l.kind === "item" ? catItemSpriteUrl(l.itemId) : catSpriteUrl(l.itemId));
           const mine = me && l.seller === me;
           const kindTag = isSkin
-            ? `<span style="color:#c4b5fd;">👗 스킨</span><span style="color:#cbd5e1;"> [${escHtml((skInfo && skInfo.charName) || l.charName || "")}]</span>`
+            ? `<span style="color:#c4b5fd;">👗 스킨</span>`
             : (l.kind === "item" ? `<span style="color:#6ee7b7;">🧺 용품</span>` : `<span style="color:#fdba74;">🐱 고양이</span>`);
+          const nameHtml = (isSkin && skinTag ? `<span style="color:#c4b5fd;font-weight:900;">[${escHtml(skinTag)}]</span> ` : "") + escHtml(l.name);
           const canPay = myGold >= l.price;
           const btn = mine
             ? `<button type="button" class="m-act" data-mcancel="${escHtml(l.key)}" style="border:1px solid #f87171;background:rgba(127,29,29,0.65);color:#fecaca;">취소</button>`
@@ -13886,7 +13936,7 @@
           return `<div class="market-row" data-mrow="${escHtml(l.key)}">
             <div class="m-pic${isSkin ? " m-pic-skin" : ""}"><img src="${img}" alt="" loading="lazy" draggable="false" /></div>
             <div class="m-info">
-              <div class="m-name">${escHtml(l.name)}</div>
+              <div class="m-name">${nameHtml}</div>
               <div class="m-sub">${kindTag} · <b style="color:#e2e8f0;">${escHtml(l.seller || "익명")}</b>${mine ? ` <span style="color:#fde68a;">(나)</span>` : ""} · ${marketAgo(l.ts)}</div>
             </div>
             <div class="m-price">${l.price.toLocaleString()}G</div>
