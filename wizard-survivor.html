@@ -3015,7 +3015,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 406; // v406: 🎨 자녀 모드 아트웍 3종(시작·노을 낮잠·무지개 승리)·TOP3/동접 숨김·속도 버튼 복원·타이틀 3버튼 한 줄
+  const APP_VER = 407; // v407: 🐾 자녀 모드 스플래시3종 아트웍·중간보스 보상 문구·결과 라벨 수정
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -6540,7 +6540,7 @@
     document.getElementById("resTime").textContent = fmtTime(elapsed);
     document.getElementById("resKills").textContent = kills;
     const _resKillsLbl = document.getElementById("resKillsLbl");
-    if (_resKillsLbl) _resKillsLbl.textContent = isKidsModeActive() ? T("먹은 마리", "Fed") : T("처치 수", "Kills"); // v405: 자녀 모드는 마리
+    if (_resKillsLbl) _resKillsLbl.textContent = isKidsModeActive() ? T("배부른 고양이", "Fed") : T("처치 수", "Kills"); // v407: 자녀 모드 결과 라벨 개편
     meta.gold += runGold;
     const earnedTickets = Math.floor(Math.max(0, elapsed) / 300);
     if (earnedTickets > 0) meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + earnedTickets;
@@ -6563,6 +6563,29 @@
     const clScr = document.getElementById("clearSplash");
     const clImg = document.getElementById("clearSplashImg");
     const resScr = document.getElementById("resultScreen");
+    // v407: 🐾 자녀 모드 — 결과 스플래시 <img> 2종도 고양이동산 아트(gameover=노을 낮잠 · clear=무지개 승리)로 교체 · 일반·랭크는 기존 keyart 복원
+    if (goImg) {
+      if (isKidsModeActive()) {
+        goImg.src = "./assets/ws/kids_art_gameover.jpg?v=406";
+        goImg.alt = T("고양이동산 낮잠", "Cat Hill Nap");
+        goImg.style.objectPosition = "center 26%";
+      } else {
+        goImg.src = "./assets/ws/gameover_keyart.jpg?v=231";
+        goImg.alt = "GAME OVER";
+        goImg.style.objectPosition = "center 40%";
+      }
+    }
+    if (clImg) {
+      if (isKidsModeActive()) {
+        clImg.src = "./assets/ws/kids_art_clear.jpg?v=406";
+        clImg.alt = T("고양이동산 무지개 승리", "Cat Hill Rainbow Win");
+        clImg.style.objectPosition = "center 24%";
+      } else {
+        clImg.src = "./assets/ws/clear_keyart.jpg?v=269";
+        clImg.alt = "CLEAR!";
+        clImg.style.objectPosition = "center 40%";
+      }
+    }
     // v406: 🎨 자녀 모드 결과 화면 배경 — 클리어 = 무지개 승리, 실패 = 노을 낮잠 (일반·랭크는 기존 gameover_keyart 배경 그대로)
     if (resScr && resScr.classList) {
       resScr.classList.remove("kids-result-lose", "kids-result-clear");
@@ -7473,12 +7496,14 @@
   function showBossRewardModal() {
     mode = "level";
     sfx.lvup();
-    document.getElementById("lvHeading").textContent = isKidsModeActive() ? T("보스 격파! 보너스 선택", "Boss Defeated! Pick a Bonus") : T("보스 격파! 확정 스펙업", "Boss Defeated! Guaranteed Upgrade");
+    // v407: 🐾 자녀 모드 중간보스 보상 문구 (제목·4종 카드 이름/설명) — 일반·랭크 문구는 100% 그대로
+    const _bossKids = isKidsModeActive();
+    document.getElementById("lvHeading").textContent = _bossKids ? T("아기 맹수 배불리기 완료! 선물 고르기", "Baby Wildcat Full! Pick a Gift") : T("보스 격파! 확정 스펙업", "Boss Defeated! Guaranteed Upgrade");
     const rewards = [
-      { id: "hp",     name: T("최대 체력 +1 & 전체 회복", "Max HP +1 & Full Heal"), desc: T("최대 하트 증가 및 모든 체력 회복", "Increase max hearts and heal to full"), icon: "♥", col: "#f87171" },
-      { id: "spd",    name: T("시전 속도 대폭 상승", "Cast Speed Up (Large)"),      desc: isKidsModeActive() ? T("츄르투척 속도가 이번 판 동안 대폭 상승", "Boosts Churu throw speed for this run") : T("턴 언데드 시전 속도 영구 대폭 상승", "Permanently boosts Turn Undead cast speed"), icon: "⚡", col: "#fde047" },
-      { id: "move",   name: T("이동 속도 대폭 상승", "Move Speed Up (Large)"),      desc: T("캐릭터 이동 속도 영구 대폭 상승", "Permanently boosts character move speed"), icon: "👟", col: "#4ade80" },
-      { id: "books3", name: T("스킬북 3개 획득", "Gain 3 Skill Books"),          desc: T("스킬 선택창 연속 3회 획득", "3 skill selections in a row"), icon: "📘", col: "#60a5fa" },
+      { id: "hp",     name: _bossKids ? T("하트 +1 & 가득 충전", "Heart +1 & Full Refill") : T("최대 체력 +1 & 전체 회복", "Max HP +1 & Full Heal"), desc: _bossKids ? T("최대 하트가 늘어나고 전부 채워져요!", "Increase max hearts and fill them all!") : T("최대 하트 증가 및 모든 체력 회복", "Increase max hearts and heal to full"), icon: "♥", col: "#f87171" },
+      { id: "spd",    name: _bossKids ? T("츄르투척 더 빠르게!", "Faster Churu Throws!") : T("시전 속도 대폭 상승", "Cast Speed Up (Large)"),      desc: _bossKids ? T("이번 판 동안 츄르를 더 빠르게 팡팡!", "Throw Churu much faster this run!") : T("턴 언데드 시전 속도 영구 대폭 상승", "Permanently boosts Turn Undead cast speed"), icon: "⚡", col: "#fde047" },
+      { id: "move",   name: _bossKids ? T("발걸음 더 가볍게!", "Lighter Footsteps!") : T("이동 속도 대폭 상승", "Move Speed Up (Large)"),      desc: _bossKids ? T("이번 판 동안 더 빠르게 총총!", "Move much faster this run!") : T("캐릭터 이동 속도 영구 대폭 상승", "Permanently boosts character move speed"), icon: "👟", col: "#4ade80" },
+      { id: "books3", name: _bossKids ? T("간식 선물상자 3개!", "3 Treat Gift Boxes!") : T("스킬북 3개 획득", "Gain 3 Skill Books"),          desc: _bossKids ? T("스킬 고르기 창이 연속 3번 열려요!", "3 skill picks in a row!") : T("스킬 선택창 연속 3회 획득", "3 skill selections in a row"), icon: "📘", col: "#60a5fa" },
     ];
     const wrap = document.getElementById("choicesWrap");
     resetChoicesWrap(wrap);
@@ -8004,6 +8029,20 @@
     const bar = document.getElementById("enterLoadingBar");
     const img = document.getElementById("enterLoadingImg");
     if (!scr) { startGame(); return; }
+    // v407: 🐾 자녀 모드 — 시작 스플래시 <img>도 고양이동산 아트(start)로 교체 · 일반·랭크는 던전 keyart 복원
+    if (img) {
+      if (isKidsModeActive()) {
+        img.src = "./assets/ws/kids_art_start.jpg?v=406";
+        img.alt = T("고양이동산으로 출발!", "Heading to Cat Hill!");
+        img.style.objectPosition = "center 42%";
+        // v407: 결과 스플래시 아트 2종도 미리 받아 둬서(같은 ?v=406 캐시) 스플래시가 빈 배경으로 보이지 않게
+        try { ["./assets/ws/kids_art_gameover.jpg?v=406", "./assets/ws/kids_art_clear.jpg?v=406"].forEach(u => { const pre = new Image(); pre.src = u; }); } catch (e) {}
+      } else {
+        img.src = "./assets/ws/loading_keyart.jpg?v=229";
+        img.alt = "던전 진입";
+        img.style.objectPosition = "center 38%";
+      }
+    }
     _enterLoadingActive = true;
     scr.style.display = "flex";
     scr.style.opacity = "0";
@@ -8338,7 +8377,7 @@
       ["회피 확률", `${pct(evadeChance())}`],
       ["피해 무효", `${pct(blockChance())}`],
       [_spKids ? "줄줄이 츄르 확률" : "체인 턴 확률", `${pct(chainChance())}`],
-      [_spKids ? "생존 / 먹은 마리" : "생존 / 처치", _spKids ? `${fmtTime(elapsed)} / ${kills}마리` : `${fmtTime(elapsed)} / ${kills}킬`],
+      [_spKids ? "생존 / 배부른 고양이" : "생존 / 처치", _spKids ? `${fmtTime(elapsed)} / ${kills}마리` : `${fmtTime(elapsed)} / ${kills}킬`],
       _spKids ? ["재화", `스킬북 ${pendingSkillBooks}`] : ["재화", `조각 ${talismanFrags} · 스킬북 ${pendingSkillBooks}`],
     ];
     for (const u of UPGRADES) {
