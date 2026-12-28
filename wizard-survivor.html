@@ -3015,7 +3015,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 408; // v408: 💰 자녀 모드 골드 드랍확률 2배 (5%→10%)
+  const APP_VER = 409; // v409: 🐾 자녀 모드 정식 오픈 (고양이 집사 스킨 착용 시 해금)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3053,9 +3053,9 @@
   const getWeekBoardBase = (board) => { const b = normRankBoard(board); return b === "ranked" ? FB_WEEKLY_RANKED_BASE : b === "kids" ? FB_WEEKLY_KIDS_BASE : FB_WEEKLY_BASE; };
   const getFbRanksUrl = (board) => `${getWeekBoardBase(board || window._rankBoard || "normal")}/${getWeekSundayKey(0)}.json`;
 
-  // === v402: 🐾 자녀 모드 (고양이동산 / Cat Hill Kids Mode) — 3번째 게임 모드 · 관리자 전용 베타 ===
-  // 공개 전환은 KIDS_MODE_ADMIN_ONLY = false 한 줄만 바꾸면 됨 (그때는 고양이 집사 스킨 착용 시 해금)
-  const KIDS_MODE_ADMIN_ONLY = true;
+  // === v402: 🐾 자녀 모드 (고양이동산 / Cat Hill Kids Mode) — 3번째 게임 모드 · v409 정식 오픈 ===
+  // v409: 정식 오픈 — 누구나 버튼·랭킹 탭이 보이고, 고양이 집사 스킨 착용 시 해금
+  const KIDS_MODE_ADMIN_ONLY = false;
   const KIDS_MODE_ADMIN_NICKS = ["요로시쿠"];
   const KIDS_MODE_UNLOCK_TOAST = "고양이 집사 스킨 착용 시 해금됩니다!";
   function isKidsModeAllowed() {
