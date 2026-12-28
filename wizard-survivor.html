@@ -2817,7 +2817,7 @@
 
   // v383: passive button click-count telemetry (Firebase RTDB atomic increment · non-blocking · no reward/UI · silent fail)
   const FB_CLICKS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/metrics/clicks";
-  const BTN_CLICK_KEYS = ["pickle", "youtube", "donate", "coupang", "coupang_boots", "coupang_churu"]; // v405: 쿠팡 츄르 클릭 집계 추가
+  const BTN_CLICK_KEYS = ["pickle", "youtube", "donate", "coupang", "coupang_boots", "coupang_churu", "share_record", "share_shelter"]; // v415: 공유하기 버튼 클릭 즉시 집계
   function trackBtnClick(key) {
     try {
       // v396: allow silent sponsor-ad click keys (`ad_${safeKey}`) through the same non-visible click tracker
@@ -3019,7 +3019,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 414; // v414: ✨ 자녀 모드 경험치 2배
+  const APP_VER = 415; // v415: 📊 공유하기 버튼 클릭 즉시 집계
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -12141,6 +12141,7 @@
     }
   }
   document.getElementById("shareRecordBtn")?.addEventListener("click", async () => {
+    try { trackBtnClick("share_record"); } catch (e) {} // v415: 클릭 즉시 집계
     const tStr = document.getElementById("resTime")?.textContent || "00:00";
     const lvStr = document.getElementById("resLv")?.textContent || String(lv || 1);
     const kStr = document.getElementById("resKills")?.textContent || String(kills || 0);
@@ -15233,7 +15234,7 @@
   document.getElementById("shelterItemDexBtn")?.addEventListener("click", () => { renderCatItemDex(); document.getElementById("catItemDexScreen")?.classList.add("open"); });
   // --- v350: 고양이방 업그레이드 · 내 방 자랑하기 · 방 구경 좋아요 · 컬렉션 랭킹 방 구경 ---
   document.getElementById("shelterUpgradeBtn")?.addEventListener("click", () => { shelterUpgrade(); });
-  document.getElementById("shelterShareBtn")?.addEventListener("click", () => { shareMyShelterRoom(); });
+  document.getElementById("shelterShareBtn")?.addEventListener("click", () => { try { trackBtnClick("share_shelter"); } catch (e) {} shareMyShelterRoom(); }); // v415: 클릭 즉시 집계
   document.getElementById("shelterLikeBtn")?.addEventListener("click", () => { shelterSendLike(); });
   document.querySelectorAll("#rankList, #resRankList").forEach(listEl => {
     listEl.addEventListener("click", (e) => {
