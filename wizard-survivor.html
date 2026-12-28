@@ -2698,7 +2698,7 @@
     </div>
   </div>
 
-  <!-- v391: ⚔️ 일반 게임 시작 전 스펙 요약 모달 (일반 게임 전용) -->
+  <!-- v391: ⚔️ 일반 게임 시작 전 스펙 요약 모달 (v429: 일반·랭크·자녀 3모드 공용) -->
   <div class="overlay" id="preRunSpecModal" style="z-index:93;">
     <div class="title-card" style="position:relative;width:100%;max-width:390px;max-height:84vh;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:16px 14px;text-align:center;">
       <button id="closePreRunSpecBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
@@ -3514,7 +3514,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 428; // v428: ✨ 로비 게임 시작 버튼 3종(일반·랭크·자녀) 반짝임 — 대각선 광택 스위프 + 글로우 펄스
+  const APP_VER = 429; // v429: 📋 시작 전 스펙 안내 모달을 3모드(일반·랭크·자녀) 공용으로 — 랭크=공정 모드 안내 · 자녀=적용 스펙 안내 후 츄르 선택
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -8908,9 +8908,9 @@
     },
   };
 
-  // v391: 일반 게임 클릭 시 시작 전 스펙 요약 모달을 먼저 연다 (게임 시작 → startGameWithLoading / 취소 → 타이틀 유지). 랭크 게임·다시 시작은 그대로 통과
+  // v391: 게임 시작 클릭 시 시작 전 스펙 요약 모달을 먼저 연다 (게임 시작 → startGameWithLoading / 취소 → 타이틀 유지). 다시 시작은 그대로 통과 · v429: 일반·랭크·자녀 3모드 모두 시작 전 스펙 안내
   document.getElementById("startBtn").addEventListener("click", () => { runMode = "normal"; rankedRulesActive = false; selectedChuru = null; openPreRunSpec(); }); // v402: 일반 게임 스펙 요약은 항상 일반 기준으로 표시 · v405: 자녀 츄르 선택 초기화
-  document.getElementById("rankedStartBtn").addEventListener("click", () => { runMode = "ranked"; selectedChuru = null; startGameWithLoading(); });
+  document.getElementById("rankedStartBtn").addEventListener("click", () => { openPreRunSpec("ranked"); }); // v429: 랭크도 시작 전 스펙(공정 모드) 안내 후 시작 — 확인하면 기존 랭크 시작과 동일하게 runMode="ranked" · selectedChuru=null · startGameWithLoading()
   // === v405: 🍢 자녀 모드(고양이동산) 전용 — 츄르 선택 6종 모달 (기존 신발 선택 대체) ===
   function showChuruSelectModal() {
     mode = "level";
@@ -8962,7 +8962,7 @@
     startGameWithLoading();
     return true;
   }
-  // v405: 🐾 자녀 모드 시작 — 관리자(요로시쿠) 전용 베타 · 시작 시 츄르 선택 6종 모달 표시
+  // v405: 🐾 자녀 모드 시작 — 고양이 집사 스킨 착용 시 해금 · v429: 시작 전 스펙 안내 먼저 → 확인 시 unlockKidsBgmGesture() + 츄르 선택 6종 모달 표시
   function startKidsGame() {
     if (!isKidsModeAllowed()) {
       if (!KIDS_MODE_ADMIN_ONLY) showToast(KIDS_MODE_UNLOCK_TOAST);
@@ -8972,8 +8972,7 @@
     rankedRulesActive = false;
     selectedChuru = null; // 새 판: 이전 츄르 선택 초기화
     selectedBoot = null;
-    try { unlockKidsBgmGesture(); } catch (e) {}
-    showChuruSelectModal();
+    openPreRunSpec("kids"); // v429: 자녀 스펙 안내(장비·스킬트리·가호·컬렉션 적용 · 골드 드랍 2배 · 경험치 2배) → 확인 시 confirmPreRunSpec이 츄르 선택으로 연결
     return true;
   }
   document.getElementById("kidsStartBtn")?.addEventListener("click", () => { startKidsGame(); });
@@ -14283,7 +14282,7 @@
   };
   /* v388-devlog:end */
   /* v391-prerun:start */
-  // === v391: ⚔️ 일반 게임 시작 전 스펙 요약 모달 (일반 게임 전용 · 랭크 게임 / 다시 시작은 우회) ===
+  // === v391: ⚔️ 게임 시작 전 스펙 요약 모달 (v429: 일반·랭크·자녀 3모드 공용 · 다시 시작은 그대로 통과) ===
   const PRERUN_SLOT_EN = { staff: "Staff", book: "Spellbook", helm: "Helm", armor: "Armor", gloves: "Gloves", boots: "Boots", gaiters: "Gaiters", ring: "Ring", earring: "Earring", necklace: "Necklace" };
   const PRERUN_STAT_EN = { "턴 성공률": "Turn Chance", "체인 턴": "Chain Turn", "최대 체력": "Max HP", "피해 무시": "Damage Block", "시전 속도": "Cast Speed", "이동 속도": "Move Speed", "회피율": "Evade", "경험치": "EXP Gain", "골드 획득": "Gold Gain", "쿨타임 감소": "Cooldown Reduction" };
   function _prerunEsc(v) {
@@ -14443,18 +14442,56 @@
 
     return eqSec + trSec + blSec + skSec + ctSec;
   }
+  let preRunSpecMode = "normal"; // v429: 시작 전 스펙 안내 모드 — "normal" | "ranked" | "kids"
+  // v429: 랭크(공정 모드) 안내 — 메타 보너스(장비·스킬트리·가호·컬렉션)는 일절 표시하지 않고 '미적용'만 간결하게 보여 준다
+  function buildRankedPreRunSpecHtml() {
+    const dim = "#94a3b8";
+    const rows = [
+      [T("🎒 장비", "🎒 Equipment"), T("미적용", "Not applied")],
+      [T("🌳 스킬트리", "🌳 Skill Tree"), T("미적용", "Not applied")],
+      [T("🔮 가호 4종", "🔮 Blessings"), T("미적용", "Not applied")],
+      [T("👗 스킨 컬렉션", "👗 Skin Collection"), T("미적용", "Not applied")],
+      [T("🐱 고양이 컬렉션", "🐱 Cat Collection"), T("미적용", "Not applied")],
+    ];
+    const body = rows.map(([name, val]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;line-height:1.45;"><span style="color:#e2e8f0;font-weight:900;">${name}</span><span style="color:${dim};font-weight:900;">${val}</span></div>`).join("") +
+      `<div style="margin-top:3px;font-size:10px;line-height:1.45;color:${dim};font-weight:700;">${T("보유 중인 장비·스킬트리·가호·컬렉션은 이번 판에 반영되지 않습니다. 모두 같은 조건에서 겨루는 공정 모드입니다.", "Your gear, skill tree, blessings and collections are not applied to this run. Fair Mode — everyone plays on equal terms.")}</div>`;
+    return _prerunSec(T("🏆 공정 모드", "🏆 Fair Mode"), T("적용 보너스 0", "0 bonuses applied"), body, "rgba(251,191,36,0.55)");
+  }
+  function _preRunSpecMeta(mode) {
+    if (mode === "ranked") {
+      return {
+        title: T("🏆 랭크 게임 시작 전 스펙", "🏆 Ranked Mode · Pre-Run Stats"),
+        sub: T("장비·스킬트리·가호·컬렉션이 적용되지 않습니다 (공정 모드)", "Gear, skill tree, blessings and collections do not apply (Fair Mode)"),
+        body: buildRankedPreRunSpecHtml(),
+      };
+    }
+    if (mode === "kids") {
+      return {
+        title: T("🐾 자녀 모드 시작 전 스펙", "🐾 Kids Mode · Pre-Run Stats"),
+        sub: T("현재 장비·스킬트리·가호·컬렉션 적용 · 골드 드랍 2배 · 경험치 2배", "Gear, skill tree, blessings and collections apply · 2× Gold Drop · 2× EXP"),
+        body: buildPreRunSpecHtml(preRunSpecModel()),
+      };
+    }
+    return {
+      title: T("⚔️ 일반 게임 시작 전 스펙", "⚔️ Normal Mode · Pre-Run Stats"),
+      sub: T("현재 장비·스킬트리·가호·컬렉션이 이번 판에 적용됩니다", "Your gear, skill tree, blessings and collections apply to this run"),
+      body: buildPreRunSpecHtml(preRunSpecModel()),
+    };
+  }
   function renderPreRunSpec() {
     try {
-      _setTxt("preRunSpecTitle", T("⚔️ 일반 게임 시작 전 스펙", "⚔️ Normal Mode · Pre-Run Stats"));
-      _setTxt("preRunSpecSub", T("현재 장비·스킬트리·가호·컬렉션이 이번 판에 적용됩니다", "Your gear, skill tree, blessings and collections apply to this run"));
+      const sp = _preRunSpecMeta(preRunSpecMode);
+      _setTxt("preRunSpecTitle", sp.title);
+      _setTxt("preRunSpecSub", sp.sub);
       _setTxt("preRunStartBtn", T("게임 시작", "Start Game"));
       _setTxt("preRunCancelBtn", T("취소", "Cancel"));
       _setAriaLabel("closePreRunSpecBtn", T("닫기", "Close"));
       const body = document.getElementById("preRunSpecBody");
-      if (body) body.innerHTML = buildPreRunSpecHtml(preRunSpecModel());
+      if (body) body.innerHTML = sp.body;
     } catch (e) {}
   }
-  function openPreRunSpec() {
+  function openPreRunSpec(mode) {
+    preRunSpecMode = (mode === "ranked" || mode === "kids") ? mode : "normal"; // v429: 인자 없으면 기존처럼 일반
     renderPreRunSpec();
     const scr = document.getElementById("preRunSpecModal");
     if (scr && scr.classList) scr.classList.add("open");
@@ -14463,8 +14500,30 @@
     const scr = document.getElementById("preRunSpecModal");
     if (scr && scr.classList) scr.classList.remove("open");
   }
-  function confirmPreRunSpec() {
+  function cancelPreRunSpec() {
+    const _m = preRunSpecMode;
     closePreRunSpec();
+    preRunSpecMode = "normal";
+    // v429: 자녀 모드는 startKidsGame에서 runMode="kids"를 미리 세팅하므로, 취소·X·배경 닫기 시 일반 상태로 원복
+    if (_m === "kids") { runMode = "normal"; rankedRulesActive = false; selectedChuru = null; selectedBoot = null; }
+  }
+  function confirmPreRunSpec() {
+    const _m = preRunSpecMode;
+    closePreRunSpec();
+    preRunSpecMode = "normal";
+    if (_m === "ranked") {
+      // v429: 기존 랭크 시작 핸들러와 100% 동일 (runMode="ranked" → startGame에서 rankedRulesActive=true · 1.5× 고정)
+      runMode = "ranked";
+      selectedChuru = null;
+      if (typeof startGameWithLoading === "function") startGameWithLoading();
+      return;
+    }
+    if (_m === "kids") {
+      // v429: 자녀 모드 — startKidsGame에서 세팅한 runMode="kids"·selectedChuru=null 그대로, BGM 언락 후 기존 츄르 선택 모달
+      try { if (typeof unlockKidsBgmGesture === "function") unlockKidsBgmGesture(); } catch (e) {}
+      if (typeof showChuruSelectModal === "function") showChuruSelectModal();
+      return;
+    }
     runMode = "normal";
     rankedRulesActive = false;
     selectedChuru = null; // v405: 자녀 츄르 선택 초기화
@@ -14473,13 +14532,13 @@
   function applyPreRunSpecLang() {
     renderPreRunSpec();
   }
-  document.getElementById("closePreRunSpecBtn")?.addEventListener("click", () => { closePreRunSpec(); });
-  document.getElementById("preRunCancelBtn")?.addEventListener("click", () => { closePreRunSpec(); });
+  document.getElementById("closePreRunSpecBtn")?.addEventListener("click", () => { cancelPreRunSpec(); });
+  document.getElementById("preRunCancelBtn")?.addEventListener("click", () => { cancelPreRunSpec(); });
   document.getElementById("preRunStartBtn")?.addEventListener("click", () => { confirmPreRunSpec(); });
-  document.getElementById("preRunSpecModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("preRunSpecModal")) closePreRunSpec(); });
+  document.getElementById("preRunSpecModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("preRunSpecModal")) cancelPreRunSpec(); });
   window.__ws391 = {
     preRunEquipModel, preRunTreeModel, preRunBlessModel, preRunSkinModel, preRunCatModel, preRunSpecModel,
-    buildPreRunSpecHtml, renderPreRunSpec, openPreRunSpec, closePreRunSpec, confirmPreRunSpec, applyPreRunSpecLang,
+    buildPreRunSpecHtml, buildRankedPreRunSpecHtml, renderPreRunSpec, openPreRunSpec, closePreRunSpec, cancelPreRunSpec, confirmPreRunSpec, applyPreRunSpecLang,
   };
   /* v391-prerun:end */
 
