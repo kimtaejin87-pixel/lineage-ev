@@ -215,7 +215,7 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s;
-    z-index: 6;
+    z-index: 130;
   }
   .alert-toast.show { opacity: 1; }
 
@@ -3015,7 +3015,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 409; // v409: 🐾 자녀 모드 정식 오픈 (고양이 집사 스킨 착용 시 해금)
+  const APP_VER = 410; // v410: 🔔 토스트 z-index 130 (타이틀·모달 위로 표시)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
