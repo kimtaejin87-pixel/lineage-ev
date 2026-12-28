@@ -3153,7 +3153,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 421; // v421: 🏎️ 제로백측정 1왕복 1회 제한(바늘이 끝에 닿아 꺾일 때만 발바닥 탭 1회 허용 · 연타 익스플로잇 차단) + 잠금 시각 상태(.zb-locked)
+  const APP_VER = 422; // v422: 🏎️ 제로백측정 확성기권 하루 3장 제한(KST 자정 초기화) + 바늘 속도 비례 가속(0.70 + 1.30×(km/h/100))
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5399,7 +5399,7 @@
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
-  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, zerobackBestMs: 0 }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록)
+  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0 }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST)
   // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
   let runMode = "normal"; // "normal" | "ranked" | "kids" (v402: 🐾 자녀 모드 = 고양이동산)
   let rankedRulesActive = false;
@@ -5546,6 +5546,8 @@
           shelterLv: Math.max(1, Math.min(5, Math.floor(Number(raw.shelterLv) || 1))),
           churu: Math.max(0, Math.floor(Number(raw.churu) || 0)),
           shoutTickets: Math.max(0, Math.floor(Number(raw.shoutTickets) || 0)),
+          shoutDailyDate: typeof raw.shoutDailyDate === "string" ? raw.shoutDailyDate : "", // v422: 확성기권 일일 획득 카운터(KST YYYY-MM-DD)
+          shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(raw.shoutDailyCount) || 0))),
           zerobackBestMs: Math.max(0, Math.round(Number(raw.zerobackBestMs) || 0)),
         };
       }
@@ -5804,7 +5806,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -5877,6 +5879,8 @@
         shelterLv: Math.max(1, Math.min(5, Math.floor(Number(data.shelterLv) || 1))),
         churu: Math.max(0, Math.floor(Number(data.churu) || 0)),
         shoutTickets: Math.max(0, Math.floor(Number(data.shoutTickets) || 0)),
+        shoutDailyDate: typeof data.shoutDailyDate === "string" ? data.shoutDailyDate : "", // v422: 확성기권 일일 획득 카운터(KST YYYY-MM-DD)
+        shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(data.shoutDailyCount) || 0))),
         zerobackBestMs: Math.max(0, Math.round(Number(data.zerobackBestMs) || 0)),
         ...(data.godHp ? { godHp: true } : {}),
       };
@@ -16014,10 +16018,11 @@
     { id: "ok",      label: "OK",      a: 0.6602, b: 0.8769, min: 2,  max: 5 },
     { id: "bad",     label: "BAD",     a: 0.8769, b: 1.0000, min: 0,  max: 0 },
   ];
-  // 바늘 왕복 속도(트랙 폭/초): 0 km/h → 0.48 · 100 km/h → 0.78 (속도가 오를수록 살짝 빨라짐 · 10~15초 완주 목표)
-  const ZB_NEEDLE_BASE = 0.48;
-  const ZB_NEEDLE_RAMP = 0.30;
-  const ZB_PRESS_CD_MS = 160;
+  // v422: 바늘 왕복 속도(트랙 폭/초) = 0.70 + 1.30×(km/h/100) — 속도만큼 점점 빨라짐 (0 km/h ≈ 1.43초/스윕 · 50 km/h ≈ 0.74초 · 100 km/h ≈ 0.50초)
+  const ZB_NEEDLE_BASE = 0.70;
+  const ZB_NEEDLE_RAMP = 1.30;
+  const ZB_PRESS_CD_MS = 80; // v422: 0.50초 만판 스윕에서도 꺾임 직후 탭이 먹히지 않게 160→80ms (1회 제한은 pressedThisSweep이 담당)
+  const ZB_SHOUT_DAILY_MAX = 3; // v422: 확성기권 하루 최대 3장 (Asia/Seoul 자정 초기화)
   const ZB_HYPE_ROLL = 23;
   const ZB_MAX_SPEED = 100.0;
   // v420: 실시간 연속 가속 — 버튼을 누르지 않아도 기본 가속(+2.5 km/h/s)이 계속 올라가고(감속 없음),
@@ -16125,9 +16130,27 @@
   function zbShoutTicketCount() {
     return (typeof meta === "object" && meta) ? Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)) : 0;
   }
+  // v422: Asia/Seoul(KST, UTC+9) 기준 YYYY-MM-DD — 플레이어 브라우저 시간대와 무관하게 UTC+9 오프셋으로 계산
+  function zbKstDateStr(ms) {
+    const t = (typeof ms === "number" && isFinite(ms)) ? ms : Date.now();
+    const k = new Date(t + 9 * 3600 * 1000);
+    const y = k.getUTCFullYear();
+    const mo = String(k.getUTCMonth() + 1).padStart(2, "0");
+    const da = String(k.getUTCDate()).padStart(2, "0");
+    return `${y}-${mo}-${da}`;
+  }
   let zbTestNoCloud = false; // verification hook 전용 — 실제 플레이·저장에는 영향 없음
-  function zbAwardShoutTicket() {
-    meta.shoutTickets = zbShoutTicketCount() + 1;
+  // v422: 확성기권 하루 3장 제한 — KST 날짜가 바뀌면 카운터 초기화, 3장 도달 후에는 지급하지 않고 티켓 수 유지
+  function zbAwardShoutTicket(nowMs) {
+    const todayKst = zbKstDateStr(nowMs);
+    if (meta.shoutDailyDate !== todayKst) { meta.shoutDailyDate = todayKst; meta.shoutDailyCount = 0; }
+    const dayCount = Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0));
+    if (dayCount < ZB_SHOUT_DAILY_MAX) {
+      meta.shoutDailyCount = dayCount + 1;
+      meta.shoutTickets = zbShoutTicketCount() + 1;
+    } else {
+      meta.shoutDailyCount = ZB_SHOUT_DAILY_MAX;
+    }
     saveMetaLocal();
     if (!zbTestNoCloud) { try { if (typeof pushMetaToCloud === "function") pushMetaToCloud(); } catch (e) {} }
     return meta.shoutTickets;
@@ -16671,7 +16694,10 @@
     const prevBest = Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0));
     const isPB = !prevBest || ms < prevBest;
     if (isPB) meta.zerobackBestMs = ms;
+    const beforeTickets = zbShoutTicketCount();
     const tickets = zbAwardShoutTicket();
+    const awardedToday = tickets > beforeTickets; // v422: 하루 3장 제한으로 이번 완주에서 지급됐는지
+    const todayCount = Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0));
     zb.lastClearMs = ms; zb.lastWasPB = isPB;
     const cid = Math.max(1, Math.min(24, Math.floor(Number(catId) || 1)));
     const catDef = (typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid] : null;
@@ -16685,7 +16711,9 @@
       fs.textContent = `🐱 ${catName} · ${pbTxt}`;
     }
     const rw = zbEl("zbReward");
-    if (rw) rw.textContent = T(`📢 확성기권 +1 (보유 ${tickets}장)`, `📢 Megaphone Ticket +1 (${tickets} owned)`);
+    if (rw) rw.textContent = awardedToday
+      ? T(`📢 확성기권 +1 (오늘 ${todayCount}/${ZB_SHOUT_DAILY_MAX} · 보유 ${tickets}장)`, `📢 Megaphone +1 (Today ${todayCount}/${ZB_SHOUT_DAILY_MAX} · Own ${tickets})`)
+      : T(`📢 오늘 확성기권 획득 완료 (${ZB_SHOUT_DAILY_MAX}/${ZB_SHOUT_DAILY_MAX}) · 내일 초기화`, `📢 Daily megaphone limit reached (${ZB_SHOUT_DAILY_MAX}/${ZB_SHOUT_DAILY_MAX}) · Resets tomorrow`);
     if (typeof syncMetaUI === "function") { try { syncMetaUI(); } catch (e) {} }
     if (typeof updateTickerShoutTicketUI === "function") { try { updateTickerShoutTicketUI(); } catch (e) {} }
     window._zerobackRankResult = null;
@@ -16897,13 +16925,13 @@
     ZEROBACK_ADMIN_ONLY, ZEROBACK_ADMIN_NICKS, isZerobackAdmin, refreshZerobackAccessUI,
     ZB_LED_UPPER, ZB_LED_LOWER, ZB_HOLE, ZB_TRACK, ZB_PAW, ZB_ZONES, ZB_NEEDLE_BASE, ZB_NEEDLE_RAMP, ZB_PRESS_CD_MS, ZB_HYPE_ROLL, ZB_MAX_SPEED, ZB_PASSIVE_ACCEL, ZB_BURST_DUR,
     ZB_RANKS_URL, ZB_CARD_RANKS_URL, ZB_CAT_URL, ZB_SEG_MAP,
-    zbZoneAt, zbRollGain, zbJudge, zbNeedleSpeedAt, zbStepNeedle, zbStepSpeed, zbFormatSpeed, zbFormatTimer, zbFormatSec, zbRankTimeMs, zbSortRanks, zbSortCardRanks, zbOwnedCats, zbShoutTicketCount, zbAwardShoutTicket, zbSubmitRank, submitCardFlipRank, zbRenderMiniRank,
+    zbZoneAt, zbRollGain, zbJudge, zbNeedleSpeedAt, zbStepNeedle, zbStepSpeed, zbFormatSpeed, zbFormatTimer, zbFormatSec, zbRankTimeMs, zbSortRanks, zbSortCardRanks, zbOwnedCats, zbShoutTicketCount, zbAwardShoutTicket, zbKstDateStr, ZB_SHOUT_DAILY_MAX, zbSubmitRank, submitCardFlipRank, zbRenderMiniRank,
     zbStartCountdown, zerobackPress, zbFinishRun, zbHandleClear, openZeroback, closeZeroback, zbOpenRankFromFinish, zbRenderPicker, layoutZeroback, zbRenderLed, zbDrawGauge, zbApplyStaticTexts, zbSetLocked,
     submitTickerShoutWithTicket, updateTickerShoutTicketUI,
     setTestNoCloud: (on) => { zbTestNoCloud = !!on; return zbTestNoCloud; },
     setCatForTest: (id) => { zb.catId = Math.max(1, Math.min(24, Math.floor(Number(id) || 1))); return zb.catId; },
     setShoutTicketsForTest: (n) => { meta.shoutTickets = Math.max(0, Math.floor(Number(n) || 0)); saveMetaLocal(); try { updateTickerShoutTicketUI(); } catch (e) {} return meta.shoutTickets; },
-    getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, pressedThisSweep: zb.pressedThisSweep, burstPool: zb.burstPool, burstRate: zb.burstRate, burstLeft: zb.burstLeft, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null }),
+    getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, pressedThisSweep: zb.pressedThisSweep, burstPool: zb.burstPool, burstRate: zb.burstRate, burstLeft: zb.burstLeft, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0)), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null }),
   };
   _bindLangToggle();
   applyLang();
