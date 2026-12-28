@@ -3840,6 +3840,8 @@
     w.style.flexDirection = "column";
     w.style.gridTemplateColumns = "";
     w.style.gap = "9px";
+    // v405: 츄르 선택 모달이 바꾼 부제목을 기본값으로 되돌림 (일반 신발 선택 등 다른 모달에 잔류 방지)
+    _setTxt("lvSubTxt", T("강화 1개를 골라 주세요", "Choose 1 upgrade"));
   }
 
   window._rankMode = "main";
@@ -8106,10 +8108,10 @@
     mode = "level";
     try { sfx.lvup(); } catch (e) {}
     _setTxt("lvHeading", T("🍢 츄르를 골라 주세요!", "🍢 Pick Your Churu!"));
-    _setTxt("lvSubTxt", T("고양이들이 제일 좋아하는 간식을 골라 봐요", "Choose your cat's favorite treat"));
     const wrap = document.getElementById("choicesWrap");
     if (wrap) {
       resetChoicesWrap(wrap);
+      _setTxt("lvSubTxt", T("고양이들이 제일 좋아하는 간식을 골라 봐요", "Choose your cat's favorite treat"));
       if (wrap.classList) wrap.classList.add("churu-grid");
       wrap.style.display = "grid";
       wrap.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
