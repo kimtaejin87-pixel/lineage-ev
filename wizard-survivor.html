@@ -1799,16 +1799,10 @@
   #titleScreen #modeRow #rankedStartBtn { background: linear-gradient(180deg, #fde68a 0%, #f59e0b 55%, #b45309 100%) !important; border-color: #fef3c7 !important; color: #1e1304 !important; }
   #titleScreen #modeRow #kidsStartBtn { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%) !important; border-color: #fbcfe8 !important; color: #ffffff !important; }
   #titleScreen #modeRow .play-btn:active { transform: translateY(1px); }
-  /* === v430: ✨ 게임 시작 버튼 3종(일반·랭크·자녀) 동시 강렬 반짝임 — 3버튼 완전 동기화(딜레이 0s) · 대각선 광택 스위프(::after) + 강한 외곽 글로우/브라이트니스 펄스 === */
+  /* === v432: ✨ 게임 시작 버튼 3종(일반·랭크·자녀) 동시 대각선 유리 광택 스위프(::after)만 유지 — 3버튼 완전 동기화(딜레이 0s) · 외곽 글로우/브라이트니스 펄스 제거 === */
   #titleScreen #modeRow .play-btn {
     position: relative; overflow: hidden;
-    --mb-glow: 16, 185, 129;
-    animation: modeBtnGlow 2.2s ease-in-out infinite;
-    animation-delay: 0s;
   }
-  #titleScreen #modeRow #startBtn { --mb-glow: 16, 185, 129; }       /* 에메랄드 */
-  #titleScreen #modeRow #rankedStartBtn { --mb-glow: 251, 191, 36; } /* 골드 */
-  #titleScreen #modeRow #kidsStartBtn { --mb-glow: 244, 114, 182; }  /* 핑크 */
   #titleScreen #modeRow .play-btn::after {
     content: ""; position: absolute; top: -60%; left: 0; width: 46%; height: 220%;
     background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,250,214,0.34) 24%, rgba(255,255,255,0.85) 50%, rgba(255,250,214,0.34) 76%, rgba(255,255,255,0) 100%);
@@ -1819,20 +1813,8 @@
     0%, 46% { transform: translateX(-260%) skewX(-22deg); }
     84%, 100% { transform: translateX(430%) skewX(-22deg); }
   }
-  @keyframes modeBtnGlow {
-    0%, 36%, 100% {
-      box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 0 10px 1px rgba(var(--mb-glow), 0.34), 0 0 0 0 rgba(var(--mb-glow), 0);
-      filter: brightness(1);
-    }
-    64% {
-      box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 0 18px 4px rgba(var(--mb-glow), 0.88), 0 0 38px 10px rgba(var(--mb-glow), 0.58), 0 0 56px 14px rgba(var(--mb-glow), 0.32), inset 0 0 16px rgba(255,255,255,0.45);
-      filter: brightness(1.12);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    #titleScreen #modeRow .play-btn, #titleScreen #modeRow .play-btn::after { animation: none !important; }
-    #titleScreen #modeRow .play-btn { filter: none !important; }
-    #titleScreen #modeRow .play-btn::after { opacity: 0; }
+    #titleScreen #modeRow .play-btn::after { animation: none !important; opacity: 0; }
   }
   /* minigames row */
   #titleScreen #titlePostcardRow { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; width: 100%; margin: 0 !important; flex-shrink: 0; }
@@ -3523,7 +3505,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 431; // v431: 🔉 타이틀 BGM 볼륨 0.08 + 첫 게이트(#loginGateScreen)에서만 재생 · 로비 진입 시 페이드아웃 정지
+  const APP_VER = 432; // v432: ✨ 시작 버튼 3종 유리 광택 스위프만 유지(외곽 글로우 펄스 제거)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
