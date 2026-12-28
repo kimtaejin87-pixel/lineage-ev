@@ -1560,6 +1560,74 @@
   #modeRow.mode-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; align-items: stretch; }
   #modeRow.mode-row-3 .play-btn { min-width: 0 !important; max-width: none; padding: 11px 2px !important; font-size: 13px !important; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+  /* === v418: 🏎️ 제로백측정 (Cat Wheel 0→100 km/h · 올림픽 미니게임) === */
+  #zerobackScreen { padding: 0 !important; background: #05070d; overflow: hidden; }
+  #zerobackScreen > * { margin: 0 !important; }
+  #zbStage { position: absolute; inset: 0; overflow: hidden; background: #0a1020; }
+  #zbBg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; pointer-events: none; user-select: none; }
+  #zbStage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,10,22,0.34) 0%, rgba(5,10,22,0) 17%, rgba(5,10,22,0) 70%, rgba(5,10,22,0.42) 100%); pointer-events: none; z-index: 2; }
+  #zbTopBar { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
+  #zbTitleChip { pointer-events: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 10px; border: 1.5px solid #fca5a5; background: linear-gradient(180deg, rgba(69,10,10,0.92), rgba(15,23,42,0.92)); color: #fee2e2; font-size: 12.5px; font-weight: 900; letter-spacing: -0.01em; box-shadow: 0 2px 10px rgba(0,0,0,0.55); white-space: nowrap; }
+  #zbTitleChip small { font-size: 9.5px; color: #fecaca; font-weight: 800; opacity: 0.92; }
+  #zbCloseBtn { pointer-events: auto; width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.28); background: rgba(15,23,42,0.92); color: #f8fafc; font-size: 16px; font-weight: 900; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.55); }
+  #zbWheelWrap { position: absolute; z-index: 10; pointer-events: none; }
+  #zbWheelImg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  #zbLed { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #zbCatRun { position: absolute; background-repeat: no-repeat; background-size: 200% 100%; background-position: 0% 100%; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.35)); animation: zbCatSteps 0.3s steps(1, end) infinite; animation-play-state: paused; }
+  @keyframes zbCatSteps { 0%, 49.99% { background-position: 0% 100%; } 50%, 100% { background-position: 100% 100%; } }
+  #zbRefImg { position: absolute; z-index: 12; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45)); transform-origin: 50% 100%; }
+  #zbRefImg.zb-fire { animation: zbRefFire 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+  @keyframes zbRefFire { 0% { transform: translateY(0) scale(1.16); } 60% { transform: translateY(-3px) scale(0.98); } 100% { transform: translateY(0) scale(1); } }
+  #zbFeedback { position: absolute; z-index: 20; left: 50%; top: 44%; transform: translate(-50%, -50%); width: 96%; text-align: center; pointer-events: none; font-weight: 900; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,0.9), 0 0 14px rgba(0,0,0,0.8); opacity: 0; white-space: nowrap; }
+  #zbFeedback.zb-fb-show { animation: zbFbPop 0.72s cubic-bezier(0.18, 1.35, 0.4, 1) both; }
+  #zbFeedback.zb-fb-hype { animation: zbFbHype 0.92s cubic-bezier(0.18, 1.6, 0.4, 1) both; }
+  @keyframes zbFbPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); } 18% { opacity: 1; transform: translate(-50%, -58%) scale(1.12); } 55% { opacity: 1; transform: translate(-50%, -70%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -92%) scale(0.94); } }
+  @keyframes zbFbHype { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-4deg); } 16% { opacity: 1; transform: translate(-50%, -60%) scale(1.32) rotate(2deg); } 48% { opacity: 1; transform: translate(-50%, -72%) scale(1.04) rotate(-1deg); } 100% { opacity: 0; transform: translate(-50%, -98%) scale(0.9); } }
+  #zbGaugeWrap { position: absolute; z-index: 15; touch-action: none; cursor: pointer; }
+  #zbGaugeImg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; transition: transform 70ms ease-out, filter 70ms ease-out; transform-origin: 87.64% 44.48%; }
+  #zbGaugeWrap.zb-paw-pressed #zbGaugeImg { transform: scale(0.985); filter: brightness(1.1); }
+  #zbGaugeCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #zbFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 42; pointer-events: none; }
+  #zbCountdown { position: absolute; z-index: 46; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; font-size: 96px; font-weight: 900; color: #fef08a; text-shadow: 0 4px 0 #7c2d12, 0 0 34px rgba(250,204,21,0.85), 0 10px 24px rgba(0,0,0,0.75); letter-spacing: 0.02em; display: none; line-height: 1; }
+  #zbCountdown.zb-cd-show { display: block; animation: zbCdPop 0.62s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+  #zbCountdown.zb-cd-fire { color: #fff7ed; font-size: 86px; text-shadow: 0 4px 0 #b91c1c, 0 0 40px rgba(248,113,113,0.95), 0 10px 24px rgba(0,0,0,0.8); }
+  @keyframes zbCdPop { 0% { transform: scale(0.35); opacity: 0; } 30% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(0.92); opacity: 0.9; } }
+  #zbCelebrate { position: absolute; z-index: 47; left: 0; right: 0; top: 51%; text-align: center; pointer-events: none; font-size: 30px; font-weight: 900; color: #fef08a; letter-spacing: -0.02em; line-height: 1.15; text-shadow: 0 3px 0 #7c2d12, 0 0 26px rgba(250,204,21,0.9), 0 8px 20px rgba(0,0,0,0.85); opacity: 0; padding: 0 10px; white-space: nowrap; }
+  #zbCelebrate.zb-show { animation: zbCelPop 2.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+  @keyframes zbCelPop { 0% { opacity: 0; transform: scale(0.3); } 10% { opacity: 1; transform: scale(1.16); } 22% { transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-16px) scale(1.04); } }
+  #titlePostcardRow.zb-3btn button { font-size: 10px !important; padding: 10px 2px !important; letter-spacing: -0.05em; }
+  #zbStage.zb-shake { animation: zbShake 0.22s linear 1; }
+  #zbStage.zb-shake-big { animation: zbShakeBig 0.34s linear 1; }
+  @keyframes zbShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-4px,2px); } 40% { transform: translate(3px,-3px); } 60% { transform: translate(-2px,2px); } 80% { transform: translate(2px,-1px); } }
+  @keyframes zbShakeBig { 0%,100% { transform: translate(0,0) scale(1); } 15% { transform: translate(-7px,4px) scale(1.012); } 30% { transform: translate(6px,-5px) scale(1.012); } 45% { transform: translate(-5px,3px); } 60% { transform: translate(4px,-3px); } 80% { transform: translate(-2px,1px); } }
+  .zb-card { background: linear-gradient(180deg, rgba(17,24,39,0.96), rgba(7,11,20,0.97)); border: 1.5px solid rgba(252,165,165,0.65); border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,0.8); padding: 12px 12px 11px; box-sizing: border-box; }
+  #zbPicker { position: absolute; z-index: 50; left: 10px; right: 10px; top: 50px; max-height: calc(100% - 62px); display: flex; flex-direction: column; align-items: center; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #zbPicker .zb-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; }
+  .zb-ptitle { font-size: 14px; font-weight: 900; color: #fef3c7; text-align: center; letter-spacing: -0.01em; }
+  .zb-psub { font-size: 10px; font-weight: 800; color: #94a3b8; text-align: center; line-height: 1.35; }
+  #zbCatGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .zb-cat-card { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; padding: 5px 3px; border-radius: 10px; border: 1.5px solid #334155; background: rgba(15,23,42,0.85); color: #e2e8f0; font: inherit; cursor: pointer; box-sizing: border-box; }
+  .zb-cat-card img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+  .zb-cat-card .zb-cat-nm { font-size: 9.5px; font-weight: 900; line-height: 1.15; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .zb-cat-card .zb-cat-cnt { font-size: 8.5px; font-weight: 800; color: #94a3b8; }
+  .zb-cat-card.zb-sel { border-color: #fde047; background: linear-gradient(180deg, rgba(120,53,15,0.85), rgba(30,20,8,0.9)); box-shadow: 0 0 0 1.5px rgba(253,224,71,0.55), 0 0 14px rgba(250,204,21,0.35); color: #fef9c3; }
+  #zbEmptyMsg { display: none; text-align: center; font-size: 12.5px; font-weight: 900; color: #fca5a5; padding: 16px 8px; line-height: 1.5; border: 1px dashed rgba(248,113,113,0.55); border-radius: 10px; background: rgba(69,10,10,0.35); }
+  #zbBestLine { text-align: center; font-size: 10.5px; font-weight: 800; color: #fde68a; min-height: 13px; }
+  #zbStartBtn { width: 100%; font: inherit; padding: 11px 8px; border-radius: 11px; border: 1.5px solid #fde68a; background: linear-gradient(180deg, #dc2626, #7f1d1d); color: #fef2f2; font-size: 14.5px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #450a0a, 0 8px 18px rgba(0,0,0,0.5); white-space: nowrap; }
+  #zbStartBtn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+  #zbFinish { position: absolute; z-index: 55; left: 10px; right: 10px; bottom: 10px; display: none; flex-direction: column; align-items: center; }
+  #zbFinish.zb-show { display: flex; }
+  #zbFinish .zb-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 7px; border-color: rgba(253,224,71,0.8); box-shadow: 0 0 0 1.5px rgba(253,224,71,0.35), 0 18px 50px rgba(0,0,0,0.85), 0 0 36px rgba(250,204,21,0.35); }
+  #zbFinishTitle { font-size: 19px; font-weight: 900; color: #fef08a; text-align: center; line-height: 1.2; letter-spacing: -0.02em; text-shadow: 0 2px 0 rgba(120,53,15,0.9), 0 0 16px rgba(250,204,21,0.55); }
+  #zbFinishSub { font-size: 10.5px; font-weight: 800; color: #cbd5e1; text-align: center; line-height: 1.35; }
+  #zbReward { text-align: center; font-size: 13px; font-weight: 900; color: #fde68a; padding: 6px 8px; border-radius: 9px; border: 1.5px solid rgba(253,224,71,0.65); background: linear-gradient(180deg, rgba(120,53,15,0.75), rgba(35,22,8,0.9)); line-height: 1.3; }
+  #zbFinishBtns { display: flex; gap: 6px; width: 100%; }
+  #zbFinishBtns button { flex: 1; min-width: 0; font: inherit; padding: 10px 4px; border-radius: 10px; font-size: 12.5px; font-weight:900; cursor: pointer; white-space: nowrap; }
+  #zbRetryBtn { border: 1.5px solid #fde68a; background: linear-gradient(180deg, #d97706, #92400e); color: #fff7ed; }
+  #zbRankBtn { border: 1.5px solid #7dd3fc; background: linear-gradient(180deg, #0284c7, #075985); color: #e0f2fe; }
+  #zbFinishCloseBtn { border: 1.5px solid #475569; background: rgba(15,23,42,0.9); color: #cbd5e1; }
+  #tickerShoutTicketBtn { width: 100%; font: inherit; padding: 9px 8px; border-radius: 10px; border: 1.5px solid #fcd34d; background: linear-gradient(180deg, #7c3aed, #4c1d95); color: #fef9c3; font-size: 12.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -1784,6 +1852,8 @@
       <div id="titlePostcardRow" style="display:flex;gap:6px;width:100%;margin:6px 0 0;">
         <button id="openJigsawBtn" type="button" style="flex:1 1 0;min-width:0;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fefce8;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,0.7);box-shadow:0 3px 10px rgba(217,119,6,0.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span id="openJigsawBtnTxt">🧩 엽서 퍼즐 (0/24)</span></button>
         <button id="openCardFlipBtn" type="button" style="flex:1 1 0;min-width:0;padding:10px 4px;border-radius:10px;border:1.5px solid #fcd34d;background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fef9c3;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,0.7);box-shadow:0 3px 10px rgba(76,29,149,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🃏 엽서 짝맞추기</button>
+        <!-- v418: 🏎️ 제로백측정 — 관리자(요로시쿠) 전용 비공개 베타 · 그 외 플레이어에게는 완전 숨김 -->
+        <button id="openZerobackBtn" type="button" style="display:none;flex:1 1 0;min-width:0;padding:10px 4px;border-radius:10px;border:1.5px solid #fca5a5;background:linear-gradient(180deg,#dc2626,#7f1d1d);color:#fee2e2;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,0.7);box-shadow:0 3px 10px rgba(220,38,38,0.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏎️ 제로백측정</button>
       </div>
       <div class="ng-summary-card" style="width:100%;margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(226,185,111,0.42);background:rgba(19,27,44,0.92);display:flex;flex-direction:column;gap:4px;box-sizing:border-box;">
         <div class="meta-gold-banner" style="margin:0;padding:0;border:none;background:transparent;font-size:11px;line-height:1.25;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px;white-space:nowrap;max-width:100%;">
@@ -1792,6 +1862,8 @@
           <span style="color:#f472b6;white-space:nowrap;">🎫 <span id="titleTicketLbl">스킨권</span> <b id="titleSkinTicketAmt">0</b><span id="titleTicketUnit">장</span></span>
           <span style="color:#64748b;">·</span>
           <span style="color:#7dd3fc;white-space:nowrap;">🐟 <span id="titleChuruLbl">츄르</span> <span id="titleChuru">0</span><span id="titleChuruUnit">개</span></span>
+          <span style="color:#64748b;">·</span>
+          <span style="color:#fde68a;white-space:nowrap;">📢 <span id="titleShoutTicketLbl">확성기권</span> <b id="titleShoutTicketAmt">0</b><span id="titleShoutTicketUnit">장</span></span>
         </div>
         <div id="myWeeklyBar" style="width:100%;margin:0;padding:4px 0 0;border:none;border-top:1px solid rgba(51,65,85,0.65);background:transparent;font-size:10.5px;color:#cbd5e1;text-align:center;line-height:1.3;"></div>
       </div>
@@ -1808,7 +1880,7 @@
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">✨ 컬렉션</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧩 퍼즐</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎮 미니게임</button>
         </div>
         <div data-rank-board-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
           <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
@@ -2061,6 +2133,8 @@
       </div>
       <div id="tickerPostMsg" style="min-height:14px;font-size:11px;font-weight:800;color:#fca5a5;text-align:center;line-height:1.35;"></div>
       <button id="tickerPostSubmitBtn" type="button" style="width:100%;font:inherit;padding:10px 8px;border-radius:10px;border:1.5px solid #f5bd4f;background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">10분 / 10,000G (90% 할인중)</button>
+      <!-- v418: 📢 확성기권(10분 무료 전광판 등록) — 제로백측정 완주 보상 티켓 1장 소모 · 골드 차감 없음 -->
+      <button id="tickerShoutTicketBtn" type="button" style="width:100%;font:inherit;padding:9px 8px;border-radius:10px;border:1.5px solid #fcd34d;background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fef9c3;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">📢 확성기권 사용 (10분 무료) · 보유 0장</button>
       <!-- v396: 2×2 square sponsor postcard grid (4 slots · filled cards link out, empty slots are non-interactive text only) -->
       <div id="tickerAdSection" style="display:flex;flex-direction:column;gap:6px;width:100%;margin-top:2px;padding-top:8px;border-top:1px solid rgba(192,132,252,0.4);box-sizing:border-box;">
         <div id="tickerAdHeader" style="text-align:center;font-size:12.5px;font-weight:900;color:#d8b4fe;line-height:1.2;">📣 광고 업체 (0/4)</div>
@@ -2114,6 +2188,53 @@
       <div style="display:flex;gap:6px;">
         <button id="cancelJigsawBtn" type="button" style="flex:1;font:inherit;padding:9px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-size:12.5px;font-weight:800;cursor:pointer;">닫기</button>
         <button id="enterJigsawBtn" type="button" style="flex:1.6;font:inherit;padding:9px;border-radius:9px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;">무료 입장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v418: 🏎️ 제로백측정 (Cat Wheel 0→100 km/h · 요로시쿠 전용 비공개 베타) -->
+  <div class="overlay" id="zerobackScreen" style="z-index:117;background:#05070d;">
+    <div id="zbStage">
+      <img id="zbBg" src="./assets/ws/zeroback/stadium_bg.jpg?v=418" alt="" draggable="false" />
+      <div id="zbTopBar">
+        <div id="zbTitleChip">🏎️ 제로백측정 <small id="zbTitleSub">0 → 100 km/h</small></div>
+        <button id="zbCloseBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div id="zbWheelWrap">
+        <img id="zbWheelImg" src="./assets/ws/zeroback/cat_wheel.png?v=418" alt="" draggable="false" />
+        <div id="zbCatRun"></div>
+        <canvas id="zbLed"></canvas>
+        <div id="zbFeedback"></div>
+      </div>
+      <img id="zbRefImg" src="./assets/ws/zeroback/referee_ready.png?v=418" alt="" draggable="false" />
+      <canvas id="zbFxCanvas"></canvas>
+      <div id="zbCountdown">3</div>
+      <div id="zbCelebrate"></div>
+      <div id="zbPicker">
+        <div class="zb-card">
+          <div class="zb-ptitle" id="zbPickerTitle">🐱 내 보호소 고양이 선택</div>
+          <div class="zb-psub" id="zbPickerSub">보호소에 있는 고양이로 0 → 100 km/h 제로백에 도전!</div>
+          <div id="zbCatGrid"></div>
+          <div id="zbEmptyMsg">고양이방에 고양이가 없어요</div>
+          <div id="zbBestLine"></div>
+          <button id="zbStartBtn" type="button">🏁 출발!</button>
+        </div>
+      </div>
+      <div id="zbFinish">
+        <div class="zb-card">
+          <div id="zbFinishTitle">제로백 달성! 00.00초!</div>
+          <div id="zbFinishSub"></div>
+          <div id="zbReward">📢 확성기권 +1</div>
+          <div id="zbFinishBtns">
+            <button id="zbRetryBtn" type="button">🔄 다시 하기</button>
+            <button id="zbRankBtn" type="button">🏆 랭킹</button>
+            <button id="zbFinishCloseBtn" type="button">닫기</button>
+          </div>
+        </div>
+      </div>
+      <div id="zbGaugeWrap">
+        <img id="zbGaugeImg" src="./assets/ws/zeroback/gauge_ui.png?v=418" alt="" draggable="false" />
+        <canvas id="zbGaugeCanvas"></canvas>
       </div>
     </div>
   </div>
@@ -2320,7 +2441,7 @@
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">✨ 컬렉션</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🧩 퍼즐</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎮 미니게임</button>
         </div>
         <div data-rank-board-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
           <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
@@ -2494,6 +2615,7 @@
     _setTxt("openCatRoomBtn", T("🐱 고양이방", "🐱 Cat Room"));
     _setTxt("openMarketTxt", T("🏷️ 거래소", "🏷️ Market"));
     _setTxt("openCardFlipBtn", T("🃏 엽서 짝맞추기", "🃏 Card Flip"));
+    _setTxt("openZerobackBtn", T("🏎️ 제로백측정", "🏎️ 0-100 Cat Wheel"));
     _setTxt("openFbBtn", T("📝 한줄평", "📝 Feedback"));
     _setTxt("openPatchBtn", T("📋 패치노트", "📋 Patch Notes"));
     _setPlaceholder("playerNameInput", T("랭킹 닉네임 입력 (선택)", "Nickname (optional)"));
@@ -2506,6 +2628,8 @@
     _setTxt("titleTicketUnit", T("장", ""));
     _setTxt("titleChuruLbl", T("츄르", "Churu"));
     _setTxt("titleChuruUnit", T("개", ""));
+    _setTxt("titleShoutTicketLbl", T("확성기권", "Megaphone"));
+    _setTxt("titleShoutTicketUnit", T("장", ""));
     _setTxt("chatTitleTxt", T("💬 전체채팅", "💬 Global Chat"));
     _setPlaceholder("chatInput", T("채팅 입력 (최대 80자)", "Type a message (max 80)"));
     _setTxt("chatSendBtn", T("전송", "Send"));
@@ -2517,7 +2641,7 @@
     try { document.querySelectorAll('[data-open-past-week="1"]').forEach(el => { el.textContent = T("◀ 지난 주", "◀ Last Week"); }); } catch (e) {}
     try { document.querySelectorAll('[data-rank-rule-hint="1"]').forEach(el => { el.textContent = T("클리어·중간보스 최단 시간 우선 · 동률 킬 순", "Clear / fastest mid-boss time first · ties by kills"); }); } catch (e) {}
     try {
-      const rmMap = { main: ["🏆 종합", "🏆 Overall"], loot: ["🎁 득템", "🎁 Loot"], gear: ["⚔️ 장비", "⚔️ Gear"], skin: ["✨ 컬렉션", "✨ Collection"], rp: ["🧩 퍼즐", "🧩 Puzzle"] };
+      const rmMap = { main: ["🏆 종합", "🏆 Overall"], loot: ["🎁 득템", "🎁 Loot"], gear: ["⚔️ 장비", "⚔️ Gear"], skin: ["✨ 컬렉션", "✨ Collection"], rp: ["🎮 미니게임", "🎮 Minigame"] };
       document.querySelectorAll('[data-rank-tabs="1"] button[data-rm]').forEach(btn => { const m = rmMap[btn.getAttribute("data-rm")]; if (m) btn.textContent = T(m[0], m[1]); });
       const rbMap = { normal: ["⚔️ 일반 랭킹", "⚔️ Normal"], ranked: ["🏆 랭크 랭킹", "🏆 Ranked"], kids: ["🐾 자녀 모드", "🐾 Kids"] };
       document.querySelectorAll('[data-rank-board-tabs="1"] button[data-rb]').forEach(btn => { const m = rbMap[btn.getAttribute("data-rb")]; if (m) btn.textContent = T(m[0], m[1]); });
@@ -2591,6 +2715,8 @@
     try { if (typeof applyPreRunSpecLang === "function") applyPreRunSpecLang(); } catch (e) {}
     // v402: 🐾 자녀 모드 버튼·랭킹 탭 노출/언어 갱신
     try { if (typeof refreshKidsModeAccessUI === "function") refreshKidsModeAccessUI(); } catch (e) {}
+    // v418: 🏎️ 제로백측정 버튼·랭킹 탭 노출/언어 갱신
+    try { if (typeof refreshZerobackAccessUI === "function") refreshZerobackAccessUI(); } catch (e) {}
   }
 
   function setLang(lang) {
@@ -3022,7 +3148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 417; // v417: 🎟️ 거래소 스킨권(1/5/10/30/50장) + 자녀 주간 랭킹 보상(50/30/10장)
+  const APP_VER = 418; // v418: 🏎️ 제로백측정(0→100km/h) + 📢 확성기권(10분 무료) + 🏆 미니게임 랭킹 3탭
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3087,6 +3213,35 @@
     _setTxt("rankedStartBtn", show ? T("🏆 랭크", "🏆 Ranked") : T("랭크 게임", "Ranked Mode"));
     _setTxt("kidsStartBtn", show ? T("🐾 자녀", "🐾 Kids") : T("🐾 자녀 모드", "🐾 Kids Mode"));
     return show;
+  }
+  // === v418: 🏎️ 제로백측정 — 요로시쿠 전용 비공개 베타 (관리자 전용 · 우회 차단) ===
+  const ZEROBACK_ADMIN_ONLY = true;
+  const ZEROBACK_ADMIN_NICKS = ["요로시쿠"];
+  function isZerobackAdmin() {
+    if (!ZEROBACK_ADMIN_ONLY) return true;
+    try {
+      const nick = (typeof getPlayerName === "function" ? getPlayerName() : "").trim().toLowerCase();
+      return !!nick && ZEROBACK_ADMIN_NICKS.indexOf(nick) !== -1;
+    } catch (e) { return false; }
+  }
+  function refreshZerobackAccessUI() {
+    const ok = isZerobackAdmin();
+    const btn = document.getElementById("openZerobackBtn");
+    if (btn) btn.style.display = ok ? "" : "none";
+    document.querySelectorAll('[data-mini-rank-tabs="1"] button[data-mrt="zeroback"]').forEach(b => { b.style.display = ok ? "" : "none"; });
+    const pcRow = document.getElementById("titlePostcardRow");
+    if (pcRow && pcRow.classList) pcRow.classList.toggle("zb-3btn", ok);
+    if (!ok) {
+      if (window._miniRankTab === "zeroback") {
+        window._miniRankTab = "puzzle";
+        try { if (typeof renderRankList === "function") { renderRankList("rankList", window._lastRanks || []); renderRankList("resRankList", window._lastRanks || []); } } catch (e) {}
+      }
+      const scr = document.getElementById("zerobackScreen");
+      if (scr && scr.classList && scr.classList.contains("open") && typeof closeZeroback === "function") closeZeroback(true);
+    }
+    try { if (typeof zbApplyStaticTexts === "function") zbApplyStaticTexts(); } catch (e) {}
+    try { if (typeof updateTickerShoutTicketUI === "function") updateTickerShoutTicketUI(); } catch (e) {}
+    return ok;
   }
   const FB_PLAYS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/plays";
   const FB_LIVE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/live";
@@ -3892,6 +4047,9 @@
   }
 
   window._rankMode = "main";
+  window._miniRankTab = "puzzle"; // v418: 🏆 미니게임 랭킹 서브탭 (puzzle | card | zeroback[])
+  window._cardRanks = []; // v418: 🃏 카드 랭킹 (최단 클리어)
+  window._zerobackRanks = []; // v418: 🏎️ 제로백 랭킹 (관리자 전용)
   window._rankBoard = "normal"; // "normal" | "ranked" | "kids" (v402) weekly ranking board
   window._weeklyRanks = { normal: [], ranked: [], kids: [] };
   window._lastRanks = [];
@@ -4040,14 +4198,34 @@
           window._shelterLikes = lm;
         } catch (e) { window._shelterLikes = window._shelterLikes || {}; }
       } else if (mode === "rp") {
-        const [sr, pr] = await Promise.all([
+        // v418: 🏆 미니게임 랭킹 — 퍼즐(기존) · 카드(최단 클리어) · 제로백(관리자만 fetch · 전부 평생 영구)
+        const [sr, pr, pzr, cdr] = await Promise.all([
           fetch(`${base}/season_rp.json`, { cache: "no-store" }),
           fetch(`${base}/play_rp.json`, { cache: "no-store" }),
+          fetch(`${base}/puzzle_ranks.json`, { cache: "no-store" }).catch(() => null),
+          fetch(`${base}/cardflip_ranks.json`, { cache: "no-store" }).catch(() => null),
         ]);
         const sd = sr.ok ? await sr.json() : null;
         const pd = pr.ok ? await pr.json() : null;
         window._seasonRp = (sd && typeof sd === "object") ? sd : {};
         window._playRp = (pd && typeof pd === "object") ? pd : {};
+        try {
+          const pzd = (pzr && pzr.ok) ? await pzr.json() : null;
+          if (pzd && typeof pzd === "object") window._puzzleRanks = Object.values(pzd).filter(Boolean);
+        } catch (e) {}
+        try {
+          const cdd = (cdr && cdr.ok) ? await cdr.json() : null;
+          window._cardRanks = (cdd && typeof cdd === "object") ? Object.values(cdd).filter(Boolean) : [];
+        } catch (e) { window._cardRanks = window._cardRanks || []; }
+        if (typeof isZerobackAdmin === "function" && isZerobackAdmin()) {
+          try {
+            const zr = await fetch(`${base}/zeroback_ranks.json`, { cache: "no-store" });
+            const zd = zr.ok ? await zr.json() : null;
+            window._zerobackRanks = (zd && typeof zd === "object") ? Object.values(zd).filter(Boolean) : [];
+          } catch (e) { window._zerobackRanks = window._zerobackRanks || []; }
+        } else {
+          window._zerobackRanks = []; // v418: 비관리자는 제로백 랭킹을 아예 조회하지 않음
+        }
       }
     } catch (e) {}
     renderRankList("rankList", window._lastRanks || []);
@@ -4255,17 +4433,8 @@
     const el = document.getElementById(id);
     if (!el) return;
     if (mode === "rp") {
-      const pr = (window._puzzleRanks || []).slice().sort((a, b) => (b.stage || 0) - (a.stage || 0) || (a.time || 99999) - (b.time || 99999));
-      if (!pr.length) {
-        el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#fde68a;font-weight:800;padding:18px 8px;">${T("🧩 아직 퍼즐 클리어 기록이 없어요!", "🧩 No puzzle clears yet!")}</div>`;
-        return;
-      }
-      el.innerHTML = pr.slice(0, 50).map((r, i) => {
-        const nm = escHtml(r.playerName || "익명");
-        const st = Number(r.stage || 0);
-        const tm = fmtTime(r.time || 0);
-        return `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm}</span><span class="rank-time" style="color:#fde047;">${T(`${st}/${JIGSAW_TOTAL_STAGES}단계`, `Stage ${st}/${JIGSAW_TOTAL_STAGES}`)}</span><span class="rank-kill" style="color:#94a3b8;">${tm}</span></div>`;
-      }).join("");
+      // v418: 🏆 미니게임 랭킹 (🧩 퍼즐 · 🃏 카드 · 🏎️ 제로백[관리자 전용]) — zbRenderMiniRank 로 위임
+      if (typeof zbRenderMiniRank === "function") zbRenderMiniRank(el);
       return;
     }
     if (mode === "loot") {
@@ -5225,7 +5394,7 @@
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
-  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0 };
+  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, zerobackBestMs: 0 }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록)
   // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
   let runMode = "normal"; // "normal" | "ranked" | "kids" (v402: 🐾 자녀 모드 = 고양이동산)
   let rankedRulesActive = false;
@@ -5371,6 +5540,8 @@
           catItems: normCatCountMap(raw.catItems, 10),
           shelterLv: Math.max(1, Math.min(5, Math.floor(Number(raw.shelterLv) || 1))),
           churu: Math.max(0, Math.floor(Number(raw.churu) || 0)),
+          shoutTickets: Math.max(0, Math.floor(Number(raw.shoutTickets) || 0)),
+          zerobackBestMs: Math.max(0, Math.round(Number(raw.zerobackBestMs) || 0)),
         };
       }
     } catch (e) {}
@@ -5393,6 +5564,8 @@
     if (tEl) tEl.textContent = meta.gold.toLocaleString();
     const tkTitleEl = document.getElementById("titleSkinTicketAmt");
     if (tkTitleEl) tkTitleEl.textContent = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)).toLocaleString();
+    const stTitleEl = document.getElementById("titleShoutTicketAmt");
+    if (stTitleEl) stTitleEl.textContent = Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)).toLocaleString(); // v418: 📢 확성기권
     const mEl = document.getElementById("treeGoldAmt");
     if (mEl) mEl.textContent = meta.gold.toLocaleString();
     const eEl = document.getElementById("equipGoldAmt");
@@ -5626,7 +5799,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -5698,6 +5871,8 @@
         catItems: normCatCountMap(data.catItems, 10),
         shelterLv: Math.max(1, Math.min(5, Math.floor(Number(data.shelterLv) || 1))),
         churu: Math.max(0, Math.floor(Number(data.churu) || 0)),
+        shoutTickets: Math.max(0, Math.floor(Number(data.shoutTickets) || 0)),
+        zerobackBestMs: Math.max(0, Math.round(Number(data.zerobackBestMs) || 0)),
         ...(data.godHp ? { godHp: true } : {}),
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
@@ -8269,9 +8444,9 @@
     return true;
   }
   document.getElementById("kidsStartBtn")?.addEventListener("click", () => { startKidsGame(); });
-  document.getElementById("playerNameInput")?.addEventListener("input", () => { refreshKidsModeAccessUI(); });
-  document.getElementById("playerNameInput")?.addEventListener("change", () => { refreshKidsModeAccessUI(); });
-  document.getElementById("playerNameInput")?.addEventListener("blur", () => { refreshKidsModeAccessUI(); });
+  document.getElementById("playerNameInput")?.addEventListener("input", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
+  document.getElementById("playerNameInput")?.addEventListener("change", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
+  document.getElementById("playerNameInput")?.addEventListener("blur", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
   document.getElementById("retryBtn").addEventListener("click", startGame);
   document.getElementById("toTitleBtn").addEventListener("click", () => {
     mode = "title";
@@ -12223,6 +12398,18 @@
       }
     });
   });
+  // v418: 🏆 미니게임 랭킹 서브탭 (퍼즐 / 카드 / 제로백) — 제로백은 관리자만
+  document.addEventListener("click", (e) => {
+    const tbtn = (e && e.target && typeof e.target.closest === "function") ? e.target.closest("[data-mrt]") : null;
+    if (!tbtn) return;
+    const tab = tbtn.getAttribute("data-mrt") || "puzzle";
+    if (tab === "zeroback" && (typeof isZerobackAdmin !== "function" || !isZerobackAdmin())) return;
+    if (tab !== "puzzle" && tab !== "card" && tab !== "zeroback") return;
+    window._miniRankTab = tab;
+    renderRankList("rankList", window._lastRanks || []);
+    renderRankList("resRankList", window._lastRanks || []);
+    fetchSideRanks("rp");
+  });
 
   bindMultiTouchBtn("slowToggleBtn", () => {
     if (window._slowOn) {
@@ -13095,6 +13282,15 @@
     const el = document.getElementById("tickerPostGoldAmt");
     if (el) el.textContent = tickerComma((typeof meta === "object" && meta) ? meta.gold : 0);
   }
+  // v418: 📢 확성기권 (제로백측정 완주 보상 · 전광판 10분 무료 등록)
+  function updateTickerShoutTicketUI() {
+    const n = (typeof zbShoutTicketCount === "function") ? zbShoutTicketCount() : Math.max(0, Math.floor(Number(meta && meta.shoutTickets) || 0));
+    const el = document.getElementById("tickerShoutTicketBtn");
+    if (el) {
+      el.textContent = T(`📢 확성기권 사용 (10분 무료) · 보유 ${n}장`, `📢 Use Megaphone Ticket (10 min free) · ${n} owned`);
+      el.style.opacity = n > 0 ? "1" : "0.68";
+    }
+  }
   function updateTickerCountUI() {
     const inp = document.getElementById("tickerPostInput");
     const el = document.getElementById("tickerPostCount");
@@ -13126,6 +13322,7 @@
     _tSetTxt("tickerPostHint", T("10분 동안 전광판에 표시 · 최대 20자", "Shows for 10 minutes · max 20 chars"));
     updateTickerSlotsUI();
     updateTickerModalGoldUI();
+    updateTickerShoutTicketUI(); // v418: 📢 확성기권 보유 수
     renderTickerAdGrid();
   }
   function applyTickerLang() {
@@ -13167,7 +13364,8 @@
     const p = payload || {};
     const ts = (typeof p.ts === "number" && isFinite(p.ts)) ? p.ts : Date.now();
     const expiresAt = (typeof p.expiresAt === "number" && isFinite(p.expiresAt)) ? p.expiresAt : (ts + TICKER_DURATION_MS);
-    return { nick: String(p.nick || "익명"), text: String(p.text || ""), cost: TICKER_COST, originalCost: TICKER_COST_ORIGINAL, ts: ts, expiresAt: expiresAt, kstDate: tickerKstDate(ts) };
+    const usedTicket = !!p.usedTicket; // v418: 📢 확성기권(10분 무료) 사용 등록 — cost 0
+    return { nick: String(p.nick || "익명"), text: String(p.text || ""), cost: usedTicket ? 0 : TICKER_COST, originalCost: TICKER_COST_ORIGINAL, ts: ts, expiresAt: expiresAt, kstDate: tickerKstDate(ts), ...(usedTicket ? { usedTicket: true, ticketKind: "shoutTicket" } : {}) };
   }
   function postTickerShoutAudit(payload) {
     const entry = buildTickerAuditEntry(payload);
@@ -13259,11 +13457,89 @@
     } finally { _tickerPostBusy = false; }
   }
 
-  // ---- v387 wiring ----
+  // v418: 📢 확성기권 사용 — 골드 차감 없이 10분 무료 전광판 등록 (티켓 1장 소모 · 실패 시 롤백)
+  async function submitTickerShoutWithTicket(rawText) {
+    const text = tickerSanitizeInput(rawText);
+    if (!text) {
+      setTickerPostMsg(T("내용을 입력해 주세요!", "Please enter a message!"), true);
+      return { ok: false, reason: "empty" };
+    }
+    const have = (typeof zbShoutTicketCount === "function") ? zbShoutTicketCount() : Math.max(0, Math.floor(Number(meta && meta.shoutTickets) || 0));
+    if (have < 1) {
+      setTickerPostMsg(T("📢 확성기권이 없어요!", "📢 No megaphone tickets yet!"), true);
+      return { ok: false, reason: "ticket" };
+    }
+    if (_tickerPostBusy) return { ok: false, reason: "busy" };
+    _tickerPostBusy = true;
+    try {
+      const nowMs = Date.now();
+      const fetched = await fetchTickerShoutsFromServer();
+      let activeCount = null;
+      if (fetched.ok) {
+        activeCount = tickerCountActiveShouts(fetched.data, nowMs);
+        _tickerShouts = tickerNormalizeShouts(fetched.data, nowMs);
+        _tickerActiveCount = activeCount;
+        updateTickerSlotsUI();
+        rebuildTickerQueue({ nowMs: nowMs });
+      } else {
+        const cached = {};
+        for (let i = 0; i < _tickerShouts.length; i++) cached["c" + i] = _tickerShouts[i];
+        activeCount = tickerCountActiveShouts(cached, nowMs);
+      }
+      if (activeCount === null) activeCount = _tickerShouts.length;
+      if (activeCount >= TICKER_MAX_ACTIVE) {
+        _tickerActiveCount = activeCount;
+        updateTickerSlotsUI();
+        setTickerPostMsg(T(`전광판이 꽉 찼어요! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · 잠시 후 다시 시도해 주세요)`, `Ticker is full! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · Please try again later)`), true);
+        return { ok: false, reason: "full", activeCount: activeCount };
+      }
+      const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 20) : "";
+      const nickDisp = nick || "익명";
+      const payload = { nick: nickDisp, text: text, ts: nowMs, expiresAt: nowMs + TICKER_DURATION_MS };
+      meta.shoutTickets = Math.max(0, have - 1); // 골드 차감 없음 · 확성기권 1장 소모
+      saveMetaLocal();
+      if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e) {} }
+      updateTickerModalGoldUI();
+      try { updateTickerShoutTicketUI(); } catch (e) {}
+      setTickerPostMsg(T("등록 중...", "Posting..."), false);
+      try {
+        const res = await fetch(TICKER_SHOUTS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res || !res.ok) throw new Error("post " + (res ? res.status : "?"));
+        if (!_tickerShouts.some(s => s.ts === payload.ts && s.text === payload.text && s.nick === payload.nick)) {
+          _tickerShouts.push({ key: "local_" + payload.ts, nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt });
+        }
+        _tickerShouts.sort((a, b) => (a.ts - b.ts));
+        _tickerActiveCount = _tickerShouts.length;
+        updateTickerSlotsUI();
+        rebuildTickerQueue({ nowMs: Date.now(), jumpKey: `shout|${tickerShoutText(payload.nick, payload.text)}`, resetProgress: true });
+        postTickerShoutAudit({ nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt, usedTicket: true });
+        setTickerPostMsg(T("등록 완료! 10분 동안 전광판에 표시돼요.", "Posted! It will show on the ticker for 10 minutes."), false);
+        if (typeof showToast === "function") showToast(T("📢 전광판 등록 완료! (확성기권 사용)", "📢 Posted on the ticker! (Megaphone Ticket used)"));
+        closeTickerPostModal();
+        return { ok: true, payload: payload, usedTicket: true };
+      } catch (e2) {
+        // POST 실패 → 확성기권 1장 롤백
+        meta.shoutTickets = Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)) + 1;
+        saveMetaLocal();
+        if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e3) {} }
+        updateTickerModalGoldUI();
+        try { updateTickerShoutTicketUI(); } catch (e) {}
+        setTickerPostMsg(T("등록 실패 — 확성기권을 돌려드렸어요. 잠시 후 다시 시도해 주세요.", "Post failed — your Megaphone Ticket was refunded. Please try again."), true);
+        return { ok: false, reason: "network" };
+      }
+    } finally { _tickerPostBusy = false; }
+  }
+
+  // === v387 wiring ===
   document.getElementById("tickerPostBtn")?.addEventListener("click", () => { openTickerPostModal(); });
   document.getElementById("tickerPostCloseBtn")?.addEventListener("click", () => { closeTickerPostModal(); });
   document.getElementById("tickerPostModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("tickerPostModal")) closeTickerPostModal(); });
   document.getElementById("tickerPostSubmitBtn")?.addEventListener("click", () => { const inp = document.getElementById("tickerPostInput"); submitTickerShout(inp ? inp.value : ""); });
+  document.getElementById("tickerShoutTicketBtn")?.addEventListener("click", () => { const inp = document.getElementById("tickerPostInput"); submitTickerShoutWithTicket(inp ? inp.value : ""); });
   document.getElementById("tickerPostInput")?.addEventListener("input", () => { updateTickerCountUI(); });
   document.getElementById("tickerPostInput")?.addEventListener("keydown", (e) => { if (e && e.key === "Enter") { e.preventDefault(); const inp = document.getElementById("tickerPostInput"); submitTickerShout(inp ? inp.value : ""); } });
   if (typeof document !== "undefined" && document.addEventListener) {
@@ -13283,7 +13559,7 @@
     tickerSafeAdKey, tickerSafeAdImage, tickerAdEmptyHtml, tickerAdFilledHtml, renderTickerAdGrid, trackAdClick,
     tickerFisherYates, tickerBuildAdSlots, tickerShuffleAdSlots,
     tickerPickCheapestMarket, buildTickerQueue, drawTickerCanvas,
-    tickerSanitizeInput, tickerKstDate, buildTickerAuditEntry, postTickerShoutAudit, submitTickerShout,
+    tickerSanitizeInput, tickerKstDate, buildTickerAuditEntry, postTickerShoutAudit, submitTickerShout, submitTickerShoutWithTicket, updateTickerShoutTicketUI,
     tickerAdvance, tickerTick, tickerCurrentItem, renderTickerDom, applyTickerQueue, rebuildTickerQueue,
     openTickerPostModal, closeTickerPostModal, updateTickerStaticTexts, applyTickerLang, updateTickerSlotsUI,
     syncTickerShouts, syncTickerMarket, syncTickerAds,
@@ -15454,6 +15730,7 @@
   const cardFlip = {
     open: false, deck: [], flipped: [], matched: [], attempts: CARD_FLIP_MAX_ATTEMPTS, pairs: 0,
     locked: true, resolved: false, peekTimer: 0, peekInt: 0, flipTimer: 0, round: 0, lastToast: "",
+    startedAt: 0, lastTimeMs: 0, // v418: 🃏 카드 최단 클리어 랭킹용 타이머 (암기 3초 종료 후부터 측정)
   };
   function _cfEl(id) { return (typeof document !== "undefined" && document.getElementById) ? document.getElementById(id) : null; }
   function _cfAllCards() {
@@ -15519,6 +15796,7 @@
     cardFlip.locked = true;
     cardFlip.resolved = false;
     cardFlip.lastToast = "";
+    cardFlip.startedAt = 0; cardFlip.lastTimeMs = 0; // v418: 카드 클리어 타이머 리셋
     // 10장의 수채화 엽서를 미리 불러와 오프닝 3.0초 암기 동안 바로 보여줌
     if (typeof Image !== "undefined") cardFlip.deck.forEach(c => { try { const im = new Image(); im.src = c.img; } catch (e) {} });
     renderCardFlipBoard();
@@ -15539,6 +15817,7 @@
       if (cardFlip.round !== myRound || !cardFlip.open) return;
       _cfAllCards().forEach(n => n.classList.remove("flipped"));
       cardFlip.locked = false;
+      cardFlip.startedAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now(); // v418: 클리어 타이머 시작
       setCardFlipHint("같은 그림의 엽서 2장을 찾아 짝을 맞혀 보세요!");
     }, CARD_FLIP_PEEK_MS);
   }
@@ -15555,6 +15834,10 @@
     if (cardFlip.peekInt) { clearInterval(cardFlip.peekInt); cardFlip.peekInt = 0; }
     const banner = _cfEl("cardFlipBanner");
     if (won) {
+      // v418: 🃏 카드 최단 클리어 기록 (로컬 + Firebase /cardflip_ranks · 최단 시간만 갱신)
+      const _cfNow = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      cardFlip.lastTimeMs = cardFlip.startedAt > 0 ? Math.max(1, Math.round(_cfNow - cardFlip.startedAt)) : 0;
+      try { if (cardFlip.lastTimeMs > 0) submitCardFlipRank(cardFlip.lastTimeMs); } catch (e) {}
       meta.churu = churuCount() + 1;
       saveMetaLocal();
       if (typeof pushMetaToCloud === "function") pushMetaToCloud();
@@ -15697,6 +15980,813 @@
   _cfEl("cardFlipGrid")?.addEventListener("click", _onCardFlipTap);
   setTimeout(() => { try { refreshChuruUI(); } catch (e) {} }, 120);
 
+
+  // === v418: 🏎️ 제로백측정 (Cat Wheel 0→100 km/h · 요로시쿠 전용 비공개 베타) + 📢 확성기권 + 🏆 미니게임 랭킹 3탭 ===
+  const ZB_ASSET_V = 418;
+  const ZB_FB_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const ZB_RANKS_URL = ZB_FB_BASE + "/zeroback_ranks";
+  const ZB_CARD_RANKS_URL = ZB_FB_BASE + "/cardflip_ranks";
+  // cat_wheel.png (680×982) 안 LCD 박스 정규화 좌표 [x0, y0, x1, y1] — 빈 LCD 유리에 맞춰 정확히 정렬
+  const ZB_LED_UPPER = [0.1309, 0.0580, 0.8397, 0.2342];
+  const ZB_LED_LOWER = [0.2853, 0.2678, 0.6853, 0.3411];
+  const ZB_HOLE = { x0: 0.1779, x1: 0.7647, y0: 0.4827, y1: 0.8870 }; // 캣휠 통과 구멍(투명) 정규화 영역
+  const ZB_WHEEL_ASPECT = 982 / 680;
+  const ZB_GAUGE_ASPECT = 281 / 1096; // gauge_ui.png (1096×281)
+  const ZB_TRACK = { x0: 0.0657, x1: 0.6807, y0: 0.3559, y1: 0.6406 }; // 게이지 안쪽 트랙 정규화 [x0, x1, y0, y1]
+  const ZB_PAW = { cx: 0.8764, cy: 0.4448, rx: 0.0985, ry: 0.3843 }; // 둥근 발바닥 버튼 히트박스(타원, gauge_ui.png 정규화)
+  // 게이지 존 — 트랙 [0..1] 구간과 가속 범위 (gauge_ui.png 색 경계 실측)
+  const ZB_ZONES = [
+    { id: "bad",     label: "BAD",     a: 0.0000, b: 0.1246, min: 0,  max: 0 },
+    { id: "ok",      label: "OK",      a: 0.1246, b: 0.3398, min: 2,  max: 5 },
+    { id: "good",    label: "GOOD",    a: 0.3398, b: 0.4748, min: 7,  max: 12 },
+    { id: "perfect", label: "PERFECT", a: 0.4748, b: 0.5252, min: 15, max: 26 },
+    { id: "good",    label: "GOOD",    a: 0.5252, b: 0.6602, min: 7,  max: 12 },
+    { id: "ok",      label: "OK",      a: 0.6602, b: 0.8769, min: 2,  max: 5 },
+    { id: "bad",     label: "BAD",     a: 0.8769, b: 1.0000, min: 0,  max: 0 },
+  ];
+  // 바늘 왕복 속도(트랙 폭/초): 0 km/h → 0.48 · 100 km/h → 0.78 (속도가 오를수록 살짝 빨라짐 · 10~15초 완주 목표)
+  const ZB_NEEDLE_BASE = 0.48;
+  const ZB_NEEDLE_RAMP = 0.30;
+  const ZB_PRESS_CD_MS = 160;
+  const ZB_HYPE_ROLL = 23;
+  const ZB_MAX_SPEED = 100.0;
+  const ZB_CAT_URL = (id) => `./assets/ws/zeroback/cats/run_s_${String(Math.max(1, Math.min(24, Math.floor(Number(id) || 1)))).padStart(2, "0")}.png?v=${ZB_ASSET_V}`;
+  // 7세그먼트 비트: a(위) b(우상) c(우하) d(아래) e(좌하) f(좌상) g(가운데)
+  const ZB_SEG_MAP = { "0": 0b0111111, "1": 0b0000110, "2": 0b1011011, "3": 0b1001111, "4": 0b1100110, "5": 0b1101101, "6": 0b1111101, "7": 0b0000111, "8": 0b1111111, "9": 0b1101111 };
+
+  function zbZoneAt(pos) {
+    let p = Number(pos);
+    if (!isFinite(p)) p = 0;
+    p = Math.max(0, Math.min(0.999999, p));
+    for (let i = 0; i < ZB_ZONES.length; i++) {
+      const z = ZB_ZONES[i];
+      if (p >= z.a && p < z.b) return z;
+    }
+    return ZB_ZONES[ZB_ZONES.length - 1];
+  }
+  function zbRollGain(zoneId, rng) {
+    const r = typeof rng === "function" ? rng : Math.random;
+    const z = ZB_ZONES.find(v => v.id === zoneId) || ZB_ZONES[0];
+    if (z.max <= z.min) return 0;
+    const raw = z.min + r() * (z.max - z.min);
+    const g = Math.round(raw * 10) / 10;
+    return Math.max(z.min, Math.min(z.max, g));
+  }
+  function zbJudge(pos, rng) {
+    const z = zbZoneAt(pos);
+    const gain = zbRollGain(z.id, rng);
+    return { id: z.id, label: z.label, gain: gain, hyped: z.id === "perfect" && gain >= ZB_HYPE_ROLL, a: z.a, b: z.b };
+  }
+  function zbNeedleSpeedAt(speed) {
+    const h = Math.max(0, Math.min(100, Number(speed) || 0));
+    return ZB_NEEDLE_BASE + ZB_NEEDLE_RAMP * (h / 100);
+  }
+  function zbStepNeedle(pos, dir, speed, dt) {
+    const s = zbNeedleSpeedAt(speed);
+    const d0 = dir < 0 ? -1 : 1;
+    let p = (Number(pos) || 0) + d0 * s * dt;
+    let d = d0;
+    if (p >= 1) { p = 1; d = -1; }
+    else if (p <= 0) { p = 0; d = 1; }
+    return { pos: p, dir: d };
+  }
+  function zbFormatSpeed(kmh) {
+    const v = Math.max(0, Math.min(100, Number(kmh) || 0));
+    return (Math.floor(v * 10 + 1e-6) / 10).toFixed(1).padStart(5, "0"); // "000.0" / "012.4" / "100.0"
+  }
+  function zbFormatTimer(ms) {
+    const t = Math.max(0, Math.floor(Number(ms) || 0));
+    const mm = Math.floor(t / 60000) % 100;
+    const ss = Math.floor(t / 1000) % 60;
+    const cc = Math.floor((t % 1000) / 10);
+    return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}.${String(cc).padStart(2, "0")}`;
+  }
+  function zbFormatSec(ms) {
+    // 스톱워치와 동일하게 10ms(0.01초) 절삭 — LED 타이머(00:09.22)와 결과 문구(9.22초)가 항상 일치
+    const t = Math.max(0, Math.floor(Number(ms) || 0));
+    const cs = Math.floor(t / 10);
+    return `${Math.floor(cs / 100)}.${String(cs % 100).padStart(2, "0")}`;
+  }
+  function zbRankTimeMs(r) {
+    if (!r || typeof r !== "object") return Infinity;
+    if (typeof r.timeMs === "number" && isFinite(r.timeMs)) return Math.max(0, r.timeMs);
+    if (typeof r.time === "number" && isFinite(r.time)) return Math.max(0, r.time * 1000); // legacy(초)
+    return Infinity;
+  }
+  function zbSortRanks(list) {
+    const arr = Array.isArray(list) ? list.filter(r => r && typeof r === "object" && isFinite(zbRankTimeMs(r))) : [];
+    return arr.slice().sort((a, b) => (zbRankTimeMs(a) - zbRankTimeMs(b)) || ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
+  }
+  function zbSortCardRanks(list) {
+    const arr = Array.isArray(list) ? list.filter(r => r && typeof r === "object" && typeof r.timeMs === "number" && isFinite(r.timeMs)) : [];
+    return arr.slice().sort((a, b) => (a.timeMs - b.timeMs) || ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
+  }
+  function zbOwnedCats() {
+    const out = [];
+    if (typeof CAT_LIST === "undefined") return out;
+    for (let i = 0; i < CAT_LIST.length; i++) {
+      const c = CAT_LIST[i];
+      const n = (typeof catCountOf === "function") ? catCountOf("cat", c.id) : Math.floor(Number(meta && meta.cats ? meta.cats[c.id] : 0) || 0);
+      if (n > 0) out.push({ id: c.id, name: c.name, count: n });
+    }
+    return out;
+  }
+  function zbShoutTicketCount() {
+    return (typeof meta === "object" && meta) ? Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)) : 0;
+  }
+  let zbTestNoCloud = false; // verification hook 전용 — 실제 플레이·저장에는 영향 없음
+  function zbAwardShoutTicket() {
+    meta.shoutTickets = zbShoutTicketCount() + 1;
+    saveMetaLocal();
+    if (!zbTestNoCloud) { try { if (typeof pushMetaToCloud === "function") pushMetaToCloud(); } catch (e) {} }
+    return meta.shoutTickets;
+  }
+  async function zbSubmitRank(timeMs, catId) {
+    if (zbTestNoCloud) return { ok: false, reason: "test" };
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 10) : "";
+    if (!nick || nick === "익명" || nick.toLowerCase() === "guest") return { ok: false, reason: "nonick" };
+    const ms = Math.round(Number(timeMs) || 0);
+    if (!(ms > 0)) return { ok: false, reason: "time" };
+    const key = safeNickKey(nick);
+    const url = `${ZB_RANKS_URL}/${key}.json`;
+    try {
+      const curRes = await fetch(url, { cache: "no-store" });
+      const cur = (curRes && curRes.ok) ? await curRes.json() : null;
+      const curMs = (cur && typeof cur === "object") ? zbRankTimeMs(cur) : Infinity;
+      if (curMs <= ms) return { ok: true, improved: false, bestMs: curMs };
+      const cid = Math.max(1, Math.min(24, Math.floor(Number(catId) || 1)));
+      const catDef = (typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid] : null;
+      const rec = { nick: nick, catId: cid, catName: catDef ? catDef.name : "", timeMs: ms, ts: Date.now() };
+      const putRes = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) });
+      if (!putRes || !putRes.ok) return { ok: false, reason: "put" };
+      return { ok: true, improved: true, record: rec };
+    } catch (e) { return { ok: false, reason: "network" }; }
+  }
+  async function submitCardFlipRank(timeMs) {
+    if (zbTestNoCloud) return { ok: false, reason: "test" };
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 10) : "";
+    if (!nick || nick === "익명" || nick.toLowerCase() === "guest") return { ok: false, reason: "nonick" };
+    const ms = Math.round(Number(timeMs) || 0);
+    if (!(ms > 0)) return { ok: false, reason: "time" };
+    const key = safeNickKey(nick);
+    const url = `${ZB_CARD_RANKS_URL}/${key}.json`;
+    try {
+      const curRes = await fetch(url, { cache: "no-store" });
+      const cur = (curRes && curRes.ok) ? await curRes.json() : null;
+      const curMs = (cur && typeof cur === "object" && typeof cur.timeMs === "number" && isFinite(cur.timeMs)) ? cur.timeMs : Infinity;
+      if (curMs <= ms) return { ok: true, improved: false, bestMs: curMs };
+      const att = (typeof cardFlip !== "undefined" && cardFlip) ? Math.max(0, CARD_FLIP_MAX_ATTEMPTS - Math.max(0, Math.floor(Number(cardFlip.attempts) || 0))) : 0;
+      const rec = { nick: nick, timeMs: ms, attempts: att, ts: Date.now() };
+      const putRes = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) });
+      if (!putRes || !putRes.ok) return { ok: false, reason: "put" };
+      return { ok: true, improved: true, record: rec };
+    } catch (e) { return { ok: false, reason: "network" }; }
+  }
+
+  // ---- 미니게임 랭킹 (퍼즐 · 카드 · 제로백[관리자 전용]) ----
+  function zbRenderMiniRank(el) {
+    if (!el) return;
+    const isAdmin = (typeof isZerobackAdmin === "function") ? !!isZerobackAdmin() : false;
+    let tab = window._miniRankTab || "puzzle";
+    if (tab !== "puzzle" && tab !== "card" && tab !== "zeroback") tab = "puzzle";
+    if (tab === "zeroback" && !isAdmin) tab = "puzzle"; // v418: 비관리자에게는 제로백 탭 자체를 노출하지 않음
+    window._miniRankTab = tab;
+    const subs = [["puzzle", T("🧩 퍼즐", "🧩 Puzzle")], ["card", T("🃏 카드", "🃏 Cards")]];
+    if (isAdmin) subs.push(["zeroback", T("🏎️ 제로백", "🏎️ 0-100")]);
+    const tabsHtml = `<div data-mini-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 5px;">` +
+      subs.map(([k, lb]) => `<button type="button" data-mrt="${k}" style="flex:1;min-width:0;font:inherit;padding:4px 0;border-radius:6px;border:1px solid ${tab === k ? "#e2b96f" : "#334155"};background:${tab === k ? "#3d2f18" : "#1e293b"};color:${tab === k ? "#fff" : "#cbd5e1"};font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lb}</button>`).join("") +
+      `</div>`;
+    const headHtml = `<div style="text-align:center;font-size:11.5px;font-weight:900;color:#fde68a;margin:0 0 4px;line-height:1.3;">${T("🏆 미니게임 랭킹", "🏆 Minigame Ranking")} <span style="color:#94a3b8;font-size:8.5px;font-weight:800;">${T("평생 영구 · 주간 초기화 없음", "All-time · never resets")}</span></div>`;
+    let body = "";
+    if (tab === "puzzle") {
+      const pr = (window._puzzleRanks || []).slice().sort((a, b) => (b.stage || 0) - (a.stage || 0) || (a.time || 99999) - (b.time || 99999));
+      if (!pr.length) body = `<div class="rank-row empty" style="justify-content:center;color:#fde68a;font-weight:800;padding:18px 8px;">${T("🧩 아직 퍼즐 클리어 기록이 없어요!", "🧩 No puzzle clears yet!")}</div>`;
+      else body = pr.slice(0, 50).map((r, i) => {
+        const nm = escHtml(r.playerName || "익명");
+        const st = Number(r.stage || 0);
+        const tm = fmtTime(r.time || 0);
+        return `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm}</span><span class="rank-time" style="color:#fde047;">${T(`${st}/${JIGSAW_TOTAL_STAGES}단계`, `Stage ${st}/${JIGSAW_TOTAL_STAGES}`)}</span><span class="rank-kill" style="color:#94a3b8;">${tm}</span></div>`;
+      }).join("");
+    } else if (tab === "card") {
+      const cr = zbSortCardRanks(window._cardRanks || []);
+      if (!cr.length) body = `<div class="rank-row empty" style="justify-content:center;color:#c4b5fd;font-weight:800;padding:18px 8px;">${T("🃏 아직 카드 클리어 기록이 없어요!", "🃏 No card clears yet!")}</div>`;
+      else body = cr.slice(0, 50).map((r, i) => {
+        const nm = escHtml(r.nick || r.playerName || "익명");
+        const att = (typeof r.attempts === "number" && r.attempts > 0) ? ` <span style="color:#94a3b8;font-size:8.8px;font-weight:800;">${T(`${r.attempts}번 시도`, `${r.attempts} tries`)}</span>` : "";
+        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm}${att}</span><span class="rank-time" style="color:#c4b5fd;">${zbFormatSec(r.timeMs)}${T("초", "s")}</span></div>`;
+      }).join("");
+    } else {
+      const zr = zbSortRanks(window._zerobackRanks || []);
+      if (!zr.length) body = `<div class="rank-row empty" style="justify-content:center;color:#fca5a5;font-weight:800;padding:18px 8px;">${T("🏎️ 아직 제로백 기록이 없어요!", "🏎️ No 0-100 records yet!")}</div>`;
+      else body = zr.slice(0, 50).map((r, i) => {
+        const nm = escHtml(r.nick || r.playerName || "익명");
+        const cid = Math.max(1, Math.min(24, Math.floor(Number(r.catId) || 1)));
+        const cname = r.catName || ((typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid].name : "");
+        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm} <span style="color:#fca5a5;font-size:8.8px;font-weight:800;">🐱 ${escHtml(cname)}</span></span><span class="rank-time" style="color:#fde047;">${zbFormatSec(zbRankTimeMs(r))}${T("초", "s")}</span></div>`;
+      }).join("");
+    }
+    el.innerHTML = headHtml + tabsHtml + body;
+  }
+
+  // ---- 제로백측정 게임 상태 / 렌더 ----
+  const zb = {
+    state: "closed", catId: 0, speed: 0, elapsedMs: 0, startAt: 0, finishMs: 0,
+    needlePos: 0, needleDir: 1, lastPressAt: -1e9, lastJudge: null,
+    cdTimers: [], raf: 0, refTimer: 0, shakeTimer: 0, pawTimer: 0,
+    layout: {}, particles: [], fxUntil: 0, flashUntil: 0, zoneFlash: null,
+    lastFrameAt: 0, lastClearMs: 0, lastWasPB: false,
+  };
+  function zbEl(id) { return (typeof document !== "undefined" && document.getElementById) ? document.getElementById(id) : null; }
+
+  function zbApplyStaticTexts() {
+    _setTxt("zbTitleSub", "0 → 100 km/h");
+    _setTxt("zbPickerTitle", T("🐱 내 보호소 고양이 선택", "🐱 Choose a shelter cat"));
+    _setTxt("zbPickerSub", T("보호소에 있는 고양이로 0 → 100 km/h 제로백에 도전!", "Pick a cat from your shelter and hit 0 → 100 km/h!"));
+    _setTxt("zbEmptyMsg", T("고양이방에 고양이가 없어요", "No cats in your shelter yet!"));
+    _setTxt("zbStartBtn", T("🏁 출발!", "🏁 START!"));
+    _setTxt("zbRetryBtn", T("🔄 다시 하기", "🔄 Retry"));
+    _setTxt("zbRankBtn", T("🏆 랭킹", "🏆 Ranking"));
+    _setTxt("zbFinishCloseBtn", T("닫기", "Close"));
+    _setAriaLabel("zbCloseBtn", T("닫기", "Close"));
+  }
+  function zbApplyCat() {
+    const el = zbEl("zbCatRun");
+    if (el) el.style.backgroundImage = `url(${ZB_CAT_URL(zb.catId || 1)})`;
+  }
+  function zbRenderPicker() {
+    const grid = zbEl("zbCatGrid"), empty = zbEl("zbEmptyMsg"), startBtn = zbEl("zbStartBtn"), best = zbEl("zbBestLine");
+    if (!grid) return;
+    const owned = zbOwnedCats();
+    if (!owned.length) {
+      grid.innerHTML = "";
+      if (grid.style) grid.style.display = "none";
+      if (empty) empty.style.display = "block";
+      if (startBtn) startBtn.disabled = true;
+      if (best) best.textContent = "";
+      return;
+    }
+    if (grid.style) grid.style.display = "";
+    if (empty) empty.style.display = "none";
+    if (!owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
+    grid.innerHTML = owned.map(c => `<button type="button" class="zb-cat-card${c.id === zb.catId ? " zb-sel" : ""}" data-zb-cat="${c.id}"><img src="${catSpriteUrl(c.id)}" alt="" draggable="false" /><span class="zb-cat-nm">${escHtml(c.name)}</span><span class="zb-cat-cnt">×${c.count}</span></button>`).join("");
+    if (startBtn) startBtn.disabled = false;
+    const pb = Math.round(Number(meta.zerobackBestMs) || 0);
+    if (best) best.textContent = pb > 0 ? T(`🏆 내 최고 기록: ${zbFormatSec(pb)}초`, `🏆 My best: ${zbFormatSec(pb)}s`) : T("🏆 아직 기록이 없어요", "🏆 No record yet");
+    zbApplyCat();
+  }
+  function layoutZeroback() {
+    const scr = zbEl("zerobackScreen"), stage = zbEl("zbStage");
+    if (!scr || !stage) return;
+    const w = stage.clientWidth || 360;
+    const h = stage.clientHeight || 780;
+    const gw = Math.round(Math.min(w - 16, 440));
+    const gh = Math.round(gw * ZB_GAUGE_ASPECT);
+    const gaugeTop = h - 10 - gh;
+    const gaugeLeft = Math.round((w - gw) / 2);
+    const maxWh = Math.max(180, gaugeTop - 12 - 50);
+    const ww = Math.round(Math.min(w - 4, 470, maxWh / ZB_WHEEL_ASPECT));
+    const wh = Math.round(ww * ZB_WHEEL_ASPECT);
+    const wheelTop = Math.round(gaugeTop - 10 - wh); // 캣휠 받침·롤러가 게이지 바 위로 10px 여유
+    const wheelLeft = Math.round((w - ww) / 2);
+    const rh = Math.max(72, Math.min(152, Math.round(wh * 0.215)));
+    const refLeft = 4;
+    const refBottom = gaugeTop - 10; // 심판 신발도 게이지 바 위에 깔끔하게
+    const holeL = wheelLeft + ZB_HOLE.x0 * ww, holeR = wheelLeft + ZB_HOLE.x1 * ww;
+    const holeT = wheelTop + ZB_HOLE.y0 * wh, holeB = wheelTop + ZB_HOLE.y1 * wh;
+    const holeW = holeR - holeL, holeH = holeB - holeT;
+    const catH = Math.round(holeH * 0.64);
+    const catW = Math.round(catH * (188 / 120));
+    const catLeft = Math.round((holeL + holeR) / 2 - catW / 2);
+    const catTop = Math.round(holeB - catH - Math.round(holeH * 0.03));
+    const dpr = Math.max(1, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
+    zb.layout = { w, h, dpr, gw, gh, gaugeTop, gaugeLeft, ww, wh, wheelTop, wheelLeft, rh, refLeft, refBottom, holeL, holeR, holeT, holeB, holeW, holeH, catW, catH, catLeft, catTop };
+    const setBox = (el, l, t, ww2, hh2) => { if (!el) return; el.style.left = l + "px"; el.style.top = t + "px"; el.style.width = ww2 + "px"; el.style.height = hh2 + "px"; };
+    setBox(zbEl("zbWheelWrap"), wheelLeft, wheelTop, ww, wh);
+    const catEl = zbEl("zbCatRun");
+    if (catEl) { catEl.style.left = (catLeft - wheelLeft) + "px"; catEl.style.top = (catTop - wheelTop) + "px"; catEl.style.width = catW + "px"; catEl.style.height = catH + "px"; }
+    const refEl = zbEl("zbRefImg");
+    if (refEl) { refEl.style.left = refLeft + "px"; refEl.style.bottom = (h - refBottom) + "px"; refEl.style.height = rh + "px"; refEl.style.width = "auto"; }
+    setBox(zbEl("zbGaugeWrap"), gaugeLeft, gaugeTop, gw, gh);
+    const sizeCanvas = (el, cw, ch) => { if (!el) return; el.width = Math.max(1, Math.round(cw * dpr)); el.height = Math.max(1, Math.round(ch * dpr)); };
+    sizeCanvas(zbEl("zbLed"), ww, wh);
+    sizeCanvas(zbEl("zbGaugeCanvas"), gw, gh);
+    sizeCanvas(zbEl("zbFxCanvas"), w, h);
+    const fb = zbEl("zbFeedback");
+    if (fb) fb.style.top = Math.round((holeT - wheelTop) + holeH * 0.06) + "px";
+  }
+
+  // ---- 빨간 7세그먼트 LED 렌더러 (캔버스) ----
+  function zbDrawDigit(ctx, x, y, dw, dh, mask, onCol, offCol, glow) {
+    const t = Math.max(1.4, Math.min(dw * 0.22, dh * 0.15));
+    const gap = Math.max(0.7, t * 0.55);
+    const hh = dh / 2;
+    const rects = [
+      [x + t / 2 + gap, y, dw - t - gap * 2, t],                         // a
+      [x + t / 2 + gap, y + hh - t / 2, dw - t - gap * 2, t],            // g
+      [x + t / 2 + gap, y + dh - t, dw - t - gap * 2, t],                // d
+      [x, y + t / 2 + gap, t, hh - t - gap],                             // f
+      [x + dw - t, y + t / 2 + gap, t, hh - t - gap],                    // b
+      [x, y + hh + t / 2 - 0.2, t, hh - t - gap],                        // e
+      [x + dw - t, y + hh + t / 2 - 0.2, t, hh - t - gap],               // c
+    ];
+    for (let i = 0; i < 7; i++) {
+      const on = (mask >> i) & 1;
+      const r = rects[i];
+      ctx.save();
+      if (on) {
+        ctx.fillStyle = onCol;
+        ctx.shadowColor = "#ff2a18";
+        ctx.shadowBlur = glow;
+      } else {
+        ctx.fillStyle = offCol;
+        ctx.shadowBlur = 0;
+      }
+      ctx.fillRect(r[0], r[1], r[2], r[3]);
+      ctx.restore();
+    }
+    // lit inner highlight (hot LED core)
+    ctx.save();
+    for (let i = 0; i < 7; i++) {
+      if (!((mask >> i) & 1)) continue;
+      const r = rects[i];
+      ctx.fillStyle = "rgba(255,170,150,0.55)";
+      if (r[2] >= r[3]) ctx.fillRect(r[0] + r[2] * 0.16, r[1] + r[3] * 0.28, r[2] * 0.68, Math.max(0.8, r[3] * 0.34));
+      else ctx.fillRect(r[0] + r[2] * 0.28, r[1] + r[3] * 0.14, Math.max(0.8, r[2] * 0.34), r[3] * 0.72);
+    }
+    ctx.restore();
+  }
+  function zbDrawLedText(ctx, box, text, opts) {
+    const o = opts || {};
+    const bx = box[0] * o.w, by = box[1] * o.h, bw = (box[2] - box[0]) * o.w, bh = (box[3] - box[1]) * o.h;
+    const chars = String(text || "").split("");
+    const digits = chars.filter(c => c >= "0" && c <= "9").length;
+    const dots = chars.filter(c => c === ".").length;
+    const colons = chars.filter(c => c === ":").length;
+    // layout in "digit height" units: dw = 0.50dh, gap = 0.06dh, dot = 0.14dh, colon = 0.14dh
+    const unitPerDh = digits * 0.50 + (chars.length - digits) * 0.15 + (chars.length - 1) * 0.05;
+    let dh = bh * 0.70;
+    let dw = dh * 0.50;
+    const availW = bw * 0.88;
+    let total = unitPerDh * dh;
+    if (total > availW) { const f = availW / total; dh *= f; dw = dh * 0.50; total = availW; }
+    const gap = dh * 0.05, symW = dh * 0.15;
+    total = digits * dw + (chars.length - digits) * symW + (chars.length - 1) * gap;
+    let x = bx + (bw - total) / 2;
+    const y = by + (bh - dh) / 2;
+    const glow = o.glow || 4;
+    const onCol = o.onCol || "#ff3b2e";
+    const offCol = o.offCol || "rgba(86,20,18,0.55)";
+    ctx.save();
+    ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch >= "0" && ch <= "9") {
+        zbDrawDigit(ctx, x, y, dw, dh, ZB_SEG_MAP[ch], onCol, offCol, glow);
+        x += dw + gap;
+      } else if (ch === ".") {
+        const r = Math.max(1.5, dw * 0.105);
+        ctx.save();
+        ctx.fillStyle = onCol; ctx.shadowColor = "#ff2a18"; ctx.shadowBlur = glow;
+        ctx.beginPath(); ctx.arc(x + symW / 2, y + dh - r, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        x += symW + gap;
+      } else if (ch === ":") {
+        const r = Math.max(1.4, dw * 0.09);
+        ctx.save();
+        ctx.fillStyle = onCol; ctx.shadowColor = "#ff2a18"; ctx.shadowBlur = glow;
+        ctx.beginPath(); ctx.arc(x + symW / 2, y + dh * 0.32, r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + symW / 2, y + dh * 0.68, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        x += symW + gap;
+      } else {
+        x += symW + gap;
+      }
+    }
+    ctx.restore();
+  }
+  function zbRenderLed(now) {
+    const cv = zbEl("zbLed"); const L = zb.layout;
+    if (!cv || !L || !L.ww) return;
+    const ctx = cv.getContext("2d"); if (!ctx) return;
+    ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+    ctx.clearRect(0, 0, L.ww, L.wh);
+    const speedStr = zbFormatSpeed(zb.state === "racing" ? zb.speed : (zb.state === "finished" ? ZB_MAX_SPEED : zb.speed));
+    const timerStr = zbFormatTimer(zb.state === "racing" ? zb.elapsedMs : (zb.state === "finished" ? zb.finishMs : zb.elapsedMs));
+    const t = (typeof now === "number") ? now : 0;
+    const hi = Math.max(0, Math.min(1, (zb.speed - 70) / 30));
+    let glow = 3 + hi * 9;
+    if (zb.state === "finished") { glow = 12 + Math.sin(t / 90) * 5; }
+    zbDrawLedText(ctx, ZB_LED_UPPER, speedStr, { w: L.ww, h: L.wh, glow: glow });
+    zbDrawLedText(ctx, ZB_LED_LOWER, timerStr, { w: L.ww, h: L.wh, glow: 2.5 + hi * 4 });
+  }
+
+  // ---- 게이지 바늘 · 발바닥 버튼 ----
+  function zbDrawGauge(now) {
+    const cv = zbEl("zbGaugeCanvas"); const L = zb.layout;
+    if (!cv || !L || !L.gw) return;
+    const ctx = cv.getContext("2d"); if (!ctx) return;
+    ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+    ctx.clearRect(0, 0, L.gw, L.gh);
+    const tx0 = ZB_TRACK.x0 * L.gw, tx1 = ZB_TRACK.x1 * L.gw;
+    const ty0 = ZB_TRACK.y0 * L.gh, ty1 = ZB_TRACK.y1 * L.gh;
+    const tw = tx1 - tx0;
+    const t = (typeof now === "number") ? now : 0;
+    if (zb.zoneFlash) {
+      const f = zb.zoneFlash; const age = (t - f.at) / 280;
+      if (age >= 1) zb.zoneFlash = null;
+      else {
+        const col = f.id === "perfect" ? "253,224,71" : f.id === "good" ? "134,239,172" : f.id === "ok" ? "226,232,240" : "248,113,113";
+        ctx.save();
+        ctx.fillStyle = `rgba(${col},${(0.5 * (1 - age)).toFixed(3)})`;
+        ctx.fillRect(tx0 + f.a * tw, ty0, (f.b - f.a) * tw, ty1 - ty0);
+        ctx.restore();
+      }
+    }
+    const nx = tx0 + Math.max(0, Math.min(1, zb.needlePos)) * tw;
+    ctx.save();
+    ctx.shadowColor = "rgba(255,255,255,0.9)"; ctx.shadowBlur = 7;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(nx - 1.5, ty0 - 1, 3, (ty1 - ty0) + 2);
+    ctx.restore();
+    // top pointer triangle
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "rgba(15,23,42,0.85)"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(nx, ty0 + 3);
+    ctx.lineTo(nx - 7, ty0 - 9);
+    ctx.lineTo(nx + 7, ty0 - 9);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // paw button ring pulse while racing
+    if (zb.state === "racing") {
+      const px = ZB_PAW.cx * L.gw, py = ZB_PAW.cy * L.gh, prx = ZB_PAW.rx * L.gw, pry = ZB_PAW.ry * L.gh;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,220,150,0.28)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(px, py, prx + 2, pry + 2, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function zbPawPressFx() {
+    const g = zbEl("zbGaugeWrap"); if (!g || !g.classList) return;
+    g.classList.add("zb-paw-pressed");
+    if (zb.pawTimer) clearTimeout(zb.pawTimer);
+    zb.pawTimer = setTimeout(() => { try { g.classList.remove("zb-paw-pressed"); } catch (e) {} zb.pawTimer = 0; }, 110);
+  }
+  function zbShake(level) {
+    const stage = zbEl("zbStage"); if (!stage || !stage.classList) return;
+    stage.classList.remove("zb-shake", "zb-shake-big");
+    void stage.offsetWidth;
+    stage.classList.add(level >= 2 ? "zb-shake-big" : "zb-shake");
+    if (zb.shakeTimer) clearTimeout(zb.shakeTimer);
+    zb.shakeTimer = setTimeout(() => { try { stage.classList.remove("zb-shake", "zb-shake-big"); } catch (e) {} zb.shakeTimer = 0; }, level >= 2 ? 360 : 240);
+  }
+  function zbShowFeedback(j) {
+    const el = zbEl("zbFeedback"); const L = zb.layout; if (!el) return;
+    let txt = "", col = "#fff", hype = false;
+    if (j.id === "perfect") {
+      if (j.hyped) { txt = T(`💥 대박! PERFECT +${j.gain.toFixed(1)}`, `💥 JACKPOT! PERFECT +${j.gain.toFixed(1)}`); col = "#fde047"; hype = true; }
+      else { txt = `PERFECT! +${j.gain.toFixed(1)}`; col = "#fde047"; }
+    } else if (j.id === "good") { txt = `GOOD +${j.gain.toFixed(1)}`; col = "#86efac"; }
+    else if (j.id === "ok") { txt = `OK +${j.gain.toFixed(1)}`; col = "#e2e8f0"; }
+    else { txt = "BAD +0"; col = "#fca5a5"; }
+    el.textContent = txt;
+    el.style.color = col;
+    const base = (L && L.ww ? L.ww : 356);
+    el.style.fontSize = Math.max(14, Math.round(base * (hype ? 0.056 : 0.072))) + "px";
+    el.classList.remove("zb-fb-show", "zb-fb-hype");
+    void el.offsetWidth;
+    el.classList.add(hype ? "zb-fb-hype" : "zb-fb-show");
+  }
+
+  // ---- Web Audio 합성 효과음 (기존 음소거 soundOn 존중) ----
+  function zbTone(freq, dur, type, vol, slideTo, delay) {
+    if (!actx) return;
+    try {
+      const t = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator(); const g = actx.createGain();
+      o.type = type || "square";
+      o.frequency.setValueAtTime(Math.max(20, freq), t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function zbNoiseBurst(dur, vol, delay, freq, endFreq) {
+    if (!actx || !noiseBuf) return;
+    try {
+      const t = actx.currentTime + (delay || 0);
+      const src = actx.createBufferSource(); src.buffer = noiseBuf;
+      const f = actx.createBiquadFilter(); f.type = "bandpass";
+      f.frequency.setValueAtTime(freq || 900, t);
+      if (endFreq) f.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+      const g = actx.createGain();
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f); f.connect(g); g.connect(actx.destination);
+      src.start(t); src.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function zbSfx(kind) {
+    if (!soundOn) return;
+    try { ensureAudio(); } catch (e) {}
+    if (!actx) return;
+    if (kind === "beep") { zbTone(880, 0.11, "square", 0.10); }
+    else if (kind === "go") { zbNoiseBurst(0.22, 0.30, 0, 1400, 240); zbTone(190, 0.16, "sawtooth", 0.15, 55); zbTone(1568, 0.09, "triangle", 0.08, null, 0.02); }
+    else if (kind === "perfect") { zbTone(880, 0.07, "triangle", 0.12); zbTone(1318.5, 0.07, "triangle", 0.12, null, 0.055); zbTone(1760, 0.16, "triangle", 0.13, null, 0.11); }
+    else if (kind === "dabo") { zbTone(880, 0.06, "triangle", 0.12); zbTone(1174.7, 0.06, "triangle", 0.12, null, 0.045); zbTone(1318.5, 0.06, "triangle", 0.12, null, 0.09); zbTone(1760, 0.08, "triangle", 0.13, null, 0.135); zbTone(2349.3, 0.22, "triangle", 0.13, null, 0.18); zbNoiseBurst(0.18, 0.07, 0.18, 5200, 9000); }
+    else if (kind === "good") { zbTone(659.3, 0.08, "triangle", 0.11); zbTone(880, 0.13, "triangle", 0.11, null, 0.06); }
+    else if (kind === "ok") { zbTone(392, 0.09, "triangle", 0.09); }
+    else if (kind === "bad") { zbTone(150, 0.14, "sawtooth", 0.09, 110); }
+    else if (kind === "finish") { [523.3, 659.3, 784, 1046.5, 1318.5].forEach((f, i) => zbTone(f, i === 4 ? 0.42 : 0.12, "triangle", 0.12, null, i * 0.095)); zbTone(1046.5, 0.5, "sine", 0.08, null, 0.48); zbNoiseBurst(0.25, 0.07, 0.48, 6000, 9000); }
+  }
+
+  // ---- 꽃가루 / 화면 플래시 (Fx 캔버스) ----
+  function zbClearFx() {
+    zb.particles = []; zb.fxUntil = 0; zb.flashUntil = 0;
+    const cv = zbEl("zbFxCanvas");
+    if (cv) { const ctx = cv.getContext("2d"); if (ctx) { const d = zb.layout || {}; try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); } catch (e) {} } }
+  }
+  function zbBurstConfetti(now) {
+    const L = zb.layout || {}; const w = L.w || 360, h = L.h || 780;
+    const cols = ["#fde047", "#facc15", "#f59e0b", "#fef08a", "#fb923c", "#fff7ed", "#ef4444"];
+    const arr = [];
+    for (let i = 0; i < 170; i++) {
+      arr.push({
+        x: Math.random() * w, y: -20 - Math.random() * h * 0.55,
+        vx: (Math.random() - 0.5) * 120, vy: 150 + Math.random() * 260,
+        w: 5 + Math.random() * 6, h: 8 + Math.random() * 9,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 10,
+        col: cols[i % cols.length], sway: 20 + Math.random() * 40, ph: Math.random() * 6.28,
+      });
+    }
+    zb.particles = arr; zb.fxUntil = now + 3200; zb.flashUntil = now + 520;
+  }
+  function zbRenderFx(now) {
+    const cv = zbEl("zbFxCanvas"); const L = zb.layout;
+    if (!cv || !L || !L.w) return;
+    const ctx = cv.getContext("2d"); if (!ctx) return;
+    if (!zb.particles.length && !(zb.flashUntil > now)) return;
+    ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+    ctx.clearRect(0, 0, L.w, L.h);
+    if (zb.flashUntil > now) {
+      const a = Math.max(0, (zb.flashUntil - now) / 520);
+      ctx.save(); ctx.fillStyle = `rgba(253,224,71,${(0.34 * a).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); ctx.restore();
+    }
+    if (now < zb.fxUntil && zb.particles.length) {
+      const dt = 1 / 60;
+      for (let i = 0; i < zb.particles.length; i++) {
+        const p = zb.particles[i];
+        p.vy += 420 * dt; p.vx *= 0.992; p.vy = Math.min(p.vy, 520);
+        p.x += (p.vx + Math.sin(now / 260 + p.ph) * p.sway) * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.y > L.h + 24) { p.y = -20; p.x = Math.random() * L.w; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * 0.32);
+        ctx.restore();
+      }
+    } else if (now >= zb.fxUntil) {
+      zb.particles = [];
+      try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); } catch (e) {}
+    }
+  }
+
+  // ---- 카운트다운 · 레이스 · 완주 ----
+  function zbClearTimers() {
+    for (let i = 0; i < zb.cdTimers.length; i++) { try { clearTimeout(zb.cdTimers[i]); } catch (e) {} }
+    zb.cdTimers = [];
+    if (zb.refTimer) { try { clearTimeout(zb.refTimer); } catch (e) {} zb.refTimer = 0; }
+  }
+  function zbSetRef(fire) {
+    const img = zbEl("zbRefImg"); if (!img) return;
+    img.src = fire ? `./assets/ws/zeroback/referee_fire.png?v=${ZB_ASSET_V}` : `./assets/ws/zeroback/referee_ready.png?v=${ZB_ASSET_V}`;
+    if (img.classList) { img.classList.remove("zb-fire"); if (fire) { void img.offsetWidth; img.classList.add("zb-fire"); } }
+  }
+  function zbSetCountdown(txt, fire) {
+    const el = zbEl("zbCountdown"); if (!el) return;
+    el.textContent = txt;
+    el.classList.remove("zb-cd-show", "zb-cd-fire");
+    void el.offsetWidth;
+    el.classList.add("zb-cd-show");
+    if (fire) el.classList.add("zb-cd-fire");
+  }
+  function zbHideCountdown() { const el = zbEl("zbCountdown"); if (el) el.classList.remove("zb-cd-show", "zb-cd-fire"); }
+  function zbUpdateCatAnim(speed) {
+    const el = zbEl("zbCatRun"); if (!el) return;
+    const h = Math.max(0, Math.min(100, Number(speed) || 0));
+    const dur = 0.36 - 0.27 * (h / 100); // 0.36초(0 km/h) → 0.09초(100 km/h)
+    el.style.animationDuration = dur.toFixed(3) + "s";
+    el.style.animationPlayState = (zb.state === "racing") ? "running" : "paused";
+  }
+  function zbStartCountdown() {
+    if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return false;
+    if (zb.state === "countdown" || zb.state === "racing") return false;
+    const owned = zbOwnedCats();
+    if (!owned.length) {
+      try { showToast(T("고양이방에 고양이가 없어요", "No cats in your shelter yet!")); } catch (e) {}
+      return false;
+    }
+    if (!owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
+    zbClearTimers();
+    zb.state = "countdown";
+    zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null;
+    zb.zoneFlash = null; zb.lastWasPB = false;
+    zbClearFx();
+    const picker = zbEl("zbPicker"); if (picker) picker.style.display = "none";
+    const fin = zbEl("zbFinish"); if (fin) fin.classList.remove("zb-show");
+    const cel = zbEl("zbCelebrate"); if (cel) cel.classList.remove("zb-show");
+    zbSetRef(false);
+    zbApplyCat();
+    zbUpdateCatAnim(0);
+    zbRenderLed(); zbDrawGauge();
+    zbSetCountdown("3", false); zbSfx("beep");
+    zb.cdTimers.push(setTimeout(() => { if (zb.state !== "countdown") return; zbSetCountdown("2", false); zbSfx("beep"); }, 650));
+    zb.cdTimers.push(setTimeout(() => { if (zb.state !== "countdown") return; zbSetCountdown("1", false); zbSfx("beep"); }, 1300));
+    zb.cdTimers.push(setTimeout(() => {
+      if (zb.state !== "countdown") return;
+      zbSetRef(true); zbSfx("go");
+      zbSetCountdown("빵!!", true);
+      zb.state = "racing";
+      zb.startAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      zb.lastFrameAt = zb.startAt;
+      zb.lastPressAt = -1e9;
+      zbUpdateCatAnim(0);
+    }, 1950));
+    zb.cdTimers.push(setTimeout(() => {
+      zbHideCountdown();
+      if (zb.state === "racing" || zb.state === "finished") zbSetRef(false);
+    }, 2900));
+    return true;
+  }
+  function zbHandleClear(timeMs, catId) {
+    const ms = Math.max(1, Math.round(Number(timeMs) || 0));
+    const prevBest = Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0));
+    const isPB = !prevBest || ms < prevBest;
+    if (isPB) meta.zerobackBestMs = ms;
+    const tickets = zbAwardShoutTicket();
+    zb.lastClearMs = ms; zb.lastWasPB = isPB;
+    const cid = Math.max(1, Math.min(24, Math.floor(Number(catId) || 1)));
+    const catDef = (typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid] : null;
+    const catName = catDef ? catDef.name : "";
+    const titleTxt = T(`제로백 달성! ${zbFormatSec(ms)}초!`, `0-100 DONE! ${zbFormatSec(ms)}s!`);
+    const ft = zbEl("zbFinishTitle"); if (ft) ft.textContent = titleTxt;
+    const cel = zbEl("zbCelebrate"); if (cel) { cel.textContent = titleTxt; cel.classList.add("zb-show"); }
+    const fs = zbEl("zbFinishSub");
+    if (fs) {
+      const pbTxt = isPB ? T(`🏆 신기록! 새 최고 기록 ${zbFormatSec(ms)}초`, `🏆 New record! Best ${zbFormatSec(ms)}s`) : T(`내 최고 기록 ${zbFormatSec(prevBest)}초`, `My best ${zbFormatSec(prevBest)}s`);
+      fs.textContent = `🐱 ${catName} · ${pbTxt}`;
+    }
+    const rw = zbEl("zbReward");
+    if (rw) rw.textContent = T(`📢 확성기권 +1 (보유 ${tickets}장)`, `📢 Megaphone Ticket +1 (${tickets} owned)`);
+    if (typeof syncMetaUI === "function") { try { syncMetaUI(); } catch (e) {} }
+    if (typeof updateTickerShoutTicketUI === "function") { try { updateTickerShoutTicketUI(); } catch (e) {} }
+    window._zerobackRankResult = null;
+    zbSubmitRank(ms, cid).then(r => { window._zerobackRankResult = r; }).catch(() => {});
+    return { ms: ms, isPB: isPB, tickets: tickets };
+  }
+  function zbFinishRun(now) {
+    if (zb.state !== "racing") return;
+    zb.speed = ZB_MAX_SPEED;
+    zb.finishMs = Math.max(1, Math.round(now - zb.startAt));
+    zb.elapsedMs = zb.finishMs;
+    zb.state = "finished";
+    zbUpdateCatAnim(0);
+    zbHandleClear(zb.finishMs, zb.catId);
+    zbSfx("finish");
+    zbBurstConfetti(now);
+    const fin = zbEl("zbFinish"); if (fin) fin.classList.add("zb-show");
+    return zb.finishMs;
+  }
+  function zerobackPress() {
+    if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return null;
+    if (zb.state !== "racing") return null;
+    const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    zbPawPressFx();
+    if (now - zb.lastPressAt < ZB_PRESS_CD_MS) return null;
+    zb.lastPressAt = now;
+    const j = zbJudge(zb.needlePos, Math.random);
+    zb.lastJudge = j;
+    zb.speed = Math.min(ZB_MAX_SPEED, Math.round((zb.speed + j.gain) * 10) / 10);
+    zb.zoneFlash = { a: j.a, b: j.b, id: j.id, at: now };
+    zbShowFeedback(j);
+    zbSfx(j.id === "perfect" ? (j.hyped ? "dabo" : "perfect") : j.id);
+    zbUpdateCatAnim(zb.speed);
+    if (j.id === "perfect") zbShake(j.hyped ? 2 : 1);
+    if (zb.speed >= ZB_MAX_SPEED) zbFinishRun(now);
+    return j;
+  }
+  function zbLoop(now) {
+    if (zb.state === "closed") { zb.raf = 0; return; }
+    zb.raf = requestAnimationFrame(zbLoop);
+    const t = (typeof now === "number") ? now : ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now());
+    const dt = Math.min(0.05, Math.max(0, (t - (zb.lastFrameAt || t)) / 1000));
+    zb.lastFrameAt = t;
+    if (zb.state === "racing") {
+      zb.elapsedMs = Math.max(0, t - zb.startAt);
+      const st = zbStepNeedle(zb.needlePos, zb.needleDir, zb.speed, dt);
+      zb.needlePos = st.pos; zb.needleDir = st.dir;
+    }
+    zbRenderLed(t);
+    zbDrawGauge(t);
+    zbRenderFx(t);
+  }
+  function zbGaugePressFromEvent(e) {
+    // 발바닥 버튼 히트박스(타원) 안인지 확인 — 단, 게이지 바를 눌러도 판정은 동일하게 동작
+    return zerobackPress();
+  }
+  function openZeroback() {
+    if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return false;
+    const owned = zbOwnedCats();
+    if (!owned.length) {
+      try { showToast(T("고양이방에 고양이가 없어요", "No cats in your shelter yet!")); } catch (e) {}
+      return false;
+    }
+    const scr = zbEl("zerobackScreen"); if (!scr) return false;
+    if (!zb.catId || !owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
+    zb.state = "picker";
+    zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null; zb.lastWasPB = false;
+    zb.particles = []; zb.fxUntil = 0; zb.flashUntil = 0; zb.zoneFlash = null;
+    zbClearTimers();
+    scr.classList.add("open");
+    const picker = zbEl("zbPicker"); if (picker) picker.style.display = "";
+    const fin = zbEl("zbFinish"); if (fin) fin.classList.remove("zb-show");
+    const cel = zbEl("zbCelebrate"); if (cel) cel.classList.remove("zb-show");
+    zbApplyStaticTexts();
+    zbRenderPicker();
+    zbSetRef(false); zbHideCountdown();
+    layoutZeroback();
+    zbApplyCat();
+    zbUpdateCatAnim(0);
+    zbRenderLed(); zbDrawGauge(); zbClearFx();
+    zb.lastFrameAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    if (!zb.raf) zb.raf = requestAnimationFrame(zbLoop);
+    try { sfxUiOpen(); } catch (e) {}
+    return true;
+  }
+  function closeZeroback(silent) {
+    zbClearTimers();
+    if (zb.raf) { try { cancelAnimationFrame(zb.raf); } catch (e) {} zb.raf = 0; }
+    zb.state = "closed";
+    const scr = zbEl("zerobackScreen"); if (scr) scr.classList.remove("open");
+    zbClearFx();
+    if (!silent) { try { sfxUiClose(); } catch (e) {} }
+    return true;
+  }
+  function zbOpenRankFromFinish() {
+    if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return false;
+    closeZeroback(true);
+    try {
+      const top = document.getElementById("titleScreen"); if (top) top.classList.add("open");
+      window._rankMode = "rp";
+      window._miniRankTab = "zeroback";
+      renderRankList("rankList", window._lastRanks || []);
+      renderRankList("resRankList", window._lastRanks || []);
+      fetchSideRanks("rp");
+      const rb = document.querySelector("#titleScreen .rank-box");
+      if (rb && rb.scrollIntoView) rb.scrollIntoView({ block: "start" });
+    } catch (e) {}
+    return true;
+  }
+  // === UI 이벤트 바인딩 ===
+  (function bindZerobackUI() {
+    if (typeof document === "undefined" || !document.addEventListener) return;
+    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+    on("openZerobackBtn", () => { openZeroback(); });
+    on("zbCloseBtn", () => { closeZeroback(); });
+    on("zbFinishCloseBtn", () => { closeZeroback(); });
+    on("zbRetryBtn", () => { zbStartCountdown(); });
+    on("zbRankBtn", () => { zbOpenRankFromFinish(); });
+    on("zbStartBtn", () => { zbStartCountdown(); });
+    on("zbCatGrid", (e) => {
+      const b = (e && e.target && typeof e.target.closest === "function") ? e.target.closest("[data-zb-cat]") : null;
+      if (!b) return;
+      const id = Math.floor(Number(b.getAttribute("data-zb-cat")) || 0);
+      if (!id) return;
+      zb.catId = id;
+      zbRenderPicker();
+      try { sfxUiClick(); } catch (err) {}
+    });
+    on("zbGaugeWrap", (e) => { zbGaugePressFromEvent(e); });
+    document.addEventListener("keydown", (e) => {
+      if (!e || (e.code !== "Space" && e.key !== " " && e.key !== "Spacebar")) return;
+      const scr = document.getElementById("zerobackScreen");
+      if (!scr || !scr.classList || !scr.classList.contains("open")) return;
+      if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return;
+      try { e.preventDefault(); } catch (err) {}
+      zerobackPress();
+    });
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("resize", () => {
+        try {
+          const scr = document.getElementById("zerobackScreen");
+          if (scr && scr.classList && scr.classList.contains("open")) { layoutZeroback(); zbRenderLed(); zbDrawGauge(); }
+        } catch (err) {}
+      });
+    }
+  })();
+
   // Debug / verification hooks (no gameplay effect)
   window.__ws343 = {
     spawnStrayCat, spawnRareCatItem, openCatRescueModal, catRescueFeed, catRescueChuru, catRescueSkip, collectRareCatItem,
@@ -15740,6 +16830,19 @@
     getSelectedChuru: () => selectedChuru,
     setSelectedChuruForTest: (id) => { selectedChuru = kidsChuruDef(id) ? id : null; },
     getState: () => ({ runMode, mode, maxHp, hp, elapsed, kills, selectedChuru, kingTuCd, kingMaxCd: kingMaxCd(), sigRowDisplay: (document.getElementById("sigRow") || {}).style ? document.getElementById("sigRow").style.display : "", kingFabClass: (document.getElementById("kingFab") || {}).className || "", kingFabTxt: (document.getElementById("kingFabTxt") || {}).textContent || "" }),
+  };
+  // v418: 🏎️ 제로백측정 · 📢 확성기권 · 🏆 미니게임 랭킹 3탭 검증 훅 (게임플레이 영향 없음)
+  window.__ws418 = {
+    ZEROBACK_ADMIN_ONLY, ZEROBACK_ADMIN_NICKS, isZerobackAdmin, refreshZerobackAccessUI,
+    ZB_LED_UPPER, ZB_LED_LOWER, ZB_HOLE, ZB_TRACK, ZB_PAW, ZB_ZONES, ZB_NEEDLE_BASE, ZB_NEEDLE_RAMP, ZB_PRESS_CD_MS, ZB_HYPE_ROLL, ZB_MAX_SPEED,
+    ZB_RANKS_URL, ZB_CARD_RANKS_URL, ZB_CAT_URL, ZB_SEG_MAP,
+    zbZoneAt, zbRollGain, zbJudge, zbNeedleSpeedAt, zbStepNeedle, zbFormatSpeed, zbFormatTimer, zbFormatSec, zbRankTimeMs, zbSortRanks, zbSortCardRanks, zbOwnedCats, zbShoutTicketCount, zbAwardShoutTicket, zbSubmitRank, submitCardFlipRank, zbRenderMiniRank,
+    zbStartCountdown, zerobackPress, zbFinishRun, zbHandleClear, openZeroback, closeZeroback, zbOpenRankFromFinish, zbRenderPicker, layoutZeroback, zbRenderLed, zbDrawGauge, zbApplyStaticTexts,
+    submitTickerShoutWithTicket, updateTickerShoutTicketUI,
+    setTestNoCloud: (on) => { zbTestNoCloud = !!on; return zbTestNoCloud; },
+    setCatForTest: (id) => { zb.catId = Math.max(1, Math.min(24, Math.floor(Number(id) || 1))); return zb.catId; },
+    setShoutTicketsForTest: (n) => { meta.shoutTickets = Math.max(0, Math.floor(Number(n) || 0)); saveMetaLocal(); try { updateTickerShoutTicketUI(); } catch (e) {} return meta.shoutTickets; },
+    getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null }),
   };
   _bindLangToggle();
   applyLang();
