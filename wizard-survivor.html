@@ -2905,7 +2905,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 400;
+  const APP_VER = 401;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -4203,7 +4203,7 @@
     { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: nxt => { const curM = Math.round((moveSpeed() / (119 * GLOBAL_PACE)) * 100); const nxtM = curM + 10; return T(`이동 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`, `Move speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`); } },
     { id: "immune_harm", kind: "skill", maxLv: 10, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: nxt => { const curD = Math.round(dmgReduce() * 100); const nxtD = Math.min(30, Math.round((dmgReduce() + 0.02) * 100)); return T(`피격 데미지 -2%/단 · 현재 <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`, `Damage taken -2%/lv · now <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`); } },
     { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: nxt => { const curB = Math.round(blockChance() * 100); const nxtB = Math.min(40, Math.round((blockChance() + 0.02) * 100)); return T(`피해 무효 +2%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`, `Damage negate +2%/lv · now <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`); } },
-    { id: "king_cd",     kind: "skill", maxLv: 50, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = kingMaxCd(); const nxtC = Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, nxt - 1)) * bootCdr() * eqCdr() * skinCdr())); return nxt <= 1 ? T(`맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Map-wide instant kill unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Turn cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); } },
+    { id: "king_cd",     kind: "skill", maxLv: 45, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = kingMaxCd(); const nxtC = Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr())); return nxt <= 1 ? T(`맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Map-wide instant kill unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Turn cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); } },
     { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: nxt => { const curR = pickupRadius(); const nxtR = 44 + nxt * 42; return T(`획득 반경 +42px/단 · 현재 <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`, `Pickup radius +42px/lv · now <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`); } },
     { id: "meditation",  kind: "skill", maxLv: 10, short: "메디테이션",  name: "메디테이션",   icon: "재생", desc: nxt => { const curH = (0.01 + gLv("meditation") * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); return T(`초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); } },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`턴 성공 시 주변 ${mn}~${mx}명 연쇄`, `On turn success, chains to ${mn}~${mx} nearby`); } },
@@ -7057,7 +7057,7 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => Math.max(10, Math.round(Math.max(12, 55 - Math.max(0, gLv("king_cd") - 1)) * bootCdr() * eqCdr() * skinCdr()));
+  const kingMaxCd = () => Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * bootCdr() * eqCdr() * skinCdr()));
   const sigMaxCd  = () => Math.round((curChar().id === "lib" || curChar().id === "kwon" ? 50 : 100) * bootCdr() * eqCdr() * skinCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
   function addExp(amt) {
