@@ -3148,7 +3148,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 418; // v418: 🏎️ 제로백측정(0→100km/h) + 📢 확성기권(10분 무료) + 🏆 미니게임 랭킹 3탭
+  const APP_VER = 419; // v419: 🏎️ 제로백측정 7세그먼트 표시(세그먼트 순서 교정·프레임 전체 클리어) + 🐱 캣휠 고양이 스프라이트 축소·위치 조정
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -16011,7 +16011,7 @@
   const ZB_HYPE_ROLL = 23;
   const ZB_MAX_SPEED = 100.0;
   const ZB_CAT_URL = (id) => `./assets/ws/zeroback/cats/run_s_${String(Math.max(1, Math.min(24, Math.floor(Number(id) || 1)))).padStart(2, "0")}.png?v=${ZB_ASSET_V}`;
-  // 7세그먼트 비트: a(위) b(우상) c(우하) d(아래) e(좌하) f(좌상) g(가운데)
+  // 7세그먼트 비트(bit0→a): a(위)=bit0 b(우상)=bit1 c(우하)=bit2 d(아래)=bit3 e(좌하)=bit4 f(좌상)=bit5 g(가운데)=bit6 — zbDrawDigit의 rects 배열도 이 순서 그대로여야 함
   const ZB_SEG_MAP = { "0": 0b0111111, "1": 0b0000110, "2": 0b1011011, "3": 0b1001111, "4": 0b1100110, "5": 0b1101101, "6": 0b1111101, "7": 0b0000111, "8": 0b1111111, "9": 0b1101111 };
 
   function zbZoneAt(pos) {
@@ -16254,10 +16254,11 @@
     const holeL = wheelLeft + ZB_HOLE.x0 * ww, holeR = wheelLeft + ZB_HOLE.x1 * ww;
     const holeT = wheelTop + ZB_HOLE.y0 * wh, holeB = wheelTop + ZB_HOLE.y1 * wh;
     const holeW = holeR - holeL, holeH = holeB - holeT;
-    const catH = Math.round(holeH * 0.64);
+    // v419: 캣휠 통과 구멍(내접원 R≈199.5px/680px) 안에 24종 전신 스프라이트(2프레임)가 모두 들어오도록 0.75× 축소 · 발끝은 통과 구멍 하단에서 13.5% 위에 정렬
+    const catH = Math.round(holeH * 0.64 * 0.75);
     const catW = Math.round(catH * (188 / 120));
     const catLeft = Math.round((holeL + holeR) / 2 - catW / 2);
-    const catTop = Math.round(holeB - catH - Math.round(holeH * 0.03));
+    const catTop = Math.round(holeB - catH - Math.round(holeH * 0.135));
     const dpr = Math.max(1, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
     zb.layout = { w, h, dpr, gw, gh, gaugeTop, gaugeLeft, ww, wh, wheelTop, wheelLeft, rh, refLeft, refBottom, holeL, holeR, holeT, holeB, holeW, holeH, catW, catH, catLeft, catTop };
     const setBox = (el, l, t, ww2, hh2) => { if (!el) return; el.style.left = l + "px"; el.style.top = t + "px"; el.style.width = ww2 + "px"; el.style.height = hh2 + "px"; };
@@ -16280,14 +16281,15 @@
     const t = Math.max(1.4, Math.min(dw * 0.22, dh * 0.15));
     const gap = Math.max(0.7, t * 0.55);
     const hh = dh / 2;
+    // v419: rects[i]는 ZB_SEG_MAP의 bit i와 1:1 — 반드시 a(bit0)→b→c→d→e→f→g(bit6) 순서
     const rects = [
-      [x + t / 2 + gap, y, dw - t - gap * 2, t],                         // a
-      [x + t / 2 + gap, y + hh - t / 2, dw - t - gap * 2, t],            // g
-      [x + t / 2 + gap, y + dh - t, dw - t - gap * 2, t],                // d
-      [x, y + t / 2 + gap, t, hh - t - gap],                             // f
-      [x + dw - t, y + t / 2 + gap, t, hh - t - gap],                    // b
-      [x, y + hh + t / 2 - 0.2, t, hh - t - gap],                        // e
-      [x + dw - t, y + hh + t / 2 - 0.2, t, hh - t - gap],               // c
+      [x + t / 2 + gap, y, dw - t - gap * 2, t],                         // a · bit0
+      [x + dw - t, y + t / 2 + gap, t, hh - t - gap],                    // b · bit1
+      [x + dw - t, y + hh + t / 2 - 0.2, t, hh - t - gap],               // c · bit2
+      [x + t / 2 + gap, y + dh - t, dw - t - gap * 2, t],                // d · bit3
+      [x, y + hh + t / 2 - 0.2, t, hh - t - gap],                        // e · bit4
+      [x, y + t / 2 + gap, t, hh - t - gap],                             // f · bit5
+      [x + t / 2 + gap, y + hh - t / 2, dw - t - gap * 2, t],            // g · bit6
     ];
     for (let i = 0; i < 7; i++) {
       const on = (mask >> i) & 1;
@@ -16368,8 +16370,11 @@
     const cv = zbEl("zbLed"); const L = zb.layout;
     if (!cv || !L || !L.ww) return;
     const ctx = cv.getContext("2d"); if (!ctx) return;
+    // v419: 매 프레임 캔버스 전체(백킹 스토어 픽셀 전부)를 확실히 비운 뒤 이번 프레임 숫자만 그림
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
-    ctx.clearRect(0, 0, L.ww, L.wh);
     const speedStr = zbFormatSpeed(zb.state === "racing" ? zb.speed : (zb.state === "finished" ? ZB_MAX_SPEED : zb.speed));
     const timerStr = zbFormatTimer(zb.state === "racing" ? zb.elapsedMs : (zb.state === "finished" ? zb.finishMs : zb.elapsedMs));
     const t = (typeof now === "number") ? now : 0;
