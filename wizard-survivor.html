@@ -2901,7 +2901,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 397;
+  const APP_VER = 398;
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -11582,26 +11582,38 @@
   function buildTickerQueue(src) {
     const s = src || {};
     const lang = _tickerLang(s.lang);
-    const q = [];
-    // A) active user gold shouts (only the newest up to TICKER_MAX_ACTIVE)
-    let shouts = Array.isArray(s.shouts) ? s.shouts.filter(x => x && String(x.text == null ? "" : x.text).trim()) : [];
-    shouts = shouts.slice().sort((a, b) => ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
-    if (shouts.length > TICKER_MAX_ACTIVE) shouts = shouts.slice(-TICKER_MAX_ACTIVE);
-    for (const sh of shouts) {
-      const txt = String(sh.text).trim().slice(0, TICKER_MAX_LEN);
-      const nick = String(sh.nick == null ? "" : sh.nick).trim() || "익명";
-      q.push({ kind: "shout", text: tickerShoutText(nick, txt), nick, shoutText: txt, ts: Number(sh.ts) || 0, url: "" });
-    }
+    // v398: base (market / inquiry / ads) and user shouts are built separately, then interleaved round-robin
+    const base = [];
     // B) cheapest active market listing (tie round-robin)
     const pick = tickerPickCheapestMarket(Array.isArray(s.listings) ? s.listings : [], s.tieIdx || 0);
-    if (pick) q.push({ kind: "market", text: tickerMarketText(pick.listing, lang), listing: pick.listing, tieCount: pick.tieCount, url: "" });
+    if (pick) base.push({ kind: "market", text: tickerMarketText(pick.listing, lang), listing: pick.listing, tieCount: pick.tieCount, url: "" });
     // C) ticker inquiry (always present)
-    q.push({ kind: "inquiry", text: tickerInquiryText(lang), url: TICKER_INQUIRY_MAILTO });
+    base.push({ kind: "inquiry", text: tickerInquiryText(lang), url: TICKER_INQUIRY_MAILTO });
     // D) optional external ads
     const ads = Array.isArray(s.ads) ? s.ads : [];
     for (const a of ads) {
       if (!a || !String(a.text == null ? "" : a.text).trim()) continue;
-      q.push({ kind: "ad", text: String(a.text).trim(), url: isSafeAdUrl(a.url) ? String(a.url).trim() : "" });
+      base.push({ kind: "ad", text: String(a.text).trim(), url: isSafeAdUrl(a.url) ? String(a.url).trim() : "" });
+    }
+    // A) active user gold shouts (only the newest up to TICKER_MAX_ACTIVE)
+    let shouts = Array.isArray(s.shouts) ? s.shouts.filter(x => x && String(x.text == null ? "" : x.text).trim()) : [];
+    shouts = shouts.slice().sort((a, b) => ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
+    if (shouts.length > TICKER_MAX_ACTIVE) shouts = shouts.slice(-TICKER_MAX_ACTIVE);
+    const userItems = [];
+    for (const sh of shouts) {
+      const txt = String(sh.text).trim().slice(0, TICKER_MAX_LEN);
+      const nick = String(sh.nick == null ? "" : sh.nick).trim() || "익명";
+      userItems.push({ kind: "shout", text: tickerShoutText(nick, txt), nick, shoutText: txt, ts: Number(sh.ts) || 0, url: "" });
+    }
+    // v398: interleave — base[0], shout[0], base[1], shout[1], … (no two non-shout items back-to-back while shouts exist)
+    if (!userItems.length) return base;
+    const q = [];
+    for (let i = 0; i < base.length; i++) {
+      q.push(base[i]);
+      q.push(userItems[i % userItems.length]);
+    }
+    if (userItems.length > base.length) {
+      for (let j = base.length; j < userItems.length; j++) q.push(userItems[j]);
     }
     return q;
   }
