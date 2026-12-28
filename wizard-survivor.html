@@ -3019,7 +3019,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 411; // v411: 🔔 토스트 크기·위치 개선 (중앙 56%·확대·박스형)
+  const APP_VER = 412; // v412: 🐾 자녀 모드 2배 캐릭터·접촉 판정 2배·접촉 지속 피해(넉백·무적 제거)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -5786,7 +5786,7 @@
     if (pmLv("ks_revive") > 0 && !revivedUsed) {
       revivedUsed = true;
       hp = Math.max(1, Math.ceil(maxHp * 0.5));
-      invuln = 2.0;
+      invuln = isKidsModeActive() ? 0 : 2.0; // v412: 자녀 모드는 무적 판정 없음
       shake = 12;
       sfx.lvup();
       pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 130, life: 0.65, maxLife: 0.65, color: "#fde047" });
@@ -6241,6 +6241,9 @@
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
   const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (1 - dmgReduce()) * 100) / 100);
+  // v412: 🐾 자녀 모드 접촉 지속 피해 — 접촉한 고양이 1마리당 1.0 HP/s · 고양이보호갑옷(감뎀)·고양이흘리기(무효)는 확률 기대값으로 매끄럽게 경감 (무적·넉백 없음)
+  const KIDS_CONTACT_DPS = 1.0;
+  const kidsContactDps = () => KIDS_CONTACT_DPS * (1 - dmgReduce()) * (1 - blockChance());
   const chainChance = () => {
     const lv = gLv("chain_turn");
     if (lv <= 0) return 0; // Require learning 체인 턴 (Lv.20+) before tree/equip chain bonuses activate!
@@ -8169,7 +8172,7 @@
     runSlotWins = Number(s.runSlotWins) || 0;
     runSlotHits = (s.slotHits && typeof s.slotHits === "object") ? Object.assign({}, s.slotHits) : {};
     lastDamageSource = typeof s.lastDamageSource === "string" ? s.lastDamageSource : "";
-    invuln = 2.0;
+    invuln = isKidsModeActive() ? 0 : 2.0; // v412: 자녀 모드는 이어하기 직후에도 무적 없음
     leaveLobbyPresence();
     document.getElementById("titleScreen").classList.remove("open");
     document.getElementById("resultScreen").classList.remove("open");
@@ -8373,7 +8376,7 @@
     const _spKids = isKidsModeActive();
     const rows = [
       ["캐릭터", `${ch.name} (${ch.perk})`],
-      ["체력", `${hp} / ${maxHp}`],
+      ["체력", `${_spKids ? (Number.isInteger(hp) ? hp : hp.toFixed(1)) : hp} / ${maxHp}`], // v412: 자녀 모드 연속 체력은 소수 첫째 자리까지 깔끔하게 (일반·랭크 표시 그대로)
       [_spKids ? "츄르투척" : "턴 언데드", `[${tuTier.name}]`],
       [_spKids ? "츄르 성공률" : "턴 성공률", `${pct(turnChance())}`],
       ["시전 속도", `${castSpdPct}% (초당 ${(1 / castInterval()).toFixed(2)}회)`],
@@ -8437,7 +8440,7 @@
     } else {
       // 애: 앱솔루트 배리어 (5초간 완전 무적!)
       barrierTimer = 5.0;
-      invuln = Math.max(invuln, 5.0);
+      if (!isKidsModeActive()) invuln = Math.max(invuln, 5.0); // v412: 자녀 모드는 무적 판정 없음
       pops.push({ ring: true, x: player.x, y: player.y - 16, r: 12, maxR: 88, life: 0.42, maxLife: 0.42, color: "#e9d5ff" });
       showToast("앱솔루트 배리어!! (5초 무적)");
     }
@@ -9092,7 +9095,7 @@
     }
     if (barrierTimer > 0) {
       barrierTimer = Math.max(0, barrierTimer - dt);
-      invuln = Math.max(invuln, 0.2);
+      if (!isKidsModeActive()) invuln = Math.max(invuln, 0.2); // v412: 자녀 모드는 무적 판정 없음
     }
     if (kingFlash > 0) kingFlash = Math.max(0, kingFlash - dt);
     if (chestDelayTimer > 0 && mode === "play") {
@@ -9218,7 +9221,7 @@
             lz.hit = true;
             const d = hitDmg(2.0); // v373: 벽 관통 레이저 2.0배
             hp = Math.max(0, Math.round((hp - d) * 100) / 100);
-            invuln = 0.20;
+            if (!isKidsModeActive()) invuln = 0.20; // v412: 자녀 모드는 무적 판정 없음
             runHitsTaken++; lastDamageSource = "레이저";
             player.hurtFlash = 0.3;
             shake = 10;
@@ -9425,7 +9428,7 @@
         ebolts.splice(i, 1);
         const d = hitDmg(isKidsModeActive() ? 1.0 : 1.5); // v373: 원거리 탄막 1.5배 · v402: 자녀 모드 탄막은 1.0배로 순하게
         hp = Math.max(0, Math.round((hp - d) * 100) / 100);
-        invuln = 0.20;
+        if (!isKidsModeActive()) invuln = 0.20; // v412: 자녀 모드는 탄막 피격에도 무적 판정 없음
         applyPlayerKnockback(-b.vx, -b.vy, 14); // v341: light knockback opposite the orb's travel direction (wall-safe)
         runHitsTaken++; lastDamageSource = `탄막(${b.src || "몹"})`;
         player.hurtFlash = 0.25;
@@ -9749,7 +9752,20 @@
       }
 
       // Hit player?
-      if (!m.isGoblin && d < m.radius + 14 && invuln <= 0) {
+      // v412: 🐾 자녀 모드 — 접촉 판정 2배(m.radius + 28) · 넉백·무적 없음 · 접촉한 고양이마다 매 프레임 지속 피해(1.0 HP/s)
+      if (isKidsModeActive()) {
+        if (!m.isGoblin && d < m.radius + 28) {
+          const _kDps = kidsContactDps();
+          if (_kDps > 0) {
+            hp = Math.max(0, hp - _kDps * dt);
+            if ((elapsed * 5) % 1 < 0.2) player.hurtFlash = Math.max(player.hurtFlash, 0.04); // v412: 은은한 5Hz 피격 펄스 (멈춤·넉백 없음)
+            lastDamageSource = `접촉(${m.name || m.kind || "몹"})`;
+            if (hp <= 0) {
+              if (handleFatalHit()) return;
+            }
+          }
+        }
+      } else if (!m.isGoblin && d < m.radius + 14 && invuln <= 0) {
         if (Math.random() < evadeChance()) {
           sfx.miss();
           invuln = 0.125;
@@ -10745,7 +10761,7 @@
       if (it.type === "p") {
         // Shadow
         ctx.fillStyle = "rgba(0,0,0,0.42)";
-        ctx.beginPath(); ctx.ellipse(player.x, player.y + 4, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(player.x, player.y + 4, isKidsModeActive() ? 36 : 18, isKidsModeActive() ? 13 : 7, 0, 0, Math.PI * 2); ctx.fill(); // v412: 자녀 모드는 그림자도 2배
         // Subtle visible Telekinesis pickup radius aura ring
         if (gLv("telekinesis") > 0) {
           const pr = pickupRadius();
@@ -10798,13 +10814,14 @@
               ctx.restore();
             }
           }
-          ctx.translate(player.x, player.y + bob);
-          let _titanScale = 1;
+          const _kidsSpriteMul = isKidsModeActive() ? 2 : 1; // v412: 🐾 자녀 모드 — 플레이어 캐릭터 2배 크기
+          ctx.translate(player.x, player.y + bob - (isKidsModeActive() ? 6 : 0)); // v412: 2배 확대 시에도 발이 지면(player.y)에 붙도록 6px 보정
+          let _titanScale = _kidsSpriteMul;
           if (titanTimer > 0) {
             const _tEl = TITAN_DUR - titanTimer;
             const _punch = _tEl < 0.12 ? (0.45 + 0.65 * (_tEl / 0.12)) : 1.0;
             const _ease = Math.max(0, titanTimer / TITAN_DUR) * _punch;
-            _titanScale = 1 + 2.6 * _ease;
+            _titanScale = _kidsSpriteMul * (1 + 2.6 * _ease);
             ctx.save();
             ctx.globalAlpha = 0.72 * _ease;
             const _tg = ctx.createRadialGradient(0, 2, 6, 0, 2, 86 * _ease);
@@ -10939,7 +10956,7 @@
         // Overhead mini red HP bar + player's own nickname (black outline + deep sky blue!)
         {
           const bw = 62, bh = 7;
-          const bx = player.x - bw / 2, by = player.y - 63;
+          const bx = player.x - bw / 2, by = player.y - (isKidsModeActive() ? 120 : 63); // v412: 자녀 모드는 2배 캐릭터 머리 위로
           const ratio = Math.max(0, Math.min(1, hp / Math.max(0.01, maxHp)));
           ctx.save();
           ctx.fillStyle = "rgba(0,0,0,0.78)";
