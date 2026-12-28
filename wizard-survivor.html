@@ -3153,7 +3153,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 422; // v422: 🏎️ 제로백측정 확성기권 하루 3장 제한(KST 자정 초기화) + 바늘 속도 비례 가속(0.70 + 1.30×(km/h/100))
+  const APP_VER = 423; // v423: 🧹 미니게임 랭킹 헤더 군더더기 문구("평생 영구 · 주간 초기화 없음") 제거
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -16210,7 +16210,7 @@
     const tabsHtml = `<div data-mini-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 5px;">` +
       subs.map(([k, lb]) => `<button type="button" data-mrt="${k}" style="flex:1;min-width:0;font:inherit;padding:4px 0;border-radius:6px;border:1px solid ${tab === k ? "#e2b96f" : "#334155"};background:${tab === k ? "#3d2f18" : "#1e293b"};color:${tab === k ? "#fff" : "#cbd5e1"};font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lb}</button>`).join("") +
       `</div>`;
-    const headHtml = `<div style="text-align:center;font-size:11.5px;font-weight:900;color:#fde68a;margin:0 0 4px;line-height:1.3;">${T("🏆 미니게임 랭킹", "🏆 Minigame Ranking")} <span style="color:#94a3b8;font-size:8.5px;font-weight:800;">${T("평생 영구 · 주간 초기화 없음", "All-time · never resets")}</span></div>`;
+    const headHtml = `<div style="text-align:center;font-size:11.5px;font-weight:900;color:#fde68a;margin:0 0 4px;line-height:1.3;">${T("🏆 미니게임 랭킹", "🏆 Minigame Ranking")}</div>`;
     let body = "";
     if (tab === "puzzle") {
       const pr = (window._puzzleRanks || []).slice().sort((a, b) => (b.stage || 0) - (a.stage || 0) || (a.time || 99999) - (b.time || 99999));
