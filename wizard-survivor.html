@@ -14454,6 +14454,7 @@
       [T("🐱 고양이 컬렉션", "🐱 Cat Collection"), T("미적용", "Not applied")],
     ];
     const body = rows.map(([name, val]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;line-height:1.45;"><span style="color:#e2e8f0;font-weight:900;">${name}</span><span style="color:${dim};font-weight:900;">${val}</span></div>`).join("") +
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;line-height:1.45;padding-top:3px;border-top:1px solid rgba(251,191,36,0.28);"><span style="color:#fde68a;font-weight:900;">${T("⏩ 게임 속도", "⏩ Game Speed")}</span><span style="color:#fde68a;font-weight:900;">${T("1.5배속 고정", "Locked at 1.5×")}</span></div>` +
       `<div style="margin-top:3px;font-size:10px;line-height:1.45;color:${dim};font-weight:700;">${T("보유 중인 장비·스킬트리·가호·컬렉션은 이번 판에 반영되지 않습니다. 모두 같은 조건에서 겨루는 공정 모드입니다.", "Your gear, skill tree, blessings and collections are not applied to this run. Fair Mode — everyone plays on equal terms.")}</div>`;
     return _prerunSec(T("🏆 공정 모드", "🏆 Fair Mode"), T("적용 보너스 0", "0 bonuses applied"), body, "rgba(251,191,36,0.55)");
   }
@@ -14461,7 +14462,7 @@
     if (mode === "ranked") {
       return {
         title: T("🏆 랭크 게임 시작 전 스펙", "🏆 Ranked Mode · Pre-Run Stats"),
-        sub: T("장비·스킬트리·가호·컬렉션이 적용되지 않습니다 (공정 모드)", "Gear, skill tree, blessings and collections do not apply (Fair Mode)"),
+        sub: T("장비·스킬트리·가호·컬렉션 미적용 · 1.5배속 고정 (공정 모드)", "Fair Mode · Gear, skill tree, blessings and collections disabled · Locked at 1.5× speed"),
         body: buildRankedPreRunSpecHtml(),
       };
     }
