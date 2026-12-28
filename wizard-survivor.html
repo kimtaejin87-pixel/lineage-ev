@@ -3015,7 +3015,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 407; // v407: 🐾 자녀 모드 스플래시3종 아트웍·중간보스 보상 문구·결과 라벨 수정
+  const APP_VER = 408; // v408: 💰 자녀 모드 골드 드랍확률 2배 (5%→10%)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -7781,7 +7781,7 @@
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
           // 5% chance to drop Gold Coins (~100,000G total per 18-min clear!) — v367: ranked drops gold too (same 1x as normal)
-          if (Math.random() < 0.05) {
+          if (Math.random() < (isKidsModeActive() ? 0.10 : 0.05)) { // v408: kids 2x drop chance
             const gSt = Math.min(5, curStageIdx());
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
@@ -9321,7 +9321,7 @@
             drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
             texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
           }
-          if (Math.random() < 0.05) { // v367: ranked drops gold from black hole too (same 1x as normal)
+          if (Math.random() < (isKidsModeActive() ? 0.10 : 0.05)) { // v367: ranked drops gold from black hole too (same 1x as normal) · v408: kids 2x drop chance
             const gSt = Math.min(5, curStageIdx());
             const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
             const [glo, ghi] = gRanges[gSt];
