@@ -1799,33 +1799,39 @@
   #titleScreen #modeRow #rankedStartBtn { background: linear-gradient(180deg, #fde68a 0%, #f59e0b 55%, #b45309 100%) !important; border-color: #fef3c7 !important; color: #1e1304 !important; }
   #titleScreen #modeRow #kidsStartBtn { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%) !important; border-color: #fbcfe8 !important; color: #ffffff !important; }
   #titleScreen #modeRow .play-btn:active { transform: translateY(1px); }
-  /* === v428: ✨ 게임 시작 버튼 3종(일반·랭크·자녀) 반짝임 — 대각선 광택 스위프(::after) + 은은한 외곽 글로우 펄스 === */
+  /* === v430: ✨ 게임 시작 버튼 3종(일반·랭크·자녀) 동시 강렬 반짝임 — 3버튼 완전 동기화(딜레이 0s) · 대각선 광택 스위프(::after) + 강한 외곽 글로우/브라이트니스 펄스 === */
   #titleScreen #modeRow .play-btn {
     position: relative; overflow: hidden;
     --mb-glow: 16, 185, 129;
-    animation: modeBtnGlow 2.8s ease-in-out infinite;
+    animation: modeBtnGlow 2.2s ease-in-out infinite;
+    animation-delay: 0s;
   }
   #titleScreen #modeRow #startBtn { --mb-glow: 16, 185, 129; }       /* 에메랄드 */
-  #titleScreen #modeRow #rankedStartBtn { --mb-glow: 251, 191, 36; animation-delay: 0.6s; } /* 골드 */
-  #titleScreen #modeRow #kidsStartBtn { --mb-glow: 244, 114, 182; animation-delay: 1.2s; }  /* 핑크 */
+  #titleScreen #modeRow #rankedStartBtn { --mb-glow: 251, 191, 36; } /* 골드 */
+  #titleScreen #modeRow #kidsStartBtn { --mb-glow: 244, 114, 182; }  /* 핑크 */
   #titleScreen #modeRow .play-btn::after {
-    content: ""; position: absolute; top: -60%; left: 0; width: 42%; height: 220%;
-    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.16) 30%, rgba(255,255,255,0.52) 50%, rgba(255,255,255,0.16) 70%, rgba(255,255,255,0) 100%);
+    content: ""; position: absolute; top: -60%; left: 0; width: 46%; height: 220%;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,250,214,0.34) 24%, rgba(255,255,255,0.85) 50%, rgba(255,250,214,0.34) 76%, rgba(255,255,255,0) 100%);
     transform: translateX(-260%) skewX(-22deg); pointer-events: none; z-index: 2;
-    animation: modeBtnShimmer 2.8s cubic-bezier(0.35, 0, 0.25, 1) infinite; will-change: transform;
+    animation: modeBtnShimmer 2.2s cubic-bezier(0.35, 0, 0.25, 1) infinite; animation-delay: 0s; will-change: transform;
   }
-  #titleScreen #modeRow #rankedStartBtn::after { animation-delay: 0.6s; }
-  #titleScreen #modeRow #kidsStartBtn::after { animation-delay: 1.2s; }
   @keyframes modeBtnShimmer {
-    0%, 62% { transform: translateX(-260%) skewX(-22deg); }
-    92%, 100% { transform: translateX(430%) skewX(-22deg); }
+    0%, 46% { transform: translateX(-260%) skewX(-22deg); }
+    84%, 100% { transform: translateX(430%) skewX(-22deg); }
   }
   @keyframes modeBtnGlow {
-    0%, 100% { box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 0 6px 0 rgba(var(--mb-glow), 0.20), 0 0 0 0 rgba(var(--mb-glow), 0); }
-    50% { box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 0 14px 2px rgba(var(--mb-glow), 0.58), 0 0 26px 4px rgba(var(--mb-glow), 0.26); }
+    0%, 36%, 100% {
+      box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 0 10px 1px rgba(var(--mb-glow), 0.34), 0 0 0 0 rgba(var(--mb-glow), 0);
+      filter: brightness(1);
+    }
+    64% {
+      box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 0 18px 4px rgba(var(--mb-glow), 0.88), 0 0 38px 10px rgba(var(--mb-glow), 0.58), 0 0 56px 14px rgba(var(--mb-glow), 0.32), inset 0 0 16px rgba(255,255,255,0.45);
+      filter: brightness(1.12);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     #titleScreen #modeRow .play-btn, #titleScreen #modeRow .play-btn::after { animation: none !important; }
+    #titleScreen #modeRow .play-btn { filter: none !important; }
     #titleScreen #modeRow .play-btn::after { opacity: 0; }
   }
   /* minigames row */
@@ -2271,7 +2277,7 @@
       <button id="closeSkinBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:13px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;line-height:1.15;" id="skinModalTitle">👗 스킨 선택</div>
       <div style="text-align:center;font-size:11.5px;font-weight:800;color:#cbd5e1;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.35);border-radius:8px;padding:4px 8px;line-height:1.25;">보유 스킨권: <span id="skinTicketAmt" style="color:#fde047;font-size:13.5px;">0</span>장 <span style="color:#94a3b8;font-size:10px;">(5분당 1장 지급)</span></div>
-      <div id="skinCollectionLine" style="text-align:center;font-size:10.5px;font-weight:800;color:#fde68a;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.28);border-radius:8px;padding:3px 8px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✨ 유료 스킨 컬렉션 0/21 · 쿨감 0.0% (일반 전용)</div>
+      <div id="skinCollectionLine" style="text-align:center;font-size:10.5px;font-weight:800;color:#fde68a;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.28);border-radius:8px;padding:3px 8px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✨ 유료 스킨 컬렉션 0/21 · 쿨감 0.0% (랭크 제외)</div>
       <div id="skinGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;min-width:0;max-width:100%;overflow:hidden;padding:1px;box-sizing:border-box;align-content:start;"></div>
       <div style="text-align:center;font-size:9px;color:#94a3b8;line-height:1.25;">4×5 한눈에 보기 · 🖼️ 보유 스킨 엽서 · 🔒 출시 예정</div>
     </div>
@@ -2319,7 +2325,7 @@
       <div id="catShelterGoldRow" style="display:flex;justify-content:center;margin:-3px 0 0;">
         <div id="catShelterGoldPill" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#fef3c7;background:linear-gradient(180deg,#78350f,#422006);border:1px solid rgba(250,204,21,0.8);border-radius:999px;padding:2px 11px;white-space:nowrap;line-height:1.35;box-shadow:0 0 10px rgba(250,204,21,0.25);">💰 보유 골드: <b id="shelterGoldTxt" style="color:#fde047;font-size:12.5px;">0G</b></div>
       </div>
-      <div id="catShelterBuff" style="text-align:center;font-size:10.5px;font-weight:900;color:#a7f3d0;background:rgba(15,23,42,0.85);border:1px solid rgba(52,211,153,0.4);border-radius:8px;padding:4px 8px;line-height:1.3;">체력 회복 +0.000/초 (고양이 0/24 · 용품 0/10 · 일반 전용)</div>
+      <div id="catShelterBuff" style="text-align:center;font-size:10.5px;font-weight:900;color:#a7f3d0;background:rgba(15,23,42,0.85);border:1px solid rgba(52,211,153,0.4);border-radius:8px;padding:4px 8px;line-height:1.3;">체력 회복 +0.000/초 (고양이 0/24 · 용품 0/10 · 랭크 제외)</div>
       <div class="cs-room">
         <img class="cs-room-img" id="catShelterRoomImg" src="./assets/ws/cats/room_lv1.jpg?v=350" alt="나의 고양이 임시보호소" draggable="false" />
         <div id="catShelterItems"></div>
@@ -2799,6 +2805,9 @@
   </div>
 </div>
 
+<!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
+<audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
+
 <script>
 (() => {
   const RANK_KEY = "wizard_survivor_top5_v2";
@@ -3159,7 +3168,7 @@
     if (sid === "default") return true;
     return skinOwnedCount(`${cid}_${sid}`) > 0;
   }
-  // v355: 유료 스킨 컬렉션 — 고유 유료 스킨 1종당 쿨감 0.1% (일반 전용, 중복 보유·기본 스킨 제외)
+  // v355: 유료 스킨 컬렉션 — 고유 유료 스킨 1종당 쿨감 0.1% (랭크 제외, 중복 보유·기본 스킨 제외)
   function uniquePaidSkinCount() {
     let n = 0;
     Object.keys(SKINS).forEach(cid => {
@@ -3176,7 +3185,7 @@
     });
     return n;
   }
-  const skinCdr = () => isMetaBonusDisabled() ? 1.0 : Math.max(0.5, 1 - uniquePaidSkinCount() * 0.001); // v402: 랭크·자녀 모드 스킨 컬렉션 쿨감 보너스 없음
+  const skinCdr = () => isMetaBonusDisabled() ? 1.0 : Math.max(0.5, 1 - uniquePaidSkinCount() * 0.001); // v430: 랭크(공정 모드)에서만 스킨 컬렉션 쿨감 보너스 없음 · 일반·자녀 모드 적용
   function getActiveSkin(cid) {
     const sid = getEquippedSkinId(cid);
     const list = SKINS[cid] || [];
@@ -3205,7 +3214,7 @@
     if (colEl) {
       const paidOwned = uniquePaidSkinCount();
       const paidTotal = totalPaidSkinCount();
-      colEl.textContent = `✨ 유료 스킨 컬렉션 ${paidOwned}/${paidTotal} · 쿨감 ${paidOwned > 0 ? "-" : ""}${(paidOwned * 0.1).toFixed(1)}% (일반 전용)`;
+      colEl.textContent = `✨ 유료 스킨 컬렉션 ${paidOwned}/${paidTotal} · 쿨감 ${paidOwned > 0 ? "-" : ""}${(paidOwned * 0.1).toFixed(1)}% (랭크 제외)`;
     }
     const grid = document.getElementById("skinGrid");
     if (!grid) return;
@@ -3514,7 +3523,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 429; // v429: 📋 시작 전 스펙 안내 모달을 3모드(일반·랭크·자녀) 공용으로 — 랭크=공정 모드 안내 · 자녀=적용 스펙 안내 후 츄르 선택
+  const APP_VER = 430; // v430: 🎵 타이틀 BGM(달빛 루프·0.28 볼륨) + ✨ 로비 시작 버튼 3종 동시 강렬 반짝임(딜레이 0s)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -5128,6 +5137,140 @@
   kidsBgm.loop = true;
   kidsBgm.volume = 0.30; // SFX 뒤에 잔잔히 깔리는 볼륨
   kidsBgm.preload = "auto";
+  // === v430: 🎵 타이틀 화면 BGM (잔잔한 달빛 루프 · 기본 볼륨 0.28) — 첫 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀/게이트 복귀 시 페이드인 ===
+  const titleBgm = document.getElementById("titleBgmAudio");
+  if (titleBgm) {
+    titleBgm.loop = true;
+    titleBgm.preload = "auto";
+    titleBgm.volume = 0;
+  }
+  const TITLE_BGM_VOL = 0.28;     // 잔잔한 배경 분위기 — 절대 크지 않게
+  let _titleBgmUnlocked = false;  // iOS Safari: 첫 사용자 제스처 안에서 재생 허용을 받음
+  let _titleBgmWant = false;      // 논리적 재생 의도 (페이드 중 포함)
+  let _titleBgmTimer = 0;         // 볼륨 페이드 인터벌 id
+  let _titleBgmStopping = false;  // 페이드아웃 후 pause 대기 중
+  function _titleBgmTargetOn() {
+    if (!titleBgm || !soundOn) return false;
+    const gate = document.getElementById("loginGateScreen");
+    const ts = document.getElementById("titleScreen");
+    const gateOpen = !!(gate && gate.classList.contains("open"));
+    const titleOpen = !!(ts && ts.classList.contains("open"));
+    if (!gateOpen && !titleOpen) return false;           // 게임 중·결과 화면·던전 등
+    if (mode !== "title") return false;                 // 플레이/레벨업/일시정지/결과 상태
+    const cf = document.getElementById("cardFlipScreen");
+    if (cf && cf.classList.contains("open")) return false; // 🃏 엽서 짝맞추기 진입 시 일시정지
+    const zb = document.getElementById("zerobackScreen");
+    if (zb && zb.classList.contains("open")) return false; // 🏎️ 제로백 진입 시 일시정지
+    try { if (_enterLoadingActive) return false; } catch (e) {} // 던전 진입 로딩 화면 중 일시정지
+    return true;
+  }
+  function _titleBgmFadeTo(target, ms, done) {
+    if (!titleBgm) return;
+    if (_titleBgmTimer) { clearInterval(_titleBgmTimer); _titleBgmTimer = 0; }
+    const from = Math.max(0, Math.min(1, Number(titleBgm.volume) || 0));
+    if (Math.abs(target - from) < 0.001) {
+      try { titleBgm.volume = Math.max(0, Math.min(1, target)); } catch (e) {}
+      if (typeof done === "function") { try { done(); } catch (e) {} }
+      return;
+    }
+    const t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    const dur = Math.max(16, ms || 400);
+    _titleBgmTimer = setInterval(() => {
+      const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      const p = Math.min(1, (now - t0) / dur);
+      const e = p * p * (3 - 2 * p); // smoothstep
+      const v = from + (target - from) * e;
+      try { titleBgm.volume = Math.max(0, Math.min(1, v)); } catch (err) {}
+      if (p >= 1) {
+        clearInterval(_titleBgmTimer); _titleBgmTimer = 0;
+        if (typeof done === "function") { try { done(); } catch (err) {} }
+      }
+    }, 30);
+  }
+  function _titleBgmPlayNow() {
+    if (!titleBgm) return;
+    _titleBgmStopping = false;
+    _titleBgmWant = true;
+    try {
+      if (!titleBgm.paused) { _titleBgmFadeTo(TITLE_BGM_VOL, 450); return; } // 이미 재생 중 → 볼륨만 맞춤
+      const p = titleBgm.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (!_titleBgmWant) return; // 재생 직후 게임 진입 등으로 정지 요청이 오면 페이드인 생략
+          _titleBgmUnlocked = true;
+          _titleBgmFadeTo(TITLE_BGM_VOL, 450);
+        }).catch(() => {
+          // 자동재생 거부 등은 조용히 무시 — 다음 사용자 제스처에서 다시 시도
+          _titleBgmWant = false;
+          _titleBgmUnlocked = false;
+        });
+      } else {
+        _titleBgmUnlocked = true;
+        _titleBgmFadeTo(TITLE_BGM_VOL, 450);
+      }
+    } catch (err) {
+      _titleBgmWant = false;
+      _titleBgmUnlocked = false;
+    }
+  }
+  function _titleBgmFadeOutNow() {
+    if (!titleBgm) return;
+    _titleBgmWant = false;
+    if (titleBgm.paused) {
+      if (_titleBgmTimer) { clearInterval(_titleBgmTimer); _titleBgmTimer = 0; }
+      _titleBgmStopping = false;
+      try { titleBgm.volume = 0; } catch (err) {}
+      return;
+    }
+    if (_titleBgmStopping) return;
+    _titleBgmStopping = true;
+    _titleBgmFadeTo(0, 320, () => {
+      _titleBgmStopping = false;
+      if (_titleBgmWant) return; // 도중에 다시 재생 요청됨
+      try { titleBgm.pause(); } catch (err) {}
+    });
+  }
+  function syncTitleBgm() {
+    if (!titleBgm) return;
+    if (!soundOn) { // 🔇 음소거 — 즉시 정지
+      _titleBgmWant = false;
+      _titleBgmStopping = false;
+      if (_titleBgmTimer) { clearInterval(_titleBgmTimer); _titleBgmTimer = 0; }
+      try { titleBgm.volume = 0; } catch (e) {}
+      if (!titleBgm.paused) { try { titleBgm.pause(); } catch (e) {} }
+      return;
+    }
+    const want = _titleBgmTargetOn();
+    if (want) {
+      if (!_titleBgmUnlocked) return; // 첫 사용자 제스처 전에는 play() 시도 안 함
+      if (_titleBgmWant && !titleBgm.paused) return;
+      _titleBgmPlayNow();
+    } else {
+      if (_titleBgmWant || (!titleBgm.paused && !_titleBgmStopping)) _titleBgmFadeOutNow();
+    }
+  }
+  function titleBgmGestureUnlock() {
+    // iOS Safari: pointerdown/touchstart/click 제스처 핸들러 안에서 직접 play() 호출해야 허용됨
+    if (!titleBgm || !soundOn) return;
+    if (!_titleBgmTargetOn()) return;
+    if (_titleBgmUnlocked && _titleBgmWant && !titleBgm.paused) return;
+    _titleBgmUnlocked = true;
+    _titleBgmPlayNow();
+  }
+  ["loginGateScreen", "titleScreen"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    ["pointerdown", "touchstart", "click"].forEach((ev) => el.addEventListener(ev, titleBgmGestureUnlock, { passive: true }));
+  });
+  window.__ws430 = {
+    TITLE_BGM_VOL, titleBgmGestureUnlock, syncTitleBgm,
+    getState: () => ({
+      titleBgmPaused: titleBgm ? titleBgm.paused : null,
+      titleBgmVolume: titleBgm ? Math.round(titleBgm.volume * 1000) / 1000 : null,
+      titleBgmTime: titleBgm ? Math.round((titleBgm.currentTime || 0) * 100) / 100 : null,
+      unlocked: _titleBgmUnlocked, want: _titleBgmWant, targetOn: _titleBgmTargetOn(), soundOn, mode,
+    }),
+  };
   const KIDS_SFX_FILES = { churuThrow: "assets/ws/sfx/churu_throw.wav?v=402", churuHappy: "assets/ws/sfx/churu_happy.wav?v=402" };
   const KIDS_SFX_DEF = { churuThrow: { vol: 0.55, pool: 3, gap: 65 }, churuHappy: { vol: 0.50, pool: 3, gap: 95 } };
   const _kidsSfxPools = {}; const _kidsSfxIdx = {}; const _kidsSfxLast = {};
@@ -5164,6 +5307,7 @@
     } catch (e) { try { kidsBgm.muted = false; } catch (e2) {} }
   }
   function syncBgm() {
+    try { syncTitleBgm(); } catch (e) {} // v430: 타이틀 BGM — 타이틀·게이트에서만 재생, 게임 진입 시 페이드아웃
     const _kidsBgmOn = (typeof isKidsModeActive === "function") && isKidsModeActive();
     if (_kidsBgmOn) {
       // 자녀 모드: 고양이동산 전용 BGM은 (자녀 모드 && play 상태 && 음소거 아님)일 때만 루프 재생
@@ -5208,6 +5352,7 @@
   function unlockAudioGesture() {
     if (!soundOn) return;
     ensureAudio();
+    try { titleBgmGestureUnlock(); } catch (e) {} // v430: 타이틀 BGM은 첫 사용자 제스처에서 바로 재생 (iOS Safari)
     if (typeof unlockSfxHtml === "function") unlockSfxHtml();
     if (actx) {
       try {
@@ -5805,7 +5950,7 @@
   const isRankedRun = () => runMode === "ranked";
   const isRankedRulesActive = () => runMode === "ranked" && rankedRulesActive;
   const isKidsModeActive = () => runMode === "kids"; // v402: 🐾 자녀 모드 전용 플래그 (normal/ranked 랭킹·기록과 완전 분리)
-  const isMetaBonusDisabled = () => isRankedRulesActive() || isKidsModeActive(); // v402: 자녀 모드에서도 장비·스킬트리·가호·스킨/고양이 컬렉션 보너스 전부 미적용
+  const isMetaBonusDisabled = () => isRankedRulesActive(); // v430: 랭크(공정 모드)에서만 장비·스킬트리·가호·스킨/고양이 컬렉션 보너스 전부 미적용 · 자녀 모드도 100% 적용
   let selInvKey = null;
   const pmLv = id => isMetaBonusDisabled() ? 0 : ((meta.nodes && meta.nodes[id]) || 0);
   const nodeCost = (n, curLv) => (n.keystone ? n.baseCost : n.baseCost * (curLv + 1)) * 10;
@@ -5827,7 +5972,7 @@
   const blessVFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessVFail) || 0));
   const blessDmgMul = () => 1 + blessLv() * 0.1;
   const goldMul = () => 1 + pmLv("wl_gold") * 0.10 + eqVal("earring") / 100;
-  const expMul = () => isKidsModeActive() ? 2 : (1 + pmLv("wl_exp") * 0.06 + eqVal("ring") / 100); // v414: 자녀 모드 경험치 2배
+  const expMul = () => (isKidsModeActive() ? 2 : 1) * (1 + pmLv("wl_exp") * 0.06 + eqVal("ring") / 100); // v414: 자녀 모드 경험치 2배 · v430: 자녀 모드도 스킬트리·장비 경험치 보너스 합산
   const eqCdr = () => Math.max(0.5, 1 - eqVal("necklace") / 100);
 
   // === v343: 나의 고양이 임시보호소 · 거래소 데이터 ===
@@ -5903,7 +6048,7 @@
   }
   // HP Regen Buff (일반 게임 전용 · 랭크 게임에서는 0)
   function catRegenBonus() {
-    if (isMetaBonusDisabled()) return 0; // v402: 랭크·자녀 모드 고양이 컬렉션 회복 보너스 없음
+    if (isMetaBonusDisabled()) return 0; // v430: 랭크(공정 모드)에서만 고양이 컬렉션 회복 보너스 없음 · 일반·자녀 모드 적용
     return uniqueCatCount() * 0.005 + uniqueCatItemCount() * 0.01;
   }
   function addCatOwned(kind, id, delta) {
@@ -6875,7 +7020,7 @@
     if (_rsBgEl && _rsBgEl.classList) _rsBgEl.classList.remove("kids-result-lose", "kids-result-clear");
     rollRunWeather(); // v340: purely visual random weather per run (zero gameplay impact) · v402 자녀 모드는 항상 맑음
     const _kidsReset = isKidsModeActive();
-    elapsed = 0; maxHp = _kidsReset ? 5 : (meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = _kidsReset ? 0 : (pmLv("ks_frag") > 0 ? 1000 : 0); runGold = 0; revivedUsed = false;
+    elapsed = 0; maxHp = _kidsReset ? (5 + pmLv("sv_hp") + eqVal("helm")) : (meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     runHitsTaken = 0; runMisses = 0; runBlocks = 0; runSlotSpins = 0; runSlotWins = 0; runSlotHits = {}; lastDamageSource = ""; runLogSent = false;
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; bossKills = 0; lastBossTime = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
@@ -6984,7 +7129,7 @@
     document.getElementById("fabStack").classList.add("show");
     document.getElementById("specBar").classList.add("show");
     // Opening flow: skip boot modal in ?testend=... preview mode so 3-beat ending plays unobstructed!
-    // v402: 🐾 자녀 모드는 신발 선택 없이 바로 시작 + 기본 스킬(츄르투척 Lv.1) 자동 습득 → 시작 체력 정확히 5
+    // v402: 🐾 자녀 모드는 신발 선택 없이 바로 시작 + 기본 스킬(츄르투척 Lv.1) 자동 습득 → 시작 체력 5(+ v430: 장비·스킬트리 체력 보너스 합산)
     if (isKidsModeActive()) {
       applyKidsChuruStart(); // v405: 선택한 츄르 6종 효과 + 츄르투척 Lv.1 자동 습득
       mode = "play";
@@ -9633,7 +9778,7 @@
       }
     }
 
-    // Base HP regen (+0.01/s) + Meditation (+0.01 * Lv/s) + Archangel Wing (+0.025 * Lv/s when not invuln) + v343 고양이 임시보호소 buff (일반 전용)
+    // Base HP regen (+0.01/s) + Meditation (+0.01 * Lv/s) + Archangel Wing (+0.025 * Lv/s when not invuln) + v343 고양이 임시보호소 buff (일반·자녀 적용 · 랭크 제외)
     if (hp > 0 && hp < maxHp) {
       const passiveRegen = 0.01 + gLv("meditation") * 0.01;
       const wingRegen = (gLv("angel_wing") > 0 && invuln <= 0) ? 0.025 * gLv("angel_wing") : 0;
@@ -14376,7 +14521,8 @@
     const items = (typeof uniqueCatItemCount === "function") ? uniqueCatItemCount() : 0;
     const roomLv = (typeof getShelterLv === "function") ? getShelterLv() : 1;
     const roomName = (typeof shelterRoomName === "function") ? shelterRoomName(roomLv) : "";
-    return { cats, catTotal: 24, items, itemTotal: 10, roomLv, roomName };
+    const regen = (typeof catRegenBonus === "function") ? catRegenBonus() : (cats * 0.005 + items * 0.01); // v430: 실제 고양이 컬렉션 효과(초당 체력 회복)
+    return { cats, catTotal: 24, items, itemTotal: 10, roomLv, roomName, regen };
   }
   function preRunSpecModel() {
     return { equip: preRunEquipModel(), tree: preRunTreeModel(), bless: preRunBlessModel(), skin: preRunSkinModel(), cat: preRunCatModel() };
@@ -14427,7 +14573,7 @@
     // 4) 스킨 컬렉션
     const sk = m.skin;
     const cdrTxt = `${sk.cdrPct > 0 ? "-" : ""}${sk.cdrPct.toFixed(1)}%`;
-    const skBody = `<div style="font-size:10.5px;line-height:1.45;color:#e2e8f0;font-weight:800;">${T("유료 스킨 컬렉션", "Paid skin collection")} <b style="color:#f472b6;">${sk.owned}/${sk.total}</b> · ${T("쿨감", "Cooldown")} <b style="color:#7dd3fc;">${cdrTxt}</b> <span style="color:${dim};font-weight:700;">(${T("일반 전용", "Normal only")})</span></div>`;
+    const skBody = `<div style="font-size:10.5px;line-height:1.45;color:#e2e8f0;font-weight:800;">${T("유료 스킨 컬렉션", "Paid skin collection")} <b style="color:#f472b6;">${sk.owned}/${sk.total}</b> · ${T("쿨감", "Cooldown")} <b style="color:#7dd3fc;">${cdrTxt}</b> <span style="color:${dim};font-weight:700;">(${T("랭크 제외", "Except Ranked")})</span></div>`;
     const skSec = _prerunSec(T("👗 스킨 컬렉션", "👗 Skin Collection"), `${sk.owned}/${sk.total}`, skBody, "rgba(244,114,182,0.5)");
 
     // 5) 고양이 컬렉션
@@ -14436,7 +14582,7 @@
       `<span class="prs-chip" style="border-color:rgba(253,186,116,0.7);color:#fed7aa;">${T("고양이", "Cats")} ${ct.cats}/${ct.catTotal}</span>` +
       `<span class="prs-chip" style="border-color:rgba(253,186,116,0.7);color:#fed7aa;">${T("용품", "Items")} ${ct.items}/${ct.itemTotal}</span>` +
       `<span class="prs-chip" style="border-color:rgba(148,163,184,0.55);color:#e2e8f0;">${T("방", "Room")} Lv.${ct.roomLv}</span>` +
-      `<span style="font-size:9.5px;color:${dim};font-weight:700;">${T("효과 없음", "No bonus")}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(52,211,153,0.6);color:#a7f3d0;">${T("체력 회복", "HP Regen")} +${Math.max(0, Number(ct.regen) || 0).toFixed(3)}/s</span>` +
       `</div>`;
     const ctSec = _prerunSec(T("🐱 고양이 컬렉션", "🐱 Cat Collection"), `${ct.cats + ct.items}/${ct.catTotal + ct.itemTotal}`, ctBody, "rgba(250,204,21,0.45)");
 
@@ -14971,7 +15117,7 @@
     if (buffEl) {
       buffEl.textContent = visit
         ? `🐾 고양이 ${uc}/24 · 🧺 용품 ${ui}/10 · 구경 모드`
-        : `체력 회복 +${(uc * 0.005 + ui * 0.01).toFixed(3)}/초 (고양이 ${uc}/24 · 용품 ${ui}/10 · 일반 전용)`;
+        : `체력 회복 +${(uc * 0.005 + ui * 0.01).toFixed(3)}/초 (고양이 ${uc}/24 · 용품 ${ui}/10 · 랭크 제외)`;
     }
     // 모드별 버튼 표시/라벨 (방문 모드에서는 업그레이드·도감·거래소 숨김)
     const ownRow1 = document.getElementById("shelterOwnRow1");
@@ -17542,7 +17688,7 @@
     isKidsModeAllowed, isKidsModeActive, isKidsModeButtonVisible, isMetaBonusDisabled, refreshKidsModeAccessUI, startKidsGame,
     kidsPace, normRankBoard, getWeekBoardBase, getFbRanksUrl, upgName, upgShortName, upgDesc, kidsCatSpriteUrl, bossNameDisp,
     kidsBgm, playKidsSfx, syncBgm, isCatSpawnAllowed,
-    getState: () => ({ runMode, mode, maxHp, hp, elapsed, bossIdx, bossKills, rankBoard: window._rankBoard, soundOn, kidsBgmPaused: kidsBgm.paused, bgmPaused: bgm.paused, talismanFrags, selectedBoot }),
+    getState: () => ({ runMode, mode, maxHp, hp, elapsed, bossIdx, bossKills, rankBoard: window._rankBoard, soundOn, kidsBgmPaused: kidsBgm.paused, bgmPaused: bgm.paused, titleBgmPaused: titleBgm ? titleBgm.paused : null, titleBgmVolume: titleBgm ? Math.round(titleBgm.volume * 1000) / 1000 : null, talismanFrags, selectedBoot }),
   };
   // v405: 🍢 자녀 모드 8종 개편 검증 훅 (게임플레이 영향 없음)
   window.__ws405 = {
