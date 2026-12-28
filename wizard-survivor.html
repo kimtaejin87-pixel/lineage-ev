@@ -1616,8 +1616,10 @@
   #zbBestLine { text-align: center; font-size: 10.5px; font-weight: 800; color: #fde68a; min-height: 13px; }
   #zbStartBtn { width: 100%; font: inherit; padding: 11px 8px; border-radius: 11px; border: 1.5px solid #fde68a; background: linear-gradient(180deg, #dc2626, #7f1d1d); color: #fef2f2; font-size: 14.5px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #450a0a, 0 8px 18px rgba(0,0,0,0.5); white-space: nowrap; }
   #zbStartBtn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
-  #zbFinish { position: absolute; z-index: 55; left: 10px; right: 10px; bottom: 10px; display: none; flex-direction: column; align-items: center; }
+  #zbFinish { position: absolute; z-index: 55; left: 10px; right: 10px; bottom: 124px; display: none; flex-direction: column; align-items: center; } /* v425: 하단 발바닥 버튼(게이지 바) 위로 올림 — layoutZeroback이 게이지 높이+여백으로 정밀 보정 */
   #zbFinish.zb-show { display: flex; }
+  /* v425: 완주 카드 표시 직후 0.65초 오조작 방지 잠금 */
+  #zbFinish.zb-card-locked #zbFinishBtns button, #zbFinishBtns button.zb-card-locked { pointer-events: none; opacity: 0.5; }
   #zbFinish .zb-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 7px; border-color: rgba(253,224,71,0.8); box-shadow: 0 0 0 1.5px rgba(253,224,71,0.35), 0 18px 50px rgba(0,0,0,0.85), 0 0 36px rgba(250,204,21,0.35); }
   #zbFinishTitle { font-size: 19px; font-weight: 900; color: #fef08a; text-align: center; line-height: 1.2; letter-spacing: -0.02em; text-shadow: 0 2px 0 rgba(120,53,15,0.9), 0 0 16px rgba(250,204,21,0.55); }
   #zbFinishSub { font-size: 10.5px; font-weight: 800; color: #cbd5e1; text-align: center; line-height: 1.35; }
@@ -3153,7 +3155,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 424; // v424: 🛡️ 무한 새로고침 완전 차단(checkForceRefresh 가드: ?v= 확인 · 세션 재시도 기록 · 60초 쿨다운)
+  const APP_VER = 425; // v425: 🏎️ 제로백 완주 카드 위로 올림(발바닥 버튼 영역 비움) + 카드 표시 0.65초 클릭 잠금
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -16056,6 +16058,7 @@
   const ZB_NEEDLE_RAMP = 1.30;
   const ZB_PRESS_CD_MS = 80; // v422: 0.50초 만판 스윕에서도 꺾임 직후 탭이 먹히지 않게 160→80ms (1회 제한은 pressedThisSweep이 담당)
   const ZB_SHOUT_DAILY_MAX = 3; // v422: 확성기권 하루 최대 3장 (Asia/Seoul 자정 초기화)
+  const ZB_FINISH_LOCK_MS = 650; // v425: 완주 카드가 뜨자마자 연속 탭으로 다시 하기·랭킹·닫기가 눌리지 않도록 0.65초(650ms) 클릭 잠금
   const ZB_HYPE_ROLL = 23;
   const ZB_MAX_SPEED = 100.0;
   // v420: 실시간 연속 가속 — 버튼을 누르지 않아도 기본 가속(+2.5 km/h/s)이 계속 올라가고(감속 없음),
@@ -16283,6 +16286,7 @@
     cdTimers: [], raf: 0, refTimer: 0, shakeTimer: 0, pawTimer: 0,
     layout: {}, particles: [], fxUntil: 0, flashUntil: 0, zoneFlash: null,
     lastFrameAt: 0, lastClearMs: 0, lastWasPB: false,
+    finishShownAt: 0, finishLockTimer: 0, // v425: 완주 카드 표시 시각(Date.now) · 650ms 잠금 해제 타이머
   };
   function zbEl(id) { return (typeof document !== "undefined" && document.getElementById) ? document.getElementById(id) : null; }
 
@@ -16356,6 +16360,8 @@
     const refEl = zbEl("zbRefImg");
     if (refEl) { refEl.style.left = refLeft + "px"; refEl.style.bottom = (h - refBottom) + "px"; refEl.style.height = rh + "px"; refEl.style.width = "auto"; }
     setBox(zbEl("zbGaugeWrap"), gaugeLeft, gaugeTop, gw, gh);
+    const finWrap = zbEl("zbFinish");
+    if (finWrap) finWrap.style.bottom = Math.round(h - gaugeTop + 12) + "px"; // v425: 완주 카드가 하단 발바닥 버튼 영역(게이지 바)을 가리지 않고 그 위 여백(12px)에 뜨도록 보정
     const sizeCanvas = (el, cw, ch) => { if (!el) return; el.width = Math.max(1, Math.round(cw * dpr)); el.height = Math.max(1, Math.round(ch * dpr)); };
     sizeCanvas(zbEl("zbLed"), ww, wh);
     sizeCanvas(zbEl("zbGaugeCanvas"), gw, gh);
@@ -16657,6 +16663,29 @@
     zb.cdTimers = [];
     if (zb.refTimer) { try { clearTimeout(zb.refTimer); } catch (e) {} zb.refTimer = 0; }
   }
+  // v425: 완주 카드 0.65초 클릭 잠금 — 카드가 보이기 시작한 시각을 기록하고, 잠금 클래스(.zb-card-locked)를 650ms 동안 적용
+  function zbClearFinishLock() {
+    if (zb.finishLockTimer) { try { clearTimeout(zb.finishLockTimer); } catch (e) {} zb.finishLockTimer = 0; }
+    zb.finishShownAt = 0;
+    const fin = zbEl("zbFinish"); if (fin && fin.classList) fin.classList.remove("zb-card-locked");
+    const ids = ["zbRetryBtn", "zbRankBtn", "zbFinishCloseBtn"];
+    for (let i = 0; i < ids.length; i++) { const b = zbEl(ids[i]); if (b && b.classList) b.classList.remove("zb-card-locked"); }
+  }
+  function zbArmFinishLock() {
+    zbClearFinishLock();
+    zb.finishShownAt = Date.now();
+    const fin = zbEl("zbFinish"); if (fin && fin.classList) fin.classList.add("zb-card-locked");
+    const ids = ["zbRetryBtn", "zbRankBtn", "zbFinishCloseBtn"];
+    for (let i = 0; i < ids.length; i++) { const b = zbEl(ids[i]); if (b && b.classList) b.classList.add("zb-card-locked"); }
+    zb.finishLockTimer = setTimeout(() => {
+      zb.finishLockTimer = 0;
+      const f2 = zbEl("zbFinish"); if (f2 && f2.classList) f2.classList.remove("zb-card-locked");
+      for (let i = 0; i < ids.length; i++) { const b2 = zbEl(ids[i]); if (b2 && b2.classList) b2.classList.remove("zb-card-locked"); }
+    }, ZB_FINISH_LOCK_MS);
+  }
+  function zbFinishBtnLocked() {
+    return !!zb.finishShownAt && (Date.now() - zb.finishShownAt) < ZB_FINISH_LOCK_MS;
+  }
   function zbSetRef(fire) {
     const img = zbEl("zbRefImg"); if (!img) return;
     img.src = fire ? `./assets/ws/zeroback/referee_fire.png?v=${ZB_ASSET_V}` : `./assets/ws/zeroback/referee_ready.png?v=${ZB_ASSET_V}`;
@@ -16689,6 +16718,7 @@
     }
     if (!owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
     zbClearTimers();
+    zbClearFinishLock(); // v425: 다시 하기/출발 시 완주 카드 잠금 정리
     zb.state = "countdown";
     zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null; zb.pressedThisSweep = false; zbSetLocked(false); // v421: 1왕복 1회 제한 리셋
     zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = -1; // v420: 연속 가속 상태 리셋
@@ -16723,6 +16753,7 @@
     return true;
   }
   function zbHandleClear(timeMs, catId) {
+    zbArmFinishLock(); // v425: 완주 카드가 뜨는 순간을 기준으로 0.65초 클릭 잠금 시작
     const ms = Math.max(1, Math.round(Number(timeMs) || 0));
     const prevBest = Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0));
     const isPB = !prevBest || ms < prevBest;
@@ -16765,6 +16796,7 @@
     zbSfx("finish");
     zbBurstConfetti(now);
     const fin = zbEl("zbFinish"); if (fin) fin.classList.add("zb-show");
+    zbArmFinishLock(); // v425: 카드가 실제로 보이기 시작한 순간을 기준으로 0.65초 클릭 잠금 재무장
     return zb.finishMs;
   }
   function zerobackPress() {
@@ -16830,6 +16862,7 @@
     zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = -1; // v420: 연속 가속 상태 리셋
     zb.particles = []; zb.fxUntil = 0; zb.flashUntil = 0; zb.zoneFlash = null;
     zbClearTimers();
+    zbClearFinishLock(); // v425: 열 때 완주 카드 잠금/타이머 정리
     scr.classList.add("open");
     const picker = zbEl("zbPicker"); if (picker) picker.style.display = "";
     const fin = zbEl("zbFinish"); if (fin) fin.classList.remove("zb-show");
@@ -16849,6 +16882,7 @@
   function closeZeroback(silent) {
     zb.pressedThisSweep = false; zbSetLocked(false); // v421: 잠금 해제
     zbClearTimers();
+    zbClearFinishLock(); // v425: 닫을 때 완주 카드 잠금/타이머 정리
     if (zb.raf) { try { cancelAnimationFrame(zb.raf); } catch (e) {} zb.raf = 0; }
     zb.state = "closed";
     const scr = zbEl("zerobackScreen"); if (scr) scr.classList.remove("open");
@@ -16877,9 +16911,9 @@
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
     on("openZerobackBtn", () => { openZeroback(); });
     on("zbCloseBtn", () => { closeZeroback(); });
-    on("zbFinishCloseBtn", () => { closeZeroback(); });
-    on("zbRetryBtn", () => { zbStartCountdown(); });
-    on("zbRankBtn", () => { zbOpenRankFromFinish(); });
+    on("zbFinishCloseBtn", () => { if (zbFinishBtnLocked()) return; closeZeroback(); }); // v425: 카드 표시 0.65초 동안 무시
+    on("zbRetryBtn", () => { if (zbFinishBtnLocked()) return; zbStartCountdown(); }); // v425: 카드 표시 0.65초 동안 무시
+    on("zbRankBtn", () => { if (zbFinishBtnLocked()) return; zbOpenRankFromFinish(); }); // v425: 카드 표시 0.65초 동안 무시
     on("zbStartBtn", () => { zbStartCountdown(); });
     on("zbCatGrid", (e) => {
       const b = (e && e.target && typeof e.target.closest === "function") ? e.target.closest("[data-zb-cat]") : null;
@@ -16960,11 +16994,12 @@
     ZB_RANKS_URL, ZB_CARD_RANKS_URL, ZB_CAT_URL, ZB_SEG_MAP,
     zbZoneAt, zbRollGain, zbJudge, zbNeedleSpeedAt, zbStepNeedle, zbStepSpeed, zbFormatSpeed, zbFormatTimer, zbFormatSec, zbRankTimeMs, zbSortRanks, zbSortCardRanks, zbOwnedCats, zbShoutTicketCount, zbAwardShoutTicket, zbKstDateStr, ZB_SHOUT_DAILY_MAX, zbSubmitRank, submitCardFlipRank, zbRenderMiniRank,
     zbStartCountdown, zerobackPress, zbFinishRun, zbHandleClear, openZeroback, closeZeroback, zbOpenRankFromFinish, zbRenderPicker, layoutZeroback, zbRenderLed, zbDrawGauge, zbApplyStaticTexts, zbSetLocked,
+    ZB_FINISH_LOCK_MS, zbArmFinishLock, zbClearFinishLock, zbFinishBtnLocked, // v425: 완주 카드 0.65초 클릭 잠금 검증 훅
     submitTickerShoutWithTicket, updateTickerShoutTicketUI,
     setTestNoCloud: (on) => { zbTestNoCloud = !!on; return zbTestNoCloud; },
     setCatForTest: (id) => { zb.catId = Math.max(1, Math.min(24, Math.floor(Number(id) || 1))); return zb.catId; },
     setShoutTicketsForTest: (n) => { meta.shoutTickets = Math.max(0, Math.floor(Number(n) || 0)); saveMetaLocal(); try { updateTickerShoutTicketUI(); } catch (e) {} return meta.shoutTickets; },
-    getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, pressedThisSweep: zb.pressedThisSweep, burstPool: zb.burstPool, burstRate: zb.burstRate, burstLeft: zb.burstLeft, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0)), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null }),
+    getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, pressedThisSweep: zb.pressedThisSweep, burstPool: zb.burstPool, burstRate: zb.burstRate, burstLeft: zb.burstLeft, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0)), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null, finishShownAt: zb.finishShownAt, finishLocked: zbFinishBtnLocked() }),
   };
   _bindLangToggle();
   applyLang();
