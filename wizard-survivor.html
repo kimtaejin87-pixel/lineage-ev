@@ -1585,6 +1585,7 @@
   @keyframes zbFbHype { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-4deg); } 16% { opacity: 1; transform: translate(-50%, -60%) scale(1.32) rotate(2deg); } 48% { opacity: 1; transform: translate(-50%, -72%) scale(1.04) rotate(-1deg); } 100% { opacity: 0; transform: translate(-50%, -98%) scale(0.9); } }
   #zbGaugeWrap { position: absolute; z-index: 15; touch-action: none; cursor: pointer; }
   #zbGaugeImg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; transition: transform 70ms ease-out, filter 70ms ease-out; transform-origin: 87.64% 44.48%; }
+  #zbGaugeWrap.zb-locked #zbGaugeImg { filter: brightness(0.62) saturate(0.7); } /* v421: 1왕복 1회 제한 — 이번 스윕에 이미 탭 사용(바늘이 끝에 닿아 꺾이면 즉시 해제) */
   #zbGaugeWrap.zb-paw-pressed #zbGaugeImg { transform: scale(0.985); filter: brightness(1.1); }
   #zbGaugeCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #zbFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 42; pointer-events: none; }
@@ -1877,10 +1878,10 @@
         <div data-rank-rule-hint="1" style="margin:-2px 0 6px;font-size:9.5px;font-weight:800;color:#fde68a;opacity:0.9;text-align:center;line-height:1.3;letter-spacing:-0.01em;">클리어·중간보스 최단 시간 우선 · 동률 킬 순</div>
         <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 6px;">
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 종합</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎮 미니게임</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">✨ 컬렉션</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎮 미니게임</button>
         </div>
         <div data-rank-board-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
           <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
@@ -2442,10 +2443,10 @@
         <div data-rank-rule-hint="1" style="margin:-2px 0 6px;font-size:9.5px;font-weight:800;color:#fde68a;opacity:0.9;text-align:center;line-height:1.3;letter-spacing:-0.01em;">클리어·중간보스 최단 시간 우선 · 동률 킬 순</div>
         <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 6px;">
           <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 종합</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎮 미니게임</button>
           <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
           <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">✨ 컬렉션</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎮 미니게임</button>
         </div>
         <div data-rank-board-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
           <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
@@ -3152,7 +3153,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 420; // v420: 🏎️ 제로백측정 실시간 연속 가속(초당 +2.5km/h·탭 가속 부드러운 방출) + 정식 출시(전체 공개) + 패치노트·제작일지
+  const APP_VER = 421; // v421: 🏎️ 제로백측정 1왕복 1회 제한(바늘이 끝에 닿아 꺾일 때만 발바닥 탭 1회 허용 · 연타 익스플로잇 차단) + 잠금 시각 상태(.zb-locked)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -16061,7 +16062,8 @@
     let d = d0;
     if (p >= 1) { p = 1; d = -1; }
     else if (p <= 0) { p = 0; d = 1; }
-    return { pos: p, dir: d };
+    // v421: bounced = 좌(0)·우(1) 끝에 닿아 실제로 방향이 꺾였는지 (dt=0 등으로 0에 머문 경우는 false)
+    return { pos: p, dir: d, bounced: d !== d0 };
   }
   // v420: 한 프레임(dt)의 연속 가속 — 기본 가속 + 탭 가속 풀을 선형 램프로 방출(감속·순간 점프 없음 · 100.0에서 멈춤)
   function zbStepSpeed(speed, pool, rate, left, dt) {
@@ -16220,7 +16222,7 @@
   // ---- 제로백측정 게임 상태 / 렌더 ----
   const zb = {
     state: "closed", catId: 0, speed: 0, elapsedMs: 0, startAt: 0, finishMs: 0,
-    needlePos: 0, needleDir: 1, lastPressAt: -1e9, lastJudge: null,
+    needlePos: 0, needleDir: 1, lastPressAt: -1e9, lastJudge: null, pressedThisSweep: false, // v421: 1왕복 1회 제한 — 이번 스윕에서 이미 탭을 썼는지
     burstPool: 0, burstRate: 0, burstLeft: 0, lastAnimSpeed: -1, // v420: 탭 가속 풀을 부드럽게 방출하기 위한 상태
     cdTimers: [], raf: 0, refTimer: 0, shakeTimer: 0, pawTimer: 0,
     layout: {}, particles: [], fxUntil: 0, flashUntil: 0, zoneFlash: null,
@@ -16462,6 +16464,11 @@
       ctx.restore();
     }
   }
+  // v421: 1왕복 1회 제한 — 이번 스윕에 이미 탭을 쓴 동안 발바닥/게이지 잠금 표시(.zb-locked)
+  function zbSetLocked(on) {
+    const g = zbEl("zbGaugeWrap"); if (!g || !g.classList) return;
+    if (on) g.classList.add("zb-locked"); else g.classList.remove("zb-locked");
+  }
   function zbPawPressFx() {
     const g = zbEl("zbGaugeWrap"); if (!g || !g.classList) return;
     g.classList.add("zb-paw-pressed");
@@ -16600,6 +16607,7 @@
     if (img.classList) { img.classList.remove("zb-fire"); if (fire) { void img.offsetWidth; img.classList.add("zb-fire"); } }
   }
   function zbSetCountdown(txt, fire) {
+
     const el = zbEl("zbCountdown"); if (!el) return;
     el.textContent = txt;
     el.classList.remove("zb-cd-show", "zb-cd-fire");
@@ -16626,7 +16634,7 @@
     if (!owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
     zbClearTimers();
     zb.state = "countdown";
-    zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null;
+    zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null; zb.pressedThisSweep = false; zbSetLocked(false); // v421: 1왕복 1회 제한 리셋
     zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = -1; // v420: 연속 가속 상태 리셋
     zb.zoneFlash = null; zb.lastWasPB = false;
     zbClearFx();
@@ -16648,6 +16656,7 @@
       zb.startAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
       zb.lastFrameAt = zb.startAt;
       zb.lastPressAt = -1e9;
+      zb.pressedThisSweep = false; zbSetLocked(false); // v421: 레이스 시작 시 1왕복 1회 제한 리셋
       zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = 0;
       zbUpdateCatAnim(0);
     }, 1950));
@@ -16685,6 +16694,7 @@
   }
   function zbFinishRun(now) {
     if (zb.state !== "racing") return;
+    zb.pressedThisSweep = false; zbSetLocked(false); // v421: 완주 시 잠금 해제
     zb.speed = ZB_MAX_SPEED;
     zb.finishMs = Math.max(1, Math.round(now - zb.startAt));
     zb.elapsedMs = zb.finishMs;
@@ -16699,10 +16709,13 @@
   function zerobackPress() {
     if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return null;
     if (zb.state !== "racing") return null;
+    // v421: 1왕복 1회 제한 — 바늘이 좌우 끝에 닿아 꺾이기 전까지 같은 스윕의 추가 탭은 즉시 무시(판정·가속·효과음 없음)
+    if (zb.pressedThisSweep === true) return null;
     const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     zbPawPressFx();
     if (now - zb.lastPressAt < ZB_PRESS_CD_MS) return null;
     zb.lastPressAt = now;
+    zb.pressedThisSweep = true; zbSetLocked(true);
     const j = zbJudge(zb.needlePos, Math.random);
     zb.lastJudge = j;
     // v420: 속도를 즉시 더하지 않고 burst 풀에 쌓음 — zbLoop가 ZB_BURST_DUR(0.5초) 동안 선형으로 부드럽게 방출 (BAD gain 0은 풀 변화 없음 · 기본 가속은 계속)
@@ -16730,6 +16743,7 @@
       zb.speed = sp.speed; zb.burstPool = sp.burstPool; zb.burstRate = sp.burstRate; zb.burstLeft = sp.burstLeft;
       const st = zbStepNeedle(zb.needlePos, zb.needleDir, zb.speed, dt);
       zb.needlePos = st.pos; zb.needleDir = st.dir;
+      if (st.bounced) { zb.pressedThisSweep = false; zbSetLocked(false); } // v421: 바늘이 0 또는 1에서 꺾이는 순간 다음 1회 탭 재충전
       if (Math.abs(zb.speed - zb.lastAnimSpeed) >= 0.4) { zb.lastAnimSpeed = zb.speed; zbUpdateCatAnim(zb.speed); }
       if (zb.speed >= ZB_MAX_SPEED) zbFinishRun(t);
     }
@@ -16751,7 +16765,7 @@
     const scr = zbEl("zerobackScreen"); if (!scr) return false;
     if (!zb.catId || !owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
     zb.state = "picker";
-    zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null; zb.lastWasPB = false;
+    zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null; zb.lastWasPB = false; zb.pressedThisSweep = false; zbSetLocked(false); // v421: 1왕복 1회 제한 리셋
     zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = -1; // v420: 연속 가속 상태 리셋
     zb.particles = []; zb.fxUntil = 0; zb.flashUntil = 0; zb.zoneFlash = null;
     zbClearTimers();
@@ -16772,6 +16786,7 @@
     return true;
   }
   function closeZeroback(silent) {
+    zb.pressedThisSweep = false; zbSetLocked(false); // v421: 잠금 해제
     zbClearTimers();
     if (zb.raf) { try { cancelAnimationFrame(zb.raf); } catch (e) {} zb.raf = 0; }
     zb.state = "closed";
@@ -16883,12 +16898,12 @@
     ZB_LED_UPPER, ZB_LED_LOWER, ZB_HOLE, ZB_TRACK, ZB_PAW, ZB_ZONES, ZB_NEEDLE_BASE, ZB_NEEDLE_RAMP, ZB_PRESS_CD_MS, ZB_HYPE_ROLL, ZB_MAX_SPEED, ZB_PASSIVE_ACCEL, ZB_BURST_DUR,
     ZB_RANKS_URL, ZB_CARD_RANKS_URL, ZB_CAT_URL, ZB_SEG_MAP,
     zbZoneAt, zbRollGain, zbJudge, zbNeedleSpeedAt, zbStepNeedle, zbStepSpeed, zbFormatSpeed, zbFormatTimer, zbFormatSec, zbRankTimeMs, zbSortRanks, zbSortCardRanks, zbOwnedCats, zbShoutTicketCount, zbAwardShoutTicket, zbSubmitRank, submitCardFlipRank, zbRenderMiniRank,
-    zbStartCountdown, zerobackPress, zbFinishRun, zbHandleClear, openZeroback, closeZeroback, zbOpenRankFromFinish, zbRenderPicker, layoutZeroback, zbRenderLed, zbDrawGauge, zbApplyStaticTexts,
+    zbStartCountdown, zerobackPress, zbFinishRun, zbHandleClear, openZeroback, closeZeroback, zbOpenRankFromFinish, zbRenderPicker, layoutZeroback, zbRenderLed, zbDrawGauge, zbApplyStaticTexts, zbSetLocked,
     submitTickerShoutWithTicket, updateTickerShoutTicketUI,
     setTestNoCloud: (on) => { zbTestNoCloud = !!on; return zbTestNoCloud; },
     setCatForTest: (id) => { zb.catId = Math.max(1, Math.min(24, Math.floor(Number(id) || 1))); return zb.catId; },
     setShoutTicketsForTest: (n) => { meta.shoutTickets = Math.max(0, Math.floor(Number(n) || 0)); saveMetaLocal(); try { updateTickerShoutTicketUI(); } catch (e) {} return meta.shoutTickets; },
-    getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, burstPool: zb.burstPool, burstRate: zb.burstRate, burstLeft: zb.burstLeft, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null }),
+    getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, pressedThisSweep: zb.pressedThisSweep, burstPool: zb.burstPool, burstRate: zb.burstRate, burstLeft: zb.burstLeft, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null }),
   };
   _bindLangToggle();
   applyLang();
