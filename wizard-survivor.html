@@ -1460,6 +1460,75 @@
     #cardFlipScreen .cf-inner { transition: none; }
     #cardFlipScreen .cf-card.shake, #cardFlipScreen .cf-card.matched .cf-inner { animation: none; }
   }
+  /* === v405: 🍢 자녀 모드(고양이동산) — 츄르 선택 6종 모달 (2×3) + 츄르 스틱 FAB === */
+  #choicesWrap.churu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .churu-card { flex-direction: column; align-items: stretch; text-align: center; gap: 5px; padding: 8px 6px 7px; min-width: 0; box-sizing: border-box; overflow: hidden; }
+  .churu-card .c-badge { width: 100%; height: 34px; flex-direction: row; gap: 4px; border-radius: 9px; background: rgba(0,0,0,0.30); }
+  .churu-card .churu-pix { width: 52px; height: 26px; image-rendering: pixelated; display: block; }
+  .churu-card .c-title { flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12.5px; line-height: 1.15; }
+  .churu-card .c-title .churu-tag { font-size: 9px; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; background: rgba(255,255,255,0.08); font-weight: 900; line-height: 1.25; }
+  .churu-card .c-desc { font-size: 10.5px; margin-top: 1px; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }
+  .churu-card.easter { background: linear-gradient(180deg,#3a1717,#1a1014); box-shadow: 0 4px 0 rgba(0,0,0,0.45), 0 0 12px rgba(248,113,113,0.32); }
+  .churu-card .churu-note { font-size: 8px; color: #94a3b8; line-height: 1.22; margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+  .churu-card .churu-url { font-size: 8.5px; color: #fca5a5; margin-top: 2px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .king-fab.kids-churu-stick {
+    position: relative;
+    width: 140px;
+    height: 46px;
+    padding: 0 4px 0 30px;
+    border-radius: 23px;
+    border: 3px solid #8b5a3c;
+    background:
+      repeating-linear-gradient(90deg, rgba(139,90,60,0.55) 0 1px, transparent 1px 4px) left 5px center / 10px 22px no-repeat,
+      repeating-linear-gradient(90deg, rgba(139,90,60,0.55) 0 1px, transparent 1px 4px) right 5px center / 10px 22px no-repeat,
+      linear-gradient(180deg, #fde68a 0 3px, #f9a8d4 3px calc(100% - 3px), #fde68a calc(100% - 3px) 100%) center / 76px 26px no-repeat,
+      linear-gradient(180deg, #fffdf5 0 28%, #fff8ea 28% 66%, #f1d7a8 66% 100%);
+    color: #5b3a1e;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    box-shadow: 0 0 14px rgba(249,168,212,0.65), 0 4px 0 #8b5a3c, 0 7px 16px rgba(0,0,0,0.45);
+    overflow: hidden;
+  }
+  .king-fab.kids-churu-stick::before {
+    content: "♥";
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: #fff8ea;
+    border: 2px solid #8b5a3c;
+    color: #f472b6;
+    font-size: 13px; line-height: 1;
+    text-shadow: none;
+    box-sizing: border-box;
+    z-index: 1;
+  }
+  .king-fab.kids-churu-stick #kingFabTxt { position: relative; z-index: 1; white-space: nowrap; }
+  .king-fab.kids-churu-stick.ready { animation: churuFabBounce 0.9s ease-in-out infinite; }
+  .king-fab.kids-churu-stick.cooling::after,
+  .king-fab.kids-churu-stick.locked::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: rgba(15, 10, 6, 0.55);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .king-fab.kids-churu-stick.cooling #kingFabTxt,
+  .king-fab.kids-churu-stick.locked #kingFabTxt { z-index: 3; color: #fff8ea; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+  .king-fab.kids-churu-stick.cooling { box-shadow: 0 0 8px rgba(249,168,212,0.35), 0 4px 0 #8b5a3c; opacity: 1; }
+  .king-fab.kids-churu-stick:disabled { opacity: 0.86; }
+  @keyframes churuFabBounce {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); filter: brightness(1.04); }
+    50% { transform: translateY(-4px) rotate(1.5deg); filter: brightness(1.14); }
+  }
+
 </style>
 </head>
 <body>
@@ -1524,7 +1593,7 @@
         <span id="slowToggleTxt">⏳ 슬로우</span>
       </button>
     </div>
-    <div class="fab-row">
+    <div class="fab-row" id="sigRow">
       <button class="auto-pill" id="sigAutoBtn" type="button">AUTO</button>
       <button class="fab-btn sig-fab" id="sigFab" type="button">
         <span id="sigFabTxt">✨ 특수</span>
@@ -2718,7 +2787,7 @@
 
   // v383: passive button click-count telemetry (Firebase RTDB atomic increment · non-blocking · no reward/UI · silent fail)
   const FB_CLICKS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/metrics/clicks";
-  const BTN_CLICK_KEYS = ["pickle", "youtube", "donate", "coupang", "coupang_boots"];
+  const BTN_CLICK_KEYS = ["pickle", "youtube", "donate", "coupang", "coupang_boots", "coupang_churu"]; // v405: 쿠팡 츄르 클릭 집계 추가
   function trackBtnClick(key) {
     try {
       // v396: allow silent sponsor-ad click keys (`ad_${safeKey}`) through the same non-visible click tracker
@@ -2920,7 +2989,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 404; // v404: 🍢 자녀 모드(고양이동산) 전용 빙글빙글 츄르 투척 이펙트 (일반·랭크 턴 언데드 VFX는 그대로)
+  const APP_VER = 405; // v405: 🍢 자녀 모드(고양이동산) 8종 개편 — 츄르 선택 6종·만족도 바·마리·미니맵/특수 숨김·츄르 스틱 FAB·냥!·츄르 스펙바
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3025,7 +3094,7 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">
             <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">레벨</div><div style="color:#e9d5ff;font-size:14px;">Lv.${p.lv || 1}</div></div>
-            <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">킬</div><div style="color:#fde047;font-size:14px;">${(p.kills || 0).toLocaleString()}</div></div>
+            <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">${p.runMode === "kids" ? "마리" : "킬"}</div><div style="color:#fde047;font-size:14px;">${(p.kills || 0).toLocaleString()}</div></div>
             <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">골드</div><div style="color:#4ade80;font-size:14px;">${(p.gold || 0).toLocaleString()}</div></div>
           </div>
           <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:7px 9px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:11.5px;color:#e2e8f0;">
@@ -3262,6 +3331,8 @@
       btn.style.background = active ? (rb === "ranked" ? "linear-gradient(180deg,#b45309,#78350f)" : rb === "kids" ? "linear-gradient(180deg,#be185d,#831843)" : "linear-gradient(180deg,#0369a1,#0c4a6e)") : "#172033";
       btn.style.color = active ? "#fff" : "#cbd5e1";
     });
+    // v405: 자녀 모드 랭킹 탭에서는 "동률 마리 순" (일반·랭크는 기존 그대로)
+    document.querySelectorAll('[data-rank-rule-hint="1"]').forEach(el => { el.textContent = board === "kids" ? T("클리어·중간보스 최단 시간 우선 · 동률 마리 순", "Clear / fastest mid-boss time first · ties by fed") : T("클리어·중간보스 최단 시간 우선 · 동률 킬 순", "Clear / fastest mid-boss time first · ties by kills"); });
     updateWeeklyRankTitle();
   }
   updateRankBoardTabsUI();
@@ -3709,6 +3780,68 @@
     }).join("");
   }
 
+  // === v405: 🍢 자녀 모드(고양이동산) 전용 — 츄르 선택 6종 (신발 선택 대체) ===
+  const KIDS_CHURU_NOTE_EN = "As a Coupang Partners affiliate, we may earn a commission.";
+  const CHURU_LIST = [
+    { id: "strawberry", name: "🍓 딸기 츄르", enName: "🍓 Strawberry Churu", tag: "성공률", enTag: "Success",
+      desc: "츄르 성공률 Lv.10으로 시작!", enDesc: "Start with Churu Accuracy Lv.10", col: "#f472b6", sprite: 0 },
+    { id: "tuna", name: "🐟 참치 츄르", enName: "🐟 Tuna Churu", tag: "속도", enTag: "Speed",
+      desc: "츄르투척 속도 Lv.10으로 시작!", enDesc: "Start with Churu Throw Speed Lv.10", col: "#38bdf8", sprite: 2 },
+    { id: "chicken", name: "🐔 닭가슴살 츄르", enName: "🐔 Chicken Churu", tag: "체력", enTag: "HP",
+      desc: "체력 +2 (하트 5 → 7)", enDesc: "Max HP +2 (5 → 7)", col: "#fb923c", sprite: 3 },
+    { id: "cheese", name: "🧀 치즈 츄르", enName: "🧀 Cheese Churu", tag: "파티", enTag: "Party",
+      desc: "대왕 츄르 파티 쿨타임 -35%", enDesc: "King Churu Party cooldown -35%", col: "#facc15", sprite: 5 },
+    { id: "shrimp", name: "🦐 새우 츄르", enName: "🦐 Shrimp Churu", tag: "이속", enTag: "Move",
+      desc: "이동속도 Lv.10으로 시작!", enDesc: "Start with Move Speed Lv.10", col: "#f472b6", sprite: 6 },
+    { id: "coupang", name: "🛒 쿠팡 츄르", enName: "🛒 Coupang Churu", tag: "현실", enTag: "Real",
+      desc: "우리집 고양이한테나 츄르 사주기", enDesc: "Buy real Churu for my cat", col: "#f87171", sprite: 7,
+      easter: true, url: "https://link.coupang.com/a/jMItV0qNxY", note: "쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다." },
+  ];
+  function kidsChuruDef(id) { return CHURU_LIST.find(c => c.id === id) || null; }
+  function churuDisp(c) {
+    if (!c) return c;
+    return LANG === "en" ? { name: c.enName, tag: c.enTag, desc: c.enDesc } : { name: c.name, tag: c.tag, desc: c.desc };
+  }
+  const churuIconCache = {};
+  function getChuruIconUrl(idx) {
+    const k = idx | 0;
+    if (churuIconCache[k] !== undefined) return churuIconCache[k];
+    let url = "";
+    try {
+      const sp = getChuruSprite(k); // v404 픽셀 츄르 스틱(24×12)과 동일한 팔레트
+      if (sp && typeof sp.toDataURL === "function") url = sp.toDataURL("image/png");
+    } catch (e) { url = ""; }
+    churuIconCache[k] = url;
+    return url;
+  }
+  function buildChuruCardsHtml() {
+    return CHURU_LIST.map(c => {
+      const cd = churuDisp(c);
+      const iconUrl = getChuruIconUrl(c.sprite);
+      return `
+      <button class="choice-card churu-card skill${c.easter ? " easter" : ""}" type="button" data-churu="${c.id}" style="border-color:${c.col};">
+        <div class="c-badge" style="border-color:${c.col};color:${c.col};">
+          ${iconUrl ? `<img class="churu-pix" src="${iconUrl}" alt="" />` : `<span>🍢</span>`}
+        </div>
+        <div class="c-body">
+          <div class="c-title"><span style="color:${c.col};">${cd.name}</span><span class="churu-tag">${cd.tag}</span></div>
+          <div class="c-desc">${cd.desc}</div>
+          ${c.easter ? `<div class="churu-note">${T(c.note, KIDS_CHURU_NOTE_EN)}</div><div class="churu-url">🔗 link.coupang.com</div>` : ""}
+        </div>
+      </button>
+    `;
+    }).join("");
+  }
+  function resetChoicesWrap(wrap) {
+    const w = wrap || document.getElementById("choicesWrap");
+    if (!w || !w.style) return;
+    if (w.classList) w.classList.remove("churu-grid");
+    w.style.display = "flex";
+    w.style.flexDirection = "column";
+    w.style.gridTemplateColumns = "";
+    w.style.gap = "9px";
+  }
+
   window._rankMode = "main";
   window._rankBoard = "normal"; // "normal" | "ranked" | "kids" (v402) weekly ranking board
   window._weeklyRanks = { normal: [], ranked: [], kids: [] };
@@ -3977,10 +4110,12 @@
     const totalLine = `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b></div>`;
     const _wbKey2 = normRankBoard(window._rankBoard);
     const boardLabel = _wbKey2 === "ranked" ? T("랭크", "Ranked") : _wbKey2 === "kids" ? T("자녀 모드", "Kids") : T("일반", "Normal");
+    const _wkUnitEn = _wbKey2 === "kids" ? " fed" : " kills"; // v405: 자녀 모드 랭킹은 "마리"
+    const _wkUnitKo = _wbKey2 === "kids" ? "마리" : "킬";
     const wkLine = myRec
       ? (LANG === "en"
-          ? `<div style="line-height:1.35;color:#cbd5e1;">Weekly ${boardLabel} <b style="color:#7dd3fc;">#${myRank}</b> · ${fmtTime(myRec.time)} · ${myRec.kills} kills · Lv.${myRec.lv}</div>`
-          : `<div style="line-height:1.35;color:#cbd5e1;">주간 ${boardLabel} <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}킬 · Lv.${myRec.lv}</div>`)
+          ? `<div style="line-height:1.35;color:#cbd5e1;">Weekly ${boardLabel} <b style="color:#7dd3fc;">#${myRank}</b> · ${fmtTime(myRec.time)} · ${myRec.kills}${_wkUnitEn} · Lv.${myRec.lv}</div>`
+          : `<div style="line-height:1.35;color:#cbd5e1;">주간 ${boardLabel} <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}${_wkUnitKo} · Lv.${myRec.lv}</div>`)
       : T(`<div style="line-height:1.35;color:#94a3b8;">주간 ${boardLabel} 기록 없음 (첫 도전 대기!)</div>`, `<div style="line-height:1.35;color:#94a3b8;">No weekly ${boardLabel} record yet (first run awaits!)</div>`);
     el.innerHTML = totalLine + wkLine;
   }
@@ -4203,7 +4338,9 @@
         // v366: 랭킹 행에서 보스 처치 배지 제거 (정렬은 comparePlayRanks 유지)
         const subLine = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${cn}</span>${bTag}</div>`;
         const rankBadge = `${i + 1}`;
-        rows.push(`<div class="rank-row"><span class="rank-num">${rankBadge}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${T(`${r.kills}킬`, `${r.kills} kills`)}</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
+        const _kIdxKids = normRankBoard(window._rankBoard) === "kids"; // v405: 자녀 모드 랭킹은 "마리" (EN: fed)
+        const _kIdxTxt = _kIdxKids ? T(`${r.kills}마리`, `${r.kills} fed`) : T(`${r.kills}킬`, `${r.kills} kills`);
+        rows.push(`<div class="rank-row"><span class="rank-num">${rankBadge}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${_kIdxTxt}</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
       }
     }
     el.innerHTML = rows.join("");
@@ -4286,7 +4423,7 @@
     holy_walk:   () => { const curM = Math.round((moveSpeed() / (119 * GLOBAL_PACE * KIDS_PACE)) * 100); const nxtM = curM + 10; return T(`이동속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`, `Move speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`); },
     immune_harm: () => { const curD = Math.round(dmgReduce() * 100); const nxtD = Math.min(30, Math.round((dmgReduce() + 0.02) * 100)); return T(`고양이보호갑옷 · 받는 피해 -2%/단 · 현재 <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`, `Cat armor · damage taken -2%/lv · now <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`); },
     rec_barrier: () => { const curB = Math.round(blockChance() * 100); const nxtB = Math.min(40, Math.round((blockChance() + 0.02) * 100)); return T(`고양이흘리기 · 가끔 털이 흘러 피해 무효 +2%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`, `Cat shed · damage negate +2%/lv · now <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`); },
-    king_cd:     (nxt) => { const curC = fmtCd(kingMaxCd()); const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10)); return nxt <= 1 ? T(`대왕 츄르 파티 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `King Churu Party unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`대왕 츄르 파티 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Churu Party cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); },
+    king_cd:     (nxt) => { const curC = fmtCd(kingMaxCd()); const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10)); return nxt <= 1 ? T(`대왕 츄르 파티 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `King Churu Party unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`대왕 츄르 파티 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Churu Party cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); },
     telekinesis: (nxt) => { const curR = pickupRadius(); const nxtR = 44 + nxt * 42; return T(`수집반경 +42px/단 · 현재 <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`, `Pickup radius +42px/lv · now <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`); },
     meditation:  (nxt) => { const curH = (0.01 + gLv("meditation") * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); return T(`자동체력회복 · 초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `Auto HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); },
     chain_turn:  (lv) => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`츄르 성공 시 주변 ${mn}~${mx}마리에게 줄줄이 츄르!`, `On Churu hit, chains to ${mn}~${mx} nearby cats!`); },
@@ -6050,6 +6187,9 @@
   const bootMove  = () => 0;
   const bootEvade = () => 0;
   const bootCdr   = () => selectedBoot === "cdr"   ? 0.65 : 1.0;
+  // v405: 🍢 자녀 모드 전용 츄르 선택 상태 — 종료/모드 전환 시 초기화, 이어하기 스냅샷에 저장
+  let selectedChuru = null;
+  const kidsChuruCdr = () => (isKidsModeActive() && selectedChuru === "cheese") ? 0.65 : 1.0; // 치즈 츄르: 대왕 츄르 파티 쿨 -35% (자녀 모드 전용)
 
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
@@ -6083,6 +6223,15 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
+  function applyKidsChuruStart() {
+    // v405: 🍢 자녀 모드 — 기본 츄르투척 Lv.1 + 선택한 츄르(6종) 시작 효과
+    upgLv.turn_undead = Math.max(1, upgLv.turn_undead || 0);
+    if (selectedChuru === "strawberry") upgLv.enchant_acc = Math.max(upgLv.enchant_acc || 0, 10); // 츄르 성공률 Lv.10
+    else if (selectedChuru === "tuna") upgLv.adv_spirit = Math.max(upgLv.adv_spirit || 0, 10);       // 츄르투척 속도 Lv.10
+    else if (selectedChuru === "chicken") { maxHp += 2; hp = maxHp; }                                 // 체력 +2 (5 → 7)
+    else if (selectedChuru === "shrimp") upgLv.holy_walk = Math.max(upgLv.holy_walk || 0, 10);       // 이동속도 Lv.10
+    // cheese: kidsChuruCdr() = 0.65 → kingMaxCd()에서 -35% 적용 (자녀 모드 전용)
+  }
   function resetGame() {
     rollRunWeather(); // v340: purely visual random weather per run (zero gameplay impact) · v402 자녀 모드는 항상 맑음
     const _kidsReset = isKidsModeActive();
@@ -6197,7 +6346,7 @@
     // Opening flow: skip boot modal in ?testend=... preview mode so 3-beat ending plays unobstructed!
     // v402: 🐾 자녀 모드는 신발 선택 없이 바로 시작 + 기본 스킬(츄르투척 Lv.1) 자동 습득 → 시작 체력 정확히 5
     if (isKidsModeActive()) {
-      upgLv.turn_undead = 1;
+      applyKidsChuruStart(); // v405: 선택한 츄르 6종 효과 + 츄르투척 Lv.1 자동 습득
       mode = "play";
       syncHUD();
       try { syncBgm(); } catch (e) {}
@@ -6211,6 +6360,7 @@
     sfx.lvup();
     document.getElementById("lvHeading").textContent = T("신발을 선택해 주세요", "Pick Your Boots");
     const wrap = document.getElementById("choicesWrap");
+    resetChoicesWrap(wrap);
     wrap.innerHTML = buildBootCardsHtml();
     wrap.querySelectorAll(".choice-card").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -6250,6 +6400,7 @@
     const _stKids = isKidsModeActive();
     document.getElementById("lvHeading").textContent = _stKids ? T("시작 기술 습득", "Starter Skill") : T("시작 스킬 습득", "Starter Skill");
     const wrap = document.getElementById("choicesWrap");
+    resetChoicesWrap(wrap);
     wrap.innerHTML = `<button class="choice-card skill" type="button" id="starterTuBtn" style="border-color:${t.color};">
       <div class="c-badge"><span>${T("스킬", "Skill")}</span><span style="font-size:12px;color:${t.color};font-weight:900;">${_stKids ? T("츄르", "Churu") : T("턴", "TU")}</span></div>
       <div class="c-body">
@@ -6337,12 +6488,16 @@
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
     const runBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : "normal");
     window._rankBoard = runBoard;
-    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks(runBoard) : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, bossKills, lastBossTime, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || "", bootName: bObj ? bObj.name : "", runMode: runBoard });
+    const _kChuruObj = isKidsModeActive() ? kidsChuruDef(selectedChuru) : null; // v405: 자녀 모드 랭킹에는 고른 츄르를 표시
+    const _kChuruDisp = _kChuruObj ? churuDisp(_kChuruObj) : null;
+    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks(runBoard) : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, bossKills, lastBossTime, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || (_kChuruObj ? _kChuruObj.id : ""), bootName: bObj ? bObj.name : (_kChuruDisp ? _kChuruDisp.name : ""), runMode: runBoard });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
     document.getElementById("resTime").textContent = fmtTime(elapsed);
     document.getElementById("resKills").textContent = kills;
+    const _resKillsLbl = document.getElementById("resKillsLbl");
+    if (_resKillsLbl) _resKillsLbl.textContent = isKidsModeActive() ? T("먹은 마리", "Fed") : T("처치 수", "Kills"); // v405: 자녀 모드는 마리
     meta.gold += runGold;
     const earnedTickets = Math.floor(Math.max(0, elapsed) / 300);
     if (earnedTickets > 0) meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + earnedTickets;
@@ -6747,6 +6902,7 @@
     }
     document.getElementById("lvHeading").textContent = onlySkills ? T("스킬북 획득!", "Skill Book!") : `LEVEL ${lv}!`;
     const wrap = document.getElementById("choicesWrap");
+    resetChoicesWrap(wrap);
     const _tierOverview = isKidsModeActive() ? [
       { id: "turn_undead", label: T("츄르투척", "Churu"), req: 1,  col: "#f8fafc" },
       { id: "meditation",  label: T("자동회복", "Regen"), req: 10, col: "#4ade80" },
@@ -7043,6 +7199,7 @@
     const heading = document.getElementById("lvHeading");
     const wrap = document.getElementById("choicesWrap");
     heading.textContent = TEST_CHEST_MODE ? `🎰 슬롯 (${window._slotTestStats.spins + 1})` : "🎰 보물상자";
+    resetChoicesWrap(wrap);
     wrap.innerHTML = `
       <div class="slot-cab" id="slotCab">
         <div class="slot-bulbs">${'<span class="slot-bulb"></span>'.repeat(11)}</div>
@@ -7276,6 +7433,7 @@
       { id: "books3", name: T("스킬북 3개 획득", "Gain 3 Skill Books"),          desc: T("스킬 선택창 연속 3회 획득", "3 skill selections in a row"), icon: "📘", col: "#60a5fa" },
     ];
     const wrap = document.getElementById("choicesWrap");
+    resetChoicesWrap(wrap);
     wrap.innerHTML = rewards.map(r => `
       <button class="choice-card skill" type="button" data-rid="${r.id}" style="border-color:${r.col};">
         <div class="c-badge"><span>${T("보상", "Reward")}</span><span style="font-size:14px;color:${r.col};">${r.icon}</span></div>
@@ -7311,7 +7469,7 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10);
+  const kingMaxCd = () => Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10); // v405: kidsChuruCdr() — 자녀 모드 치즈 츄르만 0.65
   const fmtCd = v => (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, "");
   const sigMaxCd  = () => Math.round((curChar().id === "lib" || curChar().id === "kwon" ? 50 : 100) * bootCdr() * eqCdr() * skinCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
@@ -7409,11 +7567,34 @@
     if (idx === -1) return;
     const m = mobs[idx];
     if (w.hit) {
-      sfxTuKill();
       const tier = curTuTier();
       const sc = tier.scale;
+      // v405: 🍢 자녀 모드 일반 고양이 — 한 방에 사라지지 않고 만족도 게이지(0→100%)가 차오른다 (보스는 기존 보스 HP 바)
+      const _kCat = isKidsModeActive() && !m.isBoss && !m.isFinal;
+      if (_kCat) {
+        const _kMax = kidsChuruMaxHits();
+        m.churuMax = _kMax;
+        m.churuFill = w.isKing ? _kMax : Math.min(_kMax, (m.churuFill || 0) + 1); // 대왕 츄르 파티는 한 방에 100%!
+        m.hitFlash = 0.16;
+        m.churuBump = 0.28;
+        if (m.churuFill < _kMax) {
+          kidsChuruFillPop(m.x, m.y - 30);
+          try { playSfxWav("pop"); } catch (e) {}
+          texts.push({ x: m.x, y: m.y - 32, txt: "냠!", color: "#fef08a", life: 0.45, maxLife: 0.45, size: 12 });
+          syncHUD();
+          if (!w.isChain && Math.random() < chainChance()) {
+            triggerChainTurn(m.x, m.y, m.id);
+          }
+          return;
+        }
+        // 만족 100%! — 하트 퐁 + churu_happy + 행복하게 사라짐 (+ 골드 드랍 확률 · 마리 +1)
+        sfxTuKill();
+        kidsHeartBurst(m.x, m.y - 16, w.isKing ? 9 : 6, sc, !!w.isKing);
+        m.hp = 0;
+      } else {
+      sfxTuKill();
       if (isKidsModeActive()) {
-        // v404: 자녀 모드 — 하트·반짝이 퐁! (일반·랭크의 사각 파편 버스트는 아래에서 그대로)
+        // v404: 자녀 모드 보스 — 하트·반짝이 퐁! (일반·랭크의 사각 파편 버스트는 아래에서 그대로)
         kidsHeartBurst(m.x, m.y - 16, (m.isBoss || w.isKing) ? 9 : 6, sc, !!w.isKing);
       } else {
       // Crisp pixel burst scaled & colored by Turn Undead tier!
@@ -7432,6 +7613,7 @@
         });
       }
       pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8 * sc, maxR: (m.isBoss ? 48 : 34) * sc, life: 0.22, maxLife: 0.22, color: tier.color });
+      }
       }
 
       let dmg = m.isBoss ? tier.lv : 1;
@@ -7587,10 +7769,34 @@
     } else {
       sfx.resist();
       m.hitFlash = 0.08;
-      texts.push({ x: m.x, y: m.y - 30, txt: isKidsModeActive() ? "앗!" : "삑", color: isKidsModeActive() ? "#fb923c" : "#ff4d4d", life: 0.56, maxLife: 0.56, size: 17 });
+      texts.push({ x: m.x, y: m.y - 30, txt: isKidsModeActive() ? T("냥!", "Meow!") : "삑", color: isKidsModeActive() ? "#fb923c" : "#ff4d4d", life: 0.56, maxLife: 0.56, size: 17 }); // v405: 자녀 모드 실패 문구 냥!
     }
   }
 
+  // v405: 하단 스펙바 HTML — 자녀 모드는 귀여운 츄르 용어, 일반·랭크는 기존 그대로
+  function buildSpecBarHtml() {
+    const pct = v => `${Math.round(v * 100)}%`;
+    const castSpdPct = Math.round((0.50 / castInterval()) * 100);
+    const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
+    if (isKidsModeActive()) {
+      const cDef = kidsChuruDef(selectedChuru);
+      const cDisp = cDef ? churuDisp(cDef) : null;
+      const cIcon = cDef ? getChuruIconUrl(cDef.sprite) : "";
+      const cHtml = cDisp
+        ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${cDef.col};font-weight:900;margin-right:3px;">${cIcon ? `<img src="${cIcon}" alt="" style="width:24px;height:12px;image-rendering:pixelated;display:inline-block;" />` : ""}${cDisp.name}</span>`
+        : "";
+      return `${cHtml}<span>${T("츄르 성공률", "Churu Hit")} <b>${pct(turnChance())}</b></span><span>${T("투척속도", "Throw")} <b>${castSpdPct}%</b></span><span>${T("이속", "Move")} <b>${moveSpdPct}%</b></span><span>${T("냥발", "Dodge")} <b>${pct(evadeChance())}</b></span><span>${T("흘리기", "Shed")} <b>${pct(blockChance())}</b></span><span style="color:#c084fc;">${T("갑옷", "Armor")} <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>`;
+    }
+    const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
+    const bHtml = bObj
+      ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;"><img src="${bObj.img}" alt="" style="width:16px;height:16px;border-radius:4px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${bootNameDisp(bObj)}</span>`
+      : "";
+    return `${bHtml}<span>${T("턴", "Turn")} <b>${pct(turnChance())}</b></span><span>${T("시속", "Cast")} <b>${castSpdPct}%</b></span><span>${T("이속", "Move")} <b>${moveSpdPct}%</b></span><span>${T("회피", "Evade")} <b>${pct(evadeChance())}</b></span><span>${T("무효", "Block")} <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">${T("감뎀", "DR")} <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>` : ""}`;
+  }
+  function killCountLabel(k) {
+    // v405: 자녀 모드는 "N마리" (EN: N fed), 일반·랭크는 "N킬"
+    return isKidsModeActive() ? T(`${k}마리`, `${k} fed`) : T(`${k}킬`, `${k} kills`);
+  }
   function syncHUD() {
     const need = expNeed(lv);
     const pct = Math.min(100, Math.floor((exp / need) * 100));
@@ -7634,6 +7840,10 @@
     }
     const sf = document.getElementById("sigFab");
     const st = document.getElementById("sigFabTxt");
+    // v405: 🐾 자녀 모드 — 특수 스킬 없음 → 특수 스킬 줄(#sigRow) 완전 숨김 (일반·랭크는 그대로)
+    const _sigRow = document.getElementById("sigRow");
+    if (_sigRow) _sigRow.style.display = _kidsHud ? "none" : "";
+    if (sf) sf.style.display = _kidsHud ? "none" : "";
     if (sf && st) {
       const ch = curChar();
       if (sigSpellCd > 0) {
@@ -7670,6 +7880,12 @@
         kt.textContent = _kidsHud ? _kingName : T("⚡ 왕턴", "⚡ King Turn");
       }
     }
+    if (kf) {
+      // v405: 🍢 자녀 모드 — 대왕 츄르 버튼을 큼직한 츄르 스틱으로 (일반·랭크는 기존 스타일 그대로)
+      kf.classList.toggle("kids-churu-stick", _kidsHud);
+      kf.classList.toggle("cooling", _kidsHud && gLv("king_cd") > 0 && kingTuCd > 0);
+      kf.classList.toggle("locked", _kidsHud && gLv("king_cd") <= 0);
+    }
     const rsRow = document.getElementById("redSeaRow");
     const rsA = document.getElementById("redSeaAutoBtn");
     const rsF = document.getElementById("redSeaFab");
@@ -7698,17 +7914,8 @@
     const _spVis = document.getElementById("speedBtn");
     if (_spVis && mode !== "play" && mode !== "pause") _spVis.style.display = "none";
     const sb = document.getElementById("specBar");
-    if (sb) {
-      const pct = v => `${Math.round(v * 100)}%`;
-      const castSpdPct = Math.round((0.50 / castInterval()) * 100);
-      const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
-      const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
-      const bHtml = bObj
-        ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;"><img src="${bObj.img}" alt="" style="width:16px;height:16px;border-radius:4px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${bootNameDisp(bObj)}</span>`
-        : "";
-      sb.innerHTML = `${bHtml}<span>${T("턴", "Turn")} <b>${pct(turnChance())}</b></span><span>${T("시속", "Cast")} <b>${castSpdPct}%</b></span><span>${T("이속", "Move")} <b>${moveSpdPct}%</b></span><span>${T("회피", "Evade")} <b>${pct(evadeChance())}</b></span><span>${T("무효", "Block")} <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">${T("감뎀", "DR")} <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>` : ""}`;
-    }
-    document.getElementById("killTxt").textContent = T(`${kills}킬`, `${kills} kills`);
+    if (sb) sb.innerHTML = buildSpecBarHtml(); // v405: 자녀 모드는 츄르 용어 스펙바
+    document.getElementById("killTxt").textContent = killCountLabel(kills); // v405: 자녀 모드는 "N마리"
     document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
 
     const _bs = document.getElementById("buildStrip");
@@ -7778,7 +7985,7 @@
         runMode,
         runWeather,
         elapsed, hp, maxHp, lv, exp, kills, runGold, talismanFrags,
-        selectedCharId, selectedBoot, bossSpdBonus, bossMoveBonus, revivedUsed,
+        selectedCharId, selectedBoot, selectedChuru, bossSpdBonus, bossMoveBonus, revivedUsed,
         bossIdx, bossKills, lastBossTime, nextPatternAt, nextGoblinCheck, nextLaserAt, nextMageAt, lastStageIdx,
         px: Math.round(player.x || 0), py: Math.round(player.y || 0),
         pendingLevelUps, pendingSkillBooks, sigSpellCd, kingTuCd,
@@ -7813,7 +8020,7 @@
     if (!bar || !btn) return;
     const s = loadResumeRun();
     if (!s) { bar.style.display = "none"; return; }
-    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : s.runMode === "kids" ? "[자녀] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}킬)`;
+    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : s.runMode === "kids" ? "[자녀] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}${s.runMode === "kids" ? "마리" : "킬"})`;
     bar.style.display = "flex";
   }
   function applyResumeRun() {
@@ -7843,6 +8050,7 @@
     runGold = Number(s.runGold) || 0;
     talismanFrags = Number(s.talismanFrags) || 0;
     selectedBoot = s.selectedBoot || null;
+    selectedChuru = (runMode === "kids" && typeof s.selectedChuru === "string" && kidsChuruDef(s.selectedChuru)) ? s.selectedChuru : null; // v405: 자녀 모드 츄르 선택 복원
     bossSpdBonus = Number(s.bossSpdBonus) || 0;
     bossMoveBonus = Number(s.bossMoveBonus) || 0;
     revivedUsed = !!s.revivedUsed;
@@ -7891,9 +8099,57 @@
   refreshResumeBar();
 
   // v391: 일반 게임 클릭 시 시작 전 스펙 요약 모달을 먼저 연다 (게임 시작 → startGameWithLoading / 취소 → 타이틀 유지). 랭크 게임·다시 시작은 그대로 통과
-  document.getElementById("startBtn").addEventListener("click", () => { runMode = "normal"; rankedRulesActive = false; openPreRunSpec(); }); // v402: 일반 게임 스펙 요약은 항상 일반 기준으로 표시
-  document.getElementById("rankedStartBtn").addEventListener("click", () => { runMode = "ranked"; startGameWithLoading(); });
-  // v402: 🐾 자녀 모드 시작 — 관리자(요로시쿠) 전용 베타 · 공개 전환 시 고양이 집사 스킨 해금 체크 · 5종 스펙 요약 모달(#preRunSpecModal) 생략
+  document.getElementById("startBtn").addEventListener("click", () => { runMode = "normal"; rankedRulesActive = false; selectedChuru = null; openPreRunSpec(); }); // v402: 일반 게임 스펙 요약은 항상 일반 기준으로 표시 · v405: 자녀 츄르 선택 초기화
+  document.getElementById("rankedStartBtn").addEventListener("click", () => { runMode = "ranked"; selectedChuru = null; startGameWithLoading(); });
+  // === v405: 🍢 자녀 모드(고양이동산) 전용 — 츄르 선택 6종 모달 (기존 신발 선택 대체) ===
+  function showChuruSelectModal() {
+    mode = "level";
+    try { sfx.lvup(); } catch (e) {}
+    _setTxt("lvHeading", T("🍢 츄르를 골라 주세요!", "🍢 Pick Your Churu!"));
+    _setTxt("lvSubTxt", T("고양이들이 제일 좋아하는 간식을 골라 봐요", "Choose your cat's favorite treat"));
+    const wrap = document.getElementById("choicesWrap");
+    if (wrap) {
+      resetChoicesWrap(wrap);
+      if (wrap.classList) wrap.classList.add("churu-grid");
+      wrap.style.display = "grid";
+      wrap.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+      wrap.style.gap = "8px";
+      wrap.innerHTML = buildChuruCardsHtml();
+      wrap.querySelectorAll(".choice-card[data-churu]").forEach(btn => {
+        btn.addEventListener("click", () => { onPickChuru(btn.dataset.churu); });
+      });
+    }
+    document.getElementById("titleScreen").classList.remove("open");
+    document.getElementById("levelScreen").classList.add("open");
+  }
+  function onPickChuru(id) {
+    const cDef = kidsChuruDef(id);
+    if (!cDef || !isKidsModeAllowed() || !isKidsModeActive()) return false;
+    if (cDef.easter) {
+      // 🛒 쿠팡 츄르: 실제 츄르 사러 가기 — 클릭 집계 후 게임을 시작하지 않고 타이틀로 깔끔 복귀
+      try { trackBtnClick("coupang_churu"); trackBtnClick("coupang"); } catch (e) {}
+      try { window.open(cDef.url, "_blank", "noopener,noreferrer"); } catch (e) {}
+      selectedChuru = null;
+      runMode = "normal";
+      rankedRulesActive = false;
+      mode = "title";
+      document.getElementById("levelScreen").classList.remove("open");
+      resetChoicesWrap(document.getElementById("choicesWrap"));
+      document.getElementById("hud").style.display = "none";
+      document.getElementById("fabStack").classList.remove("show");
+      document.getElementById("specBar").classList.remove("show");
+      document.getElementById("titleScreen").classList.add("open");
+      try { lobbyHeartbeat(); } catch (e) {}
+      try { syncBgm(); } catch (e) {}
+      return false;
+    }
+    selectedChuru = cDef.id;
+    document.getElementById("levelScreen").classList.remove("open");
+    resetChoicesWrap(document.getElementById("choicesWrap"));
+    startGameWithLoading();
+    return true;
+  }
+  // v405: 🐾 자녀 모드 시작 — 관리자(요로시쿠) 전용 베타 · 시작 시 츄르 선택 6종 모달 표시
   function startKidsGame() {
     if (!isKidsModeAllowed()) {
       if (!KIDS_MODE_ADMIN_ONLY) showToast(KIDS_MODE_UNLOCK_TOAST);
@@ -7901,8 +8157,10 @@
     }
     runMode = "kids";
     rankedRulesActive = false;
+    selectedChuru = null; // 새 판: 이전 츄르 선택 초기화
+    selectedBoot = null;
     try { unlockKidsBgmGesture(); } catch (e) {}
-    startGameWithLoading();
+    showChuruSelectModal();
     return true;
   }
   document.getElementById("kidsStartBtn")?.addEventListener("click", () => { startKidsGame(); });
@@ -7914,6 +8172,7 @@
     mode = "title";
     rankedRulesActive = false;
     runMode = "normal"; // v402: 결과 → 타이틀 복귀 시 항상 일반 모드로 리셋 (자녀 모드 BGM/규칙 잔류 방지)
+    selectedChuru = null; // v405: 자녀 츄르 선택 초기화
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
@@ -7945,6 +8204,7 @@
     mode = "title";
     rankedRulesActive = false;
     runMode = "normal"; // v402: 일시정지 → 타이틀 복귀 시 일반 모드로 리셋
+    selectedChuru = null; // v405: 자녀 츄르 선택 초기화
     document.getElementById("pauseScreen").classList.remove("open");
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
@@ -8024,7 +8284,7 @@
       ["회피 확률", `${pct(evadeChance())}`],
       ["피해 무효", `${pct(blockChance())}`],
       [_spKids ? "줄줄이 츄르 확률" : "체인 턴 확률", `${pct(chainChance())}`],
-      ["생존 / 처치", `${fmtTime(elapsed)} / ${kills}킬`],
+      [_spKids ? "생존 / 먹은 마리" : "생존 / 처치", _spKids ? `${fmtTime(elapsed)} / ${kills}마리` : `${fmtTime(elapsed)} / ${kills}킬`],
       _spKids ? ["재화", `스킬북 ${pendingSkillBooks}`] : ["재화", `조각 ${talismanFrags} · 스킬북 ${pendingSkillBooks}`],
     ];
     for (const u of UPGRADES) {
@@ -8059,6 +8319,7 @@
     });
   }
   function castSigSpell() {
+    if (isKidsModeActive()) return; // v405: 자녀 모드에는 특수 스킬 없음 (#sigRow 숨김 + 클릭/자동 시전 차단)
     if (mode !== "play" || sigSpellCd > 0) return;
     const ch = curChar();
     sigSpellCd = sigMaxCd();
@@ -8727,7 +8988,7 @@
       if (redSeaCross.t >= redSeaCross.dur) { redSeaCross = null; redSeaTimer = 0; }
     }
     if (mobs.length > 0) {
-      if (autoSig && sigSpellCd <= 0) castSigSpell();
+      if (autoSig && sigSpellCd <= 0 && !isKidsModeActive()) castSigSpell();
       if (autoKing && gLv("king_cd") > 0 && kingTuCd <= 0) castKingTurn();
       if (autoRedSea && gLv("red_sea") > 0 && redSeaCd <= 0) castRedSea();
       if (autoTitan && gLv("titan") > 0 && titanCd <= 0 && titanTimer <= 0) castTitan();
@@ -9096,6 +9357,7 @@
     for (let i = 0; i < mobs.length; i++) {
       const m = mobs[i];
       if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+      if (m.churuBump > 0) m.churuBump = Math.max(0, m.churuBump - dt); // v405: 만족도 바 통통 점프 감쇠
       if (stopTimer > 0) continue;
       const dx = player.x - m.x;
       const dy = player.y - m.y;
@@ -9761,6 +10023,56 @@
   // 빙글빙글 포물선 위치
   function kidsChuruPoint(ox, oy, cx, cy, arcH, u) {
     return { x: ox + (cx - ox) * u, y: oy + (cy - oy) * u - Math.sin(u * Math.PI) * arcH };
+  }
+  // === v405: 🍢 자녀 모드 만족도 게이지 (일반 고양이 머리 위 파스텔 핑크 하트 바, 0% → 100%) ===
+  function kidsChuruMaxHits() {
+    // 0~3m 2방 · 3~6m 3방 · 6~9m 4방 · 9~12m 5방 · 12~15m 6방 · 15m+ 7방
+    return 2 + Math.floor(Math.max(0, Number(elapsed) || 0) / 180);
+  }
+  function kidsChuruFillPop(x, y) {
+    // 한 방 먹을 때마다 살짝 둥실 올라오는 미니 하트 퐁
+    pops.push({
+      kind: "heart",
+      x: x + (Math.random() - 0.5) * 14,
+      y: y - 8,
+      vx: (Math.random() - 0.5) * 22,
+      vy: -32 - Math.random() * 16,
+      size: 2,
+      color: "#f472b6",
+      life: 0.66, maxLife: 0.66,
+    });
+  }
+  function drawKidsSatisfactionBar(m, kSize, kbob) {
+    const fill = Number(m && m.churuFill) || 0;
+    if (fill <= 0) return; // 한 대도 안 맞은 고양이는 깔끔하게 숨김 (40+ 고양이도 산만하지 않게)
+    const max = Math.max(1, Number(m.churuMax) || kidsChuruMaxHits());
+    const ratio = Math.max(0, Math.min(1, fill / max));
+    const bump = Math.max(0, Math.min(1, (Number(m.churuBump) || 0) / 0.28));
+    const bw = 36;
+    const bh = 4 + Math.round(bump * 2);
+    const bx = Math.round(m.x - bw / 2);
+    const by = Math.round(m.y + (Number(kbob) || 0) - kSize - 2 - bump * 2);
+    const fw = Math.max(2, Math.round(bw * ratio));
+    ctx.save();
+    // 살짝 둥근 다크 + 크림 백킹
+    ctx.fillStyle = "rgba(90, 50, 30, 0.55)";
+    ctx.fillRect(bx - 1, by - 2, bw + 2, bh + 2);
+    ctx.fillRect(bx - 2, by - 1, bw + 4, bh);
+    ctx.fillStyle = "rgba(255, 248, 234, 0.94)";
+    ctx.fillRect(bx, by - 1, bw, bh);
+    ctx.fillRect(bx - 1, by, bw + 2, bh - 2);
+    // 파스텔 핑크 → 로즈 만족도 채움
+    const grad = ctx.createLinearGradient(bx, by, bx + bw, by);
+    grad.addColorStop(0, "#f472b6");
+    grad.addColorStop(1, "#fb7185");
+    ctx.fillStyle = grad;
+    ctx.fillRect(bx + 1, by, Math.max(1, fw - 2), bh - 2);
+    ctx.fillRect(bx, by + 1, fw, Math.max(1, bh - 4));
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.fillRect(bx + 2, by + 1, Math.max(1, fw - 4), 1);
+    // 바 왼쪽 미니 픽셀 하트
+    drawPixelHeart(ctx, bx - 5, by + bh / 2, 1, "#f472b6");
+    ctx.restore();
   }
   function drawKidsChuruWhip(w, now) {
     const tierIdx = kidsChuruTierIdx();
@@ -10595,6 +10907,7 @@
             ctx.fillStyle = "#f59e0b";
             ctx.beginPath(); ctx.arc(m.x, m.y - kSize * 0.3, kSize * 0.28, 0, Math.PI * 2); ctx.fill();
           }
+          if (!isKB) drawKidsSatisfactionBar(m, kSize, kbob); // v405: 🍢 일반 고양이 머리 위 만족도 게이지 (0% → 100%)
           if (isKB) {
             // 보스 이름 배너 + HP 바 (밝고 화사한 파스텔 스타일)
             const bw = kFinal ? Math.min(200, Math.max(150, Math.round(kSize * 0.78))) : Math.max(84, Math.min(120, Math.round(kSize * 0.7)));
@@ -11250,105 +11563,108 @@
       const mmY = 108;
       const _spBtn = document.getElementById("speedBtn");
       if (_spBtn) { _spBtn.style.display = "block"; _spBtn.style.top = (mmY - 27) + "px"; _spBtn.style.right = "10px"; _spBtn.style.width = mmSize + "px"; }
-      const mmR = 1100; // world radius shown on minimap
-      const mmScale = (mmSize * 0.5) / mmR;
-      const mmCx = mmX + mmSize * 0.5;
-      const mmCy = mmY + mmSize * 0.5;
+      // v405: 🐾 자녀 모드 — 미니맵 완전 숨김 (일반·랭크는 기존 그대로)
+      if (!isKidsModeActive()) {
+        const mmR = 1100; // world radius shown on minimap
+        const mmScale = (mmSize * 0.5) / mmR;
+        const mmCx = mmX + mmSize * 0.5;
+        const mmCy = mmY + mmSize * 0.5;
 
-      ctx.save();
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(mmX, mmY, mmSize, mmSize, 10);
-      else ctx.rect(mmX, mmY, mmSize, mmSize);
-      ctx.fillStyle = "rgba(9, 13, 22, 0.72)";
-      ctx.fill();
-      ctx.save();
-      ctx.clip();
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(mmX, mmY, mmSize, mmSize, 10);
+        else ctx.rect(mmX, mmY, mmSize, mmSize);
+        ctx.fillStyle = "rgba(9, 13, 22, 0.72)";
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
 
-      // Subtle crosshair guides
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(mmCx, mmY); ctx.lineTo(mmCx, mmY + mmSize);
-      ctx.moveTo(mmX, mmCy); ctx.lineTo(mmX + mmSize, mmCy);
-      ctx.stroke();
+        // Subtle crosshair guides
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mmCx, mmY); ctx.lineTo(mmCx, mmY + mmSize);
+        ctx.moveTo(mmX, mmCy); ctx.lineTo(mmX + mmSize, mmCy);
+        ctx.stroke();
 
-      // Maze walls in range
-      ctx.fillStyle = "rgba(148, 163, 184, 0.44)";
-      const mwx0 = Math.floor((player.x - mmR) / WALL_CELL);
-      const mwx1 = Math.floor((player.x + mmR) / WALL_CELL);
-      const mwy0 = Math.floor((player.y - mmR) / WALL_CELL);
-      const mwy1 = Math.floor((player.y + mmR) / WALL_CELL);
-      for (let wy = mwy0; wy <= mwy1; wy++) {
-        for (let wx = mwx0; wx <= mwx1; wx++) {
-          const ws = getMazeWalls(wx, wy);
-          for (const w of ws) {
-            const rx = mmCx + (w.x - player.x) * mmScale;
-            const ry = mmCy + (w.y - player.y) * mmScale;
-            const rw = Math.max(1.5, w.w * mmScale);
-            const rh = Math.max(1.5, w.h * mmScale);
-            ctx.fillRect(rx, ry, rw, rh);
+        // Maze walls in range
+        ctx.fillStyle = "rgba(148, 163, 184, 0.44)";
+        const mwx0 = Math.floor((player.x - mmR) / WALL_CELL);
+        const mwx1 = Math.floor((player.x + mmR) / WALL_CELL);
+        const mwy0 = Math.floor((player.y - mmR) / WALL_CELL);
+        const mwy1 = Math.floor((player.y + mmR) / WALL_CELL);
+        for (let wy = mwy0; wy <= mwy1; wy++) {
+          for (let wx = mwx0; wx <= mwx1; wx++) {
+            const ws = getMazeWalls(wx, wy);
+            for (const w of ws) {
+              const rx = mmCx + (w.x - player.x) * mmScale;
+              const ry = mmCy + (w.y - player.y) * mmScale;
+              const rw = Math.max(1.5, w.w * mmScale);
+              const rh = Math.max(1.5, w.h * mmScale);
+              ctx.fillRect(rx, ry, rw, rh);
+            }
           }
         }
-      }
 
-      // Notable drops (chest, book, potion)
-      const pulse = 0.65 + 0.35 * Math.sin(now * 0.01);
-      for (const dr of drops) {
-        if (dr.type !== "chest" && dr.type !== "book" && dr.type !== "potion") continue;
-        const dx = (dr.x - player.x) * mmScale;
-        const dy = (dr.y - player.y) * mmScale;
-        if (Math.abs(dx) > mmSize * 0.5 || Math.abs(dy) > mmSize * 0.5) continue;
-        ctx.fillStyle = dr.type === "gear"
-          ? ((TU_TIERS[dr.tier] && TU_TIERS[dr.tier].color) || "#38bdf8")
-          : dr.type === "chest"
-            ? `rgba(250, 204, 21, ${pulse.toFixed(2)})`
-            : dr.type === "book"
-              ? "#f87171"
-              : "#e2e8f0";
-        const sz = (dr.type === "chest" || dr.type === "gear") ? 4.2 : 2.3;
-        ctx.fillRect(mmCx + dx - sz * 0.5, mmCy + dy - sz * 0.5, sz, sz);
-      }
-
-      // Monsters (normal / boss / golden goblin)
-      for (const m of mobs) {
-        const dx = (m.x - player.x) * mmScale;
-        const dy = (m.y - player.y) * mmScale;
-        const edge = mmSize * 0.5 - 3;
-        if (m.isGoblin) {
-          const gx = mmCx + Math.max(-edge, Math.min(edge, dx));
-          const gy = mmCy + Math.max(-edge, Math.min(edge, dy));
-          ctx.fillStyle = "#fde047";
-          ctx.strokeStyle = "#000";
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.arc(gx, gy, 3.2 + pulse * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        } else if (m.boss) {
-          const bx = mmCx + Math.max(-edge, Math.min(edge, dx));
-          const by = mmCy + Math.max(-edge, Math.min(edge, dy));
-          ctx.fillStyle = "#fb7185";
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.arc(bx, by, 3.6 + pulse * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        } else {
+        // Notable drops (chest, book, potion)
+        const pulse = 0.65 + 0.35 * Math.sin(now * 0.01);
+        for (const dr of drops) {
+          if (dr.type !== "chest" && dr.type !== "book" && dr.type !== "potion") continue;
+          const dx = (dr.x - player.x) * mmScale;
+          const dy = (dr.y - player.y) * mmScale;
           if (Math.abs(dx) > mmSize * 0.5 || Math.abs(dy) > mmSize * 0.5) continue;
-          ctx.fillStyle = m.ranged ? "#c084fc" : "#ef4444";
-          ctx.fillRect(mmCx + dx - 1.1, mmCy + dy - 1.1, 2.2, 2.2);
+          ctx.fillStyle = dr.type === "gear"
+            ? ((TU_TIERS[dr.tier] && TU_TIERS[dr.tier].color) || "#38bdf8")
+            : dr.type === "chest"
+              ? `rgba(250, 204, 21, ${pulse.toFixed(2)})`
+              : dr.type === "book"
+                ? "#f87171"
+                : "#e2e8f0";
+          const sz = (dr.type === "chest" || dr.type === "gear") ? 4.2 : 2.3;
+          ctx.fillRect(mmCx + dx - sz * 0.5, mmCy + dy - sz * 0.5, sz, sz);
         }
+
+        // Monsters (normal / boss / golden goblin)
+        for (const m of mobs) {
+          const dx = (m.x - player.x) * mmScale;
+          const dy = (m.y - player.y) * mmScale;
+          const edge = mmSize * 0.5 - 3;
+          if (m.isGoblin) {
+            const gx = mmCx + Math.max(-edge, Math.min(edge, dx));
+            const gy = mmCy + Math.max(-edge, Math.min(edge, dy));
+            ctx.fillStyle = "#fde047";
+            ctx.strokeStyle = "#000";
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(gx, gy, 3.2 + pulse * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else if (m.boss) {
+            const bx = mmCx + Math.max(-edge, Math.min(edge, dx));
+            const by = mmCy + Math.max(-edge, Math.min(edge, dy));
+            ctx.fillStyle = "#fb7185";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(bx, by, 3.6 + pulse * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            if (Math.abs(dx) > mmSize * 0.5 || Math.abs(dy) > mmSize * 0.5) continue;
+            ctx.fillStyle = m.ranged ? "#c084fc" : "#ef4444";
+            ctx.fillRect(mmCx + dx - 1.1, mmCy + dy - 1.1, 2.2, 2.2);
+          }
+        }
+
+        // Player dot in exact center
+        ctx.fillStyle = "#38bdf8";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(mmCx, mmCy, 3.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.restore();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(mmX, mmY, mmSize, mmSize, 10);
+        else ctx.rect(mmX, mmY, mmSize, mmSize);
+        ctx.stroke();
+
       }
-
-      // Player dot in exact center
-      ctx.fillStyle = "#38bdf8";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(mmCx, mmCy, 3.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.restore();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(mmX, mmY, mmSize, mmSize, 10);
-      else ctx.rect(mmX, mmY, mmSize, mmSize);
-      ctx.stroke();
-
       // Unmistakable Mythic yellow Time Slow vignette + clock dial + badge when ON
       if (window._slowOn && gLv("time_slow") > 0) {
         const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
@@ -11698,9 +12014,12 @@
     const kStr = document.getElementById("resKills")?.textContent || String(kills || 0);
     const isClr = (document.getElementById("resTitle")?.textContent || "").includes("CLEAR");
     const url = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
+    const _shKids = (typeof isKidsModeActive === "function") && isKidsModeActive(); // v405: 자녀 모드 공유 문구 "마리"
+    const _shKuKo = _shKids ? "마리" : "킬";
+    const _shKuEn = _shKids ? " fed" : " kills";
     const headline = isClr
-      ? T(`마법사 서바이버 클리어 ${tStr} (Lv.${lvStr} · ${kStr}킬)`, `Wizard Survivor CLEAR ${tStr} (Lv.${lvStr} · ${kStr} kills)`)
-      : T(`마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}킬)`, `Wizard Survivor ${tStr} (Lv.${lvStr} · ${kStr} kills)`);
+      ? T(`마법사 서바이버 클리어 ${tStr} (Lv.${lvStr} · ${kStr}${_shKuKo})`, `Wizard Survivor CLEAR ${tStr} (Lv.${lvStr} · ${kStr}${_shKuEn})`)
+      : T(`마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}${_shKuKo})`, `Wizard Survivor ${tStr} (Lv.${lvStr} · ${kStr}${_shKuEn})`);
     const shareText = `${headline}\n${url}`;
     const btn = document.getElementById("shareRecordBtn");
     let shared = false;
@@ -13172,6 +13491,7 @@
     closePreRunSpec();
     runMode = "normal";
     rankedRulesActive = false;
+    selectedChuru = null; // v405: 자녀 츄르 선택 초기화
     if (typeof startGameWithLoading === "function") startGameWithLoading();
   }
   function applyPreRunSpecLang() {
@@ -15176,6 +15496,15 @@
     kidsPace, normRankBoard, getWeekBoardBase, getFbRanksUrl, upgName, upgShortName, upgDesc, kidsCatSpriteUrl, bossNameDisp,
     kidsBgm, playKidsSfx, syncBgm, isCatSpawnAllowed,
     getState: () => ({ runMode, mode, maxHp, hp, elapsed, bossIdx, bossKills, rankBoard: window._rankBoard, soundOn, kidsBgmPaused: kidsBgm.paused, bgmPaused: bgm.paused, talismanFrags, selectedBoot }),
+  };
+  // v405: 🍢 자녀 모드 8종 개편 검증 훅 (게임플레이 영향 없음)
+  window.__ws405 = {
+    CHURU_LIST, KIDS_CHURU_NOTE_EN, kidsChuruDef, churuDisp, buildChuruCardsHtml, getChuruIconUrl,
+    showChuruSelectModal, onPickChuru, applyKidsChuruStart, kidsChuruCdr, kidsChuruMaxHits, kidsChuruFillPop, drawKidsSatisfactionBar,
+    buildSpecBarHtml, killCountLabel, resetChoicesWrap,
+    getSelectedChuru: () => selectedChuru,
+    setSelectedChuruForTest: (id) => { selectedChuru = kidsChuruDef(id) ? id : null; },
+    getState: () => ({ runMode, mode, maxHp, hp, elapsed, kills, selectedChuru, kingTuCd, kingMaxCd: kingMaxCd(), sigRowDisplay: (document.getElementById("sigRow") || {}).style ? document.getElementById("sigRow").style.display : "", kingFabClass: (document.getElementById("kingFab") || {}).className || "", kingFabTxt: (document.getElementById("kingFabTxt") || {}).textContent || "" }),
   };
   _bindLangToggle();
   applyLang();
