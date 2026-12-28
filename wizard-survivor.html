@@ -2920,7 +2920,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 403; // v403: 🔢 왕 턴 쿨타임 소수점 1자리 (30초 → 30초 반올림 착시 수정)
+  const APP_VER = 404; // v404: 🍢 자녀 모드(고양이동산) 전용 빙글빙글 츄르 투척 이펙트 (일반·랭크 턴 언데드 VFX는 그대로)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -7361,6 +7361,8 @@
       resolved: false,
       isChain: false,
       seed: Math.random() * Math.PI * 2,
+      // v404: 자녀 모드 전용 — 빙글빙글 츄르 투척의 출발점(시전자) (일반·랭크에는 미포함 → 기존 로직 100% 동일)
+      ...(isKidsModeActive() ? { ox: player.x, oy: player.y - 24, kidsSpin: 1 } : {}),
     });
     return best.id;
   }
@@ -7381,10 +7383,11 @@
     if (cands.length > 0) {
       texts.push({ x: ox, y: oy - 38, txt: `CHAIN x${cands.length}!`, color: "#fde047", life: 0.65, maxLife: 0.65, size: 15 });
     }
+    const _kidsChain = isKidsModeActive(); // v404: 자녀 모드 — 번개줄 대신 행복한 고양이 → 다음 고양이로 츄르가 줄줄이 날아간다
     for (const { m } of cands) {
       const hit = Math.random() < turnChance();
       // Longer, clearer tier-colored bolt flash from popped mob to chained target
-      pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.32, maxLife: 0.32, color: curTuTier().color });
+      if (!_kidsChain) pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.32, maxLife: 0.32, color: curTuTier().color });
       whips.push({
         tx: m.x, ty: m.y - 14,
         targetId: m.id,
@@ -7396,6 +7399,7 @@
         resolved: false,
         isChain: true,
         seed: Math.random() * Math.PI * 2,
+        ...(_kidsChain ? { ox: ox, oy: oy - 14, kidsSpin: 1 } : {}),
       });
     }
   }
@@ -7408,6 +7412,10 @@
       sfxTuKill();
       const tier = curTuTier();
       const sc = tier.scale;
+      if (isKidsModeActive()) {
+        // v404: 자녀 모드 — 하트·반짝이 퐁! (일반·랭크의 사각 파편 버스트는 아래에서 그대로)
+        kidsHeartBurst(m.x, m.y - 16, (m.isBoss || w.isKing) ? 9 : 6, sc, !!w.isKing);
+      } else {
       // Crisp pixel burst scaled & colored by Turn Undead tier!
       const bodyCol = m.kind === "zombie" ? "#86efac" : m.isBoss ? "#fca5a5" : "#e5e7eb";
       const burstCnt = Math.round((m.isBoss ? 14 : 11) * (0.85 + sc * 0.25));
@@ -7424,6 +7432,7 @@
         });
       }
       pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8 * sc, maxR: (m.isBoss ? 48 : 34) * sc, life: 0.22, maxLife: 0.22, color: tier.color });
+      }
 
       let dmg = m.isBoss ? tier.lv : 1;
       if (titanTimer > 0 && (m.isBoss || m.isShield)) {
@@ -8085,6 +8094,9 @@
     sfx.whip();
     showToast(isKidsModeActive() ? "🍖 대왕 츄르 파티!!" : "왕 턴 언데드!!");
     // Wrap EVERY mob on the map in its own individual golden coil Turn Undead VFX!
+    // v404: 자녀 모드에서는 대왕 츄르 파티 — 플레이어 주변에서 흩뿌려진 빙글빙글 츄르가 모든 고양이에게 쏟아진다 (일반·랭크는 그대로)
+    const _kidsKing = isKidsModeActive();
+    let _kIdx = 0;
     for (const m of mobs) {
       whips.push({
         tx: m.x, ty: m.y - 18,
@@ -8097,7 +8109,14 @@
         resolved: false,
         isChain: true,
         isKing: true,
+        ...(_kidsKing ? {
+          ox: player.x + (Math.random() - 0.5) * 46,
+          oy: player.y - 26 + (Math.random() - 0.5) * 18,
+          kidsSpin: (_kIdx % 2 === 0) ? 1 : -1,
+          kidsDelay: Math.random() * 0.07,
+        } : {}),
       });
+      _kIdx++;
     }
     syncHUD();
   }
@@ -9409,6 +9428,12 @@
     pops.forEach(p => {
       p.life -= dt;
       if (p.ring) p.r = p.maxR * (1 - p.life / p.maxLife);
+      else if (p.kind === "heart" || p.kind === "star") {
+        // v404: 자녀 모드 하트·반짝이 — 둥실둥실 떠오르며 잔잔히 감속 (기존 사각 파편 물리는 그대로)
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const damp = Math.pow(p.kind === "heart" ? 0.1 : 0.02, dt);
+        p.vx *= damp; p.vy = p.vy * damp - (p.kind === "heart" ? 30 : 10) * dt;
+      }
       else { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
     });
     pops = pops.filter(p => p.life > 0);
@@ -9629,6 +9654,193 @@
       }
     }
     ctx.restore();
+  }
+
+  // === v404: 🍢 자녀 모드(고양이동산) 전용 — 빙글빙글 츄르 투척 이펙트 ===
+  // 일반·랭크의 턴 언데드 황금 코일 VFX는 손대지 않고, isKidsModeActive()일 때만 이 경로로 그린다.
+  const CHURU_WRAP_COLORS = [
+    { band: "#f9a8d4", dk: "#ec4899", light: "#fdf2f8", mark: "#ffffff" }, // 0 딸기우유 핑크
+    { band: "#86efac", dk: "#16a34a", light: "#f0fdf4", mark: "#ffffff" }, // 1 참치 민트
+    { band: "#7dd3fc", dk: "#0284c7", light: "#f0f9ff", mark: "#ffffff" }, // 2 연어 스카이
+    { band: "#fdba74", dk: "#ea580c", light: "#fff7ed", mark: "#ffffff" }, // 3 복숭아
+    { band: "#c4b5fd", dk: "#7c3aed", light: "#f5f3ff", mark: "#ffffff" }, // 4 포도
+    { band: "#fde047", dk: "#ca8a04", light: "#fefce8", mark: "#92400e" }, // 5 골드 (캐러멜 하트)
+    { band: "#f472b6", dk: "#be185d", light: "#fff1f2", mark: "#ffffff" }, // 6 로즈
+    { band: "#5eead4", dk: "#0d9488", light: "#f0fdfa", mark: "#0f766e" }, // 7 아쿠아 (청록 하트)
+  ];
+  const churuSpriteCache = {};
+  const kidsChuruTierIdx = () => Math.max(0, Math.min(7, (upgLv.turn_undead || 1) - 1));
+  function getChuruSprite(tierIdx) {
+    const idx = Math.max(0, Math.min(CHURU_WRAP_COLORS.length - 1, tierIdx | 0));
+    if (churuSpriteCache[idx]) return churuSpriteCache[idx];
+    const f = CHURU_WRAP_COLORS[idx];
+    const c = document.createElement("canvas");
+    c.width = 24; c.height = 12;
+    const g = c.getContext("2d");
+    const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const K = "#8b5a3c", C = "#fff8ea", C2 = "#f1d7a8", H = "#ffffff", E = "#e8b98a";
+    // 둥근 막대 모양 바깥선
+    R(2, 1, 19, 10, K);
+    R(1, 2, 21, 8, K);
+    // 크림색 츄르 본체 + 아래 그늘 + 위 하이라이트
+    R(2, 2, 19, 8, C);
+    R(2, 8, 19, 2, C2);
+    R(3, 2, 17, 1, H);
+    // 양 끝 봉지 크림프 결
+    R(1, 3, 1, 6, E); R(2, 3, 1, 6, C2);
+    R(21, 3, 1, 6, E); R(20, 3, 1, 6, C2);
+    // 등급별 파스텔 포장 띠 (가운데 하트 마크 자리)
+    R(7, 2, 9, 8, f.band);
+    R(8, 2, 7, 1, f.light);
+    R(7, 8, 9, 2, f.dk);
+    R(7, 2, 1, 6, f.dk); R(15, 2, 1, 6, f.dk);
+    // 띠 가운데 포장 하트 마크 (7×5 픽셀)
+    R(9, 3, 2, 1, f.mark); R(12, 3, 2, 1, f.mark);
+    R(8, 4, 7, 2, f.mark);
+    R(9, 6, 5, 1, f.mark);
+    R(11, 7, 1, 1, f.mark);
+    // 왼쪽 크림 반짝 하이라이트
+    R(4, 4, 2, 1, H);
+    churuSpriteCache[idx] = c;
+    return c;
+  }
+  // 7×6 픽셀 하트 (W = 하얀 광택)
+  const PIXEL_HEART_BMP = [
+    ".XX.XX.",
+    "XWXXXXX",
+    "XWXXXXX",
+    ".XXXXX.",
+    "..XXX..",
+    "...X...",
+  ];
+  function drawPixelHeart(g, x, y, unit, color) {
+    const u = Math.max(1, Math.round(unit) || 2);
+    const x0 = Math.round(x - 3.5 * u), y0 = Math.round(y - 3 * u);
+    for (let r = 0; r < PIXEL_HEART_BMP.length; r++) {
+      const row = PIXEL_HEART_BMP[r];
+      for (let c = 0; c < row.length; c++) {
+        const ch = row[c];
+        if (ch === ".") continue;
+        g.fillStyle = ch === "W" ? "#fff5f7" : color;
+        g.fillRect(x0 + c * u, y0 + r * u, u, u);
+      }
+    }
+  }
+  function drawTwinkleStar(g, x, y, arm, color, twinkle) {
+    const a = Math.max(2, Math.round(arm * (0.6 + 0.4 * Math.abs(Math.sin(twinkle * 7.2)))));
+    const cx = Math.round(x), cy = Math.round(y);
+    g.fillStyle = color;
+    g.fillRect(cx - 1, cy - a, 2, a * 2 + 2);
+    g.fillRect(cx - a, cy - 1, a * 2 + 2, 2);
+    g.fillStyle = "#fffdf5";
+    g.fillRect(cx - 1, cy - 1, 3, 3);
+  }
+  // 하트·반짝이 퐁! 버스트 (자녀 모드 전용 — 사각파편 대신 하트·별이 둥실둥실)
+  function kidsHeartBurst(x, y, cnt, sc, isKing) {
+    const n = Math.max(3, cnt | 0);
+    const heartCols = ["#f472b6", "#fb7185", "#fda4af", "#f9a8d4"];
+    const starCols = ["#fde047", "#fbcfe8", "#fef08a"];
+    for (let i = 0; i < n; i++) {
+      const isStar = (i % 3 === 2);
+      const ang = -Math.PI / 2 + (i - (n - 1) / 2) * 0.4 + (Math.random() - 0.5) * 0.22;
+      const sp = (44 + Math.random() * 54) * (isKing ? 1.15 : 1);
+      const life = (isStar ? 0.5 : 0.66) + Math.random() * 0.26;
+      pops.push({
+        kind: isStar ? "star" : "heart",
+        x: x + (Math.random() - 0.5) * (isKing ? 34 : 22),
+        y: y - Math.random() * 10,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        size: isStar ? 5 + Math.round(Math.random() * 2) : (Math.random() < 0.3 ? 3 : 2),
+        color: isStar ? starCols[i % starCols.length] : heartCols[i % heartCols.length],
+        life, maxLife: life,
+      });
+    }
+    pops.push({ ring: true, x, y, r: 6, maxR: 24 + Math.min(3.5, Number(sc) || 1) * 9, life: 0.26, maxLife: 0.26, color: "#fbcfe8" });
+  }
+  // 빙글빙글 포물선 위치
+  function kidsChuruPoint(ox, oy, cx, cy, arcH, u) {
+    return { x: ox + (cx - ox) * u, y: oy + (cy - oy) * u - Math.sin(u * Math.PI) * arcH };
+  }
+  function drawKidsChuruWhip(w, now) {
+    const tierIdx = kidsChuruTierIdx();
+    const sp = getChuruSprite(tierIdx);
+    const f = CHURU_WRAP_COLORS[tierIdx];
+    // 원점(시전자)이 저장돼 있지 않은 항목도 안전하게 플레이어 위치로 대체
+    const wx = (typeof player === "object" && player) ? player.x : 0;
+    const wy = (typeof player === "object" && player) ? player.y : 0;
+    const ox = Number.isFinite(w.ox) ? w.ox : (Number.isFinite(wx) ? wx : 0);
+    const oy = Number.isFinite(w.oy) ? w.oy : (Number.isFinite(wy) ? wy : 0);
+    const cx = Number.isFinite(w.tx) ? w.tx : ox;
+    const cy = Number.isFinite(w.ty) ? w.ty : oy;
+    const isKing = !!w.isKing;
+    const dur = (Number.isFinite(w.dur) && w.dur > 0.05) ? w.dur : 0.42;
+    const holdEnd = (Number.isFinite(w.holdEnd) && w.holdEnd > 0.05) ? Math.min(dur, w.holdEnd) : dur * 0.7;
+    const delay = Math.max(0, Math.min(holdEnd - 0.1, Number.isFinite(w.kidsDelay) ? w.kidsDelay : 0));
+    const t = Number.isFinite(w.t) ? w.t : 0;
+    const flySpan = Math.max(0.06, holdEnd - delay);
+    const u = Math.max(0, Math.min(1, (t - delay) / flySpan));
+    const dist = Math.hypot(cx - ox, cy - oy);
+    const arcH = Math.min(120, (isKing ? 22 : 26) + dist * 0.24);
+    const baseScale = (isKing ? 1.72 : 1.48) + Math.min(7, tierIdx) * 0.075;
+    const spinDir = (w.kidsSpin === -1) ? -1 : 1;
+    const seed = Number.isFinite(w.seed) ? w.seed : 0;
+
+    if (t < holdEnd) {
+      // 1) 날아가는 동안: 부드러운 파스텔 크림·스파클 꼬리
+      ctx.save();
+      for (let k = 5; k >= 1; k--) {
+        const uk = u - k * 0.055;
+        if (uk <= 0.01) continue;
+        const p = kidsChuruPoint(ox, oy, cx, cy, arcH, uk);
+        const sz = Math.max(2, Math.round((1 - k / 6.5) * 6));
+        ctx.globalAlpha = Math.max(0, Math.min(0.8, (1 - k / 6) * (0.25 + u * 0.65)));
+        ctx.fillStyle = (k % 3 === 0) ? f.band : (k % 3 === 1 ? "#fff3c4" : "#ffffff");
+        ctx.fillRect(Math.round(p.x - sz / 2), Math.round(p.y - sz / 2), sz, sz);
+        if (k % 2 === 0) {
+          ctx.fillStyle = f.light;
+          ctx.fillRect(Math.round(p.x + 4), Math.round(p.y - 5), 2, 2);
+        }
+      }
+      ctx.restore();
+      // 2) 빙글빙글 도는 츄르 스틱
+      const pt = kidsChuruPoint(ox, oy, cx, cy, arcH, u);
+      const angle = u * Math.PI * 5 * spinDir;
+      const s = baseScale * (0.9 + 0.1 * Math.min(1, u * 6));
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(angle);
+      ctx.drawImage(sp, -12 * s, -6 * s, 24 * s, 12 * s);
+      ctx.restore();
+    } else {
+      // 3) 도착 후: 고양이 머리 위에서 통통 튀며 자글자글 — 반짝이 퐁!
+      const after = Math.max(0, Math.min(1, (t - holdEnd) / Math.max(0.02, dur - holdEnd)));
+      const bounce = Math.sin(after * Math.PI) * 7;
+      const wob = Math.sin(after * Math.PI * 4) * 0.3;
+      const s = baseScale * (1 + 0.16 * Math.sin(after * Math.PI));
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = Math.max(0, 1 - after * after);
+      ctx.translate(cx, cy - bounce);
+      ctx.rotate(Math.PI * 5 * spinDir + wob);
+      ctx.drawImage(sp, -12 * s, -6 * s, 24 * s, 12 * s);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 0.75 * (1 - after));
+      const tw = 0.5 + 0.5 * Math.sin((Number.isFinite(now) ? now : 0) * 0.02 + seed);
+      for (let i = 0; i < 4; i++) {
+        const aang = (Math.PI * 2 * i) / 4 + seed + after * 1.3;
+        const rr = 15 + after * 17 + tw * 3;
+        const sx = cx + Math.cos(aang) * rr;
+        const sy = cy - 4 + Math.sin(aang) * rr * 0.8;
+        ctx.fillStyle = (i % 2) ? "#fde047" : "#f9a8d4";
+        ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 4, 4);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(Math.round(sx - 1), Math.round(sy - 1), 2, 2);
+      }
+      ctx.restore();
+    }
   }
 
   function draw(now) {
@@ -10694,6 +10906,7 @@
 
     // Golden Coil Lines directly on monster body ("휘리릭 → 잠깐 텀 → 팡!")
     for (const w of whips) {
+      if (isKidsModeActive()) { drawKidsChuruWhip(w, now); continue; } // v404: 자녀 모드 전용 — 빙글빙글 츄르 투척 (일반·랭크 코일 VFX는 아래 그대로)
       const tier = curTuTier();
       const sc = tier.scale;
       const tm = mobs.find(m => m.id === w.targetId);
@@ -10784,6 +10997,12 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.stroke();
+      } else if (p.kind === "heart") {
+        // v404: 자녀 모드 하트 퐁! (픽셀 하트가 살랑살랑 떠오름)
+        drawPixelHeart(ctx, p.x + Math.sin(p.life * 9) * 1.6, p.y, p.size, p.color);
+      } else if (p.kind === "star") {
+        // v404: 자녀 모드 반짝이 퐁!
+        drawTwinkleStar(ctx, p.x, p.y, p.size, p.color, p.life / p.maxLife);
       } else {
         ctx.fillStyle = p.color;
         ctx.fillRect(Math.round(p.x - p.size / 2), Math.round(p.y - p.size / 2), p.size, p.size);
@@ -10819,7 +11038,16 @@
     // Dramatic golden flash overlay on King Turn Undead!
     if (kingFlash > 0) {
       ctx.save();
-      ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(0.45, kingFlash)})`;
+      // v404: 자녀 모드(대왕 츄르 파티)는 따뜻한 파스텔 핑크-골드 글로우로 (일반·랭크 플래시는 그대로)
+      if (isKidsModeActive()) {
+        const _kfA = Math.min(0.34, kingFlash * 0.82);
+        const _kfG = ctx.createLinearGradient(0, 0, 0, VH);
+        _kfG.addColorStop(0, `rgba(255, 190, 221, ${_kfA})`);
+        _kfG.addColorStop(1, `rgba(255, 228, 150, ${_kfA})`);
+        ctx.fillStyle = _kfG;
+      } else {
+        ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(0.45, kingFlash)})`;
+      }
       ctx.fillRect(0, 0, VW, VH);
       ctx.restore();
     }
