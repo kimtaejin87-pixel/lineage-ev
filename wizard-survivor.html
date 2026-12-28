@@ -1826,7 +1826,7 @@
   #titleScreen #titleQuickRow #openMarketTxt { display: flex; flex-direction: column; align-items: center; gap: 1px; }
   /* ranking card */
   #titleScreen .lobby-rank {
-    flex: 1 1 auto; min-height: 150px; width: 100%; box-sizing: border-box;
+    flex: 0 0 auto; min-height: 0; width: 100%; box-sizing: border-box;
     display: flex; flex-direction: column; gap: 6px; padding: 9px !important;
     background: rgba(11,18,36,0.86) !important; border: 1.5px solid rgba(251,191,36,0.34) !important; border-radius: 11px !important;
     box-shadow: inset 0 1px 0 rgba(254,243,199,0.10), 0 4px 14px rgba(0,0,0,0.4) !important; text-align: center;
@@ -1836,9 +1836,12 @@
   #titleScreen .rank-subbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
   #titleScreen .rank-board-tabs { display: flex; gap: 4px; }
   #titleScreen .rank-board-tabs button { font-family: inherit; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.3); background: #172033; color: #cbd5e1; cursor: pointer; line-height: 1.35; white-space: nowrap; }
+  #titleScreen .rank-mini-tabs { display: flex; gap: 4px; }
+  #titleScreen .rank-mini-tabs button { font-family: inherit; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.3); background: #172033; color: #cbd5e1; cursor: pointer; line-height: 1.35; white-space: nowrap; }
   #titleScreen [data-open-past-week="1"] { font-family: inherit; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(251,191,36,0.35); background: rgba(5,9,20,0.85); color: #cbd5e1; cursor: pointer; line-height: 1.35; white-space: nowrap; }
   #titleScreen [data-rank-rule-hint="1"], #titleScreen [data-weekly-reward-banner="1"], #titleScreen [data-weekly-title="1"] { display: none !important; }
-  #titleScreen #rankList { flex: 1 1 auto; min-height: 0; max-height: none !important; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 3px 0 0; margin: 0; text-align: left; }
+  /* v427: 로비 랭킹은 카드 높이를 제한해 페이지가 길어지지 않고 카드 안에서 부드럽게 스크롤(10위 이상 전체) · 행이 적은 보드는 내용만큼만 차지 */
+  #titleScreen #rankList { flex: 1 1 auto; min-height: 0; max-height: clamp(150px, calc(100dvh - 562px), 290px) !important; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 3px 0 0; margin: 0; text-align: left; }
   #titleScreen #rankList .rank-row {
     display: grid; grid-template-columns: 22px minmax(0,1fr) 46px 58px 40px; align-items: center; gap: 4px;
     font-size: 11px; padding: 6px 8px; margin-bottom: 5px; border-radius: 8px;
@@ -2167,6 +2170,12 @@
             <button type="button" data-rb="normal">일반</button>
             <button type="button" data-rb="ranked">랭크</button>
             <button type="button" data-rb="kids" style="display:none;">자녀</button>
+          </div>
+          <!-- v427: 미니게임 서브탭 — 종합의 일반·랭크·자녀와 같은 .rank-subbar 자리/스타일 -->
+          <div class="rank-mini-tabs" data-mini-rank-tabs="1" style="display:none;">
+            <button type="button" data-mrt="puzzle">🧩 퍼즐</button>
+            <button type="button" data-mrt="card">🃏 카드</button>
+            <button type="button" data-mrt="zeroback" style="display:none;">🏎️ 제로백</button>
           </div>
           <button type="button" data-open-past-week="1">◀ 지난 주</button>
         </div>
@@ -3476,7 +3485,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 426; // v426: ✨ 첫대문(로그인 게이트) + 메인로비 리뉴얼 (로열 네이비 & 골드 · title_gate_bg / lobby_bg)
+  const APP_VER = 427; // v427: ✨ 로비 랭킹 카드 내부 스크롤(10위까지+전체 · 행이 적으면 전체만) + 전광판 창 자동 포커스(키보드) 제거
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -4792,6 +4801,8 @@
       btn.style.background = active ? "rgba(245,158,11,0.18)" : "rgba(5,9,20,0.85)";
       btn.style.color = active ? "#fde68a" : "#94a3b8";
     });
+    // v427: 미니게임 서브탭(퍼즐·카드·제로백)을 종합의 일반·랭크·자녀와 같은 서브바 자리·스타일로 동기화
+    if (typeof zbSyncMiniRankTabsUI === "function") { try { zbSyncMiniRankTabsUI(); } catch (e) {} }
     const el = document.getElementById(id);
     if (!el) return;
     if (mode === "rp") {
@@ -4875,7 +4886,7 @@
       list.push(r);
     }
     const rows = [];
-    const total = Math.max(5, Math.min(100, list.length));
+    const total = Math.min(100, list.length); // v427: 미기록 빈줄(최소 5줄) 채우기 제거 — 기록이 적으면 있는 만큼만, 없으면 안내 한 줄
     // Build RP tier lookup so main tab displays each named player's RP tier badge
     const _rpMap = Object.assign({}, window._seasonRp || {});
     const _rpSeen = new Set();
@@ -4893,11 +4904,13 @@
     _rpOrdered.forEach((x, idx) => { _rpRankByNick[x.nick] = idx + 1; });
     const _rkB = normRankBoard(window._rankBoard);
     const mainDMap = getRankDeltaMap(_rkB === "ranked" ? "main_ranked" : _rkB === "kids" ? "main_kids" : "main", list.slice(0, 100).map(x => (x && x.playerName ? String(x.playerName).trim() : "")));
+    if (!total) {
+      el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${T("아직 랭킹 기록이 없어요!", "No ranking records yet!")}</div>`;
+      return;
+    }
     for (let i = 0; i < total; i++) {
       const r = list[i];
-      if (!r) {
-        rows.push(`<div class="rank-row empty"><span class="rank-num">${i + 1}</span><span>${T("기록 없음", "No record")}</span><span>-</span><span>-</span><span>-</span></div>`);
-      } else {
+      if (r) {
         const _rawCn = r.charName || "분주한도서관";
         const _cnRaw = ({ "분주한도서관": "미러 이미지", "권진아": "스톱", "애": "앱솔루트 배리어" })[_rawCn] || _rawCn;
         const cn = escHtml(LANG === "en" ? charSigFromRaw(_cnRaw) : _cnRaw);
@@ -13827,8 +13840,9 @@
     tickerShuffleAdSlots(); // v396: fresh Fisher-Yates shuffle of the 4 sponsor slots on every popup open
     updateTickerStaticTexts();
     setTickerPostMsg("", false);
+    // v427: 자동 포커스 제거 — iOS/모바일에서 전광판 창을 열 때 키보드가 바로 올라오지 않게 (입력칸을 직접 탭하면 그대로 포커스됨)
     const inp = document.getElementById("tickerPostInput");
-    if (inp) { inp.value = ""; try { inp.focus(); } catch (e) {} }
+    if (inp) inp.value = "";
     updateTickerCountUI();
     _tickerActiveCount = null;
     updateTickerSlotsUI();
@@ -16681,19 +16695,34 @@
   }
 
   // ---- 미니게임 랭킹 (퍼즐 · 카드 · 제로백[v420 전체 공개]) ----
-  function zbRenderMiniRank(el) {
-    if (!el) return;
+  // v427: 미니게임 서브탭(퍼즐·카드·제로백)을 종합의 일반·랭크·자녀와 같은 .rank-subbar 자리·스타일로 동기화
+  function zbSyncMiniRankTabsUI() {
     const isAdmin = (typeof isZerobackAdmin === "function") ? !!isZerobackAdmin() : false;
     let tab = window._miniRankTab || "puzzle";
     if (tab !== "puzzle" && tab !== "card" && tab !== "zeroback") tab = "puzzle";
     if (tab === "zeroback" && !isAdmin) tab = "puzzle"; // v418: 비관리자에게는 제로백 탭 자체를 노출하지 않음
     window._miniRankTab = tab;
-    const subs = [["puzzle", T("🧩 퍼즐", "🧩 Puzzle")], ["card", T("🃏 카드", "🃏 Cards")]];
-    if (isAdmin) subs.push(["zeroback", T("🏎️ 제로백", "🏎️ 0-100")]);
-    const tabsHtml = `<div data-mini-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 5px;">` +
-      subs.map(([k, lb]) => `<button type="button" data-mrt="${k}" style="flex:1;min-width:0;font:inherit;padding:4px 0;border-radius:6px;border:1px solid ${tab === k ? "#e2b96f" : "#334155"};background:${tab === k ? "#3d2f18" : "#1e293b"};color:${tab === k ? "#fff" : "#cbd5e1"};font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lb}</button>`).join("") +
-      `</div>`;
-    const headHtml = `<div style="text-align:center;font-size:11.5px;font-weight:900;color:#fde68a;margin:0 0 4px;line-height:1.3;">${T("🏆 미니게임 랭킹", "🏆 Minigame Ranking")}</div>`;
+    const labels = { puzzle: T("🧩 퍼즐", "🧩 Puzzle"), card: T("🃏 카드", "🃏 Cards"), zeroback: T("🏎️ 제로백", "🏎️ 0-100") };
+    const isRp = (window._rankMode || "main") === "rp";
+    document.querySelectorAll('#titleScreen .rank-subbar [data-mini-rank-tabs="1"] button[data-mrt]').forEach(btn => {
+      const k = btn.getAttribute("data-mrt");
+      if (k === "zeroback") btn.style.display = isAdmin ? "" : "none";
+      btn.textContent = labels[k] || k;
+      const active = k === tab;
+      btn.style.borderColor = active ? "#fbbf24" : "rgba(148,163,184,0.3)"; // v427: royal navy + gold (종합 탭과 동일 팔레트)
+      btn.style.background = active ? "rgba(245,158,11,0.18)" : "#172033";
+      btn.style.color = active ? "#fde68a" : "#cbd5e1";
+    });
+    document.querySelectorAll('#titleScreen .rank-subbar [data-mini-rank-tabs="1"]').forEach(el => { el.style.display = isRp ? "flex" : "none"; });
+    document.querySelectorAll('#titleScreen .rank-subbar [data-open-past-week="1"]').forEach(el => { el.style.display = isRp ? "none" : ""; });
+    return tab;
+  }
+  function zbRenderMiniRank(el) {
+    if (!el) return;
+    const tab = (typeof zbSyncMiniRankTabsUI === "function") ? zbSyncMiniRankTabsUI() : (window._miniRankTab || "puzzle");
+    // v427: 종합(main)과 같은 5열 .rank-row 레이아웃·행높이·폰트·간격 — [순위] [이름 + 서브 2줄] [기록 시간] [골드 지표]
+    const miniRow = (i, nameHtml, subHtml, timeHtml, goldHtml) =>
+      `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;"><span style="color:#f8fafc;font-weight:900;">${nameHtml}</span><div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${subHtml}</span></div></span><span class="rank-time">${timeHtml}</span><span class="rank-kill"${goldHtml ? "" : ' style="visibility:hidden;"'}>${goldHtml || "-"}</span></div>`;
     let body = "";
     if (tab === "puzzle") {
       const pr = (window._puzzleRanks || []).slice().sort((a, b) => (b.stage || 0) - (a.stage || 0) || (a.time || 99999) - (b.time || 99999));
@@ -16702,15 +16731,16 @@
         const nm = escHtml(r.playerName || "익명");
         const st = Number(r.stage || 0);
         const tm = fmtTime(r.time || 0);
-        return `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm}</span><span class="rank-time" style="color:#fde047;">${T(`${st}/${JIGSAW_TOTAL_STAGES}단계`, `Stage ${st}/${JIGSAW_TOTAL_STAGES}`)}</span><span class="rank-kill" style="color:#94a3b8;">${tm}</span></div>`;
+        const stTxt = T(`${st}/${JIGSAW_TOTAL_STAGES}단계`, `Stage ${st}/${JIGSAW_TOTAL_STAGES}`);
+        return miniRow(i, nm, T("🧩 엽서 직소 퍼즐", "🧩 Postcard Jigsaw"), tm, `<span style="font-size:10px;white-space:nowrap;">${stTxt}</span>`);
       }).join("");
     } else if (tab === "card") {
       const cr = zbSortCardRanks(window._cardRanks || []);
       if (!cr.length) body = `<div class="rank-row empty" style="justify-content:center;color:#c4b5fd;font-weight:800;padding:18px 8px;">${T("🃏 아직 카드 클리어 기록이 없어요!", "🃏 No card clears yet!")}</div>`;
       else body = cr.slice(0, 50).map((r, i) => {
         const nm = escHtml(r.nick || r.playerName || "익명");
-        const att = (typeof r.attempts === "number" && r.attempts > 0) ? ` <span style="color:#94a3b8;font-size:8.8px;font-weight:800;">${T(`${r.attempts}번 시도`, `${r.attempts} tries`)}</span>` : "";
-        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm}${att}</span><span class="rank-time" style="color:#c4b5fd;">${zbFormatSec(r.timeMs)}${T("초", "s")}</span></div>`;
+        const att = (typeof r.attempts === "number" && r.attempts > 0) ? Number(r.attempts) : 0;
+        return miniRow(i, nm, T("🃏 짝맞추기", "🃏 Card Flip"), `${zbFormatSec(r.timeMs)}${T("초", "s")}`, att > 0 ? `<span style="font-size:10px;white-space:nowrap;">${T(`${att}번 시도`, `${att} tries`)}</span>` : "");
       }).join("");
     } else {
       const zr = zbSortRanks(window._zerobackRanks || []);
@@ -16719,10 +16749,10 @@
         const nm = escHtml(r.nick || r.playerName || "익명");
         const cid = Math.max(1, Math.min(24, Math.floor(Number(r.catId) || 1)));
         const cname = r.catName || ((typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid].name : "");
-        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;"><span class="rank-num">${i + 1}</span><span class="rank-name">${nm} <span style="color:#fca5a5;font-size:8.8px;font-weight:800;">🐱 ${escHtml(cname)}</span></span><span class="rank-time" style="color:#fde047;">${zbFormatSec(zbRankTimeMs(r))}${T("초", "s")}</span></div>`;
+        return miniRow(i, nm, `🐱 ${escHtml(cname)}`, `${zbFormatSec(zbRankTimeMs(r))}${T("초", "s")}`, "");
       }).join("");
     }
-    el.innerHTML = headHtml + tabsHtml + body;
+    el.innerHTML = body;
   }
 
   // ---- 제로백측정 게임 상태 / 렌더 ----
