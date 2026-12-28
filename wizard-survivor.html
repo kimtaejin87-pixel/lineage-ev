@@ -1529,6 +1529,31 @@
     50% { transform: translateY(-4px) rotate(1.5deg); filter: brightness(1.14); }
   }
 
+  /* === v406: 🎨 자녀 모드 전용 아트웍 배경 3종 (시작=츄르 모달 · 실패=노을 낮잠 · 클리어=무지개 승리) === */
+  #levelScreen.kids-churu {
+    background:
+      linear-gradient(180deg, rgba(12, 20, 36, 0.46) 0%, rgba(12, 20, 36, 0.28) 26%, rgba(12, 20, 36, 0.28) 62%, rgba(12, 20, 36, 0.50) 100%),
+      url("./assets/ws/kids_art_start.jpg?v=406") center 42% / cover no-repeat;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  #resultScreen.kids-result-lose {
+    background:
+      radial-gradient(circle at 50% 34%, rgba(56, 22, 30, 0.04) 0%, rgba(44, 16, 24, 0.26) 56%, rgba(24, 8, 16, 0.60) 100%),
+      url("./assets/ws/kids_art_gameover.jpg?v=406") center 26% / cover no-repeat scroll,
+      #2a1420;
+  }
+  #resultScreen.kids-result-clear {
+    background:
+      radial-gradient(circle at 50% 34%, rgba(18, 36, 70, 0.04) 0%, rgba(16, 30, 62, 0.24) 56%, rgba(10, 14, 40, 0.58) 100%),
+      url("./assets/ws/kids_art_clear.jpg?v=406") center 24% / cover no-repeat scroll,
+      #12203a;
+  }
+  /* === v406: 타이틀 모드 버튼 — 자녀 모드 버튼이 보이는 계정(요로시쿠)만 한 줄 3버튼(일반 · 랭크 · 자녀) === */
+  #modeRow { display: flex; gap: 8px; width: 100%; }
+  #modeRow.mode-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; align-items: stretch; }
+  #modeRow.mode-row-3 .play-btn { min-width: 0 !important; max-width: none; padding: 11px 2px !important; font-size: 13px !important; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 </style>
 </head>
 <body>
@@ -1586,7 +1611,7 @@
     </div>
   </div>
   <div class="alert-toast" id="toast"></div>
-  <button id="speedBtn" type="button" style="display:none;position:fixed;right:10px;top:81px;z-index:22;border:1.5px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.90);color:#fef08a;border-radius:9px;padding:4px 6px;font-size:11px;font-weight:900;min-width:58px;cursor:pointer;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,0.55);">⏩ 1×</button>
+  <button id="speedBtn" type="button" style="display:none;position:absolute;right:10px;top:81px;z-index:22;border:1.5px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.90);color:#fef08a;border-radius:9px;padding:4px 6px;font-size:11px;font-weight:900;min-width:58px;cursor:pointer;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,0.55);">⏩ 1×</button>
   <div class="fab-stack" id="fabStack">
     <div class="fab-row" id="slowRow" style="display:none;">
       <button class="fab-btn" id="slowToggleBtn" type="button" style="border-color:#eab308;background:linear-gradient(180deg,#422006,#1c1004);color:#fde047;">
@@ -1735,13 +1760,14 @@
         <button id="resumeRunBtn" type="button" style="flex:1;min-width:0;padding:10px 8px;border-radius:10px;border:1.5px solid #e2b96f;background:linear-gradient(180deg,#3d2f18,#241b0d);color:#fef3c7;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔄 이어하기</button>
         <button id="discardResumeBtn" type="button" aria-label="이어하기 삭제" style="flex:0 0 34px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#94a3b8;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
       </div>
-      <div style="display:flex;gap:8px;width:100%;">
+      <!-- v406: #modeRow — 자녀 모드 버튼이 보이는 계정(요로시쿠)은 일반 · 랭크 · 자녀 3버튼 한 줄, 그 외에는 기존 2버튼 줄 그대로 -->
+      <div id="modeRow" style="width:100%;">
         <button class="play-btn" id="startBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#0e7490,#155e75);border-color:#67e8f9;color:#ecfeff;text-shadow:0 1px 3px rgba(0,0,0,0.55);">일반 게임</button>
         <button class="play-btn" id="rankedStartBtn" type="button" style="flex:1;min-width:0;max-width:none;font-size:15.5px;padding:11px 4px;background:linear-gradient(180deg,#b45309,#78350f);border-color:#fde68a;color:#fef3c7;text-shadow:0 1px 3px rgba(0,0,0,0.55);box-shadow:0 5px 0 #451a03, 0 10px 24px rgba(0,0,0,0.5);">랭크 게임</button>
+        <!-- v402: 🐾 자녀 모드 (고양이동산) — 관리자(요로시쿠) 전용 베타 · 그 외 플레이어에게는 완전 숨김 -->
+        <button class="play-btn" id="kidsStartBtn" type="button" style="display:none;width:100%;max-width:none;font-size:15px;padding:10px 6px;background:linear-gradient(180deg,#f472b6,#db2777);border-color:#fce7f3;color:#fff7fb;text-shadow:0 1px 3px rgba(0,0,0,0.45);box-shadow:0 5px 0 #831843, 0 10px 24px rgba(0,0,0,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;">🐾 자녀 모드</button>
       </div>
       <div id="rankRuleTxt" style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">랭크: 장비·스킬트리·가호·컬렉션 미적용</div>
-      <!-- v402: 🐾 자녀 모드 (고양이동산) — 관리자(요로시쿠) 전용 베타 · 그 외 플레이어에게는 완전 숨김 -->
-      <button class="play-btn" id="kidsStartBtn" type="button" style="display:none;width:100%;max-width:none;font-size:15px;padding:10px 6px;background:linear-gradient(180deg,#f472b6,#db2777);border-color:#fce7f3;color:#fff7fb;text-shadow:0 1px 3px rgba(0,0,0,0.45);box-shadow:0 5px 0 #831843, 0 10px 24px rgba(0,0,0,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;">🐾 자녀 모드</button>
       <div id="titleQuickRow" style="display:flex;gap:4px;width:100%;margin-top:2px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🎒 장비</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🌳 스킬트리</button>
@@ -2989,7 +3015,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 405; // v405: 🍢 자녀 모드(고양이동산) 8종 개편 — 츄르 선택 6종·만족도 바·마리·미니맵/특수 숨김·츄르 스틱 FAB·냥!·츄르 스펙바
+  const APP_VER = 406; // v406: 🎨 자녀 모드 아트웍 3종(시작·노을 낮잠·무지개 승리)·TOP3/동접 숨김·속도 버튼 복원·타이틀 3버튼 한 줄
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
@@ -3047,6 +3073,12 @@
     const kb = document.getElementById("kidsStartBtn");
     if (kb) kb.style.display = show ? "block" : "none";
     document.querySelectorAll('[data-rank-board-tabs="1"] button[data-rb="kids"]').forEach(tab => { tab.style.display = show ? "" : "none"; });
+    // v406: 자녀 모드 버튼이 보이는 계정(요로시쿠)만 타이틀 모드 버튼 3개를 한 줄로 압축 (⚔️ 일반 · 🏆 랭크 · 🐾 자녀) — 그 외 계정은 기존 2버튼 그대로
+    const mRow = document.getElementById("modeRow");
+    if (mRow && mRow.classList) mRow.classList.toggle("mode-row-3", show);
+    _setTxt("startBtn", show ? T("⚔️ 일반", "⚔️ Normal") : T("일반 게임", "Normal Mode"));
+    _setTxt("rankedStartBtn", show ? T("🏆 랭크", "🏆 Ranked") : T("랭크 게임", "Ranked Mode"));
+    _setTxt("kidsStartBtn", show ? T("🐾 자녀", "🐾 Kids") : T("🐾 자녀 모드", "🐾 Kids Mode"));
     return show;
   }
   const FB_PLAYS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/plays";
@@ -3842,6 +3874,9 @@
     w.style.gap = "9px";
     // v405: 츄르 선택 모달이 바꾼 부제목을 기본값으로 되돌림 (일반 신발 선택 등 다른 모달에 잔류 방지)
     _setTxt("lvSubTxt", T("강화 1개를 골라 주세요", "Choose 1 upgrade"));
+    // v406: 츄르 선택 모달 배경 아트웍 해제 — 일반·랭크 모달 배경으로 원복
+    const _lvScrR = document.getElementById("levelScreen");
+    if (_lvScrR && _lvScrR.classList) _lvScrR.classList.remove("kids-churu");
   }
 
   window._rankMode = "main";
@@ -6235,6 +6270,9 @@
     // cheese: kidsChuruCdr() = 0.65 → kingMaxCd()에서 -35% 적용 (자녀 모드 전용)
   }
   function resetGame() {
+    // v406: 결과 화면 배경 클래스 초기화 (새 판 시작 · 일반/랭크 복귀 시 자녀 아트웍 잔류 방지)
+    const _rsBgEl = document.getElementById("resultScreen");
+    if (_rsBgEl && _rsBgEl.classList) _rsBgEl.classList.remove("kids-result-lose", "kids-result-clear");
     rollRunWeather(); // v340: purely visual random weather per run (zero gameplay impact) · v402 자녀 모드는 항상 맑음
     const _kidsReset = isKidsModeActive();
     elapsed = 0; maxHp = _kidsReset ? 5 : (meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = _kidsReset ? 0 : (pmLv("ks_frag") > 0 ? 1000 : 0); runGold = 0; revivedUsed = false;
@@ -6522,6 +6560,11 @@
     const clScr = document.getElementById("clearSplash");
     const clImg = document.getElementById("clearSplashImg");
     const resScr = document.getElementById("resultScreen");
+    // v406: 🎨 자녀 모드 결과 화면 배경 — 클리어 = 무지개 승리, 실패 = 노을 낮잠 (일반·랭크는 기존 gameover_keyart 배경 그대로)
+    if (resScr && resScr.classList) {
+      resScr.classList.remove("kids-result-lose", "kids-result-clear");
+      if (isKidsModeActive()) resScr.classList.add(isClear ? "kids-result-clear" : "kids-result-lose");
+    }
     if (isClear && clScr) {
       let done = false;
       const shownAt = Date.now();
@@ -8123,6 +8166,9 @@
     }
     document.getElementById("titleScreen").classList.remove("open");
     document.getElementById("levelScreen").classList.add("open");
+    // v406: 🎨 츄르 선택 모달 배경 — 자녀 모드 시작 아트웍 (kids_art_start.jpg)
+    const _lvScrC = document.getElementById("levelScreen");
+    if (_lvScrC && _lvScrC.classList) _lvScrC.classList.add("kids-churu");
   }
   function onPickChuru(id) {
     const cDef = kidsChuruDef(id);
@@ -8176,6 +8222,7 @@
     runMode = "normal"; // v402: 결과 → 타이틀 복귀 시 항상 일반 모드로 리셋 (자녀 모드 BGM/규칙 잔류 방지)
     selectedChuru = null; // v405: 자녀 츄르 선택 초기화
     document.getElementById("resultScreen").classList.remove("open");
+    document.getElementById("resultScreen").classList.remove("kids-result-lose", "kids-result-clear"); // v406: 자녀 결과 배경 원복
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
     document.getElementById("specBar").classList.remove("show");
@@ -11563,8 +11610,20 @@
       const mmSize = Math.max(82, Math.min(104, Math.round(VW * 0.24)));
       const mmX = VW - mmSize - 10;
       const mmY = 108;
+      // v406: ⏩ 속도 버튼 — 미니맵 출력 여부와 무관하게 항상 표시 (자녀 모드는 HUD 바로 아래 · 일반·랭크는 기존 미니맵 위 그대로)
       const _spBtn = document.getElementById("speedBtn");
-      if (_spBtn) { _spBtn.style.display = "block"; _spBtn.style.top = (mmY - 27) + "px"; _spBtn.style.right = "10px"; _spBtn.style.width = mmSize + "px"; }
+      if (_spBtn) {
+        _spBtn.style.display = "block";
+        _spBtn.style.right = "10px";
+        _spBtn.style.width = mmSize + "px";
+        if (isKidsModeActive()) {
+          const _hudEl = document.getElementById("hud");
+          const _hudBottom = _hudEl ? ((_hudEl.offsetTop || 0) + (_hudEl.offsetHeight || 0)) : 86;
+          _spBtn.style.top = (_hudBottom + 6) + "px";
+        } else {
+          _spBtn.style.top = (mmY - 27) + "px";
+        }
+      }
       // v405: 🐾 자녀 모드 — 미니맵 완전 숨김 (일반·랭크는 기존 그대로)
       if (!isKidsModeActive()) {
         const mmR = 1100; // world radius shown on minimap
@@ -11711,80 +11770,86 @@
         ctx.restore();
       }
 
-      // In-game Right: Live Players list directly under minimap
-      const liveArr = (window._lastLiveActive || []).slice(0, 5);
-      if (liveArr.length) {
-        const lx = mmX, ly = mmY + mmSize + 6;
-        const lh = 16 + liveArr.length * 13;
-        ctx.save();
-        ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
-        ctx.strokeStyle = "rgba(74, 222, 128, 0.42)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(lx, ly, mmSize, lh, 7);
-        else ctx.rect(lx, ly, mmSize, lh);
-        ctx.fill(); ctx.stroke();
-        ctx.font = `900 9px "Noto Sans KR", sans-serif`;
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#4ade80";
-        ctx.fillText(`● 동접 ${(window._lastLiveActive || []).length}명`, lx + 6, ly + 11);
-        ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
-        liveArr.forEach((p, idx) => {
-          const nm = String(p.nick || "익명").slice(0, 5);
-          const tm = `${Math.floor((p.time || 0) / 60)}:${String(Math.floor((p.time || 0) % 60)).padStart(2, "0")}`;
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fillText(`${nm} L${p.lv || 1}`, lx + 5, ly + 23 + idx * 13);
-          ctx.textAlign = "right";
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillText(tm, lx + mmSize - 5, ly + 23 + idx * 13);
+      // v406: 🐾 자녀 모드 — 동접 N명 실시간 플레이어 목록 완전 숨김 (일반·랭크는 기존 그대로)
+      if (!isKidsModeActive()) {
+        // In-game Right: Live Players list directly under minimap
+        const liveArr = (window._lastLiveActive || []).slice(0, 5);
+        if (liveArr.length) {
+          const lx = mmX, ly = mmY + mmSize + 6;
+          const lh = 16 + liveArr.length * 13;
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
+          ctx.strokeStyle = "rgba(74, 222, 128, 0.42)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(lx, ly, mmSize, lh, 7);
+          else ctx.rect(lx, ly, mmSize, lh);
+          ctx.fill(); ctx.stroke();
+          ctx.font = `900 9px "Noto Sans KR", sans-serif`;
           ctx.textAlign = "left";
-        });
-        ctx.restore();
+          ctx.fillStyle = "#4ade80";
+          ctx.fillText(`● 동접 ${(window._lastLiveActive || []).length}명`, lx + 6, ly + 11);
+          ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
+          liveArr.forEach((p, idx) => {
+            const nm = String(p.nick || "익명").slice(0, 5);
+            const tm = `${Math.floor((p.time || 0) / 60)}:${String(Math.floor((p.time || 0) % 60)).padStart(2, "0")}`;
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillText(`${nm} L${p.lv || 1}`, lx + 5, ly + 23 + idx * 13);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(tm, lx + mmSize - 5, ly + 23 + idx * 13);
+            ctx.textAlign = "left";
+          });
+          ctx.restore();
+        }
       }
 
-      // In-game Left: Overall TOP 3 leaderboard (deduplicated: 1 personal-best per nickname!)
-      const rawTop = (window._lastRanks || []).slice().sort(comparePlayRanks);
-      const seenTop = new Set();
-      const top3 = [];
-      for (const r of rawTop) {
-        const pn = (r && r.playerName ? String(r.playerName).trim() : "");
-        if (pn && pn !== "익명") {
-          if (seenTop.has(pn)) continue;
-          seenTop.add(pn);
+      // v406: 🐾 자녀 모드 — TOP 3 미니 랭킹 박스 완전 숨김 (일반·랭크는 기존 그대로)
+      if (!isKidsModeActive()) {
+        // In-game Left: Overall TOP 3 leaderboard (deduplicated: 1 personal-best per nickname!)
+        const rawTop = (window._lastRanks || []).slice().sort(comparePlayRanks);
+        const seenTop = new Set();
+        const top3 = [];
+        for (const r of rawTop) {
+          const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+          if (pn && pn !== "익명") {
+            if (seenTop.has(pn)) continue;
+            seenTop.add(pn);
+          }
+          top3.push(r);
+          if (top3.length >= 3) break;
         }
-        top3.push(r);
-        if (top3.length >= 3) break;
-      }
-      if (top3.length) {
-        const tx = 10, ty = 108, tw = 114;
-        const th = 16 + top3.length * 14;
-        ctx.save();
-        ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.42)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(tx, ty, tw, th, 7);
-        else ctx.rect(tx, ty, tw, th);
-        ctx.fill(); ctx.stroke();
-        ctx.font = `900 9px "Noto Sans KR", sans-serif`;
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#fde047";
-        ctx.fillText(isRankedRun() ? "랭크 TOP 3" : isKidsModeActive() ? "자녀 TOP 3" : "일반 TOP 3", tx + 6, ty + 11);
-        const meds = ["🥇", "🥈", "🥉"];
-        ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
-        top3.forEach((r, idx) => {
-          const rawT = (r.playerName || "").trim();
-          const isG = !rawT || rawT === "익명";
-          const nm = isG ? "Guest" : String(rawT).slice(0, 5);
-          const tm = `${Math.floor((r.time || 0) / 60)}:${String(Math.floor((r.time || 0) % 60)).padStart(2, "0")}`;
-          ctx.fillStyle = isG ? "#94a3b8" : (idx === 0 ? "#fef08a" : (idx === 1 ? "#e2e8f0" : "#fdba74"));
-          ctx.fillText(`${meds[idx]} ${nm}`, tx + 5, ty + 24 + idx * 14);
-          ctx.textAlign = "right";
-          ctx.fillStyle = "#cbd5e1";
-          ctx.fillText(tm, tx + tw - 5, ty + 24 + idx * 14);
+        if (top3.length) {
+          const tx = 10, ty = 108, tw = 114;
+          const th = 16 + top3.length * 14;
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.42)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(tx, ty, tw, th, 7);
+          else ctx.rect(tx, ty, tw, th);
+          ctx.fill(); ctx.stroke();
+          ctx.font = `900 9px "Noto Sans KR", sans-serif`;
           ctx.textAlign = "left";
-        });
-        ctx.restore();
+          ctx.fillStyle = "#fde047";
+          ctx.fillText(isRankedRun() ? "랭크 TOP 3" : isKidsModeActive() ? "자녀 TOP 3" : "일반 TOP 3", tx + 6, ty + 11);
+          const meds = ["🥇", "🥈", "🥉"];
+          ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
+          top3.forEach((r, idx) => {
+            const rawT = (r.playerName || "").trim();
+            const isG = !rawT || rawT === "익명";
+            const nm = isG ? "Guest" : String(rawT).slice(0, 5);
+            const tm = `${Math.floor((r.time || 0) / 60)}:${String(Math.floor((r.time || 0) % 60)).padStart(2, "0")}`;
+            ctx.fillStyle = isG ? "#94a3b8" : (idx === 0 ? "#fef08a" : (idx === 1 ? "#e2e8f0" : "#fdba74"));
+            ctx.fillText(`${meds[idx]} ${nm}`, tx + 5, ty + 24 + idx * 14);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillText(tm, tx + tw - 5, ty + 24 + idx * 14);
+            ctx.textAlign = "left";
+          });
+          ctx.restore();
+        }
       }
 
       // In-game Bottom-Left: Lineage-style read-only live global chat (last 3 lines!)
