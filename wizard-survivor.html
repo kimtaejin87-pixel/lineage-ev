@@ -2138,9 +2138,9 @@
 
       <!-- Scrolling ticker -->
       <div id="tickerRow">
-        <div id="tickerBar" aria-hidden="true" style="position:relative;flex:1;min-width:0;height:26px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:8px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none;text-align:left;box-sizing:border-box;display:block;line-height:1;transition:background 0.35s, border-color 0.35s, color 0.35s;">
+        <div id="tickerBar" aria-hidden="true" style="position:relative;flex:1;min-width:0;height:26px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:8px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none;text-align:left;box-sizing:border-box;display:none;line-height:1;transition:background 0.35s, border-color 0.35s, color 0.35s;">
           <span id="tickerMeasure" aria-hidden="true" style="position:absolute;left:0;top:0;visibility:hidden;display:block;white-space:nowrap;pointer-events:none;font-weight:800;font-size:11px;line-height:1;"></span>
-          <span id="tickerBarText" style="position:absolute;left:0;top:50%;transform:translateY(-50%) translateX(0px);white-space:nowrap;will-change:transform;pointer-events:none;font-weight:800;color:#ffdc7d;line-height:1;">📣 전광판 사용하실분 연락주세요 · kimtaejin87@gmail.com</span>
+          <span id="tickerBarText" style="position:absolute;left:0;top:50%;transform:translateY(-50%) translateX(0px);white-space:nowrap;will-change:transform;pointer-events:none;font-weight:800;color:#ffdc7d;line-height:1;"></span>
         </div>
       </div>
 
@@ -3517,7 +3517,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 435; // v435: 🃏 카드 · 🏎️ 제로백 실시간 플레이중 연동
+  const APP_VER = 436; // v436: 📢 전광판은 광고·유저 확성기만 순환 (거래소·문의·운영자 홍보 문구 제거)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -13658,16 +13658,9 @@
   }
   function buildTickerQueue(src) {
     const s = src || {};
-    const lang = _tickerLang(s.lang);
-    // v398: base (market / inquiry / ads) and user shouts are built separately, then interleaved round-robin
+    // v436: 전광판은 광고(ad)와 유저 확성기(shout)만 순환 — 거래소 최저가·문의·운영자 홍보 문구는 제거
+    // v398: base (ads) and user shouts are built separately, then interleaved round-robin
     const base = [];
-    // B) cheapest active market listing (tie round-robin)
-    const pick = tickerPickCheapestMarket(Array.isArray(s.listings) ? s.listings : [], s.tieIdx || 0);
-    if (pick) base.push({ kind: "market", text: tickerMarketText(pick.listing, lang), listing: pick.listing, tieCount: pick.tieCount, url: "" });
-    // C) ticker inquiry (always present)
-    base.push({ kind: "inquiry", text: tickerInquiryText(lang), url: TICKER_INQUIRY_MAILTO });
-    // C2) v417: 🏷️ operator exchange promo (always present · does not replace shouts or ads)
-    base.push({ kind: "promo", text: tickerPromoText(lang), url: "" });
     // D) optional external ads
     const ads = Array.isArray(s.ads) ? s.ads : [];
     for (const a of ads) {
@@ -13828,6 +13821,7 @@
   // i.e. after the leading text (+48px gap) has scrolled by; the previous message keeps sliding out on the left.
   function tickerTick(nowMs) {
     const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    if (!_tickerQueue.length) { _tickerPassStart = now; _tickerElapsed = 0; _tickerProgress = 0; return 0; } // v436: empty queue guard
     if (!_tickerPassStart) { _tickerPassStart = now; tickerRefreshCurW(); }
     let elapsed = now - _tickerPassStart;
     if (elapsed < 0) { _tickerPassStart = now; elapsed = 0; }
@@ -13869,8 +13863,18 @@
       if (!bar || !txt) return;
       if (!_tickerMeasureSpan) { const ms = document.getElementById("tickerMeasure"); if (ms) _tickerMeasureSpan = ms; }
       const cur = tickerCurrentItem();
-      const curKind = cur ? cur.kind : "inquiry";
-      const s = cur ? String(cur.text || "") : tickerInquiryText();
+      // v436: empty queue (no ads + no active shouts) — clear the bar and hide it cleanly (no fallback text)
+      if (!cur) {
+        if (txt.textContent !== "") txt.textContent = "";
+        if (bar.style && bar.style.display !== "none") bar.style.display = "none";
+        const prevEls0 = _tickerDomPrevEls();
+        for (let k = 0; k < prevEls0.length; k++) { if (prevEls0[k].style) prevEls0[k].style.display = "none"; }
+        _tickerDomKind = "";
+        return;
+      }
+      if (bar.style && bar.style.display === "none") bar.style.display = "block";
+      const curKind = cur.kind;
+      const s = String(cur.text || "");
       if (txt.textContent !== s) txt.textContent = s;
       // v389: per-type palette on the bar (CSS transition eases bg / border-color / color changes)
       const pal = tickerPalette(curKind);
