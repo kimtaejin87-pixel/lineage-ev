@@ -1690,6 +1690,16 @@
   }
   .gate-start:active { transform: translateY(1px); box-shadow: 0 2px 0 #78350f, 0 0 18px rgba(251,191,36,0.38); }
   .gate-start:disabled { opacity: 0.6; }
+  /* v435: 게스트로 바로 시작 — 네이비+골드 보조 버튼 (작고 눈에 덜 띄는 스타일) */
+  .gate-guest {
+    width: 68%; height: 30px; border-radius: 8px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: 0.3px;
+    color: #cbd5e1; background: rgba(15,23,42,0.72);
+    border: 1px solid rgba(148,163,184,0.45);
+    cursor: pointer; box-sizing: border-box;
+  }
+  .gate-guest:active { transform: translateY(1px); border-color: rgba(251,191,36,0.55); color: #fde68a; }
   #pinOwnerNotice, #gateMsg {
     width: 100%; margin: 0 !important; padding: 5px 8px; border-radius: 8px;
     font-size: 10px; font-weight: 800; line-height: 1.4; text-align: center; box-sizing: border-box;
@@ -2090,6 +2100,7 @@
         <input class="gate-input" id="playerNameInput" type="text" maxlength="10" placeholder="닉네임" autocomplete="off" autocapitalize="off" spellcheck="false" />
         <input class="gate-input gate-pin" id="playerPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4자리)" autocomplete="off" />
         <button class="gate-start" id="gateStartBtn" type="button">시작하기</button>
+        <button class="gate-guest" id="gateGuestBtn" type="button">게스트로 바로 시작</button>
         <button id="loadSaveBtn" type="button" style="display:none;">불러오기</button>
         <div id="pinOwnerNotice" style="display:none;"></div>
         <div id="gateMsg" style="display:none;"></div>
@@ -2968,6 +2979,7 @@
     _setTxt("openChatTxt", T("채팅", "Chat"));
     _setAriaLabel("openChatBtn", T("전체채팅", "Global Chat"));
     _setTxt("gateStartBtn", T("시작하기", "START"));
+    _setTxt("gateGuestBtn", T("게스트로 바로 시작", "Play as Guest"));
     _setAriaLabel("gateLangKoBtn", T("한국어", "Korean"));
     _setAriaLabel("gateLangEnBtn", "English");
     _setPlaceholder("playerNameInput", T("닉네임", "Nickname"));
@@ -3505,7 +3517,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 434; // v434: 🐾 모드 명칭 자녀 → 집사 일괄 변경
+  const APP_VER = 435; // v435: 🃏 카드 · 🏎️ 제로백 실시간 플레이중 연동
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -3751,6 +3763,8 @@
     } else {
       const modePill = (p) => {
         if (p.mode === "puzzle" || p.isPuzzle) return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #c4b5fd;background:rgba(76,29,149,0.88);color:#c4b5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("퍼즐", "Puzzle")}</span>`;
+        if (p.mode === "cardflip") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #22d3ee;background:rgba(8,51,68,0.9);color:#67e8f9;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("카드", "Card")}</span>`;
+        if (p.mode === "zeroback") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fb923c;background:rgba(124,45,18,0.9);color:#fdba74;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("제로백", "0-100")}</span>`;
         if (p.runMode === "ranked") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(120,53,15,0.9);color:#fbbf24;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("랭크", "Ranked")}</span>`;
         if (p.runMode === "kids") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #f9a8d4;background:rgba(157,23,77,0.9);color:#fbcfe8;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("🐾 집사", "🐾 Butler")}</span>`;
         return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #93c5fd;background:rgba(12,74,110,0.9);color:#93c5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("일반", "Normal")}</span>`;
@@ -3760,6 +3774,25 @@
         const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
         if (p.mode === "puzzle" || p.isPuzzle) {
           return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(120,53,15,0.78);border:1px solid rgba(253,224,71,0.72);border-radius:999px;padding:3px 8px;color:#fef3c7;cursor:pointer;touch-action:manipulation;">${modePill(p)}🧩 ${nm} ${T(`${p.stage || 1}단계`, `Stage ${p.stage || 1}`)} (${p.locked || 0}/${p.total || 20})</button>`;
+        }
+        if (p.mode === "cardflip") { // v435: 🃏 짝맞추기 칩
+          const m = Math.max(0, Math.floor(Number(p.matched) || 0));
+          const tt = Math.max(1, Math.floor(Number(p.total) || 10));
+          const st = p.state || "";
+          const stTxt = st === "won" ? T(`완료 ${m}/${tt}쌍`, `Done ${m}/${tt}`)
+            : st === "lost" ? T(`${m}/${tt}쌍 실패`, `${m}/${tt} missed`)
+            : st === "play" ? T(`${m}/${tt}쌍`, `${m}/${tt}`)
+            : T("준비", "Ready");
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="cardflip" style="font:inherit;background:rgba(8,51,68,0.72);border:1px solid rgba(34,211,238,0.68);border-radius:999px;padding:3px 8px;color:#cffafe;cursor:pointer;touch-action:manipulation;">${modePill(p)}🃏 ${nm} ${stTxt}</button>`;
+        }
+        if (p.mode === "zeroback") { // v435: 🏎️ 제로백 칩
+          const st = p.state || p.phase || "";
+          const kmh = Math.max(0, Math.min(100, Math.round(Number(p.kmh) || 0)));
+          const ms = Math.max(0, Math.round(Number(p.ms) || 0));
+          const stTxt = st === "racing" ? `${kmh} km/h`
+            : st === "finished" ? (ms > 0 ? T(`완주 ${(ms / 1000).toFixed(1)}초`, `Done ${(ms / 1000).toFixed(1)}s`) : T("완주", "Done"))
+            : T("준비", "Ready");
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="zeroback" style="font:inherit;background:rgba(124,45,18,0.72);border:1px solid rgba(251,146,60,0.68);border-radius:999px;padding:3px 8px;color:#ffedd5;cursor:pointer;touch-action:manipulation;">${modePill(p)}🏎️ ${nm} ${stTxt}</button>`;
         }
         return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(20,83,45,0.72);border:1px solid rgba(74,222,128,0.68);border-radius:999px;padding:3px 8px;color:#dcfce7;cursor:pointer;touch-action:manipulation;">${modePill(p)}${nm} Lv.${p.lv || 1} ${tm} 👁</button>`;
       }).join("");
@@ -3775,8 +3808,61 @@
       };
     }
     box.querySelectorAll("[data-spec-sid]").forEach(btn => {
-      btn.onclick = () => openSpecWatch(btn.getAttribute("data-spec-sid"));
+      btn.onclick = () => {
+        if (btn.getAttribute("data-minigame")) { // v435: 카드·제로백은 던전 관전 모달 대신 안내 토스트
+          try { showToast(T("미니게임은 관전을 지원하지 않아요", "Spectating is not available for mini-games")); } catch (e) {}
+          return;
+        }
+        openSpecWatch(btn.getAttribute("data-spec-sid"));
+      };
     });
+  }
+  // === v435: 🃏 카드 · 🏎️ 제로백 실시간 플레이중 표시 — 미니게임 화면이 열려 있으면 /live 에 presence 발행 ===
+  function _liveNickNow() {
+    try {
+      const n = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+      return n || "익명";
+    } catch (e) { return "익명"; }
+  }
+  function _cardFlipLivePayload() {
+    const cf = cardFlip;
+    const m = Math.max(0, Math.floor(Number(cf.pairs) || 0));
+    const total = CARD_FLIP_PAIRS;
+    const state = cf.resolved ? (m >= total ? "won" : "lost") : (cf.locked ? "peek" : "play");
+    let time = 0;
+    if (cf.resolved && cf.lastTimeMs > 0) time = Math.floor(cf.lastTimeMs / 1000);
+    else if (cf.startedAt > 0) {
+      const np = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      time = Math.floor(Math.max(0, np - cf.startedAt) / 1000);
+    }
+    const ts = Date.now();
+    return { nick: _liveNickNow(), mode: "cardflip", state, matched: m, total, attempts: Math.max(0, Math.floor(Number(cf.attempts) || 0)), time, updatedAt: ts, ts, sid: LIVE_SID };
+  }
+  function _zerobackLivePayload() {
+    const st = zb.state || "picker";
+    const speed = st === "finished" ? 100 : Math.max(0, Number(zb.speed) || 0);
+    const ms = st === "finished" ? Math.max(0, Math.round(Number(zb.finishMs) || 0)) : Math.max(0, Math.round(Number(zb.elapsedMs) || 0));
+    const cid = Math.max(1, Math.min(24, Math.floor(Number(zb.catId) || 1)));
+    const catDef = (typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid] : null;
+    const ts = Date.now();
+    return { nick: _liveNickNow(), mode: "zeroback", state: st, phase: st, kmh: Math.round(speed * 10) / 10, cat: catDef ? catDef.name : "", catId: cid, ms, time: Math.floor(ms / 1000), updatedAt: ts, ts, sid: LIVE_SID };
+  }
+  function publishMinigameLive() {
+    try {
+      if (typeof mode !== "undefined" && (mode === "play" || mode === "level" || mode === "skill" || mode === "tali" || mode === "chest")) return false; // 던전 하트비트 우선
+      let payload = null;
+      if (cardFlip.open) payload = _cardFlipLivePayload();
+      else if (zb.state && zb.state !== "closed") payload = _zerobackLivePayload();
+      if (!payload) return false;
+      if (typeof document !== "undefined" && document.hidden) { clearLivePresence(); return true; }
+      liveActive = true;
+      fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+      return true;
+    } catch (e) { return false; }
   }
   function pushLiveHeartbeat() {
     if (typeof mode !== "undefined" && (mode === "play" || mode === "level" || mode === "skill" || mode === "tali" || mode === "chest")) {
@@ -3810,7 +3896,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       }).catch(() => {});
-    } else {
+    } else if (!publishMinigameLive()) {
       clearLivePresence();
     }
     syncLivePlayers();
@@ -9003,10 +9089,22 @@
     enterLobbyFromGate();
     return true;
   }
+  function gateGuestStart() {
+    // v435: 게스트로 바로 시작 — 입력칸을 Guest로 채우고 기존 gateSubmit() 경로 그대로 재사용
+    // (NICK_KEY="Guest" 저장 · PIN 비움 → loadMetaFromCloud 생략 · 소유자 안내 숨김 · enterLobbyFromGate())
+    const nickInp = document.getElementById("playerNameInput");
+    const pinInp = document.getElementById("playerPinInput");
+    if (nickInp) nickInp.value = "Guest";
+    if (pinInp) pinInp.value = "";
+    try { hideNickOwnerNotice(); } catch (e) {}
+    return gateSubmit();
+  }
   (function bindGateV426() {
     if (typeof document === "undefined" || !document.addEventListener) return;
     const gateBtn = document.getElementById("gateStartBtn");
     if (gateBtn) gateBtn.addEventListener("click", () => { gateSubmit(); });
+    const guestBtn = document.getElementById("gateGuestBtn");
+    if (guestBtn) guestBtn.addEventListener("click", () => { gateGuestStart(); });
     ["playerNameInput", "playerPinInput"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("keydown", (e) => { if (e && e.key === "Enter") { e.preventDefault(); gateSubmit(); } });
@@ -9017,7 +9115,7 @@
     if (chatScr) chatScr.addEventListener("click", (e) => { if (e && e.target === chatScr) chatScr.classList.remove("open"); });
   })();
   window.__ws426 = {
-    openLoginGate, enterLobbyFromGate, gateSubmit, refreshLobbyTopbar,
+    openLoginGate, enterLobbyFromGate, gateSubmit, gateGuestStart, refreshLobbyTopbar,
     getState: () => {
       const gate = document.getElementById("loginGateScreen");
       const ts = document.getElementById("titleScreen");
@@ -16546,8 +16644,10 @@
       _cfAllCards().forEach(n => n.classList.remove("flipped"));
       cardFlip.locked = false;
       cardFlip.startedAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now(); // v418: 클리어 타이머 시작
+      try { publishMinigameLive(); } catch (e) {} // v435: 암기 종료 → 플레이 상태 발행
       setCardFlipHint("같은 그림의 엽서 2장을 찾아 짝을 맞혀 보세요!");
     }, CARD_FLIP_PEEK_MS);
+    try { publishMinigameLive(); } catch (e) {} // v435: 라운드 시작(암기 3초) → 실시간 플레이중 카드 상태 발행
   }
   function _cfToast(msg) {
     cardFlip.lastToast = msg;
@@ -16560,6 +16660,7 @@
     if (cardFlip.flipTimer) { clearTimeout(cardFlip.flipTimer); cardFlip.flipTimer = 0; }
     if (cardFlip.peekTimer) { clearTimeout(cardFlip.peekTimer); cardFlip.peekTimer = 0; }
     if (cardFlip.peekInt) { clearInterval(cardFlip.peekInt); cardFlip.peekInt = 0; }
+    try { publishMinigameLive(); } catch (e) {} // v435: 카드 라운드 종료(성공/실패) 상태 발행
     const banner = _cfEl("cardFlipBanner");
     if (won) {
       // v418: 🃏 카드 최단 클리어 기록 (로컬 + Firebase /cardflip_ranks · 최단 시간만 갱신)
@@ -16623,6 +16724,7 @@
       const elA = _cfCardElByIdx(iA);
       [elA, el].forEach(n => { if (n) n.classList.add("matched"); });
       updateCardFlipHUD();
+      try { publishMinigameLive(); } catch (e) {} // v435: 짝 맞춤 → 맞춘 갯수 갱신
       try { triggerJuice("success", el); } catch (e) {}
       try { sfxCatPurr(1.12); } catch (e) {}
       if (cardFlip.pairs >= CARD_FLIP_PAIRS) { _cfFinish(true); return true; }
@@ -16666,6 +16768,7 @@
     cardFlip.resolved = true;
     const scr = _cfEl("cardFlipScreen");
     if (scr) scr.classList.remove("open");
+    try { clearLivePresence(); } catch (e) {} // v435: 짝맞추기 닫기 → 실시간 플레이중 내역 정리
   }
   // 🐟 츄르 주기 — 길고양이 100% 확정 구조 (던전 길고양이 팝업)
   function catRescueChuru() {
@@ -17440,11 +17543,13 @@
       zb.pressedThisSweep = false; zbSetLocked(false); // v421: 레이스 시작 시 1왕복 1회 제한 리셋
       zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = 0;
       zbUpdateCatAnim(0);
+      try { publishMinigameLive(); } catch (e) {} // v435: 레이스 시작 상태 발행
     }, 1950));
     zb.cdTimers.push(setTimeout(() => {
       zbHideCountdown();
       if (zb.state === "racing" || zb.state === "finished") zbSetRef(false);
     }, 2900));
+    try { publishMinigameLive(); } catch (e) {} // v435: 제로백 준비/카운트다운 상태 발행
     return true;
   }
   function zbHandleClear(timeMs, catId) {
@@ -17487,6 +17592,7 @@
     zb.elapsedMs = zb.finishMs;
     zb.state = "finished";
     zbUpdateCatAnim(0);
+    try { publishMinigameLive(); } catch (e) {} // v435: 완주 상태 발행
     zbHandleClear(zb.finishMs, zb.catId);
     zbSfx("finish");
     zbBurstConfetti(now);
@@ -17533,6 +17639,7 @@
       zb.needlePos = st.pos; zb.needleDir = st.dir;
       if (st.bounced) { zb.pressedThisSweep = false; zbSetLocked(false); } // v421: 바늘이 0 또는 1에서 꺾이는 순간 다음 1회 탭 재충전
       if (Math.abs(zb.speed - zb.lastAnimSpeed) >= 0.4) { zb.lastAnimSpeed = zb.speed; zbUpdateCatAnim(zb.speed); }
+      if (!zb._liveAt || t - zb._liveAt >= 1500) { zb._liveAt = t; try { publishMinigameLive(); } catch (e) {} } // v435: 주행 중 1.5초마다 속도 갱신
       if (zb.speed >= ZB_MAX_SPEED) zbFinishRun(t);
     }
     zbRenderLed(t);
@@ -17572,6 +17679,7 @@
     zb.lastFrameAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     if (!zb.raf) zb.raf = requestAnimationFrame(zbLoop);
     try { sfxUiOpen(); } catch (e) {}
+    try { publishMinigameLive(); } catch (e) {} // v435: 제로백 열기 → 실시간 플레이중 등록
     return true;
   }
   function closeZeroback(silent) {
@@ -17582,6 +17690,7 @@
     zb.state = "closed";
     const scr = zbEl("zerobackScreen"); if (scr) scr.classList.remove("open");
     zbClearFx();
+    try { clearLivePresence(); } catch (e) {} // v435: 제로백 닫기 → 실시간 플레이중 내역 정리
     if (!silent) { try { sfxUiClose(); } catch (e) {} }
     return true;
   }
