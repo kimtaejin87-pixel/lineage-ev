@@ -6523,6 +6523,9 @@
 
   function finishGame(isClear) {
     mode = "result";
+    // v406: ⏩ 속도 버튼은 플레이 중에만 표시 — 결과 화면(클리어 포함) 위로 떠 있지 않게 숨김
+    const _spEndBtn = document.getElementById("speedBtn");
+    if (_spEndBtn) _spEndBtn.style.display = "none";
     if (isClear) sfx.clear(); else sfx.hurt();
     sendRunLog(isClear);
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
@@ -8223,6 +8226,7 @@
     selectedChuru = null; // v405: 자녀 츄르 선택 초기화
     document.getElementById("resultScreen").classList.remove("open");
     document.getElementById("resultScreen").classList.remove("kids-result-lose", "kids-result-clear"); // v406: 자녀 결과 배경 원복
+    document.getElementById("speedBtn").style.display = "none"; // v406: 타이틀 위로 속도 버튼이 남지 않게
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
     document.getElementById("specBar").classList.remove("show");
@@ -8255,6 +8259,7 @@
     runMode = "normal"; // v402: 일시정지 → 타이틀 복귀 시 일반 모드로 리셋
     selectedChuru = null; // v405: 자녀 츄르 선택 초기화
     document.getElementById("pauseScreen").classList.remove("open");
+    document.getElementById("speedBtn").style.display = "none"; // v406: 타이틀 위로 속도 버튼이 남지 않게
     document.getElementById("hud").style.display = "none";
     document.getElementById("fabStack").classList.remove("show");
     if (typeof refreshResumeBar === "function") refreshResumeBar();
