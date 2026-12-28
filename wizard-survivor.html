@@ -1771,7 +1771,7 @@
         <!-- v402: 🐾 자녀 모드 (고양이동산) — 관리자(요로시쿠) 전용 베타 · 그 외 플레이어에게는 완전 숨김 -->
         <button class="play-btn" id="kidsStartBtn" type="button" style="display:none;width:100%;max-width:none;font-size:15px;padding:10px 6px;background:linear-gradient(180deg,#f472b6,#db2777);border-color:#fce7f3;color:#fff7fb;text-shadow:0 1px 3px rgba(0,0,0,0.45);box-shadow:0 5px 0 #831843, 0 10px 24px rgba(0,0,0,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;">🐾 자녀 모드</button>
       </div>
-      <div id="rankRuleTxt" style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">랭크: 장비·스킬트리·가호·컬렉션 미적용</div>
+      <div id="rankRuleTxt" style="font-size:9.5px;color:#94a3b8;line-height:1.35;text-align:center;margin-top:-3px;">랭크: 장비·스킬·가호·컬렉 미적용 | 자녀: 골드 드랍 2배</div>
       <div id="titleQuickRow" style="display:flex;gap:4px;width:100%;margin-top:2px;">
         <button class="tree-open-btn equip-open-btn" id="openEquipBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🎒 장비</button>
         <button class="tree-open-btn" id="openTreeBtn" type="button" style="position:relative;flex:1 1 0;min-width:0;font-size:9.6px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-0.04em;">🌳 스킬트리</button>
@@ -2484,7 +2484,7 @@
     _setTxt("startBtn", T("일반 게임", "Normal Mode"));
     _setTxt("rankedStartBtn", T("랭크 게임", "Ranked Mode"));
     _setTxt("kidsStartBtn", T("🐾 자녀 모드", "🐾 Kids Mode"));
-    _setTxt("rankRuleTxt", T("랭크: 장비·스킬트리·가호·컬렉션 미적용", "Ranked: Gear · Skill Tree · Blessings · Collection disabled"));
+    _setTxt("rankRuleTxt", T("랭크: 장비·스킬·가호·컬렉 미적용 | 자녀: 골드 드랍 2배", "Ranked: No Meta | Kids: 2× Gold Drop"));
     _setTxt("openEquipBtn", T("🎒 장비", "🎒 Gear"));
     _setTxt("openTreeBtn", T("🌳 스킬트리", "🌳 Skill Tree"));
     _setTxt("openBlessBtn", T("🔮 가호", "🔮 Blessings"));
@@ -3019,7 +3019,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 412; // v412: 🐾 자녀 모드 2배 캐릭터·접촉 판정 2배·접촉 지속 피해(넉백·무적 제거)
+  const APP_VER = 413; // v413: 🏷️ 모드 안내 한 줄 문구 수정 (랭크 규칙 요약 + 자녀: 골드 드랍 2배)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   async function checkForceRefresh() {
     try {
