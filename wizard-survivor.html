@@ -3043,7 +3043,7 @@
     </div>
   </div>
 
-  <!-- v387: Gold Ticker Post Modal (10분 · 최대 20자 · 최대 5명) · v392: 90% 출시 할인 ~~100,000G~~ → 10,000G · v396: 상단 등록 폼 + 하단 2×2 광고 엽서 그리드 -->
+  <!-- v387: Gold Ticker Post Modal (10분 · 최대 20자 · 최대 5명) · v450: 정가 100,000G 단일 가격 (프로모션 종료) · v396: 상단 등록 폼 + 하단 2×2 광고 엽서 그리드 -->
   <div class="overlay" id="tickerPostModal" style="z-index:100;">
     <div class="title-card" style="position:relative;width:min(92vw,360px);max-height:92vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding:12px 12px 12px;box-sizing:border-box;">
       <button id="tickerPostCloseBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
@@ -3054,10 +3054,7 @@
         <span id="tickerPostSlots" style="color:#fbbf24;white-space:nowrap;">현재 이용중: -/5</span>
       </div>
       <div id="tickerPostPriceRow" style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:9px;border:1px solid rgba(245,189,79,0.55);background:linear-gradient(180deg,rgba(124,74,18,0.55),rgba(58,37,8,0.72));font-size:12px;font-weight:900;line-height:1.25;box-sizing:border-box;">
-        <span id="tickerPostOrigPrice" style="color:#94a3b8;text-decoration:line-through;font-size:11px;">100,000G</span>
-        <span style="color:#fbbf24;">→</span>
-        <span id="tickerPostNowPrice" style="color:#fde047;font-size:14px;">10,000G</span>
-        <span id="tickerPostDiscountBadge" style="display:inline-block;padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#ef4444,#b91c1c);border:1px solid #fca5a5;color:#fff;font-size:10px;font-weight:900;letter-spacing:0.02em;white-space:nowrap;">90% 할인</span>
+        <span id="tickerPostNowPrice" style="color:#fde047;font-size:14px;">100,000G</span>
       </div>
       <input id="tickerPostInput" type="text" maxlength="20" placeholder="전광판에 남길 문구 (최대 20자)" autocomplete="off" style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid #f5bd4f;background:#0f172a;color:#ffdc7d;font:inherit;font-size:12.5px;font-weight:800;box-sizing:border-box;" />
       <div id="tickerPostHintRow" style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:1px;font-size:9.5px;color:#b8ad96;line-height:1.3;">
@@ -3066,7 +3063,7 @@
         <span id="tickerPostCount" style="color:#f5bd4f;font-weight:800;white-space:nowrap;">0/20</span>
       </div>
       <div id="tickerPostMsg" style="min-height:14px;font-size:11px;font-weight:800;color:#fca5a5;text-align:center;line-height:1.35;"></div>
-      <button id="tickerPostSubmitBtn" type="button" style="width:100%;font:inherit;padding:10px 8px;border-radius:10px;border:1.5px solid #f5bd4f;background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">10분 / 10,000G (90% 할인중)</button>
+      <button id="tickerPostSubmitBtn" type="button" style="width:100%;font:inherit;padding:10px 8px;border-radius:10px;border:1.5px solid #f5bd4f;background:linear-gradient(180deg,#b45309,#78350f);color:#fff7ed;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">10분 / 100,000G</button>
       <!-- v418: 📢 확성기권(10분 무료 전광판 등록) — 제로백측정 완주 보상 티켓 1장 소모 · 골드 차감 없음 -->
       <button id="tickerShoutTicketBtn" type="button" style="width:100%;font:inherit;padding:9px 8px;border-radius:10px;border:1.5px solid #fcd34d;background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fef9c3;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">📢 확성기권 사용 (10분 무료) · 보유 0장</button>
       <!-- v396: 2×2 square sponsor postcard grid (4 slots · filled cards link out, empty slots are non-interactive text only) -->
@@ -4157,7 +4154,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 449; // v449: 🎊 2027 신년 감사 선물 1회 발송 (기존 전체 유저 + 2027-01-03 23:59:59 KST까지 신규/방문 유저) — 우편함 1통 (5·4·3주사위 각 1개 + 스킨권 10장)
+  const APP_VER = 450; // v450: 💸 전광판 할인 종료(정가 100,000G 복구) + 🔄 로그아웃·계정 전환 시 이전 계정 meta 완전 초기화 (계정 복사 버그 영구 수정)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -5119,7 +5116,12 @@
     const inp = document.getElementById("playerNameInput");
     const v = (inp ? inp.value : "").trim().slice(0, 10);
     if (v) {
-      try { localStorage.setItem(NICK_KEY, v); } catch (e) {}
+      // v450: 로그인 게이트가 열려 있는 동안에는 입력값을 로컬 캐시(NICK_KEY)로 다시 저장하지 않는다
+      //       (로그아웃 직후 렌더 루프의 getPlayerName() 호출이 삭제한 NICK_KEY를 되살리지 않게)
+      try {
+        const gate = document.getElementById("loginGateScreen");
+        if (!(gate && gate.classList && gate.classList.contains("open"))) localStorage.setItem(NICK_KEY, v);
+      } catch (e) {}
       return v;
     }
     try { return (localStorage.getItem(NICK_KEY) || "").trim().slice(0, 10); } catch (e) { return ""; }
@@ -6693,6 +6695,10 @@
   // === Permanent Gold / Skill Tree / Nickname+PIN Cloud Save ===
   const META_KEY = "ws_meta_v1";
   const PIN_KEY = "ws_player_pin_v1";
+  const META_OWNER_KEY = "ws_meta_owner_v1"; // v450: 클라우드 meta 소유 닉네임 (loadMetaFromCloud)
+  const ACTIVE_ACCOUNT_KEY = "ws_active_account_v1"; // v450: 현재 meta가 속한 계정 닉네임(소문자) — 계정 전환 감지용
+  let _accountEpoch = 0; // v450: resetMetaToDefault() 마다 +1 — 이전 계정의 지연 콜백 무효화
+  let _activeAccountNick = null; // v450: null = 미초기화 · "" = 계정 없음(로그아웃 상태)
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_SHELTERS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/shelters";
   const TREE_BRANCHES = [
@@ -6747,7 +6753,21 @@
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
-  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0, diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 }, localInbox: [], newYearGift2027Sent: false }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 1~5개 주사위 티켓) · v447: 1·2개 추가 · v448: localInbox(📬 게스트/로컬 우편함) · v449: newYearGift2027Sent(🎊 2027 신년 감사 선물 1회 발송 플래그)
+  // v450: 새 계정·로그아웃·계정 전환 시 사용하는 완전 초기 meta 기본값 (골드 0 · 스킨 0 · 기본 스킬트리/장비/고양이/가호 · 빈 우편함 · 주사위 0)
+  function createDefaultMeta() {
+    return {
+      gold: 0, nodes: {}, inv: {}, equipped: {},
+      skinTickets: 0, ownedSkins: {}, equippedSkins: {},
+      shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {},
+      puzzleCleared: {}, jigsawCleared: [],
+      blessLv: 0, blessFail: 0, blessJLv: 0, blessJFail: 0, blessILv: 0, blessIFail: 0, blessVLv: 0, blessVFail: 0,
+      cats: {}, catItems: {}, shelterLv: 1, churu: 0,
+      shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0,
+      diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 },
+      localInbox: [], newYearGift2027Sent: false,
+    };
+  }
+  var meta = createDefaultMeta(); // v450: 기본값 팩토리(단일 스키마) — v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 1~5개 주사위 티켓) · v447: 1·2개 추가 · v448: localInbox(📬 게스트/로컬 우편함) · v449: newYearGift2027Sent(🎊 2027 신년 감사 선물 1회 발송 플래그)
   // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
   let runMode = "normal"; // "normal" | "ranked" | "kids" (v402: 🐾 자녀 모드 = 고양이동산)
   let rankedRulesActive = false;
@@ -7205,6 +7225,7 @@
     if (!item) return Promise.resolve(null);
     const payload = { title: item.title, msg: item.msg, gold: item.gold, skinTickets: item.skinTickets, diceTickets: item.diceTickets, ts: item.ts || Date.now() };
     const owner = mailOwnerKey();
+    const epoch = _accountEpoch; // v450: 계정 전환(로그아웃) 전에 시작된 우편 전송의 실패 폴백이 새 계정 localInbox를 오염시키지 않게
     _mailSuppressToastUntil = Date.now() + 2500;
     if (owner === "local") {
       if (!Array.isArray(meta.localInbox)) meta.localInbox = [];
@@ -7234,6 +7255,7 @@
         return realId || tempId;
       })
       .catch(() => {
+        if (epoch !== _accountEpoch) return null; // v450: 계정 전환 후 도착한 이전 계정 우편의 실패 폴백은 버린다
         // 네트워크 실패 시 보상 유실 방지 — 로컬 우편함으로 보존
         if (_mailCache.owner === owner) _mailCache.items = _mailCache.items.filter(x => x.id !== tempId);
         if (!Array.isArray(meta.localInbox)) meta.localInbox = [];
@@ -7619,7 +7641,6 @@
       const res = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
       if (!res.ok) throw new Error("fetch");
       const data = await res.json();
-      const META_OWNER_KEY = "ws_meta_owner_v1";
       const prevOwner = (localStorage.getItem(META_OWNER_KEY) || "").trim();
       if (!data) {
         if (notify && !confirm(`[${nick}] 계정이 클라우드에 없어요.\n지금 폰에 있는 데이터로 새 계정을 만들까요?\n\n(취소하면 아무것도 저장되지 않아요)`)) {
@@ -7708,6 +7729,64 @@
       if (notify) openSynthPopup("연결 오류", `<span style="font-size:12px;font-weight:800;color:#fca5a5;">클라우드 연결에 실패했어요.<br/>(현재 기기 로컬 저장 사용 중)</span>`, "☁️ 불러오기");
       return false;
     }
+  }
+  // === v450: 로그아웃·계정 전환 시 이전 계정 meta 완전 초기화 (계정 복사 버그 영구 수정) ===
+  // - 이전 계정의 인메모리 meta · localStorage(ws_meta_v1 / owner / pin / nick / resume) · 예약된 저장 타이머 · 각종 캐시를 한 번에 비운다.
+  // - 절대 saveMetaLocal()/pushMetaToCloud() 를 부르지 않는다 (네트워크로 이전/새 기본값을 흘려보내지 않음).
+  function getActiveAccountNick() {
+    if (_activeAccountNick !== null) return _activeAccountNick;
+    try {
+      const raw = localStorage.getItem(ACTIVE_ACCOUNT_KEY);
+      if (raw !== null) { _activeAccountNick = String(raw).trim().toLowerCase(); return _activeAccountNick; }
+    } catch (e) {}
+    // v450 첫 실행(키 없음) 호환: 기존 클라우드 소유자 닉네임 → 저장된 닉네임 순으로 추정 (새로고침한 기존 유저의 로컬 meta 보호)
+    let guess = "";
+    try {
+      guess = String(localStorage.getItem(META_OWNER_KEY) || "").trim();
+      if (!guess) guess = String(localStorage.getItem(NICK_KEY) || "").trim();
+    } catch (e) {}
+    _activeAccountNick = guess.toLowerCase();
+    return _activeAccountNick;
+  }
+  function setActiveAccountNick(nick) {
+    _activeAccountNick = String(nick || "").trim().toLowerCase();
+    try { localStorage.setItem(ACTIVE_ACCOUNT_KEY, _activeAccountNick); } catch (e) {}
+  }
+  function resetMetaToDefault() {
+    _accountEpoch++;
+    // 1) 예약된 클라우드 저장/조회 타이머·캐시 취소 — 이전 계정 데이터가 새 계정으로 넘어가지 않게
+    try { if (_shelterSnapTimer) { clearTimeout(_shelterSnapTimer); _shelterSnapTimer = 0; } } catch (e) {}
+    try { _shelterSnapSeq++; } catch (e) {}
+    try { _lastShelterSnapSig = ""; _lastShelterSnapAt = 0; } catch (e) {}
+    try { if (_mailRetryTimer) { clearTimeout(_mailRetryTimer); _mailRetryTimer = 0; } } catch (e) {}
+    try { _mailCache = { owner: "", items: [], fetched: false }; } catch (e) {}
+    try { _mailPrevCount = null; _mailSuppressToastUntil = 0; } catch (e) {}
+    try { _lastColRankSig = ""; } catch (e) {}
+    try { _nickOwnershipCache.clear(); } catch (e) {}
+    try { _diceNoticeShownDate = ""; } catch (e) {} // 세션 내 일일 출석 알림 1회 제한도 새 계정 기준으로 초기화
+    // 2) 인메모리 meta → 완전 새 기본 객체 (이전 계정의 골드/스킨/고양이/장비/스킬트리/가호 참조 없음)
+    meta = createDefaultMeta();
+    // 3) 계정 없음 상태로 표시 (로그아웃 직후 — 다음 gateSubmit에서 계정 비교 가능)
+    _activeAccountNick = "";
+    try { localStorage.setItem(ACTIVE_ACCOUNT_KEY, ""); } catch (e) {}
+    // 4) UI만 새 기본값으로 동기화 (순수 렌더 · 네트워크 전송 없음)
+    try { syncMetaUI(); } catch (e) {}
+    try { updateShareRecordBtnLabel(); } catch (e) {}
+    try { if (typeof renderSkillTree === "function") renderSkillTree(); } catch (e) {}
+    try { if (typeof renderEquipModal === "function") renderEquipModal(); } catch (e) {}
+    try { updateMailboxBadge(); } catch (e) {}
+    try { if (typeof updateDiceFreeBadge === "function") updateDiceFreeBadge(); } catch (e) {}
+    try { if (typeof refreshChuruUI === "function") refreshChuruUI(); } catch (e) {}
+    // 5) 로컬 저장소의 이전 계정 데이터·캐시 제거 — UI 동기화(내부 getPlayerName 등)가 NICK_KEY를 다시 쓰므로 그 뒤에 삭제
+    try {
+      localStorage.removeItem(META_KEY);
+      localStorage.removeItem(META_OWNER_KEY);
+      localStorage.removeItem(PIN_KEY);
+      localStorage.removeItem(NICK_KEY);
+      localStorage.removeItem("ws_resume_v1"); // 이전 계정의 이어하기 저장
+    } catch (e) {}
+    try { const rb = document.getElementById("resumeBar"); if (rb) rb.style.display = "none"; } catch (e) {}
+    return meta;
   }
   function renderSkillTree() {
     syncMetaUI();
@@ -10279,6 +10358,14 @@
     }
     if (nickInp && nickInp.value !== nick) nickInp.value = nick;
     if (pinInp) pinInp.value = pin;
+    // v450: 이전 계정과 다른 닉네임(또는 Guest)으로 진입하면 — loadMetaFromCloud()/pushMetaToCloud() 전에
+    //       이전 계정 meta를 완전 초기화한다 (계정 복사 버그 영구 수정).
+    //       같은 닉네임으로 새로고침·재진입하는 기존 유저의 로컬 meta는 절대 지우지 않는다.
+    const nickKey = nick.toLowerCase();
+    const prevAccountNick = getActiveAccountNick();
+    if (prevAccountNick !== nickKey) {
+      resetMetaToDefault();
+    }
     try { localStorage.setItem(NICK_KEY, nick); } catch (e) {}
     setMsg("");
     try { hideNickOwnerNotice(); } catch (e) {}
@@ -10289,8 +10376,14 @@
     } catch (e) { ok = false; }
     if (gateBtn) gateBtn.disabled = false;
     if (!ok) return false; // PIN 불일치 · 계정 생성 취소 · 연결 오류 → 게이트에 머무름 (기존 팝업/확인 절차 유지)
+    setActiveAccountNick(nick); // v450: 이 로비의 주인 = 현재 meta 소유 계정
     enterLobbyFromGate();
     return true;
+  }
+  function logoutToGate() {
+    // v450: 로그아웃 — 이전 계정의 인메모리/로컬 meta·캐시·이어하기 상태를 전부 초기화한 뒤 게이트로 복귀
+    try { resetMetaToDefault(); } catch (e) {}
+    openLoginGate({ switchAccount: true });
   }
   function gateGuestStart() {
     // v435: 게스트로 바로 시작 — 입력칸을 Guest로 채우고 기존 gateSubmit() 경로 그대로 재사용
@@ -10313,7 +10406,7 @@
       if (el) el.addEventListener("keydown", (e) => { if (e && e.key === "Enter") { e.preventDefault(); gateSubmit(); } });
     });
     const changeBtn = document.getElementById("changeAccountBtn");
-    if (changeBtn) changeBtn.addEventListener("click", () => { openLoginGate({ switchAccount: true }); });
+    if (changeBtn) changeBtn.addEventListener("click", () => { logoutToGate(); });
     // v437: 구 #chatScreen 드로어 제거 — 플로팅 채팅(#lobbyChatFloat)은 #openChatBtn 토글로 직접 열고 닫힌다
   })();
   window.__ws426 = {
@@ -14621,10 +14714,9 @@
   const TICKER_AUDIT_URL = FB_TICKER_BASE + "/ticker_shout_logs.json";
   const TICKER_MARKET_URL = FB_TICKER_BASE + "/market/listings.json";
   const TICKER_ADS_URL = FB_TICKER_BASE + "/ads.json";
-  // v392: 출시 90% 할인 — 정가 100,000G는 취소선 앵커로만 표시, 실제 차감/환불/로그 cost는 10,000G
+  // v450: 전광판 정가 복구 — 실제 차감/환불/로그 cost 100,000G (v392 프로모션 종료 · 취소선/배지 제거)
   const TICKER_COST_ORIGINAL = 100000;
-  const TICKER_COST = 10000;
-  const TICKER_DISCOUNT_PCT = 90;
+  const TICKER_COST = 100000;
   const TICKER_DURATION_MS = 10 * 60 * 1000;
   const TICKER_MAX_LEN = 20;
   const TICKER_MAX_ACTIVE = 5;
@@ -15392,14 +15484,11 @@
     _tSetAria("tickerPostBtn", T("전광판 등록", "Post on ticker"));
     _tSetTxt("tickerPostTitle", T("📢 전광판 등록", "📢 Post on Ticker"));
     _tSetTxt("tickerPostGoldLbl", T("보유 골드", "Gold"));
-    // v392: ~~100,000G~~ → 10,000G + 90% 할인 배지 (KO/EN)
+    // v450: 정가 100,000G 단일 가격 표시 (KO/EN — 취소선·배지 없음)
     const nowPriceTxt = tickerComma(TICKER_COST) + "G";
-    const origPriceTxt = tickerComma(TICKER_COST_ORIGINAL) + "G";
-    _tSetTxt("tickerPostOrigPrice", origPriceTxt);
     _tSetTxt("tickerPostNowPrice", nowPriceTxt);
-    _tSetTxt("tickerPostDiscountBadge", T(`${TICKER_DISCOUNT_PCT}% 할인`, `${TICKER_DISCOUNT_PCT}% OFF`));
-    // v394: 버튼 문구 `10분 / 10,000G (90% 할인중)` · EN `10m / 10,000G (90% OFF)`
-    _tSetTxt("tickerPostSubmitBtn", T(`10분 / ${nowPriceTxt} (${TICKER_DISCOUNT_PCT}% 할인중)`, `10m / ${nowPriceTxt} (${TICKER_DISCOUNT_PCT}% OFF)`));
+    // v450: 버튼 문구 `10분 / 100,000G` · EN `10m / 100,000G`
+    _tSetTxt("tickerPostSubmitBtn", T(`10분 / ${nowPriceTxt}`, `10m / ${nowPriceTxt}`));
     _tSetPh("tickerPostInput", T("전광판에 남길 문구 (최대 20자)", "Message for the ticker (max 20)"));
     _tSetTxt("tickerPostHint", T("10분 동안 전광판에 표시 · 최대 20자", "Shows for 10 minutes · max 20 chars"));
     updateTickerSlotsUI();
@@ -15498,7 +15587,7 @@
         setTickerPostMsg(T(`전광판이 꽉 찼어요! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · 잠시 후 다시 시도해 주세요)`, `Ticker is full! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · Please try again later)`), true);
         return { ok: false, reason: "full", activeCount: activeCount };
       }
-      // 2) deduct TICKER_COST (v392: 10,000G · 90% 할인) locally & save
+      // 2) deduct TICKER_COST (v450: 정가 100,000G) locally & save
       const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 20) : "";
       const nickDisp = nick || "익명";
       const payload = { nick: nickDisp, text: text, ts: nowMs, expiresAt: nowMs + TICKER_DURATION_MS };
@@ -15634,7 +15723,7 @@
     });
   }
   window.__ws387 = {
-    TICKER_COST, TICKER_COST_ORIGINAL, TICKER_DISCOUNT_PCT, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
+    TICKER_COST, TICKER_COST_ORIGINAL, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
     TICKER_SPEED_PX_S, TICKER_GAP, TICKER_FONT, TICKER_PALETTE, TICKER_PREV_SLOTS, TICKER_AD_MAX, tickerPalette, tickerMeasureWidth, tickerEstimateWidth, tickerPassDurForWidth, tickerItemAtOffset, tickerRefreshCurW,
     TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
     tickerComma, tickerKindLabel, tickerShoutText, tickerInquiryText, tickerPromoText, tickerMarketText, isSafeAdUrl,
@@ -19835,6 +19924,46 @@
       gold: meta.gold,
       localInbox: Array.isArray(meta.localInbox) ? meta.localInbox.map(x => Object.assign({}, x)) : [],
       items: getMailList().map(x => ({ id: x.id, src: x._src, title: x.title, msg: x.msg, gold: x.gold, skinTickets: x.skinTickets, diceTickets: x.diceTickets, ts: x.ts })),
+    }),
+  };
+  // v450: 💸 전광판 정가 복구 + 🔄 로그아웃·계정 전환 초기화 검증 훅 (게임플레이 영향 없음)
+  window.__ws450 = {
+    resetMetaToDefault, createDefaultMeta, getActiveAccountNick, setActiveAccountNick, logoutToGate,
+    getState: () => ({
+      appVer: APP_VER,
+      activeAccountNick: getActiveAccountNick(),
+      meta: JSON.parse(JSON.stringify(meta)),
+      gold: meta.gold,
+      skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)),
+      ownedSkins: Object.assign({}, meta.ownedSkins || {}),
+      equippedSkins: Object.assign({}, meta.equippedSkins || {}),
+      equipped: Object.assign({}, meta.equipped || {}),
+      nodes: Object.assign({}, meta.nodes || {}),
+      inv: Object.assign({}, meta.inv || {}),
+      cats: Object.assign({}, meta.cats || {}),
+      catItems: Object.assign({}, meta.catItems || {}),
+      shelterLv: meta.shelterLv,
+      churu: meta.churu,
+      diceTickets: normDiceTickets(meta.diceTickets),
+      diceDate: meta.diceDate || "",
+      localInboxCount: Array.isArray(meta.localInbox) ? meta.localInbox.length : 0,
+      newYearGift2027Sent: meta.newYearGift2027Sent === true,
+      metaRaw: (() => { try { return localStorage.getItem(META_KEY); } catch (e) { return null; } })(),
+      metaOwner: (() => { try { return localStorage.getItem(META_OWNER_KEY); } catch (e) { return null; } })(),
+      pinRaw: (() => { try { return localStorage.getItem(PIN_KEY); } catch (e) { return null; } })(),
+      nickRaw: (() => { try { return localStorage.getItem(NICK_KEY); } catch (e) { return null; } })(),
+      activeRaw: (() => { try { return localStorage.getItem(ACTIVE_ACCOUNT_KEY); } catch (e) { return null; } })(),
+      resumeRaw: (() => { try { return localStorage.getItem("ws_resume_v1"); } catch (e) { return null; } })(),
+      mailCacheOwner: _mailCache.owner,
+      accountEpoch: _accountEpoch,
+      gateMsg: (document.getElementById("gateMsg") || {}).textContent || "",
+      lobbyNick: (document.getElementById("lobbyNick") || {}).textContent || "",
+      goldLabel: (document.getElementById("titleGoldAmt") || {}).textContent || "",
+      skinTicketLabel: (document.getElementById("titleSkinTicketAmt") || {}).textContent || "",
+      gateOpen: !!(document.getElementById("loginGateScreen") && document.getElementById("loginGateScreen").classList.contains("open")),
+      lobbyOpen: !!(document.getElementById("titleScreen") && document.getElementById("titleScreen").classList.contains("open")),
+      nickValue: (document.getElementById("playerNameInput") || {}).value || "",
+      pinValue: (document.getElementById("playerPinInput") || {}).value || "",
     }),
   };
   _bindLangToggle();
