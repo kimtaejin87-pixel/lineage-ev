@@ -3105,7 +3105,6 @@
             price: Math.floor(Number(v.price) || 0),
             fee: Math.floor(Number(v.fee) || 0),
             seller: String(v.seller || ""),
-            buyer: String(v.buyer || ""),
             ts: Number(v.ts) || 0,
             // v393: 완료 거래의 스킨 스킬 태그 표시용 (읽기 전용)
             cid: String(v.cid || ""),
@@ -3530,7 +3529,7 @@
           await fetch(`${FB_MARKET_BASE}/payouts/${safeSeller}/${pid}.json`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ amount: payout, fee, itemName: name, buyer: me, ts: nowTs }),
+            body: JSON.stringify({ amount: payout, fee, itemName: name, ts: nowTs }),
           });
         } catch (e) {}
       }
@@ -3539,7 +3538,7 @@
         await fetch(`${FB_MARKET_BASE}/logs/${logId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(Object.assign({ kind, itemId: kind === "ticket" ? "skin_ticket" : itemId, itemName: name, seller, buyer: me, price, fee, ts: nowTs }, kind === "skin" ? { cid: skInfo.cid, sid: skInfo.sid, skinKey: skInfo.skinKey } : (kind === "ticket" ? { qty: ticketQty } : {}))),
+          body: JSON.stringify(Object.assign({ kind, itemId: kind === "ticket" ? "skin_ticket" : itemId, itemName: name, seller, price, fee, ts: nowTs }, kind === "skin" ? { cid: skInfo.cid, sid: skInfo.sid, skinKey: skInfo.skinKey } : (kind === "ticket" ? { qty: ticketQty } : {}))),
         });
       } catch (e) {}
       try { triggerJuice("bigwin", document.getElementById("marketList")); } catch (e) {}
@@ -3680,7 +3679,7 @@
       const p = d[k];
       const amt = Math.max(0, Math.floor(Number(p.amount) || 0));
       return `<div style="display:flex;justify-content:space-between;gap:6px;font-size:10px;font-weight:800;color:#d1fae5;background:rgba(15,23,42,0.7);border:1px solid rgba(52,211,153,0.25);border-radius:7px;padding:4px 6px;">
-        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(String(p.itemName || "매물"))} <span style="color:#94a3b8;font-weight:700;">← ${escHtml(String(p.buyer || ""))}</span></span>
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(String(p.itemName || "매물"))}</span>
         <span style="flex:0 0 auto;color:#fde047;">+${amt.toLocaleString()}G</span>
       </div>`;
     }).join("");

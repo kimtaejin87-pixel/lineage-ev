@@ -758,7 +758,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 466; // v466: 🚑 엽서 퍼즐 핫픽스 — jigsaw.html이 본게임과 동일한 safeNickKey/hashPin 사용 · 클라우드 저장은 4필드(skinTickets·jigsawOrder·jigsawCleared·updatedAt)만 PATCH · jigsaw.html?v=22
+  const APP_VER = 467; // v467: 🔒 거래소 구매자 비공개 핫픽스 — 판매자 정산함에서 구매자 닉네임(← buyer) 미표시 · 신규 정산(/market/payouts)·거래완료 로그(/market/logs) 저장에 buyer 필드 제거 · 거래완료 로그 읽기에서도 buyer 미보관 · ws-social.js?v=467
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
