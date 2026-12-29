@@ -3608,7 +3608,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 441; // v441: 🚪 상단 계정 버튼 변경 → 로그아웃 (Logout)
+  const APP_VER = 442; // v442: 🔊 iOS 사파리 효과음 볼륨 수정(Web Audio GainNode)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -5595,7 +5595,7 @@
   const SFX_DEF = {
     whip:     { vol: 0.14, pool: 3, gap: 95 },
     pop:      { vol: 0.65, pool: 3, gap: 70 },
-    resist:   { vol: 0.32, pool: 2, gap: 85 },
+    resist:   { vol: 0.14, pool: 2, gap: 85 },
     miss:     { vol: 0.45, pool: 2, gap: 60 },
     block:    { vol: 0.55, pool: 2, gap: 60 },
     taliOk:   { vol: 0.60, pool: 2, gap: 50 },
@@ -5623,7 +5623,26 @@
     }
   }
   initSfxPools();
+  // v442: 🔊 iOS 사파리는 HTMLAudioElement.volume 을 무시(항상 1.0)하므로 Web Audio GainNode 경로로 정확한 볼륨 재생
+  const sfxBuffers = {};
+  const sfxBufLoading = {};
+  function loadSfxBuffer(name) {
+    if (!actx || sfxBuffers[name] || sfxBufLoading[name]) return;
+    if (!SFX_DEF[name]) return;
+    sfxBufLoading[name] = true;
+    const url = `assets/ws/sfx/${name}.wav?v=1`;
+    fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then((b) => actx.decodeAudioData(b))
+      .then((buf) => { sfxBuffers[name] = buf; sfxBufLoading[name] = false; })
+      .catch(() => { sfxBufLoading[name] = false; });
+  }
+  function preloadSfxBuffers() {
+    if (!actx) return;
+    for (const name of Object.keys(SFX_DEF)) loadSfxBuffer(name);
+  }
   function unlockSfxHtml() {
+    try { preloadSfxBuffers(); } catch (e) {}
     if (sfxUnlocked) return;
     sfxUnlocked = true;
     for (const [name, arr] of Object.entries(sfxPools)) {
@@ -5663,6 +5682,24 @@
     const now = performance.now();
     if (now - (lastSfx[name] || 0) < cfg.gap) return;
     lastSfx[name] = now;
+    // v442: 디코딩된 버퍼가 있으면 Web Audio GainNode 로 정확한 볼륨(cfg.vol) 재생
+    if (actx) {
+      const buf = sfxBuffers[name];
+      if (buf) {
+        try {
+          const src = actx.createBufferSource();
+          const g = actx.createGain();
+          src.buffer = buf;
+          g.gain.value = cfg.vol;
+          src.connect(g);
+          g.connect(actx.destination);
+          src.start(0);
+          return;
+        } catch (e) {}
+      } else {
+        loadSfxBuffer(name);
+      }
+    }
     const idx = sfxIdx[name] % pool.length;
     sfxIdx[name] = idx + 1;
     const a = pool[idx];
