@@ -2710,7 +2710,7 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10); // v405: kidsChuruCdr() — 자녀 모드 치즈 츄르만 0.65
+  const kingMaxCd = () => { const _palCdMul = (!isKidsModeActive() && isPaladinChar()) ? 2 : 1; return Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * _palCdMul * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10); }; // v479: 🛡️ 꿀밍 전용 '디바인 저지먼트' 쿨 ×2 (Lv.1 110초 → Lv.45 22초 · 기존 쿨감 배수 유지 · 마법사 3캐릭·집사 모드 무변경 · v405 kidsChuruCdr() 자녀 모드 치즈 츄르만 0.65)
   const fmtCd = v => (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, "");
   const sigMaxCd  = () => Math.round((curChar().id === "lib" || curChar().id === "kwon" ? 50 : 100) * bootCdr() * eqCdr() * skinCdr());
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
