@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=382";
+  const MAIN_URL = "./wizard-survivor.html?v=466";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -232,11 +232,21 @@
     }
     return m;
   }
+  // v466: 본게임 ws-core.js의 safeNickKey와 100% 동일 (대문자 hex + 앞 밑줄 · 소문자 변환 · 최대 48자) — /saves/{key} 키 불일치(유령 키) 수정
   function safeNickKey(nick) {
+    return encodeURIComponent(nick.trim().toLowerCase()).replace(/%/g, "_").replace(/[.#$[\]/]/g, "_").slice(0, 48);
+  }
+  // v466: /puzzle_ranks 키는 기존 형식(소문자 hex · 앞 밑줄 없음) 그대로 유지 — 기존 유저 랭킹 중복 방지 (랭킹 표시는 Object.values로 읽어 키 형식 무관)
+  function legacyPuzzleRankKey(nick) {
     return Array.from(new TextEncoder().encode(nick)).map(b => b.toString(16).padStart(2, "0")).join("_").slice(0, 60);
   }
-  function hashPin(nick, pin) {
-    const raw = `ws:${nick.trim().toLowerCase()}:${pin}`;
+  // v466: 본게임 ws-lobby.js의 hashPin과 100% 동일 (ws_pin_v1: + SHA-256 앞 32자) — 기존 잘못된 PIN 해시 때문에 클라우드 저장 가드가 항상 실패하던 문제 수정
+  async function hashPin(nick, pin) {
+    const raw = `ws_pin_v1:${nick.trim().toLowerCase()}:${pin}`;
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+    }
     let h = 2166136261;
     for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(16);
@@ -256,7 +266,7 @@
     const nick = (localStorage.getItem(NICK_KEY) || "").trim() || "익명";
     // 1) Push global Puzzle Rank (cleared count DESC, last clear time ASC)
     try {
-      const key = safeNickKey(nick);
+      const key = legacyPuzzleRankKey(nick);
       const count = Array.isArray(m.jigsawCleared) ? m.jigsawCleared.length : 0;
       await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks/${key}.json`, {
         method: "PUT",
@@ -270,31 +280,24 @@
       });
     } catch (e) {}
     // 2) Also push updated skinTickets & jigsawCleared to cloud save if PIN exists
+    // v466: 전체 PUT(옛 스키마 덮어쓰기 → diceTickets·bless*·cats·churu 등 신규 필드 전부 소실)을 금지하고,
+    //       퍼즐이 실제로 바꾸는 4개 필드만 PATCH로 전송한다. 저장본이 없거나 PIN 해시가 다르면 절대 쓰지 않는다.
     try {
       const pin = (localStorage.getItem(PIN_KEY) || "").trim();
       if (!nick || nick === "익명" || pin.length !== 4) return;
       const key = safeNickKey(nick);
-      const pinHash = hashPin(nick, pin);
+      const pinHash = await hashPin(nick, pin);
       const curRes = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
-      if (curRes.ok) {
-        const cur = await curRes.json();
-        if (cur && cur.pinHash && cur.pinHash !== pinHash) return;
-      }
+      if (!curRes.ok) return;
+      const cur = await curRes.json();
+      if (!cur || cur.pinHash !== pinHash) return;
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
-        method: "PUT",
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nick, pinHash,
-          gold: Math.max(0, Math.floor(Number(m.gold) || 0)),
-          nodes: m.nodes || {},
-          inv: m.inv || {},
-          equipped: m.equipped || {},
           skinTickets: Math.max(0, Math.floor(Number(m.skinTickets) || 0)),
-          ownedSkins: m.ownedSkins || {},
-          equippedSkins: m.equippedSkins || {},
           jigsawOrder: m.jigsawOrder,
           jigsawCleared: m.jigsawCleared,
-          ...(m.godHp ? { godHp: true } : {}),
           updatedAt: Date.now(),
         }),
       });
@@ -315,7 +318,7 @@
     if (nxt > STAGES.length) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=21&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=22&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
