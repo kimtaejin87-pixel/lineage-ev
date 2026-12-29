@@ -359,7 +359,7 @@
       { id: "hanbok",  name: "갓 선비 도포",  price: 10, idle: "wizHanbokIdle",  cast: "wizHanbokCast",  img: "./assets/ws/wiz_hanbok_idle.png?v=360" },
       { id: "swim",    name: "블랙 수영복",   price: 15, idle: "wizSwimIdle",   cast: "wizSwimCast",   img: "./assets/ws/wiz_swim_idle.png?v=1" },
       { id: "catbutler", name: "고양이 집사", price: 15, idle: "wizCatbutlerIdle", cast: "wizCatbutlerCast", img: "./assets/ws/wiz_catbutler_idle.png?v=371" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, idle: "wizQuokkaIdle", cast: "wizQuokkaCast", img: "./assets/ws/wiz_quokka_idle.png?v=468" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "wizQuokkaIdle", cast: "wizQuokkaCast", img: "./assets/ws/wiz_quokka_idle.png?v=468" },
     ],
     kwon: [
       { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=3" },
@@ -370,7 +370,7 @@
       { id: "hanbok",  name: "궁중 아씨 한복", price: 10, idle: "kwonHanbokIdle", cast: "kwonHanbokCast", img: "./assets/ws/kwon_hanbok_idle.png?v=360" },
       { id: "swim",    name: "버건디 수영복", price: 15, idle: "kwonSwimIdle",  cast: "kwonSwimCast",   img: "./assets/ws/kwon_swim_idle.png?v=1" },
       { id: "catbutler", name: "고양이 집사", price: 15, idle: "kwonCatbutlerIdle", cast: "kwonCatbutlerCast", img: "./assets/ws/kwon_catbutler_idle.png?v=371" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -381,7 +381,7 @@
       { id: "hanbok",  name: "색동 한복",     price: 10, idle: "aeHanbokIdle",  cast: "aeHanbokCast",  img: "./assets/ws/ae_hanbok_idle.png?v=362" },
       { id: "swim",    name: "오리튜브 바캉스", price: 15, idle: "aeSwimIdle",  cast: "aeSwimCast",   img: "./assets/ws/ae_swim_idle.png?v=1" },
       { id: "catbutler", name: "고양이 집사", price: 15, idle: "aeCatbutlerIdle", cast: "aeCatbutlerCast", img: "./assets/ws/ae_catbutler_idle.png?v=371" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, idle: "aeQuokkaIdle", cast: "aeQuokkaCast", img: "./assets/ws/ae_quokka_idle.png?v=468" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "aeQuokkaIdle", cast: "aeQuokkaCast", img: "./assets/ws/ae_quokka_idle.png?v=468" },
     ],
   };
   let selectedCharId = "lib";
@@ -456,11 +456,20 @@
     }
     const grid = document.getElementById("skinGrid");
     if (!grid) return;
+    const collabGrid = document.getElementById("skinCollabGrid");
+    const gridRoots = collabGrid ? [grid, collabGrid] : [grid];
+    const qsa = (sel) => { const out = []; gridRoots.forEach(r => r.querySelectorAll(sel).forEach(x => out.push(x))); return out; };
     const eqId = getEquippedSkinId(c.id);
-    // v335: 4×5 (20-slot) at-a-glance skin grid — all skins + '출시 예정' placeholders, no scrolling
-    const SKIN_SLOT_TOTAL = 20;
-    const list = (SKINS[c.id] || []).slice().sort((a, b) => (a.price || 0) - (b.price || 0));
-    const cardsHtml = list.map(s => {
+    // v469: ✨ 기간한정 콜라보 스킨 하단 4칸 분리 — 상단 4×4(16칸) 상시 스킨 + 구분선/라벨 + 하단 4×1(4칸) 콜라보
+    //       SKINS 항목의 collab: true 플래그로만 분리 렌더 (구매·착용·엽서·컬렉션·쿨감·거래소 데이터/동작은 v468과 동일)
+    const SKIN_SLOT_TOTAL = 16;        // 상단 상시 스킨 4×4
+    const SKIN_COLLAB_SLOT_TOTAL = 4;  // 하단 콜라보 4×1
+    const allList = (SKINS[c.id] || []).slice().sort((a, b) => (a.price || 0) - (b.price || 0));
+    const list = allList.filter(s => !s.collab);
+    const collabList = allList.filter(s => !!s.collab);
+    const collabLbl = document.getElementById("skinCollabLabel");
+    if (collabLbl) collabLbl.textContent = T("✨ 기간한정 콜라보 스킨 · ~1/9까지", "✨ Limited Collab Skins · Until Jan 9");
+    const skinCardHtml = (s) => {
       const owned = isSkinOwned(c.id, s.id);
       const active = owned && eqId === s.id;
       // v350: 중복 보유 시 ×N 배지
@@ -485,10 +494,15 @@
       const postcardBtnHtml = (owned && hasPostcard)
         ? `<button type="button" data-skin-postcard="${s.id}" aria-label="엽서 보기" title="엽서 보기" style="position:absolute;top:-2px;right:-2px;width:21px;height:21px;padding:0;border-radius:6px;border:1px solid rgba(226,185,111,0.6);background:rgba(19,27,44,0.96);color:#e2b96f;font-size:10.5px;font-weight:900;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;">🖼️</button>`
         : "";
+      // v469: 콜라보 스킨은 은은한 골드/하늘빛 테두리·배경 강조 (상시 스킨 마크업은 v468 그대로)
+      const isCollab = !!s.collab;
+      const cardBorder = isCollab ? (active ? "#fde68a" : "rgba(125,211,252,0.62)") : (active ? "#e2b96f" : "rgba(226,185,111,0.32)");
+      const cardBg = isCollab ? "linear-gradient(180deg,#20305a,#111c36)" : "linear-gradient(180deg,#1b263b,#111929)";
+      const cardNameColor = isCollab ? "#fef3c7" : "#f8f3e6";
       return `
-        <div style="position:relative;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:10px;">
+        <div class="skin-card${isCollab ? " skin-card-collab" : ""}"${isCollab ? ' data-skin-collab="1"' : ""} style="position:relative;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;background:${cardBg};border:1.5px solid ${cardBorder};border-radius:10px;">
           ${dupBadge}
-          <div title="${s.name}" style="max-width:100%;font-size:9.5px;font-weight:900;color:#f8f3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;letter-spacing:-0.02em;">${s.name}</div>
+          <div title="${s.name}" style="max-width:100%;font-size:9.5px;font-weight:900;color:${cardNameColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;letter-spacing:-0.02em;">${s.name}</div>
           <div style="position:relative;width:100%;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;">
             ${previewHtml}
             ${postcardBtnHtml}
@@ -496,18 +510,30 @@
           ${btnHtml}
         </div>
       `;
-    }).join("");
+    };
+    const cardsHtml = list.map(skinCardHtml).join("");
+    const collabCardsHtml = collabList.map(skinCardHtml).join("");
     const placeholdersHtml = Array.from({ length: Math.max(0, SKIN_SLOT_TOTAL - list.length) }, () => `
         <div data-skin-soon="1" style="min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;border:1.5px dashed rgba(100,116,139,0.45);border-radius:10px;background:repeating-linear-gradient(135deg,rgba(15,23,42,0.86) 0 5px,rgba(11,17,30,0.92) 5px 10px);cursor:pointer;">
           <div style="font-size:19px;font-weight:900;color:#475569;line-height:1;text-shadow:0 1px 0 #0b1220;">🔒</div>
           <div style="font-size:9px;font-weight:800;color:#64748b;white-space:nowrap;letter-spacing:-0.02em;line-height:1.15;">출시 예정</div>
         </div>
     `).join("");
+    // v469: 하단 콜라보 잠금 칸 — 은은한 골드/하늘빛 점선 테두리 · 🔒 + 콜라보 + 출시 예정
+    const collabPlaceholdersHtml = Array.from({ length: Math.max(0, SKIN_COLLAB_SLOT_TOTAL - collabList.length) }, () => `
+        <div data-skin-soon="1" data-skin-collab-soon="1" class="skin-card-collab-soon" style="min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;box-sizing:border-box;overflow:hidden;border:1.5px dashed rgba(125,211,252,0.42);border-radius:10px;background:repeating-linear-gradient(135deg,rgba(18,30,56,0.88) 0 5px,rgba(11,19,38,0.94) 5px 10px);cursor:pointer;">
+          <div style="font-size:18px;font-weight:900;color:#64748b;line-height:1;text-shadow:0 1px 0 #0b1220;">🔒</div>
+          <div style="font-size:8.5px;font-weight:900;color:#7dd3fc;white-space:nowrap;letter-spacing:-0.01em;line-height:1.1;">콜라보</div>
+          <div style="font-size:9px;font-weight:800;color:#94a3b8;white-space:nowrap;letter-spacing:-0.02em;line-height:1.1;">출시 예정</div>
+        </div>
+    `).join("");
     grid.innerHTML = cardsHtml + placeholdersHtml;
-    grid.querySelectorAll("[data-skin-soon]").forEach(el => {
-      el.addEventListener("click", () => showToast("🔒 출시 예정인 스킨이에요!"));
+    if (collabGrid) collabGrid.innerHTML = collabCardsHtml + collabPlaceholdersHtml;
+    else grid.innerHTML += collabCardsHtml + collabPlaceholdersHtml;
+    qsa("[data-skin-soon]").forEach(el => {
+      el.addEventListener("click", () => showToast(el.hasAttribute("data-skin-collab-soon") ? T("🔒 콜라보 스킨 출시 예정이에요!", "🔒 Collab skin coming soon!") : "🔒 출시 예정인 스킨이에요!"));
     });
-    grid.querySelectorAll("[data-skin-postcard]").forEach(b => {
+    qsa("[data-skin-postcard]").forEach(b => {
       b.addEventListener("click", () => {
         const sid = b.dataset.skinPostcard;
         if (!isSkinOwned(c.id, sid)) return;
@@ -521,7 +547,7 @@
         if (scr) scr.classList.add("open");
       });
     });
-    grid.querySelectorAll("[data-skin-equip]").forEach(b => {
+    qsa("[data-skin-equip]").forEach(b => {
       b.addEventListener("click", () => {
         if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {};
         meta.equippedSkins[c.id] = b.dataset.skinEquip;
@@ -532,7 +558,7 @@
         showToast("스킨을 착용했어요!");
       });
     });
-    grid.querySelectorAll("[data-skin-buy]").forEach(b => {
+    qsa("[data-skin-buy]").forEach(b => {
       b.addEventListener("click", () => {
         const sid = b.dataset.skinBuy;
         const sk = (SKINS[c.id] || []).find(x => x.id === sid);
@@ -772,7 +798,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 468; // v468: 🦫 막구 쿼카 인형탈 스킨 3종 출시 — 20장 최상위 등급(스킨권 20장) · 스프라이트 idle/cast 6종 · 엽서 3종(스킨 상점 엽서 보기 전용 · 직소 퍼즐 24단계 미포함) · 유료 스킨 24종(0/24)
+  const APP_VER = 469; // v469: ✨ 기간한정 콜라보 스킨 하단 4칸 분리 — 스킨 상점 상단 4×4(16칸) 상시 스킨 + 구분선/라벨(✨ 기간한정 콜라보 스킨 · ~1/9까지) + 하단 4×1(4칸) 콜라보(막구 쿼카 인형탈 + 콜라보 출시 예정 3칸) · SKINS quokka collab:true 플래그 분리 렌더 · 구매·착용·엽서·컬렉션(0/24)·쿨감(0.976)·거래소(20장)·jigsaw 미수정
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)

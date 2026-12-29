@@ -2825,3 +2825,22 @@
   #mailboxModal .mail-btn-gold:disabled, #mailboxModal .mail-btn-off { opacity: 0.45; filter: saturate(0.55); cursor: default; }
   #mailboxModal .mail-btn-ghost { flex: 0 0 34%; border: 1.5px solid rgba(148,163,184,0.55); background: rgba(15,23,42,0.92); color: #e2e8f0; }
   #mailboxModal .mail-btn-ghost:active { transform: translateY(1px); }
+
+  /* === v469: ✨ 기간한정 콜라보 스킨 구역 (스킨 상점 하단 4×1) — 네이비/골드 톤 + 은은한 골드·스카이 강조 === */
+  #skinScreen .skin-collab-divider { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; box-sizing: border-box; padding: 1px 2px; }
+  #skinScreen .skin-collab-divider .scd-line { flex: 1 1 auto; height: 1px; min-width: 10px; border-radius: 1px; }
+  #skinScreen .skin-collab-divider .scd-line-l { background: linear-gradient(90deg, rgba(125,211,252,0), rgba(125,211,252,0.5) 45%, rgba(226,185,111,0.8)); }
+  #skinScreen .skin-collab-divider .scd-line-r { background: linear-gradient(90deg, rgba(226,185,111,0.8), rgba(125,211,252,0.5) 55%, rgba(125,211,252,0)); }
+  #skinScreen .skin-collab-divider .scd-label {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid rgba(226,185,111,0.55); background: linear-gradient(180deg, rgba(23,38,70,0.96), rgba(12,20,40,0.96));
+    color: #fde68a; font-size: 9.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.35; white-space: nowrap;
+    text-shadow: 0 1px 0 #0b1220; box-shadow: 0 0 8px rgba(125,211,252,0.28), inset 0 1px 0 rgba(254,243,199,0.18);
+  }
+  #skinScreen .skin-card-collab { animation: skinCollabGlow 2.4s ease-in-out infinite; }
+  #skinScreen .skin-card-collab:active { transform: scale(0.97); }
+  #skinScreen .skin-card-collab-soon { box-shadow: inset 0 0 10px rgba(125,211,252,0.08); }
+  @keyframes skinCollabGlow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(226,185,111,0.30), 0 0 7px rgba(125,211,252,0.22); }
+    50% { box-shadow: 0 0 0 1px rgba(226,185,111,0.60), 0 0 13px rgba(125,211,252,0.44); }
+  }
