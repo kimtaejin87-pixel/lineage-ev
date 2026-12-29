@@ -2317,6 +2317,76 @@
     cursor: pointer; line-height: 1.2; box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -3px 0 rgba(140,84,8,0.4), 0 3px 0 #7a4a08;
   }
   #weeklyRewardInfoModal .wri-close:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a4a08; }
+  /* === v448: 📬 통합 우편함 (수동 받기 / 모두 받기) — 로비 상단바 버튼 + 모달 === */
+  #titleScreen .lobby-mail-chip { position: relative; padding: 4px 5px; border-color: rgba(125,211,252,0.5); color: #fde68a; }
+  /* v448: 📬 버튼이 추가돼도 360px 상단바가 한 줄로 깔끔하게 유지되도록 간격만 소폭 압축 */
+  #titleScreen .lobby-topbar { gap: 4px; }
+  #titleScreen .lobby-topbtns { gap: 4px; }
+  #titleScreen .lobby-user { gap: 4px; }
+  #titleScreen .lobby-chat-chip { padding: 4px 6px; }
+  #titleScreen #changeAccountBtn { padding: 4px 6px; }
+  #titleScreen #langToggle.lobby-lang button { padding: 3px 4px !important; }
+  #titleScreen .lobby-mail-chip .mail-btn-ico { display: block; font-size: 12px; line-height: 1; }
+  #mailboxBtn .mail-btn-badge {
+    display: none; position: absolute; top: -6px; right: -7px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 8px;
+    align-items: center; justify-content: center; box-sizing: border-box;
+    background: radial-gradient(circle at 35% 30%, #ff8a8a 0%, #ef4444 46%, #b91c1c 100%);
+    border: 1.5px solid #1a0a0a; color: #ffffff; font-size: 8.5px; font-weight: 900; line-height: 1; pointer-events: none;
+    box-shadow: 0 0 6px rgba(239,68,68,0.85);
+  }
+  #mailboxBtn.has-mail { border-color: #f87171; background: linear-gradient(180deg, #3b1a1a 0%, #1a0c0c 100%); animation: mailBtnPulse 1.1s ease-in-out infinite; }
+  #mailboxBtn.has-mail .mail-btn-badge { display: flex; animation: mailBadgePulse 0.8s ease-in-out infinite; }
+  @keyframes mailBtnPulse { 0%, 100% { box-shadow: 0 0 4px rgba(248,113,113,0.4); } 50% { box-shadow: 0 0 12px rgba(248,113,113,0.9); } }
+  @keyframes mailBadgePulse { 0%, 100% { transform: scale(0.9); } 50% { transform: scale(1.15); } }
+  #mailboxModal { background: rgba(4,8,18,0.86); z-index: 99; }
+  #mailboxModal .mail-card {
+    position: relative; box-sizing: border-box; width: min(93vw, 348px); max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px);
+    padding: 12px 12px 11px; display: flex; flex-direction: column; gap: 8px;
+    background: linear-gradient(180deg, #131f3b 0%, #0b1327 100%);
+    border: 1.5px solid #e2b96f; border-radius: 18px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.8), inset 0 1px 0 rgba(254,243,199,0.18), 0 0 0 1px rgba(251,191,36,0.14), 0 0 28px rgba(251,191,36,0.18);
+  }
+  #mailboxModal .mail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px; border-bottom: 1px solid rgba(251,191,36,0.26); flex: 0 0 auto; }
+  #mailboxModal .mail-head-l { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  #mailboxModal .mail-title { font-size: 17px; font-weight: 900; color: #fde68a; letter-spacing: 0.01em; line-height: 1.2; white-space: nowrap; }
+  #mailboxModal .mail-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: rgba(251,191,36,0.16); border: 1px solid rgba(251,191,36,0.5); color: #fde047; font-size: 11px; font-weight: 900; line-height: 1; box-sizing: border-box; }
+  #mailboxModal .mail-x {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.55); background: rgba(15,23,42,0.92); color: #cbd5e1;
+    font-family: inherit; font-size: 12px; font-weight: 900; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  #mailboxModal .mail-x:active { transform: scale(0.93); }
+  #mailboxModal .mail-list { display: flex; flex-direction: column; gap: 7px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 1px 2px 1px 0; flex: 1 1 auto; min-height: 92px; }
+  #mailboxModal .mail-empty { display: flex; align-items: center; justify-content: center; min-height: 92px; width: 100%; color: #94a3b8; font-size: 12.5px; font-weight: 800; text-align: center; padding: 16px 8px; box-sizing: border-box; }
+  #mailboxModal .mail-item {
+    display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 8px 9px; box-sizing: border-box; flex: 0 0 auto; text-align: left;
+    border: 1.5px solid #b8934e; border-radius: 12px; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%);
+    box-shadow: 0 3px 0 #080f20, inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  #mailboxModal .mail-item-ico { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1; box-sizing: border-box; border: 1px solid rgba(246,211,101,0.65); background: radial-gradient(circle at 50% 42%, rgba(253,224,71,0.26), rgba(11,18,36,0.72) 78%); }
+  #mailboxModal .mail-item-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  #mailboxModal .mail-item-title { font-size: 12.5px; font-weight: 900; color: #fef3c7; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+  #mailboxModal .mail-item-msg { font-size: 10.5px; font-weight: 700; color: #cbd5e1; line-height: 1.35; word-break: break-word; overflow-wrap: anywhere; }
+  #mailboxModal .mail-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  #mailboxModal .mail-chip { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 900; line-height: 1.3; white-space: nowrap; border: 1px solid rgba(251,191,36,0.45); background: rgba(15,23,42,0.85); color: #fde68a; }
+  #mailboxModal .mail-chip-gold { color: #fde047; }
+  #mailboxModal .mail-chip-ticket { color: #fbcfe8; border-color: rgba(244,114,182,0.5); }
+  #mailboxModal .mail-chip-dice { color: #bae6fd; border-color: rgba(56,189,248,0.5); }
+  #mailboxModal .mail-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+  #mailboxModal .mail-item-ts { font-size: 9.5px; font-weight: 800; color: #94a3b8; line-height: 1.2; white-space: nowrap; }
+  #mailboxModal .mail-claim-btn {
+    flex: 0 0 auto; padding: 6px 14px; border-radius: 9px; border: 2px solid #fff0ae; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 900; line-height: 1.15;
+    background: linear-gradient(180deg, #fef098 0%, #f6c44a 52%, #ca8a12 100%); color: #1a1204; box-sizing: border-box;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), 0 2px 0 #7a4a08;
+  }
+  #mailboxModal .mail-claim-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #7a4a08; }
+  #mailboxModal .mail-claim-btn:disabled { opacity: 0.5; cursor: default; }
+  #mailboxModal .mail-foot { display: flex; gap: 7px; flex: 0 0 auto; }
+  #mailboxModal .mail-btn { flex: 1 1 0; padding: 11px 8px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer; line-height: 1.2; box-sizing: border-box; }
+  #mailboxModal .mail-btn-gold { border: 2px solid #fff0ae; background: linear-gradient(180deg, #fef098 0%, #f6c44a 52%, #ca8a12 100%); color: #1a1204; box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -3px 0 rgba(140,84,8,0.4), 0 3px 0 #7a4a08; }
+  #mailboxModal .mail-btn-gold:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a4a08; }
+  #mailboxModal .mail-btn-gold:disabled, #mailboxModal .mail-btn-off { opacity: 0.45; filter: saturate(0.55); cursor: default; }
+  #mailboxModal .mail-btn-ghost { flex: 0 0 34%; border: 1.5px solid rgba(148,163,184,0.55); background: rgba(15,23,42,0.92); color: #e2e8f0; }
+  #mailboxModal .mail-btn-ghost:active { transform: translateY(1px); }
 </style>
 </head>
 <body>
@@ -2524,6 +2594,7 @@
           <span class="lobby-tier" id="lobbyTier">아이언</span>
         </div>
         <div class="lobby-topbtns">
+          <button id="mailboxBtn" type="button" class="lobby-chip lobby-mail-chip" aria-label="우편함" title="우편함"><span class="mail-btn-ico" aria-hidden="true">📬</span><span id="mailboxBadge" class="mail-btn-badge" aria-hidden="true" style="display:none;"></span></button>
           <button id="openChatBtn" type="button" class="lobby-chip lobby-chat-chip" aria-label="전체채팅"><span aria-hidden="true">💬</span><span id="openChatTxt">채팅</span></button>
           <button id="changeAccountBtn" type="button" class="lobby-chip">로그아웃</button>
           <a href="https://www.youtube.com/@nonona0" id="titleYoutubeBtn" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" class="lobby-chip lobby-yt"><svg width="14" height="10" viewBox="0 0 24 17" aria-hidden="true" style="display:block;flex-shrink:0;"><rect width="24" height="17" rx="4" fill="#ff4d6d"/><path d="M9.6 12.1V4.9L15.8 8.5L9.6 12.1Z" fill="#FFFFFF"/></svg><span id="titleYoutubeTxt" style="display:none;">유튜브 채널</span></a>
@@ -2690,6 +2761,24 @@
       <div id="diceNoticeTitle" class="dice-notice-title">오늘 첫접속 3개주사위 1개 지급!</div>
       <div id="diceNoticeSub" class="dice-notice-sub">골드 옆 반짝이는 🎲 버튼을 눌러 굴려 보세요!</div>
       <button id="diceNoticeOkBtn" class="dice-main-btn" type="button">확인</button>
+    </div>
+  </div>
+
+  <!-- v448: 📬 통합 우편함 모달 (수동 받기 / 모두 받기 · 운영자 선물 · 일일 출석 · 주간 랭킹 · 공유 보상) -->
+  <div class="overlay" id="mailboxModal" style="z-index:99;">
+    <div class="mail-card" role="dialog" aria-modal="true" aria-labelledby="mailboxTitle">
+      <div class="mail-head">
+        <div class="mail-head-l">
+          <span id="mailboxTitle" class="mail-title">📬 우편함</span>
+          <span id="mailboxCount" class="mail-count">0</span>
+        </div>
+        <button id="mailboxCloseXBtn" type="button" class="mail-x" aria-label="닫기">✕</button>
+      </div>
+      <div id="mailboxList" class="mail-list"></div>
+      <div class="mail-foot">
+        <button id="mailboxClaimAllBtn" type="button" class="mail-btn mail-btn-gold" disabled>모두 받기</button>
+        <button id="mailboxCloseBtn" type="button" class="mail-btn mail-btn-ghost">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -3503,6 +3592,11 @@
     _setTxt("changeAccountBtn", T("로그아웃", "Logout"));
     _setTxt("openChatTxt", T("채팅", "Chat"));
     _setAriaLabel("openChatBtn", T("전체채팅", "Global Chat"));
+    _setAriaLabel("mailboxBtn", T("우편함", "Mailbox"));
+    _setTxt("mailboxTitle", T("📬 우편함", "📬 Mailbox"));
+    _setTxt("mailboxClaimAllBtn", T("모두 받기", "Claim All"));
+    _setTxt("mailboxCloseBtn", T("닫기", "Close"));
+    _setAriaLabel("mailboxCloseXBtn", T("닫기", "Close"));
     _setTxt("gateStartBtn", T("시작하기", "START"));
     _setTxt("gateGuestBtn", T("게스트로 바로 시작", "Play as Guest"));
     _setAriaLabel("gateLangKoBtn", T("한국어", "Korean"));
@@ -4063,7 +4157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 447; // v447: 🎲 황금 주사위 1·2개 추가(풀세트 1~5 · 1개 4만G / 2개 14만G) + 공유 보상 스킨권 5장 + 3주사위 1개 + 🎁 주간 랭킹 보상 안내 모달
+  const APP_VER = 448; // v448: 📬 통합 우편함 (수동 받기 / 모두 받기) — 운영자 선물 · 일일 출석 3주사위 · 주간 랭킹 보상 · 공유 보상 → 우편함으로 발송
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -4760,18 +4854,26 @@
     const st = getShareRewardState();
     if (st.rem <= 0) { updateShareRecordBtnLabel(); return false; }
     const nextCount = st.count + 1;
-    meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + SHARE_REWARD_TICKETS;
-    // v447: 공유 보상으로 3개 주사위 1개도 추가 지급 (일일 3회 제한·보유량 유지, 9999 상한)
-    meta.diceTickets = normDiceTickets(meta.diceTickets);
-    meta.diceTickets["3"] = Math.min(9999, meta.diceTickets["3"] + SHARE_REWARD_DICE);
+    // v448: 공유 보상은 직접 지급하지 않고 '📬 우편함'으로 발송 (수동 받기 · 하루 3회 상한 유지)
     meta.shareRewardDate = st.today;
     meta.shareRewardCount = nextCount;
     saveMetaLocal();
     if (typeof pushMetaToCloud === "function") pushMetaToCloud();
+    try {
+      mailboxEnqueue({
+        title: "공유 보상",
+        msg: `오늘의 공유 보상 (${nextCount}/${SHARE_REWARD_MAX})`,
+        gold: 0,
+        skinTickets: SHARE_REWARD_TICKETS,
+        diceTickets: { "3": SHARE_REWARD_DICE },
+        ts: Date.now(),
+      });
+    } catch (e) {}
+    try { updateMailboxBadge(); } catch (e) {}
     try { updateDiceFreeBadge(); } catch (e) {}
     try { updateDiceSelectUI(); } catch (e) {}
-    const msg = T(`✅ 스킨권 +${SHARE_REWARD_TICKETS}장 · 3주사위 +${SHARE_REWARD_DICE}개 지급! (오늘 ${nextCount}/${SHARE_REWARD_MAX})`, `✅ +${SHARE_REWARD_TICKETS} Skin Tickets · +${SHARE_REWARD_DICE} 3-dice! (${nextCount}/${SHARE_REWARD_MAX} today)`);
-    const btnMsg = T(`✅ 스킨권 +${SHARE_REWARD_TICKETS}장 · 3주사위 +${SHARE_REWARD_DICE}개 (${nextCount}/${SHARE_REWARD_MAX})`, `✅ +${SHARE_REWARD_TICKETS} tickets · +${SHARE_REWARD_DICE} 3-dice (${nextCount}/${SHARE_REWARD_MAX})`);
+    const msg = T(`📬 공유 보상(스킨권 ${SHARE_REWARD_TICKETS}장 + 3주사위 ${SHARE_REWARD_DICE}개)이 우편함에 도착했어요!`, `📬 Share reward (${SHARE_REWARD_TICKETS} Skin Tickets + ${SHARE_REWARD_DICE} 3-dice) is in your mailbox!`);
+    const btnMsg = T(`📬 우편함 도착 (${nextCount}/${SHARE_REWARD_MAX})`, `📬 In mailbox (${nextCount}/${SHARE_REWARD_MAX})`);
     showShareBtnTempLabel(btnMsg, 1800);
     if (typeof showToast === "function") showToast(msg);
     try { triggerJuice("success", btn || document.getElementById("shareRecordBtn")); } catch (e) {}
@@ -4980,8 +5082,17 @@
         const rw = weeklyDiceRewardForRank(idx + 1);
         if (!rw) continue;
         meta.claimedWeeklyRewards[claimKey] = true;
-        meta.diceTickets = normDiceTickets(meta.diceTickets);
-        meta.diceTickets[String(rw.face)] = Math.min(9999, meta.diceTickets[String(rw.face)] + rw.count);
+        // v448: 주간 랭킹 보상은 직접 지급하지 않고 '📬 우편함'으로 발송 (수동 받기)
+        try {
+          mailboxEnqueue({
+            title: "주간 랭킹 보상",
+            msg: `지난 주 ${b.label} 랭킹 ${idx + 1}위`,
+            gold: 0,
+            skinTickets: 0,
+            diceTickets: { [String(rw.face)]: rw.count },
+            ts: Date.now(),
+          });
+        } catch (e) {}
         granted.push({ label: b.label, labelEn: b.labelEn, rank: idx + 1, face: rw.face, count: rw.count });
       }
       if (granted.length) {
@@ -4989,13 +5100,8 @@
         if (typeof pushMetaToCloud === "function") pushMetaToCloud();
         if (typeof updateDiceFreeBadge === "function") updateDiceFreeBadge();
         if (typeof updateDiceSelectUI === "function") updateDiceSelectUI();
-        showToast(granted.map(g => T(`🏆 지난 주 ${g.label} ${g.rank}위 보상! 🎲 ${g.face}주사위 ${g.count}개 지급!`, `🏆 Last week ${g.labelEn} #${g.rank} reward! 🎲 +${g.count} ${g.face}-dice`)).join(" · "));
-        const detail = granted.map(g => `<div style="font-size:12.5px;font-weight:900;color:#fef08a;text-align:center;line-height:1.6;">🏆 ${T(`지난 주 ${g.label} 랭킹 ${g.rank}위`, `Last week ${g.labelEn} ranking #${g.rank}`)}<br/><span style="color:#fde047;">🎲 ${g.face}주사위 ${g.count}개 지급!</span></div>`).join("");
-        const heldTotal = (typeof diceTicketTotal === "function") ? diceTicketTotal() : 0;
-        try {
-          openSynthPopup(T("주간 랭킹 보상 지급 완료!", "Weekly ranking rewards granted!"), `${detail}<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px;">${T(`보유 주사위 ${heldTotal}개`, `Dice held: ${heldTotal}`)}</div>`, T("🏆 주간 랭킹 보상!", "🏆 Weekly ranking rewards!"));
-          triggerJuice("bigwin", document.getElementById("synthResScreen")?.querySelector(".res-card"));
-        } catch (e) {}
+        if (typeof updateMailboxBadge === "function") updateMailboxBadge();
+        showToast(granted.map(g => T(`📬 지난 주 ${g.label} ${g.rank}위 보상이 우편함에 도착했어요!`, `📬 Last week ${g.labelEn} #${g.rank} reward is in your mailbox!`)).join(" · "));
       }
     } catch (e) {} finally {
       _weeklyRewardChecking = false;
@@ -6641,7 +6747,7 @@
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
-  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0, diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 } }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 1~5개 주사위 티켓) · v447: 1·2개 추가
+  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0, diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 }, localInbox: [] }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 1~5개 주사위 티켓) · v447: 1·2개 추가 · v448: localInbox(📬 게스트/로컬 우편함)
   // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
   let runMode = "normal"; // "normal" | "ranked" | "kids" (v402: 🐾 자녀 모드 = 고양이동산)
   let rankedRulesActive = false;
@@ -6793,6 +6899,7 @@
           zerobackBestMs: Math.max(0, Math.round(Number(raw.zerobackBestMs) || 0)),
           diceDate: typeof raw.diceDate === "string" ? raw.diceDate : "", // v445: 🎲 무료 주사위 사용일(KST)
           diceTickets: normDiceTickets(raw.diceTickets), // v445: 🎲 보유 주사위 티켓(3·4·5개)
+          localInbox: normLocalInbox(raw.localInbox), // v448: 📬 로컬 우편함 (게스트/로컬 보존)
         };
       }
     } catch (e) {}
@@ -6890,60 +6997,433 @@
     })();
     return true;
   }
+  // ============================================================
+  // v448: 📬 통합 우편함 (수동 받기 / 모두 받기)
+  // - 운영자 선물(/mail/{key}) · 일일 출석 3주사위 · 주간 랭킹 보상 · 공유 보상 → 전부 우편함으로 발송
+  // - /mail 항목은 절대 자동 삭제/자동 지급하지 않는다. '받기'/'모두 받기' 클릭 시에만
+  //   DELETE HTTP 200 확인 후 보상 지급 → saveMetaLocal() → pushMetaToCloud()
+  // - PIN 계정: Firebase /mail/{safeNickKey(nick)}/{mailId}.json · 게스트: meta.localInbox
+  // - 하위 호환: 기존 운영자 선물 {skinTickets: 19, msg: "..."} / {gold: 50000000, msg: "..."} 그대로 표시
+  // ============================================================
+  const FB_MAIL_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/mail";
+  const MAIL_ICON_RULES = [
+    { re: /일일|출석/, ico: "🎲" },
+    { re: /주간|랭킹/, ico: "🏆" },
+    { re: /공유/, ico: "📤" },
+    { re: /운영자|선물/, ico: "🎁" },
+  ];
+  const MAIL_TITLE_EN = { "일일 출석 보상": "Daily Check-in Reward", "주간 랭킹 보상": "Weekly Ranking Reward", "공유 보상": "Share Reward", "운영자 선물": "Admin Gift" };
+  let _mailCache = { owner: "", items: [], fetched: false };
   let _mailChecking = false;
+  let _mailPostInFlight = 0;
+  let _mailPrevCount = null;
+  let _mailClaiming = false;
+  let _mailSeq = 0;
+  let _mailRetryTimer = 0;
+  let _mailSuppressToastUntil = 0;
+  const _mailSending = new Map();
+
+  function mailDiceCompact(obj) {
+    const out = {};
+    if (obj && typeof obj === "object") {
+      ["1", "2", "3", "4", "5"].forEach(k => {
+        const v = (obj[k] != null) ? obj[k] : obj[Number(k)];
+        const n = Math.max(0, Math.min(9999, Math.floor(Number(v) || 0)));
+        if (n > 0) out[k] = n;
+      });
+    }
+    return out;
+  }
+  function mailNormEntry(raw, id) {
+    if (!raw || typeof raw !== "object") return null;
+    const gold = Math.max(0, Math.floor(Number(raw.gold) || 0));
+    const skinTickets = Math.max(0, Math.floor(Number(raw.skinTickets) || 0));
+    const diceTickets = mailDiceCompact(raw.diceTickets);
+    const title = typeof raw.title === "string" ? raw.title.trim().slice(0, 60) : "";
+    const msg = typeof raw.msg === "string" ? raw.msg.trim().slice(0, 200) : "";
+    const ts = Math.max(0, Math.floor(Number(raw.ts) || 0));
+    const hasDice = Object.keys(diceTickets).length > 0;
+    if (gold <= 0 && skinTickets <= 0 && !hasDice && !msg && !title) return null;
+    return { id: String(id || ""), title, msg, gold, skinTickets, diceTickets, ts };
+  }
+  function normLocalInbox(arr) {
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    for (const raw of arr) {
+      if (!raw || typeof raw !== "object") continue;
+      const id = raw.id ? String(raw.id) : ("l" + out.length + "_" + Math.floor(Number(raw.ts) || 0));
+      const e = mailNormEntry(raw, id);
+      if (e && !out.some(x => x.id === e.id)) out.push(e);
+    }
+    return out.slice(0, 100);
+  }
+  function mailNickRaw() {
+    return (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+  }
+  function isCloudMailbox() {
+    const nick = mailNickRaw();
+    if (!nick || nick === "익명") return false;
+    const pin = (typeof getPlayerPin === "function") ? getPlayerPin() : "";
+    return pin.length === 4;
+  }
+  function mailOwnerKey() {
+    if (!isCloudMailbox()) return "local";
+    const nick = mailNickRaw();
+    return nick ? safeNickKey(nick) : "local";
+  }
+  function mailSortDesc(a, b) {
+    const d = (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0);
+    if (d !== 0) return d;
+    const ai = String(a && a.id), bi = String(b && b.id);
+    return ai < bi ? 1 : ai > bi ? -1 : 0;
+  }
+  function getMailList() {
+    const owner = mailOwnerKey();
+    const local = Array.isArray(meta.localInbox) ? meta.localInbox : [];
+    const localOut = local.map(x => Object.assign({}, x, { _src: "local" }));
+    if (owner === "local") return localOut.sort(mailSortDesc);
+    const cloud = (_mailCache.owner === owner) ? _mailCache.items.map(x => Object.assign({}, x, { _src: "cloud" })) : [];
+    const seen = new Set(cloud.map(x => String(x.id)));
+    return cloud.concat(localOut.filter(x => !seen.has(String(x.id)))).sort(mailSortDesc);
+  }
+  function mailSeqId() { return String(++_mailSeq).padStart(4, "0"); }
+  function isMailboxModalOpen() {
+    const m = document.getElementById("mailboxModal");
+    return !!(m && m.classList.contains("open"));
+  }
+  function mailBadgeText(n) { return n > 9 ? "9+" : String(n); }
+  function updateMailboxBadge() {
+    const list = getMailList();
+    const n = list.length;
+    const badge = document.getElementById("mailboxBadge");
+    if (badge) { badge.textContent = n > 0 ? mailBadgeText(n) : ""; badge.style.display = n > 0 ? "flex" : "none"; }
+    const btn = document.getElementById("mailboxBtn");
+    if (btn) {
+      btn.classList.toggle("has-mail", n > 0);
+      const label = n > 0 ? T(`우편함 — 안 받은 우편 ${n}개`, `Mailbox — ${n} unclaimed`) : T("우편함", "Mailbox");
+      btn.setAttribute("aria-label", label); btn.title = label;
+    }
+    const cnt = document.getElementById("mailboxCount");
+    if (cnt) cnt.textContent = String(n);
+    const allBtn = document.getElementById("mailboxClaimAllBtn");
+    if (allBtn) { allBtn.disabled = n <= 0 || _mailClaiming; allBtn.classList.toggle("mail-btn-off", n <= 0 || _mailClaiming); }
+    return n;
+  }
+  function mailIconForTitle(raw) {
+    const t = String(raw || "").trim();
+    if (!t) return "🎁";
+    const cp = t.codePointAt(0);
+    if (cp >= 0x1F000 || (cp >= 0x2600 && cp <= 0x27BF)) return String.fromCodePoint(cp);
+    for (const r of MAIL_ICON_RULES) if (r.re.test(t)) return r.ico;
+    return "🎁";
+  }
+  function mailTitleDisplay(m) {
+    const raw = String((m && m.title) || "").trim();
+    if (!raw) return { icon: "🎁", text: T("운영자 선물", "Admin Gift") };
+    let icon = "🎁", text = raw;
+    const cp = raw.codePointAt(0);
+    if (cp >= 0x1F000 || (cp >= 0x2600 && cp <= 0x27BF)) {
+      icon = String.fromCodePoint(cp);
+      text = raw.slice(icon.length).trim() || T("운영자 선물", "Admin Gift");
+    } else {
+      icon = mailIconForTitle(raw);
+      if (LANG === "en") text = MAIL_TITLE_EN[text] || text;
+    }
+    return { icon, text };
+  }
+  function mailMsgDisplay(msg) {
+    const m = String(msg || "").trim();
+    if (!m || LANG !== "en") return m;
+    if (m === "오늘 첫접속 3개주사위 1개 지급!") return "First visit today: 1× 3-Dice!";
+    const wk = m.match(/^지난 주 (.+) 랭킹 (\d+)위$/);
+    if (wk) {
+      const b = wk[1] === "일반" ? "Normal" : wk[1] === "랭크" ? "Ranked" : wk[1] === "집사" ? "Butler" : wk[1];
+      return `Last week ${b} ranking #${wk[2]}`;
+    }
+    const sh = m.match(/^오늘의 공유 보상 \((\d+)\/3\)$/);
+    if (sh) return `Today's share reward (${sh[1]}/3)`;
+    return m;
+  }
+  function mailChipsHtml(m) {
+    const chips = [];
+    if (m.gold > 0) chips.push(`<span class="mail-chip mail-chip-gold">+${Math.floor(m.gold).toLocaleString()}G</span>`);
+    if (m.skinTickets > 0) chips.push(`<span class="mail-chip mail-chip-ticket">${T("스킨권", "Skin Ticket")} +${m.skinTickets}${T("장", "")}</span>`);
+    ["1", "2", "3", "4", "5"].forEach(k => {
+      const q = (m.diceTickets && m.diceTickets[k]) || 0;
+      if (q > 0) chips.push(`<span class="mail-chip mail-chip-dice">${T(`${k}주사위`, `${k}-Dice`)} ×${q}</span>`);
+    });
+    return chips.join("");
+  }
+  function mailTsShort(ts) {
+    const t = Number(ts) || 0;
+    if (t <= 0) return "";
+    const d = new Date(t + 9 * 3600 * 1000);
+    if (isNaN(d.getTime())) return "";
+    const p2 = n => String(n).padStart(2, "0");
+    return `${p2(d.getUTCMonth() + 1)}.${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
+  }
+  function renderMailboxModal() {
+    const listEl = document.getElementById("mailboxList");
+    if (!listEl) return;
+    const list = getMailList();
+    const cnt = document.getElementById("mailboxCount");
+    if (cnt) cnt.textContent = String(list.length);
+    if (!list.length) {
+      listEl.innerHTML = `<div class="mail-empty">${T("받은 우편이 없어요", "No mail yet")}</div>`;
+    } else {
+      listEl.innerHTML = list.map(m => {
+        const td = mailTitleDisplay(m);
+        const msg = mailMsgDisplay(m.msg);
+        const chips = mailChipsHtml(m);
+        const ts = mailTsShort(m.ts);
+        return `<div class="mail-item" data-mail-id="${escHtml(m.id)}" data-mail-src="${escHtml(m._src)}">`
+          + `<div class="mail-item-ico" aria-hidden="true">${td.icon}</div>`
+          + `<div class="mail-item-body">`
+          + `<div class="mail-item-title">${escHtml(td.text)}</div>`
+          + (msg ? `<div class="mail-item-msg">${escHtml(msg)}</div>` : "")
+          + (chips ? `<div class="mail-chips">${chips}</div>` : "")
+          + `<div class="mail-item-foot"><span class="mail-item-ts">${escHtml(ts)}</span>`
+          + `<button type="button" class="mail-claim-btn" data-mail-claim="${escHtml(m.id)}"${_mailClaiming ? " disabled" : ""}>${T("받기", "Claim")}</button></div>`
+          + `</div></div>`;
+      }).join("");
+    }
+    updateMailboxBadge();
+  }
+  function openMailboxModal() {
+    const modal = document.getElementById("mailboxModal");
+    if (modal) modal.classList.add("open");
+    renderMailboxModal();
+    if (isCloudMailbox()) checkAdminMail();
+  }
+  function closeMailboxModal() {
+    const modal = document.getElementById("mailboxModal");
+    if (modal) modal.classList.remove("open");
+  }
+  function mailboxEnqueue(raw) {
+    const item = mailNormEntry(raw, "");
+    if (!item) return Promise.resolve(null);
+    const payload = { title: item.title, msg: item.msg, gold: item.gold, skinTickets: item.skinTickets, diceTickets: item.diceTickets, ts: item.ts || Date.now() };
+    const owner = mailOwnerKey();
+    _mailSuppressToastUntil = Date.now() + 2500;
+    if (owner === "local") {
+      if (!Array.isArray(meta.localInbox)) meta.localInbox = [];
+      const id = "l" + Date.now() + "_" + mailSeqId();
+      meta.localInbox.push(Object.assign({ id }, payload));
+      saveMetaLocal();
+      updateMailboxBadge();
+      if (isMailboxModalOpen()) renderMailboxModal();
+      return Promise.resolve(id);
+    }
+    if (_mailCache.owner !== owner) _mailCache = { owner, items: [], fetched: false };
+    const tempId = "_sending_" + Date.now() + "_" + mailSeqId();
+    _mailCache.items.unshift(Object.assign({ id: tempId }, payload));
+    if (_mailPrevCount !== null) _mailPrevCount = _mailCache.items.length;
+    updateMailboxBadge();
+    if (isMailboxModalOpen()) renderMailboxModal();
+    _mailPostInFlight++;
+    const p = fetch(`${FB_MAIL_BASE}/${owner}.json`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(res => { if (!res.ok) throw new Error("POST " + res.status); return res.json().catch(() => ({})); })
+      .then(data => {
+        const realId = (data && data.name) ? String(data.name).replace(/^\/+/, "") : null;
+        if (_mailCache.owner === owner) {
+          const it = _mailCache.items.find(x => x.id === tempId);
+          if (it) { it.id = realId || tempId; it._saved = true; }
+          else if (realId && !_mailCache.items.some(x => x.id === realId)) _mailCache.items.push(Object.assign({ id: realId, _saved: true }, payload));
+        }
+        return realId || tempId;
+      })
+      .catch(() => {
+        // 네트워크 실패 시 보상 유실 방지 — 로컬 우편함으로 보존
+        if (_mailCache.owner === owner) _mailCache.items = _mailCache.items.filter(x => x.id !== tempId);
+        if (!Array.isArray(meta.localInbox)) meta.localInbox = [];
+        const lid = "l" + Date.now() + "_" + mailSeqId();
+        meta.localInbox.push(Object.assign({ id: lid }, payload));
+        try { saveMetaLocal(); } catch (e) {}
+        return lid;
+      })
+      .finally(() => {
+        _mailPostInFlight = Math.max(0, _mailPostInFlight - 1);
+        _mailSending.delete(tempId);
+        updateMailboxBadge();
+        if (isMailboxModalOpen()) renderMailboxModal();
+      });
+    _mailSending.set(tempId, p);
+    return p;
+  }
+  function mailSumEmpty() { return { gold: 0, skinTickets: 0, dice: {} }; }
+  function mailAddRewards(sum, m) {
+    sum.gold += Math.max(0, Math.floor(Number(m.gold) || 0));
+    sum.skinTickets += Math.max(0, Math.floor(Number(m.skinTickets) || 0));
+    const d = mailDiceCompact(m.diceTickets);
+    Object.keys(d).forEach(k => { sum.dice[k] = (sum.dice[k] || 0) + d[k]; });
+  }
+  function mailFmtSummary(sum) {
+    const parts = [];
+    if (sum.gold > 0) parts.push(`+${Math.floor(sum.gold).toLocaleString()}G`);
+    if (sum.skinTickets > 0) parts.push(T(`스킨권 +${sum.skinTickets}장`, `Skin Tickets +${sum.skinTickets}`));
+    ["1", "2", "3", "4", "5"].forEach(k => {
+      const q = (sum.dice && sum.dice[k]) || 0;
+      if (q > 0) parts.push(T(`${k}주사위 +${q}개`, `${k}-Dice +${q}`));
+    });
+    return parts.join(" · ");
+  }
+  function mailCreditRewards(sum) {
+    if (!sum) return false;
+    const hasDice = Object.keys(sum.dice || {}).some(k => (sum.dice[k] || 0) > 0);
+    if (sum.gold <= 0 && sum.skinTickets <= 0 && !hasDice) return false;
+    if (sum.gold > 0) meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + sum.gold;
+    if (sum.skinTickets > 0) meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + sum.skinTickets;
+    if (hasDice) {
+      meta.diceTickets = normDiceTickets(meta.diceTickets);
+      Object.keys(sum.dice).forEach(k => { if (sum.dice[k] > 0) meta.diceTickets[k] = Math.min(9999, meta.diceTickets[k] + sum.dice[k]); });
+    }
+    saveMetaLocal();
+    if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e) {} }
+    try { syncMetaUI(); } catch (e) {}
+    try { updateDiceFreeBadge(); } catch (e) {}
+    try { updateDiceSelectUI(); } catch (e) {}
+    return true;
+  }
+  function _mailFailToast() {
+    if (typeof showToast === "function") showToast(T("⚠️ 우편 수령에 실패했어요. 다시 시도해 주세요.", "⚠️ Could not claim mail. Please try again."));
+  }
+  async function mailClaimOne(id) {
+    if (_mailClaiming) return false;
+    const owner = mailOwnerKey();
+    let cid = String(id || "");
+    let m = getMailList().find(x => String(x.id) === cid);
+    if (!m) return false;
+    _mailClaiming = true;
+    updateMailboxBadge(); if (isMailboxModalOpen()) renderMailboxModal();
+    try {
+      if (m._src === "cloud") {
+        if (cid.startsWith("_sending_")) {
+          const p = _mailSending.get(cid);
+          if (p) { const real = await p; if (real && !String(real).startsWith("_sending_")) cid = String(real); }
+          const again = getMailList().find(x => String(x.id) === cid);
+          if (!again || cid.startsWith("_sending_")) { _mailFailToast(); return false; }
+          m = again;
+        }
+        const res = await fetch(`${FB_MAIL_BASE}/${owner}/${encodeURIComponent(cid)}.json`, { method: "DELETE", cache: "no-store" });
+        if (!res.ok) { _mailFailToast(); return false; }
+        if (_mailCache.owner === owner) _mailCache.items = _mailCache.items.filter(x => String(x.id) !== cid);
+      } else {
+        if (Array.isArray(meta.localInbox)) meta.localInbox = meta.localInbox.filter(x => String(x.id) !== cid);
+      }
+      const sum = mailSumEmpty();
+      mailAddRewards(sum, m);
+      mailCreditRewards(sum);
+      const txt = mailFmtSummary(sum);
+      if (typeof showToast === "function") showToast(txt ? T(`✅ 받기 완료! ${txt}`, `✅ Claimed! ${txt}`) : T("✅ 우편을 받았어요!", "✅ Mail claimed!"));
+      return true;
+    } catch (e) {
+      _mailFailToast();
+      return false;
+    } finally {
+      _mailClaiming = false;
+      updateMailboxBadge();
+      if (isMailboxModalOpen()) renderMailboxModal();
+    }
+  }
+  async function mailClaimAll() {
+    if (_mailClaiming) return false;
+    const owner = mailOwnerKey();
+    const items = getMailList();
+    if (!items.length) { updateMailboxBadge(); return false; }
+    _mailClaiming = true;
+    updateMailboxBadge(); if (isMailboxModalOpen()) renderMailboxModal();
+    const sum = mailSumEmpty();
+    let claimed = 0;
+    try {
+      for (const raw of items) {
+        let m = raw;
+        let cid = String(m.id);
+        if (m._src === "cloud") {
+          if (cid.startsWith("_sending_")) {
+            const p = _mailSending.get(cid);
+            if (p) { const real = await p; if (real && !String(real).startsWith("_sending_")) { cid = String(real); m = Object.assign({}, m, { id: cid }); } }
+            if (cid.startsWith("_sending_")) continue; // 아직 저장 중 — 다음에
+          }
+          try {
+            const res = await fetch(`${FB_MAIL_BASE}/${owner}/${encodeURIComponent(cid)}.json`, { method: "DELETE", cache: "no-store" });
+            if (!res.ok) continue;
+          } catch (e) { continue; }
+          if (_mailCache.owner === owner) _mailCache.items = _mailCache.items.filter(x => String(x.id) !== cid);
+        } else {
+          if (Array.isArray(meta.localInbox)) meta.localInbox = meta.localInbox.filter(x => String(x.id) !== cid);
+        }
+        mailAddRewards(sum, m);
+        claimed++;
+      }
+      if (claimed > 0) {
+        mailCreditRewards(sum);
+        const txt = mailFmtSummary(sum);
+        if (typeof showToast === "function") showToast(txt ? T(`✅ 모두 수령 완료! ${txt}`, `✅ All claimed! ${txt}`) : T("✅ 모두 수령 완료!", "✅ All claimed!"));
+      } else {
+        _mailFailToast();
+      }
+      return claimed > 0;
+    } finally {
+      _mailClaiming = false;
+      updateMailboxBadge();
+      if (isMailboxModalOpen()) renderMailboxModal();
+    }
+  }
   async function checkAdminMail() {
+    const owner = mailOwnerKey();
+    if (owner === "local") { updateMailboxBadge(); return; }
+    if (_mailClaiming || _mailPostInFlight > 0) {
+      if (!_mailRetryTimer) _mailRetryTimer = setTimeout(() => { _mailRetryTimer = 0; checkAdminMail(); }, 1200);
+      return;
+    }
+    if (_mailRetryTimer) { clearTimeout(_mailRetryTimer); _mailRetryTimer = 0; }
     if (_mailChecking) return;
-    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName().trim() : "";
-    if (!nick) return;
     _mailChecking = true;
     try {
-      const key = safeNickKey(nick);
-      const base = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/mail";
-      const res = await fetch(`${base}/${key}.json`, { cache: "no-store" });
+      const res = await fetch(`${FB_MAIL_BASE}/${owner}.json`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      if (!data || typeof data !== "object") return;
-      let totalGold = 0;
-      let totalTickets = 0;
-      const msgs = [];
-      for (const [id, entry] of Object.entries(data)) {
-        if (!entry || typeof entry !== "object") continue;
-        const g = Math.max(0, Math.floor(Number(entry.gold) || 0));
-        const tk = Math.max(0, Math.floor(Number(entry.skinTickets) || 0));
-        if (g <= 0 && tk <= 0 && !entry.msg) continue;
-        const del = await fetch(`${base}/${key}/${encodeURIComponent(id)}.json`, { method: "DELETE" });
-        if (!del.ok) continue;
-        totalGold += g;
-        totalTickets += tk;
-        if (entry.msg) msgs.push(String(entry.msg));
+      const items = [];
+      if (data && typeof data === "object") {
+        for (const [id, entry] of Object.entries(data)) {
+          const m = mailNormEntry(entry, id);
+          if (m) items.push(m);
+        }
       }
-      if (totalGold > 0 || totalTickets > 0 || msgs.length > 0) {
-        if ((totalGold > 0 || totalTickets > 0) && typeof meta === "object" && meta) {
-          if (totalGold > 0) meta.gold = (Number(meta.gold) || 0) + totalGold;
-          if (totalTickets > 0) meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + totalTickets;
-          if (typeof saveMetaLocal === "function") saveMetaLocal();
-          if (typeof pushMetaToCloud === "function") pushMetaToCloud();
-        }
-        const msgLine = msgs.join("<br>") || "운영자 선물이 도착했습니다!";
-        const scr = document.getElementById("synthResScreen");
-        const ttl = scr?.querySelector(".res-title");
-        const sm = document.getElementById("synthResSummary");
-        const ls = document.getElementById("synthResList");
-        if (scr && ls) {
-          if (ttl) ttl.textContent = "🎁 운영자 선물 도착!";
-          const parts = [];
-          if (totalGold > 0) parts.push(`+${totalGold.toLocaleString()}G`);
-          if (totalTickets > 0) parts.push(`스킨권 +${totalTickets.toLocaleString()}장`);
-          if (sm) sm.textContent = parts.length ? `${parts.join(" · ")} 자동 지급 완료!` : "";
-          ls.innerHTML = `<div style="text-align:center;width:100%;padding:8px 6px;font-size:13px;color:#e2e8f0;line-height:1.5;font-weight:700;">${msgLine}</div>`;
-          scr.classList.add("open");
-        }
-        if (typeof showToast === "function") showToast(`🎁 선물 도착! ${totalTickets > 0 ? `스킨권 +${totalTickets}장` : `+${totalGold.toLocaleString()}G`}`);
+      const sameOwner = _mailCache.owner === owner;
+      const sending = sameOwner ? _mailCache.items.filter(x => String(x.id).startsWith("_sending_")) : [];
+      items.sort(mailSortDesc);
+      _mailCache = { owner, items: items.concat(sending).sort(mailSortDesc), fetched: true };
+      const prev = sameOwner ? _mailPrevCount : null;
+      _mailPrevCount = _mailCache.items.length;
+      updateMailboxBadge();
+      if (isMailboxModalOpen()) renderMailboxModal();
+      if (prev !== null && _mailCache.items.length > prev && Date.now() > _mailSuppressToastUntil) {
+        if (typeof showToast === "function") showToast(T("📬 우편함에 새 우편이 도착했어요!", "📬 New mail has arrived!"));
       }
     } catch (e) {} finally {
       _mailChecking = false;
     }
   }
+  (function bindMailboxV448() {
+    if (typeof document === "undefined" || !document.addEventListener) return;
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+    on("mailboxBtn", "click", openMailboxModal);
+    on("mailboxCloseBtn", "click", closeMailboxModal);
+    on("mailboxCloseXBtn", "click", closeMailboxModal);
+    on("mailboxClaimAllBtn", "click", () => { mailClaimAll(); });
+    const modal = document.getElementById("mailboxModal");
+    if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) closeMailboxModal(); });
+    const list = document.getElementById("mailboxList");
+    if (list) list.addEventListener("click", (e) => {
+      const btn = (e.target && e.target.closest) ? e.target.closest("[data-mail-claim]") : null;
+      if (!btn) return;
+      e.preventDefault();
+      const mid = btn.getAttribute("data-mail-claim");
+      if (mid) mailClaimOne(mid);
+    });
+  })();
+  updateMailboxBadge();
   setTimeout(checkAdminMail, 1800);
   setTimeout(() => { if (typeof checkWeeklyRankingRewards === "function") checkWeeklyRankingRewards(); }, 2600);
   setInterval(() => { if (typeof mode === "undefined" || mode !== "play") checkAdminMail(); }, 25000);
@@ -7051,7 +7531,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -7129,6 +7609,12 @@
         zerobackBestMs: Math.max(0, Math.round(Number(data.zerobackBestMs) || 0)),
         diceDate: typeof data.diceDate === "string" ? data.diceDate : "", // v445: 🎲 무료 주사위 사용일(KST)
         diceTickets: normDiceTickets(data.diceTickets), // v445: 🎲 보유 주사위 티켓(3·4·5개)
+        localInbox: (() => {
+          const cloudIn = normLocalInbox(data.localInbox);
+          if (prevOwner !== nick) return cloudIn;
+          const seenIn = new Set(cloudIn.map(x => String(x.id)));
+          return cloudIn.concat(normLocalInbox(meta.localInbox).filter(x => !seenIn.has(String(x.id))));
+        })(), // v448: 📬 로컬 우편함 (같은 닉네임 로컬과 병합 · id 중복 제거)
         ...(data.godHp ? { godHp: true } : {}),
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
@@ -9699,7 +10185,7 @@
     setTimeout(() => { try { layoutLobbyChatFloat(); } catch (e) {} }, 1200);
     try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { layoutLobbyChatFloat(); } catch (e) {} }); } catch (e) {}
     // v445: 🎲 당일 첫 접속 알림(오늘 첫접속 3개주사위 1개 지급!) — 게이트가 내려가고 클라우드 메타 로드가 끝난 뒤 1회
-    setTimeout(() => { try { updateDiceFreeBadge(); maybeAutoShowDice(); } catch (e) {} }, 320);
+    setTimeout(() => { try { updateDiceFreeBadge(); maybeAutoShowDice(); } catch (e) {} try { updateMailboxBadge(); checkAdminMail(); } catch (e) {} }, 320);
   }
   async function gateSubmit() {
     const nickInp = document.getElementById("playerNameInput");
@@ -19060,8 +19546,8 @@
   }
 
   function maybeAutoShowDice() {
-    // v445: 당일 첫 로비 접속 → 3개 주사위 1개 지급 + '오늘 첫접속 3개주사위 1개 지급!' 알림 (굴리기 모달 자동 오픈 금지)
-    // — 굴리기는 골드 옆 🎲 버튼 → 상점 모달 → 굴리기에서만. 알림을 닫아도 지급된 티켓은 보유 목록에 그대로 남는다.
+    // v448: 당일 첫 로비 접속 → 3개 주사위 1개를 '📬 우편함'으로 발송 (직접 지급 금지 · 수동 받기)
+    // — meta.diceDate 를 먼저 저장해 하루 1회만 지급 · 굴리기는 🎲 버튼 → 상점 모달에서만.
     try {
       const gate = document.getElementById("loginGateScreen");
       if (gate && gate.classList.contains("open")) return false; // 로그인 게이트 위에는 절대 표시 안 함
@@ -19071,13 +19557,21 @@
       if ((meta.diceDate || "") === today) return false; // 이미 오늘 지급 완료
       if (_diceNoticeShownDate === today) return false; // 세션 내 1회
       _diceNoticeShownDate = today;
-      meta.diceTickets = normDiceTickets(meta.diceTickets);
-      meta.diceTickets["3"] = Math.max(0, meta.diceTickets["3"] + 1);
       meta.diceDate = today;
       saveMetaLocal();
       try { pushMetaToCloud(); } catch (e) {}
-      const m = document.getElementById("diceNoticeModal");
-      if (m) m.classList.add("open");
+      try {
+        mailboxEnqueue({
+          title: "일일 출석 보상",
+          msg: "오늘 첫접속 3개주사위 1개 지급!",
+          gold: 0,
+          skinTickets: 0,
+          diceTickets: { "3": 1 },
+          ts: Date.now(),
+        });
+      } catch (e) {}
+      if (typeof showToast === "function") showToast(T("📬 우편함에 오늘의 3주사위 1개가 도착했어요!", "📬 Today's 3-Dice is in your mailbox!"));
+      updateMailboxBadge();
       updateDiceFreeBadge();
       updateDiceSelectUI();
       return true;
@@ -19226,6 +19720,30 @@
       shareLabel: getShareRecordBtnLabel(),
       shareBtnText: (document.getElementById("shareRecordBtn") || {}).textContent || "",
       badge: (document.getElementById("diceTicketBadge") || {}).textContent || "",
+    }),
+  };
+  // v448: 📬 통합 우편함 검증 훅 (게임플레이 영향 없음)
+  window.__ws448 = {
+    mailboxEnqueue, checkAdminMail, mailClaimOne, mailClaimAll, openMailboxModal, closeMailboxModal, renderMailboxModal, updateMailboxBadge, getMailList,
+    getState: () => ({
+      appVer: APP_VER,
+      mailCount: getMailList().length,
+      badgeText: (document.getElementById("mailboxBadge") || {}).textContent || "",
+      badgeShown: !!(document.getElementById("mailboxBadge") && getComputedStyle(document.getElementById("mailboxBadge")).display !== "none"),
+      modalOpen: isMailboxModalOpen(),
+      modalZ: (() => { const m = document.getElementById("mailboxModal"); return m ? getComputedStyle(m).zIndex : ""; })(),
+      chatZ: (() => { const c = document.getElementById("lobbyChatFloat"); return c ? getComputedStyle(c).zIndex : ""; })(),
+      claiming: _mailClaiming,
+      diceDate: meta.diceDate || "",
+      diceTickets: normDiceTickets(meta.diceTickets),
+      gold: meta.gold,
+      skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)),
+      localInbox: Array.isArray(meta.localInbox) ? meta.localInbox.map(x => Object.assign({}, x)) : [],
+      cloudCache: _mailCache.owner ? { owner: _mailCache.owner, fetched: _mailCache.fetched, ids: _mailCache.items.map(x => x.id) } : null,
+      items: getMailList().map(x => ({ id: x.id, src: x._src, title: x.title, msg: x.msg, gold: x.gold, skinTickets: x.skinTickets, diceTickets: x.diceTickets, ts: x.ts })),
+      cards: Array.from(document.querySelectorAll("#mailboxList .mail-item")).map(c => c.textContent.replace(/\s+/g, " ").trim()),
+      claimAllDisabled: !!(document.getElementById("mailboxClaimAllBtn") && document.getElementById("mailboxClaimAllBtn").disabled),
+      emptyText: (document.querySelector("#mailboxList .mail-empty") || {}).textContent || "",
     }),
   };
   _bindLangToggle();
