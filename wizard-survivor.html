@@ -3608,7 +3608,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 442; // v442: 🔊 iOS 사파리 효과음 볼륨 수정(Web Audio GainNode)
+  const APP_VER = 443; // v443: 🔊 턴언데드 킬 펜타토닉 제거 → pop 기본 효과음 복구
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -5729,79 +5729,11 @@
     clear:    () => playSfxWav("clear"),
   };
 
-  // === v438: 무거운 정화의 크리스탈 펜타토닉 (C4~C5) — 파리채 나무 타격음을 빼고 묵직한 크리스탈 정화음으로 교체 ===
-  const _tuKillSfx = { lastAt: 0, combo: 0, lastElapsed: -1, voices: [] };
-  const TU_BELL_SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // C4 D4 E4 G4 A4 C5
-  // v438: 한 음 — 깊은 성스러운 몸통 + 크리스탈 기본음/옥타브/3배음 + 아주 옅은 고주파 반짝임 (저음 타격 노이즈 없음)
-  function tuCrystalNote(f, vs) {
-    const t = actx.currentTime;
-    const dest = actx.destination;
-    // 1) deep warm sacred sub-body: sine (f*0.5)*1.08 -> f*0.5, soft attack 6ms, decay 0.45s
-    {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f * 0.5 * 1.08, t);
-      o.frequency.exponentialRampToValueAtTime(f * 0.5, t + 0.06);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.04 * vs, t + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.45);
-      o.connect(g); g.connect(dest);
-      o.start(t); o.stop(t + 0.47);
-    }
-    // 2) rich crystal fundamental (f*1.012 -> f, lift 30ms) + octave harmonic twin detune (2.0 / 2.005) + faint 3rd harmonic
-    {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f * 1.012, t);
-      o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.22 * vs, t + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.52);
-      o.connect(g); g.connect(dest);
-      o.start(t); o.stop(t + 0.54);
-    }
-    for (const [mult, gv, dur] of [[2.0, 0.09, 0.32], [2.005, 0.07, 0.30], [3.0, 0.032, 0.18]]) {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f * mult, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(gv * vs, t + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
-      o.connect(g); g.connect(dest);
-      o.start(t); o.stop(t + dur + 0.02);
-    }
-    // 3) very subtle airy high-frequency crystal sparkle (highpass >3500Hz, 30ms decay, low gain)
-    if (noiseBuf) {
-      const src = actx.createBufferSource(); src.buffer = noiseBuf;
-      const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.setValueAtTime(3500, t); hp.Q.setValueAtTime(0.7, t);
-      const g = actx.createGain();
-      g.gain.setValueAtTime(0.018 * vs, t);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.03);
-      src.connect(hp); hp.connect(g); g.connect(dest);
-      src.start(t); src.stop(t + 0.05);
-    }
-  }
+  // === v443: 턴언데드 킬 — 펜타토닉 크리스탈음 제거, 기본 pop 효과음 복구 ===
   function sfxTuKill() {
     if (!soundOn) return;
     if (isKidsModeActive()) { playKidsSfx("churuHappy"); return; } // v402: 자녀 모드 — 고양이가 만족한 "냥-" 소리로 교체
-    const now = performance.now();
-    if (now - _tuKillSfx.lastAt < 45) return; // v438: 45ms anti-stack only — 20 simultaneous kills never clip
-    _tuKillSfx.lastAt = now;
-    // v438: combo clock = in-game run clock(elapsed). 스킬/레벨업 모달로 멈춰 있는 동안 elapsed가 얼어 있어 콤보가 유지된다.
-    const cur = (typeof elapsed === "number" && isFinite(elapsed)) ? elapsed : 0;
-    if (cur === 0 || cur < _tuKillSfx.lastElapsed || _tuKillSfx.lastElapsed < 0 || cur - _tuKillSfx.lastElapsed > 0.85) _tuKillSfx.combo = 0;
-    else _tuKillSfx.combo = Math.min(TU_BELL_SCALE.length - 1, _tuKillSfx.combo + 1);
-    _tuKillSfx.lastElapsed = cur;
-    const noteF = TU_BELL_SCALE[_tuKillSfx.combo];
-    ensureAudio();
-    if (!actx) { playSfxWav("pop"); return; } // fallback if WebAudio is unavailable
-    // v438: light polyphony voice cap — 0.52s decay 안에 겹치는 음 수만큼 볼륨을 부드럽게 낮춰 대량 학살에도 왜곡 없음
-    const vv = _tuKillSfx.voices;
-    while (vv.length && now - vv[0] > 520) vv.shift();
-    const poly = vv.length;
-    vv.push(now);
-    const vs = Math.max(0.12, 1 / (1 + 0.4 * poly));
-    tuCrystalNote(noteF, vs);
+    playSfxWav("pop");
   }
 
   // === v325: Weighted dark-fantasy UI SFX (warm stone/wood thump, parchment sweep, gold chime) ===
