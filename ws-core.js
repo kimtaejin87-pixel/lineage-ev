@@ -178,6 +178,11 @@
     _setHtml("patchV456Body", LANG === "en"
       ? "• <b>Golden Dice</b> &amp; <b>weekly ranking rewards</b> overhaul<br>• <b>Unified mailbox</b> added — claim gifts and rewards directly<br>• <b>1v1 Five Dice</b> live PvP · queue status · one-tap join<br>• <b>Cat Dice</b> added — same buy &amp; roll ticket flow<br>• <b>Blessing of the Cat</b> · market payout alerts · balance tuning"
       : "• <b>황금 주사위</b> &amp; <b>주간 랭킹 보상</b> 개편<br>• <b>통합 우편함</b> 추가 — 선물·보상 직접 수령<br>• <b>1:1 파이브 다이스</b> 실시간 대전 · 대기방 현황 · 바로 참가<br>• <b>고양이 주사위</b> 추가 — 구매·굴리기 티켓 방식 통일<br>• <b>고양이의 가호</b> 추가 · 거래소 정산 알림 · 밸런스 조정");
+    // v470: 패치노트 최상단 요약(KO/EN) — 헤드라인만
+    _setTxt("patchV470Head", T("✨ 콜라보 스킨 & 고양이 집 확장", "✨ Collab Skins & Cat Rooms"));
+    _setHtml("patchV470Body", LANG === "en"
+      ? "• <b>Makgu's Game World collab skins</b> — limited-time collab skin section opens (until Jan 9) · 3 skins &amp; collab postcards<br>• <b>Cat rooms expanded</b> — new fantasy &amp; cosmic themes · freely switch any room you own<br>• <b>Dice &amp; 1v1 conveniences</b> — roll together · roll all · level-up bonus dice · chat while matching · reveal one by one<br>• <b>Market &amp; stability</b> — buyers stay private on the market · puzzle reward save fixed · color-coded ticker ads"
+      : "• <b>막구의 게임세상 콜라보 스킨</b> — 기간한정 콜라보 스킨 구역 오픈 (~1/9까지) · 스킨 3종 &amp; 콜라보 엽서<br>• <b>고양이 집 확장</b> — 판타지·우주 테마 새 집 추가 · 산 집은 언제든 자유 변경<br>• <b>주사위 &amp; 대전 편의 개선</b> — 한번에 굴리기 · 전부 돌리기 · 레벨업 보너스 주사위 · 대전 매칭 중 채팅 · 1개씩 공개<br>• <b>거래소 &amp; 안정화</b> — 거래소 구매자 비공개 · 퍼즐 보상 저장 문제 수정 · 전광판 광고별 색상 구분");
     // v426: gate + lobby topbar labels
     _setTxt("changeAccountBtn", T("로그아웃", "Logout"));
     _setTxt("openChatTxt", T("채팅", "Chat"));
@@ -798,7 +803,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 469; // v469: ✨ 기간한정 콜라보 스킨 하단 4칸 분리 — 스킨 상점 상단 4×4(16칸) 상시 스킨 + 구분선/라벨(✨ 기간한정 콜라보 스킨 · ~1/9까지) + 하단 4×1(4칸) 콜라보(막구 쿼카 인형탈 + 콜라보 출시 예정 3칸) · SKINS quokka collab:true 플래그 분리 렌더 · 구매·착용·엽서·컬렉션(0/24)·쿨감(0.976)·거래소(20장)·jigsaw 미수정
+  const APP_VER = 470; // v470: 📝 패치노트·제작일지 Day 8 간략 업데이트(콜라보 스킨·고양이 집 확장·주사위/대전 편의·거래소 & 안정화)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)

@@ -1652,7 +1652,7 @@
     document.getElementById("patchScreen")?.classList.remove("open");
   });
 
-  // === v388: 📓 제작일지 (Devlog) — Day 1 → Day 7 chronological, KO/EN ===
+  // === v388: 📓 제작일지 (Devlog) — Day 1 → Day 8 chronological, KO/EN ===
   /* v388-devlog:start */
   const DEVLOG_ENTRIES = [
     {
@@ -1689,6 +1689,11 @@
       date: "2026-12-29", day: 7, titleKo: "정식 도메인 오픈", titleEn: "Our Own Domain",
       bodyKo: "5일째~7일째. 대문이랑 메인 로비를 통째로 갈아엎고, 마침내 우리 도메인 wizard-survivor.com도 샀다. 채팅·랭킹·집사 모드 정리, 제로백·음악·효과음·날씨까지 다듬은 며칠. 함께 겨루는 1:1 파이브 다이스 대전과 고양이 주사위까지 열었다. 우편함과 대기방 현황도 다듬어 플레이 흐름을 한결 편하게 정리했다.",
       bodyEn: "Days 5–7. Tore down and rebuilt the title and main lobby, and finally got our own domain, wizard-survivor.com. Polished live chat, rankings, Butler mode, Zero-Back, music, sound, and weather too. Opened 1v1 Five Dice matches and Cat Dice, plus a unified mailbox and live queue view to make playing together smoother.",
+    },
+    {
+      date: "2026-12-30", day: 8, titleKo: "유튜브 첫 콜라보", titleEn: "First YouTube Collab",
+      bodyKo: "유튜브 채널과 첫 콜라보를 성사시키고 기간한정 스킨과 새 고양이 집, 주사위·대전 편의를 채워 넣었다. 계속 쌓여 가는 버그도 하나씩 잡으며 조금씩 더 단단해지는 중.",
+      bodyEn: "Launched our first creator collab with limited skins, added fantasy & cosmic cat rooms with free switching, smoothed out dice and 1v1 flow, and kept fixing rough edges along the way.",
     },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1738,7 +1743,7 @@
     const list = document.getElementById("devlogList");
     if (list) list.innerHTML = buildDevlogHtml(lg);
     _devlogSetTxt("devlogTitle", T("📓 제작일지", "📓 Devlog"));
-    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 7", "Notes from the developer · Day 1 → Day 7"));
+    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 8", "Notes from the developer · Day 1 → Day 8"));
     const btn = document.getElementById("openDevlogBtn");
     if (btn && btn.setAttribute) btn.setAttribute("aria-label", T("제작일지 열기", "Open devlog"));
   }

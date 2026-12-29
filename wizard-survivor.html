@@ -1036,6 +1036,10 @@
       <button id="closePatchBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#e9d5ff;text-align:center;">📋 패치노트</div>
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
+        <div id="patchV470" style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.85);background:rgba(34,24,8,0.95);">
+            <div style="display:flex;justify-content:space-between;gap:6px;font-weight:900;color:#fef08a;margin-bottom:4px;"><span id="patchV470Head">✨ 콜라보 스킨 &amp; 고양이 집 확장</span><span style="color:#facc15;font-size:10.5px;">2026-12-30</span></div>
+            <div id="patchV470Body" style="color:#e2e8f0;">• <b>막구의 게임세상 콜라보 스킨</b> — 기간한정 콜라보 스킨 구역 오픈 (~1/9까지) · 스킨 3종 &amp; 콜라보 엽서<br>• <b>고양이 집 확장</b> — 판타지·우주 테마 새 집 추가 · 산 집은 언제든 자유 변경<br>• <b>주사위 &amp; 대전 편의 개선</b> — 한번에 굴리기 · 전부 돌리기 · 레벨업 보너스 주사위 · 대전 매칭 중 채팅 · 1개씩 공개<br>• <b>거래소 &amp; 안정화</b> — 거래소 구매자 비공개 · 퍼즐 보상 저장 문제 수정 · 전광판 광고별 색상 구분</div>
+        </div>
         <div id="patchV456" style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.85);background:rgba(34,24,8,0.95);">
             <div style="display:flex;justify-content:space-between;font-weight:900;color:#fef08a;margin-bottom:4px;"><span id="patchV456Head">⚔️ 1:1 대전 &amp; 신규 주사위</span><span style="color:#facc15;font-size:10.5px;">2026-12-29</span></div>
             <div id="patchV456Body" style="color:#e2e8f0;">• <b>황금 주사위</b> &amp; <b>주간 랭킹 보상</b> 개편<br>• <b>통합 우편함</b> 추가 — 선물·보상 직접 수령<br>• <b>1:1 파이브 다이스</b> 실시간 대전 · 대기방 현황 · 바로 참가<br>• <b>고양이 주사위</b> 추가 — 구매·굴리기 티켓 방식 통일<br>• <b>고양이의 가호</b> 추가 · 거래소 정산 알림 · 밸런스 조정</div>
@@ -1093,7 +1097,7 @@
     <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
       <button id="closeDevlogBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div id="devlogTitle" style="font-size:16px;font-weight:900;color:#fde68a;text-align:center;">📓 제작일지</div>
-      <div id="devlogSub" style="font-size:10px;color:#94a3b8;text-align:center;line-height:1.3;">개발자가 직접 남기는 제작 기록 · Day 1 → Day 7</div>
+      <div id="devlogSub" style="font-size:10px;color:#94a3b8;text-align:center;line-height:1.3;">개발자가 직접 남기는 제작 기록 · Day 1 → Day 8</div>
       <div id="devlogList" style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;"></div>
     </div>
   </div>
@@ -1202,10 +1206,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=469"></script>
+<script src="./ws-core.js?v=470"></script>
 <script src="./ws-lobby.js?v=465"></script>
 <script src="./ws-game.js?v=462"></script>
-<script src="./ws-social.js?v=467"></script>
+<script src="./ws-social.js?v=470"></script>
 <script src="./ws-pvp.js?v=465"></script>
 </body>
 </html>
