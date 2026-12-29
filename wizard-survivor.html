@@ -573,6 +573,9 @@
   .rank-time { text-align: right; font-weight: 800; }
   .rank-kill { text-align: right; color: #fde68a; }
   .rank-lv { text-align: right; color: #d8b4fe; }
+  /* v446: 랭킹표 닉네임 우측 주사위 보상 아이콘 */
+  .rank-dice-reward { display: inline-flex; align-items: center; gap: 1px; vertical-align: middle; flex-shrink: 0; margin-left: 3px; line-height: 1; }
+  .rank-dice-reward img { width: 15px; height: 15px; display: block; border-radius: 3px; image-rendering: pixelated; }
   .title-hint {
     font-size: 10.5px;
     color: var(--muted);
@@ -1910,7 +1913,7 @@
   /* v427: 로비 랭킹은 카드 높이를 제한해 페이지가 길어지지 않고 카드 안에서 부드럽게 스크롤(10위 이상 전체) · 행이 적은 보드는 내용만큼만 차지 */
   #titleScreen #rankList { flex: 1 1 auto; min-height: 0; max-height: clamp(150px, calc(100dvh - 562px), 290px) !important; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 3px 0 0; margin: 0; text-align: left; }
   #titleScreen #rankList .rank-row {
-    display: grid; grid-template-columns: 22px minmax(0,1fr) 46px 58px 40px; align-items: center; gap: 4px;
+    display: grid; grid-template-columns: 22px minmax(0,1fr) 42px 50px 36px; align-items: center; gap: 4px; /* v446: 주사위 보상 아이콘 자리 확보를 위해 시간·킬·레벨 열 소폭 축소 */
     font-size: 11px; padding: 6px 8px; margin-bottom: 5px; border-radius: 8px;
     background: rgba(5,9,20,0.62); border: 1px solid rgba(251,191,36,0.14);
     border-bottom: 1px solid rgba(251,191,36,0.14) !important; font-variant-numeric: tabular-nums;
@@ -2566,7 +2569,7 @@
         </div>
         <div class="rank-title" data-weekly-title="1" style="display:none;">일반 순위표 TOP 100 (12/20~12/26)</div>
         <div data-rank-rule-hint="1" style="display:none;">클리어·중간보스 최단 시간 우선 · 동률 킬 순</div>
-        <div data-weekly-reward-banner="1" style="display:none;">🏆 주간 보상: 1위 스킨권 50장 · 2위 30장 · 3위 10장</div>
+        <div data-weekly-reward-banner="1" style="display:none;">🏆 주간 보상: 1위 5주사위 3개 · 2위 2개 · 3위 1개 · 4~10위 4주사위 1개 · 11~30위 3주사위 1개</div>
         <div id="rankList"></div>
       </div>
 
@@ -3242,7 +3245,7 @@
           <button type="button" data-rb="ranked" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 랭크 랭킹</button>
           <button type="button" data-rb="kids" style="display:none;flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🐾 집사 모드</button>
         </div>
-        <div data-weekly-reward-banner="1" style="display:block;margin:0 0 6px;padding:4px 6px;border-radius:7px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(180deg,rgba(120,53,15,0.55),rgba(30,20,10,0.65));color:#fde68a;font-size:9.5px;font-weight:900;text-align:center;line-height:1.3;letter-spacing:-0.01em;">🏆 주간 보상: 1위 스킨권 50장 · 2위 30장 · 3위 10장</div>
+        <div data-weekly-reward-banner="1" style="display:block;margin:0 0 6px;padding:4px 6px;border-radius:7px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(180deg,rgba(120,53,15,0.55),rgba(30,20,10,0.65));color:#fde68a;font-size:9.5px;font-weight:900;text-align:center;line-height:1.3;letter-spacing:-0.01em;">🏆 주간 보상: 1위 5주사위 3개 · 2위 2개 · 3위 1개 · 4~10위 4주사위 1개 · 11~30위 3주사위 1개</div>
         <div id="resRankList"></div>
       </div>
     </div>
@@ -3468,7 +3471,7 @@
       document.querySelectorAll('[data-rank-tabs="1"] button[data-rm]').forEach(btn => { const m = rmMap[btn.getAttribute("data-rm")]; if (m) btn.textContent = T(m[0], m[1]); });
       const rbMap = { normal: ["일반", "Normal"], ranked: ["랭크", "Ranked"], kids: ["집사", "Butler"] };
       document.querySelectorAll('[data-rank-board-tabs="1"] button[data-rb]').forEach(btn => { const m = rbMap[btn.getAttribute("data-rb")]; if (m) btn.textContent = T(m[0], m[1]); });
-      document.querySelectorAll('[data-weekly-reward-banner="1"]').forEach(el => { el.textContent = T("🏆 주간 보상: 1위 스킨권 50장 · 2위 30장 · 3위 10장", "🏆 Weekly rewards: 1st 50 tickets · 2nd 30 · 3rd 10"); });
+      document.querySelectorAll('[data-weekly-reward-banner="1"]').forEach(el => { el.textContent = T("🏆 주간 보상: 1위 5주사위 3개 · 2위 2개 · 3위 1개 · 4~10위 4주사위 1개 · 11~30위 3주사위 1개", "🏆 Weekly rewards: 1st 5-dice ×3 · 2nd ×2 · 3rd ×1 · 4–10th 4-dice ×1 · 11–30th 3-dice ×1"); });
     } catch (e) {}
 
     // ---- HUD / pause / result / splash static labels ----
@@ -3978,7 +3981,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 445; // v445: 🎲 황금 주사위 (3/4/5개 · 매일 첫 3개 무료 · 6-6-6 잭팟) · 로비 골드 왼쪽 반짝이는 주사위 버튼
+  const APP_VER = 446; // v446: 🏆 주간 랭킹 보상 → 황금 주사위(1위 5×3 · 2위 5×2 · 3위 5×1 · 4~10위 4×1 · 11~30위 3×1) · 랭킹표 닉네임 우측 보상 주사위 아이콘
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -4812,11 +4815,21 @@
   // Load latest global rankings immediately on page open!
   syncGlobalRanks(["rankList"]);
 
-  // === v337: Weekly ranking rewards — 지난 주 (prevWeekKey) 일반·랭크·자녀 각 1~3위 자동 지급 (1회) ===
-  const WEEKLY_REWARD_TICKETS = [50, 30, 10];
+  // === v446: Weekly ranking rewards — 지난 주 (prevWeekKey) 일반·랭크·집사 각 1~30위 황금 주사위 자동 지급 (1회) ===
+  // 1위 5주사위×3 · 2위 5주사위×2 · 3위 5주사위×1 · 4~10위 4주사위×1 · 11~30위 3주사위×1 (31위 이하 없음)
   const WEEKLY_REWARD_MIN_WEEK = "2026-12-27"; // 이 규칙이 생긴 주(2026-12-27 시작 주)부터만 지급 — 이전 주 소급 지급 없음
   let _weeklyRewardChecking = false;
-  function computeWeeklyTop3(data) {
+  function weeklyDiceRewardForRank(rank) {
+    const r = Math.floor(Number(rank) || 0);
+    if (r === 1) return { face: 5, count: 3 };
+    if (r === 2) return { face: 5, count: 2 };
+    if (r === 3) return { face: 5, count: 1 };
+    if (r >= 4 && r <= 10) return { face: 4, count: 1 };
+    if (r >= 11 && r <= 30) return { face: 3, count: 1 };
+    return null;
+  }
+  function computeWeeklyTopN(data, maxN) {
+    const limit = Math.max(1, Math.floor(Number(maxN) || 30));
     const raw = (data && typeof data === "object") ? Object.values(data) : [];
     const sorted = raw.filter(r => r && typeof r === "object")
       .sort(comparePlayRanks);
@@ -4828,9 +4841,17 @@
       if (seen.has(pn)) continue;
       seen.add(pn);
       out.push(r);
-      if (out.length >= 3) break;
+      if (out.length >= limit) break;
     }
     return out;
+  }
+  function computeWeeklyTop3(data) { return computeWeeklyTopN(data, 3); }
+  // v446: 랭킹표 닉네임 우측 주사위 보상 아이콘 (1~30위 슬롯 기준 · 31위 이하 없음)
+  function weeklyRewardDiceIconsHtml(rank) {
+    const rw = weeklyDiceRewardForRank(rank);
+    if (!rw) return "";
+    const one = `<img src="./assets/ws/dice/face_${rw.face}.png?v=445" alt="" draggable="false" />`;
+    return `<span class="rank-dice-reward" title="${T(`주간 ${rank}위 보상: ${rw.face}주사위 ${rw.count}개`, `Weekly #${rank} reward: ${rw.count}× ${rw.face}-dice`)}">${one.repeat(rw.count)}</span>`;
   }
   async function checkWeeklyRankingRewards() {
     if (_weeklyRewardChecking) return;
@@ -4840,9 +4861,9 @@
     if (prevKey < WEEKLY_REWARD_MIN_WEEK) return; // retroactive payout blocked for weeks before this feature
     if (!meta.claimedWeeklyRewards || typeof meta.claimedWeeklyRewards !== "object") meta.claimedWeeklyRewards = {};
     const boards = [
-      { id: "normal", label: "일반", url: `${FB_WEEKLY_BASE}/${prevKey}.json` },
-      { id: "ranked", label: "랭크", url: `${FB_WEEKLY_RANKED_BASE}/${prevKey}.json` },
-      { id: "kids", label: "집사", url: `${FB_WEEKLY_KIDS_BASE}/${prevKey}.json` }, // v417: 🐾 집사 주간 랭킹도 1~3위 스킨권 50/30/10장 지급
+      { id: "normal", label: "일반", labelEn: "Normal", url: `${FB_WEEKLY_BASE}/${prevKey}.json` },
+      { id: "ranked", label: "랭크", labelEn: "Ranked", url: `${FB_WEEKLY_RANKED_BASE}/${prevKey}.json` },
+      { id: "kids", label: "집사", labelEn: "Butler", url: `${FB_WEEKLY_KIDS_BASE}/${prevKey}.json` }, // v446: 🐾 집사 주간 랭킹도 동일 주사위 보상
     ];
     _weeklyRewardChecking = true;
     try {
@@ -4856,22 +4877,26 @@
           if (res.ok) data = await res.json();
         } catch (e) { continue; }
         if (!data || typeof data !== "object") continue;
-        const top3 = computeWeeklyTop3(data);
-        const idx = top3.findIndex(r => String(r.playerName || "").trim() === myNick);
+        const top = computeWeeklyTopN(data, 30);
+        const idx = top.findIndex(r => String(r.playerName || "").trim() === myNick);
         if (idx < 0) continue;
-        const amt = WEEKLY_REWARD_TICKETS[idx];
-        if (!amt) continue;
+        const rw = weeklyDiceRewardForRank(idx + 1);
+        if (!rw) continue;
         meta.claimedWeeklyRewards[claimKey] = true;
-        meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + amt;
-        granted.push({ label: b.label, rank: idx + 1, amt });
+        meta.diceTickets = normDiceTickets(meta.diceTickets);
+        meta.diceTickets[String(rw.face)] = Math.min(9999, meta.diceTickets[String(rw.face)] + rw.count);
+        granted.push({ label: b.label, labelEn: b.labelEn, rank: idx + 1, face: rw.face, count: rw.count });
       }
       if (granted.length) {
         saveMetaLocal();
         if (typeof pushMetaToCloud === "function") pushMetaToCloud();
-        showToast(granted.map(g => `🏆 지난 주 ${g.label} ${g.rank}위 보상! 스킨권 +${g.amt}장`).join(" · "));
-        const detail = granted.map(g => `<div style="font-size:12.5px;font-weight:900;color:#fef08a;text-align:center;line-height:1.6;">🏆 지난 주 ${g.label} 랭킹 ${g.rank}위<br/><span style="color:#f472b6;">스킨권 +${g.amt}장 지급!</span></div>`).join("");
+        if (typeof updateDiceFreeBadge === "function") updateDiceFreeBadge();
+        if (typeof updateDiceSelectUI === "function") updateDiceSelectUI();
+        showToast(granted.map(g => T(`🏆 지난 주 ${g.label} ${g.rank}위 보상! 🎲 ${g.face}주사위 ${g.count}개 지급!`, `🏆 Last week ${g.labelEn} #${g.rank} reward! 🎲 +${g.count} ${g.face}-dice`)).join(" · "));
+        const detail = granted.map(g => `<div style="font-size:12.5px;font-weight:900;color:#fef08a;text-align:center;line-height:1.6;">🏆 ${T(`지난 주 ${g.label} 랭킹 ${g.rank}위`, `Last week ${g.labelEn} ranking #${g.rank}`)}<br/><span style="color:#fde047;">🎲 ${g.face}주사위 ${g.count}개 지급!</span></div>`).join("");
+        const heldTotal = (typeof diceTicketTotal === "function") ? diceTicketTotal() : 0;
         try {
-          openSynthPopup("주간 랭킹 보상 지급 완료!", `${detail}<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px;">보유 스킨권 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0)).toLocaleString()}장</div>`, "🏆 주간 랭킹 보상!");
+          openSynthPopup(T("주간 랭킹 보상 지급 완료!", "Weekly ranking rewards granted!"), `${detail}<div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px;">${T(`보유 주사위 ${heldTotal}개`, `Dice held: ${heldTotal}`)}</div>`, T("🏆 주간 랭킹 보상!", "🏆 Weekly ranking rewards!"));
           triggerJuice("bigwin", document.getElementById("synthResScreen")?.querySelector(".res-card"));
         } catch (e) {}
       }
@@ -5520,7 +5545,8 @@
         const _tBadge = _tInfo
           ? `<span style="display:inline-flex;align-items:center;padding:0 4px;margin-right:4px;border-radius:4px;border:1px solid ${_tInfo.col};background:${_tInfo.bg};color:${_tInfo.col};font-size:8.5px;font-weight:900;vertical-align:middle;">${rpTierDisp(_tInfo)}</span>`
           : "";
-        const topLine = `<span style="color:${isGuest ? "#94a3b8" : "#f8fafc"};font-weight:${isGuest ? "800" : "900"};">${_tBadge}${pn}${isGuest ? "" : rankDeltaHtml(mainDMap[rawPn])}</span>`;
+        const _diceIcons = weeklyRewardDiceIconsHtml(i + 1); // v446: 닉네임 우측 주사위 보상 아이콘 (1~30위 슬롯)
+        const topLine = `<span style="display:flex;align-items:center;min-width:0;white-space:nowrap;line-height:15px;color:${isGuest ? "#94a3b8" : "#f8fafc"};font-weight:${isGuest ? "800" : "900"};">${_tBadge}<span class="rank-nick" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pn}${isGuest ? "" : rankDeltaHtml(mainDMap[rawPn])}</span>${_diceIcons}</span>`;
         // v366: 랭킹 행에서 보스 처치 배지 제거 (정렬은 comparePlayRanks 유지)
         const subLine = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${cn}</span>${bTag}</div>`;
         const rankBadge = `${i + 1}`;
@@ -19045,6 +19071,38 @@
         eqOverflow: (() => { const t = document.getElementById("diceEqTop"); const r = document.getElementById("diceEqRes"); const p = document.getElementById("diceEqPanel"); if (!t || !r || !p) return null; return { topW: Math.round(t.scrollWidth), resW: Math.round(r.scrollWidth), panelW: Math.round(p.clientWidth), topOver: t.scrollWidth > p.clientWidth + 1, resOver: r.scrollWidth > p.clientWidth + 1 }; })(),
       };
     },
+  };
+  // v446: 🏆 주간 랭킹 주사위 보상 · 랭킹표 보상 아이콘 검증 훅 (게임플레이 영향 없음)
+  window.__ws446 = {
+    weeklyDiceRewardForRank, computeWeeklyTopN, computeWeeklyTop3, weeklyRewardDiceIconsHtml,
+    checkWeeklyRankingRewards, selectRankBoard, renderRankList,
+    getState: () => ({
+      appVer: APP_VER,
+      diceTickets: normDiceTickets(meta.diceTickets),
+      skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)),
+      claimedWeeklyRewards: Object.assign({}, meta.claimedWeeklyRewards || {}),
+      diceBadge: (document.getElementById("diceTicketBadge") || {}).textContent || "",
+      rankBoard: window._rankBoard || "normal",
+      rankMode: window._rankMode || "main",
+      banner: Array.from(document.querySelectorAll('[data-weekly-reward-banner="1"]')).map(el => el.textContent),
+      rows: Array.from(document.querySelectorAll("#rankList .rank-row")).map(row => {
+        const c = row.querySelector(".rank-char");
+        const rb = row.getBoundingClientRect();
+        const nameEl = row.querySelector(".rank-nick");
+        const diceEl = row.querySelector(".rank-dice-reward");
+        return {
+          rank: ((row.querySelector(".rank-num") || {}).textContent || "").trim(),
+          name: nameEl ? nameEl.textContent.trim() : "",
+          diceIcons: Array.from(row.querySelectorAll(".rank-dice-reward img")).map(im => im.getAttribute("src")),
+          diceCount: row.querySelectorAll(".rank-dice-reward img").length,
+          hasReward: !!diceEl,
+          h: Math.round(rb.height), w: Math.round(rb.width),
+          rowOverflow: row.scrollWidth > row.clientWidth + 1,
+          charOverflow: c ? (c.scrollWidth > c.clientWidth + 1) : null,
+        };
+      }),
+      resRowsIcons: Array.from(document.querySelectorAll("#resRankList .rank-row")).map(row => Array.from(row.querySelectorAll(".rank-dice-reward img")).map(im => im.getAttribute("src"))),
+    }),
   };
   _bindLangToggle();
   applyLang();
