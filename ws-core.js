@@ -204,6 +204,8 @@
 
   const charNameDisp = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].name : (c ? c.name : "");
   const charSigDisp  = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].sig  : (c ? c.sigName : "");
+  // v475: 캐릭터 변경 카드 맨 밑줄 설명 통일 (원거리/중거리 · 핵심 특성) — KO/EN
+  const charTraitDisp = (c) => (LANG === "en" && c && c.traitEn) ? c.traitEn : (c ? (c.trait || "") : "");
   function charSigFromRaw(raw) { return (LANG === "en" && SIG_EN[raw]) ? SIG_EN[raw] : raw; }
   function bootDisp(b) {
     if (!b) return b;
@@ -466,10 +468,10 @@
     { id: "paladin", name: "성기사", nameEn: "Paladin" },
   ];
   const CHARS = [
-    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "미러 이미지 · 원거리",     img: "./assets/ws/wiz_idle.png?v=2" },
-    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "스톱 · 원거리 · 시간정지", img: "./assets/ws/kwon_idle.png?v=2" },
-    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "앱솔루트 배리어 · 원거리", img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "신성한 결계 · 중거리 · 탱커", img: "./assets/ws/paladin_idle.png?v=474" },
+    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
+    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
+    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=475" },
   ];
   const SKINS = {
     lib: [
@@ -495,9 +497,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=474" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=474" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=474" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=475" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=475" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=475" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -830,7 +832,7 @@
       <div class="hero-show-info">
         <div class="hero-show-head"><span class="hero-job-badge hero-job-${c.job}">${jobName}</span><span class="hero-show-name">${escHtml(charNameDisp(c))}</span></div>
         <div class="hero-show-sig">${escHtml(charSigDisp(c))}</div>
-        <div class="hero-show-trait">${escHtml(c.trait || "")}</div>
+        <div class="hero-show-trait">${escHtml(charTraitDisp(c))}</div>
         <div class="hero-show-btns">
           <button type="button" class="hero-btn hero-btn-skin" data-open-skin="${c.id}">${T("스킨 선택", "Skins")}</button>
           <button type="button" class="hero-btn hero-btn-change" id="openCharPickerBtn">${T("캐릭터 변경", "Change")}</button>
@@ -877,7 +879,7 @@
         <div class="cp-art"><img src="${dispImg}" alt="${escHtml(charNameDisp(c))}" draggable="false" /></div>
         <div class="cp-name">${escHtml(charNameDisp(c))}</div>
         <div class="cp-sig">${escHtml(charSigDisp(c))}</div>
-        <div class="cp-trait">${escHtml(c.trait || "")}</div>
+        <div class="cp-trait">${escHtml(charTraitDisp(c))}</div>
         ${lock}
       </button>`;
     }).join("");
@@ -992,21 +994,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=474",
-    paladinCast: "./assets/ws/paladin_cast.png?v=474",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=475",
+    paladinCast: "./assets/ws/paladin_cast.png?v=475",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=474",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=474",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=474",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=474",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=474",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=474",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=474",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=474",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=474",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=474",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=474",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=474",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=475",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=475",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=475",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=475",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=475",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=475",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=475",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=475",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=475",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=475",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=475",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=475",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1021,7 +1023,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 474; // v474: 꿀밍 전용 리워크(홀리 스피어 120px·성광의 반발·성광의 장벽·빛의 환영) + 스킨 카드 제목 겹침 수정
+  const APP_VER = 475; // v475: 거래소 등록비 5%(선차감·취소 시 환불 없음·판매 수수료 5% 유지) + 캐릭터 변경 카드 설명 밑줄 통일
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)

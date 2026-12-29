@@ -2063,7 +2063,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=474",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=475",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3106,6 +3106,7 @@
   // --- 거래소 (Firebase RTDB Exchange with ETag concurrency safety) ---
   const FB_MARKET_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/market";
   const MARKET_TICKET_BUNDLES = [1, 5, 10, 30, 50]; // v417: 🎟️ 거래소 스킨권 등록 단위 (보유량 이하만 노출)
+  const MARKET_LIST_FEE_RATE = 0.05; // v475: 거래소 등록비 5% (등록 시 선차감 · 취소 시 환불 없음 · 판매 수수료 5%와 별도)
   const marketTicketQty = (v) => Math.max(1, Math.floor(Number(v) || 1));
   let marketFilter = "all";    // all | cat | item | skin | ticket | done (v362 거래완료 · v417 스킨권)
   let _marketLogs = [];
@@ -3359,6 +3360,9 @@
     if (!me) { showToast("닉네임을 입력해야 매물을 등록할 수 있어요!"); return false; }
     price = Math.floor(Number(price) || 0);
     if (!Number.isFinite(price) || price < 1000) { showToast("최소 가격은 1,000G예요!"); return false; }
+    // v475: 등록비 5% — 등록 시 선차감, 취소해도 환불 없음 (판매 수수료 5%는 별도 유지)
+    const listFee = Math.round(price * MARKET_LIST_FEE_RATE);
+    if (Math.floor(Number(meta.gold) || 0) < listFee) { showToast(`등록비 ${listFee}G가 부족해요!`); return false; }
     const own = await verifyNickOwnership(me, { strict: true });
     if (!own || !own.ok) { showNickOwnerNotice(own && own.reason); showToast(NICK_OWNER_GUARD_TOAST); return false; }
     hideNickOwnerNotice();
@@ -3368,8 +3372,9 @@
       const qty = Math.floor(rawQty || 0);
       if (!Number.isFinite(rawQty) || !Number.isInteger(rawQty) || MARKET_TICKET_BUNDLES.indexOf(qty) < 0) { showToast("스킨권은 1·5·10·30·50장 단위로만 등록할 수 있어요!"); return false; }
       if (Math.floor(Number(meta.skinTickets) || 0) < qty) { showToast(`스킨권이 부족해요! (필요: ${qty}장)`); return false; }
-      // 1) 보유 스킨권에서 먼저 qty장 차감
+      // 1) 보유 스킨권에서 먼저 qty장 차감 + v475 등록비 5% 선차감
       meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) - qty;
+      meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - listFee);
       saveMetaLocal();
       pushMetaToCloud();
       // 2) POST /market/listings.json
@@ -3378,19 +3383,20 @@
         const res = await fetch(`${FB_MARKET_BASE}/listings.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: lid, seller: me, kind: "ticket", itemId: "skin_ticket", qty, name: "스킨권 " + qty + "장", price, ts: Date.now() }),
+          body: JSON.stringify({ id: lid, seller: me, kind: "ticket", itemId: "skin_ticket", qty, name: "스킨권 " + qty + "장", price, listFee, ts: Date.now() }),
         });
         if (!res.ok) throw new Error("post " + res.status);
-        showToast(`🏷️ [스킨권 ${qty}장] ${price.toLocaleString()}G로 거래소 등록!`);
+        showToast(`🏷️ [스킨권 ${qty}장] ${price.toLocaleString()}G로 거래소 등록! (등록비 ${listFee}G 차감)`);
         await refreshMarketListings();
         renderMarket();
         return true;
       } catch (e) {
-        // 3) POST 실패 → 즉시 롤백 (차감한 스킨권 qty장 복원)
+        // 3) POST 실패 → 즉시 롤백 (차감한 스킨권 qty장 + 등록비 복원)
         meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + qty;
+        meta.gold = Math.floor(Number(meta.gold) || 0) + listFee;
         saveMetaLocal();
         pushMetaToCloud();
-        showToast("등록 실패 — 스킨권을 되돌려 놨어요.");
+        showToast("등록 실패 — 스킨권과 등록비를 되돌려 놨어요.");
         return false;
       }
     }
@@ -3399,8 +3405,9 @@
       const skInfo = marketSkinFromKey(itemId);
       if (!skInfo) { showToast("기본 스킨은 거래소에 등록할 수 없어요!"); return false; }
       if (!marketSkinOwned(skInfo.cid, skInfo.sid)) { showToast("보유하고 있지 않은 스킨이에요!"); return false; }
-      // 1) 보관함에서 먼저 제거 (착용 중이면 기본 스킨으로 자동 복귀)
+      // 1) 보관함에서 먼저 제거 (착용 중이면 기본 스킨으로 자동 복귀) + v475 등록비 5% 선차감
       marketRemoveOwnedSkin(skInfo.cid, skInfo.sid);
+      meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - listFee);
       saveMetaLocal();
       pushMetaToCloud();
       marketSyncSkinRanks();
@@ -3411,23 +3418,24 @@
         const res = await fetch(`${FB_MARKET_BASE}/listings.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: lid, seller: me, kind: "skin", itemId: 0, cid: skInfo.cid, sid: skInfo.sid, skinKey: skInfo.skinKey, name: skInfo.name, price, ts: Date.now() }),
+          body: JSON.stringify({ id: lid, seller: me, kind: "skin", itemId: 0, cid: skInfo.cid, sid: skInfo.sid, skinKey: skInfo.skinKey, name: skInfo.name, price, listFee, ts: Date.now() }),
         });
         if (!res.ok) throw new Error("post " + res.status);
-        showToast(`🏷️ [${skInfo.name}] ${price.toLocaleString()}G로 거래소 등록!`);
+        showToast(`🏷️ [${skInfo.name}] ${price.toLocaleString()}G로 거래소 등록! (등록비 ${listFee}G 차감)`);
         await refreshMarketListings();
         renderMarket();
         if (_catRoomOpen) renderCatShelter();
         marketRefreshSkinUI();
         return true;
       } catch (e) {
-        // 3) POST 실패 → 즉시 롤백 (스킨 제거를 되돌려 놓기)
+        // 3) POST 실패 → 즉시 롤백 (스킨 제거 + 등록비 복원)
         marketRestoreOwnedSkin(skInfo.cid, skInfo.sid);
+        meta.gold = Math.floor(Number(meta.gold) || 0) + listFee;
         saveMetaLocal();
         pushMetaToCloud();
         marketSyncSkinRanks();
         marketRefreshSkinUI();
-        showToast("등록 실패 — 스킨을 되돌려 놨어요.");
+        showToast("등록 실패 — 스킨과 등록비를 되돌려 놨어요.");
         if (_catRoomOpen) renderCatShelter();
         return false;
       }
@@ -3437,8 +3445,9 @@
     const def = k === "item" ? CAT_ITEM_BY_ID[id] : CAT_BY_ID[id];
     if (!def) return false;
     if (catCountOf(k, id) <= 0) { showToast("보유하고 있지 않은 항목이에요!"); return false; }
-    // 1) 보관함에서 먼저 1개 차감
+    // 1) 보관함에서 먼저 1개 차감 + v475 등록비 5% 선차감
     addCatOwned(k, id, -1);
+    meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - listFee);
     saveMetaLocal();
     pushMetaToCloud();
     // 2) POST /market/listings.json
@@ -3447,20 +3456,21 @@
       const res = await fetch(`${FB_MARKET_BASE}/listings.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: lid, seller: me, kind: k, itemId: id, name: def.name, price, ts: Date.now() }),
+        body: JSON.stringify({ id: lid, seller: me, kind: k, itemId: id, name: def.name, price, listFee, ts: Date.now() }),
       });
       if (!res.ok) throw new Error("post " + res.status);
-      showToast(`🏷️ [${def.name}] ${price.toLocaleString()}G로 거래소 등록!`);
+      showToast(`🏷️ [${def.name}] ${price.toLocaleString()}G로 거래소 등록! (등록비 ${listFee}G 차감)`);
       await refreshMarketListings();
       renderMarket();
       if (_catRoomOpen) renderCatShelter();
       return true;
     } catch (e) {
-      // 3) POST 실패 → 즉시 롤백 (+1)
+      // 3) POST 실패 → 즉시 롤백 (+1 · 등록비 복원)
       addCatOwned(k, id, 1);
+      meta.gold = Math.floor(Number(meta.gold) || 0) + listFee;
       saveMetaLocal();
       pushMetaToCloud();
-      showToast("등록 실패 — 보관함으로 되돌렸어요.");
+      showToast("등록 실패 — 보관함과 등록비를 되돌렸어요.");
       if (_catRoomOpen) renderCatShelter();
       return false;
     }
@@ -3615,7 +3625,7 @@
         pushMetaToCloud();
         marketSyncSkinRanks();
         marketRefreshSkinUI();
-        showToast(`↩️ [${skInfo.name}] 거래 취소 — 내 스킨으로 돌아왔어요.`);
+        showToast(`↩️ [${skInfo.name}] 거래 취소 — 내 스킨으로 돌아왔어요. (등록비 환불 없음)`); // v475: 등록비는 환불하지 않음
         await refreshMarketListings();
         renderMarket();
         return;
@@ -3626,7 +3636,7 @@
         meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + ticketQty;
         saveMetaLocal();
         pushMetaToCloud();
-        showToast(`↩️ [스킨권 ${ticketQty}장] 거래 취소 — 내 스킨권으로 돌아왔어요.`);
+        showToast(`↩️ [스킨권 ${ticketQty}장] 거래 취소 — 내 스킨권으로 돌아왔어요. (등록비 환불 없음)`); // v475: 스킨권만 반환 · 등록비 환불 없음
         await refreshMarketListings();
         renderMarket();
         return;
@@ -3636,13 +3646,22 @@
       addCatOwned(kind, itemId, 1);
       saveMetaLocal();
       pushMetaToCloud();
-      showToast(`↩️ [${name}] 거래 취소 — 내 보관함으로 돌아왔어요.`);
+      showToast(`↩️ [${name}] 거래 취소 — 내 보관함으로 돌아왔어요. (등록비 환불 없음)`); // v475: 등록비 환불 없음
       await refreshMarketListings();
       renderMarket();
       if (_catRoomOpen) renderCatShelter();
     } catch (e) {
       showToast("취소 중 오류가 발생했어요.");
     } finally { _marketBusy = false; }
+  }
+  // v475: 가격 입력란 아래 실시간 등록비 5% 예상액 표시
+  function updateMarketListFeeHint() {
+    const inp = document.getElementById("marketSellPrice");
+    const hint = document.getElementById("marketListFeeHint");
+    if (!hint) return;
+    const price = Math.max(0, Math.floor(Number(inp && inp.value) || 0));
+    const fee = Math.round(price * MARKET_LIST_FEE_RATE);
+    hint.textContent = T(`등록비 5% (예: ${fee.toLocaleString()}G · 취소 시 환불 불가)`, `Listing fee 5% (e.g. ${fee.toLocaleString()}G · non-refundable on cancel)`);
   }
   function renderMarketSellPanel() {
     const sel = document.getElementById("marketSellSelect");
@@ -3689,6 +3708,7 @@
       sel.innerHTML = html;
       if (prev && html.indexOf(`value="${prev}"`) >= 0) sel.value = prev;
     }
+    updateMarketListFeeHint();
   }
   function renderMarketPayoutPanel() {
     const list = document.getElementById("marketPayoutList");
@@ -3799,7 +3819,7 @@
         }).join("");
       }
     }
-    if (stEl) stEl.textContent = marketFilter === "done" ? "💸 거래금액 높은 순 · 상위 50건" : (me ? `로그인: ${me} · 판매 수수료 5%` : "닉네임을 입력하면 등록·구매·정산이 가능해요");
+    if (stEl) stEl.textContent = marketFilter === "done" ? "💸 거래금액 높은 순 · 상위 50건" : (me ? T(`로그인: ${me} · 등록비 5%(환불X) · 판매 수수료 5%`, `Logged in: ${me} · Listing fee 5% (non-refundable) · Sales fee 5%`) : T("닉네임을 입력하면 등록·구매·정산이 가능해요", "Enter a nickname to list, buy, and claim"));
     updateMarketBadges();
   }
   function openMarket() {
@@ -3872,6 +3892,7 @@
       refreshMarketPayouts();
     }
   });
+  document.getElementById("marketSellPrice")?.addEventListener("input", updateMarketListFeeHint); // v475: 등록비 5% 실시간 예시
   document.getElementById("marketSellSubmitBtn")?.addEventListener("click", async () => {
     const sel = document.getElementById("marketSellSelect");
     const inp = document.getElementById("marketSellPrice");
@@ -3885,6 +3906,7 @@
     if (!Number.isFinite(price) || price < 1000) { showToast("최소 가격은 1,000G예요!"); return; }
     const ok = await marketCreateListing(kind, itemId, price);
     if (ok) inp.value = "";
+    updateMarketListFeeHint();
     renderMarket();
   });
   document.getElementById("marketClaimAllBtn")?.addEventListener("click", () => claimAllMarketPayouts());
