@@ -1,0 +1,3942 @@
+/*! ws-core.js — v461 · wizard-survivor.html 에서 원본 순서 그대로 분리한 클래식 스크립트 (전역 스코프 공유 · 동작 무변경)
+ *    소스 구간: wizard-survivor.html v460 원본 3916–7716행
+ *    내용: 코어: 초기화·KO/EN i18n·캐릭터/스킨·버튼 클릭 집계·강제 새로고침·자녀 모드 플래그·제로백 상수·실시간 플레이중/대기실 프레즌스·대전대기 캐시·주간 보상 안내·직소 런처·공유 보상·랭킹 비교/주간 보상·컬렉션 랭킹·층별 헬퍼·득템 출처 배지·자녀 스킬/보스/BGM·UI SFX·터치 스파크·런 텔레메트리 카운터·영구 골드/스킬트리 클라우드 저장·일반/랭크 규칙·보호소 데이터/공개 스냅샷
+ */
+  const RANK_KEY = "wizard_survivor_top5_v2";
+  const RANK_KEY_RANKED = "wizard_survivor_top5_ranked_v1";
+  const RANK_KEY_KIDS = "wizard_survivor_top5_kids_v1"; // v402: 🐾 자녀 모드 전용 랭킹 (일반·랭크와 완전 분리)
+  const app = document.getElementById("app");
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  let VW = 390, VH = 780, curDpr = 1;
+  function resize() {
+    const r = app.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    curDpr = dpr;
+    VW = Math.max(300, Math.round(r.width));
+    VH = Math.max(400, Math.round(r.height));
+    canvas.width = Math.round(VW * dpr);
+    canvas.height = Math.round(VH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // === v384: KO/EN i18n — Phase 1 core gameplay UI (no reload · KO mode 100% identical to v383) ===
+  /* v384-i18n:start */
+  const LANG_KEY = "ws_lang";
+  function detectLang() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === "ko" || saved === "en") return saved;
+    } catch (e) {}
+    let nav = "";
+    try { nav = String((typeof navigator !== "undefined" && navigator && navigator.language) || "").toLowerCase(); } catch (e) {}
+    return nav.indexOf("ko") === 0 ? "ko" : "en";
+  }
+  let LANG = detectLang();
+  const T = (ko, en) => (LANG === "en" ? en : ko);
+
+  const CHARS_EN = {
+    lib:  { name: "Lib",  sig: "Mirror Image" },
+    kwon: { name: "Kwon", sig: "Stop" },
+    ae:   { name: "Ae",   sig: "Absolute Barrier" },
+  };
+  const SIG_EN = { "미러 이미지": "Mirror Image", "스톱": "Stop", "앱솔루트 배리어": "Absolute Barrier" };
+  const BOOT_EN = {
+    tank:    { name: "Plated Greaves",      tag: "HP",     desc: "Max HP +3" },
+    cdr:     { name: "Ionian Boots",        tag: "CDR",    desc: "Special Spell · King Turn cooldown -35%" },
+    acc:     { name: "Wizard's Shoes",      tag: "ACC",    desc: "Start with Enchant Accuracy Lv.10" },
+    spd:     { name: "Berserker's Greaves", tag: "SPD",    desc: "Start with Advance Spirit Lv.10" },
+    move:    { name: "Boots of Swiftness",  tag: "MOVE",   desc: "Start with Holy Walk Lv.10" },
+    evade:   { name: "Hermes' Step",        tag: "DR",     desc: "Start with Immune to Harm Lv.10" },
+    magnet:  { name: "Magnetic Boots",      tag: "PICKUP", desc: "Start with Telekinesis Lv.10" },
+    coupang: { name: "Coupang Boots",       tag: "IRL",    desc: "Stop grinding and go buy real shoes" },
+  };
+  const UPG_EN = {
+    turn_undead: "Turn Undead",
+    enchant_acc: "Enchant Accuracy",
+    adv_spirit:  "Advance Spirit",
+    holy_walk:   "Holy Walk",
+    immune_harm: "Immune to Harm",
+    rec_barrier: "Recovery Barrier",
+    king_cd:     "King Turn Undead",
+    telekinesis: "Telekinesis",
+    meditation:  "Meditation",
+    chain_turn:  "Chain Turn Undead",
+    black_hole:  "Black Hole of Rest",
+    angel_wing:  "Archangel's Wings",
+    time_slow:   "Time Slow",
+    red_sea:     "Red Sea Cross",
+    titan:       "Titan Descent",
+  };
+  const TU_TIER_EN = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Transcend", "Unique"];
+  const STAGE_EN = ["Underground Cellar", "Tower of Pride 4F", "Tower of Rot 8F", "Tower of Pride 6F", "Ice Cavern", "Tower of Pride 9F", "Devil's Temple"];
+  const BOSS_EN = {
+    "지하감옥의 원혼": "Wraith of the Cellar",
+    "오만한 탑 4층 해골 기사": "Pride Tower 4F Skeleton Knight",
+    "상한 탑 8층 처형인": "Rotting Tower 8F Executioner",
+    "오만한 탑 6층 부패의 군주": "Pride Tower 6F Lord of Decay",
+    "얼음동굴의 여왕": "Ice Cavern Queen",
+    "좀비드래곤킹": "Zombie Dragon King",
+    "데빌로드": "Devil Lord",
+    "아기 호랑이": "Baby Tiger",
+    "아기 사자": "Baby Lion",
+    "아기 눈표범": "Baby Snow Leopard",
+    "아기 치타": "Baby Cheetah",
+    "시조의 고양이": "Ancestor Cat",
+  };
+  const WEATHER_EN = { clear: "Clear", cloudy: "Cloudy", drizzle: "Drizzle", storm: "Storm", snow: "Snow" };
+  const SKILL_TAG_EN = { "공격": "Attack", "강화": "Chain", "패시브": "Passive", "고급": "Uncommon", "전설": "Legendary", "신화": "Mythic", "초월": "Transcend", "유일": "Unique" };
+  const LOOT_SRC_EN = { "보물상자": "Chest", "합성": "Synth", "뽑기": "Gacha", "드랍": "Drop" };
+
+  const charNameDisp = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].name : (c ? c.name : "");
+  const charSigDisp  = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].sig  : (c ? c.sigName : "");
+  function charSigFromRaw(raw) { return (LANG === "en" && SIG_EN[raw]) ? SIG_EN[raw] : raw; }
+  function bootDisp(b) {
+    if (!b) return b;
+    const e = LANG === "en" ? BOOT_EN[b.id] : null;
+    return e ? { name: e.name, tag: e.tag, desc: e.desc } : { name: b.name, tag: b.tag, desc: b.desc };
+  }
+  function bootNameDisp(b) { const d = bootDisp(b); return d ? d.name : ""; }
+  function upgNameDisp(u) { return (LANG === "en" && UPG_EN[u && u.id]) ? UPG_EN[u.id] : (u ? u.name : ""); }
+  function tuTierDisp(idx) {
+    const i = Math.max(0, Math.min(7, Number(idx) || 0));
+    if (LANG === "en") return TU_TIER_EN[i];
+    try { return (typeof TU_TIERS !== "undefined" && TU_TIERS[i]) ? TU_TIERS[i].name : ""; } catch (e) { return ""; }
+  }
+  function skillTagDisp(tag) { return LANG === "en" ? (SKILL_TAG_EN[tag] || tag) : tag; }
+  function stageNameDisp(idx, fallback) {
+    if (LANG === "en" && STAGE_EN[idx]) return STAGE_EN[idx];
+    if (typeof fallback === "string" && fallback) return fallback;
+    try { return (typeof STAGES !== "undefined" && STAGES[idx]) ? STAGES[idx].name : ""; } catch (e) { return ""; }
+  }
+  function bossNameDisp(nm) { return (LANG === "en" && BOSS_EN[nm]) ? BOSS_EN[nm] : nm; }
+  function weatherNameDisp(id) {
+    if (LANG === "en") return WEATHER_EN[id] || id;
+    try { return (typeof WEATHERS !== "undefined" && WEATHERS[id]) ? WEATHERS[id].name : id; } catch (e) { return id; }
+  }
+  function rpTierDisp(ti) { return (LANG === "en" && ti && ti.nameEn) ? ti.nameEn : ((ti && ti.name) || ""); }
+  function lootSrcDisp(tag) { return LANG === "en" ? (LOOT_SRC_EN[tag] || tag) : tag; }
+
+  function _setTxt(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+  function _setPlaceholder(id, txt) { const el = document.getElementById(id); if (el) el.placeholder = txt; }
+  function _setHtml(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+  function _setAriaLabel(id, val) { const el = document.getElementById(id); if (el && el.setAttribute) el.setAttribute("aria-label", val); }
+
+  function _syncLangToggleUI() {
+    const ko = document.getElementById("langKoBtn");
+    const en = document.getElementById("langEnBtn");
+    const onS = { borderColor: "#e2b96f", background: "linear-gradient(180deg,#3d2f18,#241b0d)", color: "#fef3c7", opacity: "1", boxShadow: "0 0 8px rgba(226,185,111,0.45)" };
+    const offS = { borderColor: "transparent", background: "transparent", color: "#b8ad96", opacity: "0.55", boxShadow: "none" };
+    [[ko, LANG !== "en"], [en, LANG === "en"]].forEach(([el, on]) => {
+      if (!el) return;
+      if (el.setAttribute) el.setAttribute("aria-pressed", on ? "true" : "false");
+      if (el.classList) el.classList.toggle("active", on);
+      if (el.style) { const s = on ? onS : offS; el.style.borderColor = s.borderColor; el.style.background = s.background; el.style.color = s.color; el.style.opacity = s.opacity; el.style.boxShadow = s.boxShadow; }
+    });
+    // v426: gate KR/EN pill sync (class-based)
+    const gko = document.getElementById("gateLangKoBtn");
+    const gen = document.getElementById("gateLangEnBtn");
+    [[gko, LANG !== "en"], [gen, LANG === "en"]].forEach(([el, on]) => {
+      if (!el) return;
+      if (el.setAttribute) el.setAttribute("aria-pressed", on ? "true" : "false");
+      if (el.classList) el.classList.toggle("active", on);
+    });
+  }
+
+  function applyLang() {
+    try { document.documentElement.lang = LANG === "en" ? "en" : "ko"; } catch (e) {}
+    try { document.title = LANG === "en" ? "Wizard Survivor" : "마법사 서바이버"; } catch (e) {}
+    _syncLangToggleUI();
+
+    // ---- Title screen ----
+    _setTxt("titleLogoTxt", T("마법사 서바이버", "Wizard Survivor"));
+    _setTxt("titleCreditText", T("제작 : 굿가이즈 김태진 & AI피클", "Created by GoodGuys Kim Taejin & AI Pickle"));
+    _setTxt("titlePickleInstallBtn", T("피클 설치하기", "Get Pickle"));
+    _setTxt("titleYoutubeTxt", T("유튜브 채널", "YouTube"));
+    _setAriaLabel("titleYoutubeBtn", T("유튜브 채널", "YouTube channel"));
+    _setTxt("startBtn", T("일반", "Normal"));
+    _setTxt("rankedStartBtn", T("랭크", "Ranked"));
+    _setTxt("kidsStartBtn", T("집사", "Butler"));
+    _setTxt("rankRuleTxt", T("랭크: 장비·스킬·가호·컬렉 미적용", "Ranked: No Meta"));
+    // v426: 5-icon menu row — stacked icon + label spans
+    const _menuHtml = (id, ico, ko, en) => _setHtml(id, `<span class="g-ico">${ico}</span><span class="g-lbl">${T(ko, en)}</span>`);
+    _menuHtml("openEquipBtn", "🎒", "장비", "Gear");
+    _menuHtml("openTreeBtn", "🌳", "스킬트리", "Skill Tree");
+    _menuHtml("openBlessBtn", "🔮", "가호", "Blessings");
+    _menuHtml("openCatRoomBtn", "🐱", "고양이방", "Cat Room");
+    _setHtml("openMarketTxt", `<span class="g-ico">🏷️</span><span class="g-lbl">${T("거래소", "Market")}</span>`);
+    _setTxt("openCardFlipBtn", T("짝맞추기", "Pair Up"));
+    _setTxt("openZerobackBtn", T("제로백", "0-100"));
+    _setTxt("openFbBtn", T("한줄평", "Guestbook"));
+    _setTxt("openPatchBtn", T("패치노트", "Patch Notes"));
+    // v456: 패치노트 최상단 요약(KO/EN) — 가격·수치·버전 등 내부 디테일 없이 헤드라인만
+    _setTxt("patchV456Head", T("⚔️ 1:1 대전 & 신규 주사위", "⚔️ 1v1 PvP & New Dice"));
+    _setHtml("patchV456Body", LANG === "en"
+      ? "• <b>Golden Dice</b> &amp; <b>weekly ranking rewards</b> overhaul<br>• <b>Unified mailbox</b> added — claim gifts and rewards directly<br>• <b>1v1 Five Dice</b> live PvP · queue status · one-tap join<br>• <b>Cat Dice</b> added — same buy &amp; roll ticket flow<br>• <b>Blessing of the Cat</b> · market payout alerts · balance tuning"
+      : "• <b>황금 주사위</b> &amp; <b>주간 랭킹 보상</b> 개편<br>• <b>통합 우편함</b> 추가 — 선물·보상 직접 수령<br>• <b>1:1 파이브 다이스</b> 실시간 대전 · 대기방 현황 · 바로 참가<br>• <b>고양이 주사위</b> 추가 — 구매·굴리기 티켓 방식 통일<br>• <b>고양이의 가호</b> 추가 · 거래소 정산 알림 · 밸런스 조정");
+    // v426: gate + lobby topbar labels
+    _setTxt("changeAccountBtn", T("로그아웃", "Logout"));
+    _setTxt("openChatTxt", T("채팅", "Chat"));
+    _setAriaLabel("openChatBtn", T("전체채팅", "Global Chat"));
+    _setAriaLabel("mailboxBtn", T("우편함", "Mailbox"));
+    _setTxt("mailboxTitle", T("📬 우편함", "📬 Mailbox"));
+    _setTxt("mailboxClaimAllBtn", T("모두 받기", "Claim All"));
+    _setTxt("mailboxCloseBtn", T("닫기", "Close"));
+    _setAriaLabel("mailboxCloseXBtn", T("닫기", "Close"));
+    _setTxt("gateStartBtn", T("시작하기", "START"));
+    _setTxt("gateGuestBtn", T("게스트로 바로 시작", "Play as Guest"));
+    _setAriaLabel("gateLangKoBtn", T("한국어", "Korean"));
+    _setAriaLabel("gateLangEnBtn", "English");
+    _setPlaceholder("playerNameInput", T("닉네임", "Nickname"));
+    _setPlaceholder("playerPinInput", T("PIN (4자리)", "PIN (4 digits)"));
+    _setTxt("loadSaveBtn", T("불러오기", "Load"));
+    _setTxt("resumeRunBtn", T("🔄 이어하기", "🔄 Resume"));
+    _setAriaLabel("discardResumeBtn", T("이어하기 삭제", "Discard saved run"));
+    _setTxt("titleGoldLbl", T("골드", "Gold"));
+    _setTxt("titleTicketLbl", T("스킨권", "Tickets"));
+    _setTxt("titleTicketUnit", T("장", ""));
+    _setTxt("titleChuruLbl", T("츄르", "Churu"));
+    _setTxt("titleChuruUnit", T("개", ""));
+    _setTxt("titleShoutTicketLbl", T("확성기권", "Megaphone"));
+    _setTxt("titleShoutTicketUnit", T("장", ""));
+    _setTxt("lobbyStartOpenTxt", T("게임 시작", "START"));
+    _setTxt("modeSelectTitle", T("모드 선택", "SELECT MODE"));
+    _setTxt("modeGroupMain", T("메인 게임", "Main Modes"));
+    _setTxt("modeGroupMini", T("미니게임", "Mini-Games"));
+    _setAriaLabel("modeSelectCloseBtn", T("닫기", "Close"));
+    // v451: ⚔️ 1:1 실시간 대전 (출시예정) 3종
+    _setTxt("modeGroupPvp", T("⚔️ 1:1 실시간 대전", "⚔️ 1v1 PvP Arena"));
+    _setTxt("pvpOmokName", T("오목", "Omok"));
+    _setTxt("pvpFiveDiceName", T("파이브 다이스", "5 Dice"));
+    _setTxt("pvpCard15Name", T("1~5 카드", "1~5 Card"));
+    _setTxt("pvpOmokBadge", T("출시예정", "Soon"));
+    _setTxt("pvpCard15Badge", T("출시예정", "Soon"));
+    _setAriaLabel("pvpOmokBtn", T("오목 · 출시예정", "Omok · Coming soon"));
+    _setAriaLabel("pvpFiveDiceBtn", T("파이브 다이스", "5 Dice")); // v453: 파이브 다이스 정식 출시
+    _setAriaLabel("pvpCard15Btn", T("1~5 카드 · 출시예정", "1~5 Card · Coming soon"));
+    try { if (typeof applyPvpLang === "function") applyPvpLang(); } catch (e) {}
+    _setTxt("lobbyChatTitle", T("실시간 채팅", "Live Chat"));
+    _setTxt("lobbyChatFoldBtn", T("접기 ▼", "Hide ▼"));
+    _setPlaceholder("chatInput", T("메시지 입력...", "Type a message..."));
+    _setTxt("chatSendBtn", T("전송", "Send"));
+    try { if (typeof updateLobbyChatLive === "function") updateLobbyChatLive(); } catch (e) {}
+    try { if (typeof renderChatList === "function") renderChatList(); } catch (e) {}
+    _setTxt("candySupportSub", T("작은 응원이 큰 힘이 됩니다", "Your support keeps the game going"));
+    _setTxt("candySupportMain", T("🍬 사탕 100원 사주기", "🍬 Buy Dev a Candy (₩100 · KakaoPay)"));
+    _setTxt("openSupportersTxt", T("후원해주신 분들", "Supporters"));
+    _setTxt("titleCoupangTxt", T("🛒 쿠팡으로 장보고 개발자 응원해주기", "🛒 Support via Coupang"));
+    _setTxt("titleHintTxt", T("화면 터치 드래그로 이동 (PC: 방향키 / WASD)", "Drag to move (PC: Arrow keys / WASD)"));
+    try { document.querySelectorAll('[data-open-past-week="1"]').forEach(el => { el.textContent = T("◀ 지난 주", "◀ Last Week"); }); } catch (e) {}
+    try { document.querySelectorAll('[data-rank-rule-hint="1"]').forEach(el => { el.textContent = T("클리어·중간보스 최단 시간 우선 · 동률 킬 순", "Clear / fastest mid-boss time first · ties by kills"); }); } catch (e) {}
+    try {
+      const rmMap = { main: ["종합", "Overall"], loot: ["득템", "Loot"], gear: ["장비", "Gear"], skin: ["컬렉션", "Collection"], rp: ["미니게임", "Minigame"] };
+      document.querySelectorAll('[data-rank-tabs="1"] button[data-rm]').forEach(btn => { const m = rmMap[btn.getAttribute("data-rm")]; if (m) btn.textContent = T(m[0], m[1]); });
+      const rbMap = { normal: ["일반", "Normal"], ranked: ["랭크", "Ranked"], kids: ["집사", "Butler"] };
+      document.querySelectorAll('[data-rank-board-tabs="1"] button[data-rb]').forEach(btn => { const m = rbMap[btn.getAttribute("data-rb")]; if (m) btn.textContent = T(m[0], m[1]); });
+      document.querySelectorAll('[data-weekly-reward-banner="1"]').forEach(el => { el.textContent = T("🏆 주간 보상: 1위 5주사위 3개 · 2위 2개 · 3위 1개 · 4~10위 4주사위 1개 · 11~30위 3주사위 1개", "🏆 Weekly rewards: 1st 5-dice ×3 · 2nd ×2 · 3rd ×1 · 4–10th 4-dice ×1 · 11–30th 3-dice ×1"); });
+    } catch (e) {}
+
+    // ---- HUD / pause / result / splash static labels ----
+    _setTxt("slowToggleTxt", T("⏳ 슬로우", "⏳ Slow"));
+    _setTxt("sigFabTxt", T("✨ 특수", "✨ Special"));
+    _setTxt("kingFabTxt", T("⚡ 왕턴", "⚡ King Turn"));
+    _setTxt("redSeaFabTxt", T("✝️ 홍해", "✝️ Red Sea"));
+    _setTxt("titanFabTxt", T("✨ 거신", "✨ Titan"));
+    _setTxt("taliFabTxt", T("탈리스만", "Talisman"));
+    _setTxt("pauseTitle", T("일시정지", "Paused"));
+    _setTxt("resumeBtn", T("계속하기", "Resume"));
+    _setTxt("quitBtn", T("타이틀로", "Quit to Title"));
+    _setTxt("resTimeLbl", T("생존 시간", "Time"));
+    _setTxt("resKillsLbl", T("처치 수", "Kills"));
+    _setTxt("resLvLbl", T("최종 레벨", "Level"));
+    _setTxt("resGoldLbl", T("획득 골드", "Gold"));
+    _setTxt("resTicketsLbl", T("획득 스킨권 (5분당 1장)", "Skin Tickets (1 per 5 min)"));
+    _setTxt("retryBtn", T("다시 시작", "Play Again"));
+    _setTxt("toTitleBtn", T("타이틀로", "Title"));
+    _setTxt("lvSubTxt", T("강화 1개를 골라 주세요", "Choose 1 upgrade"));
+    _setTxt("gameOverSplashHint", T("화면을 터치하면 결과를 바로 볼 수 있어요", "Tap to see results"));
+    _setTxt("clearSplashHint", T("화면을 터치하면 결과를 바로 볼 수 있어요", "Tap to see results"));
+    _setTxt("enterLoadingTitle", T("던전에 진입 중...", "Entering dungeon..."));
+    _setTxt("enterLoadingHint", T("화면을 터치하면 바로 시작할 수 있어요", "Tap to start right away"));
+    _setTxt("pastWeekTitle", T("🏆 지난 주간 랭킹 (TOP 3)", "🏆 Last Week's Ranking (TOP 3)"));
+    _setTxt("pastWeekSubTxt", T("매주 일요일 0시 자동 초기화 · 1~3위만 명예의 전당 보관", "Resets every Sunday 00:00 KST · Top 3 kept in the Hall of Fame"));
+    // v447: 🎁 주간 랭킹 보상 안내 모달
+    _setTxt("weeklyRewardInfoTitle", T("🎁 주간 랭킹 보상", "🎁 Weekly Ranking Rewards"));
+    _setTxt("weeklyRewardInfoSub", T("일반 · 랭크 · 집사 동일", "Same for Normal · Ranked · Butler"));
+    _setTxt("wriRank1", T("1위", "1st")); _setTxt("wriName1", T("5주사위 3개", "5-dice ×3"));
+    _setTxt("wriRank2", T("2위", "2nd")); _setTxt("wriName2", T("5주사위 2개", "5-dice ×2"));
+    _setTxt("wriRank3", T("3위", "3rd")); _setTxt("wriName3", T("5주사위 1개", "5-dice ×1"));
+    _setTxt("wriRank4", T("4~10위", "4–10th")); _setTxt("wriName4", T("4주사위 1개", "4-dice ×1"));
+    _setTxt("wriRank5", T("11~30위", "11–30th")); _setTxt("wriName5", T("3주사위 1개", "3-dice ×1"));
+    _setTxt("weeklyRewardInfoCloseBtn", T("닫기", "Close"));
+    _setAriaLabel("closeWeeklyRewardInfoBtn", T("닫기", "Close"));
+    _setAriaLabel("weeklyRewardInfoBtn", T("주간 랭킹 보상 안내", "Weekly ranking rewards"));
+    // Cat rescue popup (static defaults; live text is re-rendered on open)
+    _setTxt("catRescueTitle", T("🐈 길고양이를 만났어요!", "🐈 You found a stray cat!"));
+    _setTxt("catRescueMsg", T("사료를 주면 절반의 확률로 임시보호소에 입주해요!", "Feed for a 50% chance to rescue! Churu is 100%!"));
+    _setTxt("catRescueOwn", T("보유 중", "Owned"));
+    _setTxt("catRescueGold", T("💰 보유 골드: 0 G", "💰 Gold: 0 G"));
+    try { if (typeof _catRescueBtnHtml === "function") _setHtml("catRescueBtns", _catRescueBtnHtml()); } catch (e) {}
+
+    // ---- Mode / weather badges (live values) ----
+    let ranked = false, _kidsLang = false;
+    try { ranked = (typeof isRankedRun === "function") ? !!isRankedRun() : false; _kidsLang = (typeof isKidsModeActive === "function") ? !!isKidsModeActive() : false; } catch (e) {}
+    _setTxt("runModeBadge", ranked ? T("랭크", "RANKED") : _kidsLang ? T("집사 모드", "BUTLER") : T("일반", "NORMAL"));
+    _setTxt("resModeBadge", ranked ? T("🏆 랭크 게임", "🏆 Ranked Mode") : _kidsLang ? T("🐾 집사 모드", "🐾 Butler Mode") : T("⚔️ 일반 게임", "⚔️ Normal Mode"));
+    let wId = "clear";
+    try { if (typeof runWeather !== "undefined" && runWeather) wId = runWeather; } catch (e) {}
+    let wIcon = "☀️";
+    try { if (typeof WEATHERS !== "undefined" && WEATHERS[wId]) wIcon = WEATHERS[wId].icon; } catch (e) {}
+    _setTxt("weatherBadge", `${wIcon} ${weatherNameDisp(wId)}`);
+
+    // ---- Re-render dynamic Phase 1 widgets in the active language ----
+    try { if (typeof updateRunModeBadge === "function") updateRunModeBadge(); } catch (e) {}
+    try { if (typeof updateWeatherBadge === "function") updateWeatherBadge(); } catch (e) {}
+    try { if (typeof renderCharGrid === "function") renderCharGrid(); } catch (e) {}
+    try { if (typeof refreshJigsawBtn === "function") refreshJigsawBtn(); } catch (e) {}
+    try { if (typeof renderLivePlayersBox === "function") renderLivePlayersBox(); } catch (e) {}
+    try { if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar(); } catch (e) {}
+    try { if (typeof updateWeeklyRankTitle === "function") updateWeeklyRankTitle(); } catch (e) {}
+    try { if (typeof updateShareRecordBtnLabel === "function") updateShareRecordBtnLabel(); } catch (e) {}
+    try { if (typeof refreshResumeBar === "function") refreshResumeBar(); } catch (e) {}
+    try {
+      if (typeof renderRankList === "function" && typeof loadRanks === "function") {
+        const cur = (window._lastRanks && window._lastRanks.length) ? window._lastRanks : loadRanks(window._rankBoard || "normal");
+        renderRankList("rankList", cur);
+        renderRankList("resRankList", cur);
+      }
+    } catch (e) {}
+    // v387: gold ticker static texts + queue (market / inquiry) rebuilt in the active language
+    try { if (typeof applyTickerLang === "function") applyTickerLang(); } catch (e) {}
+    // v388: devlog button + modal title/entries in the active language
+    try { if (typeof applyDevlogLang === "function") applyDevlogLang(); } catch (e) {}
+    // v391: pre-run spec summary modal (normal mode) in the active language
+    try { if (typeof applyPreRunSpecLang === "function") applyPreRunSpecLang(); } catch (e) {}
+    // v402: 🐾 자녀 모드 버튼·랭킹 탭 노출/언어 갱신
+    try { if (typeof refreshKidsModeAccessUI === "function") refreshKidsModeAccessUI(); } catch (e) {}
+    // v418: 🏎️ 제로백측정 버튼·랭킹 탭 노출/언어 갱신
+    try { if (typeof refreshZerobackAccessUI === "function") refreshZerobackAccessUI(); } catch (e) {}
+    // v445: 🎲 황금 주사위 모달·버튼 언어 갱신
+    try { if (typeof applyDiceLang === "function") applyDiceLang(); } catch (e) {}
+  }
+
+  function setLang(lang) {
+    const next = lang === "en" ? "en" : "ko";
+    LANG = next;
+    try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+    applyLang();
+  }
+  function _bindLangToggle() {
+    const ko = document.getElementById("langKoBtn");
+    const en = document.getElementById("langEnBtn");
+    if (ko) ko.addEventListener("click", () => setLang("ko"));
+    if (en) en.addEventListener("click", () => setLang("en"));
+    // v426: gate KR/EN buttons share the same language state
+    const gko = document.getElementById("gateLangKoBtn");
+    const gen = document.getElementById("gateLangEnBtn");
+    if (gko) gko.addEventListener("click", () => setLang("ko"));
+    if (gen) gen.addEventListener("click", () => setLang("en"));
+  }
+  /* v384-i18n:end */
+
+  // 3 Playable Characters + Skins (purely cosmetic)
+  const CHARS = [
+    { id: "lib",  name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, img: "./assets/ws/wiz_idle.png?v=2" },
+    { id: "kwon", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  img: "./assets/ws/kwon_idle.png?v=2" },
+    { id: "ae",   name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, img: "./assets/ws/ae_idle.png?v=1" },
+  ];
+  const SKINS = {
+    lib: [
+      { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=2" },
+      { id: "santa",   name: "산타 복장",   price: 10,  idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=1" },
+      { id: "beggar",  name: "거지 마법사", price: 5,  idle: "wizBeggarIdle", cast: "wizBeggarCast", img: "./assets/ws/wiz_beggar_idle.png?v=1" },
+      { id: "pajama",  name: "별빛 파자마", price: 10, idle: "wizPajamaIdle",cast: "wizPajamaCast",img: "./assets/ws/wiz_pajama_idle.png?v=1" },
+      { id: "school",  name: "블레이저 교복", price: 10, idle: "wizSchoolIdle", cast: "wizSchoolCast", img: "./assets/ws/wiz_school_idle.png?v=1" },
+      { id: "hanbok",  name: "갓 선비 도포",  price: 10, idle: "wizHanbokIdle",  cast: "wizHanbokCast",  img: "./assets/ws/wiz_hanbok_idle.png?v=360" },
+      { id: "swim",    name: "블랙 수영복",   price: 15, idle: "wizSwimIdle",   cast: "wizSwimCast",   img: "./assets/ws/wiz_swim_idle.png?v=1" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "wizCatbutlerIdle", cast: "wizCatbutlerCast", img: "./assets/ws/wiz_catbutler_idle.png?v=371" },
+    ],
+    kwon: [
+      { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=3" },
+      { id: "santa",   name: "산타 복장",   price: 10,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=2" },
+      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=2" },
+      { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=2" },
+      { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=2" },
+      { id: "hanbok",  name: "궁중 아씨 한복", price: 10, idle: "kwonHanbokIdle", cast: "kwonHanbokCast", img: "./assets/ws/kwon_hanbok_idle.png?v=360" },
+      { id: "swim",    name: "버건디 수영복", price: 15, idle: "kwonSwimIdle",  cast: "kwonSwimCast",   img: "./assets/ws/kwon_swim_idle.png?v=1" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "kwonCatbutlerIdle", cast: "kwonCatbutlerCast", img: "./assets/ws/kwon_catbutler_idle.png?v=371" },
+    ],
+    ae: [
+      { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
+      { id: "santa",   name: "산타 복장",     price: 10,  idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=1" },
+      { id: "beggar",  name: "꼬마 각설이",   price: 5,  idle: "aeBeggarIdle", cast: "aeBeggarCast", img: "./assets/ws/ae_beggar_idle.png?v=1" },
+      { id: "pajama",  name: "곰돌이 파자마", price: 10, idle: "aePajamaIdle",cast: "aePajamaCast",img: "./assets/ws/ae_pajama_idle.png?v=1" },
+      { id: "school",  name: "꼬마 학생복",   price: 10, idle: "aeSchoolIdle", cast: "aeSchoolCast", img: "./assets/ws/ae_school_idle.png?v=1" },
+      { id: "hanbok",  name: "색동 한복",     price: 10, idle: "aeHanbokIdle",  cast: "aeHanbokCast",  img: "./assets/ws/ae_hanbok_idle.png?v=362" },
+      { id: "swim",    name: "오리튜브 바캉스", price: 15, idle: "aeSwimIdle",  cast: "aeSwimCast",   img: "./assets/ws/ae_swim_idle.png?v=1" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "aeCatbutlerIdle", cast: "aeCatbutlerCast", img: "./assets/ws/ae_catbutler_idle.png?v=371" },
+    ],
+  };
+  let selectedCharId = "lib";
+  let skinModalCharId = "lib";
+  const curChar = () => CHARS.find(c => c.id === selectedCharId) || CHARS[0];
+  function _safeMeta() {
+    try { return (typeof meta === "object" && meta) ? meta : null; } catch (e) { return null; }
+  }
+  function getEquippedSkinId(cid) {
+    const m = _safeMeta();
+    const eq = (m && m.equippedSkins && m.equippedSkins[cid]) || "default";
+    return (SKINS[cid] && SKINS[cid].some(s => s.id === eq)) ? eq : "default";
+  }
+  // v350: 유료 스킨 중복 보유 허용 — ownedSkins[key]는 개수(정수). 구버전 true는 1개로 호환
+  function skinOwnedCount(key) {
+    const m = _safeMeta();
+    const v = (m && m.ownedSkins && typeof m.ownedSkins === "object") ? m.ownedSkins[key] : 0;
+    if (v === true) return 1;
+    return Math.max(0, Math.floor(Number(v) || 0));
+  }
+  function isSkinOwned(cid, sid) {
+    if (sid === "default") return true;
+    return skinOwnedCount(`${cid}_${sid}`) > 0;
+  }
+  // v355: 유료 스킨 컬렉션 — 고유 유료 스킨 1종당 쿨감 0.1% (랭크 제외, 중복 보유·기본 스킨 제외)
+  function uniquePaidSkinCount() {
+    let n = 0;
+    Object.keys(SKINS).forEach(cid => {
+      (SKINS[cid] || []).forEach(sk => {
+        if (sk.price > 0 && isSkinOwned(cid, sk.id)) n++;
+      });
+    });
+    return n;
+  }
+  function totalPaidSkinCount() {
+    let n = 0;
+    Object.keys(SKINS).forEach(cid => {
+      (SKINS[cid] || []).forEach(sk => { if (sk.price > 0) n++; });
+    });
+    return n;
+  }
+  const skinCdr = () => isMetaBonusDisabled() ? 1.0 : Math.max(0.5, 1 - uniquePaidSkinCount() * 0.001); // v430: 랭크(공정 모드)에서만 스킨 컬렉션 쿨감 보너스 없음 · 일반·자녀 모드 적용
+  function getActiveSkin(cid) {
+    const sid = getEquippedSkinId(cid);
+    const list = SKINS[cid] || [];
+    if (sid !== "default" && isSkinOwned(cid, sid)) {
+      return list.find(s => s.id === sid) || list[0];
+    }
+    return list[0];
+  }
+  function openSkinModal(cid) {
+    skinModalCharId = cid;
+    selectedCharId = cid;
+    renderCharGrid();
+    renderSkinModal();
+    const scr = document.getElementById("skinScreen");
+    if (scr) scr.classList.add("open");
+  }
+  function renderSkinModal() {
+    const c = CHARS.find(x => x.id === skinModalCharId) || CHARS[0];
+    const ttl = document.getElementById("skinModalTitle");
+    if (ttl) ttl.textContent = `👗 ${charSigDisp(c)} ${T("스킨", "Skins")}`;
+    const tkEl = document.getElementById("skinTicketAmt");
+    const m = _safeMeta();
+    const tickets = Math.max(0, Math.floor(Number((m && m.skinTickets) || 0)));
+    if (tkEl) tkEl.textContent = tickets.toLocaleString();
+    const colEl = document.getElementById("skinCollectionLine");
+    if (colEl) {
+      const paidOwned = uniquePaidSkinCount();
+      const paidTotal = totalPaidSkinCount();
+      colEl.textContent = `✨ 유료 스킨 컬렉션 ${paidOwned}/${paidTotal} · 쿨감 ${paidOwned > 0 ? "-" : ""}${(paidOwned * 0.1).toFixed(1)}% (랭크 제외)`;
+    }
+    const grid = document.getElementById("skinGrid");
+    if (!grid) return;
+    const eqId = getEquippedSkinId(c.id);
+    // v335: 4×5 (20-slot) at-a-glance skin grid — all skins + '출시 예정' placeholders, no scrolling
+    const SKIN_SLOT_TOTAL = 20;
+    const list = (SKINS[c.id] || []).slice().sort((a, b) => (a.price || 0) - (b.price || 0));
+    const cardsHtml = list.map(s => {
+      const owned = isSkinOwned(c.id, s.id);
+      const active = owned && eqId === s.id;
+      // v350: 중복 보유 시 ×N 배지
+      const dupCnt = (owned && s.id !== "default") ? skinOwnedCount(`${c.id}_${s.id}`) : 0;
+      const dupBadge = dupCnt >= 2 ? `<span style="position:absolute;top:2px;left:3px;padding:0 4px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(253,186,116,0.7);color:#fed7aa;font-size:8.6px;font-weight:900;line-height:1.45;z-index:2;">×${dupCnt}</span>` : "";
+      const previewHtml = owned
+        ? `<img src="${s.img}" alt="${s.name}" style="height:36px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.65));" />`
+        : `<div style="width:34px;height:34px;border-radius:8px;border:1.5px dashed rgba(226,185,111,0.5);background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#e2b96f;">?</div>`;
+      const btnHtml = active
+        ? `<button type="button" disabled style="width:100%;padding:3px 2px;border-radius:6px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#a7f3d0;font-size:9.5px;font-weight:900;line-height:1.15;white-space:nowrap;">✓ 착용중</button>`
+        : owned
+          ? `<button type="button" data-skin-equip="${s.id}" style="width:100%;padding:3px 2px;border-radius:6px;border:1px solid #e2b96f;background:#273247;color:#fef3c7;font-size:9.5px;font-weight:900;line-height:1.15;cursor:pointer;white-space:nowrap;">착용</button>`
+          : `<button type="button" data-skin-buy="${s.id}" style="width:100%;padding:3px 2px;border-radius:6px;border:1px solid ${tickets >= s.price ? "#e2b96f" : "#475569"};background:${tickets >= s.price ? "linear-gradient(180deg,#b45309,#78350f)" : "#1e293b"};color:${tickets >= s.price ? "#fef3c7" : "#94a3b8"};font-size:9.5px;font-weight:900;line-height:1.15;cursor:pointer;white-space:nowrap;">🎫 ${s.price}장</button>`;
+      // v360: 엽서 이미지가 있는 스킨만 🖼️ 버튼 표시 (한복 스킨은 엽서 미제작)
+      let hasPostcard = false;
+      try { hasPostcard = Array.isArray(JIGSAW_POSTCARDS) && JIGSAW_POSTCARDS.indexOf(`${c.id}_${s.id}.jpg`) >= 0; } catch (e) {}
+      const postcardBtnHtml = (owned && hasPostcard)
+        ? `<button type="button" data-skin-postcard="${s.id}" aria-label="엽서 보기" title="엽서 보기" style="position:absolute;top:-2px;right:-2px;width:21px;height:21px;padding:0;border-radius:6px;border:1px solid rgba(226,185,111,0.6);background:rgba(19,27,44,0.96);color:#e2b96f;font-size:10.5px;font-weight:900;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;">🖼️</button>`
+        : "";
+      return `
+        <div style="position:relative;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;background:linear-gradient(180deg,#1b263b,#111929);border:1.5px solid ${active ? "#e2b96f" : "rgba(226,185,111,0.32)"};border-radius:10px;">
+          ${dupBadge}
+          <div title="${s.name}" style="max-width:100%;font-size:9.5px;font-weight:900;color:#f8f3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;letter-spacing:-0.02em;">${s.name}</div>
+          <div style="position:relative;width:100%;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;">
+            ${previewHtml}
+            ${postcardBtnHtml}
+          </div>
+          ${btnHtml}
+        </div>
+      `;
+    }).join("");
+    const placeholdersHtml = Array.from({ length: Math.max(0, SKIN_SLOT_TOTAL - list.length) }, () => `
+        <div data-skin-soon="1" style="min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;border:1.5px dashed rgba(100,116,139,0.45);border-radius:10px;background:repeating-linear-gradient(135deg,rgba(15,23,42,0.86) 0 5px,rgba(11,17,30,0.92) 5px 10px);cursor:pointer;">
+          <div style="font-size:19px;font-weight:900;color:#475569;line-height:1;text-shadow:0 1px 0 #0b1220;">🔒</div>
+          <div style="font-size:9px;font-weight:800;color:#64748b;white-space:nowrap;letter-spacing:-0.02em;line-height:1.15;">출시 예정</div>
+        </div>
+    `).join("");
+    grid.innerHTML = cardsHtml + placeholdersHtml;
+    grid.querySelectorAll("[data-skin-soon]").forEach(el => {
+      el.addEventListener("click", () => showToast("🔒 출시 예정인 스킨이에요!"));
+    });
+    grid.querySelectorAll("[data-skin-postcard]").forEach(b => {
+      b.addEventListener("click", () => {
+        const sid = b.dataset.skinPostcard;
+        if (!isSkinOwned(c.id, sid)) return;
+        const sk = (SKINS[c.id] || []).find(x => x.id === sid);
+        if (!sk) return;
+        const scr = document.getElementById("postcardScreen");
+        const ttl = document.getElementById("postcardTitle");
+        const img = document.getElementById("postcardImg");
+        if (ttl) ttl.textContent = `🖼️ ${c.sigName} · ${sk.name}`;
+        if (img) img.src = `./assets/ws/postcards/${c.id}_${sk.id}.jpg?v=382`;
+        if (scr) scr.classList.add("open");
+      });
+    });
+    grid.querySelectorAll("[data-skin-equip]").forEach(b => {
+      b.addEventListener("click", () => {
+        if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {};
+        meta.equippedSkins[c.id] = b.dataset.skinEquip;
+        saveMetaLocal();
+        pushMetaToCloud();
+        renderCharGrid();
+        renderSkinModal();
+        showToast("스킨을 착용했어요!");
+      });
+    });
+    grid.querySelectorAll("[data-skin-buy]").forEach(b => {
+      b.addEventListener("click", () => {
+        const sid = b.dataset.skinBuy;
+        const sk = (SKINS[c.id] || []).find(x => x.id === sid);
+        if (!sk) return;
+        const curT = Math.max(0, Math.floor(Number(meta.skinTickets) || 0));
+        if (curT < sk.price) { showToast(`스킨권이 ${sk.price - curT}장 부족해요!`); return; }
+        meta.skinTickets = curT - sk.price;
+        if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {};
+        // v350: 중복 보유 허용 — 기존 개수 + 1
+        meta.ownedSkins[`${c.id}_${sk.id}`] = skinOwnedCount(`${c.id}_${sk.id}`) + 1;
+        if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {};
+        meta.equippedSkins[c.id] = sk.id;
+        saveMetaLocal();
+        pushMetaToCloud();
+        if (typeof syncPowerRank === "function") syncPowerRank();
+        renderCharGrid();
+        renderSkinModal();
+        if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk();
+        showToast(`🎁 [${sk.name}] 획득 & 자동 착용!`);
+      });
+    });
+  }
+  const _closeSkinBtn = document.getElementById("closeSkinBtn");
+  if (_closeSkinBtn) _closeSkinBtn.addEventListener("click", () => document.getElementById("skinScreen")?.classList.remove("open"));
+  const _pcScreen = document.getElementById("postcardScreen");
+  const _closePcBtn = document.getElementById("closePostcardBtn");
+  if (_closePcBtn) _closePcBtn.addEventListener("click", () => _pcScreen?.classList.remove("open"));
+  if (_pcScreen) _pcScreen.addEventListener("click", (e) => { if (e.target === _pcScreen) _pcScreen.classList.remove("open"); });
+
+  // v383: passive button click-count telemetry (Firebase RTDB atomic increment · non-blocking · no reward/UI · silent fail)
+  const FB_CLICKS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/metrics/clicks";
+  const BTN_CLICK_KEYS = ["pickle", "youtube", "donate", "coupang", "coupang_boots", "coupang_churu", "share_record", "share_shelter"]; // v415: 공유하기 버튼 클릭 즉시 집계
+  function trackBtnClick(key) {
+    try {
+      // v396: allow silent sponsor-ad click keys (`ad_${safeKey}`) through the same non-visible click tracker
+      if (BTN_CLICK_KEYS.indexOf(key) === -1 && !(typeof key === "string" && /^ad_[a-z0-9_]+$/.test(key))) return;
+      const kstDate = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const payload = { total: { ".sv": { increment: 1 } }, [kstDate]: { ".sv": { increment: 1 } } };
+      const p = fetch(`${FB_CLICKS_BASE}/${key}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      });
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (e) {}
+  }
+
+  // Supporters Popup (live from Firebase /supporters.json)
+  const FB_SUPPORTERS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/supporters.json";
+  function _escSup(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+  }
+  async function openSupportersModal() {
+    const scr = document.getElementById("supportersScreen");
+    const box = document.getElementById("supportersList");
+    if (!scr || !box) return;
+    box.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12px;padding:18px 0;">불러오는 중...</div>`;
+    scr.classList.add("open");
+    try {
+      const r = await fetch(FB_SUPPORTERS_URL, { cache: "no-store" });
+      const data = r.ok ? await r.json() : null;
+      const rawList = Array.isArray(data)
+        ? data.filter(Boolean)
+        : (data && typeof data === "object" ? Object.values(data).filter(Boolean) : []);
+      const _supDateKey = (it) => {
+        if (!it || typeof it !== "object") return 0;
+        if (it.ts) return Number(it.ts) || 0;
+        const m = String(it.note || "").match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+        if (!m) return 0;
+        return Number(`${m[1]}${m[2].padStart(2, "0")}${m[3].padStart(2, "0")}`);
+      };
+      const list = rawList.slice().sort((a, b) => _supDateKey(b) - _supDateKey(a));
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center;color:#cbd5e1;font-size:12px;padding:22px 10px;background:rgba(15,23,42,0.75);border:1px dashed rgba(226,185,111,0.35);border-radius:10px;line-height:1.5;">아직 첫 번째 사탕 후원자를 기다리고 있어요 🍬<br><span style="font-size:10.5px;color:#94a3b8;">후원 시 닉네임을 남겨주시면 이곳에 소중히 올려드려요!</span></div>`;
+        return;
+      }
+      box.innerHTML = list.map((it, idx) => {
+        const nick = typeof it === "string" ? it : (it.name || it.nick || "익명 후원자");
+        const amtRaw = (typeof it === "object" && it.amount != null && it.amount !== "") ? it.amount : null;
+        const amtTxt = amtRaw == null ? "" : (typeof amtRaw === "number" ? `${amtRaw.toLocaleString()}원` : String(amtRaw));
+        const note = typeof it === "object" && it.note ? String(it.note) : "";
+        return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(244,114,182,0.32);background:rgba(15,23,42,0.88);">
+          <span style="font-size:12px;font-weight:900;color:#f472b6;min-width:22px;text-align:center;">${idx + 1}</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12.5px;font-weight:900;color:#fef3c7;">${_escSup(nick)}</div>
+            ${note ? `<div style="font-size:10.5px;color:#b8ad96;">${_escSup(note)}</div>` : ""}
+          </div>
+          ${amtTxt ? `<span style="font-size:12px;font-weight:900;color:#fde047;white-space:nowrap;">${_escSup(amtTxt)}</span>` : `<span style="font-size:13px;">🍬</span>`}
+        </div>`;
+      }).join("");
+    } catch (e) {
+      box.innerHTML = `<div style="text-align:center;color:#fca5a5;font-size:12px;padding:18px 0;">목록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>`;
+    }
+  }
+  const _openSupBtn = document.getElementById("openSupportersBtn");
+  const _closeSupBtn = document.getElementById("closeSupportersBtn");
+  const _supScreen = document.getElementById("supportersScreen");
+  if (_openSupBtn) _openSupBtn.addEventListener("click", openSupportersModal);
+  if (_closeSupBtn) _closeSupBtn.addEventListener("click", () => _supScreen?.classList.remove("open"));
+  if (_supScreen) _supScreen.addEventListener("click", (e) => { if (e.target === _supScreen) _supScreen.classList.remove("open"); });
+  const _candyBtn = document.getElementById("candySupportBtn");
+  const _candyQrScreen = document.getElementById("candyQrScreen");
+  const _closeCandyQrBtn = document.getElementById("closeCandyQrBtn");
+  const _isMobileUA = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || "");
+  if (_candyBtn && _candyQrScreen) {
+    _candyBtn.addEventListener("click", (e) => {
+      if (!_isMobileUA()) {
+        e.preventDefault();
+        _candyQrScreen.classList.add("open");
+      }
+    });
+  }
+  if (_closeCandyQrBtn) _closeCandyQrBtn.addEventListener("click", () => _candyQrScreen?.classList.remove("open"));
+  if (_candyQrScreen) _candyQrScreen.addEventListener("click", (e) => { if (e.target === _candyQrScreen) _candyQrScreen.classList.remove("open"); });
+  // v383: 버튼 클릭 집계 배선 (비차단 · 보상 없음 · 실패는 조용히 무시)
+  const _wireBtnClick = (el, key) => { if (el) el.addEventListener("click", () => trackBtnClick(key)); };
+  _wireBtnClick(document.getElementById("titlePickleInstallBtn"), "pickle");
+  _wireBtnClick(document.getElementById("titleYoutubeBtn"), "youtube");
+  _wireBtnClick(_candyBtn, "donate");
+  _wireBtnClick(document.getElementById("candyQrLink"), "donate");
+  _wireBtnClick(document.getElementById("titleCoupangBtn"), "coupang");
+  function renderCharGrid() {
+    const g = document.getElementById("charGrid");
+    g.innerHTML = CHARS.map(c => {
+      const sk = getActiveSkin(c.id);
+      const dispImg = (sk && sk.img) ? sk.img : c.img;
+      return `
+      <div class="char-card ${c.id === selectedCharId ? "active" : ""}" role="button" tabindex="0" data-cid="${c.id}">
+        <span class="char-nick">${charSigDisp(c)}</span>
+        <img src="${dispImg}" alt="${charNameDisp(c)}" draggable="false" />
+        <button type="button" data-open-skin="${c.id}" class="hero-skin-btn">${T("스킨선택", "Skins")}</button>
+      </div>
+    `;
+    }).join("");
+    g.querySelectorAll(".char-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedCharId = btn.dataset.cid;
+        renderCharGrid();
+      });
+    });
+    g.querySelectorAll("[data-open-skin]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openSkinModal(btn.dataset.openSkin);
+      });
+    });
+  }
+  renderCharGrid();
+
+  // Load sprites
+  const imgs = {};
+  const srcs = {
+    floor: "./assets/ws/floor.jpg",
+    wizIdle: "./assets/ws/wiz_idle.png?v=2",
+    wizCast: "./assets/ws/wiz_cast.png?v=2",
+    wizSantaIdle: "./assets/ws/wiz_santa_idle.png?v=1",
+    wizSantaCast: "./assets/ws/wiz_santa_cast.png?v=1",
+    wizPajamaIdle: "./assets/ws/wiz_pajama_idle.png?v=1",
+    wizPajamaCast: "./assets/ws/wiz_pajama_cast.png?v=1",
+    wizSchoolIdle: "./assets/ws/wiz_school_idle.png?v=1",
+    wizSchoolCast: "./assets/ws/wiz_school_cast.png?v=1",
+    wizBeggarIdle: "./assets/ws/wiz_beggar_idle.png?v=1",
+    wizBeggarCast: "./assets/ws/wiz_beggar_cast.png?v=1",
+    wizSwimIdle: "./assets/ws/wiz_swim_idle.png?v=1",
+    wizSwimCast: "./assets/ws/wiz_swim_cast.png?v=1",
+    wizHanbokIdle: "./assets/ws/wiz_hanbok_idle.png?v=360",
+    wizHanbokCast: "./assets/ws/wiz_hanbok_cast.png?v=360",
+    wizCatbutlerIdle: "./assets/ws/wiz_catbutler_idle.png?v=371",
+    wizCatbutlerCast: "./assets/ws/wiz_catbutler_cast.png?v=371",
+    kwonIdle: "./assets/ws/kwon_idle.png?v=3",
+    kwonCast: "./assets/ws/kwon_cast.png?v=3",
+    kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=2",
+    kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=2",
+    kwonPajamaIdle: "./assets/ws/kwon_pajama_idle.png?v=2",
+    kwonPajamaCast: "./assets/ws/kwon_pajama_cast.png?v=2",
+    kwonSchoolIdle: "./assets/ws/kwon_school_idle.png?v=2",
+    kwonSchoolCast: "./assets/ws/kwon_school_cast.png?v=2",
+    kwonBeggarIdle: "./assets/ws/kwon_beggar_idle.png?v=2",
+    kwonBeggarCast: "./assets/ws/kwon_beggar_cast.png?v=2",
+    kwonSwimIdle: "./assets/ws/kwon_swim_idle.png?v=1",
+    kwonSwimCast: "./assets/ws/kwon_swim_cast.png?v=1",
+    kwonHanbokIdle: "./assets/ws/kwon_hanbok_idle.png?v=360",
+    kwonHanbokCast: "./assets/ws/kwon_hanbok_cast.png?v=360",
+    kwonCatbutlerIdle: "./assets/ws/kwon_catbutler_idle.png?v=371",
+    kwonCatbutlerCast: "./assets/ws/kwon_catbutler_cast.png?v=371",
+    aeIdle: "./assets/ws/ae_idle.png?v=1",
+    aeCast: "./assets/ws/ae_cast.png?v=1",
+    aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=1",
+    aeSantaCast: "./assets/ws/ae_santa_cast.png?v=1",
+    aePajamaIdle: "./assets/ws/ae_pajama_idle.png?v=1",
+    aePajamaCast: "./assets/ws/ae_pajama_cast.png?v=1",
+    aeSchoolIdle: "./assets/ws/ae_school_idle.png?v=1",
+    aeSchoolCast: "./assets/ws/ae_school_cast.png?v=1",
+    aeBeggarIdle: "./assets/ws/ae_beggar_idle.png?v=1",
+    aeBeggarCast: "./assets/ws/ae_beggar_cast.png?v=1",
+    aeSwimIdle: "./assets/ws/ae_swim_idle.png?v=1",
+    aeSwimCast: "./assets/ws/ae_swim_cast.png?v=1",
+    aeHanbokIdle: "./assets/ws/ae_hanbok_idle.png?v=362",
+    aeHanbokCast: "./assets/ws/ae_hanbok_cast.png?v=362",
+    aeCatbutlerIdle: "./assets/ws/ae_catbutler_idle.png?v=371",
+    aeCatbutlerCast: "./assets/ws/ae_catbutler_cast.png?v=371",
+    skel: "./assets/ws/skel.png",
+    zombie: "./assets/ws/zombie.png",
+    ghost: "./assets/ws/ghost.png",
+    armed_skel: "./assets/ws/armed_skel.png",
+    yeti: "./assets/ws/yeti.png",
+    zombie_dragon: "./assets/ws/zombie_dragon.png",
+    black_demon: "./assets/ws/black_demon.png",
+    goldGoblin: "./assets/ws/gold_goblin.png",
+    chest: "./assets/ws/chest.png",
+    boss: "./assets/ws/boss.png",
+    boss0: "./assets/ws/bosses/wraith.png",
+    boss1: "./assets/ws/bosses/knight.png",
+    boss2: "./assets/ws/bosses/exec.png",
+    boss3: "./assets/ws/bosses/lord.png",
+    boss4: "./assets/ws/bosses/icequeen.png",
+    boss5: "./assets/ws/bosses/zdragon.png",
+    boss6: "./assets/ws/bosses/devil.png",
+    kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
+    bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
+  };
+  let floorPattern = null;
+  Object.entries(srcs).forEach(([k, s]) => {
+    const im = new Image();
+    im.onload = () => {
+      if (k === "floor") floorPattern = ctx.createPattern(im, "repeat");
+    };
+    im.src = s;
+    imgs[k] = im;
+  });
+
+  // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
+  const APP_VER = 461; // v461: 🗂️ 코드 파일 분할 리팩토링 — wizard-survivor.html 모놀리스를 ws-style.css + ws-core/lobby/game/social/pvp.js 로 분리 (동작·화면·데이터 100% 동일)
+  const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
+  // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
+  // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
+  const FORCE_REFRESH_VER_KEY = "ws_force_refresh_ver";
+  const FORCE_REFRESH_TS_KEY = "ws_force_refresh_ts";
+  const FORCE_REFRESH_COOLDOWN_MS = 60000;
+  async function checkForceRefresh() {
+    try {
+      const res = await fetch(FB_VER_URL, { cache: "no-store" });
+      if (!res.ok) return;
+      const latest = Number(await res.json());
+      if (!Number.isFinite(latest) || latest <= APP_VER) return;
+      // 현재 URL 의 ?v= (캐시 우회 파라미터). 없거나 숫자가 아니면 NaN → 아직 목표 버전으로 이동하지 않은 상태
+      let urlV = NaN;
+      try { urlV = Number(new URLSearchParams(location.search).get("v")); } catch (e) {}
+      // 가드 1: 이미 ?v=latest 이상으로 열려 있으면 옮기지 않는다 (캐시가 옛 HTML 을 줘도 여기서 루프 종료)
+      if (Number.isFinite(urlV) && urlV >= latest) return;
+      // 세션 재시도 기록 읽기 (저장소가 막힌 컨텍스트면 NaN 유지 → 아래 URL 가드가 최후 방어)
+      let lastTriedVer = NaN;
+      let lastTriedTs = NaN;
+      try {
+        const sv = sessionStorage.getItem(FORCE_REFRESH_VER_KEY);
+        const st = sessionStorage.getItem(FORCE_REFRESH_TS_KEY);
+        if (sv != null && sv !== "") lastTriedVer = Number(sv);
+        if (st != null && st !== "") lastTriedTs = Number(st);
+      } catch (e) {}
+      // 가드 2: 이 탭/세션에서 이미 latest 로 이동을 시도했으면 다시 옮기지 않는다
+      if (Number.isFinite(lastTriedVer) && lastTriedVer >= latest) return;
+      // 가드 3: 직전 자동 이동 뒤 60초가 지나지 않았으면 옮기지 않는다 (빠른 연속 버전 상승에도 안전)
+      if (Number.isFinite(lastTriedTs) && Date.now() - lastTriedTs < FORCE_REFRESH_COOLDOWN_MS) return;
+      // 여기까지 왔으면 이동 조건 충족 — 먼저 재시도 기록을 남긴다
+      let stored = false;
+      try {
+        sessionStorage.setItem(FORCE_REFRESH_VER_KEY, String(latest));
+        sessionStorage.setItem(FORCE_REFRESH_TS_KEY, String(Date.now()));
+        stored = true;
+      } catch (e) {}
+      // 저장에 성공했거나, 저장소가 막혀 기록을 못 남겼어도 URL ?v= 가 아직 latest 가 아니면 이동한다
+      // (저장소가 막힌 경우에도 다음 로드의 URL 이 ?v=latest 가 되어 가드 1에서 최대 1회로 멈춘다)
+      if (stored || !(Number.isFinite(urlV) && urlV >= latest)) {
+        location.replace(location.pathname + "?v=" + latest);
+      }
+    } catch (e) {}
+  }
+  checkForceRefresh();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkForceRefresh();
+  });
+
+  const FB_WEEKLY_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/weekly_ranks";
+  const FB_WEEKLY_RANKED_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/weekly_ranks_ranked";
+  const FB_WEEKLY_KIDS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/weekly_ranks_kids"; // v402: 🐾 자녀 모드 전용 주간 랭킹 (일반·랭크와 완전 분리)
+  function getWeekSundayKey(offsetWeeks = 0) {
+    const nowK = new Date(Date.now() + 9 * 3600 * 1000);
+    const day = nowK.getUTCDay(); // 0=Sun .. 6=Sat
+    const sun = new Date(nowK.getTime() - (day - offsetWeeks * 7) * 86400000);
+    return sun.toISOString().slice(0, 10);
+  }
+  function formatWeekRangeFromSunKey(sunKey) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(sunKey);
+    if (!m) return sunKey;
+    const sun = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    const sat = new Date(sun.getTime() + 6 * 86400000);
+    const f = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    return `${f(sun)}~${f(sat)}`;
+  }
+  const normRankBoard = (b) => (b === "ranked" ? "ranked" : b === "kids" ? "kids" : "normal"); // v402: normal | ranked | kids
+  const getWeekBoardBase = (board) => { const b = normRankBoard(board); return b === "ranked" ? FB_WEEKLY_RANKED_BASE : b === "kids" ? FB_WEEKLY_KIDS_BASE : FB_WEEKLY_BASE; };
+  const getFbRanksUrl = (board) => `${getWeekBoardBase(board || window._rankBoard || "normal")}/${getWeekSundayKey(0)}.json`;
+
+  // === v402: 🐾 자녀 모드 (고양이동산 / Cat Hill Kids Mode) — 3번째 게임 모드 · v409 정식 오픈 ===
+  // v409: 정식 오픈 — 누구나 버튼·랭킹 탭이 보이고, 고양이 집사 스킨 착용 시 해금
+  const KIDS_MODE_ADMIN_ONLY = false;
+  const KIDS_MODE_ADMIN_NICKS = ["요로시쿠"];
+  const KIDS_MODE_UNLOCK_TOAST = "고양이 집사 스킨 착용 시 해금됩니다!";
+  function isKidsModeAllowed() {
+    if (KIDS_MODE_ADMIN_ONLY) {
+      try {
+        const nick = (typeof getPlayerName === "function" ? getPlayerName() : "").trim();
+        return !!nick && KIDS_MODE_ADMIN_NICKS.indexOf(nick) !== -1;
+      } catch (e) { return false; }
+    }
+    try { const sk = getActiveSkin(curChar().id); return !!(sk && sk.id === "catbutler"); } catch (e) { return false; }
+  }
+  function isKidsModeButtonVisible() { return !KIDS_MODE_ADMIN_ONLY || isKidsModeAllowed(); }
+  function refreshKidsModeAccessUI() {
+    const show = isKidsModeButtonVisible();
+    const kb = document.getElementById("kidsStartBtn");
+    if (kb) kb.style.display = show ? "" : "none"; // v426: grid/flex 스타일 유지 — 표시는 CSS에 맡김
+    document.querySelectorAll('[data-rank-board-tabs="1"] button[data-rb="kids"]').forEach(tab => { tab.style.display = show ? "" : "none"; });
+    // v406: 자녀 모드 버튼이 보이는 계정(요로시쿠)만 타이틀 모드 버튼 3개를 한 줄로 압축 (⚔️ 일반 · 🏆 랭크 · 🐾 자녀) — 그 외 계정은 기존 2버튼 그대로
+    const mRow = document.getElementById("modeRow");
+    if (mRow && mRow.classList) mRow.classList.toggle("mode-row-3", show);
+    _setTxt("startBtn", T("일반", "Normal"));
+    _setTxt("rankedStartBtn", T("랭크", "Ranked"));
+    _setTxt("kidsStartBtn", T("집사", "Butler"));
+    return show;
+  }
+  // === v418: 🏎️ 제로백측정 — v420 정식 출시 (ZEROBACK_ADMIN_ONLY = false · 모든 플레이어 공개) · 관리자 한정 게이트 코드는 플래그로만 유지 ===
+  const ZEROBACK_ADMIN_ONLY = false; // v420: 정식 출시 — 전체 공개
+  const ZEROBACK_ADMIN_NICKS = ["요로시쿠"];
+  function isZerobackAdmin() {
+    if (!ZEROBACK_ADMIN_ONLY) return true;
+    try {
+      const nick = (typeof getPlayerName === "function" ? getPlayerName() : "").trim().toLowerCase();
+      return !!nick && ZEROBACK_ADMIN_NICKS.indexOf(nick) !== -1;
+    } catch (e) { return false; }
+  }
+  function refreshZerobackAccessUI() {
+    const ok = isZerobackAdmin();
+    const btn = document.getElementById("openZerobackBtn");
+    if (btn) btn.style.display = ok ? "" : "none";
+    document.querySelectorAll('[data-mini-rank-tabs="1"] button[data-mrt="zeroback"]').forEach(b => { b.style.display = ok ? "" : "none"; });
+    const pcRow = document.getElementById("titlePostcardRow");
+    if (pcRow && pcRow.classList) pcRow.classList.toggle("zb-3btn", ok);
+    if (!ok) {
+      if (window._miniRankTab === "zeroback") {
+        window._miniRankTab = "puzzle";
+        try { if (typeof renderRankList === "function") { renderRankList("rankList", window._lastRanks || []); renderRankList("resRankList", window._lastRanks || []); } } catch (e) {}
+      }
+      const scr = document.getElementById("zerobackScreen");
+      if (scr && scr.classList && scr.classList.contains("open") && typeof closeZeroback === "function") closeZeroback(true);
+    }
+    try { if (typeof zbApplyStaticTexts === "function") zbApplyStaticTexts(); } catch (e) {}
+    try { if (typeof updateTickerShoutTicketUI === "function") updateTickerShoutTicketUI(); } catch (e) {}
+    return ok;
+  }
+  const FB_PLAYS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/plays";
+  const FB_LIVE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/live";
+  const LIVE_SID = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  let liveActive = false;
+  let liveMode = ""; // v457: 마지막으로 발행한 /live presence mode (닫기 시 해당 모드만 정리)
+  function clearLivePresence(onlyModes) {
+    if (!liveActive) return;
+    if (Array.isArray(onlyModes) && liveMode && !onlyModes.includes(liveMode)) return;
+    liveActive = false;
+    liveMode = "";
+    try { fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
+  }
+  let specSid = null;
+  let specTimer = null;
+  let liveCacheMap = {};
+  function closeSpecWatch() {
+    specSid = null;
+    if (specTimer) { clearInterval(specTimer); specTimer = null; }
+  }
+  function renderSpecModal(sid, p) {
+    const scr = document.getElementById("synthResScreen");
+    const ttl = document.getElementById("synthResTitle");
+    const body = document.getElementById("synthResBody");
+    const btn = document.getElementById("synthResCloseBtn");
+    if (!scr || !ttl || !body || !btn) return;
+    if (!p) {
+      ttl.textContent = "📡 실시간 관전";
+      body.innerHTML = `<div style="padding:18px 8px;text-align:center;color:#94a3b8;font-size:13px;font-weight:800;">플레이가 종료되었거나 연결이 끊겼어요.</div>`;
+    } else {
+      const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
+      const hpPct = p.maxHp > 0 ? Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100)) : 0;
+      const nm = escHtml(p.nick || "익명");
+      const ch = escHtml(p.char || "-");
+      const bt = escHtml(p.boot || "-");
+      const st = escHtml(p.stage || "");
+      ttl.textContent = `📡 ${nm} 관전 중`;
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%;font-size:12.5px;font-weight:800;">
+          <div style="display:flex;justify-content:space-between;color:#93c5fd;">
+            <span>${p.isPuzzle ? `🧩 ${p.stage || 1}단계 퍼즐 (${p.locked || 0}/${p.total || 20})` : `${ch}${bt && bt !== "-" ? ` · ${bt}` : ""}`}</span>
+            <span style="color:#fde047;">${st ? st + " · " : ""}${tm}</span>
+          </div>
+          <div style="position:relative;height:18px;background:#1e293b;border:1.5px solid #ef4444;border-radius:6px;overflow:hidden;">
+            <div style="height:100%;width:${hpPct.toFixed(1)}%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width 0.25s;"></div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;">HP ${(p.hp ?? 0).toFixed(1)} / ${p.maxHp ?? 2}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">
+            <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">레벨</div><div style="color:#e9d5ff;font-size:14px;">Lv.${p.lv || 1}</div></div>
+            <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">${p.runMode === "kids" ? "마리" : "킬"}</div><div style="color:#fde047;font-size:14px;">${(p.kills || 0).toLocaleString()}</div></div>
+            <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:6px 4px;"><div style="font-size:10px;color:#94a3b8;">골드</div><div style="color:#4ade80;font-size:14px;">${(p.gold || 0).toLocaleString()}</div></div>
+          </div>
+          <div style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;padding:7px 9px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:11.5px;color:#e2e8f0;">
+            <span>턴 <b style="color:#fde047;">${p.tc ?? "-"}%</b></span>
+            <span>시속 <b style="color:#fde047;">${p.spd ?? "-"}%</b></span>
+            <span>이속 <b style="color:#fde047;">${p.mv ?? "-"}%</b></span>
+            <span>회피 <b style="color:#fde047;">${p.ev ?? "-"}%</b></span>
+            <span>무효 <b style="color:#fde047;">${p.blk ?? "-"}%</b></span>
+            <span>감뎀 <b style="color:#c4b5fd;">-${p.dr ?? 0}%</b></span>
+          </div>
+          <div style="text-align:center;font-size:10px;color:#64748b;">● 3초마다 자동 갱신</div>
+        </div>`;
+    }
+    scr.style.display = "flex";
+    btn.onclick = () => { closeSpecWatch(); scr.style.display = "none"; };
+  }
+  async function openSpecWatch(sid) {
+    closeSpecWatch();
+    specSid = sid;
+    renderSpecModal(sid, liveCacheMap[sid] || null);
+    const poll = async () => {
+      if (specSid !== sid) return;
+      try {
+        const res = await fetch(`${FB_LIVE_BASE}/${sid}.json`, { cache: "no-store" });
+        const d = res.ok ? await res.json() : null;
+        if (!d || (Date.now() - (d.ts || 0) >= 25000)) {
+          renderSpecModal(sid, null);
+          closeSpecWatch();
+        } else {
+          liveCacheMap[sid] = d;
+          renderSpecModal(sid, d);
+        }
+      } catch (e) {}
+    };
+    specTimer = setInterval(poll, 3000);
+    poll();
+  }
+  async function syncLivePlayers() {
+    try {
+      const res = await fetch(`${FB_LIVE_BASE}.json`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const nowMs = Date.now();
+      const active = [];
+      liveCacheMap = {};
+      if (data && typeof data === "object") {
+        for (const [sid, p] of Object.entries(data)) {
+          if (p && typeof p === "object" && (nowMs - (p.ts || 0) < 25000)) {
+            liveCacheMap[sid] = p;
+            active.push({ sid, ...p });
+          }
+        }
+      }
+      window._lastLiveActive = active;
+      renderLivePlayersBox();
+      try { refreshPvpQueue(false); } catch (e) {} // v453: · 대전대기 Z 함께 갱신 (v455: 공유 캐시 경유)
+    } catch (e) {}
+  }
+  function renderLivePlayersBox() {
+    const active = window._lastLiveActive || [];
+    try { updateLobbyChatLive(); } catch (e) {}
+    try { layoutLobbyChatFloat(); } catch (e) {}
+    const box = document.getElementById("livePlayersBox");
+    if (!box) return;
+    if (!active.length) {
+      box.innerHTML = `<span style="color:#94a3b8;">● ${lobbyHeaderText(0)}</span>${pvpWaitChipHtml()}`;
+      bindPvpQueueStatBtn();
+      return;
+    }
+    const arrow = window._liveExpanded ? "▴" : "▾";
+    const toggleBtn = `<button type="button" id="liveToggleBtn" style="font:inherit;background:rgba(20,83,45,0.75);border:1.5px solid #4ade80;color:#86efac;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:900;cursor:pointer;touch-action:manipulation;">● ${lobbyHeaderText(active.length)} ${arrow}</button>`;
+    if (!window._liveExpanded) {
+      box.innerHTML = toggleBtn + pvpWaitChipHtml();
+    } else {
+      const modePill = (p) => {
+        if (p.mode === "puzzle" || p.isPuzzle) return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #c4b5fd;background:rgba(76,29,149,0.88);color:#c4b5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("퍼즐", "Puzzle")}</span>`;
+        if (p.mode === "cardflip") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #22d3ee;background:rgba(8,51,68,0.9);color:#67e8f9;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("카드", "Card")}</span>`;
+        if (p.mode === "zeroback") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fb923c;background:rgba(124,45,18,0.9);color:#fdba74;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("제로백", "0-100")}</span>`;
+        if (p.mode === "dice") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(120,53,15,0.9);color:#fbbf24;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("🎲 주사위", "🎲 Dice")}</span>`; // v457: 황금·고양이 주사위 통합
+        if (p.mode === "pvp") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(127,29,29,0.9);color:#fde68a;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("⚔️ 대전", "⚔️ PvP")}</span>`; // v457
+        if (p.runMode === "ranked") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(120,53,15,0.9);color:#fbbf24;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("랭크", "Ranked")}</span>`;
+        if (p.runMode === "kids") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #f9a8d4;background:rgba(157,23,77,0.9);color:#fbcfe8;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("🐾 집사", "🐾 Butler")}</span>`;
+        return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #93c5fd;background:rgba(12,74,110,0.9);color:#93c5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("일반", "Normal")}</span>`;
+      };
+      const chips = active.map(p => {
+        const nm = escHtml((p.nick || "익명").slice(0, 8));
+        const tm = `${String(Math.floor((p.time || 0) / 60)).padStart(2, "0")}:${String((p.time || 0) % 60).padStart(2, "0")}`;
+        if (p.mode === "puzzle" || p.isPuzzle) {
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(120,53,15,0.78);border:1px solid rgba(253,224,71,0.72);border-radius:999px;padding:3px 8px;color:#fef3c7;cursor:pointer;touch-action:manipulation;">${modePill(p)}🧩 ${nm} ${T(`${p.stage || 1}단계`, `Stage ${p.stage || 1}`)} (${p.locked || 0}/${p.total || 20})</button>`;
+        }
+        if (p.mode === "cardflip") { // v435: 🃏 짝맞추기 칩
+          const m = Math.max(0, Math.floor(Number(p.matched) || 0));
+          const tt = Math.max(1, Math.floor(Number(p.total) || 10));
+          const st = p.state || "";
+          const stTxt = st === "won" ? T(`완료 ${m}/${tt}쌍`, `Done ${m}/${tt}`)
+            : st === "lost" ? T(`${m}/${tt}쌍 실패`, `${m}/${tt} missed`)
+            : st === "play" ? T(`${m}/${tt}쌍`, `${m}/${tt}`)
+            : T("준비", "Ready");
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="cardflip" style="font:inherit;background:rgba(8,51,68,0.72);border:1px solid rgba(34,211,238,0.68);border-radius:999px;padding:3px 8px;color:#cffafe;cursor:pointer;touch-action:manipulation;">${modePill(p)}🃏 ${nm} ${stTxt}</button>`;
+        }
+        if (p.mode === "zeroback") { // v435: 🏎️ 제로백 칩
+          const st = p.state || p.phase || "";
+          const kmh = Math.max(0, Math.min(100, Math.round(Number(p.kmh) || 0)));
+          const ms = Math.max(0, Math.round(Number(p.ms) || 0));
+          const stTxt = st === "racing" ? `${kmh} km/h`
+            : st === "finished" ? (ms > 0 ? T(`완주 ${(ms / 1000).toFixed(1)}초`, `Done ${(ms / 1000).toFixed(1)}s`) : T("완주", "Done"))
+            : T("준비", "Ready");
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="zeroback" style="font:inherit;background:rgba(124,45,18,0.72);border:1px solid rgba(251,146,60,0.68);border-radius:999px;padding:3px 8px;color:#ffedd5;cursor:pointer;touch-action:manipulation;">${modePill(p)}🏎️ ${nm} ${stTxt}</button>`;
+        }
+        if (p.mode === "dice") { // v457: 🎲 황금 · 고양이 주사위 통합 칩 (같은 앰버/골드 필 · 닉네임만)
+          const txt = T(`🎲 주사위 ${nm}`, `🎲 Dice ${nm}`);
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="dice" style="font:inherit;background:rgba(120,53,15,0.78);border:1px solid rgba(253,224,71,0.78);border-radius:999px;padding:3px 8px;color:#fef3c7;cursor:pointer;touch-action:manipulation;">${txt}</button>`;
+        }
+        if (p.mode === "pvp") { // v457: ⚔️ 1:1 파이브 다이스 대전 칩
+          const stakeTxt = (() => { try { return pvpStakeLabel(p.stake, false); } catch (e) { return Math.max(0, Math.floor(Number(p.stake) || 0)).toLocaleString() + "G"; } })();
+          const txt = T(`⚔️ 대전 ${nm} ${escHtml(stakeTxt)}`, `⚔️ PvP ${nm} ${escHtml(stakeTxt)}`);
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="pvp" style="font:inherit;background:rgba(127,29,29,0.78);border:1px solid rgba(251,191,36,0.78);border-radius:999px;padding:3px 8px;color:#fde68a;cursor:pointer;touch-action:manipulation;">${txt}</button>`;
+        }
+        return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(20,83,45,0.72);border:1px solid rgba(74,222,128,0.68);border-radius:999px;padding:3px 8px;color:#dcfce7;cursor:pointer;touch-action:manipulation;">${modePill(p)}${nm} Lv.${p.lv || 1} ${tm} 👁</button>`;
+      }).join("");
+      box.innerHTML = `${toggleBtn}${pvpWaitChipHtml()}<div style="width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-height:110px;overflow-y:auto;margin-top:4px;padding:2px 0;">${chips}</div>`;
+    }
+    const tb = document.getElementById("liveToggleBtn");
+    if (tb) {
+      tb.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        window._liveExpanded = !window._liveExpanded;
+        renderLivePlayersBox();
+      };
+    }
+    bindPvpQueueStatBtn();
+    box.querySelectorAll("[data-spec-sid]").forEach(btn => {
+      btn.onclick = () => {
+        if (btn.getAttribute("data-minigame")) { // v435: 카드·제로백은 던전 관전 모달 대신 안내 토스트 · v457: 주사위·대전도 같은 안내
+          try {
+            const mg = btn.getAttribute("data-minigame");
+            if (mg === "dice" || mg === "pvp") showToast(T("미니게임은 관전을 지원하지 않아요", "Dice games cannot be spectated"));
+            else showToast(T("미니게임은 관전을 지원하지 않아요", "Spectating is not available for mini-games"));
+          } catch (e) {}
+          return;
+        }
+        openSpecWatch(btn.getAttribute("data-spec-sid"));
+      };
+    });
+  }
+  // === v435: 🃏 카드 · 🏎️ 제로백 실시간 플레이중 표시 — 미니게임 화면이 열려 있으면 /live 에 presence 발행 ===
+  function _liveNickNow() {
+    try {
+      const n = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+      return n || "익명";
+    } catch (e) { return "익명"; }
+  }
+  function _cardFlipLivePayload() {
+    const cf = cardFlip;
+    const m = Math.max(0, Math.floor(Number(cf.pairs) || 0));
+    const total = CARD_FLIP_PAIRS;
+    const state = cf.resolved ? (m >= total ? "won" : "lost") : (cf.locked ? "peek" : "play");
+    let time = 0;
+    if (cf.resolved && cf.lastTimeMs > 0) time = Math.floor(cf.lastTimeMs / 1000);
+    else if (cf.startedAt > 0) {
+      const np = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      time = Math.floor(Math.max(0, np - cf.startedAt) / 1000);
+    }
+    const ts = Date.now();
+    return { nick: _liveNickNow(), mode: "cardflip", state, matched: m, total, attempts: Math.max(0, Math.floor(Number(cf.attempts) || 0)), time, updatedAt: ts, ts, sid: LIVE_SID };
+  }
+  function _zerobackLivePayload() {
+    const st = zb.state || "picker";
+    const speed = st === "finished" ? 100 : Math.max(0, Number(zb.speed) || 0);
+    const ms = st === "finished" ? Math.max(0, Math.round(Number(zb.finishMs) || 0)) : Math.max(0, Math.round(Number(zb.elapsedMs) || 0));
+    const cid = Math.max(1, Math.min(24, Math.floor(Number(zb.catId) || 1)));
+    const catDef = (typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid] : null;
+    const ts = Date.now();
+    return { nick: _liveNickNow(), mode: "zeroback", state: st, phase: st, kmh: Math.round(speed * 10) / 10, cat: catDef ? catDef.name : "", catId: cid, ms, time: Math.floor(ms / 1000), updatedAt: ts, ts, sid: LIVE_SID };
+  }
+  function _diceLiveActiveNow() {
+    try {
+      if (!diceSession) return false;
+      const m = document.getElementById("diceRollModal");
+      return !!(m && m.classList.contains("open"));
+    } catch (e) { return false; }
+  }
+  function _diceLivePayload() { // v457: 🎲 황금 · 🐾 고양이 주사위 굴리는 중 표시
+    const s = diceSession || {};
+    const ts = Date.now();
+    const isCat = !!s.cat;
+    const cnt = isCat ? 3 : Math.max(1, Math.min(5, Math.floor(Number(s.count) || 3)));
+    return { nick: _liveNickNow(), mode: "dice", sub: isCat ? "cat" : "gold", count: cnt, state: s.done ? "done" : (s.rolling ? "rolling" : "idle"), updatedAt: ts, ts, sid: LIVE_SID };
+  }
+  function _pvpLiveActiveNow() {
+    try {
+      if (!pvp || (pvp.phase !== "room" && pvp.phase !== "result") || !pvp.roomId) return false;
+      const rm = document.getElementById("pvpRoomModal");
+      return !!(rm && rm.classList.contains("open"));
+    } catch (e) { return false; }
+  }
+  function _pvpLivePayload() { // v457: ⚔️ 1:1 파이브 다이스 대전 중 표시
+    const ts = Date.now();
+    const stake = Math.max(0, Math.floor(Number((pvp && pvp.room && pvp.room.stake) || (pvp && pvp.stake)) || 0));
+    return { nick: _liveNickNow(), mode: "pvp", stake, updatedAt: ts, ts, sid: LIVE_SID };
+  }
+  function publishMinigameLive() {
+    try {
+      if (typeof mode !== "undefined" && (mode === "play" || mode === "level" || mode === "skill" || mode === "tali" || mode === "chest")) return false; // 던전 하트비트 우선
+      let payload = null;
+      if (_diceLiveActiveNow()) payload = _diceLivePayload();
+      else if (_pvpLiveActiveNow()) payload = _pvpLivePayload();
+      else if (cardFlip.open) payload = _cardFlipLivePayload();
+      else if (zb.state && zb.state !== "closed") payload = _zerobackLivePayload();
+      if (!payload) return false;
+      if (typeof document !== "undefined" && document.hidden) { clearLivePresence(); return true; }
+      liveActive = true;
+      liveMode = payload.mode || "";
+      fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+      return true;
+    } catch (e) { return false; }
+  }
+  function pushLiveHeartbeat() {
+    if (typeof mode !== "undefined" && (mode === "play" || mode === "level" || mode === "skill" || mode === "tali" || mode === "chest")) {
+      liveActive = true;
+      liveMode = "run";
+      const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
+      const chName = (typeof curChar === "function" && curChar()) ? curChar().name : "";
+      const btName = (typeof selectedBoot === "string" && typeof BOOT_LIST !== "undefined") ? (BOOT_LIST.find(b => b.id === selectedBoot)?.name || "") : "";
+      const stName = (typeof isKidsModeActive === "function" && isKidsModeActive()) ? "고양이동산" : ((typeof curStage === "function" && curStage()) ? curStage().name : "");
+      const payload = {
+        nick,
+        char: chName,
+        boot: btName,
+        stage: stName,
+        runMode: (typeof isRankedRun === "function" && isRankedRun()) ? "ranked" : (typeof isKidsModeActive === "function" && isKidsModeActive()) ? "kids" : "normal", // v342: live list [일반]/[랭크] badge · v402 [자녀]
+        lv: typeof lv === "number" ? lv : 1,
+        kills: typeof kills === "number" ? kills : 0,
+        gold: typeof runGold === "number" ? runGold : 0,
+        time: typeof elapsed === "number" ? Math.floor(elapsed) : 0,
+        hp: typeof hp === "number" ? Number(hp.toFixed(1)) : 0,
+        maxHp: typeof maxHp === "number" ? maxHp : 2,
+        tc: typeof turnChance === "function" ? Math.round(turnChance() * 100) : 0,
+        spd: typeof castInterval === "function" ? Math.round((0.50 / castInterval()) * 100) : 100,
+        mv: typeof moveSpeed === "function" ? Math.round((moveSpeed() / 160) * 100) : 100,
+        ev: typeof evadeChance === "function" ? Math.round(evadeChance() * 100) : 0,
+        blk: typeof blockChance === "function" ? Math.round(blockChance() * 100) : 0,
+        dr: typeof dmgReduce === "function" ? Math.round(dmgReduce() * 1000) / 10 : 0,
+        ts: Date.now(),
+      };
+      fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+    } else if (!publishMinigameLive()) {
+      clearLivePresence();
+    }
+    syncLivePlayers();
+  }
+  window.addEventListener("pagehide", clearLivePresence);
+  setInterval(pushLiveHeartbeat, 8000);
+  syncLivePlayers();
+
+  // === v385: 대기실(타이틀) 인원 표시 — /lobby_online/{sid}.json (15초 하트비트 · 45초 유효 · 닉네임/목록 없이 숫자만) ===
+  /* v385-lobby:start */
+  const FB_LOBBY_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/lobby_online";
+  const LOBBY_HB_MS = 15000;
+  const LOBBY_TTL_MS = 45000;
+  let lobbyActive = false;
+  window._lobbyCount = 0;
+  function isInLobbyNow() {
+    try {
+      if (typeof mode !== "undefined" && mode !== "title") return false;
+      if (typeof _enterLoadingActive !== "undefined" && _enterLoadingActive) return false;
+      const ts = document.getElementById("titleScreen");
+      return !!(ts && ts.classList && ts.classList.contains("open"));
+    } catch (e) { return false; }
+  }
+  function countLobbyOnline(data, nowMs) {
+    const now = (typeof nowMs === "number") ? nowMs : Date.now();
+    let n = 0;
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (v && typeof v === "object" && typeof v.ts === "number" && isFinite(v.ts) && (now - v.ts) < LOBBY_TTL_MS && (now - v.ts) > -LOBBY_TTL_MS) n++;
+      }
+    }
+    return n;
+  }
+  function lobbyHeaderText(activeCount) {
+    const ac = Math.max(0, Math.floor(Number(activeCount) || 0));
+    const lc = Math.max(0, Math.floor(Number(window._lobbyCount) || 0));
+    return T(`플레이중 ${ac}명 · 대기실 ${lc}명`, `Playing ${ac} · Lobby ${lc}`);
+  }
+  // v437: 플로팅 실시간 채팅 헤더 표시 — ● 게임중 X · 대기실 Y (실시간 카운터와 동적 동기화)
+  function lobbyChatLiveText(activeCount) {
+    const _acRaw = (typeof activeCount === "number") ? activeCount : ((window._lastLiveActive || []).length);
+    const ac = Math.max(0, Math.floor(Number(_acRaw) || 0));
+    const lc = Math.max(0, Math.floor(Number(window._lobbyCount) || 0));
+    return `● ${T(`게임중 ${ac} · 대기실 ${lc}`, `Playing ${ac} · Lobby ${lc}`)}`;
+  }
+  function updateLobbyChatLive() {
+    const txt = lobbyChatLiveText();
+    const el = document.getElementById("lobbyChatLive");
+    if (el) el.textContent = txt;
+    const el2 = document.getElementById("pvpLobbyChatLive"); // v459: 대전 로비 내장 채팅도 같은 실시간 카운터 공유
+    if (el2) el2.textContent = txt;
+  }
+  // === v453: ⚔️ 대전대기 Z — /pvp_queue 전체(모든 게임 · 모든 판돈 합산)에서 활성 대기 인원 집계 ===
+  //   활성 기준: !entry.roomId && 0 <= (now - entry.ts) < 15000 (PVP_QUEUE_STALE_MS 와 동일)
+  // === v455: 공유 캐시(_pvpQueueCache) — 상태바 · 모드 선택 배지 · 판돈 로비 대기자 · 대기방 목록이 모두 이 하나의 데이터를 읽는다 ===
+  //   갱신 경로: syncLivePlayers(8s) · syncLobbyOnline(15s) · 대기열 입장/취소/매칭 · 모달 열기(+ 열려 있는 동안만 3s)
+  //   같은 틱에 몰린 호출은 in-flight 합류 + 최소 간격 캐시로 묶어 중복 요청 폭주를 막는다.
+  const FB_PVP_QUEUE_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/pvp_queue.json";
+  const PVP_QUEUE_CACHE_MIN_MS = 2500;
+  const PVP_MODAL_REFRESH_MS = 3000;
+  window._pvpWaitCount = 0;
+  window._pvpQueueCache = { data: null, at: 0, waitCount: 0 };
+  let _pvpQueueFetching = null;
+  var _pvpModalRefreshTimer = 0;
+  var _pvpQueueListSig = "";
+
+  // 활성 대기자 목록 (모든 게임 · 모든 판돈) — [{ game, stake, stakeKey, id, nick, ts, key }] · 가장 오래 기다린 순
+  function listPvpWaiters(data, nowMs) {
+    const now = (typeof nowMs === "number") ? nowMs : Date.now();
+    const STALE_MS = 15000;
+    const out = [];
+    const seen = new Set();
+    if (data && typeof data === "object") {
+      for (const g of Object.keys(data)) {
+        const gm = data[g];
+        if (!gm || typeof gm !== "object") continue;
+        for (const st of Object.keys(gm)) {
+          const sm = gm[st];
+          if (!sm || typeof sm !== "object") continue;
+          for (const k of Object.keys(sm)) {
+            const e = sm[k];
+            if (!e || typeof e !== "object") continue;
+            if (e.roomId) continue;
+            const ts = Number(e.ts);
+            if (!isFinite(ts)) continue;
+            const age = now - ts;
+            if (age < 0 || age >= STALE_MS) continue;
+            const id = String(e.id || (g + "/" + st + "/" + k));
+            if (seen.has(id)) continue;
+            seen.add(id);
+            out.push({ game: String(g), stake: Math.max(0, Math.floor(Number(st) || 0)), stakeKey: String(st), id, nick: String(e.nick || "Guest"), ts, key: g + "/" + st + "/" + k });
+          }
+        }
+      }
+    }
+    out.sort((a, b) => a.ts - b.ts);
+    return out;
+  }
+  function countPvpWait(data, nowMs) {
+    return listPvpWaiters(data, nowMs).length;
+  }
+  function pvpActiveWaiters(nowMs) {
+    const c = window._pvpQueueCache;
+    return listPvpWaiters(c && c.data, (typeof nowMs === "number") ? nowMs : Date.now());
+  }
+  function applyPvpQueueCache(data, nowMs) {
+    const now = (typeof nowMs === "number") ? nowMs : Date.now();
+    const waitCount = countPvpWait(data, now);
+    window._pvpQueueCache = { data, at: now, waitCount };
+    window._pvpWaitCount = waitCount;
+    try { renderLivePlayersBox(); } catch (e) {}
+    try { if (typeof renderPvpQueueUi === "function") renderPvpQueueUi(now); } catch (e) {}
+  }
+  async function refreshPvpQueue(force) {
+    const c = window._pvpQueueCache;
+    const now = Date.now();
+    if (!force && c && c.at && (now - c.at) < PVP_QUEUE_CACHE_MIN_MS) {
+      // 아직 신선한 캐시 → 재요청 없이 화면만 현재 시각으로 다시 그림 (15초 지난 항목 자동 제거)
+      try { if (typeof renderPvpQueueUi === "function") renderPvpQueueUi(now); } catch (e) {}
+      return c;
+    }
+    if (_pvpQueueFetching) {
+      try { await _pvpQueueFetching; } catch (e) {}
+      if (!force) return window._pvpQueueCache;
+    }
+    const p = (async () => {
+      try {
+        const res = await fetch(FB_PVP_QUEUE_URL, { cache: "no-store" });
+        if (!res.ok) return; // 실패 시 기존 캐시 유지
+        const data = await res.json();
+        applyPvpQueueCache(data, Date.now());
+      } catch (e) {} // 실패 시 기존 캐시 유지
+    })();
+    _pvpQueueFetching = p;
+    try { await p; } catch (e) {} finally { if (_pvpQueueFetching === p) _pvpQueueFetching = null; }
+    return window._pvpQueueCache;
+  }
+  async function syncPvpWaitCount() {
+    return refreshPvpQueue(true);
+  }
+  function pvpWaitChipHtml() {
+    const z = Math.max(0, Math.floor(Number(window._pvpWaitCount) || 0));
+    const hot = z > 0;
+    const label = T(`대전대기 ${z}명`, `PvP Wait ${z}`);
+    return `<button type="button" id="pvpQueueStatBtn" class="${hot ? "hot" : ""}" data-pvp-queue-open="1" aria-label="${escHtml(T(`1:1 실시간 대전 대기 ${z}명 — 대기방 보기`, `PvP wait ${z} — view waiting rooms`))}">· ${escHtml(label)}</button>`;
+  }
+  function bindPvpQueueStatBtn() {
+    const qsb = document.getElementById("pvpQueueStatBtn");
+    if (!qsb) return;
+    qsb.onclick = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (e && e.stopPropagation) e.stopPropagation();
+      try { openPvpQueueListModal(); } catch (err) {} // v455: 대기방 목록 모달 (#pvpQueueListModal)
+    };
+  }
+  // 대기방 목록 · 판돈 로비 · 모드 선택이 열려 있는 동안에만 3초 갱신 (닫히면 즉시 정지 · 백그라운드 폴링 없음)
+  function pvpLiveModalOpen() {
+    const isOpen = (id) => { const el = document.getElementById(id); return !!(el && el.classList && el.classList.contains("open")); };
+    return isOpen("pvpQueueListModal") || isOpen("pvpLobbyModal") || isOpen("modeSelectModal");
+  }
+  function startPvpModalRefresh() {
+    if (_pvpModalRefreshTimer) return;
+    _pvpModalRefreshTimer = setInterval(() => {
+      if (!pvpLiveModalOpen()) { stopPvpModalRefreshIfIdle(); return; }
+      if (typeof document !== "undefined" && document.hidden) return;
+      refreshPvpQueue(false);
+    }, PVP_MODAL_REFRESH_MS);
+  }
+  function stopPvpModalRefreshIfIdle() {
+    if (pvpLiveModalOpen()) return;
+    if (_pvpModalRefreshTimer) { clearInterval(_pvpModalRefreshTimer); _pvpModalRefreshTimer = 0; }
+  }
+  function leaveLobbyPresence() {
+    if (!lobbyActive) return;
+    lobbyActive = false;
+    try { fetch(`${FB_LOBBY_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
+  }
+  function applyLobbyOnlineData(data, nowMs) {
+    window._lobbyCount = countLobbyOnline(data, nowMs);
+    return window._lobbyCount;
+  }
+  async function syncLobbyOnline() {
+    try {
+      const res = await fetch(`${FB_LOBBY_BASE}.json`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      applyLobbyOnlineData(data, Date.now());
+      if (typeof renderLivePlayersBox === "function") renderLivePlayersBox();
+      try { refreshPvpQueue(false); } catch (e) {} // v453: · 대전대기 Z 함께 갱신 (v455: 공유 캐시 경유)
+      // v455: 🏷️ 거래소 정산대금 레드닷 — 기존 15초 로비 틱에 얹어 조용히 갱신 (닉네임 있을 때만 · 별도 폴링 루프 없음)
+      try { if (typeof refreshMarketPayouts === "function" && typeof marketNick === "function" && marketNick()) refreshMarketPayouts(); } catch (e) {}
+    } catch (e) {}
+  }
+  function lobbyHeartbeat() {
+    if (isInLobbyNow() && !(typeof document !== "undefined" && document.hidden)) {
+      lobbyActive = true;
+      try {
+        fetch(`${FB_LOBBY_BASE}/${LIVE_SID}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ts: Date.now() }),
+        }).catch(() => {});
+      } catch (e) {}
+      syncLobbyOnline();
+    } else {
+      leaveLobbyPresence();
+    }
+  }
+  setInterval(lobbyHeartbeat, LOBBY_HB_MS);
+  window.addEventListener("pagehide", leaveLobbyPresence);
+  window.addEventListener("beforeunload", leaveLobbyPresence);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) leaveLobbyPresence();
+    else lobbyHeartbeat();
+  });
+  /* v385-lobby:end */
+  function updateWeeklyRankTitle() {
+    const nowK = new Date(Date.now() + 9 * 3600 * 1000);
+    const day = nowK.getUTCDay(); // 0=Sun .. 6=Sat
+    const sun = new Date(nowK.getTime() - day * 86400000);
+    const sat = new Date(sun.getTime() + 6 * 86400000);
+    const fmt = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    const _wbKey = normRankBoard(window._rankBoard);
+    const boardLabel = _wbKey === "ranked" ? T("랭크", "Ranked") : _wbKey === "kids" ? T("집사 모드", "Butler") : T("일반", "Normal");
+    const txt = LANG === "en" ? `${boardLabel} Ranking TOP 100 (${fmt(sun)}~${fmt(sat)})` : `${boardLabel} 순위표 TOP 100 (${fmt(sun)}~${fmt(sat)})`;
+    document.querySelectorAll('[data-weekly-title="1"]').forEach(el => { el.textContent = txt; });
+    // v437: 랭킹 서브바 주간 날짜 범위 (예: 12/27~1/2 · 메인 탭에서만 표시 · 미니게임 탭 등에서는 숨김)
+    const _wr = document.getElementById("rankWeekRange");
+    if (_wr) {
+      const _isMainWr = (window._rankMode || "main") === "main";
+      if (_isMainWr) {
+        const _rangeTxt = formatWeekRangeFromSunKey(getWeekSundayKey(0));
+        if (_wr.textContent !== _rangeTxt) _wr.textContent = _rangeTxt;
+        _wr.style.display = "";
+      } else {
+        _wr.textContent = "";
+        _wr.style.display = "none";
+      }
+    }
+  }
+  function updateRankBoardTabsUI() {
+    const board = normRankBoard(window._rankBoard);
+    const isMain = (window._rankMode || "main") === "main";
+    document.querySelectorAll('[data-rank-board-tabs="1"]').forEach(el => { el.style.display = isMain ? "flex" : "none"; });
+    document.querySelectorAll('[data-weekly-reward-banner="1"]').forEach(el => { el.style.display = isMain ? "block" : "none"; });
+    document.querySelectorAll('[data-rank-rule-hint="1"]').forEach(el => { el.style.display = isMain ? "block" : "none"; });
+    document.querySelectorAll('[data-rank-board-tabs="1"] button[data-rb]').forEach(btn => {
+      const rb = normRankBoard(btn.getAttribute("data-rb"));
+      const active = rb === board;
+      btn.style.borderColor = active ? (rb === "ranked" ? "#fde68a" : rb === "kids" ? "#f9a8d4" : "#38bdf8") : "rgba(148,163,184,0.35)";
+      btn.style.background = active ? (rb === "ranked" ? "linear-gradient(180deg,#b45309,#78350f)" : rb === "kids" ? "linear-gradient(180deg,#be185d,#831843)" : "linear-gradient(180deg,#0369a1,#0c4a6e)") : "#172033";
+      btn.style.color = active ? "#fff" : "#cbd5e1";
+    });
+    // v405: 자녀 모드 랭킹 탭에서는 "동률 마리 순" (일반·랭크는 기존 그대로)
+    document.querySelectorAll('[data-rank-rule-hint="1"]').forEach(el => { el.textContent = board === "kids" ? T("클리어·중간보스 최단 시간 우선 · 동률 마리 순", "Clear / fastest mid-boss time first · ties by fed") : T("클리어·중간보스 최단 시간 우선 · 동률 킬 순", "Clear / fastest mid-boss time first · ties by kills"); });
+    updateWeeklyRankTitle();
+  }
+  updateRankBoardTabsUI();
+  async function openPastWeekModal() {
+    const scr = document.getElementById("pastWeekScreen");
+    const listEl = document.getElementById("pastWeekList");
+    if (!scr || !listEl) return;
+    scr.classList.add("open");
+    listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:11.5px;padding:16px 0;">${T("불러오는 중...", "Loading...")}</div>`;
+    try {
+      const curKey = getWeekSundayKey(0);
+      const [rn, rr, rk] = await Promise.all([
+        fetch(`${FB_WEEKLY_BASE}.json`, { cache: "no-store" }),
+        fetch(`${FB_WEEKLY_RANKED_BASE}.json`, { cache: "no-store" }),
+        fetch(`${FB_WEEKLY_KIDS_BASE}.json`, { cache: "no-store" }),
+      ]);
+      const dn = rn.ok ? await rn.json() : null;
+      const dr = rr.ok ? await rr.json() : null;
+      const dk = rk.ok ? await rk.json() : null;
+      const norm = (dn && typeof dn === "object") ? dn : {};
+      const ranked = (dr && typeof dr === "object") ? dr : {};
+      const kids = (dk && typeof dk === "object") ? dk : {};
+      const pastKeys = Array.from(new Set([...Object.keys(norm), ...Object.keys(ranked), ...Object.keys(kids)]))
+        .filter(k => k < curKey && ((norm[k] && typeof norm[k] === "object") || (ranked[k] && typeof ranked[k] === "object") || (kids[k] && typeof kids[k] === "object")))
+        .sort().reverse();
+      if (!pastKeys.length) {
+        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:11.5px;padding:18px 8px;line-height:1.5;">${T("아직 지난 주간 랭킹 기록이 없어요.<br>매주 일요일 0시에 자동으로 1~3위가 보관돼요!", "No past weekly ranking yet.<br>Top 3 are archived every Sunday 00:00 KST!")}</div>`;
+        return;
+      }
+      const medals = ["🥇", "🥈", "🥉"];
+      const boardBlock = (src, label, color, unit = T("킬", " kills")) => {
+        const rows = (src && typeof src === "object") ? sortTop5(Object.values(src)).slice(0, 3) : [];
+        const body = rows.length ? rows.map((r, i) => {
+          const nm = escHtml(r.playerName || "익명");
+          const tm = fmtTime(r.time || 0);
+          const kl = Number(r.kills || 0).toLocaleString();
+          const lvv = Number(r.lv || 1);
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;border-radius:7px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.2);font-size:10.5px;">
+            <div style="display:flex;align-items:center;gap:5px;min-width:0;"><span>${medals[i] || (i+1)}</span><strong style="color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${nm}</strong></div>
+            <div style="color:#fde68a;font-weight:800;white-space:nowrap;">${tm} <span style="color:#94a3b8;font-weight:600;">· ${kl}${unit} · Lv.${lvv}</span></div>
+          </div>`;
+        }).join("") : `<div style="font-size:10px;color:#64748b;text-align:center;padding:3px;">${T("기록 없음", "No record")}</div>`;
+        return `<div style="padding:6px 7px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px solid ${color};display:flex;flex-direction:column;gap:4px;">
+          <div style="font-size:10px;font-weight:900;color:${color};">${label}</div>
+          ${body}
+        </div>`;
+      };
+      listEl.innerHTML = pastKeys.map(wk => `<div style="padding:8px;border-radius:10px;background:rgba(30,41,59,0.72);border:1px solid rgba(245,158,11,0.35);display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:11.5px;font-weight:900;color:#fcd34d;">📅 ${formatWeekRangeFromSunKey(wk)}</div>
+          ${boardBlock(norm[wk], T("⚔️ 일반 랭킹", "⚔️ Normal Ranking"), "#38bdf8")}
+          ${boardBlock(ranked[wk], T("🏆 랭크 랭킹", "🏆 Ranked Ranking"), "#fde68a")}
+          ${boardBlock(kids[wk], T("🐾 집사 랭킹", "🐾 Butler Ranking"), "#f472b6", T("마리", " fed"))}
+        </div>`).join("");
+    } catch (e) {
+      listEl.innerHTML = `<div style="text-align:center;color:#fca5a5;font-size:11.5px;padding:16px 0;">${T("불러오기에 실패했어요. 잠시 후 다시 시도해 주세요.", "Failed to load. Please try again shortly.")}</div>`;
+    }
+  }
+  document.querySelectorAll("[data-open-past-week=\"1\"]").forEach(btn => btn.addEventListener("click", openPastWeekModal));
+  document.getElementById("closePastWeekBtn")?.addEventListener("click", () => {
+    document.getElementById("pastWeekScreen")?.classList.remove("open");
+  });
+  // v447: 🎁 주간 랭킹 보상 안내 모달 (랭킹 서브바 🎁 버튼)
+  function openWeeklyRewardInfoModal() { const m = document.getElementById("weeklyRewardInfoModal"); if (m) m.classList.add("open"); }
+  function closeWeeklyRewardInfoModal() { const m = document.getElementById("weeklyRewardInfoModal"); if (m) m.classList.remove("open"); }
+  document.getElementById("weeklyRewardInfoBtn")?.addEventListener("click", openWeeklyRewardInfoModal);
+  document.getElementById("closeWeeklyRewardInfoBtn")?.addEventListener("click", closeWeeklyRewardInfoModal);
+  document.getElementById("weeklyRewardInfoCloseBtn")?.addEventListener("click", closeWeeklyRewardInfoModal);
+  document.getElementById("weeklyRewardInfoModal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeWeeklyRewardInfoModal(); });
+
+  // === Jigsaw Puzzle 24-Stage Launcher & Live Puzzle Ranks (v371: 고양이 집사 엽서 3종 추가) ===
+  const JIGSAW_ENTRY_COST = 0; // v338: 엽서 직소 퍼즐 입장료 무료 (0G)
+  const JIGSAW_STAGES = [
+    { c: 4, r: 5, rw: 1 }, { c: 4, r: 5, rw: 1 }, { c: 4, r: 6, rw: 1 }, { c: 4, r: 6, rw: 1 }, { c: 5, r: 6, rw: 1 },
+    { c: 5, r: 7, rw: 2 }, { c: 5, r: 7, rw: 2 }, { c: 5, r: 7, rw: 2 }, { c: 6, r: 7, rw: 2 }, { c: 6, r: 7, rw: 2 },
+    { c: 6, r: 8, rw: 3 }, { c: 6, r: 8, rw: 3 }, { c: 7, r: 8, rw: 3 }, { c: 7, r: 8, rw: 3 },
+    { c: 7, r: 9, rw: 4 }, { c: 7, r: 9, rw: 4 }, { c: 8, r: 9, rw: 4 }, { c: 8, r: 10, rw: 5 },
+    { c: 8, r: 10, rw: 5 }, { c: 9, r: 10, rw: 6 }, { c: 9, r: 10, rw: 6 },
+    { c: 9, r: 10, rw: 7 }, { c: 9, r: 10, rw: 7 }, { c: 10, r: 10, rw: 8 },
+  ];
+  const JIGSAW_POSTCARDS = [
+    "lib_default.jpg","lib_swim.jpg","lib_school.jpg","lib_pajama.jpg","lib_santa.jpg","lib_beggar.jpg",
+    "kwon_default.jpg","kwon_swim.jpg","kwon_school.jpg","kwon_pajama.jpg","kwon_santa.jpg","kwon_beggar.jpg",
+    "ae_default.jpg","ae_swim.jpg","ae_school.jpg","ae_pajama.jpg","ae_santa.jpg","ae_beggar.jpg",
+    "lib_hanbok.jpg","kwon_hanbok.jpg","ae_hanbok.jpg",
+    "lib_catbutler.jpg","kwon_catbutler.jpg","ae_catbutler.jpg",
+  ];
+  const JIGSAW_TOTAL_STAGES = JIGSAW_POSTCARDS.length;
+  const JIGSAW_TOTAL_REWARD = JIGSAW_STAGES.reduce((s, x) => s + (Number(x.rw) || 0), 0);
+  function getJigsawState() {
+    if (!Array.isArray(meta.jigsawOrder) || meta.jigsawOrder.length !== JIGSAW_TOTAL_STAGES) {
+      const a = JIGSAW_POSTCARDS.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      meta.jigsawOrder = a;
+      saveMetaLocal();
+    }
+    if (!Array.isArray(meta.jigsawCleared)) meta.jigsawCleared = [];
+    const nextStage = (() => {
+      for (let st = 1; st <= JIGSAW_TOTAL_STAGES; st++) if (!meta.jigsawCleared.includes(st)) return st;
+      return 0;
+    })();
+    return { cleared: meta.jigsawCleared.length, nextStage };
+  }
+  function refreshJigsawBtn() {
+    getJigsawState();
+    const txt = document.getElementById("openJigsawBtnTxt");
+    if (txt) txt.textContent = T("퍼즐", "Puzzle"); // v437: 모드 선택 모달 주얼 버튼 라벨 (진행도는 퍼즐 모달에서 표시)
+  }
+  async function syncPuzzleRanks() {
+    try {
+      const res = await fetch("https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json", { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      window._puzzleRanks = (d && typeof d === "object") ? Object.values(d) : [];
+      if (window._rankMode === "rp") renderRankList("rankList", loadRanks());
+    } catch (e) {}
+  }
+  document.getElementById("openJigsawBtn")?.addEventListener("click", () => {
+    const { cleared, nextStage } = getJigsawState();
+    const body = document.getElementById("jigsawInfoBody");
+    const enterBtn = document.getElementById("enterJigsawBtn");
+    if (nextStage === 0) {
+      body.innerHTML = `<div style="text-align:center;color:#fde047;font-weight:900;font-size:14px;">🏆 전 ${JIGSAW_TOTAL_STAGES}단계 올클리어 완료!</div><div style="text-align:center;color:#94a3b8;font-size:11.5px;margin-top:4px;">모든 엽서 퍼즐을 완성했어요! (총 보상 스킨권 ${JIGSAW_TOTAL_REWARD}장)</div>`;
+      enterBtn.disabled = true; enterBtn.style.opacity = "0.45"; enterBtn.textContent = "올클리어";
+    } else {
+      const cfg = JIGSAW_STAGES[nextStage - 1];
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;"><span>다음 단계</span><strong style="color:#fde047;">${nextStage}단계 / ${JIGSAW_TOTAL_STAGES}단계 (${cleared}/${JIGSAW_TOTAL_STAGES} 완료)</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>퍼즐 난이도</span><strong>${cfg.c}×${cfg.r} (${cfg.c * cfg.r}조각)</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>입장료</span><strong style="color:#4ade80;">무료 (0G)</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>클리어 보상</span><strong style="color:#f472b6;">🎟️ 스킨권 +${cfg.rw}장</strong></div>`;
+      enterBtn.disabled = false;
+      enterBtn.style.opacity = "1";
+      enterBtn.textContent = "무료 입장";
+    }
+    document.getElementById("jigsawInfoScreen")?.classList.add("open");
+  });
+  ["closeJigsawInfoBtn", "cancelJigsawBtn"].forEach(id => {
+    document.getElementById(id)?.addEventListener("click", () => {
+      document.getElementById("jigsawInfoScreen")?.classList.remove("open");
+    });
+  });
+  document.getElementById("enterJigsawBtn")?.addEventListener("click", async () => {
+    const { nextStage } = getJigsawState();
+    if (!nextStage) return;
+    location.href = `./jigsaw.html?v=21&stage=${nextStage}`;
+  });
+  setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
+
+  const kstDateKey = () => {
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  };
+  // v334: Daily share reward — +5 skin tickets, up to 3 times per day (KST)
+  // v447: 공유 보상에 3개 주사위 1개도 함께 지급 (스킨권 5장 + 3주사위 1개 · 하루 3회 제한 유지)
+  const SHARE_REWARD_MAX = 3;
+  const SHARE_REWARD_TICKETS = 5;
+  const SHARE_REWARD_DICE = 1;
+  let shareBtnLabelTimer = null;
+  function getShareRewardState() {
+    const today = kstDateKey();
+    const sameDay = !!(meta && meta.shareRewardDate === today);
+    const count = sameDay ? Math.max(0, Math.min(SHARE_REWARD_MAX, Math.floor(Number(meta.shareRewardCount) || 0))) : 0;
+    return { today, count, rem: Math.max(0, SHARE_REWARD_MAX - count) };
+  }
+  function getShareRecordBtnLabel() {
+    const st = getShareRewardState();
+    return st.rem > 0
+      ? T(`🎁 공유: 스킨권 ${SHARE_REWARD_TICKETS}장+3주사위 ${SHARE_REWARD_DICE}개 (오늘 ${st.rem}/${SHARE_REWARD_MAX})`, `🎁 Share: ${SHARE_REWARD_TICKETS} Skin Tickets + ${SHARE_REWARD_DICE} 3-dice (${st.rem}/${SHARE_REWARD_MAX} left today)`)
+      : T(`📤 내 기록 공유하기 (오늘 ${SHARE_REWARD_MAX}/${SHARE_REWARD_MAX} 완료)`, `📤 Share my record (${SHARE_REWARD_MAX}/${SHARE_REWARD_MAX} done today)`);
+  }
+  function updateShareRecordBtnLabel() {
+    if (shareBtnLabelTimer) { clearTimeout(shareBtnLabelTimer); shareBtnLabelTimer = null; }
+    const b = document.getElementById("shareRecordBtn");
+    if (b) b.textContent = getShareRecordBtnLabel();
+  }
+  function showShareBtnTempLabel(msg, ms = 1800) {
+    const b = document.getElementById("shareRecordBtn");
+    if (b) b.textContent = msg;
+    if (shareBtnLabelTimer) clearTimeout(shareBtnLabelTimer);
+    shareBtnLabelTimer = setTimeout(() => { shareBtnLabelTimer = null; updateShareRecordBtnLabel(); }, ms);
+  }
+  function grantShareReward(btn) {
+    const st = getShareRewardState();
+    if (st.rem <= 0) { updateShareRecordBtnLabel(); return false; }
+    const nextCount = st.count + 1;
+    // v448: 공유 보상은 직접 지급하지 않고 '📬 우편함'으로 발송 (수동 받기 · 하루 3회 상한 유지)
+    meta.shareRewardDate = st.today;
+    meta.shareRewardCount = nextCount;
+    saveMetaLocal();
+    if (typeof pushMetaToCloud === "function") pushMetaToCloud();
+    try {
+      mailboxEnqueue({
+        title: "공유 보상",
+        msg: `오늘의 공유 보상 (${nextCount}/${SHARE_REWARD_MAX})`,
+        gold: 0,
+        skinTickets: SHARE_REWARD_TICKETS,
+        diceTickets: { "3": SHARE_REWARD_DICE },
+        ts: Date.now(),
+      });
+    } catch (e) {}
+    try { updateMailboxBadge(); } catch (e) {}
+    try { updateDiceFreeBadge(); } catch (e) {}
+    try { updateDiceSelectUI(); } catch (e) {}
+    const msg = T(`📬 공유 보상(스킨권 ${SHARE_REWARD_TICKETS}장 + 3주사위 ${SHARE_REWARD_DICE}개)이 우편함에 도착했어요!`, `📬 Share reward (${SHARE_REWARD_TICKETS} Skin Tickets + ${SHARE_REWARD_DICE} 3-dice) is in your mailbox!`);
+    const btnMsg = T(`📬 우편함 도착 (${nextCount}/${SHARE_REWARD_MAX})`, `📬 In mailbox (${nextCount}/${SHARE_REWARD_MAX})`);
+    showShareBtnTempLabel(btnMsg, 1800);
+    if (typeof showToast === "function") showToast(msg);
+    try { triggerJuice("success", btn || document.getElementById("shareRecordBtn")); } catch (e) {}
+    return true;
+  }
+  function updateRunModeBadge() {
+    const ranked = isRankedRun();
+    const kids = isKidsModeActive();
+    const hb = document.getElementById("runModeBadge");
+    if (hb) {
+      hb.textContent = ranked ? T("랭크", "RANKED") : kids ? T("집사 모드", "BUTLER") : T("일반", "NORMAL");
+      // v342: in-game mode badge — larger, high-contrast pill (랭크: amber/gold · 일반: sky blue · v402 자녀 모드: pink)
+      hb.style.borderColor = ranked ? "#fde68a" : kids ? "#fbcfe8" : "#7dd3fc";
+      hb.style.background = ranked ? "linear-gradient(180deg,#b45309,#78350f)" : kids ? "linear-gradient(180deg,#db2777,#9d174d)" : "linear-gradient(180deg,#0369a1,#0c4a6e)";
+      hb.style.color = ranked ? "#fef3c7" : kids ? "#fff1f7" : "#e0f2fe";
+      hb.style.boxShadow = ranked ? "0 0 11px rgba(251,191,36,0.7),0 1px 3px rgba(0,0,0,0.6)" : kids ? "0 0 11px rgba(244,114,182,0.7),0 1px 3px rgba(0,0,0,0.6)" : "0 0 9px rgba(56,189,248,0.55),0 1px 3px rgba(0,0,0,0.6)";
+      hb.style.fontSize = "12.5px";
+      hb.style.padding = "3px 9px";
+    }
+    const rb = document.getElementById("resModeBadge");
+    if (rb) {
+      rb.textContent = ranked ? T("🏆 랭크 게임", "🏆 Ranked Mode") : kids ? T("🐾 집사 모드", "🐾 Butler Mode") : T("⚔️ 일반 게임", "⚔️ Normal Mode");
+      rb.style.borderColor = ranked ? "#fde68a" : kids ? "#fbcfe8" : "#38bdf8";
+      rb.style.background = ranked ? "rgba(120,53,15,0.45)" : kids ? "rgba(157,23,77,0.45)" : "rgba(14,116,144,0.35)";
+      rb.style.color = ranked ? "#fef3c7" : kids ? "#fce7f3" : "#bae6fd";
+    }
+  }
+  async function syncPlayCount() {
+    try {
+      const res = await fetch(FB_PLAYS_BASE + ".json", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      let total = 0, today = 0;
+      const tk = kstDateKey();
+      if (data && typeof data === "object") {
+        for (const [k, v] of Object.entries(data)) {
+          if (v && typeof v === "object") {
+            const c = Object.keys(v).length;
+            total += c;
+            if (k === tk) today = c;
+          }
+        }
+      }
+      total += 37; // seed prior 37 uncounted runs (43 ranks - 6 tracked plays)
+      const el = document.getElementById("playCountTxt");
+      if (el) el.textContent = `TODAY ${today.toLocaleString()} · TOTAL ${total.toLocaleString()}`;
+    } catch (e) {}
+  }
+  function bumpPlayCount(mode) {
+    const tk = kstDateKey();
+    fetch(`${FB_PLAYS_BASE}/${tk}.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(mode ? { t: 1, m: mode } : { t: 1 }), // v460: 미니게임은 m 기록 (기존 { t: 1 } 과 100% 호환 · syncPlayCount 는 키 개수만 셈)
+    })
+      .then(() => syncPlayCount())
+      .catch(() => {});
+  }
+  syncPlayCount();
+  fetchSideRanks("rp");
+  // === v359: 통합 플레이 랭킹 비교자 — 클리어(clear=1)는 항상 미클리어보다 상위 · 둘 다 클리어면 최단 시간 우선 ===
+  // === v361: 미클리어는 중간보스 처치 수 우선 → 같으면 그 중간보스를 더 빨리 잡은 사람 우선 → 동률 킬 수 순 ===
+  // (랭킹 목록·중복 제거·RP 티어·TOP 3·지난 주 순위 등 모든 플레이 랭킹 정렬이 이 하나의 기준을 쓴다)
+  function comparePlayRanks(a, b) {
+    const A = a || {}, B = b || {};
+    const ac = A.clear ? 1 : 0, bc = B.clear ? 1 : 0;
+    if (ac !== bc) return bc - ac;
+    if (ac === 1) {
+      return ((Number(A.time) || 999999) - (Number(B.time) || 999999)) || ((Number(B.kills) || 0) - (Number(A.kills) || 0));
+    }
+    const ab = Number(A.bossKills) || 0, bb = Number(B.bossKills) || 0;
+    if (ab !== bb) return bb - ab;
+    if (ab > 0) {
+      const c = (Number(A.lastBossTime) || 999999) - (Number(B.lastBossTime) || 999999);
+      if (c !== 0) return c;
+    }
+    return ((Number(B.kills) || 0) - (Number(A.kills) || 0)) || ((Number(B.time) || 0) - (Number(A.time) || 0));
+  }
+  function sortTop5(arr) {
+    const sorted = arr
+      .filter(r => r && typeof r.time === "number" && typeof r.kills === "number")
+      .sort(comparePlayRanks);
+    const seen = new Set();
+    const out = [];
+    for (const r of sorted) {
+      const pn = (r.playerName ? String(r.playerName).trim() : "");
+      if (pn && pn !== "익명") {
+        if (seen.has(pn)) continue;
+        seen.add(pn);
+      }
+      out.push(r);
+      if (out.length >= 100) break;
+    }
+    return out;
+  }
+  function loadRanks(board = window._rankBoard || "normal") {
+    try {
+      const _b = normRankBoard(board);
+      const key = _b === "ranked" ? RANK_KEY_RANKED : _b === "kids" ? RANK_KEY_KIDS : RANK_KEY;
+      const a = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  async function syncGlobalRanks(targetIds = ["rankList"], board = window._rankBoard || "normal") {
+    const b = normRankBoard(board);
+    try {
+      const res = await fetch(getFbRanksUrl(b), { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = (!data || typeof data !== "object") ? [] : sortTop5(Object.values(data));
+      window._weeklyRanks = window._weeklyRanks || { normal: [], ranked: [], kids: [] };
+      window._weeklyRanks[b] = list;
+      try { localStorage.setItem(b === "ranked" ? RANK_KEY_RANKED : b === "kids" ? RANK_KEY_KIDS : RANK_KEY, JSON.stringify(list)); } catch (e) {}
+      if ((window._rankBoard || "normal") === b) {
+        window._lastRanks = list;
+        for (const tid of targetIds) renderRankList(tid, list);
+      }
+    } catch (e) {}
+  }
+  function saveRank(entry) {
+    const board = normRankBoard(entry && entry.runMode);
+    const arr = loadRanks(board);
+    arr.push(entry);
+    const top = sortTop5(arr);
+    try { localStorage.setItem(board === "ranked" ? RANK_KEY_RANKED : board === "kids" ? RANK_KEY_KIDS : RANK_KEY, JSON.stringify(top)); } catch (e) {}
+    window._weeklyRanks = window._weeklyRanks || { normal: [], ranked: [], kids: [] };
+    window._weeklyRanks[board] = top;
+    // Push live to shared Firebase Realtime Database & refresh global TOP 100 (board by runMode)!
+    fetch(getFbRanksUrl(board), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...entry, runMode: board, ts: Date.now() }),
+    })
+      .then(() => { if ((window._rankBoard || "normal") === board) syncGlobalRanks(["rankList", "resRankList"], board); })
+      .catch(() => {});
+    return top;
+  }
+  // Load latest global rankings immediately on page open!
+  syncGlobalRanks(["rankList"]);
+
+  // === v446: Weekly ranking rewards — 지난 주 (prevWeekKey) 일반·랭크·집사 각 1~30위 황금 주사위 자동 지급 (1회) ===
+  // 1위 5주사위×3 · 2위 5주사위×2 · 3위 5주사위×1 · 4~10위 4주사위×1 · 11~30위 3주사위×1 (31위 이하 없음)
+  const WEEKLY_REWARD_MIN_WEEK = "2026-12-27"; // 이 규칙이 생긴 주(2026-12-27 시작 주)부터만 지급 — 이전 주 소급 지급 없음
+  let _weeklyRewardChecking = false;
+  function weeklyDiceRewardForRank(rank) {
+    const r = Math.floor(Number(rank) || 0);
+    if (r === 1) return { face: 5, count: 3 };
+    if (r === 2) return { face: 5, count: 2 };
+    if (r === 3) return { face: 5, count: 1 };
+    if (r >= 4 && r <= 10) return { face: 4, count: 1 };
+    if (r >= 11 && r <= 30) return { face: 3, count: 1 };
+    return null;
+  }
+  function computeWeeklyTopN(data, maxN) {
+    const limit = Math.max(1, Math.floor(Number(maxN) || 30));
+    const raw = (data && typeof data === "object") ? Object.values(data) : [];
+    const sorted = raw.filter(r => r && typeof r === "object")
+      .sort(comparePlayRanks);
+    const seen = new Set();
+    const out = [];
+    for (const r of sorted) {
+      const pn = (r.playerName ? String(r.playerName).trim() : "");
+      if (!pn || pn === "익명" || pn === "Guest") continue;
+      if (seen.has(pn)) continue;
+      seen.add(pn);
+      out.push(r);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+  function computeWeeklyTop3(data) { return computeWeeklyTopN(data, 3); }
+  // v446: 랭킹표 닉네임 우측 주사위 보상 아이콘 (1~30위 슬롯 기준 · 31위 이하 없음)
+  function weeklyRewardDiceIconsHtml(rank) {
+    const rw = weeklyDiceRewardForRank(rank);
+    if (!rw) return "";
+    const one = `<img src="./assets/ws/dice/face_${rw.face}.png?v=445" alt="" draggable="false" />`;
+    return `<span class="rank-dice-reward" title="${T(`주간 ${rank}위 보상: ${rw.face}주사위 ${rw.count}개`, `Weekly #${rank} reward: ${rw.count}× ${rw.face}-dice`)}">${one.repeat(rw.count)}</span>`;
+  }
+  async function checkWeeklyRankingRewards() {
+    if (_weeklyRewardChecking) return;
+    const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+    if (!myNick || myNick === "익명" || myNick === "Guest") return;
+    const prevKey = getWeekSundayKey(-1); // 주의: getWeekSundayKey(offset)는 양수=다음 주, 음수=이전 주 (2026-12-27(일) 기준 -1 → 2026-12-20)
+    if (prevKey < WEEKLY_REWARD_MIN_WEEK) return; // retroactive payout blocked for weeks before this feature
+    if (!meta.claimedWeeklyRewards || typeof meta.claimedWeeklyRewards !== "object") meta.claimedWeeklyRewards = {};
+    const boards = [
+      { id: "normal", label: "일반", labelEn: "Normal", url: `${FB_WEEKLY_BASE}/${prevKey}.json` },
+      { id: "ranked", label: "랭크", labelEn: "Ranked", url: `${FB_WEEKLY_RANKED_BASE}/${prevKey}.json` },
+      { id: "kids", label: "집사", labelEn: "Butler", url: `${FB_WEEKLY_KIDS_BASE}/${prevKey}.json` }, // v446: 🐾 집사 주간 랭킹도 동일 주사위 보상
+    ];
+    _weeklyRewardChecking = true;
+    try {
+      const granted = [];
+      for (const b of boards) {
+        const claimKey = `${b.id}_${prevKey}`;
+        if (meta.claimedWeeklyRewards[claimKey]) continue;
+        let data = null;
+        try {
+          const res = await fetch(b.url, { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        } catch (e) { continue; }
+        if (!data || typeof data !== "object") continue;
+        const top = computeWeeklyTopN(data, 30);
+        const idx = top.findIndex(r => String(r.playerName || "").trim() === myNick);
+        if (idx < 0) continue;
+        const rw = weeklyDiceRewardForRank(idx + 1);
+        if (!rw) continue;
+        meta.claimedWeeklyRewards[claimKey] = true;
+        // v448: 주간 랭킹 보상은 직접 지급하지 않고 '📬 우편함'으로 발송 (수동 받기)
+        try {
+          mailboxEnqueue({
+            title: "주간 랭킹 보상",
+            msg: `지난 주 ${b.label} 랭킹 ${idx + 1}위`,
+            gold: 0,
+            skinTickets: 0,
+            diceTickets: { [String(rw.face)]: rw.count },
+            ts: Date.now(),
+          });
+        } catch (e) {}
+        granted.push({ label: b.label, labelEn: b.labelEn, rank: idx + 1, face: rw.face, count: rw.count });
+      }
+      if (granted.length) {
+        saveMetaLocal();
+        if (typeof pushMetaToCloud === "function") pushMetaToCloud();
+        if (typeof updateDiceFreeBadge === "function") updateDiceFreeBadge();
+        if (typeof updateDiceSelectUI === "function") updateDiceSelectUI();
+        if (typeof updateMailboxBadge === "function") updateMailboxBadge();
+        showToast(granted.map(g => T(`📬 지난 주 ${g.label} ${g.rank}위 보상이 우편함에 도착했어요!`, `📬 Last week ${g.labelEn} #${g.rank} reward is in your mailbox!`)).join(" · "));
+      }
+    } catch (e) {} finally {
+      _weeklyRewardChecking = false;
+    }
+  }
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const ss = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+  }
+  const NICK_KEY = "ws_player_name_v1";
+  const escHtml = s => String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const getPlayerName = () => {
+    const inp = document.getElementById("playerNameInput");
+    const v = (inp ? inp.value : "").trim().slice(0, 10);
+    if (v) {
+      // v450: 로그인 게이트가 열려 있는 동안에는 입력값을 로컬 캐시(NICK_KEY)로 다시 저장하지 않는다
+      //       (로그아웃 직후 렌더 루프의 getPlayerName() 호출이 삭제한 NICK_KEY를 되살리지 않게)
+      try {
+        const gate = document.getElementById("loginGateScreen");
+        if (!(gate && gate.classList && gate.classList.contains("open"))) localStorage.setItem(NICK_KEY, v);
+      } catch (e) {}
+      return v;
+    }
+    try { return (localStorage.getItem(NICK_KEY) || "").trim().slice(0, 10); } catch (e) { return ""; }
+  };
+  (() => {
+    try {
+      const saved = localStorage.getItem(NICK_KEY);
+      const inp = document.getElementById("playerNameInput");
+      if (saved && inp) inp.value = saved;
+    } catch (e) {}
+  })();
+
+  const BOOT_LIST = [
+    { id: "tank",  name: "판금 장화",       tag: "탱",   desc: "최대 체력 +3개 추가", col: "#cbd5e1",
+      img: "./assets/ws/boots/tank.jpg?v=325" },
+    { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 왕 턴 쿨타임 -35%", col: "#38bdf8",
+      img: "./assets/ws/boots/cdr.jpg?v=325" },
+    { id: "acc",   name: "마법사의 신발",   tag: "명중", desc: "인챈트 어큐러시 마스터(Lv.10)로 시작", col: "#818cf8",
+      img: "./assets/ws/boots/acc.jpg?v=325" },
+    { id: "spd",   name: "광전사의 군화",   tag: "시속", desc: "어드밴스 스피릿 마스터(Lv.10)로 시작", col: "#f87171",
+      img: "./assets/ws/boots/spd.jpg?v=325" },
+    { id: "move",  name: "신속의 장화",     tag: "이속", desc: "홀리 워크 마스터(Lv.10)로 시작", col: "#2dd4bf",
+      img: "./assets/ws/boots/move.jpg?v=325" },
+    { id: "evade", name: "헤르메스의 발걸음", tag: "감뎀", desc: "이뮨 투 함 마스터(Lv.10)로 시작", col: "#4ade80",
+      img: "./assets/ws/boots/evade.jpg?v=325" },
+    { id: "magnet", name: "자석달린 장화",  tag: "자석", desc: "텔레키네시스 마스터(Lv.10)로 시작", col: "#f472b6",
+      img: "./assets/ws/boots/magnet.jpg?v=325" },
+    { id: "coupang", name: "쿠팡 신발",    tag: "현실", desc: "게임 그만하고 실제 신발 사러가기", col: "#f87171",
+      img: "./assets/ws/equip/boots.jpg?v=325", easter: true, url: "https://link.coupang.com/a/jMItV0qNxY",
+      note: "쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다." },
+  ];
+  // v384: boot selection cards (KO/EN — Coupang Boots stays visible in both languages)
+  function buildBootCardsHtml() {
+    return BOOT_LIST.map(b => {
+      const bd = bootDisp(b);
+      return `
+      <button class="choice-card skill" type="button" data-boot="${b.id}" style="border-color:${b.col};padding:7px 9px;${b.easter ? "background:linear-gradient(180deg,#3a1717,#1a1014);box-shadow:0 4px 0 rgba(0,0,0,0.45),0 0 12px rgba(248,113,113,0.32);" : ""}">
+        <div class="c-badge" style="width:36px;height:36px;min-width:36px;padding:0;overflow:hidden;border-color:${b.col};background:#0f1422;"><img src="${b.img}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;" /></div>
+        <div class="c-body">
+          <div class="c-title"><span style="color:${b.col};">${bd.name}</span><span class="c-lv">${bd.tag}</span></div>
+          <div class="c-desc">${bd.desc}</div>
+          ${b.easter ? `<div style="font-size:9px;color:#94a3b8;margin-top:3px;line-height:1.25;">${b.note}</div>` : ""}
+        </div>
+      </button>
+    `;
+    }).join("");
+  }
+
+  // === v405: 🍢 자녀 모드(고양이동산) 전용 — 츄르 선택 6종 (신발 선택 대체) ===
+  const KIDS_CHURU_NOTE_EN = "As a Coupang Partners affiliate, we may earn a commission.";
+  const CHURU_LIST = [
+    { id: "strawberry", name: "🍓 딸기 츄르", enName: "🍓 Strawberry Churu", tag: "성공률", enTag: "Success",
+      desc: "츄르 성공률 Lv.10으로 시작!", enDesc: "Start with Churu Accuracy Lv.10", col: "#f472b6", sprite: 0 },
+    { id: "tuna", name: "🐟 참치 츄르", enName: "🐟 Tuna Churu", tag: "속도", enTag: "Speed",
+      desc: "츄르투척 속도 Lv.10으로 시작!", enDesc: "Start with Churu Throw Speed Lv.10", col: "#38bdf8", sprite: 2 },
+    { id: "chicken", name: "🐔 닭가슴살 츄르", enName: "🐔 Chicken Churu", tag: "체력", enTag: "HP",
+      desc: "체력 +2 (하트 5 → 7)", enDesc: "Max HP +2 (5 → 7)", col: "#fb923c", sprite: 3 },
+    { id: "cheese", name: "🧀 치즈 츄르", enName: "🧀 Cheese Churu", tag: "파티", enTag: "Party",
+      desc: "대왕 츄르 파티 쿨타임 -35%", enDesc: "King Churu Party cooldown -35%", col: "#facc15", sprite: 5 },
+    { id: "shrimp", name: "🦐 새우 츄르", enName: "🦐 Shrimp Churu", tag: "이속", enTag: "Move",
+      desc: "이동속도 Lv.10으로 시작!", enDesc: "Start with Move Speed Lv.10", col: "#f472b6", sprite: 6 },
+    { id: "coupang", name: "🛒 쿠팡 츄르", enName: "🛒 Coupang Churu", tag: "현실", enTag: "Real",
+      desc: "우리집 고양이한테나 츄르 사주기", enDesc: "Buy real Churu for my cat", col: "#f87171", sprite: 7,
+      easter: true, url: "https://link.coupang.com/a/jMItV0qNxY", note: "쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다." },
+  ];
+  function kidsChuruDef(id) { return CHURU_LIST.find(c => c.id === id) || null; }
+  function churuDisp(c) {
+    if (!c) return c;
+    return LANG === "en" ? { name: c.enName, tag: c.enTag, desc: c.enDesc } : { name: c.name, tag: c.tag, desc: c.desc };
+  }
+  const churuIconCache = {};
+  function getChuruIconUrl(idx) {
+    const k = idx | 0;
+    if (churuIconCache[k] !== undefined) return churuIconCache[k];
+    let url = "";
+    try {
+      const sp = getChuruSprite(k); // v404 픽셀 츄르 스틱(24×12)과 동일한 팔레트
+      if (sp && typeof sp.toDataURL === "function") url = sp.toDataURL("image/png");
+    } catch (e) { url = ""; }
+    churuIconCache[k] = url;
+    return url;
+  }
+  function buildChuruCardsHtml() {
+    return CHURU_LIST.map(c => {
+      const cd = churuDisp(c);
+      const iconUrl = getChuruIconUrl(c.sprite);
+      return `
+      <button class="choice-card churu-card skill${c.easter ? " easter" : ""}" type="button" data-churu="${c.id}" style="border-color:${c.col};">
+        <div class="c-badge" style="border-color:${c.col};color:${c.col};">
+          ${iconUrl ? `<img class="churu-pix" src="${iconUrl}" alt="" />` : `<span>🍢</span>`}
+        </div>
+        <div class="c-body">
+          <div class="c-title"><span style="color:${c.col};">${cd.name}</span><span class="churu-tag">${cd.tag}</span></div>
+          <div class="c-desc">${cd.desc}</div>
+          ${c.easter ? `<div class="churu-note">${T(c.note, KIDS_CHURU_NOTE_EN)}</div><div class="churu-url">🔗 link.coupang.com</div>` : ""}
+        </div>
+      </button>
+    `;
+    }).join("");
+  }
+  function resetChoicesWrap(wrap) {
+    const w = wrap || document.getElementById("choicesWrap");
+    if (!w || !w.style) return;
+    if (w.classList) w.classList.remove("churu-grid");
+    w.style.display = "flex";
+    w.style.flexDirection = "column";
+    w.style.gridTemplateColumns = "";
+    w.style.gap = "9px";
+    // v405: 츄르 선택 모달이 바꾼 부제목을 기본값으로 되돌림 (일반 신발 선택 등 다른 모달에 잔류 방지)
+    _setTxt("lvSubTxt", T("강화 1개를 골라 주세요", "Choose 1 upgrade"));
+    // v406: 츄르 선택 모달 배경 아트웍 해제 — 일반·랭크 모달 배경으로 원복
+    const _lvScrR = document.getElementById("levelScreen");
+    if (_lvScrR && _lvScrR.classList) _lvScrR.classList.remove("kids-churu");
+  }
+
+  window._rankMode = "main";
+  window._miniRankTab = "puzzle"; // v418: 🏆 미니게임 랭킹 서브탭 (puzzle | card | zeroback[])
+  window._cardRanks = []; // v418: 🃏 카드 랭킹 (최단 클리어)
+  window._zerobackRanks = []; // v418: 🏎️ 제로백 랭킹 (v420 정식 출시 — 전체 공개)
+  window._rankBoard = "normal"; // "normal" | "ranked" | "kids" (v402) weekly ranking board
+  window._weeklyRanks = { normal: [], ranked: [], kids: [] };
+  window._lastRanks = [];
+  window._lootRanks = [];
+  window._gearRanks = [];
+  window._goldRanks = [];
+  const GEAR_SCORE_BY_TIER = [3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
+  function calcEquippedScore() {
+    if (typeof meta !== "object" || !meta || !meta.equipped) return { score: 0, count: 0, topTier: -1 };
+    let score = 0, count = 0, topTier = -1;
+    for (const sl of (typeof EQUIP_SLOTS !== "undefined" ? EQUIP_SLOTS : [])) {
+      const tr = meta.equipped[sl.id];
+      if (typeof tr === "number" && tr >= 0) {
+        score += GEAR_SCORE_BY_TIER[Math.min(7, tr)] || 100;
+        count++;
+        if (tr > topTier) topTier = tr;
+      }
+    }
+    return { score, count, topTier };
+  }
+  function calcSkinScore() {
+    const owned = (typeof meta === "object" && meta && meta.ownedSkins && typeof meta.ownedSkins === "object") ? meta.ownedSkins : {};
+    let score = 0, count = 0;
+    Object.keys(SKINS).forEach(cid => {
+      (SKINS[cid] || []).forEach(sk => {
+        if (sk.price > 0 && owned[`${cid}_${sk.id}`]) {
+          score += Number(sk.price) || 0;
+          count++;
+        }
+      });
+    });
+    return { score, count };
+  }
+  // v343: 컬렉션 랭킹 점수 = 보유 스킨(기본 스킨 3종 포함, 최대 24) + 고양이(최대 24) + 용품(최대 10) · 각 1점 (최대 58점 · v371 고양이 집사 3종 반영 · v400 아기 맹수 4종 반영)
+  function calcCollectionInfo() {
+    let skins = 0;
+    Object.keys(SKINS).forEach(cid => {
+      (SKINS[cid] || []).forEach(sk => {
+        if (isSkinOwned(cid, sk.id)) skins++;
+      });
+    });
+    const cats = (typeof uniqueCatCount === "function") ? uniqueCatCount() : 0;
+    const catItems = (typeof uniqueCatItemCount === "function") ? uniqueCatItemCount() : 0;
+    return { skins, cats, catItems, score: skins + cats + catItems };
+  }
+  // Legacy(스킨 count/price만 있던 기록)도 점수 = 스킨 개수로 매끄럽게 환산
+  function normCollectionRank(r) {
+    if (!r || typeof r !== "object") return null;
+    const isNew = (r.skins !== undefined || r.cats !== undefined || r.catItems !== undefined);
+    const skins = Math.max(0, Math.floor(Number(isNew ? r.skins : r.count) || 0));
+    const cats = Math.max(0, Math.floor(Number(r.cats) || 0));
+    const catItems = Math.max(0, Math.floor(Number(r.catItems) || 0));
+    let score;
+    if (isNew) score = (r.score !== undefined && r.score !== null) ? Math.max(0, Math.floor(Number(r.score) || 0)) : (skins + cats + catItems);
+    else score = skins;
+    return Object.assign({}, r, { skins, cats, catItems, score, colScore: score });
+  }
+  function collectionRankCmp(a, b) {
+    return (Number(b.score) - Number(a.score)) || ((Number(a.ts) || 0) - (Number(b.ts) || 0)) || String(a.nick || "").localeCompare(String(b.nick || ""));
+  }
+  let _lastColRankSig = "";
+  async function syncPowerRank() {
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "";
+    if (!nick || typeof meta !== "object" || !meta) return;
+    const key = typeof safeNickKey === "function" ? safeNickKey(nick) : encodeURIComponent(nick).replace(/%/g, "_");
+    // v364: 닉네임 소유권(PIN) 확인 실패 시 랭킹(skin_ranks·power_ranks) 덮어쓰기 생략 — 조용히 스킵
+    try {
+      const own = await verifyNickOwnership(nick);
+      if (!own || !own.ok) return;
+    } catch (e) { return; }
+    const colInfo = calcCollectionInfo();
+    _lastColRankSig = `${colInfo.skins}_${colInfo.cats}_${colInfo.catItems}`;
+    if (colInfo.score > 0 && nick !== "요로시쿠") {
+      try {
+        await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/skin_ranks/${key}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nick, score: colInfo.score, skins: colInfo.skins, cats: colInfo.cats, catItems: colInfo.catItems, ts: Date.now() }),
+        });
+      } catch (e) {}
+    }
+    const { score, count, topTier } = calcEquippedScore();
+    if (count <= 0 || score <= 0) return;
+    try {
+      await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/power_ranks/${key}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick, score, count, topTier, ts: Date.now() }),
+      });
+    } catch (e) {}
+  }
+  // v349: 스킨 거래(등록·취소·구매) 직후 컬렉션 랭크(skin_ranks) 동기화 — 내용이 그대로면 saveMetaLocal()의 직전 전송과 중복하지 않음
+  async function syncSkinRanks() {
+    if (typeof syncShelterSnapshot === "function") syncShelterSnapshot();
+    const colInfo = calcCollectionInfo();
+    const sig = `${colInfo.skins}_${colInfo.cats}_${colInfo.catItems}`;
+    if (sig === _lastColRankSig) return;
+    return syncPowerRank();
+  }
+  async function recordLootRank(slotName, tier, src) {
+    if (typeof tier !== "number" || tier < 2) return; // 희귀(2)+만 기록!
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
+    try {
+      await fetch("https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/loot_ranks.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick, slotName, tier, src: src || "드랍", ts: Date.now() }),
+      });
+    } catch (e) {}
+  }
+  async function fetchSideRanks(mode) {
+    const base = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
+    try {
+      if (mode === "loot") {
+        const res = await fetch(`${base}/loot_ranks.json`, { cache: "no-store" });
+        const d = res.ok ? await res.json() : null;
+        window._lootRanks = d && typeof d === "object"
+          ? Object.values(d).filter(Boolean).filter(r => Number(r.tier) >= 4).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100)
+          : [];
+      } else if (mode === "gear") {
+        const res = await fetch(`${base}/power_ranks.json`, { cache: "no-store" });
+        const d = res.ok ? await res.json() : null;
+        window._gearRanks = d && typeof d === "object"
+          ? Object.values(d).filter(Boolean).sort((a, b) => ((b.score || 0) - (a.score || 0)) || ((b.ts || 0) - (a.ts || 0))).slice(0, 100)
+          : [];
+      } else if (mode === "skin") {
+        const [res, lres] = await Promise.all([
+          fetch(`${base}/skin_ranks.json`, { cache: "no-store" }),
+          fetch(`${base}/shelter_likes.json`, { cache: "no-store" }).catch(() => null),
+        ]);
+        const d = res.ok ? await res.json() : null;
+        window._skinRanks = d && typeof d === "object"
+          ? Object.values(d).filter(Boolean).map(normCollectionRank).filter(Boolean).sort(collectionRankCmp).slice(0, 100)
+          : [];
+        // v350: 방 좋아요 수 (❤️ 배지) — { key: count }
+        try {
+          const ld = (lres && lres.ok) ? await lres.json() : null;
+          const lm = {};
+          if (ld && typeof ld === "object") {
+            Object.keys(ld).forEach(k => {
+              const ent = ld[k];
+              const cnt = (ent && typeof ent === "object") ? Number(ent.count) : Number(ent);
+              if (cnt > 0) lm[k] = Math.floor(cnt);
+            });
+          }
+          window._shelterLikes = lm;
+        } catch (e) { window._shelterLikes = window._shelterLikes || {}; }
+      } else if (mode === "rp") {
+        // v418: 🏆 미니게임 랭킹 — 퍼즐(기존) · 카드(최단 클리어) · 제로백(관리자만 fetch · 전부 평생 영구)
+        const [sr, pr, pzr, cdr] = await Promise.all([
+          fetch(`${base}/season_rp.json`, { cache: "no-store" }),
+          fetch(`${base}/play_rp.json`, { cache: "no-store" }),
+          fetch(`${base}/puzzle_ranks.json`, { cache: "no-store" }).catch(() => null),
+          fetch(`${base}/cardflip_ranks.json`, { cache: "no-store" }).catch(() => null),
+        ]);
+        const sd = sr.ok ? await sr.json() : null;
+        const pd = pr.ok ? await pr.json() : null;
+        window._seasonRp = (sd && typeof sd === "object") ? sd : {};
+        window._playRp = (pd && typeof pd === "object") ? pd : {};
+        try {
+          const pzd = (pzr && pzr.ok) ? await pzr.json() : null;
+          if (pzd && typeof pzd === "object") window._puzzleRanks = Object.values(pzd).filter(Boolean);
+        } catch (e) {}
+        try {
+          const cdd = (cdr && cdr.ok) ? await cdr.json() : null;
+          window._cardRanks = (cdd && typeof cdd === "object") ? Object.values(cdd).filter(Boolean) : [];
+        } catch (e) { window._cardRanks = window._cardRanks || []; }
+        if (typeof isZerobackAdmin === "function" && isZerobackAdmin()) {
+          try {
+            const zr = await fetch(`${base}/zeroback_ranks.json`, { cache: "no-store" });
+            const zd = zr.ok ? await zr.json() : null;
+            window._zerobackRanks = (zd && typeof zd === "object") ? Object.values(zd).filter(Boolean) : [];
+          } catch (e) { window._zerobackRanks = window._zerobackRanks || []; }
+        } else {
+          window._zerobackRanks = []; // v418: 비관리자는 제로백 랭킹을 아예 조회하지 않음
+        }
+      }
+    } catch (e) {}
+    renderRankList("rankList", window._lastRanks || []);
+    renderRankList("resRankList", window._lastRanks || []);
+  }
+  function weeklyRpForRank(rank) {
+    if (rank === 1) return 300;
+    if (rank === 2) return 220;
+    if (rank === 3) return 170;
+    if (rank >= 4 && rank <= 10) return 130 - (rank - 4) * 10; // 130..70
+    if (rank >= 11 && rank <= 30) return 60 - (rank - 11);     // 60..41
+    if (rank >= 31 && rank <= 100) return Math.max(1, Math.round(35 - (rank - 31) * (34 / 69))); // 35..1
+    return 0;
+  }
+  function rpTierInfo(rank) {
+    if (rank === 1)              return { name: "챌린저",   nameEn: "Challenger", col: "#fb7185", bg: "rgba(244,63,94,0.22)" };
+    if (rank <= 3)               return { name: "마스터",   nameEn: "Master",     col: "#c084fc", bg: "rgba(192,132,252,0.20)" };
+    if (rank <= 10)              return { name: "다이아",   nameEn: "Diamond",    col: "#38bdf8", bg: "rgba(56,189,248,0.20)" };
+    if (rank <= 20)              return { name: "플래티넘", nameEn: "Platinum",   col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
+    if (rank <= 40)              return { name: "골드",     nameEn: "Gold",       col: "#facc15", bg: "rgba(250,204,21,0.18)" };
+    if (rank <= 60)              return { name: "실버",     nameEn: "Silver",     col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
+    if (rank <= 80)              return { name: "브론즈",   nameEn: "Bronze",     col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
+    return { name: "아이언", nameEn: "Iron", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
+  }
+  // === v437: 공용 티어 헬퍼 — 이번 주 '일반' 랭킹 순위만으로 산정 (상단바·랭킹표·실시간 채팅 100% 동일) ===
+  // (_seasonRp · 플레이시간 RP 미사용 · comparePlayRanks 정렬 후 닉네임 중복 제거 · 1..N → rpTierInfo(rank) · 미기록은 아이언)
+  function getNormalWeekRanksForTier() {
+    try {
+      const wr = window._weeklyRanks && window._weeklyRanks.normal;
+      if (Array.isArray(wr) && wr.length) return wr;
+    } catch (e) {}
+    try {
+      if (normRankBoard(window._rankBoard) === "normal" && Array.isArray(window._lastRanks)) return window._lastRanks;
+    } catch (e) {}
+    return [];
+  }
+  function buildNormalTierMap() {
+    const raw = getNormalWeekRanksForTier().slice().sort(comparePlayRanks);
+    const seen = new Set();
+    const map = {}; // nick -> { rank, info }
+    let rk = 0;
+    for (const r of raw) {
+      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+      if (!pn || pn === "익명" || seen.has(pn)) continue;
+      seen.add(pn); rk++;
+      if (rk > 100) break;
+      map[pn] = { rank: rk, info: rpTierInfo(rk) };
+    }
+    return map;
+  }
+  function getRpTierForNick(nick) {
+    const n = String(nick == null ? "" : nick).trim();
+    if (!n || n === "익명" || n.toLowerCase() === "guest") return null;
+    const m = buildNormalTierMap();
+    return (m[n] && m[n].info) ? m[n].info : rpTierInfo(999); // 81위+ 또는 미기록 → 아이언
+  }
+  async function bumpPlayRp(nick, addSec) {
+    try {
+      const pn = String(nick || "").trim();
+      const s = Math.floor(Number(addSec) || 0);
+      if (!pn || pn === "익명" || s < 5) return;
+      const base = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
+      const key = typeof safeNickKey === "function" ? safeNickKey(pn) : encodeURIComponent(pn).replace(/%/g, "_");
+      const url = `${base}/play_rp/${key}.json`;
+      let prev = 0;
+      const r0 = await fetch(url, { cache: "no-store" });
+      if (r0.ok) {
+        const d0 = await r0.json();
+        if (d0 && typeof d0 === "object") prev = Math.max(0, Math.floor(Number(d0.sec) || 0));
+      }
+      const next = { nick: pn, sec: prev + s, ts: Date.now() };
+      const r1 = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      });
+      if (r1.ok) {
+        window._playRp = Object.assign({}, window._playRp || {});
+        window._playRp[key] = next;
+        renderMyWeeklyBar();
+      }
+    } catch (e) {}
+  }
+  function addPlayRpToMap(map) {
+    return; // Playtime RP removed per v244; tiers use pure skill/ranking RP only!
+    const pr = window._playRp;
+    if (!pr || typeof pr !== "object") return;
+    for (const [k, v] of Object.entries(pr)) {
+      if (!v || typeof v !== "object") continue;
+      const pn = v.nick ? String(v.nick).trim() : k;
+      if (!pn || pn === "익명") continue;
+      const pt = Math.floor(Math.max(0, Number(v.sec) || 0) / 600);
+      if (pt > 0) map[pn] = (Number(map[pn]) || 0) + pt;
+    }
+  }
+  function getMyRpTier() {
+    const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+    if (!myNick || myNick === "익명") return rpTierInfo(999);
+    return getRpTierForNick(myNick) || rpTierInfo(999);
+  }
+  function renderMyWeeklyBar() {
+    if (typeof refreshLobbyTopbar === "function") { try { refreshLobbyTopbar(); } catch (e) {} } // v426: topbar 닉네임 + RP 티어 배지 동기화
+    const el = document.getElementById("myWeeklyBar");
+    if (!el) return;
+    const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+    const ti = getMyRpTier();
+    const badge = `<span style="display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;border:1px solid ${ti.col};background:${ti.bg};color:${ti.col};font-size:10px;font-weight:900;margin-right:4px;">${rpTierDisp(ti)}</span>`;
+    if (!myNick || myNick === "익명") {
+      el.innerHTML = `${badge}<span style="color:#94a3b8;font-weight:800;">Guest</span> · <span style="color:#94a3b8;">${T("닉네임 입력 시 랭킹·기록 표시", "Enter a nickname to show ranking & records")}</span>`;
+      return;
+    }
+    const rawMain = (window._lastRanks || []).slice().sort(comparePlayRanks);
+    const seen = new Set();
+    let myRec = null, myRank = 0, rk = 0;
+    const rpMap = Object.assign({}, window._seasonRp || {});
+    for (const r of rawMain) {
+      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+      if (!pn || pn === "익명" || seen.has(pn)) continue;
+      seen.add(pn); rk++;
+      if (rk <= 100) rpMap[pn] = (Number(rpMap[pn]) || 0) + weeklyRpForRank(rk);
+      if (pn === myNick) { myRec = r; myRank = rk; }
+    }
+    addPlayRpToMap(rpMap);
+    const rpList = Object.entries(rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
+    const rpIdx = rpList.findIndex(x => x.nick === myNick);
+    const totalLine = `<div style="line-height:1.35;">${badge}<b style="color:#f8fafc;">${escHtml(myNick)}</b></div>`;
+    const _wbKey2 = normRankBoard(window._rankBoard);
+    const boardLabel = _wbKey2 === "ranked" ? T("랭크", "Ranked") : _wbKey2 === "kids" ? T("집사 모드", "Butler") : T("일반", "Normal");
+    const _wkUnitEn = _wbKey2 === "kids" ? " fed" : " kills"; // v405: 자녀 모드 랭킹은 "마리"
+    const _wkUnitKo = _wbKey2 === "kids" ? "마리" : "킬";
+    const wkLine = myRec
+      ? (LANG === "en"
+          ? `<div style="line-height:1.35;color:#cbd5e1;">Weekly ${boardLabel} <b style="color:#7dd3fc;">#${myRank}</b> · ${fmtTime(myRec.time)} · ${myRec.kills}${_wkUnitEn} · Lv.${myRec.lv}</div>`
+          : `<div style="line-height:1.35;color:#cbd5e1;">주간 ${boardLabel} <b style="color:#7dd3fc;">#${myRank}위</b> · ${fmtTime(myRec.time)} · ${myRec.kills}${_wkUnitKo} · Lv.${myRec.lv}</div>`)
+      : T(`<div style="line-height:1.35;color:#94a3b8;">주간 ${boardLabel} 기록 없음 (첫 도전 대기!)</div>`, `<div style="line-height:1.35;color:#94a3b8;">No weekly ${boardLabel} record yet (first run awaits!)</div>`);
+    el.innerHTML = totalLine + wkLine;
+  }
+  // Rank delta badges: ▲N (red), ▼N (blue), NEW! (gold) compared to previous local snapshot
+  window._rankBaseCache = window._rankBaseCache || {};
+  function getRankDeltaMap(mode, orderedNicks) {
+    try {
+      const nicks = orderedNicks.filter(n => n && n !== "익명" && n !== "Guest");
+      if (!nicks.length) return {};
+      const curMap = {};
+      nicks.forEach((n, idx) => { if (curMap[n] === undefined) curMap[n] = idx; });
+      if (!window._rankBaseCache[mode]) {
+        const key = `ws_rank_prev_v1_${mode}`;
+        let prev = null;
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) prev = JSON.parse(raw);
+        } catch (e) {}
+        if (prev && prev.map && typeof prev.map === "object") {
+          window._rankBaseCache[mode] = prev.map;
+          // Refresh stored baseline only when previous snapshot is > 10 minutes old
+          if (!prev.ts || (Date.now() - prev.ts) > 10 * 60 * 1000) {
+            try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), map: curMap })); } catch (e) {}
+          }
+        } else {
+          // First ever visit: store current ranking silently so it doesn't spam NEW!
+          window._rankBaseCache[mode] = curMap;
+          try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), map: curMap })); } catch (e) {}
+        }
+      }
+      const base = window._rankBaseCache[mode] || {};
+      const res = {};
+      Object.keys(curMap).forEach(n => {
+        if (base[n] === undefined) res[n] = { kind: "new" };
+        else {
+          const diff = base[n] - curMap[n];
+          if (diff > 0) res[n] = { kind: "up", n: diff };
+          else if (diff < 0) res[n] = { kind: "down", n: Math.abs(diff) };
+        }
+      });
+      return res;
+    } catch (e) { return {}; }
+  }
+  function rankDeltaHtml(delta) {
+    if (!delta) return "";
+    if (delta.kind === "new") return `<span style="color:#fde047;font-size:8.5px;font-weight:900;margin-left:3px;white-space:nowrap;">NEW!</span>`;
+    if (delta.kind === "up") return `<span style="color:#f87171;font-size:8.5px;font-weight:900;margin-left:3px;white-space:nowrap;">▲${delta.n}</span>`;
+    if (delta.kind === "down") return `<span style="color:#60a5fa;font-size:8.5px;font-weight:900;margin-left:3px;white-space:nowrap;">▼${delta.n}</span>`;
+    return "";
+  }
+  // v375: 득템 출처 배지 — 저장된 원문(r.src / r.source)을 짧은 한글 태그로 정규화 (드랍 · 보물상자 · 합성 · 뽑기)
+  function lootSrcTag(r) {
+    const raw = String((r && (r.src || r.source || r.from || "")) || "").trim();
+    if (!raw) return "";
+    if (/보물|상자|슬롯|chest|slot/i.test(raw)) return "보물상자";
+    if (/합성|synth/i.test(raw)) return "합성";
+    if (/뽑기|가챠|gacha|pull/i.test(raw)) return "뽑기";
+    if (/드랍|보스|필드|몹|drop|boss/i.test(raw)) return "드랍";
+    return raw.slice(0, 6);
+  }
+  function lootSrcBadge(r) {
+    const tag = lootSrcTag(r);
+    if (!tag) return "";
+    const tagDisp = lootSrcDisp(tag);
+    const st = tag === "보물상자" ? { col: "#fde047", bd: "rgba(250,204,21,0.6)", bg: "rgba(120,53,15,0.55)" }
+      : tag === "합성" ? { col: "#6ee7b7", bd: "rgba(52,211,153,0.6)", bg: "rgba(6,78,59,0.55)" }
+      : tag === "뽑기" ? { col: "#d8b4fe", bd: "rgba(168,85,247,0.6)", bg: "rgba(59,7,100,0.55)" }
+      : tag === "드랍" ? { col: "#e2e8f0", bd: "rgba(148,163,184,0.55)", bg: "rgba(51,65,85,0.6)" }
+      : { col: "#cbd5e1", bd: "rgba(148,163,184,0.45)", bg: "rgba(30,41,59,0.6)" };
+    return `<span style="display:inline-block;padding:0 4px;border-radius:5px;border:1px solid ${st.bd};background:${st.bg};color:${st.col};font-size:8px;font-weight:900;line-height:1.5;letter-spacing:-0.02em;white-space:nowrap;vertical-align:middle;">${escHtml(tagDisp)}</span>`;
+  }
+  function renderRankList(id, rawList) {
+    const mode = window._rankMode || "main";
+    if (Array.isArray(rawList) && mode === "main") {
+      window._lastRanks = rawList;
+      window._weeklyRanks = window._weeklyRanks || { normal: [], ranked: [], kids: [] };
+      window._weeklyRanks[normRankBoard(window._rankBoard)] = rawList;
+    }
+    if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar();
+    if (typeof updateRankBoardTabsUI === "function") updateRankBoardTabsUI();
+    try { if (id === "rankList" && typeof renderChatList === "function") renderChatList(); } catch (e) {} // v437: 주간 일반 랭킹 갱신 시 채팅 티어 배지 즉시 동기화
+    document.querySelectorAll("[data-rank-tabs] button[data-rm]").forEach(btn => {
+      const active = btn.getAttribute("data-rm") === mode;
+      // v426: royal navy + gold ranking tab palette (matches lobby mockup)
+      btn.style.borderColor = active ? "#fbbf24" : "rgba(148,163,184,0.22)";
+      btn.style.background = active ? "rgba(245,158,11,0.18)" : "rgba(5,9,20,0.85)";
+      btn.style.color = active ? "#fde68a" : "#94a3b8";
+    });
+    // v427: 미니게임 서브탭(퍼즐·카드·제로백)을 종합의 일반·랭크·자녀와 같은 서브바 자리·스타일로 동기화
+    if (typeof zbSyncMiniRankTabsUI === "function") { try { zbSyncMiniRankTabsUI(); } catch (e) {} }
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (mode === "rp") {
+      // v418: 🏆 미니게임 랭킹 (🧩 퍼즐 · 🃏 카드 · 🏎️ 제로백[관리자 전용]) — zbRenderMiniRank 로 위임
+      if (typeof zbRenderMiniRank === "function") zbRenderMiniRank(el);
+      return;
+    }
+    if (mode === "loot") {
+      const lr = (window._lootRanks || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (!lr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${T("아직 전설+ 득템 기록이 없어요!", "No legendary+ loot yet!")}</div>`; return; }
+      const fmtLootTime = (ts) => {
+        if (!ts) return "-";
+        const dt = new Date(Number(ts));
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        const hh = String(dt.getHours()).padStart(2, "0");
+        const mi = String(dt.getMinutes()).padStart(2, "0");
+        return `${mm}/${dd} ${hh}:${mi}`;
+      };
+      el.innerHTML = lr.slice(0, 50).map((r) => {
+        const isDia = /💎|다이아/.test(String(r.slotName || ""));
+        const _tierIdx = (typeof TU_TIERS !== "undefined" && TU_TIERS[r.tier]) ? r.tier : 4;
+        const tCol = isDia ? "#38bdf8" : ((typeof TU_TIERS !== "undefined" && TU_TIERS[_tierIdx]) ? TU_TIERS[_tierIdx].color : "#c084fc");
+        const tName = isDia ? T("다이아", "Diamond") : tuTierDisp(_tierIdx);
+        const srcBadge = lootSrcBadge(r);
+        return `<div class="rank-row" style="grid-template-columns:auto 1fr auto;gap:6px;">
+          <span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;"><span style="color:#94a3b8;font-size:9.5px;font-weight:700;white-space:nowrap;">${fmtLootTime(r.ts)}</span>${srcBadge}</span>
+          <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(r.nick || "익명")}</span>
+          <span style="color:${tCol};font-weight:900;font-size:10.5px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;">[${tName}] ${escHtml(r.slotName || "")}</span>
+        </div>`;
+      }).join("");
+      return;
+    }
+    if (mode === "gear") {
+      const gr = window._gearRanks || [];
+      if (!gr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${T("아직 착용 장비 랭킹이 없어요!", "No gear ranking yet!")}</div>`; return; }
+      const dMap = getRankDeltaMap("gear", gr.slice(0, 50).map(x => (x.nick || "").trim()));
+      el.innerHTML = gr.slice(0, 50).map((r, i) => {
+        const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+        const tObj = (typeof TU_TIERS !== "undefined" && TU_TIERS[r.topTier]) ? TU_TIERS[r.topTier] : { color: "#cbd5e1" };
+        const rn = (r.nick || "").trim();
+        return `<div class="rank-row" style="grid-template-columns:28px 1fr auto;">
+          <span class="rank-num">${med}</span>
+          <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(rn || "익명")}${rankDeltaHtml(dMap[rn])}</span>
+          <span style="color:${tObj.color};font-weight:900;font-size:10.5px;">${T(`${Number(r.score || 0).toLocaleString()}점`, `${Number(r.score || 0).toLocaleString()} pts`)}</span>
+        </div>`;
+      }).join("");
+      return;
+    }
+    if (mode === "skin") {
+      const mr = window._skinRanks || [];
+      if (!mr.length) { el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${T("아직 컬렉션 랭킹이 없어요!", "No collection ranking yet!")}</div>`; return; }
+      const dMap = getRankDeltaMap("skin", mr.slice(0, 50).map(x => (x.nick || "").trim()));
+      const likesMap = (window._shelterLikes && typeof window._shelterLikes === "object") ? window._shelterLikes : {};
+      el.innerHTML = mr.slice(0, 50).map((r, i) => {
+        const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+        const rn = (r.nick || "").trim();
+        const c = normCollectionRank(r) || { score: 0, skins: 0, cats: 0, catItems: 0 };
+        const likeCnt = rn ? Math.max(0, Math.floor(Number(likesMap[safeNickKey(rn)]) || 0)) : 0;
+        const likeBadge = likeCnt > 0 ? ` <span style="color:#f472b6;font-size:9px;font-weight:900;white-space:nowrap;">❤️ ${likeCnt}</span>` : "";
+        const visitAttr = rn ? ` data-visit-nick="${escHtml(rn)}"` : "";
+        const visitBtn = rn ? `<button type="button" data-visit-nick="${escHtml(rn)}" style="font:inherit;padding:3px 5px;border-radius:6px;border:1px solid rgba(196,181,253,0.65);background:rgba(30,27,75,0.8);color:#ddd6fe;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap;">${T("🏠 구경", "🏠 Visit Room")}</button>` : "";
+        return `<div class="rank-row"${visitAttr} style="grid-template-columns:28px 1fr auto auto;gap:4px;align-items:center;cursor:${rn ? "pointer" : "default"};" title="${rn ? escHtml(rn) + T("님의 고양이방 구경하기", "'s Cat Room") : ""}">
+          <span class="rank-num">${med}</span>
+          <span style="color:#f8fafc;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(rn || "익명")}${likeBadge}${rankDeltaHtml(dMap[rn])}</span>
+          <span style="color:#f472b6;font-weight:900;font-size:10.5px;text-align:right;line-height:1.2;"><b style="color:#fde68a;font-size:11.5px;">${T(`${c.score}점`, `${c.score} pts`)}</b> <span style="color:#94a3b8;font-size:8.8px;font-weight:800;">${T(`(스킨 ${c.skins} · 냥 ${c.cats} · 용품 ${c.catItems})`, `(Skin ${c.skins}·Cat ${c.cats}·Item ${c.catItems})`)}</span></span>
+          ${visitBtn}
+        </div>`;
+      }).join("");
+      return;
+    }
+    const rawMain = (rawList || []).slice().sort(comparePlayRanks);
+    const seenNick = new Set();
+    const list = [];
+    for (const r of rawMain) {
+      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+      if (pn && pn !== "익명") {
+        if (seenNick.has(pn)) continue;
+        seenNick.add(pn);
+      }
+      list.push(r);
+    }
+    const rows = [];
+    const total = Math.min(100, list.length); // v427: 미기록 빈줄(최소 5줄) 채우기 제거 — 기록이 적으면 있는 만큼만, 없으면 안내 한 줄
+    // v440: 티어 배지 — 현재 표시 중인 탭(일반·랭크·집사) 보드의 자체 순위(i+1) 기준 (상단바·채팅은 이번 주 일반 순위 유지)
+    const _rkB = normRankBoard(window._rankBoard);
+    const mainDMap = getRankDeltaMap(_rkB === "ranked" ? "main_ranked" : _rkB === "kids" ? "main_kids" : "main", list.slice(0, 100).map(x => (x && x.playerName ? String(x.playerName).trim() : "")));
+    if (!total) {
+      el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${T("아직 랭킹 기록이 없어요!", "No ranking records yet!")}</div>`;
+      return;
+    }
+    for (let i = 0; i < total; i++) {
+      const r = list[i];
+      if (r) {
+        const _rawCn = r.charName || "분주한도서관";
+        const _cnRaw = ({ "분주한도서관": "미러 이미지", "권진아": "스톱", "애": "앱솔루트 배리어" })[_rawCn] || _rawCn;
+        const cn = escHtml(LANG === "en" ? charSigFromRaw(_cnRaw) : _cnRaw);
+        const rawPn = (r.playerName || "").trim();
+        const isGuest = !rawPn || rawPn === "익명";
+        const pn = isGuest ? "Guest" : escHtml(rawPn);
+        const bObj = r.bootId ? BOOT_LIST.find(b => b.id === r.bootId) : null;
+        const _bNameDisp = r.bootName ? (() => { const bf = BOOT_LIST.find(x => x.name === r.bootName); return bf ? bootNameDisp(bf) : r.bootName; })() : "";
+        const bTag = bObj
+          ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;"><img src="${bObj.img}" alt="" style="width:13px;height:13px;border-radius:3px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${escHtml(bootNameDisp(bObj))}</span>`
+          : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(_bNameDisp)}</span>` : "");
+        const _tInfo = isGuest ? null : rpTierInfo(i + 1);
+        const _tBadge = _tInfo
+          ? `<span style="display:inline-flex;align-items:center;padding:0 4px;margin-right:4px;border-radius:4px;border:1px solid ${_tInfo.col};background:${_tInfo.bg};color:${_tInfo.col};font-size:8.5px;font-weight:900;vertical-align:middle;">${rpTierDisp(_tInfo)}</span>`
+          : "";
+        const _diceIcons = weeklyRewardDiceIconsHtml(i + 1); // v446: 닉네임 우측 주사위 보상 아이콘 (1~30위 슬롯)
+        const topLine = `<span style="display:flex;align-items:center;min-width:0;white-space:nowrap;line-height:15px;color:${isGuest ? "#94a3b8" : "#f8fafc"};font-weight:${isGuest ? "800" : "900"};">${_tBadge}<span class="rank-nick" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pn}${isGuest ? "" : rankDeltaHtml(mainDMap[rawPn])}</span>${_diceIcons}</span>`;
+        // v366: 랭킹 행에서 보스 처치 배지 제거 (정렬은 comparePlayRanks 유지)
+        const subLine = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${cn}</span>${bTag}</div>`;
+        const rankBadge = `${i + 1}`;
+        const _kIdxKids = normRankBoard(window._rankBoard) === "kids"; // v405: 자녀 모드 랭킹은 "마리" (EN: fed)
+        const _kIdxTxt = _kIdxKids ? T(`${r.kills}마리`, `${r.kills} fed`) : T(`${r.kills}킬`, `${r.kills} kills`);
+        rows.push(`<div class="rank-row"><span class="rank-num">${rankBadge}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;">${topLine}${subLine}</span><span class="rank-time">${fmtTime(r.time)}</span><span class="rank-kill">${_kIdxTxt}</span><span class="rank-lv">Lv.${r.lv}</span></div>`);
+      }
+    }
+    el.innerHTML = rows.join("");
+  }
+  const DIFFS = {
+    easy:    { name: "쉬움",   spawnMul: 1.00, mobSpdMul: 1.00, bossSpdMul: 1.00 },
+    normal:  { name: "보통",   spawnMul: 1.00, mobSpdMul: 1.00, bossSpdMul: 1.00 },
+    hell:    { name: "지옥",   spawnMul: 1.00, mobSpdMul: 1.00, bossSpdMul: 1.00 },
+    inferno: { name: "불지옥", spawnMul: 1.00, mobSpdMul: 1.00, bossSpdMul: 1.00 },
+  };
+  let selectedDiff = "normal";
+  const curDiff = () => DIFFS[selectedDiff] || DIFFS.normal;
+  document.querySelectorAll("#diffRow .diff-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedDiff = btn.dataset.diff;
+      document.querySelectorAll("#diffRow .diff-btn").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  renderRankList("rankList", loadRanks());
+  document.getElementById("playerNameInput")?.addEventListener("input", () => { if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar(); });
+  document.getElementById("playerNameInput")?.addEventListener("change", () => { if (typeof checkWeeklyRankingRewards === "function") checkWeeklyRankingRewards(); if (typeof syncShelterSnapshot === "function") syncShelterSnapshot(); });
+  document.getElementById("playerNameInput")?.addEventListener("blur", () => { if (typeof checkWeeklyRankingRewards === "function") checkWeeklyRankingRewards(); if (typeof syncShelterSnapshot === "function") syncShelterSnapshot(); });
+
+  // 8-Tier Turn Undead Grade System (color + VFX scale + hidden +2% per upgrade!)
+  const TU_TIERS = [
+    { lv: 1, name: "일반", color: "#f8fafc", glow: "#e2e8f0", scale: 1.00 },
+    { lv: 2, name: "고급", color: "#4ade80", glow: "#bbf7d0", scale: 1.22 },
+    { lv: 3, name: "희귀", color: "#60a5fa", glow: "#bfdbfe", scale: 1.46 },
+    { lv: 4, name: "영웅", color: "#f87171", glow: "#fecaca", scale: 1.74 },
+    { lv: 5, name: "전설", color: "#c084fc", glow: "#e9d5ff", scale: 2.04 },
+    { lv: 6, name: "신화", color: "#fde047", glow: "#fef08a", scale: 2.36 },
+    { lv: 7, name: "초월", color: "#f472b6", glow: "#fbcfe8", scale: 2.68 },
+    { lv: 8, name: "유일", color: "#2dd4bf", glow: "#99f6e4", scale: 3.05 },
+  ];
+  const curTuTier = () => TU_TIERS[Math.max(0, Math.min(7, (upgLv.turn_undead || 1) - 1))];
+
+  // Pure Skills (9 total, including 8-tier Turn Undead!)
+  const UPGRADES = [
+    { id: "turn_undead", kind: "skill", maxLv: 8, short: "턴언데드", name: "턴 언데드", icon: "턴", desc: () => T("등급·이펙트·시속 +10%/단·보스딜 상승", "Tier · effect · cast speed +10%/lv · boss dmg up") },
+    { id: "enchant_acc", kind: "skill", maxLv: 10, short: "어큐러시",  name: "인챈트 어큐러시", icon: "명중", desc: nxt => { const curP = Math.min(100, Math.round(turnChance() * 100)); const nxtP = Math.min(100, Math.round((turnChance() + 0.03) * 100)); return T(`턴 성공률 +3%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curP}% → ${nxtP}%</span>`, `Turn success +3%/lv · now <span style="color:#fde047;font-weight:900;">${curP}% → ${nxtP}%</span>`); } },
+    { id: "adv_spirit",  kind: "skill", maxLv: 10, short: "어드밴스",  name: "어드밴스 스피릿", icon: "속도", desc: nxt => { const curS = Math.round((0.50 / castInterval()) * 100); const nxtS = curS + 10; return T(`시전 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curS}% → ${nxtS}%</span>`, `Cast speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curS}% → ${nxtS}%</span>`); } },
+    { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: nxt => { const curM = Math.round((moveSpeed() / (119 * GLOBAL_PACE)) * 100); const nxtM = curM + 10; return T(`이동 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`, `Move speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`); } },
+    { id: "immune_harm", kind: "skill", maxLv: 10, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: nxt => { const curD = Math.round(dmgReduce() * 100); const nxtD = Math.min(30, Math.round((dmgReduce() + 0.02) * 100)); return T(`피격 데미지 -2%/단 · 현재 <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`, `Damage taken -2%/lv · now <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`); } },
+    { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: nxt => { const curB = Math.round(blockChance() * 100); const nxtB = Math.min(40, Math.round((blockChance() + 0.02) * 100)); return T(`피해 무효 +2%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`, `Damage negate +2%/lv · now <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`); } },
+    { id: "king_cd",     kind: "skill", maxLv: 45, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = fmtCd(kingMaxCd()); const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10)); return nxt <= 1 ? T(`맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Map-wide instant kill unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Turn cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); } },
+    { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: nxt => { const curR = pickupRadius(); const nxtR = 44 + nxt * 42; return T(`획득 반경 +42px/단 · 현재 <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`, `Pickup radius +42px/lv · now <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`); } },
+    { id: "meditation",  kind: "skill", maxLv: 10, short: "메디테이션",  name: "메디테이션",   icon: "재생", desc: nxt => { const curH = (0.01 + gLv("meditation") * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); return T(`초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); } },
+    { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`턴 성공 시 주변 ${mn}~${mx}명 연쇄`, `On turn success, chains to ${mn}~${mx} nearby`); } },
+    { id: "black_hole",  kind: "skill", maxLv: 30, short: "블랙홀",    name: "안식의 블랙홀",   icon: "소멸", desc: lv => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return T(`주변 ${cnt}개 · 크기 1~${ms} 블랙홀 소환`, `Summons ${cnt} black hole${cnt > 1 ? "s" : ""} (size 1~${ms})`); } },
+    { id: "angel_wing",  kind: "skill", maxLv: 20, short: "대천사날개", name: "대천사의 날개",   icon: "날개", desc: lv => T(`초당 체력 +${(lv * 0.025).toFixed(3).replace(/0$/, "")} 재생 · 등 뒤 빛의 날개`, `HP regen +${(lv * 0.025).toFixed(3).replace(/0$/, "")}/sec · wings of light behind you`) },
+    { id: "time_slow",   kind: "skill", maxLv: 10, short: "타임슬로우", name: "타임 슬로우",     icon: "시간", desc: lv => { const sp = 70 + Math.round(((lv - 1) / 9) * 20); const mySp = 50 + Math.round(((lv - 1) / 9) * 10); return T(`몹·탄막 ${sp}% · 내 이속 ${mySp}% 슬로우 (수동 해제 불가) · 초당 HP -30% · HP 2 해제 + 쿨 5초`, `Slows mobs & bullets ${sp}% · your speed ${mySp}% (can't cancel) · HP -30%/sec · ends at 2 HP · 5s CD`); } },
+    { id: "red_sea",     kind: "skill", maxLv: 1, short: "홍해십자가", name: "홍해의 십자가",   icon: "십자", desc: () => T("3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초", "Follows you for 3s · expands 10px→480px + clears bullets · 20s CD") },
+    { id: "titan",       kind: "skill", maxLv: 1, short: "거신강림",   name: "거신 강림",       icon: "거신", desc: () => T("즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초", "Instant 3.6× + long-range push · returns over 5s with +1 HP · 1.5× boss dmg · 60s CD") },
+  ];
+  const gMaxLv = u => u.maxLv || 5;
+
+  // === v402: 🐾 자녀 모드 전용 스킬 이름·설명 (isKidsModeActive()일 때만 활성 — 일반·랭크 이름/설명은 100% 그대로!) ===
+  const KIDS_SKILL_META = {
+    turn_undead: { name: "츄르투척", short: "츄르투척", en: "Churu Throw", icon: "츄르" },
+    enchant_acc: { name: "츄르 성공률", short: "츄르성공", en: "Churu Accuracy", icon: "츄르" },
+    adv_spirit:  { name: "츄르투척 속도", short: "츄르속도", en: "Churu Throw Speed", icon: "속도" },
+    holy_walk:   { name: "이동속도", short: "이동속도", en: "Move Speed", icon: "이동" },
+    immune_harm: { name: "고양이보호갑옷", short: "보호갑옷", en: "Cat Armor", icon: "감뎀" },
+    rec_barrier: { name: "고양이흘리기", short: "흘리기", en: "Cat Shed", icon: "무효" },
+    king_cd:     { name: "대왕 츄르 파티", short: "대왕 츄르", en: "King Churu Party", icon: "쿨감" },
+    telekinesis: { name: "수집반경", short: "수집반경", en: "Pickup Radius", icon: "흡수" },
+    meditation:  { name: "자동체력회복", short: "자동회복", en: "Auto HP Regen", icon: "재생" },
+    chain_turn:  { name: "줄줄이 츄르", short: "줄줄이", en: "Churu Chain", icon: "연쇄" },
+    black_hole:  { name: "보호소로 직행", short: "보호소", en: "To the Shelter", icon: "소멸" },
+    angel_wing:  { name: "왕 자동체력회복", short: "왕 회복", en: "Royal HP Regen", icon: "날개" },
+    time_slow:   { name: "신중한 간식타임", short: "간식타임", en: "Snack Time", icon: "시간" },
+    red_sea:     { name: "조금만 떨어져 얘들아", short: "조금만", en: "Step Back, Kids", icon: "십자" },
+    titan:       { name: "파워 급식모드", short: "급식모드", en: "Power Feeding", icon: "거신" },
+  };
+  const KIDS_SKILL_DESC = {
+    turn_undead: () => T("츄르 등급·이펙트·속도 +10%/단 · 보스에게 더 세게!", "Churu tier · effect · speed +10%/lv · stronger vs boss"),
+    enchant_acc: () => { const curP = Math.min(100, Math.round(turnChance() * 100)); const nxtP = Math.min(100, Math.round((turnChance() + 0.03) * 100)); return T(`츄르 성공률 +3%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curP}% → ${nxtP}%</span>`, `Churu accuracy +3%/lv · now <span style="color:#fde047;font-weight:900;">${curP}% → ${nxtP}%</span>`); },
+    adv_spirit:  () => { const curS = Math.round((0.50 / castInterval()) * 100); const nxtS = curS + 10; return T(`츄르투척 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curS}% → ${nxtS}%</span>`, `Churu throw speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curS}% → ${nxtS}%</span>`); },
+    holy_walk:   () => { const curM = Math.round((moveSpeed() / (119 * GLOBAL_PACE * KIDS_PACE)) * 100); const nxtM = curM + 10; return T(`이동속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`, `Move speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`); },
+    immune_harm: () => { const curD = Math.round(dmgReduce() * 100); const nxtD = Math.min(30, Math.round((dmgReduce() + 0.02) * 100)); return T(`고양이보호갑옷 · 받는 피해 -2%/단 · 현재 <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`, `Cat armor · damage taken -2%/lv · now <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`); },
+    rec_barrier: () => { const curB = Math.round(blockChance() * 100); const nxtB = Math.min(40, Math.round((blockChance() + 0.02) * 100)); return T(`고양이흘리기 · 가끔 털이 흘러 피해 무효 +2%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`, `Cat shed · damage negate +2%/lv · now <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`); },
+    king_cd:     (nxt) => { const curC = fmtCd(kingMaxCd()); const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10)); return nxt <= 1 ? T(`대왕 츄르 파티 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `King Churu Party unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`대왕 츄르 파티 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Churu Party cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); },
+    telekinesis: (nxt) => { const curR = pickupRadius(); const nxtR = 44 + nxt * 42; return T(`수집반경 +42px/단 · 현재 <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`, `Pickup radius +42px/lv · now <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`); },
+    meditation:  (nxt) => { const curH = (0.01 + gLv("meditation") * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); return T(`자동체력회복 · 초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `Auto HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); },
+    chain_turn:  (lv) => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`츄르 성공 시 주변 ${mn}~${mx}마리에게 줄줄이 츄르!`, `On Churu hit, chains to ${mn}~${mx} nearby cats!`); },
+    black_hole:  (lv) => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return T(`보호소로 직행 · 주변 ${cnt}곳 · 크기 1~${ms}로 고양이들을 모셔요`, `To the Shelter · ${cnt} spot(s), size 1~${ms} gently gathers cats`); },
+    angel_wing:  (lv) => T(`왕 자동체력회복 · 초당 체력 +${(lv * 0.025).toFixed(3).replace(/0$/, "")} 재생 · 등 뒤 빛의 날개`, `Royal auto HP regen +${(lv * 0.025).toFixed(3).replace(/0$/, "")}/sec · wings of light`),
+    time_slow:   (lv) => { const sp = 70 + Math.round(((lv - 1) / 9) * 20); const mySp = 50 + Math.round(((lv - 1) / 9) * 10); return T(`고양이·공 ${sp}% · 내 이속 ${mySp}% 느려짐 (수동 해제 불가) · 초당 HP -30% · HP 2 해제 + 쿨 5초`, `Cats & balls ${sp}% slower · your speed ${mySp}% (can't cancel) · HP -30%/sec · ends at 2 HP · 5s CD`); },
+    red_sea:     () => T("조금만 떨어져 얘들아 · 3초간 고양이들을 바깥으로 밀어내고 공 소멸 · 쿨 20초", "Step Back, Kids · 3s gentle push outward + clears balls · 20s CD"),
+    titan:       () => T("파워 급식모드 · 즉시 3.6배로 밀어내기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초", "Power Feeding · instant 3.6× push · returns over 5s with +1 HP · 1.5× boss dmg · 60s CD"),
+  };
+  function upgName(u) {
+    if (!u) return "";
+    if (isKidsModeActive()) {
+      const km = KIDS_SKILL_META[u.id];
+      if (km) return LANG === "en" ? km.en : km.name;
+    }
+    return LANG === "en" ? upgNameDisp(u) : u.name;
+  }
+  function upgShortName(u) {
+    if (!u) return "";
+    if (isKidsModeActive()) {
+      const km = KIDS_SKILL_META[u.id];
+      if (km) return LANG === "en" ? km.en : km.short;
+    }
+    return u.short || u.name;
+  }
+  function upgDesc(u, nxt) {
+    if (isKidsModeActive()) {
+      const kd = KIDS_SKILL_DESC[u.id];
+      if (kd) return kd(nxt);
+    }
+    return u.desc(nxt);
+  }
+
+  // 5-Stage Dungeon Themes (every 3 minutes: map tint + mob species + mini-boss/final boss!)
+  const STAGES = [
+    { name: "지하감옥",      mob: "ghost",        tint: "rgba(18, 42, 62, 0.36)",  wallTop: "#334155", wallMid: "#1e293b" },
+    { name: "오만한 탑 4층", mob: "skel",         tint: "rgba(58, 42, 18, 0.22)",  wallTop: "#57534e", wallMid: "#292524" },
+    { name: "상한 탑 8층",   mob: "armed_skel",   tint: "rgba(74, 28, 16, 0.28)",  wallTop: "#7c2d12", wallMid: "#431407" },
+    { name: "오만한 탑 6층", mob: "zombie",       tint: "rgba(22, 54, 24, 0.34)",  wallTop: "#365314", wallMid: "#1a2e05" },
+    { name: "얼음동굴",      mob: "yeti",          tint: "rgba(56, 150, 210, 0.32)", wallTop: "#7dd3fc", wallMid: "#0c4a6e" },
+    { name: "오만한 탑 9층", mob: "zombie_dragon", tint: "rgba(110, 12, 24, 0.42)",  wallTop: "#dc2626", wallMid: "#450a0a" },
+    { name: "악마의 사원",   mob: "black_demon",   tint: "rgba(155, 10, 18, 0.50)",  wallTop: "#ef4444", wallMid: "#3b0606" },
+  ];
+  let bossKills = 0;
+  let lastBossTime = 0; // v361: 마지막으로 중간보스를 처치한 시각(초) — 미클리어 랭킹 동률 시 빠른 처치 우선
+  const curStageIdx = () => Math.min(6, bossKills);
+  const curStage = () => STAGES[curStageIdx()];
+  let lastStageIdx = -1;
+
+  // Boss schedule: 3~18 min themed mid-bosses + 21 min final raid boss (데빌로드!)
+  const BOSS_SCHEDULE = [
+    { time: 180,  hp: 60,   name: "지하감옥의 원혼",          stage: 0, final: false },
+    { time: 360,  hp: 160,   name: "오만한 탑 4층 해골 기사",   stage: 1, final: false },
+    { time: 540,  hp: 400,  name: "상한 탑 8층 처형인",       stage: 2, final: false },
+    { time: 720,  hp: 900,  name: "오만한 탑 6층 부패의 군주", stage: 3, final: false },
+    { time: 900,  hp: 2000, name: "얼음동굴의 여왕",          stage: 4, final: false },
+    { time: 1080, hp: 4000, name: "좀비드래곤킹",             stage: 5, final: false },
+    { time: 1260, hp: 7000, name: "데빌로드",                stage: 6, final: true  },
+  ];
+  // v402: 🐾 자녀 모드 보스 스케줄 — 3/6/9/12분 아기 맹수 4종 + 15분 시조의 고양이 (HP는 일반 중간보스 흐름을 그대로 따라 테스트·튜닝이 쉬움)
+  const KIDS_BOSS_SCHEDULE = [
+    { time: 180, hp: 60,   name: "아기 호랑이",   catId: 21, kidsScale: 2.6, final: false },
+    { time: 360, hp: 160,  name: "아기 사자",     catId: 22, kidsScale: 2.8, final: false },
+    { time: 540, hp: 400,  name: "아기 눈표범",   catId: 23, kidsScale: 3.0, final: false },
+    { time: 720, hp: 900,  name: "아기 치타",     catId: 24, kidsScale: 3.2, final: false },
+    { time: 900, hp: 2000, name: "시조의 고양이", catId: 0,  kidsScale: 5.0, final: true  },
+  ];
+
+  // Dark, heavy, eerie Gothic Web Audio SFX
+  let actx = null;
+  let noiseBuf = null;
+  let soundOn = true;
+  // Eerie Gothic Dungeon BGM (MP3 loop, unlocked on first user gesture)
+  const bgm = new Audio("assets/ws/bgm_eerie.mp3?v=2");
+  bgm.loop = true;
+  bgm.volume = 0.20;
+  bgm.preload = "auto";
+  // === v402: 🐾 자녀 모드(고양이동산) 전용 BGM · 츄르투척 SFX — 자녀 모드에서만 재생 (일반·랭크 오디오는 그대로) ===
+  const kidsBgm = new Audio("assets/ws/sfx/cat_hill_bgm.mp3?v=402");
+  kidsBgm.loop = true;
+  kidsBgm.volume = 0.30; // SFX 뒤에 잔잔히 깔리는 볼륨
+  kidsBgm.preload = "auto";
+  // === v430: 🎵 타이틀 화면 BGM (잔잔한 달빛 루프 · 기본 볼륨 0.28) — 첫 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀/게이트 복귀 시 페이드인 ===
+  const titleBgm = document.getElementById("titleBgmAudio");
+  if (titleBgm) {
+    titleBgm.loop = true;
+    titleBgm.preload = "auto";
+    titleBgm.volume = 0;
+  }
+  const TITLE_BGM_VOL = 0.08;     // v431: 잔잔한 배경 분위기 — 폰 스피커에서도 아주 작게
+  let _titleBgmUnlocked = false;  // iOS Safari: 첫 사용자 제스처 안에서 재생 허용을 받음
+  let _titleBgmWant = false;      // 논리적 재생 의도 (페이드 중 포함)
+  let _titleBgmTimer = 0;         // 볼륨 페이드 인터벌 id
+  let _titleBgmStopping = false;  // 페이드아웃 후 pause 대기 중
+  function _titleBgmTargetOn() {
+    if (!titleBgm || !soundOn) return false;
+    const gate = document.getElementById("loginGateScreen");
+    const ts = document.getElementById("titleScreen");
+    const gateOpen = !!(gate && gate.classList.contains("open"));
+    const titleOpen = !!(ts && ts.classList.contains("open"));
+    if (!gateOpen) return false;                         // v431: 첫 게이트에서만 재생
+    if (titleOpen) return false;                         // v431: 로비(타이틀) 진입 시 정지 · 게임 중·결과 화면·던전 등
+    if (mode !== "title") return false;                 // 플레이/레벨업/일시정지/결과 상태
+    const cf = document.getElementById("cardFlipScreen");
+    if (cf && cf.classList.contains("open")) return false; // 🃏 엽서 짝맞추기 진입 시 일시정지
+    const zb = document.getElementById("zerobackScreen");
+    if (zb && zb.classList.contains("open")) return false; // 🏎️ 제로백 진입 시 일시정지
+    try { if (_enterLoadingActive) return false; } catch (e) {} // 던전 진입 로딩 화면 중 일시정지
+    return true;
+  }
+  function _titleBgmFadeTo(target, ms, done) {
+    if (!titleBgm) return;
+    if (_titleBgmTimer) { clearInterval(_titleBgmTimer); _titleBgmTimer = 0; }
+    const from = Math.max(0, Math.min(1, Number(titleBgm.volume) || 0));
+    if (Math.abs(target - from) < 0.001) {
+      try { titleBgm.volume = Math.max(0, Math.min(1, target)); } catch (e) {}
+      if (typeof done === "function") { try { done(); } catch (e) {} }
+      return;
+    }
+    const t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    const dur = Math.max(16, ms || 400);
+    _titleBgmTimer = setInterval(() => {
+      const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      const p = Math.min(1, (now - t0) / dur);
+      const e = p * p * (3 - 2 * p); // smoothstep
+      const v = from + (target - from) * e;
+      try { titleBgm.volume = Math.max(0, Math.min(1, v)); } catch (err) {}
+      if (p >= 1) {
+        clearInterval(_titleBgmTimer); _titleBgmTimer = 0;
+        if (typeof done === "function") { try { done(); } catch (err) {} }
+      }
+    }, 30);
+  }
+  function _titleBgmPlayNow() {
+    if (!titleBgm) return;
+    _titleBgmStopping = false;
+    _titleBgmWant = true;
+    try {
+      if (!titleBgm.paused) { _titleBgmFadeTo(TITLE_BGM_VOL, 450); return; } // 이미 재생 중 → 볼륨만 맞춤
+      const p = titleBgm.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (!_titleBgmWant) return; // 재생 직후 게임 진입 등으로 정지 요청이 오면 페이드인 생략
+          _titleBgmUnlocked = true;
+          _titleBgmFadeTo(TITLE_BGM_VOL, 450);
+        }).catch(() => {
+          // 자동재생 거부 등은 조용히 무시 — 다음 사용자 제스처에서 다시 시도
+          _titleBgmWant = false;
+          _titleBgmUnlocked = false;
+        });
+      } else {
+        _titleBgmUnlocked = true;
+        _titleBgmFadeTo(TITLE_BGM_VOL, 450);
+      }
+    } catch (err) {
+      _titleBgmWant = false;
+      _titleBgmUnlocked = false;
+    }
+  }
+  function _titleBgmFadeOutNow() {
+    if (!titleBgm) return;
+    _titleBgmWant = false;
+    if (titleBgm.paused) {
+      if (_titleBgmTimer) { clearInterval(_titleBgmTimer); _titleBgmTimer = 0; }
+      _titleBgmStopping = false;
+      try { titleBgm.volume = 0; } catch (err) {}
+      return;
+    }
+    if (_titleBgmStopping) return;
+    _titleBgmStopping = true;
+    _titleBgmFadeTo(0, 320, () => {
+      _titleBgmStopping = false;
+      if (_titleBgmWant) return; // 도중에 다시 재생 요청됨
+      try { titleBgm.pause(); } catch (err) {}
+    });
+  }
+  function syncTitleBgm() {
+    if (!titleBgm) return;
+    if (!soundOn) { // 🔇 음소거 — 즉시 정지
+      _titleBgmWant = false;
+      _titleBgmStopping = false;
+      if (_titleBgmTimer) { clearInterval(_titleBgmTimer); _titleBgmTimer = 0; }
+      try { titleBgm.volume = 0; } catch (e) {}
+      if (!titleBgm.paused) { try { titleBgm.pause(); } catch (e) {} }
+      return;
+    }
+    const want = _titleBgmTargetOn();
+    if (want) {
+      if (!_titleBgmUnlocked) return; // 첫 사용자 제스처 전에는 play() 시도 안 함
+      if (_titleBgmWant && !titleBgm.paused) return;
+      _titleBgmPlayNow();
+    } else {
+      if (_titleBgmWant || (!titleBgm.paused && !_titleBgmStopping)) _titleBgmFadeOutNow();
+    }
+  }
+  function titleBgmGestureUnlock() {
+    // iOS Safari: pointerdown/touchstart/click 제스처 핸들러 안에서 직접 play() 호출해야 허용됨
+    if (!titleBgm || !soundOn) return;
+    if (!_titleBgmTargetOn()) return;
+    if (_titleBgmUnlocked && _titleBgmWant && !titleBgm.paused) return;
+    _titleBgmUnlocked = true;
+    _titleBgmPlayNow();
+  }
+  ["loginGateScreen", "titleScreen"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    ["pointerdown", "touchstart", "click"].forEach((ev) => el.addEventListener(ev, titleBgmGestureUnlock, { passive: true }));
+  });
+  window.__ws430 = {
+    TITLE_BGM_VOL, titleBgmGestureUnlock, syncTitleBgm,
+    getState: () => ({
+      titleBgmPaused: titleBgm ? titleBgm.paused : null,
+      titleBgmVolume: titleBgm ? Math.round(titleBgm.volume * 1000) / 1000 : null,
+      titleBgmTime: titleBgm ? Math.round((titleBgm.currentTime || 0) * 100) / 100 : null,
+      unlocked: _titleBgmUnlocked, want: _titleBgmWant, targetOn: _titleBgmTargetOn(), soundOn, mode,
+    }),
+  };
+  const KIDS_SFX_FILES = { churuThrow: "assets/ws/sfx/churu_throw.wav?v=402", churuHappy: "assets/ws/sfx/churu_happy.wav?v=402" };
+  const KIDS_SFX_DEF = { churuThrow: { vol: 0.55, pool: 3, gap: 65 }, churuHappy: { vol: 0.50, pool: 3, gap: 95 } };
+  const _kidsSfxPools = {}; const _kidsSfxIdx = {}; const _kidsSfxLast = {};
+  for (const [kname, kcfg] of Object.entries(KIDS_SFX_DEF)) {
+    _kidsSfxPools[kname] = []; _kidsSfxIdx[kname] = 0; _kidsSfxLast[kname] = 0;
+    for (let ki = 0; ki < kcfg.pool; ki++) { const ka = new Audio(KIDS_SFX_FILES[kname]); ka.preload = "auto"; ka.volume = kcfg.vol; _kidsSfxPools[kname].push(ka); }
+  }
+  function playKidsSfx(name) {
+    if (!soundOn) return;
+    const cfg = KIDS_SFX_DEF[name];
+    const pool = _kidsSfxPools[name];
+    if (!cfg || !pool || !pool.length) return;
+    const now = performance.now();
+    if (now - (_kidsSfxLast[name] || 0) < cfg.gap) return; // 가벼운 스로틀 — 연속 처치에도 찢어지지 않게
+    _kidsSfxLast[name] = now;
+    const idx = _kidsSfxIdx[name] % pool.length;
+    _kidsSfxIdx[name] = idx + 1;
+    const a = pool[idx];
+    try {
+      a.muted = false; a.volume = cfg.vol;
+      if (a.readyState >= 1) { try { a.currentTime = 0; } catch (e) {} }
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { try { a.load(); } catch (e) {} });
+    } catch (e) {}
+  }
+  function unlockKidsBgmGesture() {
+    // iOS Safari: 사용자 제스처 안에서 한 번 재생/정지해 두면 이후 rAF에서도 play() 허용
+    if (!soundOn) return;
+    try {
+      kidsBgm.muted = true;
+      const p = kidsBgm.play();
+      if (p && p.then) p.then(() => { kidsBgm.pause(); try { kidsBgm.currentTime = 0; } catch (e) {} kidsBgm.muted = false; }).catch(() => { kidsBgm.muted = false; });
+      else { kidsBgm.pause(); kidsBgm.muted = false; }
+    } catch (e) { try { kidsBgm.muted = false; } catch (e2) {} }
+  }
+  function syncBgm() {
+    try { syncTitleBgm(); } catch (e) {} // v430: 타이틀 BGM — 타이틀·게이트에서만 재생, 게임 진입 시 페이드아웃
+    const _kidsBgmOn = (typeof isKidsModeActive === "function") && isKidsModeActive();
+    if (_kidsBgmOn) {
+      // 자녀 모드: 고양이동산 전용 BGM은 (자녀 모드 && play 상태 && 음소거 아님)일 때만 루프 재생
+      if (!bgm.paused) bgm.pause();
+      const wantKids = soundOn && mode === "play";
+      if (wantKids) {
+        if (kidsBgm.paused) kidsBgm.play().catch(() => {});
+      } else if (!kidsBgm.paused) {
+        kidsBgm.pause(); // 일시정지·레벨업·결과·타이틀·모드 전환 시 정지
+      }
+      return;
+    }
+    if (!kidsBgm.paused) kidsBgm.pause(); // 일반·랭크: 자녀 모드 BGM 정지
+    if (!soundOn || mode === "title" || mode === "gameover") {
+      bgm.pause();
+      return;
+    }
+    if (bgm.paused) bgm.play().catch(() => {});
+  }
+  function ensureAudio() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        actx = new AC();
+        // Reusable dark noise buffer for heavy thuds/crackle/whip hiss
+        const len = Math.floor(actx.sampleRate * 0.4);
+        noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
+    }
+    if (actx && (actx.state === "suspended" || actx.state === "interrupted")) {
+      actx.resume().catch(() => {});
+    }
+    syncBgm();
+  }
+  function unlockAudioGesture() {
+    if (!soundOn) return;
+    ensureAudio();
+    try { titleBgmGestureUnlock(); } catch (e) {} // v430: 타이틀 BGM은 첫 사용자 제스처에서 바로 재생 (iOS Safari)
+    if (typeof unlockSfxHtml === "function") unlockSfxHtml();
+    if (actx) {
+      try {
+        const b = actx.createBuffer(1, 1, 22050);
+        const s = actx.createBufferSource();
+        s.buffer = b;
+        s.connect(actx.destination);
+        s.start(0);
+      } catch (e) {}
+    }
+  }
+  window.addEventListener("pointerdown", unlockAudioGesture, { passive: true });
+  window.addEventListener("touchstart", unlockAudioGesture, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && soundOn) ensureAudio();
+  });
+  function darkTone(freq, dur, type = "sawtooth", vol = 0.08, endF = null, lpFreq = 420, delay = 0) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx) return;
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator();
+    const f = actx.createBiquadFilter();
+    const g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (endF) o.frequency.exponentialRampToValueAtTime(Math.max(24, endF), t + dur);
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(lpFreq, t);
+    f.Q.setValueAtTime(2.5, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(f); f.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function darkNoise(dur, vol = 0.08, filterType = "lowpass", freq = 360, endFreq = 90, delay = 0) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !noiseBuf) return;
+    const t = actx.currentTime + delay;
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = actx.createBiquadFilter();
+    f.type = filterType;
+    f.frequency.setValueAtTime(freq, t);
+    if (endFreq) f.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(actx.destination);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+  const SFX_DEF = {
+    whip:     { vol: 0.14, pool: 3, gap: 95 },
+    pop:      { vol: 0.65, pool: 3, gap: 70 },
+    resist:   { vol: 0.14, pool: 2, gap: 85 },
+    miss:     { vol: 0.45, pool: 2, gap: 60 },
+    block:    { vol: 0.55, pool: 2, gap: 60 },
+    taliOk:   { vol: 0.60, pool: 2, gap: 50 },
+    taliFail: { vol: 0.55, pool: 2, gap: 50 },
+    hurt:     { vol: 0.65, pool: 2, gap: 60 },
+    lvup:     { vol: 0.55, pool: 2, gap: 80 },
+    boss:     { vol: 0.62, pool: 1, gap: 200 },
+    clear:    { vol: 0.65, pool: 1, gap: 200 },
+  };
+  const sfxPools = {};
+  const sfxIdx = {};
+  const lastSfx = {};
+  let sfxUnlocked = false;
+  function initSfxPools() {
+    for (const [name, cfg] of Object.entries(SFX_DEF)) {
+      sfxPools[name] = [];
+      sfxIdx[name] = 0;
+      lastSfx[name] = 0;
+      for (let i = 0; i < cfg.pool; i++) {
+        const a = new Audio(`assets/ws/sfx/${name}.wav?v=1`);
+        a.preload = "auto";
+        a.volume = cfg.vol;
+        sfxPools[name].push(a);
+      }
+    }
+  }
+  initSfxPools();
+  // v442: 🔊 iOS 사파리는 HTMLAudioElement.volume 을 무시(항상 1.0)하므로 Web Audio GainNode 경로로 정확한 볼륨 재생
+  const sfxBuffers = {};
+  const sfxBufLoading = {};
+  function loadSfxBuffer(name) {
+    if (!actx || sfxBuffers[name] || sfxBufLoading[name]) return;
+    if (!SFX_DEF[name]) return;
+    sfxBufLoading[name] = true;
+    const url = `assets/ws/sfx/${name}.wav?v=1`;
+    fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then((b) => actx.decodeAudioData(b))
+      .then((buf) => { sfxBuffers[name] = buf; sfxBufLoading[name] = false; })
+      .catch(() => { sfxBufLoading[name] = false; });
+  }
+  function preloadSfxBuffers() {
+    if (!actx) return;
+    for (const name of Object.keys(SFX_DEF)) loadSfxBuffer(name);
+  }
+  function unlockSfxHtml() {
+    try { preloadSfxBuffers(); } catch (e) {}
+    if (sfxUnlocked) return;
+    sfxUnlocked = true;
+    for (const [name, arr] of Object.entries(sfxPools)) {
+      const cfg = SFX_DEF[name];
+      for (const a of arr) {
+        try {
+          a.muted = true;
+          const p = a.play();
+          if (p && p.then) {
+            p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; a.volume = cfg.vol; })
+             .catch(() => { a.muted = false; a.volume = cfg.vol; });
+          } else {
+            a.pause(); a.currentTime = 0; a.muted = false; a.volume = cfg.vol;
+          }
+        } catch (e) { a.muted = false; }
+      }
+    }
+    // v402: 자녀 모드 전용 츄르 SFX 풀 + 고양이동산 BGM도 첫 사용자 제스처에서 미리 언락
+    for (const [kname, karr] of Object.entries(_kidsSfxPools)) {
+      const kcfg = KIDS_SFX_DEF[kname];
+      for (const ka of karr) {
+        try {
+          ka.muted = true;
+          const kp = ka.play();
+          if (kp && kp.then) { kp.then(() => { ka.pause(); ka.currentTime = 0; ka.muted = false; ka.volume = kcfg.vol; }).catch(() => { ka.muted = false; ka.volume = kcfg.vol; }); }
+          else { ka.pause(); ka.currentTime = 0; ka.muted = false; ka.volume = kcfg.vol; }
+        } catch (e) { ka.muted = false; }
+      }
+    }
+    try { if (soundOn && kidsBgm.paused) unlockKidsBgmGesture(); } catch (e) {}
+  }
+  function playSfxWav(name) {
+    if (!soundOn) return;
+    const cfg = SFX_DEF[name];
+    const pool = sfxPools[name];
+    if (!cfg || !pool || !pool.length) return;
+    const now = performance.now();
+    if (now - (lastSfx[name] || 0) < cfg.gap) return;
+    lastSfx[name] = now;
+    // v442: 디코딩된 버퍼가 있으면 Web Audio GainNode 로 정확한 볼륨(cfg.vol) 재생
+    if (actx) {
+      const buf = sfxBuffers[name];
+      if (buf) {
+        try {
+          const src = actx.createBufferSource();
+          const g = actx.createGain();
+          src.buffer = buf;
+          g.gain.value = cfg.vol;
+          src.connect(g);
+          g.connect(actx.destination);
+          src.start(0);
+          return;
+        } catch (e) {}
+      } else {
+        loadSfxBuffer(name);
+      }
+    }
+    const idx = sfxIdx[name] % pool.length;
+    sfxIdx[name] = idx + 1;
+    const a = pool[idx];
+    try {
+      a.muted = false;
+      a.volume = cfg.vol;
+      if (a.readyState >= 1) {
+        try { a.currentTime = 0; } catch (e) {}
+      }
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {
+        try { a.load(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+  const sfx = {
+    whip:     () => { if (isKidsModeActive()) { playKidsSfx("churuThrow"); return; } playSfxWav("whip"); }, // v402: 자녀 모드에서는 츄르투척 효과음으로 교체
+    pop:      () => playSfxWav("pop"),
+    resist:   () => playSfxWav("resist"),
+    miss:     () => playSfxWav("miss"),
+    block:    () => playSfxWav("block"),
+    taliOk:   () => playSfxWav("taliOk"),
+    taliFail: () => playSfxWav("taliFail"),
+    hurt:     () => playSfxWav("hurt"),
+    lvup:     () => playSfxWav("lvup"),
+    boss:     () => playSfxWav("boss"),
+    clear:    () => playSfxWav("clear"),
+  };
+
+  // === v443: 턴언데드 킬 — 펜타토닉 크리스탈음 제거, 기본 pop 효과음 복구 ===
+  function sfxTuKill() {
+    if (!soundOn) return;
+    if (isKidsModeActive()) { playKidsSfx("churuHappy"); return; } // v402: 자녀 모드 — 고양이가 만족한 "냥-" 소리로 교체
+    playSfxWav("pop");
+  }
+
+  // === v325: Weighted dark-fantasy UI SFX (warm stone/wood thump, parchment sweep, gold chime) ===
+  const _uiSfxLast = {};
+  function _uiSfxGate(kind, ms) {
+    const now = performance.now();
+    if (now - (_uiSfxLast[kind] || 0) < ms) return false;
+    _uiSfxLast[kind] = now;
+    return true;
+  }
+  function sfxUiClick() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !_uiSfxGate("click", 45)) return;
+    // low warm wooden/stone thump 180 -> 90Hz + soft high tick (never a harsh beep)
+    darkTone(180, 0.075, "triangle", 0.085, 90, 560);
+    darkTone(340, 0.028, "square", 0.015, 240, 1250);
+    darkNoise(0.035, 0.032, "lowpass", 1300, 320);
+  }
+  function sfxUiOpen() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !_uiSfxGate("open", 70)) return;
+    // short deep parchment/stone drawer sweep
+    darkNoise(0.15, 0.05, "bandpass", 240, 1050);
+    darkTone(146.83, 0.16, "triangle", 0.055, 233.08, 520);
+  }
+  function sfxUiClose() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !_uiSfxGate("close", 120)) return;
+    // soft lower settle thud
+    darkTone(196, 0.13, "triangle", 0.06, 82.41, 420);
+    darkNoise(0.09, 0.038, "lowpass", 520, 130);
+  }
+  function sfxUiConfirm() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx || !_uiSfxGate("confirm", 80)) return;
+    // warm metallic-gold dual chime (D5 -> A5) with a soft chest-note body
+    darkTone(293.66, 0.16, "sine", 0.05, null, 900);
+    darkTone(587.33, 0.17, "triangle", 0.058, null, 2400);
+    darkTone(880, 0.24, "triangle", 0.05, null, 2800, 0.065);
+  }
+  // One delegated tactile listener for every button/card/tab/close control (canvas joystick untouched)
+  document.addEventListener("click", (e) => {
+    const t = e.target instanceof Element ? e.target.closest("button, .choice-card, .eq-slot, .eq-item, [role='button']") : null;
+    if (!t || t.disabled) return;
+    const id = (t.id || "").toLowerCase();
+    const aria = t.getAttribute("aria-label") || "";
+    const txt = (t.textContent || "").replace(/\s+/g, " ").trim();
+    const isClose = id.startsWith("close") || id.includes("quit") || id.includes("titlereturn") || aria.includes("닫기") || txt === "✕" || txt === "×" || txt === "닫기" || txt.startsWith("타이틀로") || txt.includes("취소");
+    const isConfirm = !isClose && (t.classList.contains("play-btn") || t.classList.contains("choice-card") || t.classList.contains("bless-stone-btn") || t.classList.contains("eq-pull-btn") || t.classList.contains("eq-act-btn") || t.classList.contains("bless-enh-btn") || id === "blessenhbtn" || id === "enterjigsawbtn" || id === "shareRecordBtn" || t.hasAttribute("data-boot") || t.hasAttribute("data-bless"));
+    if (isConfirm) sfxUiConfirm();
+    else if (isClose) sfxUiClose();
+    else sfxUiClick();
+  }, true);
+  // Screen enter/exit weight: watch overlay open state (class .open or inline display:flex)
+  (function watchOverlaySfx() {
+    const wasOpen = new WeakMap();
+    const isOpen = el => el.classList.contains("open") || el.style.display === "flex";
+    const obs = new MutationObserver((muts) => {
+      for (const m of muts) {
+        const el = m.target;
+        if (!(el instanceof HTMLElement) || !el.classList || !el.classList.contains("overlay")) continue;
+        const open = isOpen(el);
+        const prev = !!wasOpen.get(el);
+        if (open === prev) continue;
+        wasOpen.set(el, open);
+        if (open) sfxUiOpen(); else sfxUiClose();
+      }
+    });
+    document.querySelectorAll(".overlay").forEach(el => {
+      wasOpen.set(el, isOpen(el));
+      obs.observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+    });
+  })();
+
+  // === v326: Tactile Touch Sparks & Success/Failure Visual Juice (crisp pixel DOM/CSS + WebAudio) ===
+  function _juiceReduced() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  let _juiceLayerEl = null;
+  function _juiceLayer() {
+    if (_juiceLayerEl && _juiceLayerEl.isConnected) return _juiceLayerEl;
+    _juiceLayerEl = document.createElement("div");
+    _juiceLayerEl.className = "juice-layer";
+    _juiceLayerEl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(_juiceLayerEl);
+    return _juiceLayerEl;
+  }
+  function _juiceCenter(targetEl) {
+    const r = targetEl && targetEl.getBoundingClientRect ? targetEl.getBoundingClientRect() : null;
+    if (r && r.width > 0 && r.height > 0) {
+      return {
+        x: Math.max(0, Math.min(window.innerWidth, r.left + r.width / 2)),
+        y: Math.max(0, Math.min(window.innerHeight, r.top + r.height / 2)),
+        r,
+      };
+    }
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2, r: null };
+  }
+  function _juiceAnim(el, frames, opts) {
+    if (!el || typeof el.animate !== "function") return null;
+    try { return el.animate(frames, opts); } catch (e) { return null; }
+  }
+  function _juiceFlash(kind, x, y, peak, dur) {
+    const f = document.createElement("div");
+    f.className = "juice-flash";
+    f.style.background = kind === "crimson"
+      ? "radial-gradient(ellipse at 50% 50%, rgba(127,29,29,0) 26%, rgba(153,27,27,0.62) 70%, rgba(185,28,28,0.98) 100%)"
+      : `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, rgba(255,250,214,0.98) 0%, rgba(253,224,71,0.62) 38%, rgba(250,204,21,0.16) 76%, rgba(250,204,21,0) 100%)`;
+    document.body.appendChild(f);
+    const a = _juiceAnim(f, [{ opacity: peak }, { opacity: 0 }], { duration: dur, easing: "ease-out", fill: "both" });
+    if (a && a.finished && a.finished.catch) a.finished.catch(() => {});
+    setTimeout(() => f.remove(), dur + 60);
+  }
+  // 1) Crisp pixel-art tap / touch burst (5~7 tiny 4px pixel sparks + expanding pixel ring, 280ms)
+  function spawnPixelTap(x, y, col = "#fde047") {
+    if (_juiceReduced()) return;
+    const accent = col || "#fde047";
+    const layer = _juiceLayer();
+    const ring = document.createElement("div");
+    ring.className = "juice-tap-ring";
+    ring.style.left = (x - 13) + "px";
+    ring.style.top = (y - 13) + "px";
+    ring.style.borderColor = accent;
+    ring.style.boxShadow = `0 0 0 1.5px rgba(6,10,20,0.8), 0 0 10px ${accent}`;
+    layer.appendChild(ring);
+    setTimeout(() => ring.remove(), 330);
+    const n = 5 + Math.floor(Math.random() * 3); // 5~7
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      s.className = "juice-px";
+      s.style.left = (x - 2) + "px";
+      s.style.top = (y - 2) + "px";
+      s.style.background = i === 0 ? "#fffbe6" : (i % 2 ? accent : "#facc15");
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.6;
+      const dist = 15 + Math.random() * 15;
+      s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+      s.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
+      s.style.animationDelay = Math.round(Math.random() * 24) + "ms";
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), 330);
+    }
+  }
+  function _juiceRing(x, y, big, delayMs) {
+    const layer = _juiceLayer();
+    const ring = document.createElement("div");
+    ring.className = "juice-ring";
+    const sz = big ? 40 : 32;
+    ring.style.width = sz + "px";
+    ring.style.height = sz + "px";
+    ring.style.left = (x - sz / 2) + "px";
+    ring.style.top = (y - sz / 2) + "px";
+    ring.style.animationDelay = delayMs + "ms";
+    ring.style.setProperty("--s", big ? "11" : "7.5");
+    ring.style.setProperty("--dur", (big ? 520 : 380) + "ms");
+    if (delayMs > 0) ring.style.borderColor = "#fff7cc";
+    layer.appendChild(ring);
+    setTimeout(() => ring.remove(), (big ? 520 : 380) + delayMs + 80);
+  }
+  function _juiceBurst(x, y, big) {
+    const layer = _juiceLayer();
+    const n = big ? 26 : 14 + Math.floor(Math.random() * 5); // success 14~18 / bigwin 26
+    const palette = big
+      ? ["#fef08a", "#fde047", "#fbbf24", "#f59e0b", "#ffffff", "#fff7cc"]
+      : ["#fde047", "#facc15", "#fef08a", "#fff7cc", "#fbbf24"];
+    const baseDist = big ? 58 : 40;
+    const spread = big ? 58 : 34;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      const isDiamond = i % 3 === 2;
+      const sz = big ? 5 : 4;
+      const c = palette[i % palette.length];
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.45;
+      const dist = baseDist + Math.random() * spread;
+      s.className = isDiamond ? "juice-diamond" : "juice-star";
+      s.style.left = (x - (isDiamond ? 4 : sz / 2)) + "px";
+      s.style.top = (y - (isDiamond ? 4 : sz / 2)) + "px";
+      s.style.background = c;
+      if (!isDiamond) {
+        s.style.width = sz + "px";
+        s.style.height = sz + "px";
+        s.style.boxShadow = `0 -${sz}px 0 ${c}, 0 ${sz}px 0 ${c}, -${sz}px 0 0 ${c}, ${sz}px 0 0 ${c}`;
+      }
+      s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+      s.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
+      s.style.animationDelay = Math.round(Math.random() * (big ? 80 : 40)) + "ms";
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), big ? 660 : 600);
+    }
+  }
+  function _juiceShards(x, y) {
+    const layer = _juiceLayer();
+    const n = 10 + Math.floor(Math.random() * 5); // 10~14
+    const cols = ["#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#64748b", "#475569", "#94a3b8"];
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      s.className = "juice-shard";
+      const sz = Math.random() < 0.35 ? 6 : 5;
+      s.style.width = sz + "px";
+      s.style.height = sz + "px";
+      s.style.background = cols[i % cols.length];
+      s.style.boxShadow = "0 0 0 1.5px rgba(4,6,10,0.85)";
+      s.style.left = (x - sz / 2 + (Math.random() - 0.5) * 56) + "px";
+      s.style.top = (y - sz / 2 + (Math.random() - 0.5) * 24) + "px";
+      s.style.setProperty("--dx", ((Math.random() - 0.5) * 56).toFixed(1) + "px");
+      s.style.setProperty("--dy", (34 + Math.random() * 46).toFixed(1) + "px");
+      s.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 180) + "deg");
+      s.style.animationDelay = Math.round(Math.random() * 50) + "ms";
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), 540);
+    }
+  }
+  function _juicePop(el, big) {
+    if (!el) return;
+    if (big) {
+      _juiceAnim(el, [
+        { transform: "scale(1)" },
+        { transform: "scale(1.1) translateY(-2px)", offset: 0.36 },
+        { transform: "scale(0.985)", offset: 0.7 },
+        { transform: "scale(1)" },
+      ], { duration: 420, easing: "cubic-bezier(0.22, 1.4, 0.36, 1)" });
+    } else {
+      _juiceAnim(el, [
+        { transform: "scale(1)" },
+        { transform: "scale(1.07)", offset: 0.38 },
+        { transform: "scale(0.985)", offset: 0.7 },
+        { transform: "scale(1)" },
+      ], { duration: 300, easing: "cubic-bezier(0.22, 1.3, 0.4, 1)" });
+    }
+  }
+  function _juiceShake(el) {
+    if (!el) return;
+    _juiceAnim(el, [
+      { transform: "translateX(0)" },
+      { transform: "translateX(-6px)", offset: 0.12 },
+      { transform: "translateX(6px)", offset: 0.27 },
+      { transform: "translateX(-4.5px)", offset: 0.44 },
+      { transform: "translateX(4.5px)", offset: 0.6 },
+      { transform: "translateX(-2.5px)", offset: 0.76 },
+      { transform: "translateX(1.5px)", offset: 0.9 },
+      { transform: "translateX(0)" },
+    ], { duration: 280, easing: "linear" });
+  }
+  function _juiceCameraShake() {
+    const frames = [
+      { transform: "translate(0px, 0px)" },
+      { transform: "translate(-3px, 2px)", offset: 0.15 },
+      { transform: "translate(3px, -2px)", offset: 0.32 },
+      { transform: "translate(-2.5px, -1.5px)", offset: 0.5 },
+      { transform: "translate(2px, 1.5px)", offset: 0.68 },
+      { transform: "translate(-1.2px, 0.8px)", offset: 0.85 },
+      { transform: "translate(0px, 0px)" },
+    ];
+    const opts = { duration: 220, easing: "linear" };
+    _juiceAnim(document.getElementById("app"), frames, opts);
+    _juiceAnim(_juiceLayer(), frames, opts);
+  }
+  function sfxUiSuccess() {
+    if (!soundOn) return;
+    if (!_uiSfxGate("juiceSuccess", 110)) return;
+    // warm bright gold arpeggio (D5-G5-B5-D6) laid softly over the existing SFX
+    [587.33, 783.99, 987.77, 1174.66].forEach((f, i) => _tone(f, 0.22, "triangle", 0.055, i * 0.055));
+    _tone(293.66, 0.26, "sine", 0.04, 0);
+  }
+  function sfxUiBigWin() {
+    if (!soundOn) return;
+    if (!_uiSfxGate("juiceBigWin", 160)) return;
+    // deeper warm triumph chime: low sine bed + glittering high sines layered gently
+    const seq = [392.0, 523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+    seq.forEach((f, i) => _tone(f, 0.34, "triangle", 0.07, 0.02 + i * 0.065));
+    seq.forEach((f, i) => _tone(f * 2, 0.22, "sine", 0.026, 0.03 + i * 0.065));
+    _tone(196.0, 0.72, "sine", 0.055, 0);
+    _tone(261.63, 0.72, "triangle", 0.04, 0.02);
+  }
+  function sfxUiFail() {
+    if (!soundOn) return;
+    if (!_uiSfxGate("juiceFail", 120)) return;
+    // low hollow defeat thud: falling sine + soft low-passed dust puff
+    darkTone(146.83, 0.32, "sine", 0.09, 55, 240);
+    darkTone(110.0, 0.26, "triangle", 0.05, 48, 200, 0.02);
+    darkNoise(0.2, 0.045, "lowpass", 260, 70);
+  }
+  // 2) Unified dramatic juice: "success" | "bigwin" | "fail"
+  function triggerJuice(kind, targetEl = null) {
+    const tc = _juiceCenter(targetEl);
+    const reduced = _juiceReduced();
+    if (kind === "fail") {
+      if (!reduced) {
+        _juiceShake(targetEl);
+        _juiceFlash("crimson", tc.x, tc.y, 0.24, 260);
+        const startY = tc.y + (tc.r ? Math.min(24, tc.r.height * 0.25) : 0);
+        _juiceShards(tc.x, startY);
+      }
+      sfxUiFail();
+      return;
+    }
+    const big = kind === "bigwin";
+    if (!reduced) {
+      _juicePop(targetEl, big);
+      _juiceFlash("warm", tc.x, tc.y, big ? 0.28 : 0.22, big ? 290 : 220);
+      _juiceRing(tc.x, tc.y, big, 0);
+      _juiceRing(tc.x, tc.y, big, big ? 110 : 70);
+      if (big) _juiceCameraShake();
+      _juiceBurst(tc.x, tc.y, big);
+    }
+    if (big) sfxUiBigWin(); else sfxUiSuccess();
+  }
+  // Tactile tap sparks on UI buttons/cards/tabs/modal actions only (canvas joystick untouched)
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const el = e.target instanceof Element
+      ? e.target.closest("button, .choice-card, .eq-slot, .eq-item, [role='button'], .bless-stone-btn, .tali-card, .slot-cab")
+      : null;
+    if (!el || el.disabled) return;
+    if (el.closest("canvas") || el.closest("#game")) return;
+    if (typeof joy !== "undefined" && joy && joy.active) return;
+    const x = e.clientX, y = e.clientY;
+    if (!(x > 0 && y > 0)) return;
+    let col = "#fde047";
+    try {
+      const bc = getComputedStyle(el).borderTopColor || "";
+      const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(bc);
+      if (m && (m[4] === undefined || parseFloat(m[4]) > 0.35)) {
+        const lum = (+m[1] * 0.3 + +m[2] * 0.59 + +m[3] * 0.11) / 255;
+        if (lum > 0.12) col = `rgb(${m[1]}, ${m[2]}, ${m[3]})`;
+      }
+    } catch (err) {}
+    spawnPixelTap(x, y, col);
+  }, { passive: true });
+
+  // Game state
+  let mode = "title"; // title | play | level | pause | result
+  let elapsed = 0;
+  let hp = 5;
+  let maxHp = 5;
+  let bossSpdBonus = 0;
+  let bossMoveBonus = 0;
+  let lv = 1;
+  let exp = 0;
+  let kills = 0;
+  let talismanFrags = 0;
+  let runGold = 0;
+  let shake = 0;
+  let revivedUsed = false;
+  // v332: run-local telemetry counters (silent, never rendered — reset every run)
+  let runHitsTaken = 0;
+  let runMisses = 0;
+  let runBlocks = 0;
+  let runSlotSpins = 0;
+  let runSlotWins = 0;
+  let runSlotHits = {};
+  let lastDamageSource = "";
+  let runLogSent = false;
+
+  // === Permanent Gold / Skill Tree / Nickname+PIN Cloud Save ===
+  const META_KEY = "ws_meta_v1";
+  const PIN_KEY = "ws_player_pin_v1";
+  const META_OWNER_KEY = "ws_meta_owner_v1"; // v450: 클라우드 meta 소유 닉네임 (loadMetaFromCloud)
+  const ACTIVE_ACCOUNT_KEY = "ws_active_account_v1"; // v450: 현재 meta가 속한 계정 닉네임(소문자) — 계정 전환 감지용
+  let _accountEpoch = 0; // v450: resetMetaToDefault() 마다 +1 — 이전 계정의 지연 콜백 무효화
+  let _activeAccountNick = null; // v450: null = 미초기화 · "" = 계정 없음(로그아웃 상태)
+  const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
+  const FB_SHELTERS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/shelters";
+  const TREE_BRANCHES = [
+    {
+      id: "magic", title: "⚔️ 마법", color: "#c084fc",
+      nodes: [
+        { id: "tu_acc", name: "턴 성공률", maxLv: 5, baseCost: 5000, sub: "+2%/단", req: null, reqLv: 0 },
+        { id: "tu_spd", name: "시전 속도", maxLv: 5, baseCost: 8000, sub: "+3%/단", req: "tu_acc", reqLv: 1 },
+        { id: "tu_chain", name: "체인 턴 확률", maxLv: 5, baseCost: 12000, sub: "+1%/단", req: "tu_spd", reqLv: 1 },
+        { id: "ks_magic", name: "★ 대마법사의 반향", maxLv: 1, baseCost: 120000, sub: "체인 턴 확률 +10%", req: "tu_chain", reqLv: 3, keystone: true },
+      ],
+    },
+    {
+      id: "survive", title: "🛡️ 생존", color: "#4ade80",
+      nodes: [
+        { id: "sv_hp", name: "최대 체력", maxLv: 5, baseCost: 30000, sub: "+1 HP/단", req: null, reqLv: 0 },
+        { id: "sv_evade", name: "회피율", maxLv: 5, baseCost: 8000, sub: "+2%/단", req: "sv_hp", reqLv: 1 },
+        { id: "sv_block", name: "피해 무시", maxLv: 5, baseCost: 10000, sub: "+2%/단", req: "sv_evade", reqLv: 1 },
+        { id: "ks_revive", name: "★ 불사조의 가호", maxLv: 1, baseCost: 150000, sub: "1회 체력 50% 부활", req: "sv_block", reqLv: 3, keystone: true },
+      ],
+    },
+    {
+      id: "wealth", title: "💰 재물·기동", color: "#facc15",
+      nodes: [
+        { id: "wl_gold", name: "골드 획득", maxLv: 5, baseCost: 5000, sub: "+10%/단", req: null, reqLv: 0 },
+        { id: "wl_exp", name: "경험치 획득", maxLv: 5, baseCost: 7000, sub: "+6%/단", req: "wl_gold", reqLv: 1 },
+        { id: "wl_move", name: "이동 속도", maxLv: 5, baseCost: 9000, sub: "+3%/단", req: "wl_exp", reqLv: 1 },
+        { id: "ks_frag", name: "★ 황금의 축복", maxLv: 1, baseCost: 100000, sub: "시작 조각 +1,000개", req: "wl_move", reqLv: 3, keystone: true },
+      ],
+    },
+  ];
+  const ALL_TREE_NODES = TREE_BRANCHES.flatMap(b => b.nodes);
+  const EQUIP_SLOTS = [
+    { id: "staff",    name: "지팡이", statLabel: "턴 성공률", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
+      ico: `<img src=\"./assets/ws/equip/staff.jpg?v=325\" alt=\"staff\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "book",     name: "마력서", statLabel: "체인 턴",   unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
+      ico: `<img src=\"./assets/ws/equip/book.jpg?v=325\" alt=\"book\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "helm",     name: "투구",   statLabel: "최대 체력", unit: "",  vals: [0, 1, 1, 2, 2, 3, 4, 5],
+      ico: `<img src=\"./assets/ws/equip/helm.jpg?v=325\" alt=\"helm\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "armor",    name: "갑옷",   statLabel: "피해 무시", unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
+      ico: `<img src=\"./assets/ws/equip/armor.jpg?v=325\" alt=\"armor\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "gloves",   name: "장갑",   statLabel: "시전 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22],
+      ico: `<img src=\"./assets/ws/equip/gloves.jpg?v=325\" alt=\"gloves\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "boots",    name: "신발",   statLabel: "이동 속도", unit: "%", vals: [2, 4, 6, 9, 12, 15, 18, 22],
+      ico: `<img src=\"./assets/ws/equip/boots.jpg?v=325\" alt=\"boots\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "gaiters",  name: "각반",   statLabel: "회피율",    unit: "%", vals: [1, 2, 3, 5, 7, 9, 11, 13],
+      ico: `<img src=\"./assets/ws/equip/legs.jpg?v=325\" alt=\"gaiters\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "ring",     name: "반지",   statLabel: "경험치",    unit: "%", vals: [3, 6, 10, 15, 20, 25, 30, 36],
+      ico: `<img src=\"./assets/ws/equip/ring.jpg?v=325\" alt=\"ring\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "earring",  name: "귀걸이", statLabel: "골드 획득", unit: "%", vals: [5, 10, 16, 22, 28, 35, 42, 50],
+      ico: `<img src=\"./assets/ws/equip/earring.jpg?v=325\" alt=\"earring\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+    { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
+      ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
+  ];
+  // v450: 새 계정·로그아웃·계정 전환 시 사용하는 완전 초기 meta 기본값 (골드 0 · 스킨 0 · 기본 스킬트리/장비/고양이/가호 · 빈 우편함 · 주사위 0)
+  function createDefaultMeta() {
+    return {
+      gold: 0, nodes: {}, inv: {}, equipped: {},
+      skinTickets: 0, ownedSkins: {}, equippedSkins: {},
+      shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {},
+      puzzleCleared: {}, jigsawCleared: [],
+      blessLv: 0, blessFail: 0, blessJLv: 0, blessJFail: 0, blessILv: 0, blessIFail: 0, blessVLv: 0, blessVFail: 0, blessCLv: 0, blessCFail: 0,
+      cats: {}, catItems: {}, shelterLv: 1, churu: 0,
+      shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0,
+      diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "cat": 0 },
+      localInbox: [], newYearGift2027Sent: false,
+    };
+  }
+  var meta = createDefaultMeta(); // v450: 기본값 팩토리(단일 스키마) — v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 1~5개 주사위 티켓) · v447: 1·2개 추가 · v448: localInbox(📬 게스트/로컬 우편함) · v449: newYearGift2027Sent(🎊 2027 신년 감사 선물 1회 발송 플래그)
+  // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
+  let runMode = "normal"; // "normal" | "ranked" | "kids" (v402: 🐾 자녀 모드 = 고양이동산)
+  let rankedRulesActive = false;
+  const isRankedRun = () => runMode === "ranked";
+  const isRankedRulesActive = () => runMode === "ranked" && rankedRulesActive;
+  const isKidsModeActive = () => runMode === "kids"; // v402: 🐾 자녀 모드 전용 플래그 (normal/ranked 랭킹·기록과 완전 분리)
+  const isMetaBonusDisabled = () => isRankedRulesActive(); // v430: 랭크(공정 모드)에서만 장비·스킬트리·가호·스킨/고양이 컬렉션 보너스 전부 미적용 · 자녀 모드도 100% 적용
+  let selInvKey = null;
+  const pmLv = id => isMetaBonusDisabled() ? 0 : ((meta.nodes && meta.nodes[id]) || 0);
+  const nodeCost = (n, curLv) => (n.keystone ? n.baseCost : n.baseCost * (curLv + 1)) * 20; // v455: 스킬트리 비용 2배 (총 3,560만G)
+  const eqTier = slotId => isMetaBonusDisabled() ? -1 : ((meta.equipped && typeof meta.equipped[slotId] === "number") ? meta.equipped[slotId] : -1);
+  const eqVal = slotId => {
+    const t = eqTier(slotId);
+    if (t < 0) return 0;
+    const s = EQUIP_SLOTS.find(x => x.id === slotId);
+    return s ? (s.vals[t] || 0) : 0;
+  };
+  const BLESS_COSTS = [50000, 100000, 150000, 200000, 250000, 300000, 350000, 400000, 450000, 500000];
+  const blessLv  = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0)));
+  const blessFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessFail) || 0));
+  const blessJLv = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0)));
+  const blessJFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessJFail) || 0));
+  const blessILv = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0)));
+  const blessIFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessIFail) || 0));
+  const blessVLv = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0)));
+  const blessVFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessVFail) || 0));
+  const blessCLv = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0)));
+  const blessCFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessCFail) || 0));
+  const blessDmgMul = () => 1 + blessLv() * 0.1;
+  const goldMul = () => (isKidsModeActive() ? 3 : 1) * (1 + pmLv("wl_gold") * 0.10 + eqVal("earring") / 100); // v433: 자녀 모드 골드 획득 3배
+  const expMul = () => (isKidsModeActive() ? 2 : 1) * (1 + pmLv("wl_exp") * 0.06 + eqVal("ring") / 100); // v414: 자녀 모드 경험치 2배 · v430: 자녀 모드도 스킬트리·장비 경험치 보너스 합산
+  const eqCdr = () => Math.max(0.5, 1 - eqVal("necklace") / 100);
+
+  // === v343: 나의 고양이 임시보호소 · 거래소 데이터 ===
+  const CAT_ASSET_V = 400;
+  const CAT_LIST = [
+    { id: 1, name: "코숏 / 치즈" },
+    { id: 2, name: "코숏 / 고등어" },
+    { id: 3, name: "코숏 / 턱시도" },
+    { id: 4, name: "코숏 / 젖소" },
+    { id: 5, name: "코숏 / 삼색" },
+    { id: 6, name: "코숏 / 올블랙" },
+    { id: 7, name: "코숏 / 올화이트" },
+    { id: 8, name: "코숏 / 카오스" },
+    { id: 9, name: "러시안블루 / 블루" },
+    { id: 10, name: "샴 / 씰 포인트" },
+    { id: 11, name: "랙돌 / 씰 바이컬러" },
+    { id: 12, name: "스코티시폴드 / 크림" },
+    { id: 13, name: "아비시니안 / 루디" },
+    { id: 14, name: "뱅갈 / 브라운 스팟" },
+    { id: 15, name: "노르웨이숲 / 그레이 화이트" },
+    { id: 16, name: "페르시안 / 화이트" },
+    { id: 17, name: "브리티시숏헤어 / 블루" },
+    { id: 18, name: "스핑크스 / 핑크" },
+    { id: 19, name: "아메리칸숏헤어 / 실버" },
+    { id: 20, name: "터키시앙고라 / 오드아이 화이트" },
+    { id: 21, name: "아기 호랑이" },
+    { id: 22, name: "아기 사자" },
+    { id: 23, name: "아기 눈표범" },
+    { id: 24, name: "아기 치타" },
+  ];
+  const CAT_ITEM_LIST = [
+    { id: 1, name: "도자기 밥그릇" },
+    { id: 2, name: "정수기 물그릇" },
+    { id: 3, name: "털실 공" },
+    { id: 4, name: "깃털 낚싯대" },
+    { id: 5, name: "택배 박스 집" },
+    { id: 6, name: "캣타워" },
+    { id: 7, name: "푹신한 방석" },
+    { id: 8, name: "화장실 모래상자" },
+    { id: 9, name: "캣닢 화분" },
+    { id: 10, name: "츄르 바구니" },
+  ];
+  const CAT_BY_ID = {}; CAT_LIST.forEach(c => { CAT_BY_ID[c.id] = c; });
+  const CAT_ITEM_BY_ID = {}; CAT_ITEM_LIST.forEach(it => { CAT_ITEM_BY_ID[it.id] = it; });
+  const padCatId = id => String(id).padStart(2, "0");
+  const catSpriteUrl = id => `./assets/ws/cats/s_${padCatId(id)}.png?v=${CAT_ASSET_V}`;
+  const kidsCatSpriteUrl = id => `./assets/ws/cats/s_${padCatId(id)}.png?v=402`; // v402: 🐾 자녀 모드 몹(집고양이 20종·아기 맹수 4종) 스프라이트
+  const catPostcardUrl = id => `./assets/ws/cats/pc_${padCatId(id)}.jpg?v=${CAT_ASSET_V}`;
+  const catItemSpriteUrl = id => `./assets/ws/cats/i_${padCatId(id)}.png?v=${CAT_ASSET_V}`;
+  const catItemPostcardUrl = id => `./assets/ws/cats/ipc_${padCatId(id)}.jpg?v=${CAT_ASSET_V}`;
+  function normCatCountMap(obj, maxId) {
+    const out = {};
+    if (!obj || typeof obj !== "object") return out;
+    for (let i = 1; i <= maxId; i++) {
+      const v = Math.floor(Number(obj[i] != null ? obj[i] : obj[String(i)]) || 0);
+      if (v > 0) out[String(i)] = v;
+    }
+    return out;
+  }
+  function catCountOf(kind, id) {
+    const m = (kind === "item" ? meta.catItems : meta.cats);
+    return Math.max(0, Math.floor(Number(m && m[id]) || 0));
+  }
+  function uniqueCatCount() {
+    let n = 0;
+    for (let i = 1; i <= 24; i++) if (catCountOf("cat", i) > 0) n++;
+    return n;
+  }
+  function uniqueCatItemCount() {
+    let n = 0;
+    for (let i = 1; i <= 10; i++) if (catCountOf("item", i) > 0) n++;
+    return n;
+  }
+  // HP Regen Buff (일반 게임 전용 · 랭크 게임에서는 0)
+  function catRegenBonus() {
+    if (isMetaBonusDisabled()) return 0; // v430: 랭크(공정 모드)에서만 고양이 컬렉션 회복 보너스 없음 · 일반·자녀 모드 적용
+    return uniqueCatCount() * 0.005 + uniqueCatItemCount() * 0.01;
+  }
+  function addCatOwned(kind, id, delta) {
+    const key = kind === "item" ? "catItems" : "cats";
+    if (!meta[key] || typeof meta[key] !== "object") meta[key] = {};
+    const next = Math.max(0, Math.floor(Number(meta[key][id]) || 0) + delta);
+    if (next > 0) meta[key][String(id)] = next; else delete meta[key][String(id)];
+    return next;
+  }
+
+  function loadMetaLocal() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(META_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        meta = {
+          gold: Math.max(0, Math.floor(Number(raw.gold) || 0)),
+          nodes: (raw.nodes && typeof raw.nodes === "object") ? raw.nodes : {},
+          inv: (raw.inv && typeof raw.inv === "object") ? raw.inv : {},
+          equipped: (raw.equipped && typeof raw.equipped === "object") ? raw.equipped : {},
+          skinTickets: Math.max(0, Math.floor(Number(raw.skinTickets) || 0)),
+          ownedSkins: (raw.ownedSkins && typeof raw.ownedSkins === "object") ? raw.ownedSkins : {},
+          equippedSkins: (raw.equippedSkins && typeof raw.equippedSkins === "object") ? raw.equippedSkins : {},
+          shareRewardDate: typeof raw.shareRewardDate === "string" ? raw.shareRewardDate : "",
+          shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(raw.shareRewardCount) || 0))),
+          claimedWeeklyRewards: (raw.claimedWeeklyRewards && typeof raw.claimedWeeklyRewards === "object") ? raw.claimedWeeklyRewards : {},
+          puzzleCleared: (raw.puzzleCleared && typeof raw.puzzleCleared === "object") ? raw.puzzleCleared : {},
+          jigsawOrder: Array.isArray(raw.jigsawOrder) && raw.jigsawOrder.length === 18 ? raw.jigsawOrder : undefined,
+          jigsawCleared: Array.isArray(raw.jigsawCleared) ? raw.jigsawCleared : [],
+          blessLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessLv) || 0))),
+          blessFail: Math.max(0, Math.floor(Number(raw.blessFail) || 0)),
+          blessJLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessJLv) || 0))),
+          blessJFail: Math.max(0, Math.floor(Number(raw.blessJFail) || 0)),
+          blessILv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessILv) || 0))),
+          blessIFail: Math.max(0, Math.floor(Number(raw.blessIFail) || 0)),
+          blessVLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessVLv) || 0))),
+          blessVFail: Math.max(0, Math.floor(Number(raw.blessVFail) || 0)),
+          blessCLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessCLv) || 0))),
+          blessCFail: Math.max(0, Math.floor(Number(raw.blessCFail) || 0)),
+          cats: normCatCountMap(raw.cats, 24),
+          catItems: normCatCountMap(raw.catItems, 10),
+          shelterLv: Math.max(1, Math.min(5, Math.floor(Number(raw.shelterLv) || 1))),
+          churu: Math.max(0, Math.floor(Number(raw.churu) || 0)),
+          shoutTickets: Math.max(0, Math.floor(Number(raw.shoutTickets) || 0)),
+          shoutDailyDate: typeof raw.shoutDailyDate === "string" ? raw.shoutDailyDate : "", // v422: 확성기권 일일 획득 카운터(KST YYYY-MM-DD)
+          shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(raw.shoutDailyCount) || 0))),
+          zerobackBestMs: Math.max(0, Math.round(Number(raw.zerobackBestMs) || 0)),
+          diceDate: typeof raw.diceDate === "string" ? raw.diceDate : "", // v445: 🎲 무료 주사위 사용일(KST)
+          diceTickets: normDiceTickets(raw.diceTickets), // v445: 🎲 보유 주사위 티켓(3·4·5개)
+          localInbox: normLocalInbox(raw.localInbox), // v448: 📬 로컬 우편함 (게스트/로컬 보존)
+          newYearGift2027Sent: raw.newYearGift2027Sent === true, // v449: 🎊 2027 신년 감사 선물 1회 발송 완료
+        };
+      }
+    } catch (e) {}
+    try {
+      const pInp = document.getElementById("playerPinInput");
+      if (pInp) pInp.value = localStorage.getItem(PIN_KEY) || "";
+    } catch (e) {}
+    syncMetaUI();
+    updateShareRecordBtnLabel();
+    if (typeof renderCharGrid === "function") renderCharGrid();
+  }
+  function saveMetaLocal() {
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+    syncMetaUI();
+    if (typeof syncPowerRank === "function") syncPowerRank();
+    if (typeof syncShelterSnapshot === "function") syncShelterSnapshot();
+  }
+  function syncMetaUI() {
+    const tEl = document.getElementById("titleGoldAmt");
+    if (tEl) tEl.textContent = meta.gold.toLocaleString();
+    const tkTitleEl = document.getElementById("titleSkinTicketAmt");
+    if (tkTitleEl) tkTitleEl.textContent = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)).toLocaleString();
+    const stTitleEl = document.getElementById("titleShoutTicketAmt");
+    if (stTitleEl) stTitleEl.textContent = Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)).toLocaleString(); // v418: 📢 확성기권
+    const mEl = document.getElementById("treeGoldAmt");
+    if (mEl) mEl.textContent = meta.gold.toLocaleString();
+    const eEl = document.getElementById("equipGoldAmt");
+    if (eEl) eEl.textContent = meta.gold.toLocaleString();
+    if (typeof refreshChuruUI === "function") refreshChuruUI();
+    if (typeof updateBlessGoldUI === "function") updateBlessGoldUI();
+    if (typeof updateShelterGoldUI === "function") updateShelterGoldUI();
+    if (typeof updateDiceFreeBadge === "function") updateDiceFreeBadge(); // v445: 🎲 무료 주사위 배지
+  }
+  function getPlayerPin() {
+    const inp = document.getElementById("playerPinInput");
+    return inp ? inp.value.replace(/\D/g, "").slice(0, 4) : "";
+  }
+  function safeNickKey(nick) {
+    return encodeURIComponent(nick.trim().toLowerCase()).replace(/%/g, "_").replace(/[.#$[\]/]/g, "_").slice(0, 48);
+  }
+  // v352: 공개 방 스냅샷 (/shelters/{key}.json) — PIN 클라우드 저장이 없는 닉네임도 🏠 구경 가능하도록 공개 필드(shelterLv·cats·catItems)만 저장
+  // 내용 서명(sig)이 그대로면 PUT 생략 · 최소 2초 간격 레이트리밋(간격 내 변경은 타이머로 최신 상태 1회 전송)
+  const SHELTER_SNAP_MIN_MS = 2000;
+  let _lastShelterSnapSig = "";
+  let _lastShelterSnapAt = 0;
+  let _shelterSnapTimer = 0;
+  let _shelterSnapSeq = 0;
+  function _shelterSnapNick() {
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+    if (!nick || nick === "익명" || nick.toLowerCase() === "guest") return "";
+    return nick;
+  }
+  function syncShelterSnapshot(force) {
+    const nick = _shelterSnapNick();
+    if (!nick || typeof meta !== "object" || !meta) return false;
+    const key = safeNickKey(nick);
+    const payload = {
+      nick,
+      shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))),
+      cats: normCatCountMap(meta.cats, 24),
+      catItems: normCatCountMap(meta.catItems, 10),
+      ts: Date.now(),
+    };
+    const sig = `${key}|${payload.shelterLv}|${JSON.stringify(payload.cats)}|${JSON.stringify(payload.catItems)}`;
+    if (!force && sig === _lastShelterSnapSig) return false;
+    const now = Date.now();
+    const wait = force ? 0 : (SHELTER_SNAP_MIN_MS - (now - _lastShelterSnapAt));
+    if (wait > 0) {
+      if (!_shelterSnapTimer) {
+        _shelterSnapTimer = setTimeout(() => { _shelterSnapTimer = 0; syncShelterSnapshot(false); }, wait);
+      }
+      return false;
+    }
+    if (_shelterSnapTimer) { clearTimeout(_shelterSnapTimer); _shelterSnapTimer = 0; }
+    _lastShelterSnapSig = sig;
+    _lastShelterSnapAt = now;
+    const snapSeq = ++_shelterSnapSeq;
+    // v364: 닉네임 소유권(PIN) 확인 후에만 공개 방 스냅샷 PUT — 실패 시 조용히 생략(다른 집사 방 덮어쓰기 방지)
+    (async () => {
+      try {
+        const own = await verifyNickOwnership(nick);
+        if (!own || !own.ok) {
+          if (snapSeq === _shelterSnapSeq && _lastShelterSnapSig === sig) _lastShelterSnapSig = "";
+          return;
+        }
+        if (snapSeq !== _shelterSnapSeq) return; // 더 최신 스냅샷이 예약됨
+        await fetch(`${FB_SHELTERS_BASE}/${key}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({}, payload, { ts: Date.now() })),
+        }).catch(() => {});
+      } catch (e) {
+        if (snapSeq === _shelterSnapSeq && _lastShelterSnapSig === sig) _lastShelterSnapSig = "";
+      }
+    })();
+    return true;
+  }
+  // ============================================================
+  // v461: 로드 시점 함수 호이스팅 호환 블록
+  //   원본 monolith(v460)에서는 아래 함수들이 함수 선언 호이스팅 덕분에 스크립트 첫머리부터 호출 가능했다
+  //   (초기화 시점에 renderRankList / loadMetaLocal → syncMetaUI 경로에서 실제 호출됨).
+  //   파일 분할 후에도 동일하게 동작하도록 원본 구간 10974–10987, 15249–15276, 19223–19245, 18776–18792, 18732–18734, 18764–18764, 16968–16971, 17347–17350, 20095–20105, 20086–20089, 20067–20077 에서 그대로 이동 (내용 100% 무변경).
+  // ============================================================
+  function refreshLobbyTopbar() {
+    const nickEl = document.getElementById("lobbyNick");
+    const tierEl = document.getElementById("lobbyTier");
+    if (!nickEl && !tierEl) return;
+    const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+    if (nickEl) nickEl.textContent = (!myNick || myNick === "익명") ? T("게스트", "Guest") : myNick;
+    if (tierEl) {
+      const ti = (typeof getMyRpTier === "function") ? getMyRpTier() : { name: "아이언", nameEn: "Iron", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
+      tierEl.textContent = rpTierDisp(ti);
+      tierEl.style.color = ti.col;
+      tierEl.style.borderColor = ti.col;
+      tierEl.style.background = ti.bg;
+    }
+  }
+
+  // v459: 채팅 목록 HTML — 플로팅 채팅(#chatList)과 대전 로비 내장 채팅(#pvpLobbyChatList)이 이 헬퍼 하나를 공유
+  function buildChatListHtml(arr) {
+    if (!arr.length) {
+      return `<div class="lc-empty">${T("아직 채팅이 없어요. 첫 인사를 남겨 보세요!", "No messages yet. Say hello!")}</div>`;
+    }
+    // v437: 닉네임 왼쪽에 랭크 티어 배지 — 이번 주 '일반' 랭킹 순위 공용 맵 (상단바·랭킹표와 100% 동일 배지 색/스타일)
+    const tierMap = (typeof buildNormalTierMap === "function") ? buildNormalTierMap() : {};
+    return arr.map(m => {
+      const rawN = String(m.nick == null ? "" : m.nick).trim();
+      const isG = !rawN || rawN === "익명" || rawN.toLowerCase() === "guest";
+      const nDisp = isG ? "Guest" : escHtml(rawN);
+      const tInfo = !isG ? ((tierMap[rawN] && tierMap[rawN].info) ? tierMap[rawN].info : rpTierInfo(999)) : null;
+      const badge = tInfo ? `<span class="lc-tier" style="border-color:${tInfo.col};background:${tInfo.bg};color:${tInfo.col};">${escHtml(rpTierDisp(tInfo))}</span>` : "";
+      const nCol = tInfo ? tInfo.col : "#94a3b8";
+      return `<div class="lc-row">${badge}<span class="lc-nick" style="color:${nCol};">${nDisp}</span><span class="lc-msg">${escHtml(m.msg || "")}</span></div>`;
+    }).join("");
+  }
+  function renderChatList() {
+    const arr = window._chatMsgs || [];
+    const html = buildChatListHtml(arr);
+    const el = document.getElementById("chatList");
+    if (el) { el.innerHTML = html; el.scrollTop = el.scrollHeight; }
+    // v459: 대전 로비(#pvpLobbyModal)가 열려 있는 동안에만 내장 목록도 함께 갱신 — 닫히면(대전방 전환 포함) 렌더/동기화 중단
+    if (_pvpLobbyChatActive) {
+      const emb = document.getElementById("pvpLobbyChatList");
+      if (emb) { emb.innerHTML = html; emb.scrollTop = emb.scrollHeight; }
+    }
+  }
+
+  // v427: 미니게임 서브탭(퍼즐·카드·제로백)을 종합의 일반·랭크·자녀와 같은 .rank-subbar 자리·스타일로 동기화
+  function zbSyncMiniRankTabsUI() {
+    const isAdmin = (typeof isZerobackAdmin === "function") ? !!isZerobackAdmin() : false;
+    let tab = window._miniRankTab || "puzzle";
+    if (tab !== "puzzle" && tab !== "card" && tab !== "zeroback") tab = "puzzle";
+    if (tab === "zeroback" && !isAdmin) tab = "puzzle"; // v418: 비관리자에게는 제로백 탭 자체를 노출하지 않음
+    window._miniRankTab = tab;
+    const labels = { puzzle: T("🧩 퍼즐", "🧩 Puzzle"), card: T("🃏 카드", "🃏 Cards"), zeroback: T("🏎️ 제로백", "🏎️ 0-100") };
+    const isRp = (window._rankMode || "main") === "rp";
+    document.querySelectorAll('#titleScreen .rank-subbar [data-mini-rank-tabs="1"] button[data-mrt]').forEach(btn => {
+      const k = btn.getAttribute("data-mrt");
+      if (k === "zeroback") btn.style.display = isAdmin ? "" : "none";
+      btn.textContent = labels[k] || k;
+      const active = k === tab;
+      btn.style.borderColor = active ? "#fbbf24" : "rgba(148,163,184,0.3)"; // v427: royal navy + gold (종합 탭과 동일 팔레트)
+      btn.style.background = active ? "rgba(245,158,11,0.18)" : "#172033";
+      btn.style.color = active ? "#fde68a" : "#cbd5e1";
+    });
+    document.querySelectorAll('#titleScreen .rank-subbar [data-mini-rank-tabs="1"]').forEach(el => { el.style.display = isRp ? "flex" : "none"; });
+    document.querySelectorAll('#titleScreen .rank-subbar [data-open-past-week="1"]').forEach(el => { el.style.display = isRp ? "none" : ""; });
+    document.querySelectorAll('#titleScreen .rank-subbar [data-weekly-reward-info="1"]').forEach(el => { el.style.display = isRp ? "none" : ""; });
+    return tab;
+  }
+
+  function refreshChuruUI() {
+    const n = churuCount();
+    const titleChuruEl = _cfEl("titleChuru");
+    if (titleChuruEl) titleChuruEl.textContent = n.toLocaleString();
+    const cfBadge = _cfEl("cardFlipChuruBadge");
+    if (cfBadge) cfBadge.textContent = `🐟 츄르 ${n}`;
+    const shBadge = _cfEl("catShelterChuru");
+    if (shBadge) shBadge.textContent = `🐟 츄르 ${n}`;
+    const rescueBtn = _cfEl("catRescueChuruBtn");
+    if (rescueBtn) {
+      const dis = n <= 0;
+      rescueBtn.textContent = `🐟 츄르 주기 (100% 확정 · 보유 ${n}개)`;
+      rescueBtn.setAttribute("aria-disabled", dis ? "true" : "false");
+      rescueBtn.style.opacity = dis ? "0.45" : "1";
+      rescueBtn.style.filter = dis ? "saturate(0.55)" : "";
+    }
+  }
+
+  function churuCount() {
+    return Math.max(0, Math.floor(Number(meta && meta.churu) || 0));
+  }
+
+  function _cfEl(id) { return (typeof document !== "undefined" && document.getElementById) ? document.getElementById(id) : null; }
+
+  function updateBlessGoldUI() {
+    const gt = document.getElementById("blessGoldTxt");
+    if (gt) gt.textContent = `${Math.floor(Math.max(0, Number(meta.gold) || 0)).toLocaleString()}G`;
+  }
+
+  function updateShelterGoldUI() {
+    const gt = document.getElementById("shelterGoldTxt");
+    if (gt) gt.textContent = `${Math.floor(Math.max(0, Number(meta.gold) || 0)).toLocaleString()}G`;
+  }
+
+  function updateDiceFreeBadge() { // 🎲 아이콘 버튼: 보유 티켓 개수 배지 + 강한 반짝임 (syncMetaUI에서도 호출 · 초기 로드 시점 안전한 함수 선언)
+    const btn = document.getElementById("openDiceBtn");
+    if (!btn) return;
+    const total = diceTicketTotal();
+    const has = total > 0;
+    btn.classList.toggle("has-ticket", has);
+    const badge = document.getElementById("diceTicketBadge");
+    if (badge) badge.textContent = has ? (total > 9 ? "9+" : String(total)) : "";
+    btn.setAttribute("aria-label", has ? T(`황금 주사위 — 보유 주사위 ${total}개`, `Golden Dice — ${total} dice held`) : T("황금 주사위", "Golden Dice"));
+    btn.title = has ? T(`황금 주사위 (보유 ${total}개)`, `Golden Dice (${total} held)`) : T("황금 주사위", "Golden Dice");
+  }
+
+  function diceTicketTotal() {
+    const t = normDiceTickets(meta.diceTickets);
+    return t["1"] + t["2"] + t["3"] + t["4"] + t["5"];
+  }
+
+  function normDiceTickets(obj) {
+    const out = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "cat": 0 }; // v456: cat = 🐾 고양이 주사위 티켓
+    if (obj && typeof obj === "object") {
+      ["1", "2", "3", "4", "5"].forEach(k => {
+        const v = (obj[k] != null) ? obj[k] : obj[Number(k)];
+        out[k] = Math.max(0, Math.min(9999, Math.floor(Number(v) || 0)));
+      });
+      out.cat = Math.max(0, Math.min(9999, Math.floor(Number(obj.cat) || 0)));
+    }
+    return out;
+  }
+

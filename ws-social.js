@@ -1,0 +1,4947 @@
+/*! ws-social.js — v461 · wizard-survivor.html 에서 원본 순서 그대로 분리한 클래식 스크립트 (전역 스코프 공유 · 동작 무변경)
+ *    소스 구간: wizard-survivor.html v460 원본 15014–20036행
+ *    내용: 소셜·수집·미니게임 UI: 핀치줌 차단·한줄평 게시판·미니게임 랭킹 서브탭·플로팅/대전 로비 전체 채팅·골드 전광판(마퀴 티커)·제작일지·게임 시작 전 스펙 모달·고양이 임시보호소/거래소/컬렉션 랭킹·엽서 짝맞추기·제로백측정·확성기권·미니게임 랭킹·UI 이벤트 바인딩·v437 로비 검증 훅
+ */
+  // v353: Block iOS Safari pinch-zoom & double-tap zoom completely (buttons/inputs keep fast-tap clicks)
+  document.addEventListener("dblclick", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(ev => {
+    document.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener("touchstart", e => {
+    if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  let _lastTouchEnd = 0;
+  const _ZOOM_GUARD_SKIP = "button, a, input, select, textarea, label, [role='button'], [onclick], [data-visit-nick]";
+  document.addEventListener("touchend", e => {
+    const now = Date.now();
+    const t = e.target;
+    const skip = (t && t.closest && t.closest(_ZOOM_GUARD_SKIP)) || (e.changedTouches && e.changedTouches.length > 1);
+    if (now - _lastTouchEnd <= 320 && !skip && e.cancelable) {
+      e.preventDefault();
+    }
+    _lastTouchEnd = now;
+  }, { passive: false });
+
+  // --- Feedback / One-line Review Board (Firebase /feedback.json + 👍/👎 votes) ---
+  const FB_BOARD_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/feedback";
+  const FB_VOTE_KEY = "ws_fb_votes_v1";
+  const FB_LAST_POST_KEY = "ws_fb_last_ts_v1";
+  let fbSortMode = "best"; // "best" (up-down) | "new" (ts)
+  const getFbVotes = () => { try { return JSON.parse(localStorage.getItem(FB_VOTE_KEY) || "{}") || {}; } catch (e) { return {}; } };
+  const setFbVotes = v => { try { localStorage.setItem(FB_VOTE_KEY, JSON.stringify(v)); } catch (e) {} };
+  const fmtFbTime = ts => {
+    if (!ts) return "";
+    const d = new Date(ts);
+    return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  };
+  async function loadFbBoard() {
+    const listEl = document.getElementById("fbList");
+    const sumEl = document.getElementById("fbSummary");
+    const stEl = document.getElementById("fbState");
+    if (!listEl) return;
+    if (stEl) stEl.textContent = "불러오는 중...";
+    try {
+      const res = await fetch(`${FB_BOARD_BASE}.json`, { cache: "no-store" });
+      const data = res.ok ? await res.json() : null;
+      const rows = [];
+      let totalUp = 0, totalDown = 0;
+      if (data && typeof data === "object") {
+        for (const [id, r] of Object.entries(data)) {
+          if (!r || typeof r !== "object" || !r.msg) continue;
+          const up = Math.max(0, Math.floor(Number(r.up) || 0));
+          const down = Math.max(0, Math.floor(Number(r.down) || 0));
+          totalUp += up;
+          totalDown += down;
+          rows.push({ id, nick: String(r.nick || "익명"), msg: String(r.msg), up, down, ts: Number(r.ts) || 0 });
+        }
+      }
+      if (fbSortMode === "best") {
+        rows.sort((a, b) => ((b.up - b.down) - (a.up - a.down)) || (b.up - a.up) || (b.ts - a.ts));
+      } else {
+        rows.sort((a, b) => b.ts - a.ts);
+      }
+      if (sumEl) {
+        sumEl.innerHTML = `<span style="color:#4ade80;">👍 추천 ${totalUp}</span><span style="color:#475569;">|</span><span style="color:#f87171;">👎 비추천 ${totalDown}</span><span style="color:#475569;">|</span><span style="color:#94a3b8;">글 ${rows.length}개</span>`;
+      }
+      if (stEl) stEl.textContent = "";
+      if (!rows.length) {
+        listEl.innerHTML = `<div style="padding:20px 8px;text-align:center;color:#64748b;font-size:12.5px;font-weight:700;">아직 첫 한줄평이 없어요! 첫 리뷰를 남겨 보세요!</div>`;
+        return;
+      }
+      const votes = getFbVotes();
+      listEl.innerHTML = rows.slice(0, 50).map(r => {
+        const my = votes[r.id] || "";
+        const upActive = my === "up" ? "border-color:#4ade80;background:rgba(20,83,45,0.85);color:#bbf7d0;" : "border-color:#334155;background:#1e293b;color:#cbd5e1;";
+        const dnActive = my === "down" ? "border-color:#f87171;background:rgba(127,29,29,0.85);color:#fecaca;" : "border-color:#334155;background:#1e293b;color:#cbd5e1;";
+        return `
+          <div style="background:rgba(15,23,42,0.88);border:1px solid #334155;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+              <b style="color:#7dd3fc;">${escHtml(r.nick)}</b>
+              <span style="color:#64748b;">${fmtFbTime(r.ts)}</span>
+            </div>
+            <div style="font-size:12.5px;color:#f1f5f9;font-weight:700;line-height:1.4;word-break:break-word;">${escHtml(r.msg)}</div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <button type="button" data-fb-vote="up" data-fb-id="${escHtml(r.id)}" style="font:inherit;padding:3px 9px;border-radius:999px;border:1px solid;font-size:11px;font-weight:800;cursor:pointer;${upActive}">👍 ${r.up}</button>
+              <button type="button" data-fb-vote="down" data-fb-id="${escHtml(r.id)}" style="font:inherit;padding:3px 9px;border-radius:999px;border:1px solid;font-size:11px;font-weight:800;cursor:pointer;${dnActive}">👎 ${r.down}</button>
+            </div>
+          </div>`;
+      }).join("");
+      listEl.querySelectorAll("[data-fb-vote]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute("data-fb-id");
+          const kind = btn.getAttribute("data-fb-vote");
+          const v = getFbVotes();
+          if (v[id]) {
+            if (stEl) stEl.textContent = "이미 투표한 글이에요!";
+            return;
+          }
+          try {
+            const curRes = await fetch(`${FB_BOARD_BASE}/${id}.json`, { cache: "no-store" });
+            const cur = curRes.ok ? await curRes.json() : null;
+            if (!cur) return;
+            const nextVal = Math.max(0, Math.floor(Number(cur[kind]) || 0)) + 1;
+            await fetch(`${FB_BOARD_BASE}/${id}.json`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ [kind]: nextVal }),
+            });
+            v[id] = kind;
+            setFbVotes(v);
+            loadFbBoard();
+          } catch (e) {
+            if (stEl) stEl.textContent = "투표 중 오류가 났어요.";
+          }
+        };
+      });
+    } catch (e) {
+      if (stEl) stEl.textContent = "게시판을 불러오지 못했어요.";
+    }
+  }
+  document.getElementById("shareRecordBtn")?.addEventListener("click", async () => {
+    try { trackBtnClick("share_record"); } catch (e) {} // v415: 클릭 즉시 집계
+    const tStr = document.getElementById("resTime")?.textContent || "00:00";
+    const lvStr = document.getElementById("resLv")?.textContent || String(lv || 1);
+    const kStr = document.getElementById("resKills")?.textContent || String(kills || 0);
+    const isClr = (document.getElementById("resTitle")?.textContent || "").includes("CLEAR");
+    const url = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
+    const _shKids = (typeof isKidsModeActive === "function") && isKidsModeActive(); // v405: 자녀 모드 공유 문구 "마리"
+    const _shKuKo = _shKids ? "마리" : "킬";
+    const _shKuEn = _shKids ? " fed" : " kills";
+    const headline = isClr
+      ? T(`마법사 서바이버 클리어 ${tStr} (Lv.${lvStr} · ${kStr}${_shKuKo})`, `Wizard Survivor CLEAR ${tStr} (Lv.${lvStr} · ${kStr}${_shKuEn})`)
+      : T(`마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}${_shKuKo})`, `Wizard Survivor ${tStr} (Lv.${lvStr} · ${kStr}${_shKuEn})`);
+    const shareText = `${headline}\n${url}`;
+    const btn = document.getElementById("shareRecordBtn");
+    let shared = false;
+    let method = "";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: T("마법사 서바이버", "Wizard Survivor"), text: shareText });
+        shared = true;
+        method = "share";
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // 사용자가 공유 취소 → 보상 없음
+    }
+    if (!shared) {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        shared = true;
+        method = "clipboard";
+      } catch (e) {
+        prompt(T("아래 내용을 복사해서 공유해 주세요!", "Copy the text below to share!"), shareText);
+        return;
+      }
+    }
+    if (!shared) return;
+    const st = getShareRewardState();
+    if (st.rem > 0) {
+      grantShareReward(btn);
+    } else {
+      showShareBtnTempLabel(method === "share" ? "✅ 공유 완료!" : "✅ 기록 + 링크 복사 완료!", 1800);
+    }
+  });
+
+  function selectRankBoard(board, refetch = true) {
+    let b = normRankBoard(board);
+    if (b === "kids" && !isKidsModeButtonVisible()) b = "normal"; // v402: 관리자 전용 베타 — 권한 없으면 자녀 모드 랭킹 접근 차단
+    window._rankBoard = b;
+    const cached = (window._weeklyRanks && window._weeklyRanks[b] && window._weeklyRanks[b].length) ? window._weeklyRanks[b] : loadRanks(b);
+    window._lastRanks = cached;
+    renderRankList("rankList", cached);
+    renderRankList("resRankList", cached);
+    if (refetch) syncGlobalRanks(["rankList", "resRankList"], b);
+  }
+  document.querySelectorAll("[data-rank-board-tabs] button[data-rb]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      window._rankMode = "main";
+      selectRankBoard(btn.getAttribute("data-rb"));
+    });
+  });
+  document.querySelectorAll("[data-rank-tabs] button[data-rm]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      window._rankMode = btn.getAttribute("data-rm") || "main";
+      if (window._rankMode === "main") {
+        selectRankBoard(window._rankBoard || "normal");
+        return;
+      }
+      renderRankList("rankList", window._lastRanks || []);
+      renderRankList("resRankList", window._lastRanks || []);
+      if (window._rankMode === "loot" || window._rankMode === "gear" || window._rankMode === "skin" || window._rankMode === "rp") {
+        fetchSideRanks(window._rankMode);
+      }
+    });
+  });
+  // v418: 🏆 미니게임 랭킹 서브탭 (퍼즐 / 카드 / 제로백) — 제로백은 관리자만
+  document.addEventListener("click", (e) => {
+    const tbtn = (e && e.target && typeof e.target.closest === "function") ? e.target.closest("[data-mrt]") : null;
+    if (!tbtn) return;
+    const tab = tbtn.getAttribute("data-mrt") || "puzzle";
+    if (tab === "zeroback" && (typeof isZerobackAdmin !== "function" || !isZerobackAdmin())) return;
+    if (tab !== "puzzle" && tab !== "card" && tab !== "zeroback") return;
+    window._miniRankTab = tab;
+    renderRankList("rankList", window._lastRanks || []);
+    renderRankList("resRankList", window._lastRanks || []);
+    fetchSideRanks("rp");
+  });
+
+  bindMultiTouchBtn("slowToggleBtn", () => {
+    if (window._slowOn) {
+      showToast("⏳ 발동 중엔 해제할 수 없어요!");
+      return;
+    }
+    if ((window._slowCd || 0) > 0) {
+      showToast(`⏳ 재사용 대기 ${(window._slowCd).toFixed(1)}초`);
+      return;
+    }
+    if (hp <= 2) {
+      showToast("⏳ HP가 2 초과일 때만 사용 가능!");
+      return;
+    }
+    window._slowOn = true;
+    showToast(isKidsModeActive() ? "⏳ 신중한 간식타임!" : "⏳ 타임 슬로우 발동!");
+  });
+
+  const FB_CHAT_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/chat.json";
+  window._chatMsgs = [];
+  let _chatLastSend = 0;
+  async function syncGlobalChat() {
+    try {
+      const res = await fetch(FB_CHAT_URL, { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      const arr = d && typeof d === "object"
+        ? Object.values(d).filter(Boolean).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-40)
+        : [];
+      window._chatMsgs = arr;
+      renderChatList();
+    } catch (e) {}
+  }
+  // v459: 글로벌 전체 채팅 전송 코어 — 플로팅 채팅(chatInput)과 대전 로비 내장 채팅(pvpLobbyChatInput)이 같은 엔드포인트·중복방지·캐시를 공유
+  async function sendGlobalChatCore(inp, st) {
+    const msg = (inp ? inp.value : "").trim().slice(0, 80);
+    if (!msg) return false;
+    const nowMs = Date.now();
+    if (nowMs - _chatLastSend < 3000) {
+      if (st) st.textContent = "도배 방지: 3초 뒤에 다시 입력해 주세요.";
+      return false;
+    }
+    _chatLastSend = nowMs;
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
+    if (inp) inp.value = "";
+    if (st) st.textContent = "전송 중...";
+    try {
+      await fetch(FB_CHAT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick, msg, ts: nowMs }),
+      });
+      if (st) st.textContent = "";
+      // v459: 낙관적 반영 — 두 채팅창(플로팅 · 대전 로비 내장)에 즉시 표시한 뒤 서버 목록으로 재동기화
+      try {
+        const cur = Array.isArray(window._chatMsgs) ? window._chatMsgs.slice() : [];
+        cur.push({ nick, msg, ts: nowMs });
+        window._chatMsgs = cur.slice(-40);
+        renderChatList();
+      } catch (e) {}
+      syncGlobalChat();
+      return true;
+    } catch (e) {
+      if (st) st.textContent = "전송 실패. 다시 시도해 주세요.";
+      return false;
+    }
+  }
+  function sendGlobalChat() { return sendGlobalChatCore(document.getElementById("chatInput"), document.getElementById("chatState")); }
+  function sendPvpLobbyChat() { return sendGlobalChatCore(document.getElementById("pvpLobbyChatInput"), document.getElementById("pvpLobbyChatState")); }
+  // v459: 대전 로비 내장 전체 채팅 활성 상태 — 별도 setInterval 없이 기존 6초 전역 syncGlobalChat() 을 그대로 재사용한다
+  var _pvpLobbyChatActive = false;
+  function pvpLobbyChatActivate() {
+    _pvpLobbyChatActive = true;
+    try { renderChatList(); } catch (e) {}
+    try { updateLobbyChatLive(); } catch (e) {}
+    try { syncGlobalChat(); } catch (e) {} // 즉시 1회 갱신 · 주기 갱신은 기존 전역 6초 인터벌이 담당 (중복 폴링 없음)
+  }
+  function pvpLobbyChatDeactivate() {
+    if (!_pvpLobbyChatActive) return;
+    _pvpLobbyChatActive = false; // 이후 전역 syncGlobalChat() 이 와도 내장 목록은 더 이상 갱신하지 않는다
+    try {
+      const st = document.getElementById("pvpLobbyChatState"); if (st) st.textContent = "";
+      const inp = document.getElementById("pvpLobbyChatInput");
+      if (inp && document.activeElement === inp) inp.blur();
+    } catch (e) {}
+  }
+  // v437: 플로팅 채팅 열기/접기 — 접기 ▼ 또는 상단바 💬 채팅 토글 (구 채팅 드로어 대체 · 자동 포커스 없음)
+  function setLobbyChatOpen(open) {
+    const fl = document.getElementById("lobbyChatFloat");
+    if (!fl) return false;
+    fl.classList.toggle("open", !!open);
+    try { if (open) { renderChatList(); syncGlobalChat(); updateLobbyChatLive(); } } catch (e) {}
+    return !!open;
+  }
+  function toggleLobbyChatFloat() {
+    const fl = document.getElementById("lobbyChatFloat");
+    return setLobbyChatOpen(fl ? !fl.classList.contains("open") : false);
+  }
+  // v437: 플로팅 채팅 위치 — 로비 히어로 카드(char-grid) 중간 높이에 맞춰 중앙 배치 (위: 상단바·티커·지갑·히어로 상단 노출 / 아래·양옆: 메뉴·랭킹·푸터 노출)
+  function layoutLobbyChatFloat() {
+    const el = document.getElementById("lobbyChatFloat");
+    const cg = document.getElementById("charGrid");
+    if (!el || !cg) return;
+    if (el.classList.contains("kb-open")) return; // v438: iOS 키보드 고정 중에는 가시영역 레이아웃을 덮어쓰지 않는다
+    try {
+      const appEl = document.getElementById("app");
+      const ar = appEl ? appEl.getBoundingClientRect() : { top: 0 };
+      const r = cg.getBoundingClientRect();
+      if (!(r.height > 0)) return;
+      const top = Math.round(r.top - ar.top + r.height * 0.5);
+      if (isFinite(top) && top > 0) el.style.top = top + "px";
+    } catch (e) {}
+  }
+  // === v438: iOS Safari 키보드 점프 수정 — 입력 포커스 중에는 가시 영역(visualViewport) 안에 패널을 고정하고, 로비 화면은 위로 밀리지 않게 ===
+  let _lcfKbOpen = false;
+  let _lcfKbScrollFixAt = 0;
+  function _lcfResetKbLayout() {
+    const el = document.getElementById("lobbyChatFloat");
+    if (!el) return;
+    const was = _lcfKbOpen || el.classList.contains("kb-open");
+    _lcfKbOpen = false;
+    el.classList.remove("kb-open");
+    el.style.maxHeight = "";
+    el.style.top = "";
+    if (was) {
+      try { layoutLobbyChatFloat(); } catch (e) {}
+      try { const ts = document.getElementById("titleScreen"); if (ts) ts.scrollTop = 0; } catch (e) {}
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+  }
+  function _lcfApplyKbLayout() {
+    const el = document.getElementById("lobbyChatFloat");
+    const inp = document.getElementById("chatInput");
+    const vv = window.visualViewport;
+    if (!el || !inp || !vv) return;
+    if (document.activeElement !== inp) { if (_lcfKbOpen) _lcfResetKbLayout(); return; }
+    const kb = window.innerHeight - vv.height; // iOS는 innerHeight를 유지하고 visualViewport.height가 줄어든다
+    if (kb < 100) { if (_lcfKbOpen) _lcfResetKbLayout(); return; }
+    const vTop = Math.max(0, Math.round(vv.offsetTop));
+    const vBot = Math.round(vv.offsetTop + vv.height);
+    const maxH = Math.max(120, Math.round(vv.height) - 8);
+    el.classList.add("kb-open");
+    el.style.maxHeight = maxH + "px";
+    _lcfKbOpen = true;
+    const h = Math.min(el.offsetHeight || 264, maxH);
+    // 키보드 바로 위에 바닥 고정 — 화면 위쪽 여백이 모자라면 그쪽에 맞춥니다
+    el.style.top = Math.max(vTop + 6, vBot - h - 6) + "px";
+    try { const cl = document.getElementById("chatList"); if (cl) cl.scrollTop = cl.scrollHeight; } catch (e) {}
+  }
+  function _lcfOnViewportChange() {
+    try {
+      const inp = document.getElementById("chatInput");
+      const fl = document.getElementById("lobbyChatFloat");
+      if (!inp || !fl) return;
+      const vv = window.visualViewport;
+      if (document.activeElement !== inp || !vv) { if (_lcfKbOpen) _lcfResetKbLayout(); return; }
+      if (window.innerHeight - vv.height < 100) { if (_lcfKbOpen) _lcfResetKbLayout(); return; }
+      if (vv.offsetTop > 2) { // iOS가 화면을 위로 밀었으면 조용히 제자리로 (200ms 스로틀)
+        const t = Date.now();
+        if (t - _lcfKbScrollFixAt > 200) { _lcfKbScrollFixAt = t; try { window.scrollTo(0, 0); } catch (e) {} }
+      }
+      _lcfApplyKbLayout();
+    } catch (e) {}
+  }
+  (function initLobbyChatKbFix() {
+    const inp = document.getElementById("chatInput");
+    if (!inp) return;
+    inp.addEventListener("focus", () => {
+      setTimeout(() => { try { window.scrollTo(0, 0); } catch (e) {} _lcfOnViewportChange(); }, 50);
+      setTimeout(_lcfOnViewportChange, 300);
+      setTimeout(_lcfOnViewportChange, 520);
+    });
+    inp.addEventListener("blur", () => { setTimeout(_lcfResetKbLayout, 60); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", _lcfOnViewportChange);
+      window.visualViewport.addEventListener("scroll", _lcfOnViewportChange);
+    }
+    window.addEventListener("orientationchange", () => { setTimeout(_lcfResetKbLayout, 120); });
+  })();
+  window.addEventListener("resize", () => { try { layoutLobbyChatFloat(); } catch (e) {} });
+  document.getElementById("openChatBtn")?.addEventListener("click", () => { toggleLobbyChatFloat(); });
+  document.getElementById("lobbyChatFoldBtn")?.addEventListener("click", () => { setLobbyChatOpen(false); });
+  document.getElementById("chatSendBtn")?.addEventListener("click", sendGlobalChat);
+  document.getElementById("chatInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); sendGlobalChat(); }
+  });
+  // v459: 대전 로비 내장 전체 채팅 — 같은 글로벌 채팅으로 전송 (전송 버튼 · Enter)
+  document.getElementById("pvpLobbyChatSendBtn")?.addEventListener("click", sendPvpLobbyChat);
+  document.getElementById("pvpLobbyChatInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); sendPvpLobbyChat(); }
+  });
+  const FB_CHAT_ONLINE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/chat_online";
+  async function pingAndSyncChatOnline() {
+    const sid = (typeof LIVE_SID !== "undefined" && LIVE_SID) ? LIVE_SID : "anon";
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
+    try {
+      await fetch(`${FB_CHAT_ONLINE_BASE}/${sid}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick, ts: Date.now() }),
+      });
+      const res = await fetch(`${FB_CHAT_ONLINE_BASE}.json`, { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      const nowMs = Date.now();
+      let cnt = 0;
+      if (d && typeof d === "object") {
+        for (const v of Object.values(d)) {
+          if (v && (nowMs - (v.ts || 0)) < 30000) cnt++;
+        }
+      }
+      const el = document.getElementById("chatOnlineCnt");
+      if (el) el.textContent = T(`● ${Math.max(1, cnt)}명`, `● ${Math.max(1, cnt)} online`);
+    } catch (e) {}
+  }
+  window.addEventListener("pagehide", () => {
+    const sid = (typeof LIVE_SID !== "undefined" && LIVE_SID) ? LIVE_SID : "";
+    if (!sid) return;
+    try { fetch(`${FB_CHAT_ONLINE_BASE}/${sid}.json`, { method: "DELETE", keepalive: true }); } catch (e) {}
+  });
+  setInterval(pingAndSyncChatOnline, 10000);
+  pingAndSyncChatOnline();
+
+  setInterval(syncGlobalChat, 6000);
+  syncGlobalChat();
+
+  // === v387: 전용 골드 전광판(마퀴 티커) + 100,000G 골드 등록(10분·최대 20자·최대 5명) + 영구 내부 감사 로그 ===
+  // === v387: 전용 골드 전광판(마퀴 티커) + 100,000G 골드 등록(10분·최대 20자·최대 5명) + 영구 내부 감사 로그 ===
+  // === v388: #tickerBar 비활성화(표시 전용·pointer-events:none) · v389: 빈틈없는 연속 열차 스크롤(48px 간격) + 항목 종류별 컬러 팔레트 ===
+  /* v387-ticker:start */
+  const FB_TICKER_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const TICKER_SHOUTS_URL = FB_TICKER_BASE + "/ticker_shouts.json";
+  const TICKER_AUDIT_URL = FB_TICKER_BASE + "/ticker_shout_logs.json";
+  const TICKER_MARKET_URL = FB_TICKER_BASE + "/market/listings.json";
+  const TICKER_ADS_URL = FB_TICKER_BASE + "/ads.json";
+  // v450: 전광판 정가 복구 — 실제 차감/환불/로그 cost 100,000G (v392 프로모션 종료 · 취소선/배지 제거)
+  const TICKER_COST_ORIGINAL = 100000;
+  const TICKER_COST = 100000;
+  const TICKER_DURATION_MS = 10 * 60 * 1000;
+  const TICKER_MAX_LEN = 20;
+  const TICKER_MAX_ACTIVE = 5;
+  const TICKER_SPEED_PX_S = 24;      // v389: constant slow scroll speed (px/sec) — comfortable reading speed
+  const TICKER_GAP = 48;             // v389: gap (px) between consecutive messages in the train (40–60px)
+  const TICKER_PASS_MS = 20000;      // nominal reference only (~20s for an average message to cross the bar)
+  const TICKER_FONT = `800 11px "Noto Sans KR", sans-serif`;
+  const TICKER_POLL_SHOUTS_MS = 25000;
+  const TICKER_POLL_MARKET_MS = 45000;
+  const TICKER_POLL_ADS_MS = 60000;
+  const TICKER_INQUIRY_EMAIL = "kimtaejin87@gmail.com";
+  const TICKER_INQUIRY_MAILTO = "mailto:" + TICKER_INQUIRY_EMAIL;
+  // v417: 🏷️ 운영자 김태진 명의의 거래소 홍보 멘트 (전광판 기본 순환 항목 · KO/EN)
+  const TICKER_PROMO_KO = "[운영자] 김태진: 거래소를 이용해보세요~!!";
+  const TICKER_PROMO_EN = "[GM] Kim Taejin: Check out the Exchange~!!";
+  const TICKER_CHAT_LIFT = 20;
+  const TICKER_CANVAS_H = 17;
+  const TICKER_CANVAS_BOTTOM = 55;
+  const TICKER_PREV_SLOTS = 4;       // v389: max previous messages visible behind the leading one (train)
+  const TICKER_AD_MAX = 4;           // v396: 2×2 square sponsor postcard grid inside #tickerPostModal (4 slots)
+  // v389: distinct subtle palette per item type — users notice the message change instantly
+  const TICKER_PALETTE = {
+    shout:   { text: "#ffdc7d", bg: "rgba(56,38,8,0.88)",  border: "#f5bd4f" },
+    promo:   { text: "#fff3bf", bg: "rgba(88,52,6,0.94)",  border: "#fde047" }, // v417: 🏷️ 운영자 거래소 홍보 (골드 액센트)
+    market:  { text: "#6ee7b7", bg: "rgba(6,44,36,0.88)",  border: "#34d399" },
+    inquiry: { text: "#93c5fd", bg: "rgba(12,34,64,0.88)", border: "#60a5fa" },
+    ad:      { text: "#d8b4fe", bg: "rgba(42,20,64,0.88)", border: "#c084fc" },
+  };
+  function tickerPalette(kind) { return TICKER_PALETTE[kind] || TICKER_PALETTE.shout; }
+
+  let _tickerShouts = [];       // active user gold shouts (normalized · sorted ts asc)
+  let _tickerListings = [];     // normalized /market/listings
+  let _tickerAds = [];          // normalized /ads
+  let _tickerAdSlots = [];      // v396: normalized /ads records ({key,title,text,image,url}) for the 2×2 sponsor postcard grid
+  let _tickerAdGridOrder = [];  // v396: current 2×2 slot layout (length TICKER_AD_MAX · ad object or null empty placeholder · Fisher-Yates shuffled on every #tickerPostModal open)
+  let _tickerQueue = [];        // rotation queue [{ kind, text, url, ... }]
+  let _tickerIdx = 0;           // leading item = the message whose head most recently reached the right edge
+  let _tickerElapsed = 0;       // ms since the leading item's head reached the right edge
+  let _tickerPassDur = 1;       // ms until the next item's head reaches the right edge
+  let _tickerPassStart = 0;     // timestamp (ms) when the current pass started
+  let _tickerCurW = 0;          // measured width (px) of the leading item's text
+  let _tickerProgress = 0;      // 0..1 within the current pass
+  let _marketTieIdx = 0;        // round-robin cursor for cheapest-price ties
+  let _tickerActiveCount = null;
+  let _tickerPostBusy = false;
+  let _tickerMeasureSpan = null;
+  let _tickerMeasureCtx = null;
+  const _tickerWidthCache = {};
+  let _tickerPrevEls = null;
+  let _tickerDomKind = "";
+
+  function _tickerLang(lang) {
+    if (lang === "en" || lang === "ko") return lang;
+    try { return (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ko"; } catch (e) { return "ko"; }
+  }
+  function tickerComma(n) {
+    const v = Math.floor(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  // === v393: 거래소·전광판 전용 캐릭터 표기 — 닉네임(분주한도서관/권진아/애) 대신 시그니처 스킬 태그 ===
+  // (내부 cid lib/kwon/ae · /saves · /market 스키마 · 랭킹 플레이어 닉네임은 그대로 둔다)
+  const CHAR_TAG_KO = { lib: "미러이미지", kwon: "스톱", ae: "앱솔루트" };
+  const CHAR_TAG_EN = { lib: "Mirror", kwon: "Stop", ae: "Absolute" };
+  function charTagFromCid(cid, lang) {
+    const id = String(cid == null ? "" : cid).trim().toLowerCase();
+    if (!id) return "";
+    let lg = (lang === "en" || lang === "ko") ? lang : null;
+    if (!lg) { try { lg = (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ko"; } catch (e) { lg = "ko"; } }
+    const map = lg === "en" ? CHAR_TAG_EN : CHAR_TAG_KO;
+    return map[id] || "";
+  }
+  function charTagFromSkinKey(skinKey, lang) {
+    const s = String(skinKey == null ? "" : skinKey);
+    const i = s.indexOf("_");
+    if (i <= 0) return "";
+    return charTagFromCid(s.slice(0, i), lang);
+  }
+  function skinCharTag(obj, lang) {
+    if (!obj || typeof obj !== "object") return "";
+    const byCid = charTagFromCid(obj.cid, lang);
+    if (byCid) return byCid;
+    return charTagFromSkinKey(obj.skinKey, lang);
+  }
+  function tickerKindLabel(kind, lang, listing) {
+    const lg = _tickerLang(lang);
+    if (lg === "en") {
+      if (kind === "skin") {
+        const tag = skinCharTag(listing, "en");
+        return tag ? `Skin·${tag}` : "Skin";
+      }
+      if (kind === "ticket") return "🎟️ Skin Ticket"; // v417: 🎟️ 스킨권
+      return kind === "item" ? "Item" : "Cat";
+    }
+    if (kind === "skin") {
+      const tag = skinCharTag(listing, "ko");
+      return tag ? `스킨·${tag}` : "스킨";
+    }
+    if (kind === "ticket") return "🎟️ 스킨권"; // v417: 🎟️ 스킨권
+    return kind === "item" ? "용품" : "고양이";
+  }
+  function tickerShoutText(nick, text) {
+    return `🗣️ ${String(nick || "익명")}: ${String(text == null ? "" : text)}`;
+  }
+  function tickerInquiryText(lang) {
+    return _tickerLang(lang) === "en"
+      ? `📣 Want to use this ticker? Email ${TICKER_INQUIRY_EMAIL}`
+      : `📣 전광판 사용하실분 연락주세요 · ${TICKER_INQUIRY_EMAIL}`;
+  }
+  function tickerPromoText(lang) {
+    return _tickerLang(lang) === "en" ? TICKER_PROMO_EN : TICKER_PROMO_KO;
+  }
+  function tickerMarketText(listing, lang) {
+    const l = listing || {};
+    const kind = l.kind === "skin" ? "skin" : (l.kind === "item" ? "item" : (l.kind === "ticket" ? "ticket" : "cat"));
+    const seller = String(l.seller == null ? "" : l.seller).trim() || "익명";
+    const price = tickerComma(l.price);
+    if (kind === "ticket") { // v417: 🎟️ 스킨권 매물 전용 문구 (qty 안전 처리)
+      const qty = Math.max(1, Math.floor(Number(l.qty) || 1));
+      if (_tickerLang(lang) === "en") return `📢 ${seller} is selling [${tickerKindLabel(kind, "en", l)}] ${qty} ticket${qty > 1 ? "s" : ""} for ${price}G!`;
+      return `📢 ${seller}님이 [${tickerKindLabel(kind, "ko", l)}] ${qty}장을(를) ${price}G에 판매중이에요!`;
+    }
+    const name = String(l.name == null ? "" : l.name);
+    if (_tickerLang(lang) === "en") return `📢 ${seller} is selling [${tickerKindLabel(kind, "en", l)}] ${name} for ${price}G!`;
+    return `📢 ${seller}님이 [${tickerKindLabel(kind, "ko", l)}] ${name}을(를) ${price}G에 판매중이에요!`;
+  }
+  function isSafeAdUrl(u) {
+    if (typeof u !== "string") return false;
+    const s = u.trim();
+    return /^https?:\/\/[^\s]+$/i.test(s);
+  }
+
+  // ---- source normalization (all read-only) ----
+  function tickerShoutExpiry(v) {
+    if (!v || typeof v !== "object") return 0;
+    if (typeof v.expiresAt === "number" && isFinite(v.expiresAt)) return v.expiresAt;
+    if (typeof v.ts === "number" && isFinite(v.ts)) return v.ts + TICKER_DURATION_MS;
+    return 0;
+  }
+  function tickerNormalizeShouts(data, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    const out = [];
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (!v || typeof v !== "object") continue;
+        const exp = tickerShoutExpiry(v);
+        if (!(now < exp)) continue; // expired (includes exact boundary now === expiresAt)
+        const text = String(v.text == null ? "" : v.text).trim().slice(0, TICKER_MAX_LEN);
+        if (!text) continue;
+        const nick = String(v.nick == null ? "" : v.nick).trim().slice(0, 20) || "익명";
+        const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : (exp - TICKER_DURATION_MS);
+        out.push({ key: k, nick, text, ts, expiresAt: exp });
+      }
+    }
+    out.sort((a, b) => ((a.ts - b.ts) || (String(a.key) < String(b.key) ? -1 : (String(a.key) > String(b.key) ? 1 : 0))));
+    return out;
+  }
+  function tickerCountActiveShouts(data, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    let n = 0;
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (!v || typeof v !== "object") continue;
+        const exp = tickerShoutExpiry(v);
+        if (!exp || !(now < exp)) continue;
+        if (!String(v.text == null ? "" : v.text).trim()) continue;
+        n++;
+      }
+    }
+    return n;
+  }
+  function tickerNormalizeListings(data) {
+    const out = [];
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (!v || typeof v !== "object") continue;
+        const price = Math.floor(Number(v.price) || 0);
+        if (!(price > 0)) continue;
+        const kind = v.kind === "skin" ? "skin" : (v.kind === "item" ? "item" : (v.kind === "ticket" ? "ticket" : "cat"));
+        const qty = kind === "ticket" ? Math.max(1, Math.floor(Number(v.qty) || 1)) : 0; // v417: 🎟️ 스킨권 수량 보존
+        let name = String(v.name == null ? "" : v.name).trim();
+        if (!name) {
+          try {
+            if (kind === "item" && typeof CAT_ITEM_BY_ID !== "undefined" && CAT_ITEM_BY_ID[v.itemId]) name = CAT_ITEM_BY_ID[v.itemId].name;
+            else if (kind === "cat" && typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[v.itemId]) name = CAT_BY_ID[v.itemId].name;
+          } catch (e) {}
+        }
+        if (!name) name = kind === "skin" ? "스킨" : (kind === "item" ? "용품" : (kind === "ticket" ? `스킨권 ${qty}장` : "고양이"));
+        const seller = String(v.seller == null ? "" : v.seller).trim() || "익명";
+        const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : 0;
+        // v393: 스킨 태그([스킨·미러이미지]) 표시용 — 원본 스키마는 건드리지 않고 읽기만 한다
+        const skinKey = String(v.skinKey || (v.cid && v.sid ? `${v.cid}_${v.sid}` : "")).trim();
+        let cid = String(v.cid || "").trim();
+        if (!cid && skinKey && skinKey.indexOf("_") > 0) cid = skinKey.slice(0, skinKey.indexOf("_"));
+        const item = { key: k, kind, name, seller, price, ts, cid, skinKey };
+        if (kind === "ticket") item.qty = qty;
+        out.push(item);
+      }
+    }
+    return out;
+  }
+  function tickerNormalizeAds(data) {
+    const out = [];
+    let list = [];
+    if (Array.isArray(data)) list = data;
+    else if (data && typeof data === "object") list = Object.keys(data).map(k => data[k]);
+    for (const a of list) {
+      if (!a || typeof a !== "object") continue;
+      if (a.active === false) continue;
+      const text = String(a.text == null ? "" : a.text).trim();
+      if (!text) continue;
+      out.push({ text: text, url: isSafeAdUrl(a.url) ? String(a.url).trim() : "" });
+    }
+    return out;
+  }
+
+  // ---- v396: 2×2 sponsor postcard grid (top shout registration form + bottom 4 square slots) ----
+  function tickerSafeAdKey(k) {
+    const s = String(k == null ? "" : k).trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+    return s || "ad";
+  }
+  function tickerSafeAdImage(u) {
+    const s = String(u == null ? "" : u).trim();
+    if (!s) return "";
+    if (!/^(?:\.\/|\/|https?:\/\/)/i.test(s)) return "";
+    if (/["'<>()\s\\]/.test(s)) return "";
+    return s;
+  }
+  function tickerNormalizeAdSlots(data) {
+    const out = [];
+    const list = [];
+    if (Array.isArray(data)) {
+      for (let i = 0; i < data.length; i++) list.push({ key: "slot" + (i + 1), v: data[i] });
+    } else if (data && typeof data === "object") {
+      const keys = Object.keys(data).sort();
+      for (const k of keys) list.push({ key: k, v: data[k] });
+    }
+    for (const it of list) {
+      const a = it.v;
+      if (!a || typeof a !== "object") continue;
+      if (a.active === false) continue;
+      const text = String(a.text == null ? "" : a.text).trim();
+      const title = String(a.title == null ? "" : a.title).trim();
+      const image = tickerSafeAdImage(a.image);
+      if (!text && !title && !image) continue;
+      out.push({
+        key: tickerSafeAdKey(it.key),
+        title: title || text,
+        text: text || title,
+        image: image,
+        url: isSafeAdUrl(a.url) ? String(a.url).trim() : "",
+      });
+      if (out.length >= TICKER_AD_MAX) break;
+    }
+    return out;
+  }
+  function _tickerAdEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+  }
+  function tickerAdEmptyHtml(lang) {
+    const lbl = _tickerLang(lang) === "en" ? "Ad Inquiry" : "광고문의";
+    return `<div class="ticker-ad-slot ticker-ad-empty" aria-disabled="true" style="aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed rgba(192,132,252,0.5);background:rgba(42,20,64,0.32);border-radius:10px;pointer-events:none;cursor:default;text-align:center;padding:6px;box-sizing:border-box;"><span style="font-size:12.5px;font-weight:900;color:#d8b4fe;line-height:1.2;">${lbl}</span><span style="font-size:9px;font-weight:700;color:#c4b5fd;opacity:0.9;line-height:1.2;word-break:break-all;">${TICKER_INQUIRY_EMAIL}</span></div>`;
+  }
+  function tickerAdFilledHtml(ad, lang) {
+    const a = ad || {};
+    const key = tickerSafeAdKey(a.key);
+    const title = _tickerAdEsc(a.title || a.text || "");
+    const img = a.image ? _tickerAdEsc(tickerSafeAdImage(a.image)) : "";
+    const url = isSafeAdUrl(a.url) ? String(a.url).trim() : "";
+    const inner = img
+      ? `<img src="${img}" alt="${title}" loading="lazy" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;border:1.5px solid rgba(218,178,92,0.85);box-sizing:border-box;" /><div style="position:absolute;left:0;right:0;bottom:0;padding:16px 7px 6px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.84) 100%);border-radius:0 0 10px 10px;pointer-events:none;"><div style="font-size:10px;font-weight:900;color:#fff7e6;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,0.92);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;">${title}</div></div>`
+      : `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;background:linear-gradient(180deg,rgba(76,29,149,0.9),rgba(30,15,60,0.95));border-radius:10px;border:1.5px solid rgba(218,178,92,0.85);box-sizing:border-box;"><span style="font-size:11px;font-weight:900;color:#fff7e6;line-height:1.25;word-break:keep-all;">${title}</span></div>`;
+    if (url) {
+      return `<a class="ticker-ad-slot ticker-ad-link" data-ad-key="${_tickerAdEsc(key)}" href="${_tickerAdEsc(url)}" target="_blank" rel="noopener noreferrer" style="position:relative;display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;text-decoration:none;cursor:pointer;background:#1a1030;-webkit-tap-highlight-color:transparent;">${inner}</a>`;
+    }
+    return `<div class="ticker-ad-slot ticker-ad-card" style="position:relative;display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;cursor:default;background:#1a1030;">${inner}</div>`;
+  }
+  function trackAdClick(safeKey) {
+    const s = String(safeKey == null ? "" : safeKey).trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+    if (!s) return;
+    trackBtnClick("ad_" + s);
+  }
+  // v396 (user addition): Fisher-Yates shuffle of the 4 slot positions (filled ads + empty 광고문의 placeholders)
+  // on every #tickerPostModal open so all four corners get equal exposure.
+  function tickerFisherYates(arr, rng) {
+    const a = Array.isArray(arr) ? arr.slice() : [];
+    const rand = (typeof rng === "function") ? rng : Math.random;
+    for (let i = a.length - 1; i > 0; i--) {
+      let r = Number(rand());
+      if (!isFinite(r) || r < 0) r = 0;
+      const j = Math.min(i, Math.floor(r * (i + 1)));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function tickerBuildAdSlots() {
+    const out = [];
+    const ads = _tickerAdSlots.slice(0, TICKER_AD_MAX);
+    for (let i = 0; i < TICKER_AD_MAX; i++) out.push(i < ads.length ? ads[i] : null);
+    return out;
+  }
+  function tickerShuffleAdSlots(rng) {
+    _tickerAdGridOrder = tickerFisherYates(tickerBuildAdSlots(), rng);
+    return _tickerAdGridOrder.slice();
+  }
+  function renderTickerAdGrid() {
+    const grid = document.getElementById("tickerAdGrid");
+    if (!grid) return;
+    const lg = _tickerLang();
+    const slots = (_tickerAdGridOrder.length === TICKER_AD_MAX) ? _tickerAdGridOrder : tickerBuildAdSlots();
+    let filled = 0;
+    for (let i = 0; i < slots.length; i++) { if (slots[i]) filled++; }
+    _tSetTxt("tickerAdHeader", lg === "en" ? `📣 Sponsors (${filled}/${TICKER_AD_MAX})` : `📣 광고 업체 (${filled}/${TICKER_AD_MAX})`);
+    const html = [];
+    for (let i = 0; i < TICKER_AD_MAX; i++) {
+      const ad = slots[i];
+      html.push(ad ? tickerAdFilledHtml(ad, lg) : tickerAdEmptyHtml(lg));
+    }
+    grid.innerHTML = html.join("");
+    // silent click count (v383 helper) — attached to filled linked cards only; empty slots stay non-interactive
+    try {
+      const links = (typeof grid.querySelectorAll === "function") ? grid.querySelectorAll("a[data-ad-key]") : [];
+      for (let j = 0; j < links.length; j++) {
+        const el = links[j];
+        if (!el || typeof el.addEventListener !== "function") continue;
+        const k = (typeof el.getAttribute === "function") ? el.getAttribute("data-ad-key") : "";
+        el.addEventListener("click", () => { if (k) trackAdClick(k); });
+      }
+    } catch (e) {}
+  }
+
+  // ---- pure queue builders ----
+  function tickerPickCheapestMarket(listings, tieIdx) {
+    if (!Array.isArray(listings) || !listings.length) return null;
+    let min = null;
+    for (const l of listings) {
+      if (!l || typeof l.price !== "number" || !isFinite(l.price) || l.price <= 0) continue;
+      const p = Math.floor(l.price);
+      if (min === null || p < min) min = p;
+    }
+    if (min === null) return null;
+    const ties = listings.filter(l => l && typeof l.price === "number" && isFinite(l.price) && l.price > 0 && Math.floor(l.price) === min);
+    const n = ties.length;
+    if (!n) return null;
+    const t = Math.floor(Number(tieIdx) || 0);
+    const idx = ((t % n) + n) % n;
+    return { listing: ties[idx], tieCount: n, minPrice: min };
+  }
+  function buildTickerQueue(src) {
+    const s = src || {};
+    // v436: 전광판은 광고(ad)와 유저 확성기(shout)만 순환 — 거래소 최저가·문의·운영자 홍보 문구는 제거
+    // v398: base (ads) and user shouts are built separately, then interleaved round-robin
+    const base = [];
+    // D) optional external ads
+    const ads = Array.isArray(s.ads) ? s.ads : [];
+    for (const a of ads) {
+      if (!a || !String(a.text == null ? "" : a.text).trim()) continue;
+      base.push({ kind: "ad", text: String(a.text).trim(), url: isSafeAdUrl(a.url) ? String(a.url).trim() : "" });
+    }
+    // A) active user gold shouts (only the newest up to TICKER_MAX_ACTIVE)
+    let shouts = Array.isArray(s.shouts) ? s.shouts.filter(x => x && String(x.text == null ? "" : x.text).trim()) : [];
+    shouts = shouts.slice().sort((a, b) => ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
+    if (shouts.length > TICKER_MAX_ACTIVE) shouts = shouts.slice(-TICKER_MAX_ACTIVE);
+    const userItems = [];
+    for (const sh of shouts) {
+      const txt = String(sh.text).trim().slice(0, TICKER_MAX_LEN);
+      const nick = String(sh.nick == null ? "" : sh.nick).trim() || "익명";
+      userItems.push({ kind: "shout", text: tickerShoutText(nick, txt), nick, shoutText: txt, ts: Number(sh.ts) || 0, url: "" });
+    }
+    // v398: interleave — base[0], shout[0], base[1], shout[1], … (no two non-shout items back-to-back while shouts exist)
+    if (!userItems.length) return base;
+    const q = [];
+    for (let i = 0; i < base.length; i++) {
+      q.push(base[i]);
+      q.push(userItems[i % userItems.length]);
+    }
+    if (userItems.length > base.length) {
+      for (let j = base.length; j < userItems.length; j++) q.push(userItems[j]);
+    }
+    return q;
+  }
+
+  // ---- rotation / marquee state (v389: continuous train — no blank gaps) ----
+  function tickerQueueKey(it) {
+    if (!it) return "";
+    return `${it.kind}|${it.text}`;
+  }
+  function tickerCurrentItem() {
+    if (!_tickerQueue.length) return null;
+    const n = _tickerQueue.length;
+    const i = ((_tickerIdx % n) + n) % n;
+    return _tickerQueue[i] || null;
+  }
+  function tickerItemAtOffset(offset) {
+    const n = _tickerQueue.length;
+    if (!n) return null;
+    const i = (((_tickerIdx + (Number(offset) || 0)) % n) + n) % n;
+    return _tickerQueue[i] || null;
+  }
+  function _buildCurrentQueue() {
+    return buildTickerQueue({ shouts: _tickerShouts, listings: _tickerListings, ads: _tickerAds, tieIdx: _marketTieIdx, lang: _tickerLang() });
+  }
+  // ---- v389: text width measurement (hidden DOM span -> 2D canvas measureText -> heuristic fallback) ----
+  function tickerEstimateWidth(text) {
+    const s = String(text == null ? "" : text);
+    let w = 0;
+    for (let i = 0; i < s.length; i++) {
+      const code = s.charCodeAt(i);
+      if (code >= 0xD800 && code <= 0xDBFF) { w += 13.5; i++; continue; } // surrogate pair (emoji)
+      if (code > 0x2000) w += 13.5;
+      else if (code > 0x1100) w += 11.2;
+      else if (code === 32) w += 3.3;
+      else w += 6.8;
+    }
+    return Math.ceil(w);
+  }
+  function tickerMeasureWidth(text) {
+    const s = String(text == null ? "" : text);
+    if (!s) return 0;
+    if (Object.prototype.hasOwnProperty.call(_tickerWidthCache, s)) return _tickerWidthCache[s];
+    let w = 0;
+    try {
+      if (_tickerMeasureSpan) {
+        if (_tickerMeasureSpan.textContent !== s) _tickerMeasureSpan.textContent = s;
+        w = _tickerMeasureSpan.scrollWidth || 0;
+      }
+    } catch (e) {}
+    if (!(w > 0)) {
+      try {
+        if (!_tickerMeasureCtx && typeof document !== "undefined" && typeof document.createElement === "function") {
+          const cv = document.createElement("canvas");
+          if (cv && typeof cv.getContext === "function") {
+            _tickerMeasureCtx = cv.getContext("2d");
+            if (_tickerMeasureCtx) _tickerMeasureCtx.font = TICKER_FONT;
+          }
+        }
+        if (_tickerMeasureCtx && typeof _tickerMeasureCtx.measureText === "function") w = _tickerMeasureCtx.measureText(s).width || 0;
+      } catch (e2) {}
+    }
+    if (!(w > 0)) w = tickerEstimateWidth(s);
+    w = Math.max(1, Math.ceil(w));
+    if (Object.keys(_tickerWidthCache).length < 200) _tickerWidthCache[s] = w;
+    return w;
+  }
+  function tickerPassDurForWidth(w) {
+    const v = TICKER_SPEED_PX_S / 1000; // px per ms
+    return Math.max(1, (Math.max(1, Number(w) || 0) + TICKER_GAP) / v);
+  }
+  function tickerRefreshCurW() {
+    const it = tickerCurrentItem();
+    const t = it ? String(it.text || "") : "";
+    _tickerCurW = t ? tickerMeasureWidth(t) : 0;
+    _tickerPassDur = tickerPassDurForWidth(_tickerCurW);
+    return _tickerCurW;
+  }
+  function applyTickerQueue(nextQueue, opts) {
+    const o = opts || {};
+    const nowMs = (typeof o.nowMs === "number" && isFinite(o.nowMs)) ? o.nowMs : Date.now();
+    let q = Array.isArray(nextQueue) ? nextQueue.slice() : [];
+    if (!q.length) q = _buildCurrentQueue();
+    const prev = _tickerQueue[_tickerIdx] || null;
+    const prevKey = tickerQueueKey(prev);
+    _tickerQueue = q;
+    if (!_tickerQueue.length) {
+      _tickerIdx = 0; _tickerElapsed = 0; _tickerPassStart = nowMs; _tickerCurW = 0; _tickerPassDur = 1; _tickerProgress = 0;
+      renderTickerDom(); return;
+    }
+    let nextIdx = -1;
+    if (o.jumpKey) {
+      for (let i = _tickerQueue.length - 1; i >= 0; i--) {
+        if (tickerQueueKey(_tickerQueue[i]) === o.jumpKey) { nextIdx = i; break; }
+      }
+    }
+    if (nextIdx < 0 && prevKey && !o.resetProgress) nextIdx = _tickerQueue.findIndex(it => tickerQueueKey(it) === prevKey);
+    if (nextIdx < 0 && prev) nextIdx = _tickerQueue.findIndex(it => it.kind === prev.kind);
+    if (nextIdx >= 0) {
+      const same = !!prevKey && nextIdx === _tickerIdx && tickerQueueKey(_tickerQueue[nextIdx]) === prevKey;
+      _tickerIdx = nextIdx;
+      if (o.resetProgress || !same) {
+        _tickerPassStart = nowMs; _tickerElapsed = 0; _tickerProgress = 0;
+        tickerRefreshCurW();
+      }
+    } else {
+      _tickerIdx = Math.max(0, Math.min(_tickerIdx, _tickerQueue.length - 1));
+      _tickerPassStart = nowMs; _tickerElapsed = 0; _tickerProgress = 0;
+      tickerRefreshCurW();
+    }
+    renderTickerDom();
+  }
+  function rebuildTickerQueue(opts) {
+    const o = opts || {};
+    const nowMs = (typeof o.nowMs === "number" && isFinite(o.nowMs)) ? o.nowMs : Date.now();
+    applyTickerQueue(_buildCurrentQueue(), { nowMs: nowMs, jumpKey: o.jumpKey || "", resetProgress: !!o.resetProgress });
+  }
+  function tickerAdvance(nowMs) {
+    const t = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    if (!_tickerQueue.length) return;
+    const cur = _tickerQueue[_tickerIdx];
+    if (cur && cur.kind === "market") {
+      _marketTieIdx = (Math.max(0, Math.floor(Number(_marketTieIdx) || 0)) + 1) % 1000000000;
+      rebuildTickerQueue({ nowMs: t });
+    }
+    _tickerIdx = (_tickerIdx + 1) % _tickerQueue.length;
+    _tickerPassStart = t;
+    _tickerElapsed = 0;
+    _tickerProgress = 0;
+    tickerRefreshCurW();
+    renderTickerDom();
+  }
+  // v389: continuous scroll — the next message becomes "leading" the moment its head reaches the right edge,
+  // i.e. after the leading text (+48px gap) has scrolled by; the previous message keeps sliding out on the left.
+  function tickerTick(nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    if (!_tickerQueue.length) { _tickerPassStart = now; _tickerElapsed = 0; _tickerProgress = 0; return 0; } // v436: empty queue guard
+    if (!_tickerPassStart) { _tickerPassStart = now; tickerRefreshCurW(); }
+    let elapsed = now - _tickerPassStart;
+    if (elapsed < 0) { _tickerPassStart = now; elapsed = 0; }
+    let guard = 0;
+    while (guard++ < 500) {
+      const dur = (_tickerPassDur > 0) ? _tickerPassDur : tickerPassDurForWidth(_tickerCurW);
+      if (elapsed < dur) break;
+      elapsed -= dur;
+      _tickerPassStart += dur;
+      tickerAdvance(_tickerPassStart);
+    }
+    _tickerElapsed = Math.max(0, elapsed);
+    _tickerPassDur = Math.max(1, tickerPassDurForWidth(_tickerCurW));
+    _tickerProgress = Math.max(0, Math.min(1, _tickerElapsed / _tickerPassDur));
+    renderTickerDom();
+    return _tickerProgress;
+  }
+  function _tickerDomPrevEls() {
+    if (_tickerPrevEls) return _tickerPrevEls;
+    _tickerPrevEls = [];
+    try {
+      const bar = document.getElementById("tickerBar");
+      if (!bar || typeof document.createElement !== "function" || typeof bar.appendChild !== "function") return _tickerPrevEls;
+      for (let i = 0; i < TICKER_PREV_SLOTS; i++) {
+        const el = document.createElement("span");
+        el.className = "tickerPrev";
+        if (el.setAttribute) el.setAttribute("aria-hidden", "true");
+        el.style.cssText = "position:absolute;left:0;top:50%;white-space:nowrap;will-change:transform;pointer-events:none;font-weight:800;line-height:1;display:none;";
+        bar.appendChild(el);
+        _tickerPrevEls.push(el);
+      }
+    } catch (e) {}
+    return _tickerPrevEls;
+  }
+  function renderTickerDom() {
+    try {
+      const bar = document.getElementById("tickerBar");
+      const txt = document.getElementById("tickerBarText");
+      if (!bar || !txt) return;
+      if (!_tickerMeasureSpan) { const ms = document.getElementById("tickerMeasure"); if (ms) _tickerMeasureSpan = ms; }
+      const cur = tickerCurrentItem();
+      // v436: empty queue (no ads + no active shouts) — clear the bar and hide it cleanly (no fallback text)
+      if (!cur) {
+        if (txt.textContent !== "") txt.textContent = "";
+        if (bar.style && bar.style.display !== "none") bar.style.display = "none";
+        const prevEls0 = _tickerDomPrevEls();
+        for (let k = 0; k < prevEls0.length; k++) { if (prevEls0[k].style) prevEls0[k].style.display = "none"; }
+        _tickerDomKind = "";
+        try { if (typeof layoutLobbyChatFloat === "function") layoutLobbyChatFloat(); } catch (e) {}
+        return;
+      }
+      if (bar.style && bar.style.display === "none") { bar.style.display = "block"; try { if (typeof layoutLobbyChatFloat === "function") layoutLobbyChatFloat(); } catch (e) {} }
+      const curKind = cur.kind;
+      const s = String(cur.text || "");
+      if (txt.textContent !== s) txt.textContent = s;
+      // v389: per-type palette on the bar (CSS transition eases bg / border-color / color changes)
+      const pal = tickerPalette(curKind);
+      if (_tickerDomKind !== curKind) {
+        _tickerDomKind = curKind;
+        if (bar.style) { bar.style.background = pal.bg; bar.style.borderColor = pal.border; bar.style.color = pal.text; }
+      }
+      if (txt.style) txt.style.color = pal.text;
+      const bw = (typeof bar.clientWidth === "number") ? bar.clientWidth : 0;
+      if (bw <= 0) return; // title screen hidden — the in-game canvas strip renders the same train
+      const v = TICKER_SPEED_PX_S / 1000;
+      const hCur = bw - _tickerElapsed * v; // head x of the leading item (px, relative to bar left)
+      if (typeof txt.scrollWidth === "number" && txt.scrollWidth > 0) {
+        _tickerCurW = txt.scrollWidth; _tickerPassDur = tickerPassDurForWidth(_tickerCurW);
+      }
+      if (txt.style) txt.style.transform = `translateY(-50%) translateX(${hCur.toFixed(1)}px)`;
+      // v389: previous messages train behind on the left, separated by TICKER_GAP (48px)
+      const prevEls = _tickerDomPrevEls();
+      let off = hCur;
+      for (let k = 0; k < prevEls.length; k++) {
+        const it = tickerItemAtOffset(-1 - k);
+        const el = prevEls[k];
+        if (!it) { if (el.style) el.style.display = "none"; continue; }
+        const t = String(it.text || "");
+        if (el.textContent !== t) el.textContent = t;
+        if (el.style) { el.style.display = "block"; el.style.color = tickerPalette(it.kind).text; }
+        const w = (el.scrollWidth > 0) ? el.scrollWidth : tickerMeasureWidth(t);
+        off -= (w + TICKER_GAP);
+        if (off + w <= 0) { if (el.style) el.style.display = "none"; break; }
+        if (el.style) el.style.transform = `translateY(-50%) translateX(${off.toFixed(1)}px)`;
+      }
+    } catch (e) {}
+  }
+  function drawTickerCanvas(g, vw, vh) {
+    try {
+      const item = tickerCurrentItem();
+      if (!item || !g) return;
+      const tw = Math.min(250, Math.round(vw * 0.66));
+      const th = TICKER_CANVAS_H;
+      const tx = 8;
+      const ty = vh - TICKER_CANVAS_BOTTOM - th;
+      const curPal = tickerPalette(item.kind);
+      g.save();
+      g.beginPath();
+      if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
+      g.fillStyle = curPal.bg;
+      g.fill();
+      g.save();
+      g.beginPath();
+      if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
+      g.clip();
+      g.font = TICKER_FONT;
+      g.textAlign = "left";
+      g.textBaseline = "middle";
+      const measure = (t) => {
+        try {
+          const mw = (typeof g.measureText === "function") ? (g.measureText(t).width || 0) : 0;
+          return (mw > 0) ? mw : tickerMeasureWidth(t);
+        } catch (e) { return tickerMeasureWidth(t); }
+      };
+      const v = TICKER_SPEED_PX_S / 1000;
+      const hCur = tw - _tickerElapsed * v;
+      const curText = String(item.text || "");
+      const curW = measure(curText);
+      if (curW > 0) { _tickerCurW = Math.ceil(curW); _tickerPassDur = tickerPassDurForWidth(_tickerCurW); }
+      const drawOne = (it, x) => {
+        const t = String(it.text || "");
+        g.lineWidth = 2.2;
+        g.strokeStyle = "rgba(0,0,0,0.85)";
+        g.strokeText(t, tx + x, ty + th / 2 + 0.5);
+        g.fillStyle = tickerPalette(it.kind).text;
+        g.fillText(t, tx + x, ty + th / 2 + 0.5);
+      };
+      drawOne(item, hCur);
+      // v389: train — previous messages slide out on the left, 48px behind each other (no blank time)
+      let x = hCur;
+      for (let k = 1; k <= TICKER_PREV_SLOTS; k++) {
+        const it = tickerItemAtOffset(-k);
+        if (!it) break;
+        const t = String(it.text || "");
+        const w = measure(t);
+        x -= (w + TICKER_GAP);
+        if (x + w <= 0) break;
+        drawOne(it, x);
+      }
+      g.restore();
+      g.beginPath();
+      if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
+      g.strokeStyle = curPal.border;
+      g.lineWidth = 1;
+      g.stroke();
+      g.restore();
+    } catch (e) {}
+  }
+
+  // ---- v388: #tickerBar 표시 전용 → v437: 로비 티커 바를 탭하면 항상 전광판 등록 모달(#tickerPostModal) 열기 (하단 전광판 버튼과 동일) ----
+
+  // ---- Firebase read-only polls ----
+  async function fetchTickerShoutsFromServer() {
+    try {
+      const res = await fetch(TICKER_SHOUTS_URL, { cache: "no-store" });
+      if (!res || !res.ok) return { ok: false, data: null };
+      const data = await res.json();
+      return { ok: true, data: data };
+    } catch (e) { return { ok: false, data: null }; }
+  }
+  async function syncTickerShouts(opts) {
+    const o = opts || {};
+    if (!o.force) { try { if (typeof document !== "undefined" && document.hidden) return false; } catch (e) {} }
+    const r = await fetchTickerShoutsFromServer();
+    if (!r.ok) return false;
+    const nowMs = Date.now();
+    _tickerShouts = tickerNormalizeShouts(r.data, nowMs);
+    _tickerActiveCount = tickerCountActiveShouts(r.data, nowMs);
+    updateTickerSlotsUI();
+    rebuildTickerQueue({ nowMs: nowMs });
+    return true;
+  }
+  async function syncTickerMarket(opts) {
+    const o = opts || {};
+    if (!o.force) { try { if (typeof document !== "undefined" && document.hidden) return false; } catch (e) {} }
+    try {
+      const res = await fetch(TICKER_MARKET_URL, { cache: "no-store" });
+      if (!res || !res.ok) return false;
+      const data = await res.json();
+      _tickerListings = tickerNormalizeListings(data);
+      rebuildTickerQueue({ nowMs: Date.now() });
+      return true;
+    } catch (e) { return false; }
+  }
+  async function syncTickerAds(opts) {
+    const o = opts || {};
+    if (!o.force) { try { if (typeof document !== "undefined" && document.hidden) return false; } catch (e) {} }
+    try {
+      const res = await fetch(TICKER_ADS_URL, { cache: "no-store" });
+      if (!res || !res.ok) return false;
+      const data = await res.json();
+      _tickerAds = tickerNormalizeAds(data);
+      _tickerAdSlots = tickerNormalizeAdSlots(data);
+      // keep the current shuffled layout when the same ads are still active; rebuild (and reshuffle if the modal is open) when the ad set changes
+      const prevKeys = _tickerAdGridOrder.filter(a => !!a).map(a => a.key).sort().join(",");
+      const nextKeys = tickerBuildAdSlots().filter(a => !!a).map(a => a.key).sort().join(",");
+      if (prevKeys !== nextKeys) {
+        const _m = document.getElementById("tickerPostModal");
+        if (_m && _m.classList && _m.classList.contains("open")) tickerShuffleAdSlots(); else _tickerAdGridOrder = tickerBuildAdSlots();
+      }
+      renderTickerAdGrid();
+      rebuildTickerQueue({ nowMs: Date.now() });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // ---- gold shout registration (#tickerPostModal) ----
+  function _tSetTxt(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+  function _tSetPh(id, txt) { const el = document.getElementById(id); if (el) el.placeholder = txt; }
+  function _tSetAria(id, val) { const el = document.getElementById(id); if (el && el.setAttribute) el.setAttribute("aria-label", val); }
+  function tickerSlotsText(activeCount) {
+    const n = (typeof activeCount === "number" && isFinite(activeCount)) ? Math.max(0, Math.floor(activeCount)) : null;
+    if (n === null) return T(`현재 이용중: -/${TICKER_MAX_ACTIVE}`, `Active: -/${TICKER_MAX_ACTIVE}`);
+    return T(`현재 이용중: ${n}/${TICKER_MAX_ACTIVE}`, `Active: ${n}/${TICKER_MAX_ACTIVE}`);
+  }
+  function updateTickerSlotsUI() {
+    const el = document.getElementById("tickerPostSlots");
+    if (el) el.textContent = tickerSlotsText(_tickerActiveCount);
+  }
+  function updateTickerModalGoldUI() {
+    const el = document.getElementById("tickerPostGoldAmt");
+    if (el) el.textContent = tickerComma((typeof meta === "object" && meta) ? meta.gold : 0);
+  }
+  // v418: 📢 확성기권 (제로백측정 완주 보상 · 전광판 10분 무료 등록)
+  function updateTickerShoutTicketUI() {
+    const n = (typeof zbShoutTicketCount === "function") ? zbShoutTicketCount() : Math.max(0, Math.floor(Number(meta && meta.shoutTickets) || 0));
+    const el = document.getElementById("tickerShoutTicketBtn");
+    if (el) {
+      el.textContent = T(`📢 확성기권 사용 (10분 무료) · 보유 ${n}장`, `📢 Use Megaphone Ticket (10 min free) · ${n} owned`);
+      el.style.opacity = n > 0 ? "1" : "0.68";
+    }
+  }
+  function updateTickerCountUI() {
+    const inp = document.getElementById("tickerPostInput");
+    const el = document.getElementById("tickerPostCount");
+    if (el) {
+      const len = inp ? String(inp.value || "").length : 0;
+      el.textContent = `${Math.min(TICKER_MAX_LEN, len)}/${TICKER_MAX_LEN}`;
+    }
+  }
+  function setTickerPostMsg(text, isError) {
+    const el = document.getElementById("tickerPostMsg");
+    if (!el) return;
+    el.textContent = String(text || "");
+    if (el.style) el.style.color = isError ? "#fca5a5" : "#86efac";
+  }
+  function updateTickerStaticTexts() {
+    _tSetTxt("tickerPostBtn", T("전광판", "Ticker"));
+    _tSetAria("tickerPostBtn", T("전광판 등록", "Post on ticker"));
+    _tSetTxt("tickerPostTitle", T("📢 전광판 등록", "📢 Post on Ticker"));
+    _tSetTxt("tickerPostGoldLbl", T("보유 골드", "Gold"));
+    // v450: 정가 100,000G 단일 가격 표시 (KO/EN — 취소선·배지 없음)
+    const nowPriceTxt = tickerComma(TICKER_COST) + "G";
+    _tSetTxt("tickerPostNowPrice", nowPriceTxt);
+    // v450: 버튼 문구 `10분 / 100,000G` · EN `10m / 100,000G`
+    _tSetTxt("tickerPostSubmitBtn", T(`10분 / ${nowPriceTxt}`, `10m / ${nowPriceTxt}`));
+    _tSetPh("tickerPostInput", T("전광판에 남길 문구 (최대 20자)", "Message for the ticker (max 20)"));
+    _tSetTxt("tickerPostHint", T("10분 동안 전광판에 표시 · 최대 20자", "Shows for 10 minutes · max 20 chars"));
+    updateTickerSlotsUI();
+    updateTickerModalGoldUI();
+    updateTickerShoutTicketUI(); // v418: 📢 확성기권 보유 수
+    renderTickerAdGrid();
+  }
+  function applyTickerLang() {
+    updateTickerStaticTexts();
+    rebuildTickerQueue({ nowMs: Date.now() });
+    renderTickerDom();
+  }
+  function openTickerPostModal() {
+    const m = document.getElementById("tickerPostModal");
+    if (m && m.classList) m.classList.add("open");
+    tickerShuffleAdSlots(); // v396: fresh Fisher-Yates shuffle of the 4 sponsor slots on every popup open
+    updateTickerStaticTexts();
+    setTickerPostMsg("", false);
+    // v427: 자동 포커스 제거 — iOS/모바일에서 전광판 창을 열 때 키보드가 바로 올라오지 않게 (입력칸을 직접 탭하면 그대로 포커스됨)
+    const inp = document.getElementById("tickerPostInput");
+    if (inp) inp.value = "";
+    updateTickerCountUI();
+    _tickerActiveCount = null;
+    updateTickerSlotsUI();
+    syncTickerShouts({ force: true });
+    syncTickerAds({ force: true });
+  }
+  function closeTickerPostModal() {
+    const m = document.getElementById("tickerPostModal");
+    if (m && m.classList) m.classList.remove("open");
+  }
+  function tickerSanitizeInput(raw) {
+    if (raw == null) return "";
+    return String(raw).replace(/[\r\n]+/g, " ").trim().slice(0, TICKER_MAX_LEN).trim();
+  }
+  function tickerKstDate(ts) {
+    const t = (typeof ts === "number" && isFinite(ts)) ? ts : Date.now();
+    const d = new Date(t + 9 * 3600 * 1000);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${dd}`;
+  }
+  function buildTickerAuditEntry(payload) {
+    const p = payload || {};
+    const ts = (typeof p.ts === "number" && isFinite(p.ts)) ? p.ts : Date.now();
+    const expiresAt = (typeof p.expiresAt === "number" && isFinite(p.expiresAt)) ? p.expiresAt : (ts + TICKER_DURATION_MS);
+    const usedTicket = !!p.usedTicket; // v418: 📢 확성기권(10분 무료) 사용 등록 — cost 0
+    return { nick: String(p.nick || "익명"), text: String(p.text || ""), cost: usedTicket ? 0 : TICKER_COST, originalCost: TICKER_COST_ORIGINAL, ts: ts, expiresAt: expiresAt, kstDate: tickerKstDate(ts), ...(usedTicket ? { usedTicket: true, ticketKind: "shoutTicket" } : {}) };
+  }
+  function postTickerShoutAudit(payload) {
+    const entry = buildTickerAuditEntry(payload);
+    try {
+      const p = fetch(TICKER_AUDIT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry),
+      });
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (e) {}
+    return entry;
+  }
+  async function submitTickerShout(rawText) {
+    const text = tickerSanitizeInput(rawText);
+    if (!text) {
+      setTickerPostMsg(T("내용을 입력해 주세요!", "Please enter a message!"), true);
+      return { ok: false, reason: "empty" };
+    }
+    const goldBefore = (typeof meta === "object" && meta) ? Math.max(0, Math.floor(Number(meta.gold) || 0)) : 0;
+    if (goldBefore < TICKER_COST) {
+      setTickerPostMsg(T(`골드가 부족해요! (${tickerComma(TICKER_COST)}G 필요)`, `Not enough gold! (${tickerComma(TICKER_COST)}G needed)`), true);
+      return { ok: false, reason: "gold" };
+    }
+    if (_tickerPostBusy) return { ok: false, reason: "busy" };
+    _tickerPostBusy = true;
+    try {
+      const nowMs = Date.now();
+      // 1) capacity check — always fetch latest /ticker_shouts.json BEFORE deducting gold
+      const fetched = await fetchTickerShoutsFromServer();
+      let activeCount = null;
+      if (fetched.ok) {
+        activeCount = tickerCountActiveShouts(fetched.data, nowMs);
+        _tickerShouts = tickerNormalizeShouts(fetched.data, nowMs);
+        _tickerActiveCount = activeCount;
+        updateTickerSlotsUI();
+        rebuildTickerQueue({ nowMs: nowMs });
+      } else {
+        const cached = {};
+        for (let i = 0; i < _tickerShouts.length; i++) cached["c" + i] = _tickerShouts[i];
+        activeCount = tickerCountActiveShouts(cached, nowMs);
+      }
+      if (activeCount === null) activeCount = _tickerShouts.length;
+      if (activeCount >= TICKER_MAX_ACTIVE) {
+        _tickerActiveCount = activeCount;
+        updateTickerSlotsUI();
+        setTickerPostMsg(T(`전광판이 꽉 찼어요! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · 잠시 후 다시 시도해 주세요)`, `Ticker is full! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · Please try again later)`), true);
+        return { ok: false, reason: "full", activeCount: activeCount };
+      }
+      // 2) deduct TICKER_COST (v450: 정가 100,000G) locally & save
+      const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 20) : "";
+      const nickDisp = nick || "익명";
+      const payload = { nick: nickDisp, text: text, ts: nowMs, expiresAt: nowMs + TICKER_DURATION_MS };
+      meta.gold = goldBefore - TICKER_COST;
+      saveMetaLocal();
+      if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e) {} }
+      updateTickerModalGoldUI();
+      setTickerPostMsg(T("등록 중...", "Posting..."), false);
+      try {
+        const res = await fetch(TICKER_SHOUTS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res || !res.ok) throw new Error("post " + (res ? res.status : "?"));
+        // success — show the user's new shout right away (next pass starts at this item)
+        if (!_tickerShouts.some(s => s.ts === payload.ts && s.text === payload.text && s.nick === payload.nick)) {
+          _tickerShouts.push({ key: "local_" + payload.ts, nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt });
+        }
+        _tickerShouts.sort((a, b) => (a.ts - b.ts));
+        _tickerActiveCount = _tickerShouts.length;
+        updateTickerSlotsUI();
+        rebuildTickerQueue({ nowMs: Date.now(), jumpKey: `shout|${tickerShoutText(payload.nick, payload.text)}`, resetProgress: true });
+        // 3) permanent internal audit log (/ticker_shout_logs) — non-blocking, never shown, never deleted
+        postTickerShoutAudit(payload);
+        setTickerPostMsg(T("등록 완료! 10분 동안 전광판에 표시돼요.", "Posted! It will show on the ticker for 10 minutes."), false);
+        if (typeof showToast === "function") showToast(T("📢 전광판 등록 완료!", "📢 Posted on the ticker!"));
+        closeTickerPostModal();
+        return { ok: true, payload: payload };
+      } catch (e2) {
+        // refund gold locally on POST failure
+        meta.gold = Math.floor(Number(meta.gold) || 0) + TICKER_COST;
+        saveMetaLocal();
+        if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e3) {} }
+        updateTickerModalGoldUI();
+        setTickerPostMsg(T("등록 실패 — 골드를 돌려드렸어요. 잠시 후 다시 시도해 주세요.", "Post failed — your gold was refunded. Please try again."), true);
+        return { ok: false, reason: "network" };
+      }
+    } finally { _tickerPostBusy = false; }
+  }
+
+  // v418: 📢 확성기권 사용 — 골드 차감 없이 10분 무료 전광판 등록 (티켓 1장 소모 · 실패 시 롤백)
+  async function submitTickerShoutWithTicket(rawText) {
+    const text = tickerSanitizeInput(rawText);
+    if (!text) {
+      setTickerPostMsg(T("내용을 입력해 주세요!", "Please enter a message!"), true);
+      return { ok: false, reason: "empty" };
+    }
+    const have = (typeof zbShoutTicketCount === "function") ? zbShoutTicketCount() : Math.max(0, Math.floor(Number(meta && meta.shoutTickets) || 0));
+    if (have < 1) {
+      setTickerPostMsg(T("📢 확성기권이 없어요!", "📢 No megaphone tickets yet!"), true);
+      return { ok: false, reason: "ticket" };
+    }
+    if (_tickerPostBusy) return { ok: false, reason: "busy" };
+    _tickerPostBusy = true;
+    try {
+      const nowMs = Date.now();
+      const fetched = await fetchTickerShoutsFromServer();
+      let activeCount = null;
+      if (fetched.ok) {
+        activeCount = tickerCountActiveShouts(fetched.data, nowMs);
+        _tickerShouts = tickerNormalizeShouts(fetched.data, nowMs);
+        _tickerActiveCount = activeCount;
+        updateTickerSlotsUI();
+        rebuildTickerQueue({ nowMs: nowMs });
+      } else {
+        const cached = {};
+        for (let i = 0; i < _tickerShouts.length; i++) cached["c" + i] = _tickerShouts[i];
+        activeCount = tickerCountActiveShouts(cached, nowMs);
+      }
+      if (activeCount === null) activeCount = _tickerShouts.length;
+      if (activeCount >= TICKER_MAX_ACTIVE) {
+        _tickerActiveCount = activeCount;
+        updateTickerSlotsUI();
+        setTickerPostMsg(T(`전광판이 꽉 찼어요! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · 잠시 후 다시 시도해 주세요)`, `Ticker is full! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · Please try again later)`), true);
+        return { ok: false, reason: "full", activeCount: activeCount };
+      }
+      const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 20) : "";
+      const nickDisp = nick || "익명";
+      const payload = { nick: nickDisp, text: text, ts: nowMs, expiresAt: nowMs + TICKER_DURATION_MS };
+      meta.shoutTickets = Math.max(0, have - 1); // 골드 차감 없음 · 확성기권 1장 소모
+      saveMetaLocal();
+      if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e) {} }
+      updateTickerModalGoldUI();
+      try { updateTickerShoutTicketUI(); } catch (e) {}
+      setTickerPostMsg(T("등록 중...", "Posting..."), false);
+      try {
+        const res = await fetch(TICKER_SHOUTS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res || !res.ok) throw new Error("post " + (res ? res.status : "?"));
+        if (!_tickerShouts.some(s => s.ts === payload.ts && s.text === payload.text && s.nick === payload.nick)) {
+          _tickerShouts.push({ key: "local_" + payload.ts, nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt });
+        }
+        _tickerShouts.sort((a, b) => (a.ts - b.ts));
+        _tickerActiveCount = _tickerShouts.length;
+        updateTickerSlotsUI();
+        rebuildTickerQueue({ nowMs: Date.now(), jumpKey: `shout|${tickerShoutText(payload.nick, payload.text)}`, resetProgress: true });
+        postTickerShoutAudit({ nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt, usedTicket: true });
+        setTickerPostMsg(T("등록 완료! 10분 동안 전광판에 표시돼요.", "Posted! It will show on the ticker for 10 minutes."), false);
+        if (typeof showToast === "function") showToast(T("📢 전광판 등록 완료! (확성기권 사용)", "📢 Posted on the ticker! (Megaphone Ticket used)"));
+        closeTickerPostModal();
+        return { ok: true, payload: payload, usedTicket: true };
+      } catch (e2) {
+        // POST 실패 → 확성기권 1장 롤백
+        meta.shoutTickets = Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)) + 1;
+        saveMetaLocal();
+        if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e3) {} }
+        updateTickerModalGoldUI();
+        try { updateTickerShoutTicketUI(); } catch (e) {}
+        setTickerPostMsg(T("등록 실패 — 확성기권을 돌려드렸어요. 잠시 후 다시 시도해 주세요.", "Post failed — your Megaphone Ticket was refunded. Please try again."), true);
+        return { ok: false, reason: "network" };
+      }
+    } finally { _tickerPostBusy = false; }
+  }
+
+  // === v387 wiring ===
+  document.getElementById("tickerPostBtn")?.addEventListener("click", () => { openTickerPostModal(); });
+  // v437: 상단 티커 바 탭 → 전광판 등록 모달 (항목 종류와 무관하게 항상 openTickerPostModal · 중복 리스너 없음)
+  document.getElementById("tickerBar")?.addEventListener("click", (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } openTickerPostModal(); });
+  document.getElementById("tickerPostCloseBtn")?.addEventListener("click", () => { closeTickerPostModal(); });
+  document.getElementById("tickerPostModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("tickerPostModal")) closeTickerPostModal(); });
+  document.getElementById("tickerPostSubmitBtn")?.addEventListener("click", () => { const inp = document.getElementById("tickerPostInput"); submitTickerShout(inp ? inp.value : ""); });
+  document.getElementById("tickerShoutTicketBtn")?.addEventListener("click", () => { const inp = document.getElementById("tickerPostInput"); submitTickerShoutWithTicket(inp ? inp.value : ""); });
+  document.getElementById("tickerPostInput")?.addEventListener("input", () => { updateTickerCountUI(); });
+  document.getElementById("tickerPostInput")?.addEventListener("keydown", (e) => { if (e && e.key === "Enter") { e.preventDefault(); const inp = document.getElementById("tickerPostInput"); submitTickerShout(inp ? inp.value : ""); } });
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("visibilitychange", () => {
+      try { if (document.hidden) return; } catch (e) {}
+      syncTickerShouts(); syncTickerMarket(); syncTickerAds();
+    });
+  }
+  window.__ws387 = {
+    TICKER_COST, TICKER_COST_ORIGINAL, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
+    TICKER_SPEED_PX_S, TICKER_GAP, TICKER_FONT, TICKER_PALETTE, TICKER_PREV_SLOTS, TICKER_AD_MAX, tickerPalette, tickerMeasureWidth, tickerEstimateWidth, tickerPassDurForWidth, tickerItemAtOffset, tickerRefreshCurW,
+    TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
+    tickerComma, tickerKindLabel, tickerShoutText, tickerInquiryText, tickerPromoText, tickerMarketText, isSafeAdUrl,
+    TICKER_PROMO_KO, TICKER_PROMO_EN,
+    CHAR_TAG_KO, CHAR_TAG_EN, charTagFromCid, charTagFromSkinKey, skinCharTag,
+    tickerNormalizeShouts, tickerCountActiveShouts, tickerNormalizeListings, tickerNormalizeAds, tickerNormalizeAdSlots,
+    tickerSafeAdKey, tickerSafeAdImage, tickerAdEmptyHtml, tickerAdFilledHtml, renderTickerAdGrid, trackAdClick,
+    tickerFisherYates, tickerBuildAdSlots, tickerShuffleAdSlots,
+    tickerPickCheapestMarket, buildTickerQueue, drawTickerCanvas,
+    tickerSanitizeInput, tickerKstDate, buildTickerAuditEntry, postTickerShoutAudit, submitTickerShout, submitTickerShoutWithTicket, updateTickerShoutTicketUI,
+    tickerAdvance, tickerTick, tickerCurrentItem, renderTickerDom, applyTickerQueue, rebuildTickerQueue,
+    openTickerPostModal, closeTickerPostModal, updateTickerStaticTexts, applyTickerLang, updateTickerSlotsUI,
+    syncTickerShouts, syncTickerMarket, syncTickerAds,
+    getState: () => ({ queue: _tickerQueue.map(q => ({ kind: q.kind, text: q.text, url: q.url || "", tieCount: q.tieCount || 0 })), idx: _tickerIdx, progress: _tickerProgress, elapsed: _tickerElapsed, passDur: _tickerPassDur, curW: _tickerCurW, tieIdx: _marketTieIdx, activeCount: _tickerActiveCount, shouts: _tickerShouts.slice(), listings: _tickerListings.slice(), ads: _tickerAds.slice(), adSlots: _tickerAdSlots.slice(), adGridOrder: _tickerAdGridOrder.map(a => a ? a.key : null) }),
+    setTieIdx: (n) => { _marketTieIdx = Math.max(0, Math.floor(Number(n) || 0)); },
+    setShoutsForTest: (arr) => { _tickerShouts = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
+    setListingsForTest: (arr) => { _tickerListings = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
+    setAdsForTest: (arr) => { _tickerAds = Array.isArray(arr) ? arr.slice() : []; _tickerAdSlots = tickerNormalizeAdSlots(arr); _tickerAdGridOrder = tickerBuildAdSlots(); renderTickerAdGrid(); rebuildTickerQueue({ nowMs: Date.now() }); },
+  };
+  rebuildTickerQueue({ nowMs: Date.now() });
+  renderTickerAdGrid();
+  setInterval(() => { syncTickerShouts(); }, TICKER_POLL_SHOUTS_MS);
+  setInterval(() => { syncTickerMarket(); }, TICKER_POLL_MARKET_MS);
+  setInterval(() => { syncTickerAds(); }, TICKER_POLL_ADS_MS);
+  syncTickerShouts();
+  syncTickerMarket();
+  syncTickerAds();
+  /* v387-ticker:end */
+
+  document.getElementById("openFbBtn")?.addEventListener("click", () => {
+    const scr = document.getElementById("fbScreen");
+    if (scr) { scr.style.display = "flex"; loadFbBoard(); }
+  });
+  const syncFbSortBtns = () => {
+    const b = document.getElementById("fbSortBest"), n = document.getElementById("fbSortNew");
+    if (b) { b.style.borderColor = fbSortMode === "best" ? "#38bdf8" : "#334155"; b.style.background = fbSortMode === "best" ? "#0369a1" : "#1e293b"; b.style.color = fbSortMode === "best" ? "#fff" : "#cbd5e1"; }
+    if (n) { n.style.borderColor = fbSortMode === "new" ? "#38bdf8" : "#334155"; n.style.background = fbSortMode === "new" ? "#0369a1" : "#1e293b"; n.style.color = fbSortMode === "new" ? "#fff" : "#cbd5e1"; }
+  };
+  document.getElementById("fbSortBest")?.addEventListener("click", () => { fbSortMode = "best"; syncFbSortBtns(); loadFbBoard(); });
+  document.getElementById("fbSortNew")?.addEventListener("click", () => { fbSortMode = "new"; syncFbSortBtns(); loadFbBoard(); });
+  document.getElementById("closeFbBtn")?.addEventListener("click", () => {
+    const scr = document.getElementById("fbScreen");
+    if (scr) scr.style.display = "none";
+  });
+  document.getElementById("fbSubmitBtn")?.addEventListener("click", async () => {
+    const inp = document.getElementById("fbMsgInput");
+    const stEl = document.getElementById("fbState");
+    const msg = (inp?.value || "").trim();
+    if (msg.length < 2) { if (stEl) stEl.textContent = "2자 이상 입력해 주세요!"; return; }
+    const lastTs = Number(localStorage.getItem(FB_LAST_POST_KEY) || "0");
+    if (Date.now() - lastTs < 15000) {
+      if (stEl) stEl.textContent = "도배 방지로 15초 뒤에 다시 작성해 주세요!";
+      return;
+    }
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
+    try {
+      await fetch(`${FB_BOARD_BASE}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick, msg, up: 0, down: 0, ver: APP_VER, ts: Date.now() }),
+      });
+      localStorage.setItem(FB_LAST_POST_KEY, String(Date.now()));
+      if (inp) inp.value = "";
+      const rewardKey = "ws_fb_reward_v1";
+      if (!localStorage.getItem(rewardKey)) {
+        localStorage.setItem(rewardKey, "1");
+        if (typeof meta === "object" && meta) {
+          meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + 1000000;
+          if (typeof saveMetaLocal === "function") saveMetaLocal();
+          const tg = document.getElementById("titleGoldAmt");
+          if (tg) tg.textContent = meta.gold.toLocaleString();
+          const eg = document.getElementById("equipGoldAmt");
+          if (eg) eg.textContent = meta.gold.toLocaleString();
+          if (typeof pushCloudMeta === "function") pushCloudMeta();
+        }
+        if (stEl) stEl.textContent = "🎁 등록 완료! 첫 한줄평 보상 +1,000,000G 지급!";
+      } else {
+        if (stEl) stEl.textContent = "등록 완료!";
+      }
+      loadFbBoard();
+    } catch (e) {
+      if (stEl) stEl.textContent = "등록 실패 — 잠시 후 다시 시도해 주세요.";
+    }
+  });
+
+  document.getElementById("openPatchBtn")?.addEventListener("click", () => {
+    document.getElementById("patchScreen")?.classList.add("open");
+  });
+  document.getElementById("closePatchBtn")?.addEventListener("click", () => {
+    document.getElementById("patchScreen")?.classList.remove("open");
+  });
+
+  // === v388: 📓 제작일지 (Devlog) — Day 1 → Day 7 chronological, KO/EN ===
+  /* v388-devlog:start */
+  const DEVLOG_ENTRIES = [
+    {
+      date: "2026-12-24", day: 1, titleKo: "탄생", titleEn: "Birth",
+      bodyKo: "직접 정한 규칙으로 《마법사 서바이버》 첫 제작·배포 (8등급 턴 언데드 · 시작 선택창)",
+      bodyEn: "Designed and launched the first version of Wizard Survivor (8-tier turn-undead & starter screen).",
+    },
+    {
+      date: "2026-12-25", day: 2, titleKo: "온라인 게임화", titleEn: "Going Online",
+      bodyKo: "Firebase 글로벌 랭킹 · 닉네임+PIN 저장 · 10부위 장비 · 스킬트리 · 한줄평 · 전체채팅 구축. 인벤·디시 첫 홍보 & 외부 유저 유입 시작.",
+      bodyEn: "Built global rankings, PIN cloud saves, 10-slot gear, skill tree, feedback board, and global chat. Shared publicly and welcomed our first outside players.",
+    },
+    {
+      date: "2026-12-26", day: 3, titleKo: "꾸미기 & 첫 수익", titleEn: "Skins & First Revenue",
+      bodyKo: "외형 스킨 상점(18종) · 홍해의 십자가·거신 강림 · 주간 랭킹 자동 초기화 · 엽서 직소 퍼즐(18단계). 유튜브 쇼츠 업로드 · 카카오페이 100원 후원 첫 3명.",
+      bodyEn: "Launched the skin shop (18 skins), Red Sea Cross & Titan skills, weekly ranking resets, and 18-stage postcard jigsaw puzzle. Posted Shorts and received our first 3 candy supporters.",
+    },
+    {
+      date: "2026-12-27", day: 4, titleKo: "월드 확장", titleEn: "World Expansion",
+      bodyKo: "일반/랭크 모드 분리 · 랜덤 날씨 5종 · 고양이 임시보호소(20종+용품 10종) & 5단계 방 · 거래소 · 엽서 짝맞추기(츄르) · 한복·고양이 집사 스킨 · 공허의 가호.",
+      bodyEn: "Split Normal/Ranked modes and added 5 weather effects, Stray Cat Shelter (20 cats + 10 items, 5 room tiers), Marketplace, Card Flip (Churu), Hanbok & Cat Butler skins, and Blessing of the Void.",
+    },
+    {
+      date: "2026-12-28", day: 5, titleKo: "글로벌 & 전광판", titleEn: "Global & Ticker",
+      bodyKo: "피클 초대·크레딧 바 · KO/EN 토글 · 대기실 인원 표시 · 전용 전광판과 골드 외치기(교차 순환) · 2×2 광고 엽서와 첫 공식 입점(굿가이즈·참윤슬갈비). 시작 전 스펙 요약창·결과창 개편 및 해외 웹게임 사이트 등록.",
+      bodyEn: "Added Pickle invite & credit bar, KO/EN toggle, lobby counter, global ticker with interleaved gold shouts, and 2×2 sponsor postcards with our first two sponsors (Goodguys & Chamyunseul Galbi). Added pre-run spec summary, improved result screen layout, and submitted to English browser-game sites.",
+    },
+    {
+      date: "2026-12-28", day: 6, titleKo: "제로백측정 출시", titleEn: "Zero-Back Launch",
+      bodyKo: "고양이동산에 이어 올림픽 경기장 도트 캣휠 미니게임 《제로백측정》을 하루 만에 완성해서 출시. 7세그먼트 빨간 LED 숫자가 실시간으로 올라가게 다듬고, 고양이 24종 달리기 도트를 새로 뽑아 넣음.",
+      bodyEn: "Followed Cat Hill with Zero-Back, an Olympic-stadium pixel cat-wheel minigame, finished and shipped in a day. Polished the red 7-segment LED so the speed rolls up in real time, and drew 24 new running-cat sprites.",
+    },
+    {
+      date: "2026-12-29", day: 7, titleKo: "정식 도메인 오픈", titleEn: "Our Own Domain",
+      bodyKo: "5일째~7일째. 대문이랑 메인 로비를 통째로 갈아엎고, 마침내 우리 도메인 wizard-survivor.com도 샀다. 채팅·랭킹·집사 모드 정리, 제로백·음악·효과음·날씨까지 다듬은 며칠. 함께 겨루는 1:1 파이브 다이스 대전과 고양이 주사위까지 열었다. 우편함과 대기방 현황도 다듬어 플레이 흐름을 한결 편하게 정리했다.",
+      bodyEn: "Days 5–7. Tore down and rebuilt the title and main lobby, and finally got our own domain, wizard-survivor.com. Polished live chat, rankings, Butler mode, Zero-Back, music, sound, and weather too. Opened 1v1 Five Dice matches and Cat Dice, plus a unified mailbox and live queue view to make playing together smoother.",
+    },
+  ];
+  const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
+  const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const DEVLOG_ACCENTS = [
+    { border: "rgba(250,204,21,0.72)", bg: "rgba(28,20,10,0.95)", title: "#fef08a" },
+    { border: "rgba(56,189,248,0.6)", bg: "rgba(10,24,38,0.95)", title: "#7dd3fc" },
+    { border: "rgba(244,114,182,0.55)", bg: "rgba(30,14,28,0.95)", title: "#f9a8d4" },
+    { border: "rgba(52,211,153,0.6)", bg: "rgba(10,26,24,0.95)", title: "#6ee7b7" },
+    { border: "rgba(226,185,111,0.7)", bg: "rgba(24,20,12,0.95)", title: "#fde68a" },
+  ];
+  function _devlogLang(lang) {
+    if (lang === "en" || lang === "ko") return lang;
+    try { return (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ko"; } catch (e) { return "ko"; }
+  }
+  function _devlogEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+  function _devlogSetTxt(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+  function devlogDow(dateStr, lang) {
+    const p = String(dateStr || "").split("-").map(Number);
+    const d = new Date(Date.UTC(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1));
+    const i = d.getUTCDay();
+    return (_devlogLang(lang) === "en" ? DEVLOG_DOW_EN : DEVLOG_DOW_KO)[i] || "";
+  }
+  function devlogHeader(entry, lang) {
+    const lg = _devlogLang(lang);
+    const e = entry || {};
+    const dow = devlogDow(e.date, lg);
+    const title = lg === "en" ? e.titleEn : e.titleKo;
+    return `${e.date} (${dow}) · Day ${e.day} — ${title}`;
+  }
+  function buildDevlogHtml(lang) {
+    const lg = _devlogLang(lang);
+    const order = DEVLOG_ENTRIES.slice().sort((a, b) => (a.day - b.day)); // chronological: Day 1 at top -> Day 6 at bottom
+    return order.map((e, i) => {
+      const acc = DEVLOG_ACCENTS[i % DEVLOG_ACCENTS.length];
+      const body = lg === "en" ? e.bodyEn : e.bodyKo;
+      return `<div class="devlog-entry" data-day="${e.day}" style="padding:8px 10px;border-radius:9px;border:1px solid ${acc.border};background:${acc.bg};">`
+        + `<div style="display:flex;justify-content:space-between;gap:6px;font-weight:900;color:${acc.title};margin-bottom:4px;"><span>${_devlogEsc(devlogHeader(e, lg))}</span></div>`
+        + `<div style="color:#e2e8f0;line-height:1.45;">${_devlogEsc(body)}</div>`
+        + `</div>`;
+    }).join("");
+  }
+  function renderDevlog() {
+    const lg = _devlogLang();
+    const list = document.getElementById("devlogList");
+    if (list) list.innerHTML = buildDevlogHtml(lg);
+    _devlogSetTxt("devlogTitle", T("📓 제작일지", "📓 Devlog"));
+    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 7", "Notes from the developer · Day 1 → Day 7"));
+    const btn = document.getElementById("openDevlogBtn");
+    if (btn && btn.setAttribute) btn.setAttribute("aria-label", T("제작일지 열기", "Open devlog"));
+  }
+  function openDevlog() {
+    renderDevlog();
+    const scr = document.getElementById("devlogScreen");
+    if (scr && scr.classList) scr.classList.add("open");
+  }
+  function closeDevlog() {
+    const scr = document.getElementById("devlogScreen");
+    if (scr && scr.classList) scr.classList.remove("open");
+  }
+  function applyDevlogLang() {
+    _devlogSetTxt("openDevlogBtn", T("제작일지", "Dev Log"));
+    renderDevlog();
+  }
+  document.getElementById("openDevlogBtn")?.addEventListener("click", () => { openDevlog(); });
+  document.getElementById("closeDevlogBtn")?.addEventListener("click", () => { closeDevlog(); });
+  document.getElementById("devlogScreen")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("devlogScreen")) closeDevlog(); });
+  window.__ws388 = {
+    DEVLOG_ENTRIES, DEVLOG_DOW_KO, DEVLOG_DOW_EN, DEVLOG_ACCENTS,
+    devlogDow, devlogHeader, buildDevlogHtml, renderDevlog, openDevlog, closeDevlog, applyDevlogLang,
+  };
+  /* v388-devlog:end */
+  /* v391-prerun:start */
+  // === v391: ⚔️ 게임 시작 전 스펙 요약 모달 (v429: 일반·랭크·자녀 3모드 공용 · 다시 시작은 그대로 통과) ===
+  const PRERUN_SLOT_EN = { staff: "Staff", book: "Spellbook", helm: "Helm", armor: "Armor", gloves: "Gloves", boots: "Boots", gaiters: "Gaiters", ring: "Ring", earring: "Earring", necklace: "Necklace" };
+  const PRERUN_STAT_EN = { "턴 성공률": "Turn Chance", "체인 턴": "Chain Turn", "최대 체력": "Max HP", "피해 무시": "Damage Block", "시전 속도": "Cast Speed", "이동 속도": "Move Speed", "회피율": "Evade", "경험치": "EXP Gain", "골드 획득": "Gold Gain", "쿨타임 감소": "Cooldown Reduction" };
+  function _prerunEsc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function preRunEquipModel() {
+    const slots = (typeof EQUIP_SLOTS !== "undefined" && Array.isArray(EQUIP_SLOTS)) ? EQUIP_SLOTS : [];
+    const rarityMap = {};
+    const stats = [];
+    let equipped = 0;
+    slots.forEach(sl => {
+      const tier = (typeof eqTier === "function") ? eqTier(sl.id) : -1;
+      if (tier < 0) return;
+      equipped++;
+      const t = Math.max(0, Math.min(7, Math.floor(tier)));
+      rarityMap[t] = (rarityMap[t] || 0) + 1;
+      const val = (typeof eqVal === "function") ? eqVal(sl.id) : 0;
+      stats.push({
+        slotId: sl.id,
+        slotName: LANG === "en" ? (PRERUN_SLOT_EN[sl.id] || sl.id) : sl.name,
+        statLabel: LANG === "en" ? (PRERUN_STAT_EN[sl.statLabel] || sl.statLabel) : sl.statLabel,
+        value: val,
+        unit: sl.unit || "",
+        tier: t,
+        color: (typeof TU_TIERS !== "undefined" && TU_TIERS[t] && TU_TIERS[t].color) || "#f8fafc",
+      });
+    });
+    const rarity = Object.keys(rarityMap).map(Number).sort((a, b) => b - a).map(t => ({
+      tier: t,
+      name: (typeof tuTierDisp === "function") ? tuTierDisp(t) : String(t),
+      color: (typeof TU_TIERS !== "undefined" && TU_TIERS[t] && TU_TIERS[t].color) || "#f8fafc",
+      count: rarityMap[t],
+    }));
+    return { equipped, totalSlots: slots.length || 10, rarity, stats };
+  }
+  const PRERUN_TREE_DEFS = [
+    { id: "tu_acc", col: "#c084fc", ko: lv => `턴 성공률 +${lv * 2}%`, en: lv => `Turn Chance +${lv * 2}%` },
+    { id: "tu_spd", col: "#c084fc", ko: lv => `시전 속도 +${lv * 3}%`, en: lv => `Cast Speed +${lv * 3}%` },
+    { id: "tu_chain", col: "#c084fc", ko: lv => `체인 턴 확률 +${lv}%`, en: lv => `Chain Turn +${lv}%` },
+    { id: "ks_magic", col: "#fde047", ko: () => `★ 대마법사의 반향 · 체인 턴 확률 +10%`, en: () => `★ Archmage's Echo · Chain Turn +10%` },
+    { id: "sv_hp", col: "#4ade80", ko: lv => `최대 체력 +${lv}`, en: lv => `Max HP +${lv}` },
+    { id: "sv_evade", col: "#4ade80", ko: lv => `회피율 +${lv * 2}%`, en: lv => `Evade +${lv * 2}%` },
+    { id: "sv_block", col: "#4ade80", ko: lv => `피해 무시 +${lv * 2}%`, en: lv => `Damage Block +${lv * 2}%` },
+    { id: "ks_revive", col: "#fde047", ko: () => `★ 불사조의 가호 · 1회 부활`, en: () => `★ Phoenix's Blessing · Revive once` },
+    { id: "wl_gold", col: "#facc15", ko: lv => `골드 획득 +${lv * 10}%`, en: lv => `Gold Gain +${lv * 10}%` },
+    { id: "wl_exp", col: "#facc15", ko: lv => `경험치 획득 +${lv * 6}%`, en: lv => `EXP Gain +${lv * 6}%` },
+    { id: "wl_move", col: "#facc15", ko: lv => `이동 속도 +${lv * 3}%`, en: lv => `Move Speed +${lv * 3}%` },
+    { id: "ks_frag", col: "#fde047", ko: () => `★ 황금의 축복 · 시작 조각 +1,000개`, en: () => `★ Golden Blessing · Start Frags +1,000` },
+  ];
+  function preRunTreeModel() {
+    let points = 0, activeNodes = 0;
+    try {
+      Object.keys(meta.nodes || {}).forEach(k => {
+        const v = Math.max(0, Math.floor(Number(meta.nodes[k]) || 0));
+        if (v > 0) { points += v; activeNodes++; }
+      });
+    } catch (e) {}
+    const effects = [];
+    PRERUN_TREE_DEFS.forEach(def => {
+      const lv = (typeof pmLv === "function") ? Math.max(0, Math.floor(Number(pmLv(def.id)) || 0)) : 0;
+      if (lv > 0) effects.push({ id: def.id, lv, col: def.col, text: (LANG === "en" ? def.en(lv) : def.ko(lv)) });
+    });
+    return { points, activeNodes, effects };
+  }
+  function preRunBlessModel() {
+    const fmt1 = v => v.toFixed(1).replace(/\.0$/, "");
+    const rows = [
+      { key: "destroy", lv: (typeof blessLv === "function") ? blessLv() : 0, col: "#7dd3fc",
+        name: LANG === "en" ? "Blessing of Destruction" : "파괴의 가호",
+        eff: lv => LANG === "en" ? `Boss damage ×${(1 + lv * 0.1).toFixed(1)}` : `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+      { key: "judgment", lv: (typeof blessJLv === "function") ? blessJLv() : 0, col: "#c084fc",
+        name: LANG === "en" ? "Blessing of Judgment" : "심판의 가호",
+        eff: lv => LANG === "en" ? `Turn chance +${lv}% · Chain turn +${fmt1(lv * 0.5)}%` : `턴 성공률 +${lv}% · 체인 턴 +${fmt1(lv * 0.5)}%` },
+      { key: "illusion", lv: (typeof blessILv === "function") ? blessILv() : 0, col: "#4ade80",
+        name: LANG === "en" ? "Blessing of Illusion" : "환영의 가호",
+        eff: lv => LANG === "en" ? `Evade +${lv}% · Damage taken -${lv}% (cap applies)` : `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+      { key: "void", lv: (typeof blessVLv === "function") ? blessVLv() : 0, col: "#d8b4fe",
+        name: LANG === "en" ? "Blessing of the Void" : "공허의 가호",
+        eff: lv => LANG === "en" ? `Black hole size +${fmt1(lv * 1.5)}%` : `블랙홀 크기 +${fmt1(lv * 1.5)}%` },
+      { key: "cat", lv: (typeof blessCLv === "function") ? blessCLv() : 0, col: "#f9a8d4",
+        name: LANG === "en" ? "Blessing of the Cat" : "고양이의 가호",
+        eff: lv => LANG === "en" ? `Stray Cat & Rare Item spawn +${lv * 10}%` : `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    ];
+    return { rows, totalLv: rows.reduce((a, r) => a + r.lv, 0) };
+  }
+  function preRunSkinModel() {
+    const owned = (typeof uniquePaidSkinCount === "function") ? uniquePaidSkinCount() : 0;
+    const total = (typeof totalPaidSkinCount === "function") ? totalPaidSkinCount() : 0;
+    const cdrPct = (typeof skinCdr === "function") ? Math.max(0, (1 - skinCdr()) * 100) : owned * 0.1;
+    return { owned, total, cdrPct };
+  }
+  function preRunCatModel() {
+    const cats = (typeof uniqueCatCount === "function") ? uniqueCatCount() : 0;
+    const items = (typeof uniqueCatItemCount === "function") ? uniqueCatItemCount() : 0;
+    const roomLv = (typeof getShelterLv === "function") ? getShelterLv() : 1;
+    const roomName = (typeof shelterRoomName === "function") ? shelterRoomName(roomLv) : "";
+    const regen = (typeof catRegenBonus === "function") ? catRegenBonus() : (cats * 0.005 + items * 0.01); // v430: 실제 고양이 컬렉션 효과(초당 체력 회복)
+    return { cats, catTotal: 24, items, itemTotal: 10, roomLv, roomName, regen };
+  }
+  function preRunSpecModel() {
+    return { equip: preRunEquipModel(), tree: preRunTreeModel(), bless: preRunBlessModel(), skin: preRunSkinModel(), cat: preRunCatModel() };
+  }
+  function _prerunSec(iconTitle, right, bodyHtml, border) {
+    return `<div class="prs-sec" style="padding:8px 10px;border-radius:9px;border:1px solid ${border};background:rgba(19,27,44,0.92);text-align:left;">` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">` +
+        `<span style="font-size:12px;font-weight:900;color:#fde68a;">${iconTitle}</span>` +
+        `<span style="font-size:10px;font-weight:900;color:#cbd5e1;white-space:nowrap;">${right}</span>` +
+      `</div>` +
+      `<div style="display:flex;flex-direction:column;gap:3px;">${bodyHtml}</div>` +
+    `</div>`;
+  }
+  function buildPreRunSpecHtml(m) {
+    const dim = "#94a3b8";
+    // 1) 장비
+    const eq = m.equip;
+    let eqBody = "";
+    if (eq.equipped <= 0) {
+      eqBody += `<div style="font-size:10.5px;color:${dim};font-weight:800;">${T("착용 중인 장비 없음", "No gear equipped")}</div>`;
+    } else {
+      eqBody += `<div style="display:flex;flex-wrap:wrap;gap:4px;">` + eq.rarity.map(r => `<span class="prs-chip" style="border-color:${r.color};color:${r.color};">${_prerunEsc(r.name)} ${r.count}</span>`).join("") + `</div>`;
+      eq.stats.forEach(st => {
+        const vTxt = `${st.value > 0 ? "+" : ""}${st.value}${st.unit}`;
+        eqBody += `<div style="display:flex;justify-content:space-between;gap:6px;font-size:10.5px;line-height:1.45;color:#e2e8f0;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:${st.color};font-weight:900;">${_prerunEsc(st.slotName)}</span> · ${_prerunEsc(st.statLabel)}</span><b style="color:#7dd3fc;white-space:nowrap;">${vTxt}</b></div>`;
+      });
+    }
+    const eqSec = _prerunSec(T("🎒 장비", "🎒 Equipment"), `${eq.equipped}/${eq.totalSlots}`, eqBody, "rgba(226,185,111,0.5)");
+
+    // 2) 스킬트리
+    const tr = m.tree;
+    const trBody = tr.effects.length
+      ? tr.effects.map(e => `<div style="font-size:10.5px;line-height:1.45;font-weight:800;color:${e.col};">${_prerunEsc(e.text)}</div>`).join("")
+      : `<div style="font-size:10.5px;color:${dim};font-weight:800;">${T("적용 중인 스킬트리 효과 없음", "No skill tree effects active")}</div>`;
+    const trSec = _prerunSec(T("🌳 스킬트리", "🌳 Skill Tree"), `${T("포인트", "Points")} ${tr.points} · ${T("효과", "Effects")} ${tr.effects.length}`, trBody, "rgba(192,132,252,0.55)");
+
+    // 3) 가호 5종
+    const bl = m.bless;
+    const blBody = bl.rows.map(r => {
+      const lvTxt = `+${r.lv}${r.lv >= 10 ? " MAX" : ""}`;
+      const off = r.lv <= 0;
+      return `<div style="font-size:10.5px;line-height:1.45;">` +
+        `<span style="color:${off ? dim : r.col};font-weight:900;white-space:nowrap;">${_prerunEsc(r.name)} <span style="color:${off ? dim : "#fde047"};">${lvTxt}</span></span>` +
+        ` <span style="color:${off ? dim : "#e2e8f0"};font-weight:700;">${_prerunEsc(r.eff(r.lv))}</span></div>`;
+    }).join("");
+    const blSec = _prerunSec(T("🔮 가호 5종", "🔮 Blessings"), `${T("합계", "Total")} +${bl.totalLv}`, blBody, "rgba(226,185,111,0.5)");
+
+    // 4) 스킨 컬렉션
+    const sk = m.skin;
+    const cdrTxt = `${sk.cdrPct > 0 ? "-" : ""}${sk.cdrPct.toFixed(1)}%`;
+    const skBody = `<div style="font-size:10.5px;line-height:1.45;color:#e2e8f0;font-weight:800;">${T("유료 스킨 컬렉션", "Paid skin collection")} <b style="color:#f472b6;">${sk.owned}/${sk.total}</b> · ${T("쿨감", "Cooldown")} <b style="color:#7dd3fc;">${cdrTxt}</b> <span style="color:${dim};font-weight:700;">(${T("랭크 제외", "Except Ranked")})</span></div>`;
+    const skSec = _prerunSec(T("👗 스킨 컬렉션", "👗 Skin Collection"), `${sk.owned}/${sk.total}`, skBody, "rgba(244,114,182,0.5)");
+
+    // 5) 고양이 컬렉션
+    const ct = m.cat;
+    const ctBody = `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">` +
+      `<span class="prs-chip" style="border-color:rgba(253,186,116,0.7);color:#fed7aa;">${T("고양이", "Cats")} ${ct.cats}/${ct.catTotal}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(253,186,116,0.7);color:#fed7aa;">${T("용품", "Items")} ${ct.items}/${ct.itemTotal}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(148,163,184,0.55);color:#e2e8f0;">${T("방", "Room")} Lv.${ct.roomLv}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(52,211,153,0.6);color:#a7f3d0;">${T("체력 회복", "HP Regen")} +${Math.max(0, Number(ct.regen) || 0).toFixed(3)}/s</span>` +
+      `</div>`;
+    const ctSec = _prerunSec(T("🐱 고양이 컬렉션", "🐱 Cat Collection"), `${ct.cats + ct.items}/${ct.catTotal + ct.itemTotal}`, ctBody, "rgba(250,204,21,0.45)");
+
+    return eqSec + trSec + blSec + skSec + ctSec;
+  }
+  let preRunSpecMode = "normal"; // v429: 시작 전 스펙 안내 모드 — "normal" | "ranked" | "kids"
+  // v429: 랭크(공정 모드) 안내 — 메타 보너스(장비·스킬트리·가호·컬렉션)는 일절 표시하지 않고 '미적용'만 간결하게 보여 준다
+  function buildRankedPreRunSpecHtml() {
+    const dim = "#94a3b8";
+    const rows = [
+      [T("🎒 장비", "🎒 Equipment"), T("미적용", "Not applied")],
+      [T("🌳 스킬트리", "🌳 Skill Tree"), T("미적용", "Not applied")],
+      [T("🔮 가호 5종", "🔮 Blessings"), T("미적용", "Not applied")],
+      [T("👗 스킨 컬렉션", "👗 Skin Collection"), T("미적용", "Not applied")],
+      [T("🐱 고양이 컬렉션", "🐱 Cat Collection"), T("미적용", "Not applied")],
+    ];
+    const body = rows.map(([name, val]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;line-height:1.45;"><span style="color:#e2e8f0;font-weight:900;">${name}</span><span style="color:${dim};font-weight:900;">${val}</span></div>`).join("") +
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;line-height:1.45;padding-top:3px;border-top:1px solid rgba(251,191,36,0.28);"><span style="color:#fde68a;font-weight:900;">${T("⏩ 게임 속도", "⏩ Game Speed")}</span><span style="color:#fde68a;font-weight:900;">${T("1.5배속 고정", "Locked at 1.5×")}</span></div>` +
+      `<div style="margin-top:3px;font-size:10px;line-height:1.45;color:${dim};font-weight:700;">${T("보유 중인 장비·스킬트리·가호·컬렉션은 이번 판에 반영되지 않습니다. 모두 같은 조건에서 겨루는 공정 모드입니다.", "Your gear, skill tree, blessings and collections are not applied to this run. Fair Mode — everyone plays on equal terms.")}</div>`;
+    return _prerunSec(T("🏆 공정 모드", "🏆 Fair Mode"), T("적용 보너스 0", "0 bonuses applied"), body, "rgba(251,191,36,0.55)");
+  }
+  function _preRunSpecMeta(mode) {
+    if (mode === "ranked") {
+      return {
+        title: T("🏆 랭크 게임 시작 전 스펙", "🏆 Ranked Mode · Pre-Run Stats"),
+        sub: T("장비·스킬트리·가호·컬렉션 미적용 · 1.5배속 고정 (공정 모드)", "Fair Mode · Gear, skill tree, blessings and collections disabled · Locked at 1.5× speed"),
+        body: buildRankedPreRunSpecHtml(),
+      };
+    }
+    if (mode === "kids") {
+      return {
+        title: T("🐾 집사 모드 시작 전 스펙", "🐾 Butler Mode · Pre-Run Stats"),
+        sub: T("현재 장비·스킬트리·가호·컬렉션 적용 · 경험치 2배", "Gear, skill tree, blessings and collections apply · 2× EXP"),
+        body: buildPreRunSpecHtml(preRunSpecModel()),
+      };
+    }
+    return {
+      title: T("⚔️ 일반 게임 시작 전 스펙", "⚔️ Normal Mode · Pre-Run Stats"),
+      sub: T("현재 장비·스킬트리·가호·컬렉션이 이번 판에 적용됩니다", "Your gear, skill tree, blessings and collections apply to this run"),
+      body: buildPreRunSpecHtml(preRunSpecModel()),
+    };
+  }
+  function renderPreRunSpec() {
+    try {
+      const sp = _preRunSpecMeta(preRunSpecMode);
+      _setTxt("preRunSpecTitle", sp.title);
+      _setTxt("preRunSpecSub", sp.sub);
+      _setTxt("preRunStartBtn", T("게임 시작", "Start Game"));
+      _setTxt("preRunCancelBtn", T("취소", "Cancel"));
+      _setAriaLabel("closePreRunSpecBtn", T("닫기", "Close"));
+      const body = document.getElementById("preRunSpecBody");
+      if (body) body.innerHTML = sp.body;
+    } catch (e) {}
+  }
+  function openPreRunSpec(mode) {
+    preRunSpecMode = (mode === "ranked" || mode === "kids") ? mode : "normal"; // v429: 인자 없으면 기존처럼 일반
+    renderPreRunSpec();
+    const scr = document.getElementById("preRunSpecModal");
+    if (scr && scr.classList) scr.classList.add("open");
+  }
+  function closePreRunSpec() {
+    const scr = document.getElementById("preRunSpecModal");
+    if (scr && scr.classList) scr.classList.remove("open");
+  }
+  function cancelPreRunSpec() {
+    const _m = preRunSpecMode;
+    closePreRunSpec();
+    preRunSpecMode = "normal";
+    // v429: 자녀 모드는 startKidsGame에서 runMode="kids"를 미리 세팅하므로, 취소·X·배경 닫기 시 일반 상태로 원복
+    if (_m === "kids") { runMode = "normal"; rankedRulesActive = false; selectedChuru = null; selectedBoot = null; }
+  }
+  function confirmPreRunSpec() {
+    const _m = preRunSpecMode;
+    closePreRunSpec();
+    preRunSpecMode = "normal";
+    if (_m === "ranked") {
+      // v429: 기존 랭크 시작 핸들러와 100% 동일 (runMode="ranked" → startGame에서 rankedRulesActive=true · 1.5× 고정)
+      runMode = "ranked";
+      selectedChuru = null;
+      if (typeof startGameWithLoading === "function") startGameWithLoading();
+      return;
+    }
+    if (_m === "kids") {
+      // v429: 자녀 모드 — startKidsGame에서 세팅한 runMode="kids"·selectedChuru=null 그대로, BGM 언락 후 기존 츄르 선택 모달
+      try { if (typeof unlockKidsBgmGesture === "function") unlockKidsBgmGesture(); } catch (e) {}
+      if (typeof showChuruSelectModal === "function") showChuruSelectModal();
+      return;
+    }
+    runMode = "normal";
+    rankedRulesActive = false;
+    selectedChuru = null; // v405: 자녀 츄르 선택 초기화
+    if (typeof startGameWithLoading === "function") startGameWithLoading();
+  }
+  function applyPreRunSpecLang() {
+    renderPreRunSpec();
+  }
+  document.getElementById("closePreRunSpecBtn")?.addEventListener("click", () => { cancelPreRunSpec(); });
+  document.getElementById("preRunCancelBtn")?.addEventListener("click", () => { cancelPreRunSpec(); });
+  document.getElementById("preRunStartBtn")?.addEventListener("click", () => { confirmPreRunSpec(); });
+  document.getElementById("preRunSpecModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("preRunSpecModal")) cancelPreRunSpec(); });
+  window.__ws391 = {
+    preRunEquipModel, preRunTreeModel, preRunBlessModel, preRunSkinModel, preRunCatModel, preRunSpecModel,
+    buildPreRunSpecHtml, buildRankedPreRunSpecHtml, renderPreRunSpec, openPreRunSpec, closePreRunSpec, cancelPreRunSpec, confirmPreRunSpec, applyPreRunSpecLang,
+  };
+  /* v391-prerun:end */
+
+  const BLESS_DEFS = {
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=325", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `턴 성공률 +${lv}% · 체인 턴 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=325", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+  };
+  let selectedBlessKey = "destroy";
+  function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
+  function getBlessFail(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.floor(Number(meta[d.failKey]) || 0)); }
+  function renderBlessModal(msgHtml = "") {
+    const def = BLESS_DEFS[selectedBlessKey] || BLESS_DEFS.destroy;
+    const lvNow = getBlessLv(selectedBlessKey);
+    const flNow = getBlessFail(selectedBlessKey);
+    const isMax = lvNow >= 10;
+    const cost = isMax ? 0 : BLESS_COSTS[lvNow];
+    const ratePct = isMax ? 100 : Math.min(100, 10 + flNow);
+    const tierCls = lvNow >= 10 ? "bless-t4" : lvNow >= 7 ? "bless-t3" : lvNow >= 4 ? "bless-t2" : lvNow >= 1 ? "bless-t1" : "bless-t0";
+    Object.keys(BLESS_DEFS).forEach(k => {
+      const el = document.getElementById("bsLv_" + k);
+      const lvK = getBlessLv(k);
+      if (el) el.textContent = `+${lvK}${lvK >= 10 ? " MAX" : ""}`;
+    });
+    document.querySelectorAll(".bless-stone-btn").forEach(b => {
+      const active = b.dataset.bless === selectedBlessKey;
+      const bd = BLESS_DEFS[b.dataset.bless];
+      b.style.borderColor = active ? bd.border : "rgba(148,163,184,0.35)";
+      b.style.boxShadow = active ? `0 0 14px ${bd.border}88` : "none";
+      b.style.transform = active ? "scale(1.06)" : "scale(1)";
+    });
+    const imgEl = document.getElementById("blessDetailImg");
+    if (imgEl) imgEl.src = def.img;
+    const sw = document.getElementById("blessStageWrap");
+    if (sw) sw.className = `bless-stage ${tierCls}`;
+    const nt = document.getElementById("blessNameTxt");
+    if (nt) { nt.textContent = def.name; nt.style.color = def.col; }
+    const lt = document.getElementById("blessLvTxt");
+    if (lt) lt.textContent = `+${lvNow}${isMax ? " (MAX)" : ""}`;
+    const et = document.getElementById("blessEffTxt");
+    if (et) { et.textContent = def.eff(lvNow); et.style.color = def.col; }
+    const rr = document.getElementById("blessRateRow");
+    if (rr) rr.textContent = isMax ? "최대 강화 달성!" : `성공 확률 ${ratePct}% (기본 10% + 보정 +${flNow}%)`;
+    updateBlessGoldUI();
+    const bm = document.getElementById("blessMsg");
+    if (bm) bm.innerHTML = msgHtml;
+    const eb = document.getElementById("blessEnhBtn");
+    if (eb) {
+      if (isMax) {
+        eb.textContent = "MAX 강화 완료!";
+        eb.disabled = true;
+      } else {
+        eb.textContent = `${def.name} 강화 (${cost.toLocaleString()}G)`;
+        eb.disabled = (Number(meta.gold) || 0) < cost;
+      }
+    }
+  }
+  document.querySelectorAll(".bless-stone-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (blessBusy) return;
+      selectedBlessKey = btn.dataset.bless;
+      renderBlessModal("");
+    });
+  });
+  document.getElementById("openBlessBtn")?.addEventListener("click", () => {
+    renderBlessModal("");
+    document.getElementById("blessScreen")?.classList.add("open");
+  });
+  document.getElementById("closeBlessBtn")?.addEventListener("click", () => {
+    document.getElementById("blessScreen")?.classList.remove("open");
+  });
+  let blessBusy = false;
+  function playBlessTension() {
+    try {
+      ensureAudio();
+      const ctx = actx;
+      if (!ctx || !soundOn) return;
+      const t0 = ctx.currentTime;
+      const notes = [293.66, 329.63, 369.99, 440.0, 523.25, 659.25];
+      notes.forEach((f, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t0 + idx * 0.19);
+        g.gain.setValueAtTime(0.001, t0 + idx * 0.19);
+        g.gain.exponentialRampToValueAtTime(0.09 + idx * 0.015, t0 + idx * 0.19 + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + idx * 0.19 + 0.18);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0 + idx * 0.19); o.stop(t0 + idx * 0.19 + 0.2);
+      });
+    } catch (e) {}
+  }
+  document.getElementById("blessEnhBtn")?.addEventListener("click", () => {
+    if (blessBusy) return;
+    const key = selectedBlessKey;
+    const def = BLESS_DEFS[key] || BLESS_DEFS.destroy;
+    const lvNow = getBlessLv(key);
+    if (lvNow >= 10) return;
+    const cost = BLESS_COSTS[lvNow];
+    if ((Number(meta.gold) || 0) < cost) {
+      renderBlessModal(`<span style="color:#fca5a5;">골드가 부족해요!</span>`);
+      return;
+    }
+    blessBusy = true;
+    meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - cost);
+    saveMetaLocal();
+    const sw = document.getElementById("blessStageWrap");
+    const bm = document.getElementById("blessMsg");
+    const eb = document.getElementById("blessEnhBtn");
+    updateBlessGoldUI();
+    if (eb) { eb.disabled = true; eb.textContent = "강화 판정 중..."; }
+    if (bm) bm.innerHTML = `<span style="color:#fde68a;">✨ 기운이 모이는 중...</span>`;
+    if (sw) { sw.classList.remove("bless-win-pop", "bless-fail-pop"); sw.classList.add("bless-charging"); }
+    playBlessTension();
+    setTimeout(() => { if (bm && blessBusy) bm.innerHTML = `<span style="color:#fef08a;">🔥 두근두근...!!</span>`; }, 720);
+    setTimeout(() => {
+      if (sw) sw.classList.remove("bless-charging");
+      const rate = Math.min(1.0, 0.10 + getBlessFail(key) * 0.01);
+      if (Math.random() < rate) {
+        meta[def.lvKey] = lvNow + 1;
+        meta[def.failKey] = 0;
+        if (typeof sfx !== "undefined" && sfx.lvup) sfx.lvup();
+        saveMetaLocal();
+        pushMetaToCloud();
+        renderBlessModal(`<span style="color:#fef08a;font-size:13px;">🎉 ${def.name} +${meta[def.lvKey]} 성공!!</span>`);
+        if (sw) { void sw.offsetWidth; sw.classList.add("bless-win-pop"); }
+        triggerJuice(meta[def.lvKey] >= 10 ? "bigwin" : "success", sw || document.querySelector("#blessScreen .res-card"));
+      } else {
+        meta[def.failKey] = getBlessFail(key) + 1;
+        if (typeof sfx !== "undefined" && sfx.taliFail) sfx.taliFail();
+        saveMetaLocal();
+        pushMetaToCloud();
+        renderBlessModal(`<span style="color:#fca5a5;">💥 실패... 성공 보정 +${meta[def.failKey]}% 누적</span>`);
+        if (sw) { void sw.offsetWidth; sw.classList.add("bless-fail-pop"); }
+        triggerJuice("fail", sw || document.querySelector("#blessScreen .res-card"));
+      }
+      blessBusy = false;
+    }, 1350);
+  });
+
+  // =========================================================================
+  // === v343: 나의 고양이 임시보호소 · 거래소 · 컬렉션 랭킹 ===
+  // =========================================================================
+
+  // --- Cute synthesized cat sounds (soundOn respected) ---
+  function sfxCatMeow(pitch = 1, dur = 0.34) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx) return;
+    try {
+      const t = actx.currentTime;
+      const o = actx.createOscillator();
+      const o2 = actx.createOscillator();
+      const f = actx.createBiquadFilter();
+      const g = actx.createGain();
+      const f0 = 520 * pitch, f1 = 880 * pitch, f2 = 600 * pitch;
+      o.type = "triangle"; o2.type = "sine";
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.38);
+      o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      o2.frequency.setValueAtTime(f0 * 2, t);
+      o2.frequency.exponentialRampToValueAtTime(f1 * 2, t + dur * 0.38);
+      o2.frequency.exponentialRampToValueAtTime(f2 * 2, t + dur);
+      f.type = "bandpass"; f.frequency.setValueAtTime(1250 * pitch, t); f.Q.setValueAtTime(1.5, t);
+      g.gain.setValueAtTime(0.0008, t);
+      g.gain.linearRampToValueAtTime(0.10, t + 0.045);
+      g.gain.exponentialRampToValueAtTime(0.045, t + dur * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.03); o2.start(t); o2.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function sfxCatPurr(pitch = 1) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx) return;
+    // soft two-note purr chirp
+    darkTone(392 * pitch, 0.09, "sine", 0.04, 494 * pitch, 1800);
+    darkTone(587 * pitch, 0.17, "triangle", 0.036, 440 * pitch, 2200, 0.07);
+  }
+  function sfxCatSuccess() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx) return;
+    // cute rising 3-note chime (C6 -> E6 -> G6)
+    darkTone(1046.5, 0.12, "triangle", 0.05, null, 3600);
+    darkTone(1318.5, 0.13, "triangle", 0.05, null, 3800, 0.09);
+    darkTone(1568.0, 0.22, "sine", 0.055, null, 4200, 0.18);
+    sfxCatMeow(1.25, 0.24);
+  }
+  function sfxCatSoftFail() {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!actx) return;
+    darkTone(392, 0.16, "sine", 0.045, 294, 1200);
+    darkTone(294, 0.22, "sine", 0.035, 220, 900, 0.12);
+  }
+
+  // --- Dungeon stray cat & rare item state ---
+  let strayCat = null;
+  let rareItem = null;
+  const _catImgCache = {};
+  function _ensureCatImg(url) {
+    if (_catImgCache[url]) return _catImgCache[url];
+    const im = new Image();
+    im.src = url;
+    _catImgCache[url] = im;
+    return im;
+  }
+  function isCatSpawnAllowed() {
+    if (mode !== "play") return false;
+    if (isKidsModeActive()) return false; // v402: 자녀 모드에서는 길고양이·희귀 용품 드랍 없음
+    if (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_CHEST_MODE || TEST_DEVIL_MODE) return false;
+    return true;
+  }
+  function findStraySpawnSpot(minD = 260, maxD = 420) {
+    const probe = { x: 0, y: 0 };
+    for (let i = 0; i < 30; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = minD + Math.random() * (maxD - minD);
+      probe.x = player.x + Math.cos(ang) * dist;
+      probe.y = player.y + Math.sin(ang) * dist;
+      if (!resolveObstacles(probe, 18)) return { x: probe.x, y: probe.y };
+    }
+    probe.x = player.x + 300; probe.y = player.y;
+    resolveObstacles(probe, 18);
+    return { x: probe.x, y: probe.y };
+  }
+  function spawnStrayCat(forceId) {
+    if (strayCat) return null;
+    const id = forceId || (Math.floor(Math.random() * 24) + 1);
+    const p = findStraySpawnSpot(260, 420);
+    strayCat = { x: p.x, y: p.y, catId: id, bob: Math.random() * 6.28, bornAt: (typeof performance !== "undefined" ? performance.now() : Date.now()) };
+    _ensureCatImg(catSpriteUrl(id));
+    pops.push({ ring: true, x: p.x, y: p.y - 8, r: 10, maxR: 86, life: 0.95, maxLife: 0.95, color: "#f9a8d4" });
+    try { sfxCatMeow(1 + (id % 5) * 0.04); } catch (e) {}
+    try { showToast("🐈 어디선가 야옹~ 길고양이가 나타났어요!"); } catch (e) {}
+    return strayCat;
+  }
+  function spawnRareCatItem(forceId) {
+    if (rareItem) return null;
+    const id = forceId || (Math.floor(Math.random() * 10) + 1);
+    const p = findStraySpawnSpot(260, 420);
+    rareItem = { x: p.x, y: p.y, itemId: id, bob: Math.random() * 6.28, bornAt: (typeof performance !== "undefined" ? performance.now() : Date.now()) };
+    _ensureCatImg(catItemSpriteUrl(id));
+    pops.push({ ring: true, x: p.x, y: p.y - 8, r: 10, maxR: 90, life: 1.0, maxLife: 1.0, color: "#6ee7b7" });
+    try { sfxUiConfirm(); } catch (e) {}
+    try { showToast("✨ 반짝이는 고양이 용품이 나타났어요!"); } catch (e) {}
+    return rareItem;
+  }
+  let catRescueCatId = 0;
+  let catRescueBusy = false;
+  function _catRescueBtnHtml() {
+    const n = churuCount();
+    const dis = n <= 0;
+    return `<button id="catRescueChuruBtn" type="button" aria-disabled="${dis ? "true" : "false"}" style="flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #a5f3fc;background:linear-gradient(180deg,#0891b2,#155e75);color:#ecfeff;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;${dis ? "opacity:0.45;filter:saturate(0.55);" : ""}">${T(`🐟 츄르 주기 (100% 확정 · 보유 ${n}개)`, `🐟 Churu (100% · ${n} left)`)}</button><button id="catRescueFeedBtn" type="button" style="flex:1.3;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#d97706,#92400e);color:#fff7ed;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">${T("🍚 사료 주기 (무료)", "🍚 Feed (Free · 50%)")}</button><button id="catRescueSkipBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:10px 4px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">${T("지나치기", "Pass")}</button>`;
+  }
+  function openCatRescueModal() {
+    if (!strayCat) return;
+    catRescueCatId = strayCat.catId;
+    catRescueBusy = false;
+    mode = "pause";
+    joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+    const def = CAT_BY_ID[catRescueCatId] || CAT_LIST[0];
+    const owned = catCountOf("cat", catRescueCatId);
+    const img = document.getElementById("catRescueImg");
+    if (img) { img.src = catSpriteUrl(catRescueCatId); img.alt = def.name; }
+    const nm = document.getElementById("catRescueName"); if (nm) nm.textContent = def.name;
+    const ow = document.getElementById("catRescueOwn");
+    if (ow) {
+      ow.textContent = owned > 0 ? T(`보유 중 (×${owned})`, `Owned (×${owned})`) : T("신규! 처음 만난 냥이", "New! First time");
+      ow.style.color = owned > 0 ? "#93c5fd" : "#86efac";
+    }
+    const msg = document.getElementById("catRescueMsg");
+    if (msg) msg.textContent = T("사료를 주면 절반의 확률로 입주해요! 츄르는 100% 확정 구조! (무료)", "Feed has a 50% chance to rescue · Churu is 100% guaranteed! (Free)");
+    const gd = document.getElementById("catRescueGold");
+    if (gd) gd.textContent = T(`💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`, `💰 Gold: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`);
+    const btns = document.getElementById("catRescueBtns");
+    if (btns) {
+      btns.innerHTML = _catRescueBtnHtml();
+      document.getElementById("catRescueFeedBtn")?.addEventListener("click", catRescueFeed);
+      document.getElementById("catRescueChuruBtn")?.addEventListener("click", catRescueChuru);
+      document.getElementById("catRescueSkipBtn")?.addEventListener("click", catRescueSkip);
+    }
+    document.getElementById("catRescueScreen")?.classList.add("open");
+  }
+  function catRescueFeed() {
+    if (catRescueBusy) return;
+    // v350: 사료 주기 무료 (0G) — 골드 차감·부족 차단 없음 · 구조 확률 50% 유지
+    catRescueBusy = true;
+    const def = CAT_BY_ID[catRescueCatId] || CAT_LIST[0];
+    const ok = Math.random() < 0.5;
+    if (ok) addCatOwned("cat", catRescueCatId, 1);
+    saveMetaLocal();
+    pushMetaToCloud();
+    const gd = document.getElementById("catRescueGold");
+    if (gd) gd.textContent = T(`💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`, `💰 Gold: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`);
+    const msg = document.getElementById("catRescueMsg");
+    if (ok) {
+      const cnt = catCountOf("cat", catRescueCatId);
+      if (msg) msg.innerHTML = `${T(`<span style="color:#86efac;">🎉 구조 성공! 임시보호소에 입주했어요!</span>`, `<span style="color:#86efac;">🎉 Rescued! Moved into the shelter!</span>`)} <span style="color:#fde68a;font-size:10.5px;">(${escHtml(def.name)} ×${cnt})</span>`;
+      try { triggerJuice("bigwin", document.querySelector("#catRescueScreen .ov-card")); } catch (e) {}
+      try { sfxCatSuccess(); } catch (e) {}
+      texts.push({ x: player.x, y: player.y - 54, txt: `🐱 ${def.name} 구조 성공!`, color: "#f9a8d4", life: 1.6, maxLife: 1.6, size: 16 });
+    } else {
+      if (msg) msg.innerHTML = T(`<span style="color:#fca5a5;">냥이가 배불리 먹고 총총 도망갔어요...</span>`, `<span style="color:#fca5a5;">The cat ate and ran away...</span>`);
+      try { sfxCatSoftFail(); } catch (e) {}
+    }
+    const ow = document.getElementById("catRescueOwn");
+    if (ow) { const owned = catCountOf("cat", catRescueCatId); ow.textContent = owned > 0 ? T(`보유 중 (×${owned})`, `Owned (×${owned})`) : T("아직 미보유", "Not owned yet"); ow.style.color = owned > 0 ? "#93c5fd" : "#94a3b8"; }
+    const btns = document.getElementById("catRescueBtns");
+    if (btns) {
+      btns.innerHTML = `<button id="catRescueDoneBtn" type="button" style="width:100%;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#b45309,#78350f);color:#fef3c7;font-size:12.5px;font-weight:900;cursor:pointer;">${T("계속하기", "Continue")}</button>`;
+      document.getElementById("catRescueDoneBtn")?.addEventListener("click", catRescueSkip);
+    }
+    try { syncHUD(); } catch (e) {}
+  }
+  function catRescueSkip() {
+    catRescueBusy = false;
+    strayCat = null;
+    document.getElementById("catRescueScreen")?.classList.remove("open");
+    if (mode === "pause") mode = "play";
+    try { syncHUD(); } catch (e) {}
+  }
+  function collectRareCatItem(r) {
+    if (!r) return;
+    const id = r.itemId;
+    const def = CAT_ITEM_BY_ID[id] || CAT_ITEM_LIST[0];
+    addCatOwned("item", id, 1);
+    rareItem = null;
+    saveMetaLocal();
+    pushMetaToCloud();
+    texts.push({ x: player.x, y: player.y - 54, txt: `✨ ${def.name} 획득!`, color: "#6ee7b7", life: 1.6, maxLife: 1.6, size: 16 });
+    pops.push({ ring: true, x: player.x, y: player.y - 16, r: 12, maxR: 92, life: 0.6, maxLife: 0.6, color: "#6ee7b7" });
+    try { sfxCatSuccess(); } catch (e) {}
+    try { triggerJuice("bigwin"); } catch (e) {}
+    try { showToast(`✨ [${def.name}] 획득! 임시보호소에 배치됐어요!`); } catch (e) {}
+    try { syncHUD(); } catch (e) {}
+  }
+
+  // --- 나의 고양이 임시보호소 (Room) ---
+  const CAT_ROOM_SPOTS = {
+    1:  { left: 71, top: 55, w: 8.2 },   // 도자기 밥그릇 (back-right)
+    2:  { left: 81, top: 57, w: 9.6 },   // 정수기 물그릇 (back-right)
+    3:  { left: 49, top: 85, w: 8.4 },   // 털실 공 (center floor)
+    4:  { left: 74, top: 78, w: 12.0 },  // 깃털 낚싯대 (mid-right)
+    5:  { left: 13, top: 80, w: 13.5 },  // 택배 박스 집 (left-front)
+    6:  { left: 17, top: 53, w: 13.5 },  // 캣타워 (back-left)
+    7:  { left: 39, top: 70, w: 13.2 },  // 푹신한 방석 (sunlit center-left)
+    8:  { left: 88, top: 80, w: 13.5 },  // 화장실 모래상자 (far-right corner)
+    9:  { left: 61, top: 57, w: 10.0 },  // 캣닢 화분 (near window-right)
+    10: { left: 29, top: 68, w: 10.2 },  // 츄르 바구니 (mid-left)
+  };
+  // --- v350: 고양이방 5단계 업그레이드 · 방 자랑하기 · 다른 유저 방 구경 · 좋아요 ---
+  const SHELTER_ROOMS = [
+    { lv: 1, name: "구린 판자집",            cost: 0 },         // 기본 무료
+    { lv: 2, name: "소박한 단칸방",          cost: 1000000 },   // Lv.1 → Lv.2
+    { lv: 3, name: "아늑한 원목 방",         cost: 2000000 },   // Lv.2 → Lv.3
+    { lv: 4, name: "감성 통창 펜트하우스",   cost: 5000000 },   // Lv.3 → Lv.4
+    { lv: 5, name: "초호화 캣팰리스",        cost: 12000000 },  // Lv.4 → Lv.5 (총 20,000,000G · 외형 전용, 능력치 효과 없음)
+  ];
+  const SHELTER_ROOM_MAX_LV = 5;
+  function normShelterLv(v) {
+    const n = Math.floor(Number(v) || 1);
+    return Math.max(1, Math.min(SHELTER_ROOM_MAX_LV, n));
+  }
+  function getShelterLv() { return normShelterLv(meta && meta.shelterLv); }
+  function shelterRoomInfo(lv) { return SHELTER_ROOMS[normShelterLv(lv) - 1] || SHELTER_ROOMS[0]; }
+  function shelterRoomName(lv) { return shelterRoomInfo(lv).name; }
+  function shelterRoomUrl(lv) { return `./assets/ws/cats/room_lv${normShelterLv(lv)}.jpg?v=350`; }
+  function shelterUpgradeInfo(lv) {
+    lv = normShelterLv(lv);
+    if (lv >= SHELTER_ROOM_MAX_LV) return { maxed: true, cost: 0, nextLv: lv, nextName: shelterRoomName(lv) };
+    const nx = SHELTER_ROOMS[lv]; // index lv = 다음 레벨(lv+1) 항목
+    return { maxed: false, cost: nx.cost, nextLv: nx.lv, nextName: nx.name };
+  }
+  let _catRoomWalkers = [];
+  let _catRoomRaf = 0;
+  let _catRoomLastT = 0;
+  let _catRoomOpen = false;
+  let _shelterVisit = null; // null = 내 방 | { nick, key, lv, cats, catItems, likes, likedToday, likedDate }
+  let _shelterLikeBusy = false;
+  function isVisitLikedToday(visit) {
+    if (!visit || !visit.likedToday) return false;
+    return !visit.likedDate || visit.likedDate === kstDateKey(); // KST 날짜가 바뀌면 다시 좋아요 가능
+  }
+  function renderCatShelter() {
+    const visit = _shelterVisit;
+    const lv = visit ? normShelterLv(visit.lv) : getShelterLv();
+    const room = shelterRoomInfo(lv);
+    const countOf = (kind, id) => {
+      if (!visit) return catCountOf(kind, id);
+      const m = kind === "item" ? visit.catItems : visit.cats;
+      return Math.max(0, Math.floor(Number(m && m[id]) || 0));
+    };
+    const uniqueOf = (kind) => {
+      const max = kind === "item" ? 10 : 24;
+      let n = 0;
+      for (let i = 1; i <= max; i++) if (countOf(kind, i) > 0) n++;
+      return n;
+    };
+    const uc = uniqueOf("cat"), ui = uniqueOf("item");
+    // 방 배경 교체 (Lv.1~5)
+    const roomImg = document.getElementById("catShelterRoomImg");
+    if (roomImg) {
+      const src = shelterRoomUrl(lv);
+      if (roomImg.getAttribute("src") !== src) roomImg.setAttribute("src", src);
+      roomImg.alt = visit ? `${visit.nick}님의 고양이방` : "나의 고양이 임시보호소";
+    }
+    const ttlEl = document.getElementById("catShelterTitleTxt");
+    if (ttlEl) ttlEl.textContent = visit ? `🏠 ${visit.nick}님의 고양이방` : "🐱 나의 고양이 임시보호소";
+    const churuEl = document.getElementById("catShelterChuru");
+    if (churuEl) { churuEl.textContent = `🐟 츄르 ${churuCount()}`; churuEl.style.display = visit ? "none" : ""; }
+    const goldRow = document.getElementById("catShelterGoldRow");
+    if (goldRow) goldRow.style.display = visit ? "none" : "flex";
+    updateShelterGoldUI();
+    const badgeEl = document.getElementById("catShelterRoomBadge");
+    if (badgeEl) badgeEl.textContent = `🏠 Lv.${lv} ${room.name}`;
+    const buffEl = document.getElementById("catShelterBuff");
+    if (buffEl) {
+      buffEl.textContent = visit
+        ? `🐾 고양이 ${uc}/24 · 🧺 용품 ${ui}/10 · 구경 모드`
+        : `체력 회복 +${(uc * 0.005 + ui * 0.01).toFixed(3)}/초 (고양이 ${uc}/24 · 용품 ${ui}/10 · 랭크 제외)`;
+    }
+    // 모드별 버튼 표시/라벨 (방문 모드에서는 업그레이드·도감·거래소 숨김)
+    const ownRow1 = document.getElementById("shelterOwnRow1");
+    const ownRow2 = document.getElementById("shelterOwnRow2");
+    const visitRow = document.getElementById("shelterVisitRow");
+    const mktBtn = document.getElementById("shelterMarketBtn");
+    const upBtn = document.getElementById("shelterUpgradeBtn");
+    const likeBtn = document.getElementById("shelterLikeBtn");
+    const tipEl = document.getElementById("catShelterTip");
+    if (ownRow1) ownRow1.style.display = visit ? "none" : "flex";
+    if (ownRow2) ownRow2.style.display = visit ? "none" : "flex";
+    if (visitRow) visitRow.style.display = visit ? "flex" : "none";
+    if (mktBtn) mktBtn.style.display = visit ? "none" : "";
+    if (tipEl) tipEl.textContent = visit ? "구경 모드 · 고양이를 톡톡 눌러 마음을 전해 보세요" : "고양이를 톡톡 눌러 보세요 · 바닥의 용품을 누르면 엽서를 볼 수 있어요";
+    if (upBtn) {
+      const info = shelterUpgradeInfo(lv);
+      if (info.maxed) {
+        upBtn.textContent = "👑 최고 레벨 (Lv.5)";
+        upBtn.disabled = true;
+        upBtn.style.opacity = "0.88";
+        upBtn.style.cursor = "default";
+        upBtn.style.borderColor = "rgba(253,224,71,0.9)";
+        upBtn.style.background = "linear-gradient(180deg,#854d0e,#422006)";
+        upBtn.style.color = "#fef3c7";
+      } else {
+        upBtn.textContent = `⬆️ 업그레이드 (${info.cost.toLocaleString()}G)`;
+        upBtn.disabled = false;
+        upBtn.style.opacity = "1";
+        upBtn.style.cursor = "pointer";
+        upBtn.style.borderColor = "rgba(253,224,71,0.8)";
+        upBtn.style.background = "linear-gradient(180deg,#b45309,#78350f)";
+        upBtn.style.color = "#fff7ed";
+      }
+    }
+    if (likeBtn) {
+      if (visit) {
+        const likedNow = isVisitLikedToday(visit);
+        likeBtn.textContent = likedNow ? `❤️ 오늘 좋아요 완료 (${visit.likes})` : `❤️ 좋아요 (${visit.likes})`;
+        likeBtn.disabled = false;
+        likeBtn.style.opacity = likedNow ? "0.82" : "1";
+        likeBtn.style.cursor = likedNow ? "default" : "pointer";
+      }
+    }
+    const itemsEl = document.getElementById("catShelterItems");
+    const catsEl = document.getElementById("catShelterCats");
+    const hintEl = document.getElementById("catShelterHint");
+    if (!itemsEl || !catsEl) return;
+    itemsEl.innerHTML = CAT_ITEM_LIST.filter(it => countOf("item", it.id) > 0).map(it => {
+      const sp = CAT_ROOM_SPOTS[it.id] || { left: 50, top: 70, w: 10 };
+      // no CSS transform on wrappers (keeps mix-blend-mode:lighten blending with the room) — anchor bottom-center via left/top math
+      const itemLeft = (sp.left - sp.w / 2).toFixed(2);
+      const itemTop = (sp.top - sp.w * (16 / 9)).toFixed(2);
+      return `<button type="button" class="cs-item" data-room-item="${it.id}" title="${escHtml(it.name)}" aria-label="${escHtml(it.name)} 엽서 보기" style="left:${itemLeft}%;top:${itemTop}%;width:${sp.w}%;"><img src="${catItemSpriteUrl(it.id)}" alt="${escHtml(it.name)}" draggable="false" /></button>`;
+    }).join("");
+    catsEl.innerHTML = "";
+    _catRoomWalkers = [];
+    const ownedCats = CAT_LIST.filter(c => countOf("cat", c.id) > 0).slice(0, 24);
+    ownedCats.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cs-cat";
+      btn.setAttribute("data-room-cat", String(c.id));
+      btn.title = c.name;
+      btn.setAttribute("aria-label", c.name + " 쓰다듬기");
+      btn.innerHTML = `<span class="cs-cat-body"><span class="cs-cat-shadow"></span><img src="${catSpriteUrl(c.id)}" alt="${escHtml(c.name)}" draggable="false" /></span>`;
+      const startX = ownedCats.length === 1 ? 50 : 16 + (idx * (68 / Math.max(1, ownedCats.length - 1)));
+      const startY = 60 + ((idx * 37) % 24);
+      const st = {
+        el: btn, body: btn.firstElementChild, img: btn.querySelector("img"), id: c.id,
+        x: startX, y: startY, dir: (idx % 2 === 0) ? 1 : -1,
+        tx: startX, ty: startY, phase: Math.random() * 6.28,
+        speed: 4.6 + Math.random() * 2.4,
+        wait: 0.25 + Math.random() * 1.5, nap: false,
+      };
+      // feet point at (x%, y%) — box is 13.5% wide → 24% tall on a 16:9 stage; transforms live on the <img> itself
+      btn.style.left = (st.x - 6.75).toFixed(2) + "%";
+      btn.style.top = (st.y - 24).toFixed(2) + "%";
+      st.img.style.transform = `scaleX(${st.dir})`;
+      btn.addEventListener("click", (ev) => {
+        popCatHeart(btn, ev);
+        try { sfxCatPurr(1 + ((c.id * 13) % 7) * 0.035); } catch (e) {}
+      });
+      catsEl.appendChild(btn);
+      _catRoomWalkers.push(st);
+    });
+    if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
+    itemsEl.querySelectorAll("[data-room-item]").forEach(b => {
+      b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        openCatPostcard("item", Number(b.getAttribute("data-room-item")));
+      });
+    });
+  }
+  function catWalkerTick(now) {
+    if (!_catRoomOpen) { _catRoomRaf = 0; return; }
+    const dt = Math.min(0.05, Math.max(0.001, (now - _catRoomLastT) / 1000 || 0.016));
+    _catRoomLastT = now;
+    for (const w of _catRoomWalkers) {
+      const im = w.img;
+      if (w.wait > 0) {
+        w.wait -= dt;
+        if (w.nap) {
+          // cozy nap breathing (squish on the img itself — no wrapper transform!)
+          w.phase += dt * 3.0;
+          const br = 0.92 + 0.05 * Math.sin(w.phase);
+          im.style.transform = `scaleX(${w.dir}) scaleY(${br.toFixed(3)})`;
+        }
+        if (w.wait <= 0) {
+          w.nap = false;
+          w.tx = 14 + Math.random() * 72;
+          w.ty = 55 + Math.random() * 31;
+        }
+        continue;
+      }
+      const dx = w.tx - w.x, dy = w.ty - w.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 1.4) {
+        im.style.transform = `scaleX(${w.dir})`;
+        const r = Math.random();
+        w.wait = 0.7 + Math.random() * 2.2;
+        if (r < 0.32) { w.nap = true; w.wait = 1.8 + Math.random() * 2.2; }
+        continue;
+      }
+      const vx = dx / dist, vy = dy / dist;
+      w.x += vx * w.speed * dt;
+      w.y += vy * w.speed * 0.62 * dt;
+      w.x = Math.max(12, Math.min(88, w.x));
+      w.y = Math.max(52, Math.min(88, w.y));
+      if (Math.abs(vx) > 0.12) w.dir = vx >= 0 ? 1 : -1;
+      w.phase += dt * 9.5;
+      const hop = Math.abs(Math.sin(w.phase)) * 3.2;
+      const rot = Math.sin(w.phase) * 4;
+      w.el.style.left = (w.x - 6.75).toFixed(2) + "%";
+      w.el.style.top = (w.y - 24).toFixed(2) + "%";
+      im.style.transform = `scaleX(${w.dir}) rotate(${rot.toFixed(2)}deg) translateY(${(-hop).toFixed(2)}px)`;
+    }
+    _catRoomRaf = requestAnimationFrame(catWalkerTick);
+  }
+  function popCatHeart(catEl, ev) {
+    const layer = document.getElementById("catShelterCats");
+    if (!layer) return;
+    const lr = layer.getBoundingClientRect();
+    const br = catEl.getBoundingClientRect();
+    const cx = ((ev && ev.clientX) ? ev.clientX : br.left + br.width / 2) - lr.left;
+    const cy = ((ev && ev.clientY) ? ev.clientY : br.top + br.height / 2) - lr.top;
+    const sp = document.createElement("span");
+    sp.className = "cs-heart";
+    sp.textContent = "♥";
+    sp.style.left = cx.toFixed(1) + "px";
+    sp.style.top = (cy - 10).toFixed(1) + "px";
+    layer.appendChild(sp);
+    setTimeout(() => { try { sp.remove(); } catch (e) {} }, 1000);
+  }
+  function popLikeHeart(btnEl) {
+    if (!btnEl || !document.body) return;
+    const br = btnEl.getBoundingClientRect();
+    const sp = document.createElement("span");
+    sp.className = "cs-heart";
+    sp.textContent = "♥";
+    sp.style.position = "fixed";
+    sp.style.left = (br.left + br.width / 2).toFixed(1) + "px";
+    sp.style.top = (br.top + br.height / 2 - 8).toFixed(1) + "px";
+    sp.style.fontSize = "20px";
+    sp.style.zIndex = "9999";
+    document.body.appendChild(sp);
+    setTimeout(() => { try { sp.remove(); } catch (e) {} }, 1000);
+  }
+  function openCatPostcard(kind, id) {
+    const scr = document.getElementById("postcardScreen");
+    const ttl = document.getElementById("postcardTitle");
+    const img = document.getElementById("postcardImg");
+    const def = kind === "item" ? CAT_ITEM_BY_ID[id] : CAT_BY_ID[id];
+    if (!def) return;
+    if (ttl) ttl.textContent = kind === "item" ? `🖼️ 용품 엽서 · ${def.name}` : `🖼️ 고양이 엽서 · ${def.name}`;
+    if (img) { img.src = kind === "item" ? catItemPostcardUrl(id) : catPostcardUrl(id); img.alt = def.name + " 수채화 엽서"; }
+    if (scr) scr.classList.add("open");
+  }
+  function openCatShelter() {
+    _shelterVisit = null;
+    renderCatShelter();
+    document.getElementById("catShelterScreen")?.classList.add("open");
+    _catRoomOpen = true;
+    _catRoomLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    if (_catRoomRaf) cancelAnimationFrame(_catRoomRaf);
+    _catRoomRaf = requestAnimationFrame(catWalkerTick);
+    try { refreshMarketPayouts(); } catch (e) {}
+  }
+  function closeCatShelter() {
+    document.getElementById("catShelterScreen")?.classList.remove("open");
+    _catRoomOpen = false;
+    _shelterVisit = null;
+    if (_catRoomRaf) { cancelAnimationFrame(_catRoomRaf); _catRoomRaf = 0; }
+  }
+
+  // --- v350: 고양이방 업그레이드 (골드 차감 · 로컬/클라우드 저장 · 배경 즉시 교체) ---
+  async function shelterUpgrade() {
+    if (_shelterVisit) return false; // 방문 모드에서는 업그레이드 불가
+    const lv = getShelterLv();
+    const info = shelterUpgradeInfo(lv);
+    if (info.maxed) { showToast("👑 이미 최고 레벨(Lv.5) 고양이방이에요!"); return false; }
+    const cost = info.cost;
+    const gold = Math.floor(Number(meta.gold) || 0);
+    if (gold < cost) { showToast(`골드가 부족해요! (필요: ${cost.toLocaleString()}G)`); return false; }
+    meta.gold = gold - cost;
+    meta.shelterLv = info.nextLv;
+    saveMetaLocal();
+    pushMetaToCloud();
+    updateShelterGoldUI();
+    renderCatShelter();
+    try { triggerJuice("bigwin", document.getElementById("shelterUpgradeBtn")); } catch (e) {}
+    try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+    showToast(`🏠 고양이방 업그레이드! Lv.${info.nextLv} ${info.nextName}`);
+    return true;
+  }
+
+  // --- v350: 다른 유저 방 구경 + 하루 1회 좋아요 (KST) ---
+  const FB_SHELTER_LIKES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/shelter_likes";
+  async function fetchShelterLikes(targetKey) {
+    try {
+      const res = await fetch(`${FB_SHELTER_LIKES_BASE}/${targetKey}/count.json`, { cache: "no-store" });
+      if (!res.ok) return 0;
+      const v = await res.json();
+      return Math.max(0, Math.floor(Number(v) || 0));
+    } catch (e) { return 0; }
+  }
+  async function hasShelterLikedToday(targetKey, visitorNick) {
+    try {
+      const vk = `${safeNickKey(visitorNick)}_${kstDateKey()}`;
+      const res = await fetch(`${FB_SHELTER_LIKES_BASE}/${targetKey}/voters/${encodeURIComponent(vk)}.json`, { cache: "no-store" });
+      if (!res.ok) return false;
+      const v = await res.json();
+      return !!(v && typeof v === "object");
+    } catch (e) { return false; }
+  }
+  async function bumpShelterLikeCount(targetKey) {
+    const url = `${FB_SHELTER_LIKES_BASE}/${targetKey}/count.json`;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (!g.ok) return null;
+      const etag = g.headers.get("ETag");
+      const cur = await g.json();
+      const curN = Math.max(0, Math.floor(Number(cur) || 0));
+      const nextN = curN + 1;
+      const headers = { "Content-Type": "application/json" };
+      if (etag) headers["If-Match"] = etag;
+      const p = await fetch(url, { method: "PUT", headers, body: JSON.stringify(nextN) });
+      if (p.status === 200 || p.ok) return nextN;
+      if (p.status === 412) continue; // 동시에 다른 사람이 누름 → 최신 카운트로 재시도
+      return null;
+    }
+    return null;
+  }
+  async function openCatShelterVisit(nickRaw) {
+    const targetNick = String(nickRaw || "").trim();
+    if (!targetNick || targetNick === "익명" || targetNick.toLowerCase() === "guest") { showToast("구경할 수 없는 집사예요!"); return false; }
+    const me = marketNick();
+    if (me && me.toLowerCase() === targetNick.toLowerCase()) { openCatShelter(); return true; }
+    const key = safeNickKey(targetNick);
+    try {
+      // v352: 공개 방 스냅샷(/shelters) 먼저 조회 → 없으면(null) 기존 PIN 클라우드 저장(/saves)으로 폴백
+      const [snapRes, likes] = await Promise.all([
+        fetch(`${FB_SHELTERS_BASE}/${key}.json`, { cache: "no-store" }).catch(() => null),
+        fetchShelterLikes(key),
+      ]);
+      let data = null;
+      if (snapRes && snapRes.ok) {
+        try {
+          const snap = await snapRes.json();
+          if (snap && typeof snap === "object") data = snap;
+        } catch (e) {}
+      }
+      if (!data) {
+        const saveRes = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
+        if (!saveRes.ok) throw new Error("save " + saveRes.status);
+        try {
+          const save = await saveRes.json();
+          if (save && typeof save === "object") data = save;
+        } catch (e) {}
+      }
+      if (!data) { showToast(`⚠️ ${targetNick}님의 고양이방을 찾을 수 없어요.`); return false; }
+      // 공개 표시용 정보만 사용: shelterLv · cats · catItems (pinHash·골드 등 사설 필드는 읽지도 저장하지도 않음)
+      const lv = normShelterLv(data.shelterLv);
+      const cats = normCatCountMap(data.cats, 24);
+      const catItems = normCatCountMap(data.catItems, 10);
+      const likedToday = me ? await hasShelterLikedToday(key, me) : false;
+      _shelterVisit = { nick: targetNick, key, lv, cats, catItems, likes: Math.max(0, Math.floor(Number(likes) || 0)), likedToday, likedDate: kstDateKey() };
+      renderCatShelter();
+      document.getElementById("catShelterScreen")?.classList.add("open");
+      _catRoomOpen = true;
+      _catRoomLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
+      if (_catRoomRaf) cancelAnimationFrame(_catRoomRaf);
+      _catRoomRaf = requestAnimationFrame(catWalkerTick);
+      return true;
+    } catch (e) {
+      showToast("방문 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
+      return false;
+    }
+  }
+  async function shelterSendLike() {
+    if (!_shelterVisit) return false;
+    if (_shelterLikeBusy) return false;
+    const target = _shelterVisit;
+    const me = marketNick();
+    if (!me) { showToast("닉네임을 입력해야 좋아요를 누를 수 있어요!"); return false; }
+    if (me.toLowerCase() === String(target.nick).toLowerCase()) { showToast("내 방에는 좋아요를 누를 수 없어요!"); return false; }
+    if (isVisitLikedToday(target)) { showToast(`❤️ 오늘은 이미 좋아요를 눌렀어요! (${target.likes})`); return false; }
+    _shelterLikeBusy = true;
+    try {
+      const dateKey = kstDateKey();
+      const vk = `${safeNickKey(me)}_${dateKey}`;
+      const voterUrl = `${FB_SHELTER_LIKES_BASE}/${target.key}/voters/${encodeURIComponent(vk)}.json`;
+      // 1) 다른 기기에서 이미 눌렀는지 서버 기록 확인 (하루 1회 잠금)
+      const g = await fetch(voterUrl, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (g.ok) {
+        const curV = await g.json();
+        if (curV && typeof curV === "object") {
+          target.likedToday = true;
+          target.likedDate = dateKey;
+          renderCatShelter();
+          showToast(`❤️ 오늘은 이미 좋아요를 눌렀어요! (${target.likes})`);
+          return false;
+        }
+      }
+      // 2) 카운트 안전 증가 (ETag 조건부 PUT · 412 시 재시도)
+      const nextCount = await bumpShelterLikeCount(target.key);
+      if (nextCount == null) { showToast("좋아요 처리에 실패했어요. 잠시 후 다시 시도해 주세요."); return false; }
+      // 3) 방문자 기록 저장 (visitorKey_KST날짜 → 같은 날 중복 불가)
+      try {
+        await fetch(voterUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ by: me, ts: Date.now(), date: dateKey }),
+        });
+      } catch (e) {}
+      target.likes = nextCount;
+      target.likedToday = true;
+      target.likedDate = dateKey;
+      try { if (window._shelterLikes && typeof window._shelterLikes === "object") window._shelterLikes[target.key] = nextCount; } catch (e) {}
+      renderCatShelter();
+      try { popLikeHeart(document.getElementById("shelterLikeBtn")); } catch (e) {}
+      try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+      try { triggerJuice("success", document.getElementById("shelterLikeBtn")); } catch (e) {}
+      showToast(`❤️ 좋아요! ${target.nick}님의 고양이방 (${nextCount})`);
+      return true;
+    } catch (e) {
+      showToast("좋아요 처리 중 오류가 발생했어요.");
+      return false;
+    } finally { _shelterLikeBusy = false; }
+  }
+
+  // --- v350: 내 방 자랑하기 (1280×720 스냅샷 PNG → 네이티브 공유 / 다운로드+복사 폴백) ---
+  const SHELTER_SHARE_URL = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
+  const SHELTER_SNAP_W = 1280, SHELTER_SNAP_H = 720;
+  const SHELTER_SNAP_CAT_SPOTS = [[19,64],[32,76],[46,62],[60,74],[74,64],[87,80],[25,85],[40,64],[54,82],[68,60],[81,87],[14,76],[30,60],[44,86],[58,68],[72,83],[85,65],[21,79],[50,88],[64,89],[11,66],[35,88],[57,84],[79,78]];
+  function buildShelterShareCaption(info) {
+    info = info || {};
+    const nick = String(info.nick || "익명");
+    const lv = normShelterLv(info.lv);
+    const roomName = shelterRoomName(lv);
+    const cats = Math.max(0, Math.floor(Number(info.cats) || 0));
+    const items = Math.max(0, Math.floor(Number(info.items) || 0));
+    const likes = Math.max(0, Math.floor(Number(info.likes) || 0));
+    return `${nick}님의 고양이방 · Lv.${lv} ${roomName} · 고양이 ${cats}/24 · 용품 ${items}/10 · ❤️ ${likes}`;
+  }
+  function buildShelterSnapshotPlan(lv, catIds, itemIds) {
+    lv = normShelterLv(lv);
+    const W = SHELTER_SNAP_W, H = SHELTER_SNAP_H;
+    const items = (itemIds || []).map(id => {
+      const sp = CAT_ROOM_SPOTS[id] || { left: 50, top: 70, w: 10 };
+      const w = sp.w / 100 * W;
+      return { id, x: sp.left / 100 * W - w / 2, y: sp.top / 100 * H - w, w, h: w };
+    });
+    const catW = 13.5 / 100 * W;
+    const cats = (catIds || []).slice(0, 24).map((id, i) => {
+      const sp = SHELTER_SNAP_CAT_SPOTS[i % SHELTER_SNAP_CAT_SPOTS.length];
+      return { id, x: sp[0] / 100 * W - catW / 2, y: sp[1] / 100 * H - catW, w: catW, h: catW, flip: i % 2 === 1 };
+    });
+    return { lv, width: W, height: H, roomUrl: shelterRoomUrl(lv), items, cats };
+  }
+  function loadImgForCanvas(src) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("img " + src));
+      im.src = src;
+    });
+  }
+  async function renderShelterSnapshotCanvas(canvas, opts) {
+    const lv = normShelterLv(opts.lv);
+    canvas.width = SHELTER_SNAP_W; canvas.height = SHELTER_SNAP_H;
+    const plan = buildShelterSnapshotPlan(lv, opts.catIds, opts.itemIds);
+    const ctx = canvas.getContext("2d");
+    const roomIm = await loadImgForCanvas(plan.roomUrl);
+    ctx.drawImage(roomIm, 0, 0, SHELTER_SNAP_W, SHELTER_SNAP_H);
+    for (const it of plan.items) {
+      try { const im = await loadImgForCanvas(catItemSpriteUrl(it.id)); ctx.drawImage(im, it.x, it.y, it.w, it.h); } catch (e) {}
+    }
+    for (const c of plan.cats) {
+      try {
+        const im = await loadImgForCanvas(catSpriteUrl(c.id));
+        ctx.save();
+        ctx.globalAlpha = 0.26; ctx.fillStyle = "#2e1606";
+        ctx.beginPath(); ctx.ellipse(c.x + c.w * 0.5, c.y + c.h * 0.94, c.w * 0.30, c.h * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        if (c.flip) { ctx.translate(c.x + c.w, c.y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, c.w, c.h); }
+        else ctx.drawImage(im, c.x, c.y, c.w, c.h);
+        ctx.restore();
+      } catch (e) {}
+    }
+    // 하단 캡션 바 (가독성용 그라데이션 + 자동 폰트 축소)
+    const cap = String(opts.caption || "");
+    const bandH = 78;
+    const grad = ctx.createLinearGradient(0, SHELTER_SNAP_H - bandH - 34, 0, SHELTER_SNAP_H);
+    grad.addColorStop(0, "rgba(8,12,22,0)"); grad.addColorStop(0.45, "rgba(8,12,22,0.72)"); grad.addColorStop(1, "rgba(8,12,22,0.92)");
+    ctx.fillStyle = grad; ctx.fillRect(0, SHELTER_SNAP_H - bandH - 34, SHELTER_SNAP_W, bandH + 34);
+    let fs = 27;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const maxW = SHELTER_SNAP_W - 72;
+    for (; fs > 14; fs--) {
+      ctx.font = `900 ${fs}px system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
+      if (ctx.measureText(cap).width <= maxW) break;
+    }
+    ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = "#fff7e6";
+    ctx.fillText(cap, SHELTER_SNAP_W / 2, SHELTER_SNAP_H - bandH / 2 + 2);
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    return plan;
+  }
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve) => {
+      try {
+        if (canvas.toBlob) canvas.toBlob(b => resolve(b), "image/png");
+        else resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  async function shareMyShelterRoom() {
+    if (_shelterVisit) return false; // 방문 모드에서는 내 방 자랑 불가
+    const myNick = marketNick() || "익명";
+    const lv = getShelterLv();
+    const catIds = CAT_LIST.filter(c => catCountOf("cat", c.id) > 0).map(c => c.id);
+    const itemIds = CAT_ITEM_LIST.filter(it => catCountOf("item", it.id) > 0).map(it => it.id);
+    let likes = 0;
+    try { likes = await fetchShelterLikes(safeNickKey(myNick)); } catch (e) {}
+    const caption = buildShelterShareCaption({ nick: myNick, lv, cats: catIds.length, items: itemIds.length, likes });
+    const canvas = document.createElement("canvas");
+    canvas.width = SHELTER_SNAP_W; canvas.height = SHELTER_SNAP_H;
+    try {
+      await renderShelterSnapshotCanvas(canvas, { lv, catIds, itemIds, caption });
+    } catch (e) { showToast("방 스냅샷을 만들지 못했어요. 잠시 후 다시 시도해 주세요."); return false; }
+    const blob = await canvasToPngBlob(canvas);
+    const text = `${caption}\n${SHELTER_SHARE_URL}`;
+    const title = `마법사 서바이버 — ${myNick}님의 고양이방`;
+    const fileName = `shelter_${String(myNick).replace(/[^\w가-힣.-]+/g, "_")}_lv${lv}.png`;
+    const btn = document.getElementById("shelterShareBtn");
+    // 1) 모바일 네이티브 공유 (파일 포함)
+    try {
+      if (blob && navigator.share && typeof File !== "undefined") {
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title, text });
+          try { triggerJuice("success", btn); } catch (e) {}
+          showToast("📤 내 고양이방을 자랑했어요!");
+          return true;
+        }
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return false; // 사용자가 공유 취소
+    }
+    // 2) 폴백: PNG 다운로드 + 자랑 문구·링크 클립보드 복사
+    try {
+      const url = (blob && typeof URL !== "undefined" && URL.createObjectURL) ? URL.createObjectURL(blob) : canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      if (blob && URL.revokeObjectURL) setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+    } catch (e) {}
+    try { if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text); } catch (e) {}
+    try { triggerJuice("success", btn); } catch (e) {}
+    showToast("🖼️ 고양이방 PNG 저장 + 자랑 문구 복사 완료!");
+    return true;
+  }
+  function renderCatDex() {
+    const grid = document.getElementById("catDexGrid");
+    const ttl = document.getElementById("catDexTitle");
+    if (ttl) ttl.textContent = `🐾 내 고양이 (${uniqueCatCount()}/24)`;
+    if (!grid) return;
+    grid.innerHTML = CAT_LIST.map(c => {
+      const n = catCountOf("cat", c.id);
+      const owned = n > 0;
+      // v345: 구하기 전에는 종류 이름 비공개 — 미보유 슬롯은 ??? 로 가림
+      const shownName = owned ? c.name : "???";
+      return `<button type="button" class="cs-dex-card ${owned ? "owned" : "locked"}" data-catdex="${c.id}" ${owned ? "" : "disabled"} title="${escHtml(shownName)}${owned ? ` ×${n}` : " (미보유)"}">
+        ${owned ? `<span class="cs-dex-cnt">×${n}</span>` : ""}
+        <span class="cs-dex-pic"><img class="sprite" src="${catSpriteUrl(c.id)}" alt="" draggable="false" loading="lazy" />${owned ? "" : `<span class="cs-dex-q">?</span>`}</span>
+        <span class="cs-dex-name">${escHtml(shownName)}</span>
+      </button>`;
+    }).join("");
+    grid.querySelectorAll("[data-catdex]").forEach(b => {
+      b.addEventListener("click", () => {
+        const id = Number(b.getAttribute("data-catdex"));
+        if (catCountOf("cat", id) <= 0) return;
+        openCatPostcard("cat", id);
+      });
+    });
+  }
+  function renderCatItemDex() {
+    const grid = document.getElementById("catItemDexGrid");
+    const ttl = document.getElementById("catItemDexTitle");
+    if (ttl) ttl.textContent = `🧺 용품 컬렉션 (${uniqueCatItemCount()}/10)`;
+    if (!grid) return;
+    grid.innerHTML = CAT_ITEM_LIST.map(it => {
+      const n = catCountOf("item", it.id);
+      const owned = n > 0;
+      // v345: 구하기 전에는 종류 이름 비공개 — 미보유 슬롯은 ??? 로 가림
+      const shownName = owned ? it.name : "???";
+      return `<button type="button" class="cs-dex-card ${owned ? "owned" : "locked"}" data-itemdex="${it.id}" ${owned ? "" : "disabled"} title="${escHtml(shownName)}${owned ? ` ×${n}` : " (미보유)"}">
+        ${owned ? `<span class="cs-dex-cnt">×${n}</span>` : ""}
+        <span class="cs-dex-pic"><img class="sprite" src="${catItemSpriteUrl(it.id)}" alt="" draggable="false" loading="lazy" />${owned ? "" : `<span class="cs-dex-q">?</span>`}</span>
+        <span class="cs-dex-name">${escHtml(shownName)}</span>
+        <span class="cs-dex-sub">${owned ? "🖼️ 누르면 엽서 보기" : "미발견"}</span>
+      </button>`;
+    }).join("");
+    grid.querySelectorAll("[data-itemdex]").forEach(b => {
+      b.addEventListener("click", () => {
+        const id = Number(b.getAttribute("data-itemdex"));
+        if (catCountOf("item", id) <= 0) return;
+        openCatPostcard("item", id);
+      });
+    });
+  }
+
+  // --- 거래소 (Firebase RTDB Exchange with ETag concurrency safety) ---
+  const FB_MARKET_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/market";
+  const MARKET_TICKET_BUNDLES = [1, 5, 10, 30, 50]; // v417: 🎟️ 거래소 스킨권 등록 단위 (보유량 이하만 노출)
+  const marketTicketQty = (v) => Math.max(1, Math.floor(Number(v) || 1));
+  let marketFilter = "all";    // all | cat | item | skin | ticket | done (v362 거래완료 · v417 스킨권)
+  let _marketLogs = [];
+  let _marketLogsLoaded = false;
+  // v362: 거래완료 기록 정렬 — 거래금액 내림차순, 동액이면 최근 거래 우선
+  function compareMarketLogs(a, b) {
+    const A = a || {}, B = b || {};
+    return ((Number(B.price) || 0) - (Number(A.price) || 0)) || ((Number(B.ts) || 0) - (Number(A.ts) || 0));
+  }
+  async function refreshMarketLogs() {
+    try {
+      const res = await fetch(`${FB_MARKET_BASE}/logs.json`, { cache: "no-store" });
+      if (!res.ok) throw new Error("logs " + res.status);
+      const d = await res.json();
+      const arr = [];
+      if (d && typeof d === "object") {
+        for (const [k, v] of Object.entries(d)) {
+          if (!v || typeof v !== "object") continue;
+          const logKind = v.kind === "item" ? "item" : (v.kind === "skin" ? "skin" : (v.kind === "ticket" ? "ticket" : "cat"));
+          const logQty = logKind === "ticket" ? Math.max(1, Math.floor(Number(v.qty) || 1)) : 0; // v417: 🎟️ 스킨권 수량 보존
+          arr.push({
+            key: k,
+            kind: logKind,
+            qty: logQty,
+            itemName: String(v.itemName || v.name || (logKind === "ticket" ? `스킨권 ${logQty}장` : "매물")),
+            price: Math.floor(Number(v.price) || 0),
+            fee: Math.floor(Number(v.fee) || 0),
+            seller: String(v.seller || ""),
+            buyer: String(v.buyer || ""),
+            ts: Number(v.ts) || 0,
+            // v393: 완료 거래의 스킨 스킬 태그 표시용 (읽기 전용)
+            cid: String(v.cid || ""),
+            sid: String(v.sid || ""),
+            skinKey: String(v.skinKey || (v.cid && v.sid ? `${v.cid}_${v.sid}` : "")),
+          });
+        }
+      }
+      _marketLogs = arr.sort(compareMarketLogs);
+    } catch (e) { _marketLogs = _marketLogs || []; }
+    _marketLogsLoaded = true;
+    return _marketLogs;
+  }
+  let marketSort = "low";     // low | new
+  let _marketBusy = false;
+  // --- v349: 스킨 거래 헬퍼 — 유료 스킨(price > 0, 21종)만 거래 가능 · 기본 스킨 3종은 절대 불가 ---
+  function marketSkinFromKey(skinKey) {
+    const parts = String(skinKey || "").split("_");
+    if (parts.length !== 2) return null;
+    const cid = parts[0], sid = parts[1];
+    const sk = (SKINS[cid] || []).find(s => s.id === sid);
+    if (!sk || sk.id === "default" || !(Number(sk.price) > 0)) return null;
+    const ch = (typeof CHARS !== "undefined" && Array.isArray(CHARS)) ? CHARS.find(x => x.id === cid) : null;
+    return { cid, sid, sk, skinKey: `${cid}_${sid}`, charName: ch ? ch.name : cid, name: sk.name, img: sk.img };
+  }
+  function marketSkinCount(cid, sid) {
+    if (typeof skinOwnedCount === "function") return skinOwnedCount(`${cid}_${sid}`);
+    const v = (meta && meta.ownedSkins) ? meta.ownedSkins[`${cid}_${sid}`] : 0;
+    return v === true ? 1 : Math.max(0, Math.floor(Number(v) || 0));
+  }
+  function marketSkinOwned(cid, sid) {
+    return marketSkinCount(cid, sid) > 0;
+  }
+  function marketSetSkinCount(cid, sid, n) {
+    if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {};
+    const key = `${cid}_${sid}`;
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if (n > 0) meta.ownedSkins[key] = n; else delete meta.ownedSkins[key];
+    return n;
+  }
+  // v350: 보유 스킨 개수 1개 차감 — 0이 되었을 때만 키 삭제 · 착용 중이면 그때만 기본 스킨으로 복귀
+  function marketRemoveOwnedSkin(cid, sid) {
+    const left = marketSetSkinCount(cid, sid, marketSkinCount(cid, sid) - 1);
+    if (left === 0 && meta.equippedSkins && typeof meta.equippedSkins === "object" && meta.equippedSkins[cid] === sid) meta.equippedSkins[cid] = "default";
+    return left;
+  }
+  // 구매·취소·롤백: 보유 개수 +1 (중복 보유 허용)
+  function marketRestoreOwnedSkin(cid, sid) {
+    return marketSetSkinCount(cid, sid, marketSkinCount(cid, sid) + 1);
+  }
+  function marketSyncSkinRanks() {
+    try { if (typeof syncSkinRanks === "function") syncSkinRanks(); } catch (e) {}
+  }
+  function marketRefreshSkinUI() {
+    try { if (typeof renderCharGrid === "function") renderCharGrid(); } catch (e) {}
+    try {
+      const scr = document.getElementById("skinScreen");
+      if (scr && scr.classList.contains("open") && typeof renderSkinModal === "function") renderSkinModal();
+    } catch (e) {}
+  }
+  function marketNick() {
+    const n = (typeof getPlayerName === "function" ? getPlayerName() : "").trim();
+    if (!n) return "";
+    if (n.toLowerCase() === "guest" || n === "익명") return "";
+    return n;
+  }
+  function marketAgo(ts) {
+    const d = Math.max(0, Date.now() - (Number(ts) || 0));
+    const mins = Math.floor(d / 60000);
+    if (mins < 1) return "방금 전";
+    if (mins < 60) return `${mins}분 전`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}시간 전`;
+    return `${Math.floor(hrs / 24)}일 전`;
+  }
+  async function refreshMarketListings() {
+    try {
+      const res = await fetch(`${FB_MARKET_BASE}/listings.json`, { cache: "no-store" });
+      if (!res.ok) throw new Error("list " + res.status);
+      const d = await res.json();
+      const arr = [];
+      if (d && typeof d === "object") {
+        for (const [k, v] of Object.entries(d)) {
+          if (!v || typeof v !== "object") continue;
+          const price = Math.floor(Number(v.price) || 0);
+          if (!(price > 0)) continue;
+          if (v.kind === "ticket") {
+            // v417: 🎟️ 스킨권 매물 (qty장 번들)
+            const qty = marketTicketQty(v.qty);
+            arr.push({
+              key: k, id: String(v.id || k), seller: String(v.seller || ""), kind: "ticket", itemId: "skin_ticket",
+              qty, name: String(v.name || `스킨권 ${qty}장`), price, ts: Number(v.ts) || 0,
+            });
+            continue;
+          }
+          if (v.kind === "skin") {
+            // v349: 유료 스킨 매물만 목록에 표시 (기본 스킨·미지의 스킨은 무시)
+            const skInfo = marketSkinFromKey(v.skinKey || (v.cid && v.sid ? `${v.cid}_${v.sid}` : ""));
+            if (!skInfo) continue;
+            arr.push({
+              key: k, id: String(v.id || k), seller: String(v.seller || ""), kind: "skin", itemId: 0,
+              cid: skInfo.cid, sid: skInfo.sid, skinKey: skInfo.skinKey, charName: skInfo.charName,
+              name: String(v.name || skInfo.name), img: skInfo.img, price, ts: Number(v.ts) || 0,
+            });
+            continue;
+          }
+          const kind = v.kind === "item" ? "item" : "cat";
+          const itemId = Math.floor(Number(v.itemId) || 0);
+          const def = kind === "item" ? CAT_ITEM_BY_ID[itemId] : CAT_BY_ID[itemId];
+          if (!def) continue;
+          arr.push({
+            key: k, id: String(v.id || k), seller: String(v.seller || ""), kind, itemId,
+            name: String(v.name || def.name), price, ts: Number(v.ts) || 0,
+          });
+        }
+      }
+      window._marketListings = arr;
+      return arr;
+    } catch (e) {
+      window._marketListings = window._marketListings || [];
+      return window._marketListings;
+    }
+  }
+  let _marketPayoutFetching = false; // v455: 여러 트리거(로비 진입 · 15초 틱 · blur · 1.9s)가 겹쳐도 요청 1회
+  async function refreshMarketPayouts() {
+    const me = marketNick();
+    if (!me) { window._marketPayouts = {}; updateMarketBadges(); return; }
+    if (_marketPayoutFetching) return;
+    _marketPayoutFetching = true;
+    const epoch = _accountEpoch; // v455: 계정 전환 후 도착한 이전 계정 정산 내역은 버린다
+    try {
+      const res = await fetch(`${FB_MARKET_BASE}/payouts/${safeNickKey(me)}.json`, { cache: "no-store" });
+      if (epoch !== _accountEpoch || marketNick() !== me) return;
+      if (res.ok) {
+        const d = await res.json();
+        if (epoch !== _accountEpoch || marketNick() !== me) return;
+        window._marketPayouts = (d && typeof d === "object") ? d : {};
+      }
+    } catch (e) {} finally { _marketPayoutFetching = false; }
+    updateMarketBadges();
+    const ms = document.getElementById("marketScreen");
+    if (ms && ms.classList.contains("open")) { renderMarketPayoutPanel(); updateMarketBadges(); }
+  }
+  function marketPayoutSummary() {
+    const d = window._marketPayouts || {};
+    let total = 0, count = 0;
+    for (const k of Object.keys(d)) {
+      const p = d[k];
+      if (!p || typeof p !== "object") continue;
+      const a = Math.max(0, Math.floor(Number(p.amount) || 0));
+      if (a <= 0) continue;
+      total += a; count++;
+    }
+    return { total, count };
+  }
+  function updateMarketBadges() {
+    const { total, count } = marketPayoutSummary();
+    const txt = count > 0 ? String(count) : "";
+    ["titleMarketBadge", "shelterMarketBadge"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = txt;
+      el.style.display = txt ? "inline-flex" : "none"; // v455: 선명한 글로우 레드 뱃지 (count>0) / 0이면 숨김
+      el.classList.toggle("on", count > 0);
+    });
+    const pb = document.getElementById("marketPayoutBadge");
+    if (pb) { // v455: 📦 정산함 버튼 안 레드닷 + 건수·금액
+      if (count > 0) {
+        pb.textContent = `● ${count}건 · ${total.toLocaleString()}G`;
+        pb.style.display = "inline-flex";
+        pb.classList.add("on");
+      } else {
+        pb.textContent = "";
+        pb.style.display = "none";
+        pb.classList.remove("on");
+      }
+    }
+  }
+  async function claimAllMarketPayouts() {
+    if (_marketBusy) return;
+    const me = marketNick();
+    if (!me) { showToast("닉네임을 입력해야 정산받을 수 있어요!"); return; }
+    const base = `${FB_MARKET_BASE}/payouts/${safeNickKey(me)}`;
+    _marketBusy = true;
+    let gotTotal = 0, gotCount = 0;
+    try {
+      const own = await verifyNickOwnership(me, { strict: true });
+      if (!own || !own.ok) { showNickOwnerNotice(own && own.reason); showToast(NICK_OWNER_GUARD_TOAST); return; }
+      hideNickOwnerNotice();
+      await refreshMarketPayouts();
+      const keys = Object.keys(window._marketPayouts || {});
+      for (const k of keys) {
+        const p = window._marketPayouts[k];
+        if (!p || typeof p !== "object") continue;
+        const url = `${base}/${encodeURIComponent(k)}.json`;
+        const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+        if (!g.ok) continue;
+        const etag = g.headers.get("ETag");
+        const cur = await g.json();
+        if (!cur || typeof cur !== "object" || !etag) continue;
+        const curAmt = Math.max(0, Math.floor(Number(cur.amount) || 0));
+        const del = await fetch(url, { method: "DELETE", headers: { "If-Match": etag } });
+        if (del.status !== 200) continue; // 412 = 다른 기기에서 이미 정산됨
+        gotTotal += curAmt; gotCount++;
+      }
+      if (gotTotal > 0) {
+        meta.gold = Math.floor(Number(meta.gold) || 0) + gotTotal;
+        saveMetaLocal();
+        pushMetaToCloud();
+        try { triggerJuice("success", document.getElementById("marketPayoutBtn")); } catch (e) {}
+        showToast(`💰 정산 완료! +${gotTotal.toLocaleString()}G (${gotCount}건)`);
+      } else {
+        showToast("정산받을 수익이 없어요.");
+      }
+      await refreshMarketPayouts();
+      renderMarket();
+    } catch (e) {
+      showToast("정산 중 오류가 발생했어요.");
+    } finally { _marketBusy = false; }
+  }
+  async function marketCreateListing(kind, itemId, price) {
+    const me = marketNick();
+    if (!me) { showToast("닉네임을 입력해야 매물을 등록할 수 있어요!"); return false; }
+    price = Math.floor(Number(price) || 0);
+    if (!Number.isFinite(price) || price < 1000) { showToast("최소 가격은 1,000G예요!"); return false; }
+    const own = await verifyNickOwnership(me, { strict: true });
+    if (!own || !own.ok) { showNickOwnerNotice(own && own.reason); showToast(NICK_OWNER_GUARD_TOAST); return false; }
+    hideNickOwnerNotice();
+    if (kind === "ticket") {
+      // v417: 🎟️ 스킨권은 1·5·10·30·50장 번들만 등록 가능 — 보유량 엄격 재확인
+      const rawQty = (typeof itemId === "number" || typeof itemId === "string") ? Number(itemId) : NaN;
+      const qty = Math.floor(rawQty || 0);
+      if (!Number.isFinite(rawQty) || !Number.isInteger(rawQty) || MARKET_TICKET_BUNDLES.indexOf(qty) < 0) { showToast("스킨권은 1·5·10·30·50장 단위로만 등록할 수 있어요!"); return false; }
+      if (Math.floor(Number(meta.skinTickets) || 0) < qty) { showToast(`스킨권이 부족해요! (필요: ${qty}장)`); return false; }
+      // 1) 보유 스킨권에서 먼저 qty장 차감
+      meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) - qty;
+      saveMetaLocal();
+      pushMetaToCloud();
+      // 2) POST /market/listings.json
+      try {
+        const lid = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const res = await fetch(`${FB_MARKET_BASE}/listings.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: lid, seller: me, kind: "ticket", itemId: "skin_ticket", qty, name: "스킨권 " + qty + "장", price, ts: Date.now() }),
+        });
+        if (!res.ok) throw new Error("post " + res.status);
+        showToast(`🏷️ [스킨권 ${qty}장] ${price.toLocaleString()}G로 거래소 등록!`);
+        await refreshMarketListings();
+        renderMarket();
+        return true;
+      } catch (e) {
+        // 3) POST 실패 → 즉시 롤백 (차감한 스킨권 qty장 복원)
+        meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + qty;
+        saveMetaLocal();
+        pushMetaToCloud();
+        showToast("등록 실패 — 스킨권을 되돌려 놨어요.");
+        return false;
+      }
+    }
+    if (kind === "skin") {
+      // v349: 유료 스킨만 거래 — 기본 스킨(price 0)은 절대 등록 불가
+      const skInfo = marketSkinFromKey(itemId);
+      if (!skInfo) { showToast("기본 스킨은 거래소에 등록할 수 없어요!"); return false; }
+      if (!marketSkinOwned(skInfo.cid, skInfo.sid)) { showToast("보유하고 있지 않은 스킨이에요!"); return false; }
+      // 1) 보관함에서 먼저 제거 (착용 중이면 기본 스킨으로 자동 복귀)
+      marketRemoveOwnedSkin(skInfo.cid, skInfo.sid);
+      saveMetaLocal();
+      pushMetaToCloud();
+      marketSyncSkinRanks();
+      marketRefreshSkinUI();
+      // 2) POST /market/listings.json
+      try {
+        const lid = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const res = await fetch(`${FB_MARKET_BASE}/listings.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: lid, seller: me, kind: "skin", itemId: 0, cid: skInfo.cid, sid: skInfo.sid, skinKey: skInfo.skinKey, name: skInfo.name, price, ts: Date.now() }),
+        });
+        if (!res.ok) throw new Error("post " + res.status);
+        showToast(`🏷️ [${skInfo.name}] ${price.toLocaleString()}G로 거래소 등록!`);
+        await refreshMarketListings();
+        renderMarket();
+        if (_catRoomOpen) renderCatShelter();
+        marketRefreshSkinUI();
+        return true;
+      } catch (e) {
+        // 3) POST 실패 → 즉시 롤백 (스킨 제거를 되돌려 놓기)
+        marketRestoreOwnedSkin(skInfo.cid, skInfo.sid);
+        saveMetaLocal();
+        pushMetaToCloud();
+        marketSyncSkinRanks();
+        marketRefreshSkinUI();
+        showToast("등록 실패 — 스킨을 되돌려 놨어요.");
+        if (_catRoomOpen) renderCatShelter();
+        return false;
+      }
+    }
+    const k = kind === "item" ? "item" : "cat";
+    const id = Math.floor(Number(itemId) || 0);
+    const def = k === "item" ? CAT_ITEM_BY_ID[id] : CAT_BY_ID[id];
+    if (!def) return false;
+    if (catCountOf(k, id) <= 0) { showToast("보유하고 있지 않은 항목이에요!"); return false; }
+    // 1) 보관함에서 먼저 1개 차감
+    addCatOwned(k, id, -1);
+    saveMetaLocal();
+    pushMetaToCloud();
+    // 2) POST /market/listings.json
+    try {
+      const lid = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const res = await fetch(`${FB_MARKET_BASE}/listings.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lid, seller: me, kind: k, itemId: id, name: def.name, price, ts: Date.now() }),
+      });
+      if (!res.ok) throw new Error("post " + res.status);
+      showToast(`🏷️ [${def.name}] ${price.toLocaleString()}G로 거래소 등록!`);
+      await refreshMarketListings();
+      renderMarket();
+      if (_catRoomOpen) renderCatShelter();
+      return true;
+    } catch (e) {
+      // 3) POST 실패 → 즉시 롤백 (+1)
+      addCatOwned(k, id, 1);
+      saveMetaLocal();
+      pushMetaToCloud();
+      showToast("등록 실패 — 보관함으로 되돌렸어요.");
+      if (_catRoomOpen) renderCatShelter();
+      return false;
+    }
+  }
+  async function marketBuyListing(listing) {
+    if (_marketBusy) return;
+    const me = marketNick();
+    if (!me) { showToast("닉네임을 입력해야 구매할 수 있어요!"); return; }
+    if (!listing || !listing.key) return;
+    if (listing.seller === me) { showToast("내가 등록한 매물은 구매할 수 없어요!"); return; }
+    const price0 = Math.max(0, Math.floor(Number(listing.price) || 0));
+    if (Math.floor(Number(meta.gold) || 0) < price0) { showToast(`골드가 부족해요! (필요: ${price0.toLocaleString()}G)`); return; }
+    // v350: 중복 보유 허용 — 이미 보유 중인 스킨도 구매해 개수를 늘릴 수 있음 (알 수 없는 매물만 조기 차단)
+    if (listing.kind === "skin") {
+      const preInfo = marketSkinFromKey(listing.skinKey || `${listing.cid || ""}_${listing.sid || ""}`);
+      if (!preInfo) { showToast("알 수 없는 매물이라 거래를 취소했어요."); return; }
+    }
+    _marketBusy = true;
+    try {
+      const own = await verifyNickOwnership(me, { strict: true });
+      if (!own || !own.ok) { showNickOwnerNotice(own && own.reason); showToast(NICK_OWNER_GUARD_TOAST); return; }
+      hideNickOwnerNotice();
+      const url = `${FB_MARKET_BASE}/listings/${encodeURIComponent(listing.key)}.json`;
+      // 1) ETag 포함 조건부 GET
+      const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (!g.ok) throw new Error("get " + g.status);
+      const etag = g.headers.get("ETag");
+      const cur = await g.json();
+      // 2) 이미 팔렸거나 삭제됨
+      if (!cur || typeof cur !== "object" || !etag) {
+        showToast("이미 판매된 항목이에요!");
+        await refreshMarketListings(); renderMarket();
+        return;
+      }
+      const kind = cur.kind === "item" ? "item" : (cur.kind === "skin" ? "skin" : (cur.kind === "ticket" ? "ticket" : "cat"));
+      const itemId = Math.floor(Number(cur.itemId) || 0);
+      // v350: 스킨 매물 검증 — 미지의/기본 스킨은 DELETE 전 차단 (이미 보유 중이어도 중복 구매 가능)
+      let skInfo = null;
+      if (kind === "skin") {
+        skInfo = marketSkinFromKey(cur.skinKey || (cur.cid && cur.sid ? `${cur.cid}_${cur.sid}` : ""));
+        if (!skInfo) { showToast("알 수 없는 매물이라 거래를 취소했어요."); return; }
+      }
+      const ticketQty = kind === "ticket" ? marketTicketQty(cur.qty != null ? cur.qty : listing.qty) : 0; // v417: 🎟️ 스킨권 수량
+      // 3) If-Match 조건부 DELETE
+      const del = await fetch(url, { method: "DELETE", headers: { "If-Match": etag } });
+      // 4) 412 Precondition Failed → 동시에 다른 집사가 데려감! 골드 차감 없음
+      if (del.status === 412) {
+        showToast("방금 다른 집사가 데려갔어요!");
+        await refreshMarketListings(); renderMarket();
+        return;
+      }
+      if (del.status !== 200) { showToast("거래 처리에 실패했어요. 잠시 후 다시 시도해 주세요."); return; }
+      // 5) 200 OK → 골드 차감 · 보관함 +1(스킨은 ownedSkins) · 정산함(95%) · 감사 로그
+      const def = kind === "skin" ? skInfo : (kind === "ticket" ? { name: `스킨권 ${ticketQty}장` } : (kind === "item" ? CAT_ITEM_BY_ID[itemId] : CAT_BY_ID[itemId]));
+      const name = String(cur.name || (def ? def.name : listing.name) || "");
+      const seller = String(cur.seller || listing.seller || "");
+      const price = Math.max(0, Math.floor(Number(cur.price != null ? cur.price : listing.price) || 0));
+      if (!def) {
+        // malformed listing — restore it so nobody loses value silently
+        try { await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cur) }); } catch (e) {}
+        showToast("알 수 없는 매물이라 거래를 취소했어요.");
+        return;
+      }
+      if (Math.floor(Number(meta.gold) || 0) < price) {
+        // re-check failed (rare race): put the listing back, no deduction
+        try { await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cur) }); } catch (e) {}
+        showToast("골드가 부족해요!");
+        await refreshMarketListings(); renderMarket();
+        return;
+      }
+      meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - price);
+      if (kind === "skin") {
+        marketRestoreOwnedSkin(skInfo.cid, skInfo.sid); // ownedSkins[skinKey] 개수 +1 (중복 보유 허용)
+        saveMetaLocal();
+        pushMetaToCloud();
+        marketSyncSkinRanks();
+        marketRefreshSkinUI();
+      } else if (kind === "ticket") {
+        // v417: 🎟️ 스킨권 ticketQty장 지급
+        meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + ticketQty;
+        saveMetaLocal();
+        pushMetaToCloud();
+      } else {
+        addCatOwned(kind, itemId, 1);
+        saveMetaLocal();
+        pushMetaToCloud();
+      }
+      const payout = Math.floor(price * 0.95);
+      const fee = price - payout;
+      const nowTs = Date.now();
+      if (seller && seller !== "익명" && seller.toLowerCase() !== "guest") {
+        const safeSeller = safeNickKey(seller);
+        const pid = "p" + nowTs.toString(36) + Math.random().toString(36).slice(2, 6);
+        try {
+          await fetch(`${FB_MARKET_BASE}/payouts/${safeSeller}/${pid}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ amount: payout, fee, itemName: name, buyer: me, ts: nowTs }),
+          });
+        } catch (e) {}
+      }
+      const logId = "g" + nowTs.toString(36) + Math.random().toString(36).slice(2, 6);
+      try {
+        await fetch(`${FB_MARKET_BASE}/logs/${logId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({ kind, itemId: kind === "ticket" ? "skin_ticket" : itemId, itemName: name, seller, buyer: me, price, fee, ts: nowTs }, kind === "skin" ? { cid: skInfo.cid, sid: skInfo.sid, skinKey: skInfo.skinKey } : (kind === "ticket" ? { qty: ticketQty } : {}))),
+        });
+      } catch (e) {}
+      try { triggerJuice("bigwin", document.getElementById("marketList")); } catch (e) {}
+      showToast(`🎉 [${name}] 구매 완료! -${price.toLocaleString()}G`);
+      await refreshMarketListings();
+      renderMarket();
+      if (_catRoomOpen) renderCatShelter();
+    } catch (e) {
+      showToast("거래 중 오류가 발생했어요. 다시 시도해 주세요.");
+    } finally { _marketBusy = false; }
+  }
+  async function marketCancelListing(listing) {
+    if (_marketBusy) return;
+    const me = marketNick();
+    if (!me) { showToast("닉네임을 입력해야 취소할 수 있어요!"); return; }
+    if (!listing || !listing.key) return;
+    if (listing.seller !== me) { showToast("내 매물만 취소할 수 있어요!"); return; }
+    _marketBusy = true;
+    try {
+      const url = `${FB_MARKET_BASE}/listings/${encodeURIComponent(listing.key)}.json`;
+      const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (!g.ok) throw new Error("get " + g.status);
+      const etag = g.headers.get("ETag");
+      const cur = await g.json();
+      if (!cur || typeof cur !== "object" || !etag) {
+        showToast("이미 판매된 항목이에요!");
+        await refreshMarketListings(); renderMarket();
+        return;
+      }
+      const del = await fetch(url, { method: "DELETE", headers: { "If-Match": etag } });
+      if (del.status === 412) {
+        showToast("이미 다른 집사가 데려갔어요!");
+        await refreshMarketListings(); renderMarket();
+        return;
+      }
+      if (del.status !== 200) { showToast("취소 처리에 실패했어요."); return; }
+      const kind = cur.kind === "item" ? "item" : (cur.kind === "skin" ? "skin" : (cur.kind === "ticket" ? "ticket" : "cat"));
+      const itemId = Math.floor(Number(cur.itemId) || 0);
+      if (kind === "skin") {
+        // v349: 스킨 매물 취소 → ownedSkins 복원 + 로컬/클라우드 저장 + 컬렉션 랭크 동기화
+        const skInfo = marketSkinFromKey(cur.skinKey || (cur.cid && cur.sid ? `${cur.cid}_${cur.sid}` : ""));
+        if (!skInfo) { showToast("알 수 없는 스킨 매물이었어요."); await refreshMarketListings(); renderMarket(); return; }
+        marketRestoreOwnedSkin(skInfo.cid, skInfo.sid);
+        saveMetaLocal();
+        pushMetaToCloud();
+        marketSyncSkinRanks();
+        marketRefreshSkinUI();
+        showToast(`↩️ [${skInfo.name}] 거래 취소 — 내 스킨으로 돌아왔어요.`);
+        await refreshMarketListings();
+        renderMarket();
+        return;
+      }
+      if (kind === "ticket") {
+        // v417: 🎟️ 스킨권 매물 취소 → 차감했던 qty장 복원
+        const ticketQty = marketTicketQty(cur.qty != null ? cur.qty : listing.qty);
+        meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + ticketQty;
+        saveMetaLocal();
+        pushMetaToCloud();
+        showToast(`↩️ [스킨권 ${ticketQty}장] 거래 취소 — 내 스킨권으로 돌아왔어요.`);
+        await refreshMarketListings();
+        renderMarket();
+        return;
+      }
+      const def = kind === "item" ? CAT_ITEM_BY_ID[itemId] : CAT_BY_ID[itemId];
+      const name = String(cur.name || (def ? def.name : listing.name) || "");
+      addCatOwned(kind, itemId, 1);
+      saveMetaLocal();
+      pushMetaToCloud();
+      showToast(`↩️ [${name}] 거래 취소 — 내 보관함으로 돌아왔어요.`);
+      await refreshMarketListings();
+      renderMarket();
+      if (_catRoomOpen) renderCatShelter();
+    } catch (e) {
+      showToast("취소 중 오류가 발생했어요.");
+    } finally { _marketBusy = false; }
+  }
+  function renderMarketSellPanel() {
+    const sel = document.getElementById("marketSellSelect");
+    const btn = document.getElementById("marketSellSubmitBtn");
+    if (!sel) return;
+    const prev = sel.value;
+    const groups = [];
+    const catOpts = [];
+    CAT_LIST.forEach(c => { const n = catCountOf("cat", c.id); if (n > 0) catOpts.push(`<option value="cat:${c.id}">🐱 ${escHtml(c.name)} (×${n})</option>`); });
+    if (catOpts.length) groups.push(`<optgroup label="🐱 고양이">${catOpts.join("")}</optgroup>`);
+    const itemOpts = [];
+    CAT_ITEM_LIST.forEach(it => { const n = catCountOf("item", it.id); if (n > 0) itemOpts.push(`<option value="item:${it.id}">🧺 ${escHtml(it.name)} (×${n})</option>`); });
+    if (itemOpts.length) groups.push(`<optgroup label="🧺 용품">${itemOpts.join("")}</optgroup>`);
+    // v349: 보유한 유료 스킨만 (기본 스킨 3종 제외 · 21종)
+    const skinOpts = [];
+    if (typeof CHARS !== "undefined" && Array.isArray(CHARS)) {
+      CHARS.forEach(ch => {
+        (SKINS[ch.id] || []).forEach(sk => {
+          if (sk.id === "default" || !(Number(sk.price) > 0)) return;
+          if (!marketSkinOwned(ch.id, sk.id)) return;
+          const worn = (meta.equippedSkins && meta.equippedSkins[ch.id] === sk.id) ? " (착용중)" : "";
+          const cnt = marketSkinCount(ch.id, sk.id);
+          const cntTxt = cnt >= 2 ? ` (×${cnt})` : "";
+          // v393: 드롭다운에도 닉네임 대신 시그니처 스킬 태그 — 스킨: [미러이미지] / Skin: [Mirror]
+          const _tagNm = charTagFromCid(ch.id) || charNameDisp(ch);
+          skinOpts.push(`<option value="skin:${ch.id}_${sk.id}">${T("스킨", "Skin")}: [${escHtml(_tagNm)}] ${escHtml(sk.name)}${cntTxt}${worn}</option>`);
+        });
+      });
+    }
+    if (skinOpts.length) groups.push(`<optgroup label="👗 스킨 (유료)">${skinOpts.join("")}</optgroup>`);
+    // v417: 🎟️ 보유 스킨권 — 1/5/10/30/50장 번들 중 보유량 이하만 노출
+    const ticketOwned = Math.max(0, Math.floor(Number(meta.skinTickets) || 0));
+    const ticketOpts = [];
+    MARKET_TICKET_BUNDLES.forEach(q => { if (ticketOwned >= q) ticketOpts.push(`<option value="ticket:${q}">🎟️ 스킨권 ${q}장 (보유 ${ticketOwned.toLocaleString()}장)</option>`); });
+    if (ticketOpts.length) groups.push(`<optgroup label="🎟️ 스킨권">${ticketOpts.join("")}</optgroup>`);
+    if (!groups.length) {
+      sel.innerHTML = `<option value="">보유 중인 고양이·용품·스킨·스킨권이 없어요</option>`;
+      sel.disabled = true;
+      if (btn) btn.disabled = true;
+    } else {
+      const html = groups.join("");
+      sel.disabled = false;
+      if (btn) btn.disabled = false;
+      sel.innerHTML = html;
+      if (prev && html.indexOf(`value="${prev}"`) >= 0) sel.value = prev;
+    }
+  }
+  function renderMarketPayoutPanel() {
+    const list = document.getElementById("marketPayoutList");
+    const btn = document.getElementById("marketClaimAllBtn");
+    if (!list) return;
+    const d = window._marketPayouts || {};
+    const keys = Object.keys(d).filter(k => d[k] && typeof d[k] === "object" && Math.max(0, Math.floor(Number(d[k].amount) || 0)) > 0)
+      .sort((a, b) => (Number(d[b].ts) || 0) - (Number(d[a].ts) || 0));
+    if (!keys.length) {
+      list.innerHTML = `<div style="font-size:10.5px;color:#94a3b8;text-align:center;padding:6px 0;">정산 대기 중인 수익이 없어요</div>`;
+      if (btn) { btn.disabled = true; btn.style.opacity = "0.55"; btn.textContent = "💰 모두 정산받기"; }
+      return;
+    }
+    let total = 0;
+    keys.forEach(k => { total += Math.max(0, Math.floor(Number(d[k].amount) || 0)); });
+    list.innerHTML = keys.slice(0, 30).map(k => {
+      const p = d[k];
+      const amt = Math.max(0, Math.floor(Number(p.amount) || 0));
+      return `<div style="display:flex;justify-content:space-between;gap:6px;font-size:10px;font-weight:800;color:#d1fae5;background:rgba(15,23,42,0.7);border:1px solid rgba(52,211,153,0.25);border-radius:7px;padding:4px 6px;">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(String(p.itemName || "매물"))} <span style="color:#94a3b8;font-weight:700;">← ${escHtml(String(p.buyer || ""))}</span></span>
+        <span style="flex:0 0 auto;color:#fde047;">+${amt.toLocaleString()}G</span>
+      </div>`;
+    }).join("");
+    if (btn) { btn.disabled = false; btn.style.opacity = "1"; btn.textContent = `💰 모두 정산받기 (+${total.toLocaleString()}G) · ${keys.length}건`; }
+  }
+  function marketKindTagHtml(kind) { // v417: 🎟️ 스킨권 배지 포함 매물 종류 태그
+    if (kind === "skin") return `<span style="color:#c4b5fd;">👗 스킨</span>`;
+    if (kind === "item") return `<span style="color:#6ee7b7;">🧺 용품</span>`;
+    if (kind === "ticket") return `<span class="mt-ticket-pill">🎟️ 스킨권</span>`;
+    return `<span style="color:#fdba74;">🐱 고양이</span>`;
+  }
+  function renderMarket() {
+    const goldEl = document.getElementById("marketGoldAmt");
+    if (goldEl) goldEl.textContent = Math.floor(Number(meta.gold) || 0).toLocaleString();
+    const me = marketNick();
+    const hint = document.getElementById("marketLoginHint");
+    if (hint) hint.style.display = me ? "none" : "block";
+    document.querySelectorAll("[data-mfilter]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-mfilter") === marketFilter);
+    });
+    const sortBtn = document.getElementById("marketSortBtn");
+    if (sortBtn) { sortBtn.style.display = marketFilter === "done" ? "none" : ""; sortBtn.textContent = marketSort === "low" ? "💸 최저가순" : "🕒 최신순"; }
+    renderMarketPayoutPanel();
+    if (document.getElementById("marketSellPanel")?.style.display === "flex") renderMarketSellPanel();
+    const el = document.getElementById("marketList");
+    const stEl = document.getElementById("marketState");
+    if (el && marketFilter === "done") {
+      // v362: 거래완료 탭 — /market/logs.json 을 거래금액 내림차순으로 표시 (상위 50건)
+      const logs = (_marketLogs || []).slice().sort(compareMarketLogs);
+      if (!logs.length) {
+        el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">${_marketLogsLoaded ? "아직 완료된 거래가 없어요!" : "거래 내역을 불러오는 중..."}</div>`;
+      } else {
+        const fmtLogTime = (ts) => {
+          if (!ts) return "-";
+          const dt = new Date(Number(ts));
+          const p2 = n => String(n).padStart(2, "0");
+          return `${p2(dt.getMonth() + 1)}/${p2(dt.getDate())} ${p2(dt.getHours())}:${p2(dt.getMinutes())}`;
+        };
+        el.innerHTML = logs.slice(0, 50).map((l, i) => {
+          const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+          const kTag = marketKindTagHtml(l.kind);
+          const logSkinTag = l.kind === "skin" ? skinCharTag(l, LANG) : "";
+          const logNameHtml = (logSkinTag ? `<span style="color:#c4b5fd;font-weight:900;">[${escHtml(logSkinTag)}]</span> ` : "") + escHtml(l.itemName);
+          return `<div class="market-row" style="padding:5px 7px;">
+            <span style="flex:0 0 24px;text-align:center;font-size:11.5px;font-weight:900;color:#e2b96f;">${med}</span>
+            <div class="m-info">
+              <div class="m-name" style="display:flex;align-items:center;gap:4px;"><span style="color:#fde047;font-size:12px;font-weight:900;white-space:nowrap;">${l.price.toLocaleString()}G</span><span style="color:#475569;">·</span>${kTag}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${logNameHtml}</span></div>
+              <div class="m-sub">판매자: ${escHtml(l.seller || "익명")} · ${fmtLogTime(l.ts)}</div>
+            </div>
+          </div>`;
+        }).join("");
+      }
+    } else if (el) {
+      let arr = (window._marketListings || []).slice();
+      if (marketFilter === "cat") arr = arr.filter(l => l.kind === "cat");
+      else if (marketFilter === "item") arr = arr.filter(l => l.kind === "item");
+      else if (marketFilter === "skin") arr = arr.filter(l => l.kind === "skin");
+      else if (marketFilter === "ticket") arr = arr.filter(l => l.kind === "ticket");
+      arr.sort((a, b) => marketSort === "low" ? ((a.price - b.price) || (b.ts - a.ts)) : ((b.ts - a.ts) || (a.price - b.price)));
+      if (!arr.length) {
+        el.innerHTML = `<div class="rank-row empty" style="justify-content:center;color:#94a3b8;">등록된 매물이 없어요! 첫 매물을 올려 보세요 🐾</div>`;
+      } else {
+        const myGold = Math.floor(Number(meta.gold) || 0);
+        el.innerHTML = arr.slice(0, 80).map(l => {
+          const isSkin = l.kind === "skin";
+          const isTicket = l.kind === "ticket";
+          const skInfo = isSkin && (l.skinKey || (l.cid && l.sid)) ? marketSkinFromKey(l.skinKey || `${l.cid}_${l.sid}`) : null;
+          const skinTag = isSkin ? (skinCharTag({ cid: (skInfo && skInfo.cid) || l.cid || "", skinKey: l.skinKey || (skInfo && skInfo.skinKey) || "" }, LANG)) : "";
+          const img = isSkin
+            ? ((skInfo && skInfo.img) || l.img || "")
+            : (isTicket ? "" : (l.kind === "item" ? catItemSpriteUrl(l.itemId) : catSpriteUrl(l.itemId)));
+          const mine = me && l.seller === me;
+          const kindTag = marketKindTagHtml(l.kind);
+          const nameHtml = (isSkin && skinTag ? `<span style="color:#c4b5fd;font-weight:900;">[${escHtml(skinTag)}]</span> ` : "") + escHtml(l.name);
+          const canPay = myGold >= l.price;
+          const btn = mine
+            ? `<button type="button" class="m-act" data-mcancel="${escHtml(l.key)}" style="border:1px solid #f87171;background:rgba(127,29,29,0.65);color:#fecaca;">취소</button>`
+            : `<button type="button" class="m-act" data-mbuy="${escHtml(l.key)}" style="border:1px solid ${canPay ? "#fde68a" : "#475569"};background:${canPay ? "linear-gradient(180deg,#d97706,#92400e)" : "#1e293b"};color:${canPay ? "#fff7ed" : "#94a3b8"};">구매하기</button>`;
+          return `<div class="market-row" data-mrow="${escHtml(l.key)}">
+            ${isTicket ? `<div class="m-pic m-pic-ticket" aria-hidden="true">🎟️</div>` : `<div class="m-pic${isSkin ? " m-pic-skin" : ""}"><img src="${img}" alt="" loading="lazy" draggable="false" /></div>`}
+            <div class="m-info">
+              <div class="m-name">${nameHtml}</div>
+              <div class="m-sub">${kindTag} · <b style="color:#e2e8f0;">${escHtml(l.seller || "익명")}</b>${mine ? ` <span style="color:#fde68a;">(나)</span>` : ""} · ${marketAgo(l.ts)}</div>
+            </div>
+            <div class="m-price">${l.price.toLocaleString()}G</div>
+            ${btn}
+          </div>`;
+        }).join("");
+      }
+    }
+    if (stEl) stEl.textContent = marketFilter === "done" ? "💸 거래금액 높은 순 · 상위 50건" : (me ? `로그인: ${me} · 판매 수수료 5%` : "닉네임을 입력하면 등록·구매·정산이 가능해요");
+    updateMarketBadges();
+  }
+  function openMarket() {
+    document.getElementById("marketScreen")?.classList.add("open");
+    renderMarket();
+    refreshMarketListings().then(() => { renderMarket(); });
+    refreshMarketPayouts();
+    if (marketFilter === "done") refreshMarketLogs().then(() => { if (marketFilter === "done") renderMarket(); });
+  }
+  function closeMarket() {
+    document.getElementById("marketScreen")?.classList.remove("open");
+    if (_catRoomOpen) renderCatShelter();
+  }
+
+  // --- v343 UI wiring ---
+  document.getElementById("openCatRoomBtn")?.addEventListener("click", () => openCatShelter());
+  document.getElementById("openMarketBtn")?.addEventListener("click", () => openMarket());
+  document.getElementById("shelterMarketBtn")?.addEventListener("click", () => openMarket());
+  document.getElementById("closeCatShelterBtn")?.addEventListener("click", closeCatShelter);
+  document.getElementById("shelterExitBtn")?.addEventListener("click", closeCatShelter);
+  document.getElementById("catShelterScreen")?.addEventListener("click", (e) => { if (e.target === document.getElementById("catShelterScreen")) closeCatShelter(); });
+  document.getElementById("shelterCatDexBtn")?.addEventListener("click", () => { renderCatDex(); document.getElementById("catDexScreen")?.classList.add("open"); });
+  document.getElementById("shelterItemDexBtn")?.addEventListener("click", () => { renderCatItemDex(); document.getElementById("catItemDexScreen")?.classList.add("open"); });
+  // --- v350: 고양이방 업그레이드 · 내 방 자랑하기 · 방 구경 좋아요 · 컬렉션 랭킹 방 구경 ---
+  document.getElementById("shelterUpgradeBtn")?.addEventListener("click", () => { shelterUpgrade(); });
+  document.getElementById("shelterShareBtn")?.addEventListener("click", () => { try { trackBtnClick("share_shelter"); } catch (e) {} shareMyShelterRoom(); }); // v415: 클릭 즉시 집계
+  document.getElementById("shelterLikeBtn")?.addEventListener("click", () => { shelterSendLike(); });
+  document.querySelectorAll("#rankList, #resRankList").forEach(listEl => {
+    listEl.addEventListener("click", (e) => {
+      const t = (e.target instanceof Element) ? e.target.closest("[data-visit-nick]") : null;
+      if (!t) return;
+      const vnick = t.getAttribute("data-visit-nick") || "";
+      if (vnick) openCatShelterVisit(vnick);
+    });
+  });
+  document.getElementById("closeCatDexBtn")?.addEventListener("click", () => document.getElementById("catDexScreen")?.classList.remove("open"));
+  document.getElementById("closeCatItemDexBtn")?.addEventListener("click", () => document.getElementById("catItemDexScreen")?.classList.remove("open"));
+  document.getElementById("closeMarketBtn")?.addEventListener("click", closeMarket);
+  document.querySelectorAll("[data-mfilter]").forEach(b => {
+    b.addEventListener("click", () => {
+      marketFilter = b.getAttribute("data-mfilter") || "all";
+      renderMarket();
+      if (marketFilter === "done") refreshMarketLogs().then(() => { if (marketFilter === "done") renderMarket(); });
+    });
+  });
+  document.getElementById("marketSortBtn")?.addEventListener("click", () => { marketSort = marketSort === "low" ? "new" : "low"; renderMarket(); });
+  document.getElementById("marketRefreshBtn")?.addEventListener("click", async () => {
+    const st = document.getElementById("marketState"); if (st) st.textContent = "불러오는 중...";
+    await refreshMarketListings(); await refreshMarketPayouts(); if (marketFilter === "done") await refreshMarketLogs(); renderMarket();
+  });
+  document.getElementById("marketSellToggleBtn")?.addEventListener("click", () => {
+    const p = document.getElementById("marketSellPanel");
+    if (!p) return;
+    const isOpen = p.style.display === "flex";
+    p.style.display = isOpen ? "none" : "flex";
+    if (!isOpen) { const pp = document.getElementById("marketPayoutPanel"); if (pp) pp.style.display = "none"; renderMarketSellPanel(); }
+  });
+  document.getElementById("marketPayoutBtn")?.addEventListener("click", () => {
+    const pp = document.getElementById("marketPayoutPanel");
+    if (!pp) return;
+    const isOpen = pp.style.display === "flex";
+    pp.style.display = isOpen ? "none" : "flex";
+    if (!isOpen) {
+      const sp = document.getElementById("marketSellPanel"); if (sp) sp.style.display = "none";
+      renderMarketPayoutPanel();
+      refreshMarketPayouts();
+    }
+  });
+  document.getElementById("marketSellSubmitBtn")?.addEventListener("click", async () => {
+    const sel = document.getElementById("marketSellSelect");
+    const inp = document.getElementById("marketSellPrice");
+    if (!sel || !inp) return;
+    const v = sel.value || "";
+    if (!v || v.indexOf(":") < 0) { showToast("등록할 고양이·용품·스킨·스킨권이 없어요!"); return; }
+    const parts = v.split(":");
+    const kind = parts[0] === "item" ? "item" : (parts[0] === "skin" ? "skin" : (parts[0] === "ticket" ? "ticket" : "cat"));
+    const itemId = kind === "skin" ? String(parts[1] || "") : Math.floor(Number(parts[1]) || 0);
+    const price = Math.floor(Number(inp.value) || 0);
+    if (!Number.isFinite(price) || price < 1000) { showToast("최소 가격은 1,000G예요!"); return; }
+    const ok = await marketCreateListing(kind, itemId, price);
+    if (ok) inp.value = "";
+    renderMarket();
+  });
+  document.getElementById("marketClaimAllBtn")?.addEventListener("click", () => claimAllMarketPayouts());
+  document.getElementById("marketList")?.addEventListener("click", (e) => {
+    const t = (e.target instanceof Element) ? e.target.closest("[data-mbuy],[data-mcancel]") : null;
+    if (!t) return;
+    const key = t.getAttribute("data-mbuy") || t.getAttribute("data-mcancel");
+    const listing = (window._marketListings || []).find(l => l.key === key);
+    if (!listing) return;
+    if (t.hasAttribute("data-mbuy")) marketBuyListing(listing);
+    else marketCancelListing(listing);
+  });
+  document.getElementById("playerNameInput")?.addEventListener("blur", () => { try { refreshMarketPayouts(); } catch (e) {} });
+  setTimeout(() => { try { refreshMarketPayouts(); } catch (e) {} }, 1900);
+  setInterval(() => {
+    const ms = document.getElementById("marketScreen");
+    if (ms && ms.classList.contains("open") && !_marketBusy) {
+      refreshMarketListings().then(() => {
+        if (!ms.classList.contains("open") || _marketBusy) return;
+        if (marketFilter === "done") refreshMarketLogs().then(() => { if (ms.classList.contains("open") && !_marketBusy && marketFilter === "done") renderMarket(); });
+        else renderMarket();
+      });
+    }
+  }, 15000);
+
+  // === v357: 🃏 엽서 짝맞추기 (4×5 Memory Card Flip) + 🐟 츄르 ===
+  const CARD_FLIP_COLS = 4;
+  const CARD_FLIP_ROWS = 5;
+  const CARD_FLIP_PAIRS = 10;
+  const CARD_FLIP_MAX_ATTEMPTS = 20;
+  const CARD_FLIP_PEEK_MS = 3000;
+  const CARD_FLIP_MISMATCH_MS = 650;
+  function buildCardFlipPool() {
+    const pool = [];
+    CAT_LIST.forEach(c => { pool.push({ key: `cat:${c.id}`, kind: "cat", id: c.id, name: c.name, img: catPostcardUrl(c.id) }); });
+    CAT_ITEM_LIST.forEach(it => { pool.push({ key: `item:${it.id}`, kind: "item", id: it.id, name: it.name, img: catItemPostcardUrl(it.id) }); });
+    return pool;
+  }
+  function shuffleCardFlipArray(arr, rng) {
+    const r = typeof rng === "function" ? rng : Math.random;
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+  function buildCardFlipDeck(rng) {
+    const r = typeof rng === "function" ? rng : Math.random;
+    const picked = shuffleCardFlipArray(buildCardFlipPool(), r).slice(0, CARD_FLIP_PAIRS);
+    const deck = [];
+    picked.forEach(p => {
+      deck.push({ key: p.key, kind: p.kind, id: p.id, name: p.name, img: p.img, uid: `${p.key}#0` });
+      deck.push({ key: p.key, kind: p.kind, id: p.id, name: p.name, img: p.img, uid: `${p.key}#1` });
+    });
+    return shuffleCardFlipArray(deck, r);
+  }
+  const cardFlip = {
+    open: false, deck: [], flipped: [], matched: [], attempts: CARD_FLIP_MAX_ATTEMPTS, pairs: 0,
+    locked: true, resolved: false, peekTimer: 0, peekInt: 0, flipTimer: 0, round: 0, lastToast: "",
+    startedAt: 0, lastTimeMs: 0, // v418: 🃏 카드 최단 클리어 랭킹용 타이머 (암기 3초 종료 후부터 측정)
+  };
+  function _cfAllCards() {
+    const grid = _cfEl("cardFlipGrid");
+    return (grid && grid.querySelectorAll) ? Array.from(grid.querySelectorAll(".cf-card")) : [];
+  }
+  function _cfCardElByIdx(idx) {
+    return _cfAllCards().find(n => n.getAttribute("data-cf-idx") === String(idx)) || null;
+  }
+  function setCardFlipHint(txt) {
+    const el = _cfEl("cardFlipHint");
+    if (el) el.textContent = txt;
+  }
+  function updateCardFlipHUD() {
+    const a = _cfEl("cardFlipAttempts");
+    if (a) a.textContent = `남은 기회: ${cardFlip.attempts} / ${CARD_FLIP_MAX_ATTEMPTS}`;
+    const p = _cfEl("cardFlipPairs");
+    if (p) p.textContent = `맞춘 짝: ${cardFlip.pairs} / ${CARD_FLIP_PAIRS}`;
+    const b = _cfEl("cardFlipChuruBadge");
+    if (b) b.textContent = `🐟 츄르 ${churuCount()}`;
+    const sh = _cfEl("catShelterChuru");
+    if (sh) sh.textContent = `🐟 츄르 ${churuCount()}`;
+  }
+  function renderCardFlipBoard() {
+    const grid = _cfEl("cardFlipGrid");
+    if (!grid) return;
+    grid.innerHTML = cardFlip.deck.map((c, idx) => (
+      `<button type="button" class="cf-card flipped" data-cf-idx="${idx}" data-cf-key="${escHtml(c.key)}" aria-label="엽서 카드 ${idx + 1}">` +
+      `<span class="cf-inner">` +
+      `<span class="cf-face cf-back"><span class="cf-paw">🐾</span></span>` +
+      `<span class="cf-face cf-front"><img src="${c.img}" alt="${escHtml(c.name)}" draggable="false" /></span>` +
+      `</span></button>`
+    )).join("");
+  }
+  function startCardFlipRound() {
+    bumpPlayCount("cardflip"); // v460: 📊 카드 짝맞추기 라운드 시작마다 1회 집계 (열기·다시 도전 공통 · 모달 열기만으론 미집계)
+    if (cardFlip.peekTimer) clearTimeout(cardFlip.peekTimer);
+    if (cardFlip.peekInt) clearInterval(cardFlip.peekInt);
+    if (cardFlip.flipTimer) clearTimeout(cardFlip.flipTimer);
+    cardFlip.peekTimer = 0; cardFlip.peekInt = 0; cardFlip.flipTimer = 0;
+    cardFlip.round++;
+    cardFlip.deck = buildCardFlipDeck();
+    cardFlip.flipped = [];
+    cardFlip.matched = [];
+    cardFlip.attempts = CARD_FLIP_MAX_ATTEMPTS;
+    cardFlip.pairs = 0;
+    cardFlip.locked = true;
+    cardFlip.resolved = false;
+    cardFlip.lastToast = "";
+    cardFlip.startedAt = 0; cardFlip.lastTimeMs = 0; // v418: 카드 클리어 타이머 리셋
+    // 10장의 수채화 엽서를 미리 불러와 오프닝 3.0초 암기 동안 바로 보여줌
+    if (typeof Image !== "undefined") cardFlip.deck.forEach(c => { try { const im = new Image(); im.src = c.img; } catch (e) {} });
+    renderCardFlipBoard();
+    const banner = _cfEl("cardFlipBanner");
+    if (banner) { banner.style.display = "none"; banner.textContent = ""; }
+    updateCardFlipHUD();
+    const total = CARD_FLIP_PEEK_MS / 1000;
+    setCardFlipHint(`👀 외워 두세요! ${total.toFixed(1)}초`);
+    const myRound = cardFlip.round;
+    let left = total;
+    cardFlip.peekInt = setInterval(() => {
+      left -= 0.5;
+      if (left > 0.05 && cardFlip.round === myRound) setCardFlipHint(`👀 외워 두세요! ${left.toFixed(1)}초`);
+    }, 500);
+    cardFlip.peekTimer = setTimeout(() => {
+      cardFlip.peekTimer = 0;
+      if (cardFlip.peekInt) { clearInterval(cardFlip.peekInt); cardFlip.peekInt = 0; }
+      if (cardFlip.round !== myRound || !cardFlip.open) return;
+      _cfAllCards().forEach(n => n.classList.remove("flipped"));
+      cardFlip.locked = false;
+      cardFlip.startedAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now(); // v418: 클리어 타이머 시작
+      try { publishMinigameLive(); } catch (e) {} // v435: 암기 종료 → 플레이 상태 발행
+      setCardFlipHint("같은 그림의 엽서 2장을 찾아 짝을 맞혀 보세요!");
+    }, CARD_FLIP_PEEK_MS);
+    try { publishMinigameLive(); } catch (e) {} // v435: 라운드 시작(암기 3초) → 실시간 플레이중 카드 상태 발행
+  }
+  function _cfToast(msg) {
+    cardFlip.lastToast = msg;
+    try { showToast(msg); } catch (e) {}
+  }
+  function _cfFinish(won) {
+    if (cardFlip.resolved) return;
+    cardFlip.resolved = true;
+    cardFlip.locked = true;
+    if (cardFlip.flipTimer) { clearTimeout(cardFlip.flipTimer); cardFlip.flipTimer = 0; }
+    if (cardFlip.peekTimer) { clearTimeout(cardFlip.peekTimer); cardFlip.peekTimer = 0; }
+    if (cardFlip.peekInt) { clearInterval(cardFlip.peekInt); cardFlip.peekInt = 0; }
+    try { publishMinigameLive(); } catch (e) {} // v435: 카드 라운드 종료(성공/실패) 상태 발행
+    const banner = _cfEl("cardFlipBanner");
+    if (won) {
+      // v418: 🃏 카드 최단 클리어 기록 (로컬 + Firebase /cardflip_ranks · 최단 시간만 갱신)
+      const _cfNow = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      cardFlip.lastTimeMs = cardFlip.startedAt > 0 ? Math.max(1, Math.round(_cfNow - cardFlip.startedAt)) : 0;
+      try { if (cardFlip.lastTimeMs > 0) submitCardFlipRank(cardFlip.lastTimeMs); } catch (e) {}
+      meta.churu = churuCount() + 1;
+      saveMetaLocal();
+      if (typeof pushMetaToCloud === "function") pushMetaToCloud();
+      const n = churuCount();
+      if (banner) {
+        banner.style.display = "block";
+        banner.style.color = "#fef08a";
+        banner.style.borderColor = "rgba(253,224,71,0.85)";
+        banner.style.background = "linear-gradient(180deg, rgba(120,53,15,0.9), rgba(35,22,8,0.95))";
+        banner.textContent = `🎉 클리어! 츄르 +1 획득! (보유 ${n}개)`;
+      }
+      setCardFlipHint("모든 짝을 찾았어요! 🐟 츄르를 받았어요");
+      updateCardFlipHUD();
+      try { triggerJuice("bigwin", _cfEl("cardFlipGrid")); } catch (e) {}
+      _cfToast(`🎉 클리어! 츄르 +1 획득! (보유 ${n}개)`);
+    } else {
+      _cfAllCards().forEach(n => {
+        if (!n.classList.contains("matched")) { n.classList.add("flipped", "cf-lost"); }
+      });
+      if (banner) {
+        banner.style.display = "block";
+        banner.style.color = "#fca5a5";
+        banner.style.borderColor = "rgba(248,113,113,0.65)";
+        banner.style.background = "linear-gradient(180deg, rgba(69,10,10,0.9), rgba(15,23,42,0.95))";
+        banner.textContent = `😢 기회 소진! (${cardFlip.pairs}/${CARD_FLIP_PAIRS}쌍 성공)`;
+      }
+      setCardFlipHint("아쉬워요! 무료니까 다시 도전해 보세요");
+      updateCardFlipHUD();
+      try { triggerJuice("fail", _cfEl("cardFlipGrid")); } catch (e) {}
+      _cfToast(`😢 기회 소진! (${cardFlip.pairs}/${CARD_FLIP_PAIRS}쌍 성공)`);
+    }
+  }
+  function flipCardAt(idx) {
+    if (!cardFlip.open || cardFlip.locked || cardFlip.resolved) return false;
+    if (cardFlip.flipped.length >= 2) return false;
+    const card = cardFlip.deck[idx];
+    if (!card) return false;
+    if (cardFlip.matched.indexOf(card.key) >= 0) return false;
+    if (cardFlip.flipped.indexOf(idx) >= 0) return false;
+    const el = _cfCardElByIdx(idx);
+    if (!el) return false;
+    el.classList.add("flipped");
+    cardFlip.flipped.push(idx);
+    try { sfxUiClick(); } catch (e) {}
+    if (cardFlip.flipped.length < 2) return true;
+    // 두 번째 카드 공개 → 기회 1회 차감
+    cardFlip.attempts = Math.max(0, cardFlip.attempts - 1);
+    const iA = cardFlip.flipped[0], iB = cardFlip.flipped[1];
+    const cA = cardFlip.deck[iA], cB = cardFlip.deck[iB];
+    updateCardFlipHUD();
+    if (cA.key === cB.key) {
+      cardFlip.matched.push(cA.key);
+      cardFlip.pairs++;
+      cardFlip.flipped = [];
+      const elA = _cfCardElByIdx(iA);
+      [elA, el].forEach(n => { if (n) n.classList.add("matched"); });
+      updateCardFlipHUD();
+      try { publishMinigameLive(); } catch (e) {} // v435: 짝 맞춤 → 맞춘 갯수 갱신
+      try { triggerJuice("success", el); } catch (e) {}
+      try { sfxCatPurr(1.12); } catch (e) {}
+      if (cardFlip.pairs >= CARD_FLIP_PAIRS) { _cfFinish(true); return true; }
+      if (cardFlip.attempts <= 0) { _cfFinish(false); return true; }
+      return true;
+    }
+    // 불일치 → 살짝 흔들리고 약 650ms 뒤 두 장 모두 뒤집기 (그동안 클릭 차단)
+    cardFlip.locked = true;
+    const elA = _cfCardElByIdx(iA);
+    [elA, el].forEach(n => { if (n) n.classList.add("shake"); });
+    cardFlip.flipTimer = setTimeout(() => {
+      cardFlip.flipTimer = 0;
+      [elA, el].forEach(n => { if (n) { n.classList.remove("shake"); n.classList.remove("flipped"); } });
+      cardFlip.flipped = [];
+      cardFlip.locked = false;
+      if (cardFlip.attempts <= 0) _cfFinish(false);
+    }, CARD_FLIP_MISMATCH_MS);
+    return true;
+  }
+  function _onCardFlipTap(e) {
+    const el = (e && e.target && typeof e.target.closest === "function") ? e.target.closest(".cf-card") : null;
+    if (!el) return;
+    const idx = Number(el.getAttribute("data-cf-idx"));
+    if (!Number.isInteger(idx)) return;
+    flipCardAt(idx);
+  }
+  function openCardFlip() {
+    cardFlip.open = true;
+    const scr = _cfEl("cardFlipScreen");
+    if (scr) scr.classList.add("open");
+    updateCardFlipHUD();
+    refreshChuruUI();
+    startCardFlipRound();
+  }
+  function closeCardFlip() {
+    if (cardFlip.peekTimer) { clearTimeout(cardFlip.peekTimer); cardFlip.peekTimer = 0; }
+    if (cardFlip.peekInt) { clearInterval(cardFlip.peekInt); cardFlip.peekInt = 0; }
+    if (cardFlip.flipTimer) { clearTimeout(cardFlip.flipTimer); cardFlip.flipTimer = 0; }
+    cardFlip.open = false;
+    cardFlip.locked = true;
+    cardFlip.resolved = true;
+    const scr = _cfEl("cardFlipScreen");
+    if (scr) scr.classList.remove("open");
+    try { clearLivePresence(); } catch (e) {} // v435: 짝맞추기 닫기 → 실시간 플레이중 내역 정리
+  }
+  // 🐟 츄르 주기 — 길고양이 100% 확정 구조 (던전 길고양이 팝업)
+  function catRescueChuru() {
+    if (catRescueBusy) return false;
+    if (churuCount() <= 0) {
+      _cfToast(T("츄르가 없어요! 엽서 짝맞추기로 획득해 보세요!", "No Churu left! Earn some from Card Flip!"));
+      try { sfxUiFail(); } catch (e) {}
+      return false;
+    }
+    catRescueBusy = true;
+    meta.churu = churuCount() - 1;
+    const def = CAT_BY_ID[catRescueCatId] || CAT_LIST[0];
+    addCatOwned("cat", catRescueCatId, 1); // 100% 확정 구조 (확률 판정 없음)
+    saveMetaLocal();
+    if (typeof pushMetaToCloud === "function") pushMetaToCloud();
+    const cnt = catCountOf("cat", catRescueCatId);
+    const gd = _cfEl("catRescueGold");
+    if (gd) gd.textContent = T(`💰 보유 골드: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`, `💰 Gold: ${Math.floor(Number(meta.gold) || 0).toLocaleString()} G`);
+    const msg = _cfEl("catRescueMsg");
+    if (msg) msg.innerHTML = `${T(`<span style="color:#86efac;">🎉 츄르 덕분에 100% 구조 성공!</span>`, `<span style="color:#86efac;">🎉 100% rescued thanks to Churu!</span>`)} <span style="color:#fde68a;font-size:10.5px;">(${escHtml(def.name)} ×${cnt} · ${T(`남은 츄르 ${churuCount()}개`, `${churuCount()} churu left`)})</span>`;
+    try { triggerJuice("bigwin", document.querySelector("#catRescueScreen .ov-card")); } catch (e) {}
+    try { sfxCatSuccess(); } catch (e) {}
+    try { texts.push({ x: player.x, y: player.y - 54, txt: `🐱 ${def.name} 구조 성공!`, color: "#f9a8d4", life: 1.6, maxLife: 1.6, size: 16 }); } catch (e) {}
+    const ow = _cfEl("catRescueOwn");
+    if (ow) { ow.textContent = T(`보유 중 (×${cnt})`, `Owned (×${cnt})`); ow.style.color = "#93c5fd"; }
+    const btns = _cfEl("catRescueBtns");
+    if (btns) {
+      btns.innerHTML = `<button id="catRescueDoneBtn" type="button" style="width:100%;font:inherit;padding:10px 6px;border-radius:10px;border:1.5px solid #fde68a;background:linear-gradient(180deg,#b45309,#78350f);color:#fef3c7;font-size:12.5px;font-weight:900;cursor:pointer;">${T("계속하기", "Continue")}</button>`;
+      const done = _cfEl("catRescueDoneBtn");
+      if (done) done.addEventListener("click", catRescueSkip);
+    }
+    try { syncHUD(); } catch (e) {}
+    _cfToast(T("🎉 츄르 덕분에 100% 구조 성공!", "🎉 100% rescued thanks to Churu!"));
+    return true;
+  }
+  _cfEl("openCardFlipBtn")?.addEventListener("click", openCardFlip);
+  _cfEl("closeCardFlipBtn")?.addEventListener("click", closeCardFlip);
+  _cfEl("cardFlipCloseBtn")?.addEventListener("click", closeCardFlip);
+  _cfEl("cardFlipRetryBtn")?.addEventListener("click", startCardFlipRound);
+  _cfEl("cardFlipGrid")?.addEventListener("click", _onCardFlipTap);
+  setTimeout(() => { try { refreshChuruUI(); } catch (e) {} }, 120);
+
+
+  // === v420: 🏎️ 제로백측정 (Cat Wheel 0→100 km/h · 실시간 연속 가속 · 정식 출시) + 📢 확성기권 + 🏆 미니게임 랭킹 3탭 ===
+  const ZB_ASSET_V = 418;
+  const ZB_FB_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const ZB_RANKS_URL = ZB_FB_BASE + "/zeroback_ranks";
+  const ZB_CARD_RANKS_URL = ZB_FB_BASE + "/cardflip_ranks";
+  // cat_wheel.png (680×982) 안 LCD 박스 정규화 좌표 [x0, y0, x1, y1] — 빈 LCD 유리에 맞춰 정확히 정렬
+  const ZB_LED_UPPER = [0.1309, 0.0580, 0.8397, 0.2342];
+  const ZB_LED_LOWER = [0.2853, 0.2678, 0.6853, 0.3411];
+  const ZB_HOLE = { x0: 0.1779, x1: 0.7647, y0: 0.4827, y1: 0.8870 }; // 캣휠 통과 구멍(투명) 정규화 영역
+  const ZB_WHEEL_ASPECT = 982 / 680;
+  const ZB_GAUGE_ASPECT = 281 / 1096; // gauge_ui.png (1096×281)
+  const ZB_TRACK = { x0: 0.0657, x1: 0.6807, y0: 0.3559, y1: 0.6406 }; // 게이지 안쪽 트랙 정규화 [x0, x1, y0, y1]
+  const ZB_PAW = { cx: 0.8764, cy: 0.4448, rx: 0.0985, ry: 0.3843 }; // 둥근 발바닥 버튼 히트박스(타원, gauge_ui.png 정규화)
+  // 게이지 존 — 트랙 [0..1] 구간과 가속 범위 (gauge_ui.png 색 경계 실측)
+  const ZB_ZONES = [
+    { id: "bad",     label: "BAD",     a: 0.0000, b: 0.1246, min: 0,  max: 0 },
+    { id: "ok",      label: "OK",      a: 0.1246, b: 0.3398, min: 2,  max: 5 },
+    { id: "good",    label: "GOOD",    a: 0.3398, b: 0.4748, min: 7,  max: 12 },
+    { id: "perfect", label: "PERFECT", a: 0.4748, b: 0.5252, min: 15, max: 26 },
+    { id: "good",    label: "GOOD",    a: 0.5252, b: 0.6602, min: 7,  max: 12 },
+    { id: "ok",      label: "OK",      a: 0.6602, b: 0.8769, min: 2,  max: 5 },
+    { id: "bad",     label: "BAD",     a: 0.8769, b: 1.0000, min: 0,  max: 0 },
+  ];
+  // v422: 바늘 왕복 속도(트랙 폭/초) = 0.70 + 1.30×(km/h/100) — 속도만큼 점점 빨라짐 (0 km/h ≈ 1.43초/스윕 · 50 km/h ≈ 0.74초 · 100 km/h ≈ 0.50초)
+  const ZB_NEEDLE_BASE = 0.70;
+  const ZB_NEEDLE_RAMP = 1.30;
+  const ZB_PRESS_CD_MS = 80; // v422: 0.50초 만판 스윕에서도 꺾임 직후 탭이 먹히지 않게 160→80ms (1회 제한은 pressedThisSweep이 담당)
+  const ZB_SHOUT_DAILY_MAX = 3; // v422: 확성기권 하루 최대 3장 (Asia/Seoul 자정 초기화)
+  const ZB_FINISH_LOCK_MS = 650; // v425: 완주 카드가 뜨자마자 연속 탭으로 다시 하기·랭킹·닫기가 눌리지 않도록 0.65초(650ms) 클릭 잠금
+  const ZB_HYPE_ROLL = 23;
+  const ZB_MAX_SPEED = 100.0;
+  // v420: 실시간 연속 가속 — 버튼을 누르지 않아도 기본 가속(+2.5 km/h/s)이 계속 올라가고(감속 없음),
+  //       탭 보조(OK·GOOD·PERFECT)는 즉시 더하지 않고 burst 풀에 쌓아 ZB_BURST_DUR(0.5초) 동안 선형으로 부드럽게 방출
+  const ZB_PASSIVE_ACCEL = 2.5;
+  const ZB_BURST_DUR = 0.5;
+  const ZB_CAT_URL = (id) => `./assets/ws/zeroback/cats/run_s_${String(Math.max(1, Math.min(24, Math.floor(Number(id) || 1)))).padStart(2, "0")}.png?v=${ZB_ASSET_V}`;
+  // 7세그먼트 비트(bit0→a): a(위)=bit0 b(우상)=bit1 c(우하)=bit2 d(아래)=bit3 e(좌하)=bit4 f(좌상)=bit5 g(가운데)=bit6 — zbDrawDigit의 rects 배열도 이 순서 그대로여야 함
+  const ZB_SEG_MAP = { "0": 0b0111111, "1": 0b0000110, "2": 0b1011011, "3": 0b1001111, "4": 0b1100110, "5": 0b1101101, "6": 0b1111101, "7": 0b0000111, "8": 0b1111111, "9": 0b1101111 };
+
+  function zbZoneAt(pos) {
+    let p = Number(pos);
+    if (!isFinite(p)) p = 0;
+    p = Math.max(0, Math.min(0.999999, p));
+    for (let i = 0; i < ZB_ZONES.length; i++) {
+      const z = ZB_ZONES[i];
+      if (p >= z.a && p < z.b) return z;
+    }
+    return ZB_ZONES[ZB_ZONES.length - 1];
+  }
+  function zbRollGain(zoneId, rng) {
+    const r = typeof rng === "function" ? rng : Math.random;
+    const z = ZB_ZONES.find(v => v.id === zoneId) || ZB_ZONES[0];
+    if (z.max <= z.min) return 0;
+    const raw = z.min + r() * (z.max - z.min);
+    const g = Math.round(raw * 10) / 10;
+    return Math.max(z.min, Math.min(z.max, g));
+  }
+  function zbJudge(pos, rng) {
+    const z = zbZoneAt(pos);
+    const gain = zbRollGain(z.id, rng);
+    return { id: z.id, label: z.label, gain: gain, hyped: z.id === "perfect" && gain >= ZB_HYPE_ROLL, a: z.a, b: z.b };
+  }
+  function zbNeedleSpeedAt(speed) {
+    const h = Math.max(0, Math.min(100, Number(speed) || 0));
+    return ZB_NEEDLE_BASE + ZB_NEEDLE_RAMP * (h / 100);
+  }
+  function zbStepNeedle(pos, dir, speed, dt) {
+    const s = zbNeedleSpeedAt(speed);
+    const d0 = dir < 0 ? -1 : 1;
+    let p = (Number(pos) || 0) + d0 * s * dt;
+    let d = d0;
+    if (p >= 1) { p = 1; d = -1; }
+    else if (p <= 0) { p = 0; d = 1; }
+    // v421: bounced = 좌(0)·우(1) 끝에 닿아 실제로 방향이 꺾였는지 (dt=0 등으로 0에 머문 경우는 false)
+    return { pos: p, dir: d, bounced: d !== d0 };
+  }
+  // v420: 한 프레임(dt)의 연속 가속 — 기본 가속 + 탭 가속 풀을 선형 램프로 방출(감속·순간 점프 없음 · 100.0에서 멈춤)
+  function zbStepSpeed(speed, pool, rate, left, dt) {
+    const d = Math.max(0, Math.min(0.05, Number(dt) || 0));
+    let v = Math.max(0, Math.min(ZB_MAX_SPEED, Number(speed) || 0));
+    let p = Math.max(0, Number(pool) || 0);
+    let r = Math.max(0, Number(rate) || 0);
+    let l = Math.max(0, Number(left) || 0);
+    v += ZB_PASSIVE_ACCEL * d;
+    if (l > 0 && p > 0) {
+      const step = Math.min(p, r * d);
+      v += step; p -= step; l -= d;
+      if (l <= 0 || p <= 1e-9) { p = 0; l = 0; r = 0; }
+    }
+    if (v >= ZB_MAX_SPEED) { v = ZB_MAX_SPEED; p = 0; l = 0; r = 0; }
+    return { speed: v, burstPool: p, burstRate: r, burstLeft: l };
+  }
+  function zbFormatSpeed(kmh) {
+    const v = Math.max(0, Math.min(100, Number(kmh) || 0));
+    return (Math.floor(v * 10 + 1e-6) / 10).toFixed(1).padStart(5, "0"); // "000.0" / "012.4" / "100.0"
+  }
+  function zbFormatTimer(ms) {
+    const t = Math.max(0, Math.floor(Number(ms) || 0));
+    const mm = Math.floor(t / 60000) % 100;
+    const ss = Math.floor(t / 1000) % 60;
+    const cc = Math.floor((t % 1000) / 10);
+    return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}.${String(cc).padStart(2, "0")}`;
+  }
+  function zbFormatSec(ms) {
+    // 스톱워치와 동일하게 10ms(0.01초) 절삭 — LED 타이머(00:09.22)와 결과 문구(9.22초)가 항상 일치
+    const t = Math.max(0, Math.floor(Number(ms) || 0));
+    const cs = Math.floor(t / 10);
+    return `${Math.floor(cs / 100)}.${String(cs % 100).padStart(2, "0")}`;
+  }
+  function zbRankTimeMs(r) {
+    if (!r || typeof r !== "object") return Infinity;
+    if (typeof r.timeMs === "number" && isFinite(r.timeMs)) return Math.max(0, r.timeMs);
+    if (typeof r.time === "number" && isFinite(r.time)) return Math.max(0, r.time * 1000); // legacy(초)
+    return Infinity;
+  }
+  function zbSortRanks(list) {
+    const arr = Array.isArray(list) ? list.filter(r => r && typeof r === "object" && isFinite(zbRankTimeMs(r))) : [];
+    return arr.slice().sort((a, b) => (zbRankTimeMs(a) - zbRankTimeMs(b)) || ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
+  }
+  function zbSortCardRanks(list) {
+    const arr = Array.isArray(list) ? list.filter(r => r && typeof r === "object" && typeof r.timeMs === "number" && isFinite(r.timeMs)) : [];
+    return arr.slice().sort((a, b) => (a.timeMs - b.timeMs) || ((Number(a.ts) || 0) - (Number(b.ts) || 0)));
+  }
+  function zbOwnedCats() {
+    const out = [];
+    if (typeof CAT_LIST === "undefined") return out;
+    for (let i = 0; i < CAT_LIST.length; i++) {
+      const c = CAT_LIST[i];
+      const n = (typeof catCountOf === "function") ? catCountOf("cat", c.id) : Math.floor(Number(meta && meta.cats ? meta.cats[c.id] : 0) || 0);
+      if (n > 0) out.push({ id: c.id, name: c.name, count: n });
+    }
+    return out;
+  }
+  function zbShoutTicketCount() {
+    return (typeof meta === "object" && meta) ? Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)) : 0;
+  }
+  // v422: Asia/Seoul(KST, UTC+9) 기준 YYYY-MM-DD — 플레이어 브라우저 시간대와 무관하게 UTC+9 오프셋으로 계산
+  function zbKstDateStr(ms) {
+    const t = (typeof ms === "number" && isFinite(ms)) ? ms : Date.now();
+    const k = new Date(t + 9 * 3600 * 1000);
+    const y = k.getUTCFullYear();
+    const mo = String(k.getUTCMonth() + 1).padStart(2, "0");
+    const da = String(k.getUTCDate()).padStart(2, "0");
+    return `${y}-${mo}-${da}`;
+  }
+  let zbTestNoCloud = false; // verification hook 전용 — 실제 플레이·저장에는 영향 없음
+  // v422: 확성기권 하루 3장 제한 — KST 날짜가 바뀌면 카운터 초기화, 3장 도달 후에는 지급하지 않고 티켓 수 유지
+  function zbAwardShoutTicket(nowMs) {
+    const todayKst = zbKstDateStr(nowMs);
+    if (meta.shoutDailyDate !== todayKst) { meta.shoutDailyDate = todayKst; meta.shoutDailyCount = 0; }
+    const dayCount = Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0));
+    if (dayCount < ZB_SHOUT_DAILY_MAX) {
+      meta.shoutDailyCount = dayCount + 1;
+      meta.shoutTickets = zbShoutTicketCount() + 1;
+    } else {
+      meta.shoutDailyCount = ZB_SHOUT_DAILY_MAX;
+    }
+    saveMetaLocal();
+    if (!zbTestNoCloud) { try { if (typeof pushMetaToCloud === "function") pushMetaToCloud(); } catch (e) {} }
+    return meta.shoutTickets;
+  }
+  async function zbSubmitRank(timeMs, catId) {
+    if (zbTestNoCloud) return { ok: false, reason: "test" };
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 10) : "";
+    if (!nick || nick === "익명" || nick.toLowerCase() === "guest") return { ok: false, reason: "nonick" };
+    const ms = Math.round(Number(timeMs) || 0);
+    if (!(ms > 0)) return { ok: false, reason: "time" };
+    const key = safeNickKey(nick);
+    const url = `${ZB_RANKS_URL}/${key}.json`;
+    try {
+      const curRes = await fetch(url, { cache: "no-store" });
+      const cur = (curRes && curRes.ok) ? await curRes.json() : null;
+      const curMs = (cur && typeof cur === "object") ? zbRankTimeMs(cur) : Infinity;
+      if (curMs <= ms) return { ok: true, improved: false, bestMs: curMs };
+      const cid = Math.max(1, Math.min(24, Math.floor(Number(catId) || 1)));
+      const catDef = (typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid] : null;
+      const rec = { nick: nick, catId: cid, catName: catDef ? catDef.name : "", timeMs: ms, ts: Date.now() };
+      const putRes = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) });
+      if (!putRes || !putRes.ok) return { ok: false, reason: "put" };
+      return { ok: true, improved: true, record: rec };
+    } catch (e) { return { ok: false, reason: "network" }; }
+  }
+  async function submitCardFlipRank(timeMs) {
+    if (zbTestNoCloud) return { ok: false, reason: "test" };
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 10) : "";
+    if (!nick || nick === "익명" || nick.toLowerCase() === "guest") return { ok: false, reason: "nonick" };
+    const ms = Math.round(Number(timeMs) || 0);
+    if (!(ms > 0)) return { ok: false, reason: "time" };
+    const key = safeNickKey(nick);
+    const url = `${ZB_CARD_RANKS_URL}/${key}.json`;
+    try {
+      const curRes = await fetch(url, { cache: "no-store" });
+      const cur = (curRes && curRes.ok) ? await curRes.json() : null;
+      const curMs = (cur && typeof cur === "object" && typeof cur.timeMs === "number" && isFinite(cur.timeMs)) ? cur.timeMs : Infinity;
+      if (curMs <= ms) return { ok: true, improved: false, bestMs: curMs };
+      const att = (typeof cardFlip !== "undefined" && cardFlip) ? Math.max(0, CARD_FLIP_MAX_ATTEMPTS - Math.max(0, Math.floor(Number(cardFlip.attempts) || 0))) : 0;
+      const rec = { nick: nick, timeMs: ms, attempts: att, ts: Date.now() };
+      const putRes = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) });
+      if (!putRes || !putRes.ok) return { ok: false, reason: "put" };
+      return { ok: true, improved: true, record: rec };
+    } catch (e) { return { ok: false, reason: "network" }; }
+  }
+
+  // ---- 미니게임 랭킹 (퍼즐 · 카드 · 제로백[v420 전체 공개]) ----
+  function zbRenderMiniRank(el) {
+    if (!el) return;
+    const tab = (typeof zbSyncMiniRankTabsUI === "function") ? zbSyncMiniRankTabsUI() : (window._miniRankTab || "puzzle");
+    // v427: 종합(main)과 같은 5열 .rank-row 레이아웃·행높이·폰트·간격 — [순위] [이름 + 서브 2줄] [기록 시간] [골드 지표]
+    const miniRow = (i, nameHtml, subHtml, timeHtml, goldHtml) =>
+      `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-char" style="display:flex;flex-direction:column;line-height:1.15;"><span style="color:#f8fafc;font-weight:900;">${nameHtml}</span><div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;line-height:1.15;margin-top:1px;"><span style="color:#38bdf8;font-size:9.5px;font-weight:700;">${subHtml}</span></div></span><span class="rank-time">${timeHtml}</span><span class="rank-kill"${goldHtml ? "" : ' style="visibility:hidden;"'}>${goldHtml || "-"}</span></div>`;
+    let body = "";
+    if (tab === "puzzle") {
+      const pr = (window._puzzleRanks || []).slice().sort((a, b) => (b.stage || 0) - (a.stage || 0) || (a.time || 99999) - (b.time || 99999));
+      if (!pr.length) body = `<div class="rank-row empty" style="justify-content:center;color:#fde68a;font-weight:800;padding:18px 8px;">${T("🧩 아직 퍼즐 클리어 기록이 없어요!", "🧩 No puzzle clears yet!")}</div>`;
+      else body = pr.slice(0, 50).map((r, i) => {
+        const nm = escHtml(r.playerName || "익명");
+        const st = Number(r.stage || 0);
+        const tm = fmtTime(r.time || 0);
+        const stTxt = T(`${st}/${JIGSAW_TOTAL_STAGES}단계`, `Stage ${st}/${JIGSAW_TOTAL_STAGES}`);
+        return miniRow(i, nm, T("🧩 엽서 직소 퍼즐", "🧩 Postcard Jigsaw"), tm, `<span style="font-size:10px;white-space:nowrap;">${stTxt}</span>`);
+      }).join("");
+    } else if (tab === "card") {
+      const cr = zbSortCardRanks(window._cardRanks || []);
+      if (!cr.length) body = `<div class="rank-row empty" style="justify-content:center;color:#c4b5fd;font-weight:800;padding:18px 8px;">${T("🃏 아직 카드 클리어 기록이 없어요!", "🃏 No card clears yet!")}</div>`;
+      else body = cr.slice(0, 50).map((r, i) => {
+        const nm = escHtml(r.nick || r.playerName || "익명");
+        const att = (typeof r.attempts === "number" && r.attempts > 0) ? Number(r.attempts) : 0;
+        return miniRow(i, nm, T("🃏 짝맞추기", "🃏 Card Flip"), `${zbFormatSec(r.timeMs)}${T("초", "s")}`, att > 0 ? `<span style="font-size:10px;white-space:nowrap;">${T(`${att}번 시도`, `${att} tries`)}</span>` : "");
+      }).join("");
+    } else {
+      const zr = zbSortRanks(window._zerobackRanks || []);
+      if (!zr.length) body = `<div class="rank-row empty" style="justify-content:center;color:#fca5a5;font-weight:800;padding:18px 8px;">${T("🏎️ 아직 제로백 기록이 없어요!", "🏎️ No 0-100 records yet!")}</div>`;
+      else body = zr.slice(0, 50).map((r, i) => {
+        const nm = escHtml(r.nick || r.playerName || "익명");
+        const cid = Math.max(1, Math.min(24, Math.floor(Number(r.catId) || 1)));
+        const cname = r.catName || ((typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid].name : "");
+        return miniRow(i, nm, `🐱 ${escHtml(cname)}`, `${zbFormatSec(zbRankTimeMs(r))}${T("초", "s")}`, "");
+      }).join("");
+    }
+    el.innerHTML = body;
+  }
+
+  // ---- 제로백측정 게임 상태 / 렌더 ----
+  const zb = {
+    state: "closed", catId: 0, speed: 0, elapsedMs: 0, startAt: 0, finishMs: 0,
+    needlePos: 0, needleDir: 1, lastPressAt: -1e9, lastJudge: null, pressedThisSweep: false, // v421: 1왕복 1회 제한 — 이번 스윕에서 이미 탭을 썼는지
+    burstPool: 0, burstRate: 0, burstLeft: 0, lastAnimSpeed: -1, // v420: 탭 가속 풀을 부드럽게 방출하기 위한 상태
+    cdTimers: [], raf: 0, refTimer: 0, shakeTimer: 0, pawTimer: 0,
+    layout: {}, particles: [], fxUntil: 0, flashUntil: 0, zoneFlash: null,
+    lastFrameAt: 0, lastClearMs: 0, lastWasPB: false,
+    finishShownAt: 0, finishLockTimer: 0, // v425: 완주 카드 표시 시각(Date.now) · 650ms 잠금 해제 타이머
+  };
+  function zbEl(id) { return (typeof document !== "undefined" && document.getElementById) ? document.getElementById(id) : null; }
+
+  function zbApplyStaticTexts() {
+    _setTxt("zbTitleSub", "0 → 100 km/h");
+    _setTxt("zbPickerTitle", T("🐱 내 보호소 고양이 선택", "🐱 Choose a shelter cat"));
+    _setTxt("zbPickerSub", T("보호소에 있는 고양이로 0 → 100 km/h 제로백에 도전!", "Pick a cat from your shelter and hit 0 → 100 km/h!"));
+    _setTxt("zbEmptyMsg", T("고양이방에 고양이가 없어요", "No cats in your shelter yet!"));
+    _setTxt("zbStartBtn", T("🏁 출발!", "🏁 START!"));
+    _setTxt("zbRetryBtn", T("🔄 다시 하기", "🔄 Retry"));
+    _setTxt("zbRankBtn", T("🏆 랭킹", "🏆 Ranking"));
+    _setTxt("zbFinishCloseBtn", T("닫기", "Close"));
+    _setAriaLabel("zbCloseBtn", T("닫기", "Close"));
+  }
+  function zbApplyCat() {
+    const el = zbEl("zbCatRun");
+    if (el) el.style.backgroundImage = `url(${ZB_CAT_URL(zb.catId || 1)})`;
+  }
+  function zbRenderPicker() {
+    const grid = zbEl("zbCatGrid"), empty = zbEl("zbEmptyMsg"), startBtn = zbEl("zbStartBtn"), best = zbEl("zbBestLine");
+    if (!grid) return;
+    const owned = zbOwnedCats();
+    if (!owned.length) {
+      grid.innerHTML = "";
+      if (grid.style) grid.style.display = "none";
+      if (empty) empty.style.display = "block";
+      if (startBtn) startBtn.disabled = true;
+      if (best) best.textContent = "";
+      return;
+    }
+    if (grid.style) grid.style.display = "";
+    if (empty) empty.style.display = "none";
+    if (!owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
+    grid.innerHTML = owned.map(c => `<button type="button" class="zb-cat-card${c.id === zb.catId ? " zb-sel" : ""}" data-zb-cat="${c.id}"><img src="${catSpriteUrl(c.id)}" alt="" draggable="false" /><span class="zb-cat-nm">${escHtml(c.name)}</span><span class="zb-cat-cnt">×${c.count}</span></button>`).join("");
+    if (startBtn) startBtn.disabled = false;
+    const pb = Math.round(Number(meta.zerobackBestMs) || 0);
+    if (best) best.textContent = pb > 0 ? T(`🏆 내 최고 기록: ${zbFormatSec(pb)}초`, `🏆 My best: ${zbFormatSec(pb)}s`) : T("🏆 아직 기록이 없어요", "🏆 No record yet");
+    zbApplyCat();
+  }
+  function layoutZeroback() {
+    const scr = zbEl("zerobackScreen"), stage = zbEl("zbStage");
+    if (!scr || !stage) return;
+    const w = stage.clientWidth || 360;
+    const h = stage.clientHeight || 780;
+    const gw = Math.round(Math.min(w - 16, 440));
+    const gh = Math.round(gw * ZB_GAUGE_ASPECT);
+    const gaugeTop = h - 10 - gh;
+    const gaugeLeft = Math.round((w - gw) / 2);
+    const maxWh = Math.max(180, gaugeTop - 12 - 50);
+    const ww = Math.round(Math.min(w - 4, 470, maxWh / ZB_WHEEL_ASPECT));
+    const wh = Math.round(ww * ZB_WHEEL_ASPECT);
+    const wheelTop = Math.round(gaugeTop - 10 - wh); // 캣휠 받침·롤러가 게이지 바 위로 10px 여유
+    const wheelLeft = Math.round((w - ww) / 2);
+    const rh = Math.max(72, Math.min(152, Math.round(wh * 0.215)));
+    const refLeft = 4;
+    const refBottom = gaugeTop - 10; // 심판 신발도 게이지 바 위에 깔끔하게
+    const holeL = wheelLeft + ZB_HOLE.x0 * ww, holeR = wheelLeft + ZB_HOLE.x1 * ww;
+    const holeT = wheelTop + ZB_HOLE.y0 * wh, holeB = wheelTop + ZB_HOLE.y1 * wh;
+    const holeW = holeR - holeL, holeH = holeB - holeT;
+    // v419: 캣휠 통과 구멍(내접원 R≈199.5px/680px) 안에 24종 전신 스프라이트(2프레임)가 모두 들어오도록 0.75× 축소 · 발끝은 통과 구멍 하단에서 13.5% 위에 정렬
+    const catH = Math.round(holeH * 0.64 * 0.75);
+    const catW = Math.round(catH * (188 / 120));
+    const catLeft = Math.round((holeL + holeR) / 2 - catW / 2);
+    const catTop = Math.round(holeB - catH - Math.round(holeH * 0.135));
+    const dpr = Math.max(1, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
+    zb.layout = { w, h, dpr, gw, gh, gaugeTop, gaugeLeft, ww, wh, wheelTop, wheelLeft, rh, refLeft, refBottom, holeL, holeR, holeT, holeB, holeW, holeH, catW, catH, catLeft, catTop };
+    const setBox = (el, l, t, ww2, hh2) => { if (!el) return; el.style.left = l + "px"; el.style.top = t + "px"; el.style.width = ww2 + "px"; el.style.height = hh2 + "px"; };
+    setBox(zbEl("zbWheelWrap"), wheelLeft, wheelTop, ww, wh);
+    const catEl = zbEl("zbCatRun");
+    if (catEl) { catEl.style.left = (catLeft - wheelLeft) + "px"; catEl.style.top = (catTop - wheelTop) + "px"; catEl.style.width = catW + "px"; catEl.style.height = catH + "px"; }
+    const refEl = zbEl("zbRefImg");
+    if (refEl) { refEl.style.left = refLeft + "px"; refEl.style.bottom = (h - refBottom) + "px"; refEl.style.height = rh + "px"; refEl.style.width = "auto"; }
+    setBox(zbEl("zbGaugeWrap"), gaugeLeft, gaugeTop, gw, gh);
+    const finWrap = zbEl("zbFinish");
+    if (finWrap) finWrap.style.bottom = Math.round(h - gaugeTop + 12) + "px"; // v425: 완주 카드가 하단 발바닥 버튼 영역(게이지 바)을 가리지 않고 그 위 여백(12px)에 뜨도록 보정
+    const sizeCanvas = (el, cw, ch) => { if (!el) return; el.width = Math.max(1, Math.round(cw * dpr)); el.height = Math.max(1, Math.round(ch * dpr)); };
+    sizeCanvas(zbEl("zbLed"), ww, wh);
+    sizeCanvas(zbEl("zbGaugeCanvas"), gw, gh);
+    sizeCanvas(zbEl("zbFxCanvas"), w, h);
+    const fb = zbEl("zbFeedback");
+    if (fb) fb.style.top = Math.round((holeT - wheelTop) + holeH * 0.06) + "px";
+  }
+
+  // ---- 빨간 7세그먼트 LED 렌더러 (캔버스) ----
+  function zbDrawDigit(ctx, x, y, dw, dh, mask, onCol, offCol, glow) {
+    const t = Math.max(1.4, Math.min(dw * 0.22, dh * 0.15));
+    const gap = Math.max(0.7, t * 0.55);
+    const hh = dh / 2;
+    // v419: rects[i]는 ZB_SEG_MAP의 bit i와 1:1 — 반드시 a(bit0)→b→c→d→e→f→g(bit6) 순서
+    const rects = [
+      [x + t / 2 + gap, y, dw - t - gap * 2, t],                         // a · bit0
+      [x + dw - t, y + t / 2 + gap, t, hh - t - gap],                    // b · bit1
+      [x + dw - t, y + hh + t / 2 - 0.2, t, hh - t - gap],               // c · bit2
+      [x + t / 2 + gap, y + dh - t, dw - t - gap * 2, t],                // d · bit3
+      [x, y + hh + t / 2 - 0.2, t, hh - t - gap],                        // e · bit4
+      [x, y + t / 2 + gap, t, hh - t - gap],                             // f · bit5
+      [x + t / 2 + gap, y + hh - t / 2, dw - t - gap * 2, t],            // g · bit6
+    ];
+    for (let i = 0; i < 7; i++) {
+      const on = (mask >> i) & 1;
+      const r = rects[i];
+      ctx.save();
+      if (on) {
+        ctx.fillStyle = onCol;
+        ctx.shadowColor = "#ff2a18";
+        ctx.shadowBlur = glow;
+      } else {
+        ctx.fillStyle = offCol;
+        ctx.shadowBlur = 0;
+      }
+      ctx.fillRect(r[0], r[1], r[2], r[3]);
+      ctx.restore();
+    }
+    // lit inner highlight (hot LED core)
+    ctx.save();
+    for (let i = 0; i < 7; i++) {
+      if (!((mask >> i) & 1)) continue;
+      const r = rects[i];
+      ctx.fillStyle = "rgba(255,170,150,0.55)";
+      if (r[2] >= r[3]) ctx.fillRect(r[0] + r[2] * 0.16, r[1] + r[3] * 0.28, r[2] * 0.68, Math.max(0.8, r[3] * 0.34));
+      else ctx.fillRect(r[0] + r[2] * 0.28, r[1] + r[3] * 0.14, Math.max(0.8, r[2] * 0.34), r[3] * 0.72);
+    }
+    ctx.restore();
+  }
+  function zbDrawLedText(ctx, box, text, opts) {
+    const o = opts || {};
+    const bx = box[0] * o.w, by = box[1] * o.h, bw = (box[2] - box[0]) * o.w, bh = (box[3] - box[1]) * o.h;
+    const chars = String(text || "").split("");
+    const digits = chars.filter(c => c >= "0" && c <= "9").length;
+    const dots = chars.filter(c => c === ".").length;
+    const colons = chars.filter(c => c === ":").length;
+    // layout in "digit height" units: dw = 0.50dh, gap = 0.06dh, dot = 0.14dh, colon = 0.14dh
+    const unitPerDh = digits * 0.50 + (chars.length - digits) * 0.15 + (chars.length - 1) * 0.05;
+    let dh = bh * 0.70;
+    let dw = dh * 0.50;
+    const availW = bw * 0.88;
+    let total = unitPerDh * dh;
+    if (total > availW) { const f = availW / total; dh *= f; dw = dh * 0.50; total = availW; }
+    const gap = dh * 0.05, symW = dh * 0.15;
+    total = digits * dw + (chars.length - digits) * symW + (chars.length - 1) * gap;
+    let x = bx + (bw - total) / 2;
+    const y = by + (bh - dh) / 2;
+    const glow = o.glow || 4;
+    const onCol = o.onCol || "#ff3b2e";
+    const offCol = o.offCol || "rgba(86,20,18,0.55)";
+    ctx.save();
+    ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch >= "0" && ch <= "9") {
+        zbDrawDigit(ctx, x, y, dw, dh, ZB_SEG_MAP[ch], onCol, offCol, glow);
+        x += dw + gap;
+      } else if (ch === ".") {
+        const r = Math.max(1.5, dw * 0.105);
+        ctx.save();
+        ctx.fillStyle = onCol; ctx.shadowColor = "#ff2a18"; ctx.shadowBlur = glow;
+        ctx.beginPath(); ctx.arc(x + symW / 2, y + dh - r, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        x += symW + gap;
+      } else if (ch === ":") {
+        const r = Math.max(1.4, dw * 0.09);
+        ctx.save();
+        ctx.fillStyle = onCol; ctx.shadowColor = "#ff2a18"; ctx.shadowBlur = glow;
+        ctx.beginPath(); ctx.arc(x + symW / 2, y + dh * 0.32, r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + symW / 2, y + dh * 0.68, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        x += symW + gap;
+      } else {
+        x += symW + gap;
+      }
+    }
+    ctx.restore();
+  }
+  function zbRenderLed(now) {
+    const cv = zbEl("zbLed"); const L = zb.layout;
+    if (!cv || !L || !L.ww) return;
+    const ctx = cv.getContext("2d"); if (!ctx) return;
+    // v419: 매 프레임 캔버스 전체(백킹 스토어 픽셀 전부)를 확실히 비운 뒤 이번 프레임 숫자만 그림
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+    const speedStr = zbFormatSpeed(zb.state === "racing" ? zb.speed : (zb.state === "finished" ? ZB_MAX_SPEED : zb.speed));
+    const timerStr = zbFormatTimer(zb.state === "racing" ? zb.elapsedMs : (zb.state === "finished" ? zb.finishMs : zb.elapsedMs));
+    const t = (typeof now === "number") ? now : 0;
+    const hi = Math.max(0, Math.min(1, (zb.speed - 70) / 30));
+    let glow = 3 + hi * 9;
+    if (zb.state === "finished") { glow = 12 + Math.sin(t / 90) * 5; }
+    zbDrawLedText(ctx, ZB_LED_UPPER, speedStr, { w: L.ww, h: L.wh, glow: glow });
+    zbDrawLedText(ctx, ZB_LED_LOWER, timerStr, { w: L.ww, h: L.wh, glow: 2.5 + hi * 4 });
+  }
+
+  // ---- 게이지 바늘 · 발바닥 버튼 ----
+  function zbDrawGauge(now) {
+    const cv = zbEl("zbGaugeCanvas"); const L = zb.layout;
+    if (!cv || !L || !L.gw) return;
+    const ctx = cv.getContext("2d"); if (!ctx) return;
+    ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+    ctx.clearRect(0, 0, L.gw, L.gh);
+    const tx0 = ZB_TRACK.x0 * L.gw, tx1 = ZB_TRACK.x1 * L.gw;
+    const ty0 = ZB_TRACK.y0 * L.gh, ty1 = ZB_TRACK.y1 * L.gh;
+    const tw = tx1 - tx0;
+    const t = (typeof now === "number") ? now : 0;
+    if (zb.zoneFlash) {
+      const f = zb.zoneFlash; const age = (t - f.at) / 280;
+      if (age >= 1) zb.zoneFlash = null;
+      else {
+        const col = f.id === "perfect" ? "253,224,71" : f.id === "good" ? "134,239,172" : f.id === "ok" ? "226,232,240" : "248,113,113";
+        ctx.save();
+        ctx.fillStyle = `rgba(${col},${(0.5 * (1 - age)).toFixed(3)})`;
+        ctx.fillRect(tx0 + f.a * tw, ty0, (f.b - f.a) * tw, ty1 - ty0);
+        ctx.restore();
+      }
+    }
+    const nx = tx0 + Math.max(0, Math.min(1, zb.needlePos)) * tw;
+    ctx.save();
+    ctx.shadowColor = "rgba(255,255,255,0.9)"; ctx.shadowBlur = 7;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(nx - 1.5, ty0 - 1, 3, (ty1 - ty0) + 2);
+    ctx.restore();
+    // top pointer triangle
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "rgba(15,23,42,0.85)"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(nx, ty0 + 3);
+    ctx.lineTo(nx - 7, ty0 - 9);
+    ctx.lineTo(nx + 7, ty0 - 9);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // paw button ring pulse while racing
+    if (zb.state === "racing") {
+      const px = ZB_PAW.cx * L.gw, py = ZB_PAW.cy * L.gh, prx = ZB_PAW.rx * L.gw, pry = ZB_PAW.ry * L.gh;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,220,150,0.28)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(px, py, prx + 2, pry + 2, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  // v421: 1왕복 1회 제한 — 이번 스윕에 이미 탭을 쓴 동안 발바닥/게이지 잠금 표시(.zb-locked)
+  function zbSetLocked(on) {
+    const g = zbEl("zbGaugeWrap"); if (!g || !g.classList) return;
+    if (on) g.classList.add("zb-locked"); else g.classList.remove("zb-locked");
+  }
+  function zbPawPressFx() {
+    const g = zbEl("zbGaugeWrap"); if (!g || !g.classList) return;
+    g.classList.add("zb-paw-pressed");
+    if (zb.pawTimer) clearTimeout(zb.pawTimer);
+    zb.pawTimer = setTimeout(() => { try { g.classList.remove("zb-paw-pressed"); } catch (e) {} zb.pawTimer = 0; }, 110);
+  }
+  function zbShake(level) {
+    const stage = zbEl("zbStage"); if (!stage || !stage.classList) return;
+    stage.classList.remove("zb-shake", "zb-shake-big");
+    void stage.offsetWidth;
+    stage.classList.add(level >= 2 ? "zb-shake-big" : "zb-shake");
+    if (zb.shakeTimer) clearTimeout(zb.shakeTimer);
+    zb.shakeTimer = setTimeout(() => { try { stage.classList.remove("zb-shake", "zb-shake-big"); } catch (e) {} zb.shakeTimer = 0; }, level >= 2 ? 360 : 240);
+  }
+  function zbShowFeedback(j) {
+    const el = zbEl("zbFeedback"); const L = zb.layout; if (!el) return;
+    let txt = "", col = "#fff", hype = false;
+    if (j.id === "perfect") {
+      if (j.hyped) { txt = T(`💥 대박! PERFECT +${j.gain.toFixed(1)}`, `💥 JACKPOT! PERFECT +${j.gain.toFixed(1)}`); col = "#fde047"; hype = true; }
+      else { txt = `PERFECT! +${j.gain.toFixed(1)}`; col = "#fde047"; }
+    } else if (j.id === "good") { txt = `GOOD +${j.gain.toFixed(1)}`; col = "#86efac"; }
+    else if (j.id === "ok") { txt = `OK +${j.gain.toFixed(1)}`; col = "#e2e8f0"; }
+    else { txt = "BAD +0"; col = "#fca5a5"; }
+    el.textContent = txt;
+    el.style.color = col;
+    const base = (L && L.ww ? L.ww : 356);
+    el.style.fontSize = Math.max(14, Math.round(base * (hype ? 0.056 : 0.072))) + "px";
+    el.classList.remove("zb-fb-show", "zb-fb-hype");
+    void el.offsetWidth;
+    el.classList.add(hype ? "zb-fb-hype" : "zb-fb-show");
+  }
+
+  // ---- Web Audio 합성 효과음 (기존 음소거 soundOn 존중) ----
+  function zbTone(freq, dur, type, vol, slideTo, delay) {
+    if (!actx) return;
+    try {
+      const t = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator(); const g = actx.createGain();
+      o.type = type || "square";
+      o.frequency.setValueAtTime(Math.max(20, freq), t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function zbNoiseBurst(dur, vol, delay, freq, endFreq) {
+    if (!actx || !noiseBuf) return;
+    try {
+      const t = actx.currentTime + (delay || 0);
+      const src = actx.createBufferSource(); src.buffer = noiseBuf;
+      const f = actx.createBiquadFilter(); f.type = "bandpass";
+      f.frequency.setValueAtTime(freq || 900, t);
+      if (endFreq) f.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+      const g = actx.createGain();
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f); f.connect(g); g.connect(actx.destination);
+      src.start(t); src.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function zbSfx(kind) {
+    if (!soundOn) return;
+    try { ensureAudio(); } catch (e) {}
+    if (!actx) return;
+    if (kind === "beep") { zbTone(880, 0.11, "square", 0.10); }
+    else if (kind === "go") { zbNoiseBurst(0.22, 0.30, 0, 1400, 240); zbTone(190, 0.16, "sawtooth", 0.15, 55); zbTone(1568, 0.09, "triangle", 0.08, null, 0.02); }
+    else if (kind === "perfect") { zbTone(880, 0.07, "triangle", 0.12); zbTone(1318.5, 0.07, "triangle", 0.12, null, 0.055); zbTone(1760, 0.16, "triangle", 0.13, null, 0.11); }
+    else if (kind === "dabo") { zbTone(880, 0.06, "triangle", 0.12); zbTone(1174.7, 0.06, "triangle", 0.12, null, 0.045); zbTone(1318.5, 0.06, "triangle", 0.12, null, 0.09); zbTone(1760, 0.08, "triangle", 0.13, null, 0.135); zbTone(2349.3, 0.22, "triangle", 0.13, null, 0.18); zbNoiseBurst(0.18, 0.07, 0.18, 5200, 9000); }
+    else if (kind === "good") { zbTone(659.3, 0.08, "triangle", 0.11); zbTone(880, 0.13, "triangle", 0.11, null, 0.06); }
+    else if (kind === "ok") { zbTone(392, 0.09, "triangle", 0.09); }
+    else if (kind === "bad") { zbTone(150, 0.14, "sawtooth", 0.09, 110); }
+    else if (kind === "finish") { [523.3, 659.3, 784, 1046.5, 1318.5].forEach((f, i) => zbTone(f, i === 4 ? 0.42 : 0.12, "triangle", 0.12, null, i * 0.095)); zbTone(1046.5, 0.5, "sine", 0.08, null, 0.48); zbNoiseBurst(0.25, 0.07, 0.48, 6000, 9000); }
+  }
+
+  // ---- 꽃가루 / 화면 플래시 (Fx 캔버스) ----
+  function zbClearFx() {
+    zb.particles = []; zb.fxUntil = 0; zb.flashUntil = 0;
+    const cv = zbEl("zbFxCanvas");
+    if (cv) { const ctx = cv.getContext("2d"); if (ctx) { const d = zb.layout || {}; try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); } catch (e) {} } }
+  }
+  function zbBurstConfetti(now) {
+    const L = zb.layout || {}; const w = L.w || 360, h = L.h || 780;
+    const cols = ["#fde047", "#facc15", "#f59e0b", "#fef08a", "#fb923c", "#fff7ed", "#ef4444"];
+    const arr = [];
+    for (let i = 0; i < 170; i++) {
+      arr.push({
+        x: Math.random() * w, y: -20 - Math.random() * h * 0.55,
+        vx: (Math.random() - 0.5) * 120, vy: 150 + Math.random() * 260,
+        w: 5 + Math.random() * 6, h: 8 + Math.random() * 9,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 10,
+        col: cols[i % cols.length], sway: 20 + Math.random() * 40, ph: Math.random() * 6.28,
+      });
+    }
+    zb.particles = arr; zb.fxUntil = now + 3200; zb.flashUntil = now + 520;
+  }
+  function zbRenderFx(now) {
+    const cv = zbEl("zbFxCanvas"); const L = zb.layout;
+    if (!cv || !L || !L.w) return;
+    const ctx = cv.getContext("2d"); if (!ctx) return;
+    if (!zb.particles.length && !(zb.flashUntil > now)) return;
+    ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+    ctx.clearRect(0, 0, L.w, L.h);
+    if (zb.flashUntil > now) {
+      const a = Math.max(0, (zb.flashUntil - now) / 520);
+      ctx.save(); ctx.fillStyle = `rgba(253,224,71,${(0.34 * a).toFixed(3)})`; ctx.fillRect(0, 0, L.w, L.h); ctx.restore();
+    }
+    if (now < zb.fxUntil && zb.particles.length) {
+      const dt = 1 / 60;
+      for (let i = 0; i < zb.particles.length; i++) {
+        const p = zb.particles[i];
+        p.vy += 420 * dt; p.vx *= 0.992; p.vy = Math.min(p.vy, 520);
+        p.x += (p.vx + Math.sin(now / 260 + p.ph) * p.sway) * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.y > L.h + 24) { p.y = -20; p.x = Math.random() * L.w; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * 0.32);
+        ctx.restore();
+      }
+    } else if (now >= zb.fxUntil) {
+      zb.particles = [];
+      try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); } catch (e) {}
+    }
+  }
+
+  // ---- 카운트다운 · 레이스 · 완주 ----
+  function zbClearTimers() {
+    for (let i = 0; i < zb.cdTimers.length; i++) { try { clearTimeout(zb.cdTimers[i]); } catch (e) {} }
+    zb.cdTimers = [];
+    if (zb.refTimer) { try { clearTimeout(zb.refTimer); } catch (e) {} zb.refTimer = 0; }
+  }
+  // v425: 완주 카드 0.65초 클릭 잠금 — 카드가 보이기 시작한 시각을 기록하고, 잠금 클래스(.zb-card-locked)를 650ms 동안 적용
+  function zbClearFinishLock() {
+    if (zb.finishLockTimer) { try { clearTimeout(zb.finishLockTimer); } catch (e) {} zb.finishLockTimer = 0; }
+    zb.finishShownAt = 0;
+    const fin = zbEl("zbFinish"); if (fin && fin.classList) fin.classList.remove("zb-card-locked");
+    const ids = ["zbRetryBtn", "zbRankBtn", "zbFinishCloseBtn"];
+    for (let i = 0; i < ids.length; i++) { const b = zbEl(ids[i]); if (b && b.classList) b.classList.remove("zb-card-locked"); }
+  }
+  function zbArmFinishLock() {
+    zbClearFinishLock();
+    zb.finishShownAt = Date.now();
+    const fin = zbEl("zbFinish"); if (fin && fin.classList) fin.classList.add("zb-card-locked");
+    const ids = ["zbRetryBtn", "zbRankBtn", "zbFinishCloseBtn"];
+    for (let i = 0; i < ids.length; i++) { const b = zbEl(ids[i]); if (b && b.classList) b.classList.add("zb-card-locked"); }
+    zb.finishLockTimer = setTimeout(() => {
+      zb.finishLockTimer = 0;
+      const f2 = zbEl("zbFinish"); if (f2 && f2.classList) f2.classList.remove("zb-card-locked");
+      for (let i = 0; i < ids.length; i++) { const b2 = zbEl(ids[i]); if (b2 && b2.classList) b2.classList.remove("zb-card-locked"); }
+    }, ZB_FINISH_LOCK_MS);
+  }
+  function zbFinishBtnLocked() {
+    return !!zb.finishShownAt && (Date.now() - zb.finishShownAt) < ZB_FINISH_LOCK_MS;
+  }
+  function zbSetRef(fire) {
+    const img = zbEl("zbRefImg"); if (!img) return;
+    img.src = fire ? `./assets/ws/zeroback/referee_fire.png?v=${ZB_ASSET_V}` : `./assets/ws/zeroback/referee_ready.png?v=${ZB_ASSET_V}`;
+    if (img.classList) { img.classList.remove("zb-fire"); if (fire) { void img.offsetWidth; img.classList.add("zb-fire"); } }
+  }
+  function zbSetCountdown(txt, fire) {
+
+    const el = zbEl("zbCountdown"); if (!el) return;
+    el.textContent = txt;
+    el.classList.remove("zb-cd-show", "zb-cd-fire");
+    void el.offsetWidth;
+    el.classList.add("zb-cd-show");
+    if (fire) el.classList.add("zb-cd-fire");
+  }
+  function zbHideCountdown() { const el = zbEl("zbCountdown"); if (el) el.classList.remove("zb-cd-show", "zb-cd-fire"); }
+  function zbUpdateCatAnim(speed) {
+    const el = zbEl("zbCatRun"); if (!el) return;
+    const h = Math.max(0, Math.min(100, Number(speed) || 0));
+    const dur = 0.36 - 0.27 * (h / 100); // 0.36초(0 km/h) → 0.09초(100 km/h)
+    el.style.animationDuration = dur.toFixed(3) + "s";
+    el.style.animationPlayState = (zb.state === "racing") ? "running" : "paused";
+  }
+  function zbStartCountdown() {
+    if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return false;
+    if (zb.state === "countdown" || zb.state === "racing") return false;
+    const owned = zbOwnedCats();
+    if (!owned.length) {
+      try { showToast(T("고양이방에 고양이가 없어요", "No cats in your shelter yet!")); } catch (e) {}
+      return false;
+    }
+    if (!owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
+    bumpPlayCount("zeroback"); // v460: 📊 제로백 레이스 시작마다 1회 집계 (출발·다시 하기 공통 · 화면 열기만으론 미집계)
+    zbClearTimers();
+    zbClearFinishLock(); // v425: 다시 하기/출발 시 완주 카드 잠금 정리
+    zb.state = "countdown";
+    zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null; zb.pressedThisSweep = false; zbSetLocked(false); // v421: 1왕복 1회 제한 리셋
+    zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = -1; // v420: 연속 가속 상태 리셋
+    zb.zoneFlash = null; zb.lastWasPB = false;
+    zbClearFx();
+    const picker = zbEl("zbPicker"); if (picker) picker.style.display = "none";
+    const fin = zbEl("zbFinish"); if (fin) fin.classList.remove("zb-show");
+    const cel = zbEl("zbCelebrate"); if (cel) cel.classList.remove("zb-show");
+    zbSetRef(false);
+    zbApplyCat();
+    zbUpdateCatAnim(0);
+    zbRenderLed(); zbDrawGauge();
+    zbSetCountdown("3", false); zbSfx("beep");
+    zb.cdTimers.push(setTimeout(() => { if (zb.state !== "countdown") return; zbSetCountdown("2", false); zbSfx("beep"); }, 650));
+    zb.cdTimers.push(setTimeout(() => { if (zb.state !== "countdown") return; zbSetCountdown("1", false); zbSfx("beep"); }, 1300));
+    zb.cdTimers.push(setTimeout(() => {
+      if (zb.state !== "countdown") return;
+      zbSetRef(true); zbSfx("go");
+      zbSetCountdown("빵!!", true);
+      zb.state = "racing";
+      zb.startAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      zb.lastFrameAt = zb.startAt;
+      zb.lastPressAt = -1e9;
+      zb.pressedThisSweep = false; zbSetLocked(false); // v421: 레이스 시작 시 1왕복 1회 제한 리셋
+      zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = 0;
+      zbUpdateCatAnim(0);
+      try { publishMinigameLive(); } catch (e) {} // v435: 레이스 시작 상태 발행
+    }, 1950));
+    zb.cdTimers.push(setTimeout(() => {
+      zbHideCountdown();
+      if (zb.state === "racing" || zb.state === "finished") zbSetRef(false);
+    }, 2900));
+    try { publishMinigameLive(); } catch (e) {} // v435: 제로백 준비/카운트다운 상태 발행
+    return true;
+  }
+  function zbHandleClear(timeMs, catId) {
+    zbArmFinishLock(); // v425: 완주 카드가 뜨는 순간을 기준으로 0.65초 클릭 잠금 시작
+    const ms = Math.max(1, Math.round(Number(timeMs) || 0));
+    const prevBest = Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0));
+    const isPB = !prevBest || ms < prevBest;
+    if (isPB) meta.zerobackBestMs = ms;
+    const beforeTickets = zbShoutTicketCount();
+    const tickets = zbAwardShoutTicket();
+    const awardedToday = tickets > beforeTickets; // v422: 하루 3장 제한으로 이번 완주에서 지급됐는지
+    const todayCount = Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0));
+    zb.lastClearMs = ms; zb.lastWasPB = isPB;
+    const cid = Math.max(1, Math.min(24, Math.floor(Number(catId) || 1)));
+    const catDef = (typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[cid]) ? CAT_BY_ID[cid] : null;
+    const catName = catDef ? catDef.name : "";
+    const titleTxt = T(`제로백 달성! ${zbFormatSec(ms)}초!`, `0-100 DONE! ${zbFormatSec(ms)}s!`);
+    const ft = zbEl("zbFinishTitle"); if (ft) ft.textContent = titleTxt;
+    const cel = zbEl("zbCelebrate"); if (cel) { cel.textContent = titleTxt; cel.classList.add("zb-show"); }
+    const fs = zbEl("zbFinishSub");
+    if (fs) {
+      const pbTxt = isPB ? T(`🏆 신기록! 새 최고 기록 ${zbFormatSec(ms)}초`, `🏆 New record! Best ${zbFormatSec(ms)}s`) : T(`내 최고 기록 ${zbFormatSec(prevBest)}초`, `My best ${zbFormatSec(prevBest)}s`);
+      fs.textContent = `🐱 ${catName} · ${pbTxt}`;
+    }
+    const rw = zbEl("zbReward");
+    if (rw) rw.textContent = awardedToday
+      ? T(`📢 확성기권 +1 (오늘 ${todayCount}/${ZB_SHOUT_DAILY_MAX} · 보유 ${tickets}장)`, `📢 Megaphone +1 (Today ${todayCount}/${ZB_SHOUT_DAILY_MAX} · Own ${tickets})`)
+      : T(`📢 오늘 확성기권 획득 완료 (${ZB_SHOUT_DAILY_MAX}/${ZB_SHOUT_DAILY_MAX}) · 내일 초기화`, `📢 Daily megaphone limit reached (${ZB_SHOUT_DAILY_MAX}/${ZB_SHOUT_DAILY_MAX}) · Resets tomorrow`);
+    if (typeof syncMetaUI === "function") { try { syncMetaUI(); } catch (e) {} }
+    if (typeof updateTickerShoutTicketUI === "function") { try { updateTickerShoutTicketUI(); } catch (e) {} }
+    window._zerobackRankResult = null;
+    zbSubmitRank(ms, cid).then(r => { window._zerobackRankResult = r; }).catch(() => {});
+    return { ms: ms, isPB: isPB, tickets: tickets };
+  }
+  function zbFinishRun(now) {
+    if (zb.state !== "racing") return;
+    zb.pressedThisSweep = false; zbSetLocked(false); // v421: 완주 시 잠금 해제
+    zb.speed = ZB_MAX_SPEED;
+    zb.finishMs = Math.max(1, Math.round(now - zb.startAt));
+    zb.elapsedMs = zb.finishMs;
+    zb.state = "finished";
+    zbUpdateCatAnim(0);
+    try { publishMinigameLive(); } catch (e) {} // v435: 완주 상태 발행
+    zbHandleClear(zb.finishMs, zb.catId);
+    zbSfx("finish");
+    zbBurstConfetti(now);
+    const fin = zbEl("zbFinish"); if (fin) fin.classList.add("zb-show");
+    zbArmFinishLock(); // v425: 카드가 실제로 보이기 시작한 순간을 기준으로 0.65초 클릭 잠금 재무장
+    return zb.finishMs;
+  }
+  function zerobackPress() {
+    if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return null;
+    if (zb.state !== "racing") return null;
+    // v421: 1왕복 1회 제한 — 바늘이 좌우 끝에 닿아 꺾이기 전까지 같은 스윕의 추가 탭은 즉시 무시(판정·가속·효과음 없음)
+    if (zb.pressedThisSweep === true) return null;
+    const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    zbPawPressFx();
+    if (now - zb.lastPressAt < ZB_PRESS_CD_MS) return null;
+    zb.lastPressAt = now;
+    zb.pressedThisSweep = true; zbSetLocked(true);
+    const j = zbJudge(zb.needlePos, Math.random);
+    zb.lastJudge = j;
+    // v420: 속도를 즉시 더하지 않고 burst 풀에 쌓음 — zbLoop가 ZB_BURST_DUR(0.5초) 동안 선형으로 부드럽게 방출 (BAD gain 0은 풀 변화 없음 · 기본 가속은 계속)
+    if (j.gain > 0) {
+      zb.burstPool += j.gain;
+      zb.burstRate = zb.burstPool / ZB_BURST_DUR;
+      zb.burstLeft = ZB_BURST_DUR;
+    }
+    zb.zoneFlash = { a: j.a, b: j.b, id: j.id, at: now };
+    zbShowFeedback(j);
+    zbSfx(j.id === "perfect" ? (j.hyped ? "dabo" : "perfect") : j.id);
+    if (j.id === "perfect") zbShake(j.hyped ? 2 : 1);
+    return j;
+  }
+  function zbLoop(now) {
+    if (zb.state === "closed") { zb.raf = 0; return; }
+    zb.raf = requestAnimationFrame(zbLoop);
+    const t = (typeof now === "number") ? now : ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now());
+    const dt = Math.min(0.05, Math.max(0, (t - (zb.lastFrameAt || t)) / 1000));
+    zb.lastFrameAt = t;
+    if (zb.state === "racing") {
+      zb.elapsedMs = Math.max(0, t - zb.startAt);
+      // v420: 매 프레임 실시간 연속 가속 (기본 +2.5 km/h/s + 탭 가속 풀 부드러운 방출) → 100.0에 닿는 순간 바로 완주
+      const sp = zbStepSpeed(zb.speed, zb.burstPool, zb.burstRate, zb.burstLeft, dt);
+      zb.speed = sp.speed; zb.burstPool = sp.burstPool; zb.burstRate = sp.burstRate; zb.burstLeft = sp.burstLeft;
+      const st = zbStepNeedle(zb.needlePos, zb.needleDir, zb.speed, dt);
+      zb.needlePos = st.pos; zb.needleDir = st.dir;
+      if (st.bounced) { zb.pressedThisSweep = false; zbSetLocked(false); } // v421: 바늘이 0 또는 1에서 꺾이는 순간 다음 1회 탭 재충전
+      if (Math.abs(zb.speed - zb.lastAnimSpeed) >= 0.4) { zb.lastAnimSpeed = zb.speed; zbUpdateCatAnim(zb.speed); }
+      if (!zb._liveAt || t - zb._liveAt >= 1500) { zb._liveAt = t; try { publishMinigameLive(); } catch (e) {} } // v435: 주행 중 1.5초마다 속도 갱신
+      if (zb.speed >= ZB_MAX_SPEED) zbFinishRun(t);
+    }
+    zbRenderLed(t);
+    zbDrawGauge(t);
+    zbRenderFx(t);
+  }
+  function zbGaugePressFromEvent(e) {
+    // 발바닥 버튼 히트박스(타원) 안인지 확인 — 단, 게이지 바를 눌러도 판정은 동일하게 동작
+    return zerobackPress();
+  }
+  function openZeroback() {
+    if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return false;
+    const owned = zbOwnedCats();
+    if (!owned.length) {
+      try { showToast(T("고양이방에 고양이가 없어요", "No cats in your shelter yet!")); } catch (e) {}
+      return false;
+    }
+    const scr = zbEl("zerobackScreen"); if (!scr) return false;
+    if (!zb.catId || !owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
+    zb.state = "picker";
+    zb.speed = 0; zb.elapsedMs = 0; zb.finishMs = 0; zb.needlePos = 0; zb.needleDir = 1; zb.lastPressAt = -1e9; zb.lastJudge = null; zb.lastWasPB = false; zb.pressedThisSweep = false; zbSetLocked(false); // v421: 1왕복 1회 제한 리셋
+    zb.burstPool = 0; zb.burstRate = 0; zb.burstLeft = 0; zb.lastAnimSpeed = -1; // v420: 연속 가속 상태 리셋
+    zb.particles = []; zb.fxUntil = 0; zb.flashUntil = 0; zb.zoneFlash = null;
+    zbClearTimers();
+    zbClearFinishLock(); // v425: 열 때 완주 카드 잠금/타이머 정리
+    scr.classList.add("open");
+    const picker = zbEl("zbPicker"); if (picker) picker.style.display = "";
+    const fin = zbEl("zbFinish"); if (fin) fin.classList.remove("zb-show");
+    const cel = zbEl("zbCelebrate"); if (cel) cel.classList.remove("zb-show");
+    zbApplyStaticTexts();
+    zbRenderPicker();
+    zbSetRef(false); zbHideCountdown();
+    layoutZeroback();
+    zbApplyCat();
+    zbUpdateCatAnim(0);
+    zbRenderLed(); zbDrawGauge(); zbClearFx();
+    zb.lastFrameAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    if (!zb.raf) zb.raf = requestAnimationFrame(zbLoop);
+    try { sfxUiOpen(); } catch (e) {}
+    try { publishMinigameLive(); } catch (e) {} // v435: 제로백 열기 → 실시간 플레이중 등록
+    return true;
+  }
+  function closeZeroback(silent) {
+    zb.pressedThisSweep = false; zbSetLocked(false); // v421: 잠금 해제
+    zbClearTimers();
+    zbClearFinishLock(); // v425: 닫을 때 완주 카드 잠금/타이머 정리
+    if (zb.raf) { try { cancelAnimationFrame(zb.raf); } catch (e) {} zb.raf = 0; }
+    zb.state = "closed";
+    const scr = zbEl("zerobackScreen"); if (scr) scr.classList.remove("open");
+    zbClearFx();
+    try { clearLivePresence(); } catch (e) {} // v435: 제로백 닫기 → 실시간 플레이중 내역 정리
+    if (!silent) { try { sfxUiClose(); } catch (e) {} }
+    return true;
+  }
+  function zbOpenRankFromFinish() {
+    if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return false;
+    closeZeroback(true);
+    try {
+      const top = document.getElementById("titleScreen"); if (top) top.classList.add("open");
+      window._rankMode = "rp";
+      window._miniRankTab = "zeroback";
+      renderRankList("rankList", window._lastRanks || []);
+      renderRankList("resRankList", window._lastRanks || []);
+      fetchSideRanks("rp");
+      const rb = document.querySelector("#titleScreen .rank-box");
+      if (rb && rb.scrollIntoView) rb.scrollIntoView({ block: "start" });
+    } catch (e) {}
+    return true;
+  }
+  // === UI 이벤트 바인딩 ===
+  (function bindZerobackUI() {
+    if (typeof document === "undefined" || !document.addEventListener) return;
+    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+    on("openZerobackBtn", () => { openZeroback(); });
+    on("zbCloseBtn", () => { closeZeroback(); });
+    on("zbFinishCloseBtn", () => { if (zbFinishBtnLocked()) return; closeZeroback(); }); // v425: 카드 표시 0.65초 동안 무시
+    on("zbRetryBtn", () => { if (zbFinishBtnLocked()) return; zbStartCountdown(); }); // v425: 카드 표시 0.65초 동안 무시
+    on("zbRankBtn", () => { if (zbFinishBtnLocked()) return; zbOpenRankFromFinish(); }); // v425: 카드 표시 0.65초 동안 무시
+    on("zbStartBtn", () => { zbStartCountdown(); });
+    on("zbCatGrid", (e) => {
+      const b = (e && e.target && typeof e.target.closest === "function") ? e.target.closest("[data-zb-cat]") : null;
+      if (!b) return;
+      const id = Math.floor(Number(b.getAttribute("data-zb-cat")) || 0);
+      if (!id) return;
+      zb.catId = id;
+      zbRenderPicker();
+      try { sfxUiClick(); } catch (err) {}
+    });
+    on("zbGaugeWrap", (e) => { zbGaugePressFromEvent(e); });
+    document.addEventListener("keydown", (e) => {
+      if (!e || (e.code !== "Space" && e.key !== " " && e.key !== "Spacebar")) return;
+      const scr = document.getElementById("zerobackScreen");
+      if (!scr || !scr.classList || !scr.classList.contains("open")) return;
+      if (typeof isZerobackAdmin === "function" && !isZerobackAdmin()) return;
+      try { e.preventDefault(); } catch (err) {}
+      zerobackPress();
+    });
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("resize", () => {
+        try {
+          const scr = document.getElementById("zerobackScreen");
+          if (scr && scr.classList && scr.classList.contains("open")) { layoutZeroback(); zbRenderLed(); zbDrawGauge(); }
+        } catch (err) {}
+      });
+    }
+  })();
+
+  // Debug / verification hooks (no gameplay effect)
+  window.__ws343 = {
+    spawnStrayCat, spawnRareCatItem, openCatRescueModal, catRescueFeed, catRescueChuru, catRescueSkip, collectRareCatItem,
+    catRegenBonus, uniqueCatCount, uniqueCatItemCount, calcCollectionInfo, normCollectionRank, collectionRankCmp, calcSkinScore,
+    SHELTER_ROOMS, normShelterLv, getShelterLv, shelterRoomUrl, shelterRoomName, shelterUpgradeInfo, shelterUpgrade, openCatShelterVisit, shelterSendLike, bumpShelterLikeCount, fetchShelterLikes, syncShelterSnapshot, buildShelterShareCaption, buildShelterSnapshotPlan, shareMyShelterRoom,
+    get isVisiting() { return !!_shelterVisit; },
+    openCatShelter, closeCatShelter, renderCatShelter, renderCatDex, renderCatItemDex, openCatPostcard,
+    openMarket, closeMarket, renderMarket, refreshMarketListings, refreshMarketPayouts, marketCreateListing, marketBuyListing, marketCancelListing, claimAllMarketPayouts, updateMarketBadges,
+    verifyNickOwnership, showNickOwnerNotice, hideNickOwnerNotice,
+    marketSkinFromKey, marketSkinOwned, renderMarketSellPanel, marketKindTagHtml, MARKET_TICKET_BUNDLES,
+    catSpriteUrl, catPostcardUrl, catItemSpriteUrl, catItemPostcardUrl,
+    getState: () => ({ mode, strayCat, rareItem, gold: meta.gold, cats: meta.cats, catItems: meta.catItems, ownedSkins: meta.ownedSkins, equippedSkins: meta.equippedSkins, shelterLv: meta.shelterLv, churu: churuCount(), listings: window._marketListings || [], payouts: window._marketPayouts || {}, rankMode: window._rankMode, shelterLikes: window._shelterLikes || {} }),
+    setGold: (g) => { meta.gold = Math.max(0, Math.floor(Number(g) || 0)); saveMetaLocal(); },
+    setOwned: (kind, id, n) => { addCatOwned(kind, id, Math.max(0, Math.floor(Number(n) || 0)) - catCountOf(kind, id)); saveMetaLocal(); },
+    setShelterLv: (lv) => { meta.shelterLv = Math.max(1, Math.min(5, Math.floor(Number(lv) || 1))); saveMetaLocal(); },
+    setOwnedSkin: (cid, sid, on) => { if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {}; if (on) meta.ownedSkins[`${cid}_${sid}`] = true; else delete meta.ownedSkins[`${cid}_${sid}`]; saveMetaLocal(); },
+    setOwnedSkinCount: (cid, sid, n) => { if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {}; const nn = Math.max(0, Math.floor(Number(n) || 0)); if (nn > 0) meta.ownedSkins[`${cid}_${sid}`] = nn; else delete meta.ownedSkins[`${cid}_${sid}`]; saveMetaLocal(); },
+    setEquippedSkin: (cid, sid) => { if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {}; meta.equippedSkins[cid] = sid; saveMetaLocal(); },
+    setModeForTest: (m) => { mode = m; },
+    refreshRankForTest: () => { window._rankMode = "skin"; fetchSideRanks("skin"); },
+    // v357: 엽서 짝맞추기 · 츄르 hooks
+    buildCardFlipPool, buildCardFlipDeck, openCardFlip, closeCardFlip, startCardFlipRound, flipCardAt, _cfFinish, churuCount, refreshChuruUI, updateCardFlipHUD,
+    CARD_FLIP_COLS, CARD_FLIP_ROWS, CARD_FLIP_PAIRS, CARD_FLIP_MAX_ATTEMPTS, CARD_FLIP_PEEK_MS, CARD_FLIP_MISMATCH_MS,
+    getCardFlipState: () => ({ open: cardFlip.open, deck: cardFlip.deck.map(c => ({ key: c.key, name: c.name, img: c.img })), flipped: cardFlip.flipped.slice(), matched: cardFlip.matched.slice(), attempts: cardFlip.attempts, pairs: cardFlip.pairs, locked: cardFlip.locked, resolved: cardFlip.resolved, lastToast: cardFlip.lastToast, churu: churuCount() }),
+    setChuru: (n) => { meta.churu = Math.max(0, Math.floor(Number(n) || 0)); saveMetaLocal(); refreshChuruUI(); updateCardFlipHUD(); },
+  };
+
+  // v402: 🐾 자녀 모드 검증 훅 (게임플레이 영향 없음)
+  window.__ws402 = {
+    KIDS_MODE_ADMIN_ONLY, KIDS_MODE_ADMIN_NICKS, KIDS_MODE_UNLOCK_TOAST, KIDS_PACE, KIDS_BOSS_SCHEDULE, KIDS_SKILL_META,
+    isKidsModeAllowed, isKidsModeActive, isKidsModeButtonVisible, isMetaBonusDisabled, refreshKidsModeAccessUI, startKidsGame,
+    kidsPace, normRankBoard, getWeekBoardBase, getFbRanksUrl, upgName, upgShortName, upgDesc, kidsCatSpriteUrl, bossNameDisp,
+    kidsBgm, playKidsSfx, syncBgm, isCatSpawnAllowed,
+    getState: () => ({ runMode, mode, maxHp, hp, elapsed, bossIdx, bossKills, rankBoard: window._rankBoard, soundOn, kidsBgmPaused: kidsBgm.paused, bgmPaused: bgm.paused, titleBgmPaused: titleBgm ? titleBgm.paused : null, titleBgmVolume: titleBgm ? Math.round(titleBgm.volume * 1000) / 1000 : null, talismanFrags, selectedBoot }),
+  };
+  // v405: 🍢 자녀 모드 8종 개편 검증 훅 (게임플레이 영향 없음)
+  window.__ws405 = {
+    CHURU_LIST, KIDS_CHURU_NOTE_EN, kidsChuruDef, churuDisp, buildChuruCardsHtml, getChuruIconUrl,
+    showChuruSelectModal, onPickChuru, applyKidsChuruStart, kidsChuruCdr, kidsChuruMaxHits, kidsChuruFillPop, drawKidsSatisfactionBar,
+    buildSpecBarHtml, killCountLabel, resetChoicesWrap,
+    getSelectedChuru: () => selectedChuru,
+    setSelectedChuruForTest: (id) => { selectedChuru = kidsChuruDef(id) ? id : null; },
+    getState: () => ({ runMode, mode, maxHp, hp, elapsed, kills, selectedChuru, kingTuCd, kingMaxCd: kingMaxCd(), sigRowDisplay: (document.getElementById("sigRow") || {}).style ? document.getElementById("sigRow").style.display : "", kingFabClass: (document.getElementById("kingFab") || {}).className || "", kingFabTxt: (document.getElementById("kingFabTxt") || {}).textContent || "" }),
+  };
+  // v418: 🏎️ 제로백측정 · 📢 확성기권 · 🏆 미니게임 랭킹 3탭 검증 훅 (게임플레이 영향 없음)
+  window.__ws418 = {
+    ZEROBACK_ADMIN_ONLY, ZEROBACK_ADMIN_NICKS, isZerobackAdmin, refreshZerobackAccessUI,
+    ZB_LED_UPPER, ZB_LED_LOWER, ZB_HOLE, ZB_TRACK, ZB_PAW, ZB_ZONES, ZB_NEEDLE_BASE, ZB_NEEDLE_RAMP, ZB_PRESS_CD_MS, ZB_HYPE_ROLL, ZB_MAX_SPEED, ZB_PASSIVE_ACCEL, ZB_BURST_DUR,
+    ZB_RANKS_URL, ZB_CARD_RANKS_URL, ZB_CAT_URL, ZB_SEG_MAP,
+    zbZoneAt, zbRollGain, zbJudge, zbNeedleSpeedAt, zbStepNeedle, zbStepSpeed, zbFormatSpeed, zbFormatTimer, zbFormatSec, zbRankTimeMs, zbSortRanks, zbSortCardRanks, zbOwnedCats, zbShoutTicketCount, zbAwardShoutTicket, zbKstDateStr, ZB_SHOUT_DAILY_MAX, zbSubmitRank, submitCardFlipRank, zbRenderMiniRank,
+    zbStartCountdown, zerobackPress, zbFinishRun, zbHandleClear, openZeroback, closeZeroback, zbOpenRankFromFinish, zbRenderPicker, layoutZeroback, zbRenderLed, zbDrawGauge, zbApplyStaticTexts, zbSetLocked,
+    ZB_FINISH_LOCK_MS, zbArmFinishLock, zbClearFinishLock, zbFinishBtnLocked, // v425: 완주 카드 0.65초 클릭 잠금 검증 훅
+    submitTickerShoutWithTicket, updateTickerShoutTicketUI,
+    setTestNoCloud: (on) => { zbTestNoCloud = !!on; return zbTestNoCloud; },
+    setCatForTest: (id) => { zb.catId = Math.max(1, Math.min(24, Math.floor(Number(id) || 1))); return zb.catId; },
+    setShoutTicketsForTest: (n) => { meta.shoutTickets = Math.max(0, Math.floor(Number(n) || 0)); saveMetaLocal(); try { updateTickerShoutTicketUI(); } catch (e) {} return meta.shoutTickets; },
+    getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, pressedThisSweep: zb.pressedThisSweep, burstPool: zb.burstPool, burstRate: zb.burstRate, burstLeft: zb.burstLeft, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0)), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null, finishShownAt: zb.finishShownAt, finishLocked: zbFinishBtnLocked() }),
+  };
+  // v437: 로비 개편 검증 훅 (모드 선택 모달 · 플로팅 채팅 · 주간 날짜 범위 · 티커 탭 · 통일 티어)
+  window.__ws437 = {
+    openModeSelectModal, closeModeSelectModal, setLobbyChatOpen, toggleLobbyChatFloat, layoutLobbyChatFloat,
+    updateLobbyChatLive, lobbyChatLiveText, renderChatList, syncGlobalChat, openTickerPostModal,
+    rpTierInfo, buildNormalTierMap, getRpTierForNick, getMyRpTier,
+    getState: () => {
+      const fl = document.getElementById("lobbyChatFloat");
+      const md = document.getElementById("modeSelectModal");
+      const ts = document.getElementById("titleScreen");
+      const wr = document.getElementById("rankWeekRange");
+      const flR = fl ? fl.getBoundingClientRect() : null;
+      return {
+        chatOpen: !!(fl && fl.classList.contains("open")),
+        chatVisible: !!(fl && ts && ts.classList.contains("open") && fl.classList.contains("open") && getComputedStyle(fl).visibility === "visible"),
+        chatRect: flR ? { t: Math.round(flR.top), b: Math.round(flR.bottom), l: Math.round(flR.left), r: Math.round(flR.right), w: Math.round(flR.width), h: Math.round(flR.height) } : null,
+        chatLive: (document.getElementById("lobbyChatLive") || {}).textContent || "",
+        modalOpen: !!(md && md.classList.contains("open")),
+        weekRange: wr ? { txt: wr.textContent || "", display: wr.style.display } : null,
+        tierMap: Object.fromEntries(Object.entries(buildNormalTierMap()).map(([k, v]) => [k, { rank: v.rank, name: v.info.name }])),
+        myTier: getMyRpTier(),
+      };
+    },
+  };
