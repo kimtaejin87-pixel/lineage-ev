@@ -2192,7 +2192,7 @@
         </div>
         <div class="lobby-topbtns">
           <button id="openChatBtn" type="button" class="lobby-chip lobby-chat-chip" aria-label="전체채팅"><span aria-hidden="true">💬</span><span id="openChatTxt">채팅</span></button>
-          <button id="changeAccountBtn" type="button" class="lobby-chip">변경</button>
+          <button id="changeAccountBtn" type="button" class="lobby-chip">로그아웃</button>
           <a href="https://www.youtube.com/@nonona0" id="titleYoutubeBtn" target="_blank" rel="noopener noreferrer" aria-label="유튜브 채널" class="lobby-chip lobby-yt"><svg width="14" height="10" viewBox="0 0 24 17" aria-hidden="true" style="display:block;flex-shrink:0;"><rect width="24" height="17" rx="4" fill="#ff4d6d"/><path d="M9.6 12.1V4.9L15.8 8.5L9.6 12.1Z" fill="#FFFFFF"/></svg><span id="titleYoutubeTxt" style="display:none;">유튜브 채널</span></a>
           <div id="langToggle" role="group" aria-label="언어 / Language" class="lobby-lang">
             <button id="langKoBtn" type="button" aria-label="한국어" aria-pressed="true" title="한국어">KR</button>
@@ -3058,7 +3058,7 @@
     _setTxt("openFbBtn", T("한줄평", "Guestbook"));
     _setTxt("openPatchBtn", T("패치노트", "Patch Notes"));
     // v426: gate + lobby topbar labels
-    _setTxt("changeAccountBtn", T("변경", "Switch"));
+    _setTxt("changeAccountBtn", T("로그아웃", "Logout"));
     _setTxt("openChatTxt", T("채팅", "Chat"));
     _setAriaLabel("openChatBtn", T("전체채팅", "Global Chat"));
     _setTxt("gateStartBtn", T("시작하기", "START"));
@@ -3608,7 +3608,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 440; // v440: 🏆 랭킹표 일반·랭크·집사 탭별 자체 순위 티어 분리
+  const APP_VER = 441; // v441: 🚪 상단 계정 버튼 변경 → 로그아웃 (Logout)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
