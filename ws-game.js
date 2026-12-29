@@ -862,7 +862,8 @@
 
     // Base HP regen (+0.01/s) + Meditation (+0.01 * Lv/s) + Archangel Wing (+0.025 * Lv/s when not invuln) + v343 고양이 임시보호소 buff (일반·자녀 적용 · 랭크 제외)
     if (hp > 0 && hp < maxHp) {
-      const passiveRegen = 0.01 + gLv("meditation") * 0.01;
+      const palBaseRegen = (!isKidsModeActive() && isPaladinChar()) ? PALADIN_BASE_REGEN : 0; // v476: 🛡️ 꿀밍 기본 체력 재생 +0.3/초 (마법사·집사 0)
+      const passiveRegen = 0.01 + gLv("meditation") * 0.01 + palBaseRegen;
       const wingRegen = (gLv("angel_wing") > 0 && invuln <= 0 && !(!isKidsModeActive() && isPaladinChar())) ? 0.025 * gLv("angel_wing") : 0; // v474: 꿀밍 angel_wing은 '성광의 반발' → 날개 재생 0 (메디테이션·보호소 재생은 유지)
       const shelterRegen = catRegenBonus();
       hp = Math.min(maxHp, hp + (passiveRegen + wingRegen + shelterRegen) * dt);

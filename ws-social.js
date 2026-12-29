@@ -2063,7 +2063,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=475",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=476",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -5270,6 +5270,21 @@
       }
       return null;
     },
+  };
+  // v476: 🛡️ 꿀밍 기본 스탯 상향(체력 10 · 피격 -30% · 재생 +0.3/초 · 이속 -30%) + 캐릭터 변경 기본 효과 안내 + 패시브 7종 리네임 검증 훅 (게임플레이 영향 없음)
+  window.__ws476 = {
+    PALADIN_BASE_HP_BONUS, PALADIN_BASE_REGEN, PALADIN_MOVE_MUL, PALADIN_DMG_TAKEN_MUL, PALADIN_BASE_RANGE, PALADIN_WARD_RADIUS, PALADIN_WARD_SLOW,
+    PALADIN_BASE_EFFECT_KO, PALADIN_BASE_EFFECT_EN, paladinBaseEffectDisp, PALADIN_SKILL_META, PALADIN_SKILL_DESC,
+    isPaladinChar, upgName, upgShortName, upgDesc, hitDmg, moveSpeed, openPalUnlockModal, closePalUnlockModal, confirmPalUnlock,
+    getState: () => ({
+      runMode, mode, selectedCharId: curChar().id, maxHp, hp, moveSpeed: moveSpeed(), hitDmg1: hitDmg(1), regenPerSec: 0.01 + gLv("meditation") * 0.01 + ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_BASE_REGEN : 0),
+      palUnlockOpen: !!((document.getElementById("palUnlockModal") || {}).classList && document.getElementById("palUnlockModal").classList.contains("open")),
+      palUnlockEff: (document.getElementById("palUnlockEff") || {}).textContent || "",
+      palUnlockPrice: (document.getElementById("palUnlockPrice") || {}).textContent || "",
+      kingFabTxt: (document.getElementById("kingFabTxt") || {}).textContent || "",
+      redSeaFabTxt: (document.getElementById("redSeaFabTxt") || {}).textContent || "",
+      titanFabTxt: (document.getElementById("titanFabTxt") || {}).textContent || "",
+    }),
   };
   // v418: 🏎️ 제로백측정 · 📢 확성기권 · 🏆 미니게임 랭킹 3탭 검증 훅 (게임플레이 영향 없음)
   window.__ws418 = {

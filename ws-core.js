@@ -100,8 +100,12 @@
   const isPaladinChar = () => selectedCharId === "paladin";
   const PALADIN_WARD_RADIUS = 190; // v473: 🛡️ 신성한 결계 반경 190px (v472 150px → 상향)
   const PALADIN_WARD_SLOW = 0.50;  // v473: 결계 안 적 몹·적 탄막 이동속도 ×0.50 (50% 슬로우 · v472 ×0.60 → 상향)
-  const PALADIN_DMG_TAKEN_MUL = 0.85; // v472: 받는 데미지 -15%
+  const PALADIN_DMG_TAKEN_MUL = 0.70; // v476: 🛡️ 꿀밍 저거너트 상향 — 받는 데미지 -30% (v472 -15% → 상향)
   const PALADIN_BASE_RANGE = 120;  // v474: 기본 사거리 120px (v472 180px → 축소 · 마법사 3캐릭 340px 유지)
+  // v476: 🛡️ 꿀밍(성기사) 기본 스탯 저거너트 상향 — 기본 최대 체력 10(3+7) · 기본 재생 +0.3/초 · 이동속도 -30%(×0.70)
+  const PALADIN_BASE_HP_BONUS = 7;   // v476: 법사 3 대비 +7 → 기본 최대 체력 10 (기존 +2 → +7)
+  const PALADIN_BASE_REGEN = 0.30;   // v476: 기본 체력 재생 +0.3/초 (메디테이션·보호소 재생에 합산)
+  const PALADIN_MOVE_MUL = 0.70;     // v476: 이동속도 -30% (holy_walk·신발·스킬트리 배수 계산 후 마지막에 ×0.70)
   // === v474: 🛡️ 꿀밍(성기사) 전용 리워크 수치 (마법사 3캐릭·집사 모드 100% 무변경) ===
   const PALADIN_REPEL_INTERVAL = 0.5;   // Lv.40 전설 '성광의 반발' — 결계 안 0.5초마다 판정
   const PALADIN_REPEL_RADIUS = 110;     // 일반 몹 넉백 거리 110px
@@ -206,6 +210,10 @@
   const charSigDisp  = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].sig  : (c ? c.sigName : "");
   // v475: 캐릭터 변경 카드 맨 밑줄 설명 통일 (원거리/중거리 · 핵심 특성) — KO/EN
   const charTraitDisp = (c) => (LANG === "en" && c && c.traitEn) ? c.traitEn : (c ? (c.trait || "") : "");
+  // v476: 🛡️ 꿀밍(성기사) 기본 효과 안내 — 캐릭터 변경 카드 · 해금 확인창 · 툴팁 공용 (KO/EN)
+  const PALADIN_BASE_EFFECT_KO = "체력 10 · 피격 -30% · 재생 +0.3/초 · 이속 -30% · 사거리 120px · 결계 190px 50% 슬로우";
+  const PALADIN_BASE_EFFECT_EN = "HP 10 · Dmg -30% · Regen +0.3/s · Speed -30% · Range 120px · Ward 190px 50% Slow";
+  const paladinBaseEffectDisp = () => LANG === "en" ? PALADIN_BASE_EFFECT_EN : PALADIN_BASE_EFFECT_KO;
   function charSigFromRaw(raw) { return (LANG === "en" && SIG_EN[raw]) ? SIG_EN[raw] : raw; }
   function bootDisp(b) {
     if (!b) return b;
@@ -360,9 +368,10 @@
     // ---- HUD / pause / result / splash static labels ----
     _setTxt("slowToggleTxt", T("⏳ 슬로우", "⏳ Slow"));
     _setTxt("sigFabTxt", T("✨ 특수", "✨ Special"));
-    _setTxt("kingFabTxt", T("⚡ 왕턴", "⚡ King Turn"));
-    _setTxt("redSeaFabTxt", T("✝️ 홍해", "✝️ Red Sea"));
-    _setTxt("titanFabTxt", T("✨ 거신", "✨ Titan"));
+    // v476: 초기 버튼 라벨도 isPaladinChar() 분기 — 꿀밍은 디바인 / 홀리크로스 / 빛의환영
+    _setTxt("kingFabTxt", isPaladinChar() ? T("⚡ 디바인", "⚡ Divine") : T("⚡ 왕턴", "⚡ King Turn"));
+    _setTxt("redSeaFabTxt", isPaladinChar() ? T("✝️ 홀리크로스", "✝️ Holy Cross") : T("✝️ 홍해", "✝️ Red Sea"));
+    _setTxt("titanFabTxt", isPaladinChar() ? T("✨ 빛의환영", "✨ Phantom") : T("✨ 거신", "✨ Titan"));
     _setTxt("taliFabTxt", T("탈리스만", "Talisman"));
     _setTxt("pauseTitle", T("일시정지", "Paused"));
     _setTxt("resumeBtn", T("계속하기", "Resume"));
@@ -471,7 +480,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=475" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=476" },
   ];
   const SKINS = {
     lib: [
@@ -497,9 +506,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=475" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=475" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=475" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=476" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=476" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=476" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -874,12 +883,15 @@
         if (isPaladinSoonLock()) lock = `<div class="cp-lock cp-lock-soon">🔒 ${T("출시 예정", "Coming Soon")}</div>`;
         else if (!isPaladinSelectable()) lock = `<div class="cp-lock cp-lock-gold">🔒 ${PALADIN_PRICE.toLocaleString()}G ${T("해금", "Unlock")}</div>`;
       }
-      return `<button type="button" class="char-pick-card${isSel ? " active" : ""}${lock ? " locked" : ""}" data-cid="${c.id}">
+      // v476: 🛡️ 꿀밍 카드에 기본 효과 안내(해금 전에도 항상 표시 · title 툴팁 동시 제공)
+      const palEff = c.id === "paladin" ? `<div class="cp-pal-eff">✨ ${escHtml(paladinBaseEffectDisp())}</div>` : "";
+      return `<button type="button" class="char-pick-card${isSel ? " active" : ""}${lock ? " locked" : ""}" data-cid="${c.id}"${c.id === "paladin" ? ` title="${escHtml(paladinBaseEffectDisp())}"` : ""}>
         <div class="cp-top"><span class="hero-job-badge hero-job-${c.job}">${jobName}</span>${isSel ? `<span class="cp-sel">✓ ${T("선택됨", "Selected")}</span>` : ""}</div>
         <div class="cp-art"><img src="${dispImg}" alt="${escHtml(charNameDisp(c))}" draggable="false" /></div>
         <div class="cp-name">${escHtml(charNameDisp(c))}</div>
         <div class="cp-sig">${escHtml(charSigDisp(c))}</div>
         <div class="cp-trait">${escHtml(charTraitDisp(c))}</div>
+        ${palEff}
         ${lock}
       </button>`;
     }).join("");
@@ -887,17 +899,55 @@
       card.addEventListener("click", () => onPickCharCard(card.dataset.cid));
     });
   }
+  // v476: 🛡️ 꿀밍 해금 확인 모달 — 기본 효과 안내 + 1,000만G 해금 확인 (해금 전에도 효과를 한눈에)
+  function _renderPalUnlockModal() {
+    const eff = document.getElementById("palUnlockEff");
+    const pr = document.getElementById("palUnlockPrice");
+    const img = document.getElementById("palUnlockImg");
+    const ttl = document.getElementById("palUnlockTitle");
+    const okB = document.getElementById("palUnlockOkBtn");
+    const noB = document.getElementById("palUnlockCancelBtn");
+    if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=476";
+    if (eff) eff.textContent = "✨ " + paladinBaseEffectDisp();
+    const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
+    if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
+    if (okB) okB.textContent = T("해금하기", "Unlock");
+    if (noB) noB.textContent = T("취소", "Cancel");
+  }
+  function openPalUnlockModal() {
+    _renderPalUnlockModal();
+    const m = document.getElementById("palUnlockModal");
+    if (m) m.classList.add("open");
+  }
+  function closePalUnlockModal() {
+    const m = document.getElementById("palUnlockModal");
+    if (m) m.classList.remove("open");
+  }
+  function confirmPalUnlock() {
+    const c = CHARS.find(x => x.id === "paladin");
+    if (!c) return false;
+    if (!isPaladinSelectable() && !unlockPaladin()) {
+      if (typeof showToast === "function") showToast(T(`골드가 부족해요! (${PALADIN_PRICE.toLocaleString()}G 필요)`, `Not enough gold! (${PALADIN_PRICE.toLocaleString()}G needed)`));
+      _renderPalUnlockModal();
+      return false;
+    }
+    closePalUnlockModal();
+    selectedCharId = "paladin";
+    try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+    renderCharGrid();
+    renderCharPickerModal();
+    closeCharPickerModal();
+    if (typeof showToast === "function") showToast(T(`대표 캐릭터: ${charNameDisp(c)}`, `Main character: ${charNameDisp(c)}`));
+    try { refreshKidsModeAccessUI(); } catch (e) {}
+    return true;
+  }
   function onPickCharCard(cid) {
     const c = CHARS.find(x => x.id === cid);
     if (!c) return;
     if (cid === "paladin") {
       if (isPaladinSoonLock()) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "This character is coming soon!")); return; }
-      if (!isPaladinSelectable()) {
-        if (!unlockPaladin()) {
-          if (typeof showToast === "function") showToast(T(`골드가 부족해요! (${PALADIN_PRICE.toLocaleString()}G 필요)`, `Not enough gold! (${PALADIN_PRICE.toLocaleString()}G needed)`));
-          return;
-        }
-      }
+      if (!isPaladinSelectable()) { openPalUnlockModal(); return; } // v476: 해금 확인창(기본 효과·가격) 먼저 표시
     }
     selectedCharId = cid;
     try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
@@ -912,6 +962,12 @@
     document.getElementById("charPickerCloseBtn")?.addEventListener("click", closeCharPickerModal);
     const scr = document.getElementById("charPickerModal");
     if (scr) scr.addEventListener("click", (e) => { if (e.target === scr) closeCharPickerModal(); });
+    // v476: 꿀밍 해금 확인 모달 버튼·바깥 클릭 닫기
+    document.getElementById("palUnlockCloseBtn")?.addEventListener("click", closePalUnlockModal);
+    document.getElementById("palUnlockCancelBtn")?.addEventListener("click", closePalUnlockModal);
+    document.getElementById("palUnlockOkBtn")?.addEventListener("click", confirmPalUnlock);
+    const pm = document.getElementById("palUnlockModal");
+    if (pm) pm.addEventListener("click", (e) => { if (e.target === pm) closePalUnlockModal(); });
   })();
   // 초기 1회 렌더는 escHtml 등 뒤쪽 선언이 초기화된 뒤(타이머 0ms)에 실행 — 로드 직후 TDZ 방지
   setTimeout(() => { try { renderCharGrid(); } catch (e) {} }, 0);
@@ -994,21 +1050,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=475",
-    paladinCast: "./assets/ws/paladin_cast.png?v=475",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=476",
+    paladinCast: "./assets/ws/paladin_cast.png?v=476",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=475",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=475",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=475",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=475",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=475",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=475",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=475",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=475",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=475",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=475",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=475",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=475",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=476",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=476",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=476",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=476",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=476",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=476",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=476",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=476",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=476",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=476",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=476",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=476",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1023,7 +1079,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 475; // v475: 거래소 등록비 5%(선차감·취소 시 환불 없음·판매 수수료 5% 유지) + 캐릭터 변경 카드 설명 밑줄 통일
+  const APP_VER = 476; // v476: 🛡️ 꿀밍 기본 스탯 저거너트 상향(체력 10 · 피격 -30% · 재생 +0.3/초 · 이속 -30%) + 캐릭터 변경 기본 효과 안내 + 공통 패시브 7종 리네임
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -2981,10 +3037,18 @@
     red_sea:     { name: "홀리 크로스",       short: "홀리크로스", en: "Holy Cross", icon: "십자" },
     titan:       { name: "빛의 환영",         short: "빛의환영",   en: "Phantom of Light", icon: "환영" }, // v474: 홀리 아바타 → 빛의 환영
     black_hole:  { name: "세이크리드 볼텍스", short: "볼텍스",     en: "Sacred Vortex", icon: "성광" },
+    // v476: 공통 패시브 7종 리네임 (KO/EN + short)
+    enchant_acc: { name: "신성한 집중",       short: "집중",       en: "Sacred Focus", icon: "명중" },
+    adv_spirit:  { name: "신속의 축복",       short: "축복",       en: "Blessing of Haste", icon: "속도" },
+    holy_walk:   { name: "성기사의 행군",     short: "행군",       en: "Paladin's March", icon: "이동" },
+    immune_harm: { name: "철벽의 방패",       short: "철벽",       en: "Iron Shield", icon: "감뎀" },
+    rec_barrier: { name: "빛의 수호막",       short: "수호막",     en: "Light Aegis", icon: "무효" },
+    telekinesis: { name: "신성한 인력",       short: "인력",       en: "Sacred Pull", icon: "흡수" },
+    meditation:  { name: "성스러운 기도",     short: "기도",       en: "Sacred Prayer", icon: "재생" },
   };
   const PALADIN_SKILL_DESC = {
     turn_undead: () => T("사거리 120px · 등급·이펙트·시속 +10%/단·보스딜 상승", "Range 120px · tier · effect · cast speed +10%/lv · boss dmg up"),
-    meditation: (nxt) => { const curH = (0.01 + gLv("meditation") * 0.01).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01).toFixed(3).replace(/0$/, ""); return T(`자동체력회복 · 초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `Auto HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); }, // v474: 꿀밍은 날개 재생 없음 → 메디테이션 수치만 표기
+    meditation: (nxt) => { const curH = (0.01 + PALADIN_BASE_REGEN + gLv("meditation") * 0.01).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + PALADIN_BASE_REGEN + nxt * 0.01).toFixed(3).replace(/0$/, ""); return T(`자동체력회복 · 초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `Auto HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); }, // v474: 꿀밍은 날개 재생 없음 · v476: 기본 재생 +0.3/초 합산 표기
     angel_wing: (lv) => T(`결계(190px) 안 0.5초마다 일반 몹 ${Math.round(lv * 1)}% 확률 110px 넉백(재넉백 쿨 3초) · 보스 ${(lv * 0.4).toFixed(1)} 성광 피해`, `Every 0.5s inside ward (190px): ${Math.round(lv * 1)}% chance to knock normal mobs back 110px (3s CD) · ${(lv * 0.4).toFixed(1)} boss dmg`), // v474: 성광의 반발
     time_slow: (lv) => T(`결계(190px) 테두리 탄막 100% 소멸 · 최대 ${1 + lv}개 · 개당 5초 자동 복구`, `Auto-erases enemy bullets at ward edge (190px) · max ${1 + lv} charges · 5s recharge each`), // v474: 성광의 장벽 (Lv.1 2개 → Lv.10 11개)
     chain_turn: (lv) => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`즉사 성공 시 주변 ${mn}~${mx}명 성창 연쇄`, `On insta-kill, chained spears strike ${mn}~${mx} nearby`); },

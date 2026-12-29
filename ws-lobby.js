@@ -1328,7 +1328,7 @@
   };
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
-  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v472: 하드 단계별 데미지 배수(1.5~2.5) · 꿀밍 받는 데미지 -15% · 일반·랭크·집사는 기존 그대로
+  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v476: 하드 단계별 데미지 배수 · 꿀밍 받는 데미지 -30%(×0.70) · 일반·랭크·집사는 기존 그대로
   // v412: 🐾 자녀 모드 접촉 지속 피해 — 접촉한 고양이 1마리당 1.0 HP/s · 고양이보호갑옷(감뎀)·고양이흘리기(무효)는 확률 기대값으로 매끄럽게 경감 (무적·넉백 없음)
   const KIDS_CONTACT_DPS = 1.0;
   const kidsContactDps = () => KIDS_CONTACT_DPS * (1 - dmgReduce()) * (1 - blockChance());
@@ -1342,7 +1342,7 @@
   const EBOLT_PACE = 0.80;
   const KIDS_PACE = 0.8; // v402: 🐾 자녀 모드 — 플레이어·몹·탄막 모두 일반 대비 0.8× 완만한 속도
   const kidsPace = () => isKidsModeActive() ? KIDS_PACE : 1;
-  const moveSpeed = () => 119 * GLOBAL_PACE * kidsPace() * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100);
+  const moveSpeed = () => 119 * GLOBAL_PACE * kidsPace() * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_MOVE_MUL : 1); // v476: 🛡️ 꿀밍 이동속도 -30%(×0.70) — holy_walk·신발·스킬트리 배수 후 마지막에 곱
   const expNeed = level => level <= 20
     ? Math.floor(3.5 + (level - 1) * 1.9 + Math.pow(level - 1, 1.12) * 0.40)
     : Math.floor(48 + (level - 20) * 4.5 + Math.pow(level - 20, 1.34) * 0.95);
@@ -1370,8 +1370,8 @@
     if (_rsBgEl && _rsBgEl.classList) _rsBgEl.classList.remove("kids-result-lose", "kids-result-clear");
     rollRunWeather(); // v340: purely visual random weather per run (zero gameplay impact) · v402 자녀 모드는 항상 맑음
     const _kidsReset = isKidsModeActive();
-    // v472: 🛡️ 꿀밍(성기사) — 기본 최대 체력 +2
-    const _palHpBonus = (!_kidsReset && isPaladinChar()) ? 2 : 0;
+    // v476: 🛡️ 꿀밍(성기사) — 기본 최대 체력 10 (법사 3 + 보너스 7)
+    const _palHpBonus = (!_kidsReset && isPaladinChar()) ? PALADIN_BASE_HP_BONUS : 0;
     elapsed = 0; maxHp = _kidsReset ? (5 + pmLv("sv_hp") + eqVal("helm")) : ((meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))) + _palHpBonus); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     runHitsTaken = 0; runMisses = 0; runBlocks = 0; runSlotSpins = 0; runSlotWins = 0; runSlotHits = {}; lastDamageSource = ""; runLogSent = false;

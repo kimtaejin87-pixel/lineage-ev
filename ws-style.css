@@ -2912,6 +2912,18 @@
   .cp-lock { margin-top: 3px; padding: 2px 5px; border-radius: 6px; font-size: 8.5px; font-weight: 900; line-height: 1.25; white-space: nowrap; }
   .cp-lock-soon { border: 1px solid rgba(148,163,184,0.5); background: rgba(15,23,42,0.9); color: #cbd5e1; }
   .cp-lock-gold { border: 1px solid rgba(251,191,36,0.6); background: rgba(120,53,15,0.55); color: #fde68a; }
+  /* v476: 🛡️ 꿀밍 기본 효과 안내 (카드 내부 · 해금 확인 모달) */
+  .char-pick-card .cp-pal-eff { width: 100%; margin-top: 2px; padding: 3px 4px; border-radius: 6px; background: rgba(120,53,15,0.42); border: 1px solid rgba(253,224,71,0.42); color: #fef08a; font-size: 7.5px; font-weight: 800; line-height: 1.35; text-align: center; white-space: normal; word-break: keep-all; box-sizing: border-box; }
+  .pal-unlock-card { width: min(90vw, 300px); max-width: 300px; }
+  .pal-unlock-art { display: flex; align-items: center; justify-content: center; height: 86px; }
+  .pal-unlock-art img { max-height: 86px; max-width: 100%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55)); }
+  .pal-unlock-eff { padding: 6px 8px; border-radius: 8px; background: rgba(120,53,15,0.5); border: 1px solid rgba(253,224,71,0.55); color: #fef08a; font-size: 11px; font-weight: 900; line-height: 1.45; text-align: center; word-break: keep-all; }
+  .pal-unlock-price { text-align: center; font-size: 11px; font-weight: 800; color: #cbd5e1; line-height: 1.35; }
+  .pal-unlock-btns { display: flex; gap: 6px; }
+  .pal-unlock-btn { flex: 1 1 0; padding: 8px 4px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; line-height: 1.2; }
+  .pal-unlock-cancel { border: 1px solid rgba(148,163,184,0.5); background: #172033; color: #cbd5e1; }
+  .pal-unlock-ok { border: 1px solid #fde68a; background: linear-gradient(180deg,#d97706,#92400e); color: #fff7ed; }
+  .pal-unlock-btn:active { transform: translateY(1px); filter: brightness(1.08); }
 
   /* 모드 선택 팝업: 일반(초록) · 하드(딥 크림슨) · 랭크(골드) · 집사(핑크) 4개 동일 크기 */
   #modeSelectModal #modeRow { grid-template-columns: repeat(4, minmax(0,1fr)) !important; gap: 5px !important; }
