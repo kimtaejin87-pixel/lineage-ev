@@ -1596,7 +1596,7 @@
   #zbCelebrate { position: absolute; z-index: 47; left: 0; right: 0; top: 51%; text-align: center; pointer-events: none; font-size: 30px; font-weight: 900; color: #fef08a; letter-spacing: -0.02em; line-height: 1.15; text-shadow: 0 3px 0 #7c2d12, 0 0 26px rgba(250,204,21,0.9), 0 8px 20px rgba(0,0,0,0.85); opacity: 0; padding: 0 10px; white-space: nowrap; }
   #zbCelebrate.zb-show { animation: zbCelPop 2.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
   @keyframes zbCelPop { 0% { opacity: 0; transform: scale(0.3); } 10% { opacity: 1; transform: scale(1.16); } 22% { transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-16px) scale(1.04); } }
-  #titlePostcardRow.zb-3btn button { font-size: 10px !important; padding: 10px 2px !important; letter-spacing: -0.05em; }
+  /* v437: 구 #titlePostcardRow.zb-3btn 소형 폰트 강제 규칙 제거 — 모달 주얼 버튼 6종 동일 15px 라벨 유지 */
   #zbStage.zb-shake { animation: zbShake 0.22s linear 1; }
   #zbStage.zb-shake-big { animation: zbShakeBig 0.34s linear 1; }
   @keyframes zbShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-4px,2px); } 40% { transform: translate(3px,-3px); } 60% { transform: translate(-2px,2px); } 80% { transform: translate(2px,-1px); } }
@@ -1794,49 +1794,89 @@
   #titleScreen .char-card .char-nick { color: #fde68a !important; font-size: 10px; font-weight: 900; margin-bottom: 4px; line-height: 1.2; text-shadow: none !important; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   #titleScreen .char-card img { width: 62px; height: 62px; margin: 0 auto 5px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55)); }
   #titleScreen .char-card .hero-skin-btn { margin-top: 0; width: 100%; padding: 4px 2px; border-radius: 7px; border: 1px solid rgba(251,191,36,0.35); background: rgba(5,9,20,0.88); color: #fde68a; font-family: inherit; font-size: 10px; font-weight: 800; cursor: pointer; line-height: 1.25; white-space: nowrap; }
-  /* main games row */
-  #titleScreen #modeRow { display: flex; gap: 7px; width: 100%; flex-shrink: 0; }
-  #titleScreen #modeRow.mode-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; align-items: stretch; }
-  #titleScreen #modeRow .play-btn {
-    width: 100%; min-width: 0; max-width: none; height: 48px; padding: 0 2px !important;
-    border-radius: 11px; border: 1.5px solid #fef3c7;
-    font-family: inherit; font-size: 14px !important; font-weight: 900; letter-spacing: 0.3px;
-    display: flex; align-items: center; justify-content: center;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    text-shadow: none !important; box-shadow: 0 3px 0 rgba(0,0,0,0.55); cursor: pointer;
+  /* === v437: 단일 로열 골드 시작 버튼 (C안 · 로열 골드 플레이트) === */
+  #lobbyStartOpenBtn {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between;
+    width: 58%; max-width: 240px; height: 54px; margin: 18px auto; padding: 0 20px;
+    border-radius: 13px; border: 2px solid #fff3c4;
+    background: linear-gradient(180deg, #fef098 0%, #f8d05c 44%, #e9af26 72%, #ca8a12 100%);
+    color: #0a0e16; font-family: inherit; font-size: 18px; font-weight: 900; letter-spacing: -0.01em;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.55);
+    box-shadow: 0 0 0 1px rgba(255,224,130,0.8), 0 4px 0 #8a5710, 0 8px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 rgba(150,90,10,0.38);
+    cursor: pointer; box-sizing: border-box; flex-shrink: 0;
+    transition: transform 0.08s ease, filter 0.12s ease;
   }
-  #titleScreen #modeRow #startBtn { background: linear-gradient(180deg, #10b981 0%, #047857 100%) !important; border-color: #a7f3d0 !important; color: #ffffff !important; }
-  #titleScreen #modeRow #rankedStartBtn { background: linear-gradient(180deg, #fde68a 0%, #f59e0b 55%, #b45309 100%) !important; border-color: #fef3c7 !important; color: #1e1304 !important; }
-  #titleScreen #modeRow #kidsStartBtn { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%) !important; border-color: #fbcfe8 !important; color: #ffffff !important; }
-  #titleScreen #modeRow .play-btn:active { transform: translateY(1px); }
-  /* === v432: ✨ 게임 시작 버튼 3종(일반·랭크·자녀) 동시 대각선 유리 광택 스위프(::after)만 유지 — 3버튼 완전 동기화(딜레이 0s) · 외곽 글로우/브라이트니스 펄스 제거 === */
-  #titleScreen #modeRow .play-btn {
-    position: relative; overflow: hidden;
+  #lobbyStartOpenBtn:active { transform: translateY(2px); filter: brightness(1.05); }
+  #lobbyStartOpenBtn .ls-orn { font-size: 10px; line-height: 1; color: #0a0e16; text-shadow: 0 1px 0 rgba(255,255,255,0.55); }
+  #lobbyStartOpenTxt { display: inline-block; white-space: nowrap; }
+  #lobbyStartOpenBtn::before {
+    content: ""; position: absolute; inset: 3px; border-radius: 9px; z-index: -1; pointer-events: none;
+    border: 1px solid rgba(255,255,255,0.72);
+    background: repeating-linear-gradient(108deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 26px, rgba(255,255,255,0.24) 26px, rgba(255,255,255,0.24) 42px, rgba(255,255,255,0) 42px, rgba(255,255,255,0) 56px);
   }
-  #titleScreen #modeRow .play-btn::after {
-    content: ""; position: absolute; top: -60%; left: 0; width: 46%; height: 220%;
+  #lobbyStartOpenBtn::after {
+    content: ""; position: absolute; top: -60%; left: 0; width: 46%; height: 220%; z-index: -1;
     background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,250,214,0.34) 24%, rgba(255,255,255,0.85) 50%, rgba(255,250,214,0.34) 76%, rgba(255,255,255,0) 100%);
-    transform: translateX(-260%) skewX(-22deg); pointer-events: none; z-index: 2;
-    animation: modeBtnShimmer 2.2s cubic-bezier(0.35, 0, 0.25, 1) infinite; animation-delay: 0s; will-change: transform;
+    transform: translateX(-260%) skewX(-22deg); pointer-events: none;
+    animation: modeBtnShimmer 2.2s cubic-bezier(0.35, 0, 0.25, 1) infinite; will-change: transform;
   }
   @keyframes modeBtnShimmer {
     0%, 46% { transform: translateX(-260%) skewX(-22deg); }
     84%, 100% { transform: translateX(430%) skewX(-22deg); }
   }
+  /* === v437: 모드 선택 모달 (로열 네이비 + 골드 프레임 · 6색 메탈릭 주얼 버튼) === */
+  #modeSelectModal { background: rgba(4,8,18,0.8); z-index: 96; }
+  #modeSelectModal .mode-select-card {
+    position: relative; width: min(92vw, 340px); max-width: 340px; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 8px; padding: 14px 12px 14px; border-radius: 16px;
+    background: linear-gradient(180deg, #131f3b 0%, #0b1327 100%);
+    border: 1.5px solid #e2b96f;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.78), inset 0 1px 0 rgba(254,243,199,0.18), 0 0 0 1px rgba(251,191,36,0.16);
+  }
+  #modeSelectModal .mode-select-title { text-align: center; font-size: 16px; font-weight: 900; color: #fde68a; letter-spacing: 0.06em; line-height: 1.2; padding: 2px 30px 4px; }
+  #modeSelectModal .mode-select-x {
+    position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 7px;
+    border: 1px solid rgba(148,163,184,0.55); background: rgba(15,23,42,0.9); color: #cbd5e1;
+    font-family: inherit; font-size: 12px; font-weight: 900; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #modeSelectModal .mode-select-divider { height: 1px; width: 100%; background: rgba(148,163,184,0.28); flex-shrink: 0; }
+  #modeSelectModal .mode-group-label { font-size: 10px; font-weight: 800; color: #94a3b8; text-align: left; padding: 0 2px; line-height: 1.2; letter-spacing: 0.01em; }
+  #modeSelectModal #modeRow,
+  #modeSelectModal #titlePostcardRow { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 7px !important; width: 100%; margin: 0 !important; align-items: stretch; }
+  #modeSelectModal .mode-jewel-btn {
+    position: relative; isolation: isolate; overflow: hidden;
+    width: 100%; min-width: 0; height: 54px; padding: 0 2px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: -0.03em;
+    color: #0a0e16; text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+    white-space: nowrap; cursor: pointer; box-sizing: border-box;
+    transition: transform 0.08s ease, filter 0.12s ease;
+  }
+  #modeSelectModal .mode-jewel-btn:active { transform: translateY(2px) scale(0.985); filter: brightness(1.06); }
+  #modeSelectModal .mode-jewel-btn::before {
+    content: ""; position: absolute; inset: 2.5px; border-radius: 7.5px; z-index: -1; pointer-events: none;
+    border: 1px solid rgba(255,255,255,0.68);
+    background: repeating-linear-gradient(108deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 18px, rgba(255,255,255,0.20) 18px, rgba(255,255,255,0.20) 29px, rgba(255,255,255,0) 29px, rgba(255,255,255,0) 38px);
+  }
+  #modeSelectModal .mode-jewel-btn::after {
+    content: ""; position: absolute; top: -60%; left: 0; width: 46%; height: 220%; z-index: -1;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.30) 24%, rgba(255,255,255,0.72) 50%, rgba(255,255,255,0.30) 76%, rgba(255,255,255,0) 100%);
+    transform: translateX(-260%) skewX(-22deg); pointer-events: none;
+    animation: modeBtnShimmer 2.6s cubic-bezier(0.35, 0, 0.25, 1) infinite; will-change: transform;
+  }
+  /* 6색 주얼 팔레트: 에메랄드 · 로열골드 · 로즈핑크 · 사파이어 · 시안민트 · 선셋오렌지 */
+  #modeSelectModal #startBtn { border: 2px solid #aef8d2; background: linear-gradient(180deg, #86f5c3 0%, #22d18e 52%, #0a9466 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(4,80,56,0.45), 0 3px 0 #065f46, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(134,245,195,0.5); }
+  #modeSelectModal #rankedStartBtn { border: 2px solid #fff0ae; background: linear-gradient(180deg, #fef098 0%, #f6c44a 52%, #ca8a12 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -3px 0 rgba(140,84,8,0.4), 0 3px 0 #7a4a08, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(254,240,152,0.6); }
+  #modeSelectModal #kidsStartBtn { border: 2px solid #ffd3e8; background: linear-gradient(180deg, #fdc6e0 0%, #f472b6 52%, #be3076 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(120,20,70,0.4), 0 3px 0 #7d1f4d, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(253,198,224,0.55); }
+  #modeSelectModal #openJigsawBtn { border: 2px solid #c7e4ff; background: linear-gradient(180deg, #a5d4ff 0%, #4ea1f5 52%, #2268c6 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(14,50,110,0.4), 0 3px 0 #1a4a8f, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(165,212,255,0.55); }
+  #modeSelectModal #openCardFlipBtn { border: 2px solid #c4fbff; background: linear-gradient(180deg, #a8f5fc 0%, #36cee0 52%, #0e869e 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(6,62,76,0.4), 0 3px 0 #0b5e70, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(168,245,252,0.55); }
+  #modeSelectModal #openZerobackBtn { border: 2px solid #ffe1b8; background: linear-gradient(180deg, #fed796 0%, #fb923c 52%, #cc5814 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(110,40,8,0.4), 0 3px 0 #8a3a0e, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(254,215,150,0.55); }
+  #modeSelectModal #openJigsawBtnTxt { display: inline-block; }
   @media (prefers-reduced-motion: reduce) {
-    #titleScreen #modeRow .play-btn::after { animation: none !important; opacity: 0; }
+    #lobbyStartOpenBtn::after, #modeSelectModal .mode-jewel-btn::after { animation: none !important; opacity: 0; }
   }
-  /* minigames row */
-  #titleScreen #titlePostcardRow { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; width: 100%; margin: 0 !important; flex-shrink: 0; }
-  #titleScreen #titlePostcardRow button {
-    width: 100%; min-width: 0; height: 36px; padding: 0 4px !important; border-radius: 9px;
-    display: flex; align-items: center; justify-content: center; gap: 3px;
-    font-family: inherit; font-size: 11px !important; font-weight: 900; letter-spacing: 0 !important; color: #fef3c7 !important;
-    background: rgba(15,25,48,0.92) !important; border: 1.5px solid rgba(251,191,36,0.42) !important;
-    box-shadow: 0 2px 0 rgba(0,0,0,0.5) !important; text-shadow: none !important;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
-  }
-  #titleScreen #titlePostcardRow button:active { transform: translateY(1px); }
   /* 5-icon menu row */
   #titleScreen #titleQuickRow { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 5px; width: 100%; margin: 0 !important; flex-shrink: 0; }
   #titleScreen #titleQuickRow .menu-btn {
@@ -1900,18 +1940,46 @@
   #titleScreen #titleCreditLeft { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
   #titleScreen #titleCreditText { font-size: 9.5px; font-weight: 800; color: #b8ad96; }
   #titleScreen #titlePickleInstallBtn { display: inline-flex; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(196,181,253,0.8); background: linear-gradient(180deg,#7c3aed,#5b21b6); color: #f5f3ff; font-size: 9.5px; font-weight: 900; text-decoration: none; white-space: nowrap; }
-  /* chat drawer */
-  #chatScreen { background: rgba(4,8,18,0.86); z-index: 94; }
-  #chatScreen .lobby-chat-card { position: relative; width: 100%; max-width: 400px; max-height: 88vh; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 14px; border-radius: 16px; border: 1.5px solid rgba(226,185,111,0.55); background: linear-gradient(180deg, #121c34, #0a1020); box-shadow: 0 18px 46px rgba(0,0,0,0.75), inset 0 1px 0 rgba(248,243,230,0.08); box-sizing: border-box; }
-  #chatScreen .modal-x { position: absolute; top: 9px; right: 10px; width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(226,185,111,0.55); background: rgba(15,23,42,0.92); color: #fef3c7; font-size: 14px; font-weight: 900; cursor: pointer; line-height: 1; }
-  #chatScreen .chat-head { display: flex; align-items: center; justify-content: center; gap: 8px; padding-right: 30px; font-size: 15px; font-weight: 900; color: #fef3c7; }
-  #chatScreen #chatOnlineCnt { font-size: 10.5px; color: #34d399; font-weight: 900; }
-  #chatScreen #chatList { width: 100%; height: min(46vh, 340px); min-height: 160px; overflow-y: auto; background: rgba(2,6,23,0.86); border: 1px solid rgba(226,185,111,0.28); border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 5px; text-align: left; font-size: 11.5px; box-sizing: border-box; }
-  #chatScreen #chatState { font-size: 10px; color: #94a3b8; min-height: 12px; text-align: center; }
-  #chatScreen .chat-input-row { display: flex; gap: 5px; width: 100%; }
-  #chatScreen #chatInput { flex: 1; min-width: 0; padding: 8px 9px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.35); background: #0b1222; color: #fef3c7; font-family: inherit; font-size: 12px; outline: none; box-sizing: border-box; }
-  #chatScreen #chatInput::placeholder { color: #7c7566; }
-  #chatScreen #chatSendBtn { font-family: inherit; padding: 0 14px; border-radius: 8px; border: 1px solid #fbbf24; background: linear-gradient(180deg,#f59e0b,#b45309); color: #1e1304; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+  /* === v437: 기본 열림 플로팅 실시간 채팅 패널 (로비 중앙 오버레이) === */
+  #lobbyChatFloat {
+    position: absolute; left: 50%; top: 193px; transform: translateX(-50%) translateY(6px) scale(0.98);
+    width: clamp(248px, 72vw, 290px); z-index: 22;
+    display: flex; flex-direction: column; gap: 5px;
+    padding: 8px; border-radius: 13px; box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(18,29,54,0.975) 0%, rgba(9,15,30,0.985) 100%);
+    border: 1.5px solid #e2b96f;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.72), 0 0 22px rgba(226,185,111,0.16), inset 0 1px 0 rgba(254,243,199,0.16);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  }
+  #titleScreen.open ~ #lobbyChatFloat.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(-50%) translateY(0) scale(1); }
+  #lobbyChatFloat .lc-head { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 1px 5px; border-bottom: 1px solid rgba(251,191,36,0.26); }
+  #lobbyChatFloat .lc-title { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #fde68a; white-space: nowrap; line-height: 1.2; }
+  #lobbyChatFloat .lc-live { flex: 1 1 auto; min-width: 0; font-size: 8.5px; font-weight: 800; color: #34d399; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; letter-spacing: -0.01em; }
+  #lobbyChatFloat .lc-fold {
+    flex: 0 0 auto; font-family: inherit; font-size: 9.5px; font-weight: 900; color: #fde68a;
+    padding: 3px 7px; border-radius: 6px; border: 1px solid rgba(251,191,36,0.55); background: rgba(5,9,20,0.85);
+    cursor: pointer; white-space: nowrap; line-height: 1.15; box-sizing: border-box;
+  }
+  #lobbyChatFloat .lc-fold:active { transform: scale(0.96); }
+  #lobbyChatFloat #chatList { height: 194px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 3px; padding: 1px 2px 1px 0; text-align: left; box-sizing: border-box; }
+  #lobbyChatFloat .lc-row { display: flex; align-items: flex-start; gap: 4px; flex: 0 0 auto; padding: 2px 6px; border-radius: 7px; background: rgba(30,41,66,0.62); font-size: 10px; line-height: 1.25; text-align: left; }
+  #lobbyChatFloat .lc-tier { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 0 3px; border-radius: 4px; border: 1px solid #64748b; background: rgba(100,116,139,0.18); font-size: 8px; font-weight: 900; line-height: 1.35; white-space: nowrap; }
+  #lobbyChatFloat .lc-nick { flex: 0 0 auto; font-weight: 900; white-space: nowrap; max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
+  #lobbyChatFloat .lc-msg { flex: 1 1 auto; min-width: 0; color: #f1f5f9; font-weight: 600; word-break: break-word; overflow-wrap: anywhere; }
+  #lobbyChatFloat .lc-empty { color: #64748b; text-align: center; margin: auto 0; font-size: 10px; line-height: 1.4; }
+  #lobbyChatFloat #chatState { font-size: 8.5px; color: #fca5a5; text-align: center; line-height: 1.2; }
+  #lobbyChatFloat #chatState:empty { display: none; }
+  #lobbyChatFloat .lc-input-row { display: flex; gap: 5px; width: 100%; align-items: stretch; }
+  #lobbyChatFloat #chatInput { flex: 1 1 auto; min-width: 0; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.35); background: #0a1224; color: #fef3c7; font-family: inherit; font-size: 10.5px; outline: none; box-sizing: border-box; }
+  #lobbyChatFloat #chatInput::placeholder { color: #6b7280; }
+  #lobbyChatFloat #chatSendBtn { flex: 0 0 auto; font-family: inherit; height: 30px; padding: 0 12px; border-radius: 9px; border: 1px solid #6ee7b7; background: linear-gradient(180deg, #34d399, #10b981); color: #ffffff; font-size: 10.5px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 #047857; white-space: nowrap; }
+  #lobbyChatFloat #chatSendBtn:active { transform: translateY(1px); box-shadow: 0 1px 0 #047857; }
+  /* v437: 주간 랭킹 날짜 범위 (rank-subbar 한 줄) */
+  #titleScreen .rank-week-range { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 10px; font-weight: 800; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; letter-spacing: 0; }
+  /* v437: 전광판 티커 탭 → 전광판 등록 모달 */
+  #titleScreen #tickerBar { transition: filter 0.12s ease; }
+  #titleScreen #tickerBar:active { filter: brightness(1.18); }
 
 </style>
 </head>
@@ -2138,7 +2206,7 @@
 
       <!-- Scrolling ticker -->
       <div id="tickerRow">
-        <div id="tickerBar" aria-hidden="true" style="position:relative;flex:1;min-width:0;height:26px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:8px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none;text-align:left;box-sizing:border-box;display:none;line-height:1;transition:background 0.35s, border-color 0.35s, color 0.35s;">
+        <div id="tickerBar" role="button" aria-label="전광판 등록" style="position:relative;flex:1;min-width:0;height:26px;padding:0;background:rgba(56,38,8,0.88);border:1px solid #f5bd4f;border-radius:8px;color:#ffdc7d;font-weight:800;font-family:inherit;font-size:11px;overflow:hidden;cursor:pointer;pointer-events:auto;user-select:none;-webkit-user-select:none;text-align:left;box-sizing:border-box;display:none;line-height:1;transition:background 0.35s, border-color 0.35s, color 0.35s, filter 0.12s ease;">
           <span id="tickerMeasure" aria-hidden="true" style="position:absolute;left:0;top:0;visibility:hidden;display:block;white-space:nowrap;pointer-events:none;font-weight:800;font-size:11px;line-height:1;"></span>
           <span id="tickerBarText" style="position:absolute;left:0;top:50%;transform:translateY(-50%) translateX(0px);white-space:nowrap;will-change:transform;pointer-events:none;font-weight:800;color:#ffdc7d;line-height:1;"></span>
         </div>
@@ -2155,24 +2223,15 @@
       <!-- 3 hero cards -->
       <div class="char-grid" id="charGrid"></div>
 
-      <!-- Main games row -->
-      <div id="modeRow">
-        <button class="play-btn" id="startBtn" type="button">⚔️ 일반</button>
-        <button class="play-btn" id="rankedStartBtn" type="button">🏆 랭크</button>
-        <button class="play-btn" id="kidsStartBtn" type="button" style="display:none;">🐾 집사</button>
-      </div>
+      <!-- v437: 단일 로열 골드 시작 버튼 → 탭하면 #modeSelectModal (6모드 버튼은 그 안으로 이동) -->
+      <button id="lobbyStartOpenBtn" type="button" aria-haspopup="dialog" aria-controls="modeSelectModal">
+        <span class="ls-orn" aria-hidden="true">◆</span><span id="lobbyStartOpenTxt">게임 시작</span><span class="ls-orn" aria-hidden="true">◆</span>
+      </button>
 
       <!-- Saved run resume bar (hidden unless a saved run exists) -->
       <div id="resumeBar" style="display:none;width:100%;gap:6px;align-items:stretch;">
         <button id="resumeRunBtn" type="button" style="flex:1;min-width:0;padding:10px 8px;border-radius:10px;border:1.5px solid #e2b96f;background:linear-gradient(180deg,#3d2f18,#241b0d);color:#fef3c7;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔄 이어하기</button>
         <button id="discardResumeBtn" type="button" aria-label="이어하기 삭제" style="flex:0 0 34px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#94a3b8;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
-      </div>
-
-      <!-- Minigames row -->
-      <div id="titlePostcardRow">
-        <button id="openJigsawBtn" type="button"><span id="openJigsawBtnTxt">🧩 퍼즐</span></button>
-        <button id="openCardFlipBtn" type="button">🃏 짝맞추기</button>
-        <button id="openZerobackBtn" type="button">🏎️ 제로백</button>
       </div>
 
       <!-- 5-icon menu row -->
@@ -2205,6 +2264,7 @@
             <button type="button" data-mrt="card">🃏 카드</button>
             <button type="button" data-mrt="zeroback" style="display:none;">🏎️ 제로백</button>
           </div>
+          <span id="rankWeekRange" class="rank-week-range"></span>
           <button type="button" data-open-past-week="1">◀ 지난 주</button>
         </div>
         <div class="rank-title" data-weekly-title="1" style="display:none;">일반 순위표 TOP 100 (12/20~12/26)</div>
@@ -2226,7 +2286,7 @@
       <div class="lobby-aux" id="lobbyAux">
         <div id="myWeeklyBar" style="display:none;"></div>
         <div id="titleLogoTxt" style="display:none;">마법사 서바이버</div>
-        <div id="rankRuleTxt" style="display:none;">랭크: 장비·스킬·가호·컬렉 미적용 | 집사: 골드 6배</div>
+        <div id="rankRuleTxt" style="display:none;">랭크: 장비·스킬·가호·컬렉 미적용</div>
         <div class="title-hint" id="titleHintTxt" style="display:none;">화면 터치 드래그로 이동 (PC: 방향키 / WASD)</div>
         <div class="lobby-support-row">
           <a id="candySupportBtn" class="ng-support-btn" href="https://qr.kakaopay.com/Ej8Y3AURX3204073" target="_blank" rel="noopener noreferrer">
@@ -2247,19 +2307,39 @@
     </div>
   </div>
 
-  <!-- v426: 전체채팅 drawer (opened from topbar 💬 채팅 chip) -->
-  <div class="overlay" id="chatScreen" style="z-index:94;">
-    <div class="lobby-chat-card">
-      <button id="closeChatBtn" type="button" aria-label="닫기" class="modal-x">✕</button>
-      <div class="chat-head">
-        <span id="chatTitleTxt">💬 전체채팅</span>
-        <span id="chatOnlineCnt">● 1명</span>
+  <!-- v437: 기본 열림 플로팅 실시간 채팅 패널 (로비 진입 시 자동 표시 · 접기 ▼ / 상단바 💬 토글) -->
+  <div id="lobbyChatFloat" class="open">
+    <div class="lc-head">
+      <span id="lobbyChatTitle" class="lc-title">실시간 채팅</span>
+      <span id="lobbyChatLive" class="lc-live">● 게임중 0 · 대기실 0</span>
+      <button id="lobbyChatFoldBtn" type="button" class="lc-fold">접기 ▼</button>
+    </div>
+    <div id="chatList"></div>
+    <div id="chatState"></div>
+    <div class="lc-input-row">
+      <input id="chatInput" type="text" maxlength="80" placeholder="메시지 입력..." autocomplete="off" />
+      <button id="chatSendBtn" type="button">전송</button>
+    </div>
+  </div>
+
+  <!-- v437: 모드 선택 모달 (로열 네이비 + 골드 프레임 · 6색 메탈릭 주얼 버튼 · 설명 없음) -->
+  <div class="overlay" id="modeSelectModal" style="z-index:96;">
+    <div class="mode-select-card" role="dialog" aria-modal="true" aria-labelledby="modeSelectTitle">
+      <button id="modeSelectCloseBtn" type="button" aria-label="닫기" class="mode-select-x">✕</button>
+      <div id="modeSelectTitle" class="mode-select-title">모드 선택</div>
+      <div class="mode-select-divider"></div>
+      <div id="modeGroupMain" class="mode-group-label">메인 게임</div>
+      <div id="modeRow">
+        <button class="mode-jewel-btn" id="startBtn" type="button">일반</button>
+        <button class="mode-jewel-btn" id="rankedStartBtn" type="button">랭크</button>
+        <button class="mode-jewel-btn" id="kidsStartBtn" type="button" style="display:none;">집사</button>
       </div>
-      <div id="chatList"></div>
-      <div id="chatState"></div>
-      <div class="chat-input-row">
-        <input id="chatInput" type="text" maxlength="80" placeholder="채팅 입력 (최대 80자)" autocomplete="off" />
-        <button id="chatSendBtn" type="button">전송</button>
+      <div class="mode-select-divider"></div>
+      <div id="modeGroupMini" class="mode-group-label">미니게임</div>
+      <div id="titlePostcardRow">
+        <button class="mode-jewel-btn" id="openJigsawBtn" type="button"><span id="openJigsawBtnTxt">퍼즐</span></button>
+        <button class="mode-jewel-btn" id="openCardFlipBtn" type="button">짝맞추기</button>
+        <button class="mode-jewel-btn" id="openZerobackBtn" type="button">제로백</button>
       </div>
     </div>
   </div>
@@ -2959,10 +3039,10 @@
     _setTxt("titlePickleInstallBtn", T("피클 설치하기", "Get Pickle"));
     _setTxt("titleYoutubeTxt", T("유튜브 채널", "YouTube"));
     _setAriaLabel("titleYoutubeBtn", T("유튜브 채널", "YouTube channel"));
-    _setTxt("startBtn", T("일반 게임", "Normal Mode"));
-    _setTxt("rankedStartBtn", T("랭크 게임", "Ranked Mode"));
-    _setTxt("kidsStartBtn", T("🐾 집사 모드", "🐾 Butler Mode"));
-    _setTxt("rankRuleTxt", T("랭크: 장비·스킬·가호·컬렉 미적용 | 집사: 골드 6배", "Ranked: No Meta | Butler: 6× Gold"));
+    _setTxt("startBtn", T("일반", "Normal"));
+    _setTxt("rankedStartBtn", T("랭크", "Ranked"));
+    _setTxt("kidsStartBtn", T("집사", "Butler"));
+    _setTxt("rankRuleTxt", T("랭크: 장비·스킬·가호·컬렉 미적용", "Ranked: No Meta"));
     // v426: 5-icon menu row — stacked icon + label spans
     const _menuHtml = (id, ico, ko, en) => _setHtml(id, `<span class="g-ico">${ico}</span><span class="g-lbl">${T(ko, en)}</span>`);
     _menuHtml("openEquipBtn", "🎒", "장비", "Gear");
@@ -2970,8 +3050,8 @@
     _menuHtml("openBlessBtn", "🔮", "가호", "Blessings");
     _menuHtml("openCatRoomBtn", "🐱", "고양이방", "Cat Room");
     _setHtml("openMarketTxt", `<span class="g-ico">🏷️</span><span class="g-lbl">${T("거래소", "Market")}</span>`);
-    _setTxt("openCardFlipBtn", T("🃏 짝맞추기", "🃏 Pair Up"));
-    _setTxt("openZerobackBtn", T("🏎️ 제로백", "🏎️ 0-100"));
+    _setTxt("openCardFlipBtn", T("짝맞추기", "Pair Up"));
+    _setTxt("openZerobackBtn", T("제로백", "0-100"));
     _setTxt("openFbBtn", T("한줄평", "Guestbook"));
     _setTxt("openPatchBtn", T("패치노트", "Patch Notes"));
     // v426: gate + lobby topbar labels
@@ -2994,9 +3074,17 @@
     _setTxt("titleChuruUnit", T("개", ""));
     _setTxt("titleShoutTicketLbl", T("확성기권", "Megaphone"));
     _setTxt("titleShoutTicketUnit", T("장", ""));
-    _setTxt("chatTitleTxt", T("💬 전체채팅", "💬 Global Chat"));
-    _setPlaceholder("chatInput", T("채팅 입력 (최대 80자)", "Type a message (max 80)"));
+    _setTxt("lobbyStartOpenTxt", T("게임 시작", "START"));
+    _setTxt("modeSelectTitle", T("모드 선택", "SELECT MODE"));
+    _setTxt("modeGroupMain", T("메인 게임", "Main Modes"));
+    _setTxt("modeGroupMini", T("미니게임", "Mini-Games"));
+    _setAriaLabel("modeSelectCloseBtn", T("닫기", "Close"));
+    _setTxt("lobbyChatTitle", T("실시간 채팅", "Live Chat"));
+    _setTxt("lobbyChatFoldBtn", T("접기 ▼", "Hide ▼"));
+    _setPlaceholder("chatInput", T("메시지 입력...", "Type a message..."));
     _setTxt("chatSendBtn", T("전송", "Send"));
+    try { if (typeof updateLobbyChatLive === "function") updateLobbyChatLive(); } catch (e) {}
+    try { if (typeof renderChatList === "function") renderChatList(); } catch (e) {}
     _setTxt("candySupportSub", T("작은 응원이 큰 힘이 됩니다", "Your support keeps the game going"));
     _setTxt("candySupportMain", T("🍬 사탕 100원 사주기", "🍬 Buy Dev a Candy (₩100 · KakaoPay)"));
     _setTxt("openSupportersTxt", T("후원해주신 분들", "Supporters"));
@@ -3517,7 +3605,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 436; // v436: 📢 전광판은 광고·유저 확성기만 순환 (거래소·문의·운영자 홍보 문구 제거)
+  const APP_VER = 437; // v437: ✨ 로비 로열 골드 시작 버튼·6색 모드 선택 모달·기본 열림 플로팅 실시간 채팅(티어 통일)·주간 날짜 범위·전광판 티커 탭
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -3611,9 +3699,9 @@
     // v406: 자녀 모드 버튼이 보이는 계정(요로시쿠)만 타이틀 모드 버튼 3개를 한 줄로 압축 (⚔️ 일반 · 🏆 랭크 · 🐾 자녀) — 그 외 계정은 기존 2버튼 그대로
     const mRow = document.getElementById("modeRow");
     if (mRow && mRow.classList) mRow.classList.toggle("mode-row-3", show);
-    _setTxt("startBtn", show ? T("⚔️ 일반", "⚔️ Normal") : T("일반 게임", "Normal Mode"));
-    _setTxt("rankedStartBtn", show ? T("🏆 랭크", "🏆 Ranked") : T("랭크 게임", "Ranked Mode"));
-    _setTxt("kidsStartBtn", show ? T("🐾 집사", "🐾 Butler") : T("🐾 집사 모드", "🐾 Butler Mode"));
+    _setTxt("startBtn", T("일반", "Normal"));
+    _setTxt("rankedStartBtn", T("랭크", "Ranked"));
+    _setTxt("kidsStartBtn", T("집사", "Butler"));
     return show;
   }
   // === v418: 🏎️ 제로백측정 — v420 정식 출시 (ZEROBACK_ADMIN_ONLY = false · 모든 플레이어 공개) · 관리자 한정 게이트 코드는 플래그로만 유지 ===
@@ -3750,6 +3838,8 @@
   }
   function renderLivePlayersBox() {
     const active = window._lastLiveActive || [];
+    try { updateLobbyChatLive(); } catch (e) {}
+    try { layoutLobbyChatFloat(); } catch (e) {}
     const box = document.getElementById("livePlayersBox");
     if (!box) return;
     if (!active.length) {
@@ -3936,6 +4026,17 @@
     const lc = Math.max(0, Math.floor(Number(window._lobbyCount) || 0));
     return T(`플레이중 ${ac}명 · 대기실 ${lc}명`, `Playing ${ac} · Lobby ${lc}`);
   }
+  // v437: 플로팅 실시간 채팅 헤더 표시 — ● 게임중 X · 대기실 Y (실시간 카운터와 동적 동기화)
+  function lobbyChatLiveText(activeCount) {
+    const _acRaw = (typeof activeCount === "number") ? activeCount : ((window._lastLiveActive || []).length);
+    const ac = Math.max(0, Math.floor(Number(_acRaw) || 0));
+    const lc = Math.max(0, Math.floor(Number(window._lobbyCount) || 0));
+    return `● ${T(`게임중 ${ac} · 대기실 ${lc}`, `Playing ${ac} · Lobby ${lc}`)}`;
+  }
+  function updateLobbyChatLive() {
+    const el = document.getElementById("lobbyChatLive");
+    if (el) el.textContent = lobbyChatLiveText();
+  }
   function leaveLobbyPresence() {
     if (!lobbyActive) return;
     lobbyActive = false;
@@ -3987,6 +4088,19 @@
     const boardLabel = _wbKey === "ranked" ? T("랭크", "Ranked") : _wbKey === "kids" ? T("집사 모드", "Butler") : T("일반", "Normal");
     const txt = LANG === "en" ? `${boardLabel} Ranking TOP 100 (${fmt(sun)}~${fmt(sat)})` : `${boardLabel} 순위표 TOP 100 (${fmt(sun)}~${fmt(sat)})`;
     document.querySelectorAll('[data-weekly-title="1"]').forEach(el => { el.textContent = txt; });
+    // v437: 랭킹 서브바 주간 날짜 범위 (예: 12/27~1/2 · 메인 탭에서만 표시 · 미니게임 탭 등에서는 숨김)
+    const _wr = document.getElementById("rankWeekRange");
+    if (_wr) {
+      const _isMainWr = (window._rankMode || "main") === "main";
+      if (_isMainWr) {
+        const _rangeTxt = formatWeekRangeFromSunKey(getWeekSundayKey(0));
+        if (_wr.textContent !== _rangeTxt) _wr.textContent = _rangeTxt;
+        _wr.style.display = "";
+      } else {
+        _wr.textContent = "";
+        _wr.style.display = "none";
+      }
+    }
   }
   function updateRankBoardTabsUI() {
     const board = normRankBoard(window._rankBoard);
@@ -4099,11 +4213,9 @@
     return { cleared: meta.jigsawCleared.length, nextStage };
   }
   function refreshJigsawBtn() {
-    const { cleared } = getJigsawState();
+    getJigsawState();
     const txt = document.getElementById("openJigsawBtnTxt");
-    if (txt) txt.textContent = cleared >= JIGSAW_TOTAL_STAGES
-      ? T("🏆 퍼즐 완료", "🏆 Complete")
-      : T("🧩 퍼즐", "🧩 Puzzle"); // v426: compact minigames row label (진행도는 퍼즐 모달에서 표시)
+    if (txt) txt.textContent = T("퍼즐", "Puzzle"); // v437: 모드 선택 모달 주얼 버튼 라벨 (진행도는 퍼즐 모달에서 표시)
   }
   async function syncPuzzleRanks() {
     try {
@@ -4718,13 +4830,45 @@
   }
   function rpTierInfo(rank) {
     if (rank === 1)              return { name: "챌린저",   nameEn: "Challenger", col: "#fb7185", bg: "rgba(244,63,94,0.22)" };
-    if (rank <= 4)               return { name: "마스터",   nameEn: "Master",     col: "#c084fc", bg: "rgba(192,132,252,0.20)" };
-    if (rank <= 20)              return { name: "다이아",   nameEn: "Diamond",    col: "#38bdf8", bg: "rgba(56,189,248,0.20)" };
-    if (rank <= 40)              return { name: "플래티넘", nameEn: "Platinum",   col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
-    if (rank <= 60)              return { name: "골드",     nameEn: "Gold",       col: "#facc15", bg: "rgba(250,204,21,0.18)" };
-    if (rank <= 80)              return { name: "실버",     nameEn: "Silver",     col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
-    if (rank <= 95)              return { name: "브론즈",   nameEn: "Bronze",     col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
+    if (rank <= 3)               return { name: "마스터",   nameEn: "Master",     col: "#c084fc", bg: "rgba(192,132,252,0.20)" };
+    if (rank <= 10)              return { name: "다이아",   nameEn: "Diamond",    col: "#38bdf8", bg: "rgba(56,189,248,0.20)" };
+    if (rank <= 20)              return { name: "플래티넘", nameEn: "Platinum",   col: "#2dd4bf", bg: "rgba(45,212,191,0.18)" };
+    if (rank <= 40)              return { name: "골드",     nameEn: "Gold",       col: "#facc15", bg: "rgba(250,204,21,0.18)" };
+    if (rank <= 60)              return { name: "실버",     nameEn: "Silver",     col: "#cbd5e1", bg: "rgba(203,213,225,0.15)" };
+    if (rank <= 80)              return { name: "브론즈",   nameEn: "Bronze",     col: "#f59e0b", bg: "rgba(217,119,6,0.16)" };
     return { name: "아이언", nameEn: "Iron", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
+  }
+  // === v437: 공용 티어 헬퍼 — 이번 주 '일반' 랭킹 순위만으로 산정 (상단바·랭킹표·실시간 채팅 100% 동일) ===
+  // (_seasonRp · 플레이시간 RP 미사용 · comparePlayRanks 정렬 후 닉네임 중복 제거 · 1..N → rpTierInfo(rank) · 미기록은 아이언)
+  function getNormalWeekRanksForTier() {
+    try {
+      const wr = window._weeklyRanks && window._weeklyRanks.normal;
+      if (Array.isArray(wr) && wr.length) return wr;
+    } catch (e) {}
+    try {
+      if (normRankBoard(window._rankBoard) === "normal" && Array.isArray(window._lastRanks)) return window._lastRanks;
+    } catch (e) {}
+    return [];
+  }
+  function buildNormalTierMap() {
+    const raw = getNormalWeekRanksForTier().slice().sort(comparePlayRanks);
+    const seen = new Set();
+    const map = {}; // nick -> { rank, info }
+    let rk = 0;
+    for (const r of raw) {
+      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
+      if (!pn || pn === "익명" || seen.has(pn)) continue;
+      seen.add(pn); rk++;
+      if (rk > 100) break;
+      map[pn] = { rank: rk, info: rpTierInfo(rk) };
+    }
+    return map;
+  }
+  function getRpTierForNick(nick) {
+    const n = String(nick == null ? "" : nick).trim();
+    if (!n || n === "익명" || n.toLowerCase() === "guest") return null;
+    const m = buildNormalTierMap();
+    return (m[n] && m[n].info) ? m[n].info : rpTierInfo(999); // 81위+ 또는 미기록 → 아이언
   }
   async function bumpPlayRp(nick, addSec) {
     try {
@@ -4766,25 +4910,9 @@
     }
   }
   function getMyRpTier() {
-    const IRON = { name: "아이언", nameEn: "Iron", col: "#64748b", bg: "rgba(100,116,139,0.18)" };
     const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
-    if (!myNick || myNick === "익명") return IRON;
-    const map = Object.assign({}, window._seasonRp || {});
-    const rawMain = (window._lastRanks || []).slice().sort(comparePlayRanks);
-    const seen = new Set();
-    let rk = 0;
-    for (const r of rawMain) {
-      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
-      if (!pn || pn === "익명" || seen.has(pn)) continue;
-      seen.add(pn); rk++;
-      if (rk > 100) break;
-      map[pn] = (Number(map[pn]) || 0) + weeklyRpForRank(rk);
-    }
-    addPlayRpToMap(map);
-    const list = Object.entries(map).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
-    const idx = list.findIndex(x => x.nick === myNick);
-    if (idx < 0) return IRON;
-    return rpTierInfo(idx + 1);
+    if (!myNick || myNick === "익명") return rpTierInfo(999);
+    return getRpTierForNick(myNick) || rpTierInfo(999);
   }
   function renderMyWeeklyBar() {
     if (typeof refreshLobbyTopbar === "function") { try { refreshLobbyTopbar(); } catch (e) {} } // v426: topbar 닉네임 + RP 티어 배지 동기화
@@ -4900,6 +5028,7 @@
     }
     if (typeof renderMyWeeklyBar === "function") renderMyWeeklyBar();
     if (typeof updateRankBoardTabsUI === "function") updateRankBoardTabsUI();
+    try { if (id === "rankList" && typeof renderChatList === "function") renderChatList(); } catch (e) {} // v437: 주간 일반 랭킹 갱신 시 채팅 티어 배지 즉시 동기화
     document.querySelectorAll("[data-rank-tabs] button[data-rm]").forEach(btn => {
       const active = btn.getAttribute("data-rm") === mode;
       // v426: royal navy + gold ranking tab palette (matches lobby mockup)
@@ -4993,21 +5122,8 @@
     }
     const rows = [];
     const total = Math.min(100, list.length); // v427: 미기록 빈줄(최소 5줄) 채우기 제거 — 기록이 적으면 있는 만큼만, 없으면 안내 한 줄
-    // Build RP tier lookup so main tab displays each named player's RP tier badge
-    const _rpMap = Object.assign({}, window._seasonRp || {});
-    const _rpSeen = new Set();
-    let _rpRk = 0;
-    for (const r of rawMain) {
-      const pn = (r && r.playerName ? String(r.playerName).trim() : "");
-      if (!pn || pn === "익명" || _rpSeen.has(pn)) continue;
-      _rpSeen.add(pn);
-      _rpRk++;
-      if (_rpRk > 100) break;
-      _rpMap[pn] = (Number(_rpMap[pn]) || 0) + weeklyRpForRank(_rpRk);
-    }
-    const _rpOrdered = Object.entries(_rpMap).map(([nick, pt]) => ({ nick, pt: Number(pt) || 0 })).filter(x => x.pt > 0).sort((a, b) => b.pt - a.pt);
-    const _rpRankByNick = {};
-    _rpOrdered.forEach((x, idx) => { _rpRankByNick[x.nick] = idx + 1; });
+    // v437: 티어 배지 — 이번 주 '일반' 랭킹 순위 공용 맵 (상단바·채팅과 100% 동일 · _seasonRp 미사용)
+    const _tierMap = buildNormalTierMap();
     const _rkB = normRankBoard(window._rankBoard);
     const mainDMap = getRankDeltaMap(_rkB === "ranked" ? "main_ranked" : _rkB === "kids" ? "main_kids" : "main", list.slice(0, 100).map(x => (x && x.playerName ? String(x.playerName).trim() : "")));
     if (!total) {
@@ -5028,8 +5144,7 @@
         const bTag = bObj
           ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;"><img src="${bObj.img}" alt="" style="width:13px;height:13px;border-radius:3px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${escHtml(bootNameDisp(bObj))}</span>`
           : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(_bNameDisp)}</span>` : "");
-        const _tRank = !isGuest ? _rpRankByNick[rawPn] : null;
-        const _tInfo = _tRank ? rpTierInfo(_tRank) : null;
+        const _tInfo = isGuest ? null : ((_tierMap[rawPn] && _tierMap[rawPn].info) ? _tierMap[rawPn].info : rpTierInfo(999));
         const _tBadge = _tInfo
           ? `<span style="display:inline-flex;align-items:center;padding:0 4px;margin-right:4px;border-radius:4px;border:1px solid ${_tInfo.col};background:${_tInfo.bg};color:${_tInfo.col};font-size:8.5px;font-weight:900;vertical-align:middle;">${rpTierDisp(_tInfo)}</span>`
           : "";
@@ -9054,6 +9169,16 @@
     try { refreshZerobackAccessUI(); } catch (e) {}
     try { lobbyHeartbeat(); } catch (e) {}
     try { syncBgm(); } catch (e) {}
+    // v437: 로비 진입 시 플로팅 실시간 채팅 기본 열림 + 위치/티어/실시간 카운터 동기화 (입력칸 자동 포커스 없음)
+    try { const _cf = document.getElementById("lobbyChatFloat"); if (_cf) _cf.classList.add("open"); } catch (e) {}
+    try { layoutLobbyChatFloat(); } catch (e) {}
+    try { updateLobbyChatLive(); } catch (e) {}
+    try { renderChatList(); } catch (e) {}
+    try { syncGlobalChat(); } catch (e) {}
+    // v437: 티커·대기실 카운트·웹폰트 로딩으로 로비 높이가 바뀌면 채팅 패널 위치 재보정
+    setTimeout(() => { try { layoutLobbyChatFloat(); } catch (e) {} }, 300);
+    setTimeout(() => { try { layoutLobbyChatFloat(); } catch (e) {} }, 1200);
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { layoutLobbyChatFloat(); } catch (e) {} }); } catch (e) {}
   }
   async function gateSubmit() {
     const nickInp = document.getElementById("playerNameInput");
@@ -9111,8 +9236,7 @@
     });
     const changeBtn = document.getElementById("changeAccountBtn");
     if (changeBtn) changeBtn.addEventListener("click", () => { openLoginGate({ switchAccount: true }); });
-    const chatScr = document.getElementById("chatScreen");
-    if (chatScr) chatScr.addEventListener("click", (e) => { if (e && e.target === chatScr) chatScr.classList.remove("open"); });
+    // v437: 구 #chatScreen 드로어 제거 — 플로팅 채팅(#lobbyChatFloat)은 #openChatBtn 토글로 직접 열고 닫힌다
   })();
   window.__ws426 = {
     openLoginGate, enterLobbyFromGate, gateSubmit, gateGuestStart, refreshLobbyTopbar,
@@ -9128,7 +9252,7 @@
         nickValue: (document.getElementById("playerNameInput") || {}).value || "",
         pinValue: (document.getElementById("playerPinInput") || {}).value || "",
         gateMsg: (document.getElementById("gateMsg") || {}).textContent || "",
-        chatOpen: !!(document.getElementById("chatScreen") && document.getElementById("chatScreen").classList.contains("open")),
+        chatOpen: !!(document.getElementById("lobbyChatFloat") && document.getElementById("lobbyChatFloat").classList.contains("open") && document.getElementById("titleScreen") && document.getElementById("titleScreen").classList.contains("open")),
         lang: LANG,
       };
     },
@@ -9205,6 +9329,26 @@
   document.getElementById("playerNameInput")?.addEventListener("input", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
   document.getElementById("playerNameInput")?.addEventListener("change", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
   document.getElementById("playerNameInput")?.addEventListener("blur", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
+  // === v437: 🏆 로비 단일 로열 골드 '게임 시작' 버튼 → 모드 선택 모달 (#modeSelectModal) ===
+  // 기존 6버튼(#startBtn·#rankedStartBtn·#kidsStartBtn·#openJigsawBtn·#openCardFlipBtn·#openZerobackBtn)은 모달 안으로 이동만 함 —
+  // 각 버튼의 기존 리스너·가드·스펙 모달·층르 선택·프레즌스 트리거·applyLang 은 전부 그대로 유지된다.
+  function openModeSelectModal() {
+    const m = document.getElementById("modeSelectModal");
+    if (m && m.classList) m.classList.add("open");
+  }
+  function closeModeSelectModal() {
+    const m = document.getElementById("modeSelectModal");
+    if (m && m.classList) m.classList.remove("open");
+  }
+  document.getElementById("lobbyStartOpenBtn")?.addEventListener("click", () => { openModeSelectModal(); });
+  document.getElementById("modeSelectCloseBtn")?.addEventListener("click", () => { closeModeSelectModal(); });
+  document.getElementById("modeSelectModal")?.addEventListener("click", (e) => {
+    if (e && e.target === document.getElementById("modeSelectModal")) closeModeSelectModal();
+  });
+  // 6개 모드 버튼 중 하나를 탭하면 모달 즉시 닫힘 (기존 리스너는 그대로 실행됨)
+  ["startBtn", "rankedStartBtn", "kidsStartBtn", "openJigsawBtn", "openCardFlipBtn", "openZerobackBtn"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("click", () => { closeModeSelectModal(); });
+  });
   document.getElementById("retryBtn").addEventListener("click", startGame);
   document.getElementById("toTitleBtn").addEventListener("click", () => {
     mode = "title";
@@ -13206,18 +13350,19 @@
     if (!el) return;
     const arr = window._chatMsgs || [];
     if (!arr.length) {
-      el.innerHTML = `<div style="color:#64748b;text-align:center;margin:auto 0;">아직 채팅이 없어요. 첫 인사를 남겨 보세요!</div>`;
+      el.innerHTML = `<div class="lc-empty">${T("아직 채팅이 없어요. 첫 인사를 남겨 보세요!", "No messages yet. Say hello!")}</div>`;
       return;
     }
+    // v437: 닉네임 왼쪽에 랭크 티어 배지 — 이번 주 '일반' 랭킹 순위 공용 맵 (상단바·랭킹표와 100% 동일 배지 색/스타일)
+    const tierMap = (typeof buildNormalTierMap === "function") ? buildNormalTierMap() : {};
     el.innerHTML = arr.map(m => {
-      const d = new Date((m.ts || Date.now()) + 9 * 3600 * 1000);
-      const hh = String(d.getUTCHours()).padStart(2, "0");
-      const mm = String(d.getUTCMinutes()).padStart(2, "0");
-      const rawN = (m.nick || "").trim();
-      const isG = !rawN || rawN === "익명";
-      const nCol = isG ? "#94a3b8" : "#6ee7b7";
+      const rawN = String(m.nick == null ? "" : m.nick).trim();
+      const isG = !rawN || rawN === "익명" || rawN.toLowerCase() === "guest";
       const nDisp = isG ? "Guest" : escHtml(rawN);
-      return `<div style="line-height:1.35;word-break:break-word;"><span style="color:#64748b;font-size:10px;">[${hh}:${mm}]</span> <span style="color:${nCol};font-weight:900;">${nDisp}</span>: <span style="color:#f1f5f9;">${escHtml(m.msg || "")}</span></div>`;
+      const tInfo = !isG ? ((tierMap[rawN] && tierMap[rawN].info) ? tierMap[rawN].info : rpTierInfo(999)) : null;
+      const badge = tInfo ? `<span class="lc-tier" style="border-color:${tInfo.col};background:${tInfo.bg};color:${tInfo.col};">${escHtml(rpTierDisp(tInfo))}</span>` : "";
+      const nCol = tInfo ? tInfo.col : "#94a3b8";
+      return `<div class="lc-row">${badge}<span class="lc-nick" style="color:${nCol};">${nDisp}</span><span class="lc-msg">${escHtml(m.msg || "")}</span></div>`;
     }).join("");
     el.scrollTop = el.scrollHeight;
   }
@@ -13247,13 +13392,35 @@
       if (st) st.textContent = "전송 실패. 다시 시도해 주세요.";
     }
   }
-  document.getElementById("openChatBtn")?.addEventListener("click", () => {
-    document.getElementById("chatScreen")?.classList.add("open");
-    syncGlobalChat();
-  });
-  document.getElementById("closeChatBtn")?.addEventListener("click", () => {
-    document.getElementById("chatScreen")?.classList.remove("open");
-  });
+  // v437: 플로팅 채팅 열기/접기 — 접기 ▼ 또는 상단바 💬 채팅 토글 (구 채팅 드로어 대체 · 자동 포커스 없음)
+  function setLobbyChatOpen(open) {
+    const fl = document.getElementById("lobbyChatFloat");
+    if (!fl) return false;
+    fl.classList.toggle("open", !!open);
+    try { if (open) { renderChatList(); syncGlobalChat(); updateLobbyChatLive(); } } catch (e) {}
+    return !!open;
+  }
+  function toggleLobbyChatFloat() {
+    const fl = document.getElementById("lobbyChatFloat");
+    return setLobbyChatOpen(fl ? !fl.classList.contains("open") : false);
+  }
+  // v437: 플로팅 채팅 위치 — 로비 히어로 카드(char-grid) 중간 높이에 맞춰 중앙 배치 (위: 상단바·티커·지갑·히어로 상단 노출 / 아래·양옆: 메뉴·랭킹·푸터 노출)
+  function layoutLobbyChatFloat() {
+    const el = document.getElementById("lobbyChatFloat");
+    const cg = document.getElementById("charGrid");
+    if (!el || !cg) return;
+    try {
+      const appEl = document.getElementById("app");
+      const ar = appEl ? appEl.getBoundingClientRect() : { top: 0 };
+      const r = cg.getBoundingClientRect();
+      if (!(r.height > 0)) return;
+      const top = Math.round(r.top - ar.top + r.height * 0.5);
+      if (isFinite(top) && top > 0) el.style.top = top + "px";
+    } catch (e) {}
+  }
+  window.addEventListener("resize", () => { try { layoutLobbyChatFloat(); } catch (e) {} });
+  document.getElementById("openChatBtn")?.addEventListener("click", () => { toggleLobbyChatFloat(); });
+  document.getElementById("lobbyChatFoldBtn")?.addEventListener("click", () => { setLobbyChatOpen(false); });
   document.getElementById("chatSendBtn")?.addEventListener("click", sendGlobalChat);
   document.getElementById("chatInput")?.addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); sendGlobalChat(); }
@@ -13870,9 +14037,10 @@
         const prevEls0 = _tickerDomPrevEls();
         for (let k = 0; k < prevEls0.length; k++) { if (prevEls0[k].style) prevEls0[k].style.display = "none"; }
         _tickerDomKind = "";
+        try { if (typeof layoutLobbyChatFloat === "function") layoutLobbyChatFloat(); } catch (e) {}
         return;
       }
-      if (bar.style && bar.style.display === "none") bar.style.display = "block";
+      if (bar.style && bar.style.display === "none") { bar.style.display = "block"; try { if (typeof layoutLobbyChatFloat === "function") layoutLobbyChatFloat(); } catch (e) {} }
       const curKind = cur.kind;
       const s = String(cur.text || "");
       if (txt.textContent !== s) txt.textContent = s;
@@ -13970,7 +14138,7 @@
     } catch (e) {}
   }
 
-  // ---- v388: #tickerBar is display-only — no click destination / no market · mailto · external URL handlers ----
+  // ---- v388: #tickerBar 표시 전용 → v437: 로비 티커 바를 탭하면 항상 전광판 등록 모달(#tickerPostModal) 열기 (하단 전광판 버튼과 동일) ----
 
   // ---- Firebase read-only polls ----
   async function fetchTickerShoutsFromServer() {
@@ -14299,6 +14467,8 @@
 
   // === v387 wiring ===
   document.getElementById("tickerPostBtn")?.addEventListener("click", () => { openTickerPostModal(); });
+  // v437: 상단 티커 바 탭 → 전광판 등록 모달 (항목 종류와 무관하게 항상 openTickerPostModal · 중복 리스너 없음)
+  document.getElementById("tickerBar")?.addEventListener("click", (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } openTickerPostModal(); });
   document.getElementById("tickerPostCloseBtn")?.addEventListener("click", () => { closeTickerPostModal(); });
   document.getElementById("tickerPostModal")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("tickerPostModal")) closeTickerPostModal(); });
   document.getElementById("tickerPostSubmitBtn")?.addEventListener("click", () => { const inp = document.getElementById("tickerPostInput"); submitTickerShout(inp ? inp.value : ""); });
@@ -14700,7 +14870,7 @@
     if (mode === "kids") {
       return {
         title: T("🐾 집사 모드 시작 전 스펙", "🐾 Butler Mode · Pre-Run Stats"),
-        sub: T("현재 장비·스킬트리·가호·컬렉션 적용 · 골드 6배 (드랍 2배 × 금액 3배) · 경험치 2배", "Gear, skill tree, blessings and collections apply · 6× Gold (2× drop × 3× amount) · 2× EXP"),
+        sub: T("현재 장비·스킬트리·가호·컬렉션 적용 · 경험치 2배", "Gear, skill tree, blessings and collections apply · 2× EXP"),
         body: buildPreRunSpecHtml(preRunSpecModel()),
       };
     }
@@ -17809,8 +17979,32 @@
     setShoutTicketsForTest: (n) => { meta.shoutTickets = Math.max(0, Math.floor(Number(n) || 0)); saveMetaLocal(); try { updateTickerShoutTicketUI(); } catch (e) {} return meta.shoutTickets; },
     getState: () => ({ state: zb.state, catId: zb.catId, speed: zb.speed, elapsedMs: zb.elapsedMs, finishMs: zb.finishMs, needlePos: zb.needlePos, needleDir: zb.needleDir, lastJudge: zb.lastJudge, pressedThisSweep: zb.pressedThisSweep, burstPool: zb.burstPool, burstRate: zb.burstRate, burstLeft: zb.burstLeft, layout: zb.layout, particles: zb.particles.length, shoutTickets: zbShoutTicketCount(), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.floor(Number(meta.shoutDailyCount) || 0)), zerobackBestMs: Math.round(Number(meta.zerobackBestMs) || 0), miniRankTab: window._miniRankTab || "puzzle", rankMode: window._rankMode || "main", rankResult: window._zerobackRankResult || null, finishShownAt: zb.finishShownAt, finishLocked: zbFinishBtnLocked() }),
   };
+  // v437: 로비 개편 검증 훅 (모드 선택 모달 · 플로팅 채팅 · 주간 날짜 범위 · 티커 탭 · 통일 티어)
+  window.__ws437 = {
+    openModeSelectModal, closeModeSelectModal, setLobbyChatOpen, toggleLobbyChatFloat, layoutLobbyChatFloat,
+    updateLobbyChatLive, lobbyChatLiveText, renderChatList, syncGlobalChat, openTickerPostModal,
+    rpTierInfo, buildNormalTierMap, getRpTierForNick, getMyRpTier,
+    getState: () => {
+      const fl = document.getElementById("lobbyChatFloat");
+      const md = document.getElementById("modeSelectModal");
+      const ts = document.getElementById("titleScreen");
+      const wr = document.getElementById("rankWeekRange");
+      const flR = fl ? fl.getBoundingClientRect() : null;
+      return {
+        chatOpen: !!(fl && fl.classList.contains("open")),
+        chatVisible: !!(fl && ts && ts.classList.contains("open") && fl.classList.contains("open") && getComputedStyle(fl).visibility === "visible"),
+        chatRect: flR ? { t: Math.round(flR.top), b: Math.round(flR.bottom), l: Math.round(flR.left), r: Math.round(flR.right), w: Math.round(flR.width), h: Math.round(flR.height) } : null,
+        chatLive: (document.getElementById("lobbyChatLive") || {}).textContent || "",
+        modalOpen: !!(md && md.classList.contains("open")),
+        weekRange: wr ? { txt: wr.textContent || "", display: wr.style.display } : null,
+        tierMap: Object.fromEntries(Object.entries(buildNormalTierMap()).map(([k, v]) => [k, { rank: v.rank, name: v.info.name }])),
+        myTier: getMyRpTier(),
+      };
+    },
+  };
   _bindLangToggle();
   applyLang();
+  try { layoutLobbyChatFloat(); } catch (e) {}
   try { lobbyHeartbeat(); } catch (e) {}
   requestAnimationFrame(loop);
   if (TEST_CHEST_MODE) {
