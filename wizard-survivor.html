@@ -3608,7 +3608,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 439; // v439: 🔮 묵직한 정화 크리스탈 펜타토닉(C4~C5)·인게임 시계(elapsed) 콤보 유지·맵 기준(월드좌표) 흐림 안개·iOS 채팅 키보드 점프 수정
+  const APP_VER = 440; // v440: 🏆 랭킹표 일반·랭크·집사 탭별 자체 순위 티어 분리
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -5125,8 +5125,7 @@
     }
     const rows = [];
     const total = Math.min(100, list.length); // v427: 미기록 빈줄(최소 5줄) 채우기 제거 — 기록이 적으면 있는 만큼만, 없으면 안내 한 줄
-    // v437: 티어 배지 — 이번 주 '일반' 랭킹 순위 공용 맵 (상단바·채팅과 100% 동일 · _seasonRp 미사용)
-    const _tierMap = buildNormalTierMap();
+    // v440: 티어 배지 — 현재 표시 중인 탭(일반·랭크·집사) 보드의 자체 순위(i+1) 기준 (상단바·채팅은 이번 주 일반 순위 유지)
     const _rkB = normRankBoard(window._rankBoard);
     const mainDMap = getRankDeltaMap(_rkB === "ranked" ? "main_ranked" : _rkB === "kids" ? "main_kids" : "main", list.slice(0, 100).map(x => (x && x.playerName ? String(x.playerName).trim() : "")));
     if (!total) {
@@ -5147,7 +5146,7 @@
         const bTag = bObj
           ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;"><img src="${bObj.img}" alt="" style="width:13px;height:13px;border-radius:3px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${escHtml(bootNameDisp(bObj))}</span>`
           : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(_bNameDisp)}</span>` : "");
-        const _tInfo = isGuest ? null : ((_tierMap[rawPn] && _tierMap[rawPn].info) ? _tierMap[rawPn].info : rpTierInfo(999));
+        const _tInfo = isGuest ? null : rpTierInfo(i + 1);
         const _tBadge = _tInfo
           ? `<span style="display:inline-flex;align-items:center;padding:0 4px;margin-right:4px;border-radius:4px;border:1px solid ${_tInfo.col};background:${_tInfo.bg};color:${_tInfo.col};font-size:8.5px;font-weight:900;vertical-align:middle;">${rpTierDisp(_tInfo)}</span>`
           : "";
