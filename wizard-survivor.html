@@ -2077,7 +2077,7 @@
     border: 1.5px solid #e2b96f; border-radius: 18px;
     box-shadow: 0 18px 48px rgba(0,0,0,0.8), inset 0 1px 0 rgba(254,243,199,0.18), 0 0 0 1px rgba(251,191,36,0.14), 0 0 26px rgba(251,191,36,0.12);
   }
-  #diceSelectModal .dice-sel-card { width: min(92vw, 344px); padding: 16px 13px 14px; display: flex; flex-direction: column; gap: 9px; }
+  #diceSelectModal .dice-sel-card { width: min(92vw, 344px); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); padding: 14px 13px 12px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .dice-x {
     position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 8px;
     border: 1px solid rgba(148,163,184,0.55); background: rgba(15,23,42,0.92); color: #cbd5e1;
@@ -2090,9 +2090,9 @@
   .dice-sub { text-align: center; font-size: 10.5px; font-weight: 700; color: #94a3b8; line-height: 1.3; }
   .dice-balance { display: flex; justify-content: center; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 9px; background: rgba(15,23,42,0.85); border: 1px solid rgba(226,185,111,0.3); font-size: 11px; font-weight: 800; color: #cbd5e1; line-height: 1.3; }
   .dice-balance b { color: #fde047; font-size: 13px; font-weight: 900; }
-  /* 모드/상점 행 — 3개·4개·5개 주사위: 보유 N개 · 구매(가격) · 굴리기 */
+  /* 모드/상점 행 — 1개~5개 주사위: 보유 N개 · 구매(가격) · 굴리기 (v447: 1·2개 추가로 5행 컴팩트) */
   .dice-shop-row {
-    display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 8px; border-radius: 13px; box-sizing: border-box;
+    display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px; border-radius: 12px; box-sizing: border-box; flex: 0 0 auto;
     border: 1.5px solid #b8934e; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%);
     box-shadow: 0 3px 0 #080f20, inset 0 1px 0 rgba(255,255,255,0.12);
   }
@@ -2132,9 +2132,11 @@
     0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(140,84,8,0.4), 0 2px 0 #7a4a08, 0 0 3px rgba(251,191,36,0.35); filter: brightness(1); }
     50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -2px 0 rgba(140,84,8,0.4), 0 2px 0 #7a4a08, 0 0 12px rgba(253,224,71,0.9); filter: brightness(1.12); }
   }
-  .dice-sel-note { font-size: 9px; font-weight: 700; color: #7c8ba1; text-align: center; line-height: 1.35; }
+  .dice-sel-note { font-size: 9px; font-weight: 700; color: #7c8ba1; text-align: center; line-height: 1.35; white-space: pre-line; }
   /* 굴리기 모달 */
   #diceRollModal .dice-card { width: min(94vw, 356px); padding: 14px 12px 11px; display: flex; flex-direction: column; gap: 8px; }
+  #diceRollModal .dice-card[data-count="1"] { --die: 124px; --eq-fs: 16px; --eq-res: 22px; }
+  #diceRollModal .dice-card[data-count="2"] { --die: 96px; --eq-fs: 15px; --eq-res: 20px; }
   #diceRollModal .dice-card[data-count="3"] { --die: 78px; --eq-fs: 15px; --eq-res: 20px; }
   #diceRollModal .dice-card[data-count="4"] { --die: 72px; --eq-fs: 13px; --eq-res: 19px; }
   #diceRollModal .dice-card[data-count="5"] { --die: 62px; --eq-fs: 11px; --eq-res: 17px; }
@@ -2276,11 +2278,45 @@
     100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(160deg); }
   }
   @media (max-width: 340px) {
+    #diceRollModal .dice-card[data-count="1"] { --die: 108px; --eq-fs: 14px; --eq-res: 19px; }
+    #diceRollModal .dice-card[data-count="2"] { --die: 84px; --eq-fs: 13px; --eq-res: 17px; }
     #diceRollModal .dice-card[data-count="3"] { --die: 68px; --eq-fs: 13px; --eq-res: 17px; }
     #diceRollModal .dice-card[data-count="4"] { --die: 64px; --eq-fs: 11.5px; --eq-res: 16px; }
     #diceRollModal .dice-card[data-count="5"] { --die: 56px; --eq-fs: 10px; --eq-res: 15px; }
   }
-
+  /* === v447: 🎁 주간 랭킹 보상 안내 — 랭킹 서브바 🎁 버튼 + 모달 (로열 네이비 + 골드) === */
+  #titleScreen .rank-subbar .rank-right-btns { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
+  #titleScreen [data-weekly-reward-info="1"] {
+    flex: 0 0 auto; font-family: inherit; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 6px;
+    border: 1px solid rgba(251,191,36,0.55); background: rgba(60,40,10,0.85); color: #fde68a; cursor: pointer; line-height: 1.5;
+    box-sizing: border-box; white-space: nowrap;
+  }
+  #titleScreen [data-weekly-reward-info="1"]:active { transform: scale(0.94); }
+  #weeklyRewardInfoModal { background: rgba(4,8,18,0.82); z-index: 119; }
+  #weeklyRewardInfoModal .wri-card {
+    position: relative; box-sizing: border-box; width: min(90vw, 320px); max-height: calc(100vh - 24px); padding: 14px 12px 12px;
+    display: flex; flex-direction: column; gap: 7px; border-radius: 16px; border: 1.5px solid #e2b96f;
+    background: linear-gradient(180deg, #131f3b 0%, #0b1327 100%);
+    box-shadow: 0 18px 48px rgba(0,0,0,0.8), inset 0 1px 0 rgba(254,243,199,0.18), 0 0 0 1px rgba(251,191,36,0.14), 0 0 26px rgba(251,191,36,0.12);
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  }
+  #weeklyRewardInfoModal .wri-title { text-align: center; font-size: 16px; font-weight: 900; color: #fde68a; padding: 0 30px; line-height: 1.25; letter-spacing: 0.01em; }
+  #weeklyRewardInfoModal .wri-sub { text-align: center; font-size: 10.5px; font-weight: 800; color: #94a3b8; line-height: 1.3; }
+  #weeklyRewardInfoModal .wri-row {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 11px; border: 1.5px solid #b8934e; box-sizing: border-box;
+    background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%); box-shadow: 0 2px 0 #080f20, inset 0 1px 0 rgba(255,255,255,0.10);
+  }
+  #weeklyRewardInfoModal .wri-rank { flex: 0 0 52px; text-align: center; font-size: 11.5px; font-weight: 900; color: #fde68a; line-height: 1.2; white-space: nowrap; }
+  #weeklyRewardInfoModal .wri-row.top1 .wri-rank { color: #fde047; text-shadow: 0 0 8px rgba(253,224,71,0.5); }
+  #weeklyRewardInfoModal .wri-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 900; color: #fef3c7; line-height: 1.2; white-space: nowrap; }
+  #weeklyRewardInfoModal .wri-dice { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
+  #weeklyRewardInfoModal .wri-die { width: 22px; height: 22px; display: block; object-fit: contain; image-rendering: pixelated; }
+  #weeklyRewardInfoModal .wri-close {
+    width: 100%; padding: 10px 8px; border-radius: 11px; border: 2px solid #fff0ae; box-sizing: border-box;
+    background: linear-gradient(180deg, #fef098 0%, #f6c44a 52%, #ca8a12 100%); color: #1a1204; font-family: inherit; font-size: 14px; font-weight: 900;
+    cursor: pointer; line-height: 1.2; box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -3px 0 rgba(140,84,8,0.4), 0 3px 0 #7a4a08;
+  }
+  #weeklyRewardInfoModal .wri-close:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a4a08; }
 </style>
 </head>
 <body>
@@ -2565,7 +2601,10 @@
             <button type="button" data-mrt="zeroback" style="display:none;">🏎️ 제로백</button>
           </div>
           <span id="rankWeekRange" class="rank-week-range"></span>
-          <button type="button" data-open-past-week="1">◀ 지난 주</button>
+          <div class="rank-right-btns">
+            <button type="button" data-open-past-week="1">◀ 지난 주</button>
+            <button type="button" id="weeklyRewardInfoBtn" data-weekly-reward-info="1" aria-label="주간 랭킹 보상 안내" title="주간 랭킹 보상">🎁</button>
+          </div>
         </div>
         <div class="rank-title" data-weekly-title="1" style="display:none;">일반 순위표 TOP 100 (12/20~12/26)</div>
         <div data-rank-rule-hint="1" style="display:none;">클리어·중간보스 최단 시간 우선 · 동률 킬 순</div>
@@ -2654,13 +2693,29 @@
     </div>
   </div>
 
-  <!-- v445: 🎲 황금 주사위 모드/상점 모달 (3 / 4 / 5개 — 보유 · 구매 · 굴리기) -->
+  <!-- v447: 🎲 황금 주사위 모드/상점 모달 (1 / 2 / 3 / 4 / 5개 — 보유 · 구매 · 굴리기) -->
   <div class="overlay" id="diceSelectModal" style="z-index:97;">
     <div class="dice-sel-card" role="dialog" aria-modal="true" aria-labelledby="diceSelectTitle">
       <button id="diceSelectCloseBtn" type="button" aria-label="닫기" class="dice-x">✕</button>
       <div id="diceSelectTitle" class="dice-title">🎲 황금 주사위</div>
       <div id="diceSelectSub" class="dice-sub">주사위를 사서 하나씩 굴려 보세요</div>
       <div class="dice-balance"><span id="diceSelectBalLbl">보유 골드</span> <b id="diceSelectBal">0</b> G</div>
+      <div class="dice-shop-row" id="diceShopRow1">
+        <img class="dice-shop-ico" id="diceShopIco1" src="./assets/ws/dice/face_1.png?v=445" alt="" draggable="false" />
+        <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName1">1개 주사위</span><span class="dice-shop-held" id="diceHeld1">보유 0개</span></span>
+        <span class="dice-shop-btns">
+          <button class="dice-buy-btn" id="diceBuy1Btn" type="button"><span class="db-main" id="diceBuy1Txt">구매</span><span class="db-price" id="diceBuy1Price">4만G</span></button>
+          <button class="dice-go-btn" id="diceGo1Btn" type="button">굴리기</button>
+        </span>
+      </div>
+      <div class="dice-shop-row" id="diceShopRow2">
+        <img class="dice-shop-ico" id="diceShopIco2" src="./assets/ws/dice/face_2.png?v=445" alt="" draggable="false" />
+        <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName2">2개 주사위</span><span class="dice-shop-held" id="diceHeld2">보유 0개</span></span>
+        <span class="dice-shop-btns">
+          <button class="dice-buy-btn" id="diceBuy2Btn" type="button"><span class="db-main" id="diceBuy2Txt">구매</span><span class="db-price" id="diceBuy2Price">14만G</span></button>
+          <button class="dice-go-btn" id="diceGo2Btn" type="button">굴리기</button>
+        </span>
+      </div>
       <div class="dice-shop-row" id="diceShopRow3">
         <img class="dice-shop-ico" id="diceShopIco3" src="./assets/ws/dice/face_3.png?v=445" alt="" draggable="false" />
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName3">3개 주사위</span><span class="dice-shop-held" id="diceHeld3">보유 0개</span></span>
@@ -2685,7 +2740,8 @@
           <button class="dice-go-btn" id="diceGo5Btn" type="button">굴리기</button>
         </span>
       </div>
-      <div class="dice-sel-note" id="diceSelectNote">보상 = 주사위 눈의 곱 × 10,000 G · 3개 최대 216만 / 4개 최대 1,296만 / 5개 최대 7,776만 G</div>
+      <div class="dice-sel-note" id="diceSelectNote">보상 = 주사위 눈의 곱 × 10,000 G
+최대 1개 6만 / 2개 36만 / 3개 216만 / 4개 1,296만 / 5개 7,776만 G</div>
     </div>
   </div>
 
@@ -3040,6 +3096,21 @@
     </div>
   </div>
 
+  <!-- v447: 🎁 주간 랭킹 보상 안내 모달 -->
+  <div class="overlay" id="weeklyRewardInfoModal" style="z-index:119;">
+    <div class="wri-card" role="dialog" aria-modal="true" aria-labelledby="weeklyRewardInfoTitle">
+      <button id="closeWeeklyRewardInfoBtn" type="button" aria-label="닫기" class="dice-x">✕</button>
+      <div id="weeklyRewardInfoTitle" class="wri-title">🎁 주간 랭킹 보상</div>
+      <div id="weeklyRewardInfoSub" class="wri-sub">일반 · 랭크 · 집사 동일</div>
+      <div class="wri-row top1"><span class="wri-rank" id="wriRank1">1위</span><span class="wri-name" id="wriName1">5주사위 3개</span><span class="wri-dice"><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /></span></div>
+      <div class="wri-row"><span class="wri-rank" id="wriRank2">2위</span><span class="wri-name" id="wriName2">5주사위 2개</span><span class="wri-dice"><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /></span></div>
+      <div class="wri-row"><span class="wri-rank" id="wriRank3">3위</span><span class="wri-name" id="wriName3">5주사위 1개</span><span class="wri-dice"><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /></span></div>
+      <div class="wri-row"><span class="wri-rank" id="wriRank4">4~10위</span><span class="wri-name" id="wriName4">4주사위 1개</span><span class="wri-dice"><img class="wri-die" src="./assets/ws/dice/face_4.png?v=445" alt="" draggable="false" /></span></div>
+      <div class="wri-row"><span class="wri-rank" id="wriRank5">11~30위</span><span class="wri-name" id="wriName5">3주사위 1개</span><span class="wri-dice"><img class="wri-die" src="./assets/ws/dice/face_3.png?v=445" alt="" draggable="false" /></span></div>
+      <button id="weeklyRewardInfoCloseBtn" type="button" class="wri-close">닫기</button>
+    </div>
+  </div>
+
   <!-- Wizard's Blessing Modal (v301) -->
   <div class="overlay" id="blessScreen" style="z-index:91;">
     <div class="res-card" style="position:relative;max-width:360px;width:92vw;display:flex;flex-direction:column;gap:8px;padding:16px 14px;background:linear-gradient(180deg,#12182b,#090d18);box-shadow:0 16px 40px rgba(0,0,0,0.85);">
@@ -3229,7 +3300,7 @@
         <button class="play-btn" id="retryBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">다시 시작</button>
         <button class="sec-btn" id="toTitleBtn" type="button">타이틀로</button>
       </div>
-      <button class="play-btn" id="shareRecordBtn" type="button" style="max-width:none;width:100%;font-size:13.5px;padding:9px;margin-bottom:0;background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">🎁 공유하고 스킨권 5장 받기 (오늘 3/3 남음)</button>
+      <button class="play-btn" id="shareRecordBtn" type="button" style="max-width:none;width:100%;font-size:13.5px;padding:9px;margin-bottom:0;background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">🎁 공유: 스킨권 5장+3주사위 1개 (오늘 3/3)</button>
       <div class="rank-box">
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;position:relative;"><button type="button" data-open-past-week="1" style="font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #f59e0b;background:rgba(120,53,15,0.55);color:#fde68a;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">◀ 지난 주</button><div class="rank-title" data-weekly-title="1" style="margin:0;">순위표 TOP 100 (12/20~12/26)</div></div>
         <div data-rank-rule-hint="1" style="margin:-2px 0 6px;font-size:9.5px;font-weight:800;color:#fde68a;opacity:0.9;text-align:center;line-height:1.3;letter-spacing:-0.01em;">클리어·중간보스 최단 시간 우선 · 동률 킬 순</div>
@@ -3498,6 +3569,17 @@
     _setTxt("enterLoadingHint", T("화면을 터치하면 바로 시작할 수 있어요", "Tap to start right away"));
     _setTxt("pastWeekTitle", T("🏆 지난 주간 랭킹 (TOP 3)", "🏆 Last Week's Ranking (TOP 3)"));
     _setTxt("pastWeekSubTxt", T("매주 일요일 0시 자동 초기화 · 1~3위만 명예의 전당 보관", "Resets every Sunday 00:00 KST · Top 3 kept in the Hall of Fame"));
+    // v447: 🎁 주간 랭킹 보상 안내 모달
+    _setTxt("weeklyRewardInfoTitle", T("🎁 주간 랭킹 보상", "🎁 Weekly Ranking Rewards"));
+    _setTxt("weeklyRewardInfoSub", T("일반 · 랭크 · 집사 동일", "Same for Normal · Ranked · Butler"));
+    _setTxt("wriRank1", T("1위", "1st")); _setTxt("wriName1", T("5주사위 3개", "5-dice ×3"));
+    _setTxt("wriRank2", T("2위", "2nd")); _setTxt("wriName2", T("5주사위 2개", "5-dice ×2"));
+    _setTxt("wriRank3", T("3위", "3rd")); _setTxt("wriName3", T("5주사위 1개", "5-dice ×1"));
+    _setTxt("wriRank4", T("4~10위", "4–10th")); _setTxt("wriName4", T("4주사위 1개", "4-dice ×1"));
+    _setTxt("wriRank5", T("11~30위", "11–30th")); _setTxt("wriName5", T("3주사위 1개", "3-dice ×1"));
+    _setTxt("weeklyRewardInfoCloseBtn", T("닫기", "Close"));
+    _setAriaLabel("closeWeeklyRewardInfoBtn", T("닫기", "Close"));
+    _setAriaLabel("weeklyRewardInfoBtn", T("주간 랭킹 보상 안내", "Weekly ranking rewards"));
     // Cat rescue popup (static defaults; live text is re-rendered on open)
     _setTxt("catRescueTitle", T("🐈 길고양이를 만났어요!", "🐈 You found a stray cat!"));
     _setTxt("catRescueMsg", T("사료를 주면 절반의 확률로 임시보호소에 입주해요!", "Feed for a 50% chance to rescue! Churu is 100%!"));
@@ -3981,7 +4063,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 446; // v446: 🏆 주간 랭킹 보상 → 황금 주사위(1위 5×3 · 2위 5×2 · 3위 5×1 · 4~10위 4×1 · 11~30위 3×1) · 랭킹표 닉네임 우측 보상 주사위 아이콘
+  const APP_VER = 447; // v447: 🎲 황금 주사위 1·2개 추가(풀세트 1~5 · 1개 4만G / 2개 14만G) + 공유 보상 스킨권 5장 + 3주사위 1개 + 🎁 주간 랭킹 보상 안내 모달
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -4554,6 +4636,13 @@
   document.getElementById("closePastWeekBtn")?.addEventListener("click", () => {
     document.getElementById("pastWeekScreen")?.classList.remove("open");
   });
+  // v447: 🎁 주간 랭킹 보상 안내 모달 (랭킹 서브바 🎁 버튼)
+  function openWeeklyRewardInfoModal() { const m = document.getElementById("weeklyRewardInfoModal"); if (m) m.classList.add("open"); }
+  function closeWeeklyRewardInfoModal() { const m = document.getElementById("weeklyRewardInfoModal"); if (m) m.classList.remove("open"); }
+  document.getElementById("weeklyRewardInfoBtn")?.addEventListener("click", openWeeklyRewardInfoModal);
+  document.getElementById("closeWeeklyRewardInfoBtn")?.addEventListener("click", closeWeeklyRewardInfoModal);
+  document.getElementById("weeklyRewardInfoCloseBtn")?.addEventListener("click", closeWeeklyRewardInfoModal);
+  document.getElementById("weeklyRewardInfoModal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeWeeklyRewardInfoModal(); });
 
   // === Jigsaw Puzzle 24-Stage Launcher & Live Puzzle Ranks (v371: 고양이 집사 엽서 3종 추가) ===
   const JIGSAW_ENTRY_COST = 0; // v338: 엽서 직소 퍼즐 입장료 무료 (0G)
@@ -4639,8 +4728,10 @@
     return d.toISOString().slice(0, 10);
   };
   // v334: Daily share reward — +5 skin tickets, up to 3 times per day (KST)
+  // v447: 공유 보상에 3개 주사위 1개도 함께 지급 (스킨권 5장 + 3주사위 1개 · 하루 3회 제한 유지)
   const SHARE_REWARD_MAX = 3;
   const SHARE_REWARD_TICKETS = 5;
+  const SHARE_REWARD_DICE = 1;
   let shareBtnLabelTimer = null;
   function getShareRewardState() {
     const today = kstDateKey();
@@ -4651,7 +4742,7 @@
   function getShareRecordBtnLabel() {
     const st = getShareRewardState();
     return st.rem > 0
-      ? T(`🎁 공유하고 스킨권 ${SHARE_REWARD_TICKETS}장 받기 (오늘 ${st.rem}/${SHARE_REWARD_MAX} 남음)`, `🎁 Share & get ${SHARE_REWARD_TICKETS} Skin Tickets (${st.rem}/${SHARE_REWARD_MAX} left today)`)
+      ? T(`🎁 공유: 스킨권 ${SHARE_REWARD_TICKETS}장+3주사위 ${SHARE_REWARD_DICE}개 (오늘 ${st.rem}/${SHARE_REWARD_MAX})`, `🎁 Share: ${SHARE_REWARD_TICKETS} Skin Tickets + ${SHARE_REWARD_DICE} 3-dice (${st.rem}/${SHARE_REWARD_MAX} left today)`)
       : T(`📤 내 기록 공유하기 (오늘 ${SHARE_REWARD_MAX}/${SHARE_REWARD_MAX} 완료)`, `📤 Share my record (${SHARE_REWARD_MAX}/${SHARE_REWARD_MAX} done today)`);
   }
   function updateShareRecordBtnLabel() {
@@ -4670,12 +4761,18 @@
     if (st.rem <= 0) { updateShareRecordBtnLabel(); return false; }
     const nextCount = st.count + 1;
     meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + SHARE_REWARD_TICKETS;
+    // v447: 공유 보상으로 3개 주사위 1개도 추가 지급 (일일 3회 제한·보유량 유지, 9999 상한)
+    meta.diceTickets = normDiceTickets(meta.diceTickets);
+    meta.diceTickets["3"] = Math.min(9999, meta.diceTickets["3"] + SHARE_REWARD_DICE);
     meta.shareRewardDate = st.today;
     meta.shareRewardCount = nextCount;
     saveMetaLocal();
     if (typeof pushMetaToCloud === "function") pushMetaToCloud();
-    const msg = T(`✅ 스킨권 +${SHARE_REWARD_TICKETS}장 지급! (오늘 ${nextCount}/${SHARE_REWARD_MAX})`, `✅ +${SHARE_REWARD_TICKETS} Skin Tickets! (${nextCount}/${SHARE_REWARD_MAX} today)`);
-    showShareBtnTempLabel(msg, 1800);
+    try { updateDiceFreeBadge(); } catch (e) {}
+    try { updateDiceSelectUI(); } catch (e) {}
+    const msg = T(`✅ 스킨권 +${SHARE_REWARD_TICKETS}장 · 3주사위 +${SHARE_REWARD_DICE}개 지급! (오늘 ${nextCount}/${SHARE_REWARD_MAX})`, `✅ +${SHARE_REWARD_TICKETS} Skin Tickets · +${SHARE_REWARD_DICE} 3-dice! (${nextCount}/${SHARE_REWARD_MAX} today)`);
+    const btnMsg = T(`✅ 스킨권 +${SHARE_REWARD_TICKETS}장 · 3주사위 +${SHARE_REWARD_DICE}개 (${nextCount}/${SHARE_REWARD_MAX})`, `✅ +${SHARE_REWARD_TICKETS} tickets · +${SHARE_REWARD_DICE} 3-dice (${nextCount}/${SHARE_REWARD_MAX})`);
+    showShareBtnTempLabel(btnMsg, 1800);
     if (typeof showToast === "function") showToast(msg);
     try { triggerJuice("success", btn || document.getElementById("shareRecordBtn")); } catch (e) {}
     return true;
@@ -6544,7 +6641,7 @@
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
-  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0, diceDate: "", diceTickets: { "3": 0, "4": 0, "5": 0 } }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 3·4·5개 주사위 티켓)
+  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0, diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 } }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 1~5개 주사위 티켓) · v447: 1·2개 추가
   // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
   let runMode = "normal"; // "normal" | "ranked" | "kids" (v402: 🐾 자녀 모드 = 고양이동산)
   let rankedRulesActive = false;
@@ -17713,6 +17810,7 @@
     });
     document.querySelectorAll('#titleScreen .rank-subbar [data-mini-rank-tabs="1"]').forEach(el => { el.style.display = isRp ? "flex" : "none"; });
     document.querySelectorAll('#titleScreen .rank-subbar [data-open-past-week="1"]').forEach(el => { el.style.display = isRp ? "none" : ""; });
+    document.querySelectorAll('#titleScreen .rank-subbar [data-weekly-reward-info="1"]').forEach(el => { el.style.display = isRp ? "none" : ""; });
     return tab;
   }
   function zbRenderMiniRank(el) {
@@ -18506,28 +18604,31 @@
     },
   };
   // ============================================================
-  // v445: 🎲 황금 주사위 (3 / 4 / 5개 주사위 — 보유 티켓 · 구매 · 굴리기)
+  // v445: 🎲 황금 주사위 (1 / 2 / 3 / 4 / 5개 주사위 — 보유 티켓 · 구매 · 굴리기) · v447: 1·2개 추가(풀세트 1~5)
   // - 보상: (d1 x d2 x ... x dn) x 10,000 G
-  // - 상점 가격: 3개 500,000G / 4개 1,750,000G / 5개 5,500,000G
+  // - 상점 가격: 1개 40,000G / 2개 140,000G / 3개 500,000G / 4개 1,750,000G / 5개 5,500,000G
   // - 매일 첫 로비 접속: 3개 주사위 1개 지급 (meta.diceDate = KST 날짜) + '오늘 첫접속 3개주사위 1개 지급!' 알림
-  // - 보유 티켓(meta.diceTickets: {"3","4","5"})은 굴리기 모달에서 첫 주사위가 굴러가기 시작할 때 차감 (재굴림 방지)
-  // - 6-6-…-6: recordLootRank + 잭팟 연출/SFX
+  // - 보유 티켓(meta.diceTickets: {"1"~"5"})은 굴리기 모달에서 첫 주사위가 굴러가기 시작할 때 차감 (재굴림 방지)
+  // - 6-6-…-6 잭팟 + recordLootRank는 3/4/5개 전용 (1·2개는 제외)
   // ============================================================
   const DICE_ASSET_V = 445;
   const DICE_ROLL_MS = 650;
   const DICE_MODES = {
-    3: { count: 3, cost: 500000, badgeCost: "50만G", enBadgeCost: "500K G", all6Name: "🎲 주사위 6 6 6", all6Tier: 4, foot: "최소 1만 · 최대 216만 G (6-6-6)", enFoot: "Min 10K · Max 2.16M G (6-6-6)" },
-    4: { count: 4, cost: 1750000, badgeCost: "175만G", enBadgeCost: "1.75M G", all6Name: "🎲 주사위 6 6 6 6", all6Tier: 5, foot: "최소 1만 · 최대 1,296만 G (6-6-6-6)", enFoot: "Min 10K · Max 12.96M G (6-6-6-6)" },
-    5: { count: 5, cost: 5500000, badgeCost: "550만G", enBadgeCost: "5.5M G", all6Name: "🎲 주사위 6 6 6 6 6", all6Tier: 5, foot: "최소 1만 · 최대 7,776만 G (6-6-6-6-6)", enFoot: "Min 10K · Max 77.76M G (6-6-6-6-6)" },
+    1: { count: 1, cost: 40000, badgeCost: "4만G", enBadgeCost: "40K G", all6Name: "", all6Tier: 0, lootRank: false, foot: "최소 1만 · 최대 6만 G (6)", enFoot: "Min 10K · Max 60K G (6)" },
+    2: { count: 2, cost: 140000, badgeCost: "14만G", enBadgeCost: "140K G", all6Name: "", all6Tier: 0, lootRank: false, foot: "최소 1만 · 최대 36만 G (6-6)", enFoot: "Min 10K · Max 360K G (6-6)" },
+    3: { count: 3, cost: 500000, badgeCost: "50만G", enBadgeCost: "500K G", all6Name: "🎲 주사위 6 6 6", all6Tier: 4, lootRank: true, foot: "최소 1만 · 최대 216만 G (6-6-6)", enFoot: "Min 10K · Max 2.16M G (6-6-6)" },
+    4: { count: 4, cost: 1750000, badgeCost: "175만G", enBadgeCost: "1.75M G", all6Name: "🎲 주사위 6 6 6 6", all6Tier: 5, lootRank: true, foot: "최소 1만 · 최대 1,296만 G (6-6-6-6)", enFoot: "Min 10K · Max 12.96M G (6-6-6-6)" },
+    5: { count: 5, cost: 5500000, badgeCost: "550만G", enBadgeCost: "5.5M G", all6Name: "🎲 주사위 6 6 6 6 6", all6Tier: 5, lootRank: true, foot: "최소 1만 · 최대 7,776만 G (6-6-6-6-6)", enFoot: "Min 10K · Max 77.76M G (6-6-6-6-6)" },
   };
+  const DICE_COUNTS = [1, 2, 3, 4, 5];
   let _diceNoticeShownDate = ""; // 매일 첫접속 알림 1회 제한 (세션 내 KST 날짜)
   let _diceSpinTimer = 0;
   let diceSession = null; // { count, rolls:[], done, reward, all6, rolling, ticketUsed }
 
   function normDiceTickets(obj) {
-    const out = { "3": 0, "4": 0, "5": 0 };
+    const out = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
     if (obj && typeof obj === "object") {
-      ["3", "4", "5"].forEach(k => {
+      ["1", "2", "3", "4", "5"].forEach(k => {
         const v = (obj[k] != null) ? obj[k] : obj[Number(k)];
         out[k] = Math.max(0, Math.min(9999, Math.floor(Number(v) || 0)));
       });
@@ -18540,7 +18641,7 @@
   }
   function diceTicketTotal() {
     const t = normDiceTickets(meta.diceTickets);
-    return t["3"] + t["4"] + t["5"];
+    return t["1"] + t["2"] + t["3"] + t["4"] + t["5"];
   }
   const diceFaceUrl = (v) => `./assets/ws/dice/face_${v}.png?v=${DICE_ASSET_V}`;
   const diceRollUrl = (v) => `./assets/ws/dice/roll_${v}.png?v=${DICE_ASSET_V}`;
@@ -18562,7 +18663,7 @@
   function updateDiceSelectUI() {
     const bal = document.getElementById("diceSelectBal");
     if (bal) bal.textContent = diceFmt(meta.gold);
-    [3, 4, 5].forEach((count) => {
+    [1, 2, 3, 4, 5].forEach((count) => {
       const conf = DICE_MODES[count];
       const held = diceHeldOf(count);
       const heldEl = document.getElementById("diceHeld" + count);
@@ -18607,12 +18708,12 @@
     _setTxt("diceSelectTitle", T("🎲 황금 주사위", "🎲 Golden Dice"));
     _setTxt("diceSelectSub", T("주사위를 사서 하나씩 굴려 보세요", "Buy dice and roll them one by one"));
     _setTxt("diceSelectBalLbl", T("보유 골드", "Gold"));
-    [3, 4, 5].forEach(c => {
+    [1, 2, 3, 4, 5].forEach(c => {
       _setTxt("diceShopName" + c, T(`${c}개 주사위`, `${c} Dice`));
       _setTxt("diceBuy" + c + "Txt", T("구매", "Buy"));
       _setTxt("diceGo" + c + "Btn", T("굴리기", "Roll"));
     });
-    _setTxt("diceSelectNote", T("보상 = 주사위 눈의 곱 × 10,000 G · 3개 최대 216만 / 4개 1,296만 / 5개 7,776만 G", "Reward = dice product × 10,000 G · Max 2.16M / 12.96M / 77.76M G"));
+    _setTxt("diceSelectNote", T("보상 = 주사위 눈의 곱 × 10,000 G\n최대 1개 6만 / 2개 36만 / 3개 216만 / 4개 1,296만 / 5개 7,776만 G", "Reward = dice product × 10,000 G\nMax 60K / 360K / 2.16M / 12.96M / 77.76M G (1–5 dice)"));
     _setAriaLabel("diceSelectCloseBtn", T("닫기", "Close"));
     _setAriaLabel("diceRollCloseBtn", T("닫기", "Close"));
     const s = diceSession;
@@ -18687,7 +18788,11 @@
       return b;
     };
     const row = (...els) => { const r = document.createElement("div"); r.className = "dice-row"; els.forEach(e => r.appendChild(e)); return r; };
-    if (count === 3) {
+    if (count === 1) {
+      grid.appendChild(row(slot(0)));
+    } else if (count === 2) {
+      grid.appendChild(row(slot(0), sep(), slot(1)));
+    } else if (count === 3) {
       grid.appendChild(row(slot(0), sep(), slot(1), sep(), slot(2)));
     } else if (count === 4) {
       grid.appendChild(row(slot(0), sep(), slot(1)));
@@ -18884,13 +18989,14 @@
     s.done = true;
     const prod = s.rolls.reduce((a, b) => a * b, 1);
     s.reward = prod * 10000;
-    s.all6 = s.rolls.every(v => v === 6);
+    // v447: 잭팟 연출·득템 랭크는 3/4/5개 전용 (1·2개는 6이 나와도 잭팟 아님)
+    s.all6 = s.count >= 3 && s.rolls.every(v => v === 6);
     meta.gold += s.reward;
     saveMetaLocal();
     try { pushMetaToCloud(); } catch (e) {}
     try { syncMetaUI(); } catch (e) {}
     const conf = DICE_MODES[s.count];
-    if (s.all6) {
+    if (s.all6 && conf && conf.lootRank) {
       try { recordLootRank(conf.all6Name, conf.all6Tier, "황금 주사위"); } catch (e) {}
       try { casinoSfx.jackpot(); } catch (e) {}
       diceJackpotFx();
@@ -18993,7 +19099,7 @@
     on("diceCloseBtn", "click", closeDiceRollModal);
     on("diceMainBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollNext(); });
     on("diceRerollBtn", "click", onDiceReroll);
-    [3, 4, 5].forEach(c => {
+    [1, 2, 3, 4, 5].forEach(c => {
       on("diceBuy" + c + "Btn", "click", () => onDiceBuy(c));
       on("diceGo" + c + "Btn", "click", () => onDiceGo(c));
     });
@@ -19043,12 +19149,12 @@
         rollOpen: !!(roll && roll.classList.contains("open")),
         selectZ: sel ? getComputedStyle(sel).zIndex : "", rollZ: roll ? getComputedStyle(roll).zIndex : "",
         chatZ: (() => { const c = document.getElementById("lobbyChatFloat"); return c ? getComputedStyle(c).zIndex : ""; })(),
-        heldTexts: [3, 4, 5].map(c => (document.getElementById("diceHeld" + c) || {}).textContent || ""),
-        buyLocked: [3, 4, 5].map(c => { const b = document.getElementById("diceBuy" + c + "Btn"); return !!(b && b.classList.contains("locked")); }),
-        prices: [3, 4, 5].map(c => (document.getElementById("diceBuy" + c + "Price") || {}).textContent || ""),
-        goDisabled: [3, 4, 5].map(c => { const b = document.getElementById("diceGo" + c + "Btn"); return !!(b && b.disabled); }),
-        goReady: [3, 4, 5].map(c => { const b = document.getElementById("diceGo" + c + "Btn"); return !!(b && b.classList.contains("ready")); }),
-        shopNames: [3, 4, 5].map(c => (document.getElementById("diceShopName" + c) || {}).textContent || ""),
+        heldTexts: [1, 2, 3, 4, 5].map(c => (document.getElementById("diceHeld" + c) || {}).textContent || ""),
+        buyLocked: [1, 2, 3, 4, 5].map(c => { const b = document.getElementById("diceBuy" + c + "Btn"); return !!(b && b.classList.contains("locked")); }),
+        prices: [1, 2, 3, 4, 5].map(c => (document.getElementById("diceBuy" + c + "Price") || {}).textContent || ""),
+        goDisabled: [1, 2, 3, 4, 5].map(c => { const b = document.getElementById("diceGo" + c + "Btn"); return !!(b && b.disabled); }),
+        goReady: [1, 2, 3, 4, 5].map(c => { const b = document.getElementById("diceGo" + c + "Btn"); return !!(b && b.classList.contains("ready")); }),
+        shopNames: [1, 2, 3, 4, 5].map(c => (document.getElementById("diceShopName" + c) || {}).textContent || ""),
         session: diceSession ? { count: diceSession.count, rolls: diceSession.rolls.slice(), done: diceSession.done, reward: diceSession.reward, all6: diceSession.all6, rolling: diceSession.rolling, ticketUsed: diceSession.ticketUsed } : null,
         eqTop: (document.getElementById("diceEqTop") || {}).textContent || "",
         eqRes: (document.getElementById("diceEqRes") || {}).textContent || "",
@@ -19102,6 +19208,24 @@
         };
       }),
       resRowsIcons: Array.from(document.querySelectorAll("#resRankList .rank-row")).map(row => Array.from(row.querySelectorAll(".rank-dice-reward img")).map(im => im.getAttribute("src"))),
+    }),
+  };
+  // v447: 🎲 주사위 1·2개 추가(풀세트 1~5) · 공유 보상(스킨권 + 3주사위 1개) 검증 훅 (게임플레이 영향 없음)
+  window.__ws447 = {
+    grantShareReward, getShareRewardState, getShareRecordBtnLabel, updateShareRecordBtnLabel,
+    normDiceTickets, diceTicketTotal, diceHeldOf, DICE_MODES, DICE_COUNTS,
+    getState: () => ({
+      appVer: APP_VER,
+      diceTickets: normDiceTickets(meta.diceTickets),
+      ticketTotal: diceTicketTotal(),
+      gold: meta.gold,
+      skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)),
+      shareRewardDate: meta.shareRewardDate || "",
+      shareRewardCount: Math.max(0, Math.floor(Number(meta.shareRewardCount) || 0)),
+      shareState: getShareRewardState(),
+      shareLabel: getShareRecordBtnLabel(),
+      shareBtnText: (document.getElementById("shareRecordBtn") || {}).textContent || "",
+      badge: (document.getElementById("diceTicketBadge") || {}).textContent || "",
     }),
   };
   _bindLangToggle();
