@@ -482,7 +482,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=481" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=482" },
   ];
   const SKINS = {
     lib: [
@@ -508,9 +508,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=481" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=481" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=481" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=482" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=482" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=482" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -533,7 +533,18 @@
   function getEquippedSkinId(cid) {
     const m = _safeMeta();
     const eq = (m && m.equippedSkins && m.equippedSkins[cid]) || "default";
-    return (SKINS[cid] && SKINS[cid].some(s => s.id === eq)) ? eq : "default";
+    const sk = (SKINS[cid] || []).find(s => s.id === eq);
+    // v482: hidden 스킨(예: 꿀밍 고양이 집사)은 착용 상태여도 기본 스킨으로 폴백 (ownedSkins 기록은 보존)
+    return (sk && !sk.hidden) ? eq : "default";
+  }
+  // v482: 로드 시 숨김 처리된 스킨을 착용 중이면 기본 스킨으로 폴백 (구매/소유 기록 ownedSkins 는 삭제하지 않음)
+  function normalizeHiddenEquippedSkins(eq) {
+    const out = (eq && typeof eq === "object") ? eq : {};
+    Object.keys(out).forEach(cid => {
+      const sk = (SKINS[cid] || []).find(s => s.id === out[cid]);
+      if (sk && sk.hidden) out[cid] = "default";
+    });
+    return out;
   }
   // v350: 유료 스킨 중복 보유 허용 — ownedSkins[key]는 개수(정수). 구버전 true는 1개로 호환
   function skinOwnedCount(key) {
@@ -551,6 +562,7 @@
     let n = 0;
     Object.keys(SKINS).forEach(cid => {
       (SKINS[cid] || []).forEach(sk => {
+        if (sk.hidden) return; // v482: 숨김 스킨은 컬렉션 카운트에서 제외
         if (sk.price > 0 && isSkinOwned(cid, sk.id)) n++;
       });
     });
@@ -559,7 +571,7 @@
   function totalPaidSkinCount() {
     let n = 0;
     Object.keys(SKINS).forEach(cid => {
-      (SKINS[cid] || []).forEach(sk => { if (sk.price > 0) n++; });
+      (SKINS[cid] || []).forEach(sk => { if (!sk.hidden && sk.price > 0) n++; });
     });
     return n;
   }
@@ -604,7 +616,7 @@
     //       SKINS 항목의 collab: true 플래그로만 분리 렌더 (구매·착용·엽서·컬렉션·쿨감·거래소 데이터/동작은 v468과 동일)
     const SKIN_SLOT_TOTAL = 16;        // 상단 상시 스킨 4×4
     const SKIN_COLLAB_SLOT_TOTAL = 4;  // 하단 콜라보 4×1
-    const allList = (SKINS[c.id] || []).slice().sort((a, b) => (a.price || 0) - (b.price || 0));
+    const allList = (SKINS[c.id] || []).filter(s => !s.hidden).slice().sort((a, b) => (a.price || 0) - (b.price || 0)); // v482: hidden 스킨은 상점에서 숨김
     const list = allList.filter(s => !s.collab);
     const collabList = allList.filter(s => !!s.collab);
     const collabLbl = document.getElementById("skinCollabLabel");
@@ -907,7 +919,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=481";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=482";
     if (eff) eff.textContent = "✨ " + paladinBaseEffectDisp();
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1049,21 +1061,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=481",
-    paladinCast: "./assets/ws/paladin_cast.png?v=481",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=482",
+    paladinCast: "./assets/ws/paladin_cast.png?v=482",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=481",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=481",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=481",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=481",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=481",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=481",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=481",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=481",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=481",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=481",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=481",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=481",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=482",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=482",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=482",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=482",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=482",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=482",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=482",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=482",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=482",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=482",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=482",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=482",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1078,7 +1090,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 481; // v481: 꿀밍 Lv.70 빛의 환영(titan) 회피 +40% (상한 85% 유지) · 쿨 110초 · 마법사 3캐릭·집사 모드 무변경
+  const APP_VER = 482; // v482: 꿀밍 고양이 집사 스킨 상점 숨김 + 꿀밍 집사 모드 입장 차단 (엽서·직소 26단계 유지)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -1156,6 +1168,7 @@
   const KIDS_MODE_ADMIN_NICKS = ["요로시쿠"];
   const KIDS_MODE_UNLOCK_TOAST = "고양이 집사 스킨 착용 시 해금됩니다!";
   function isKidsModeAllowed() {
+    if (isPaladinChar()) return false; // v482: 꿀밍(성기사)은 집사 모드 입장 불가
     if (KIDS_MODE_ADMIN_ONLY) {
       try {
         const nick = (typeof getPlayerName === "function" ? getPlayerName() : "").trim();
@@ -4147,7 +4160,7 @@
           equipped: (raw.equipped && typeof raw.equipped === "object") ? raw.equipped : {},
           skinTickets: Math.max(0, Math.floor(Number(raw.skinTickets) || 0)),
           ownedSkins: (raw.ownedSkins && typeof raw.ownedSkins === "object") ? raw.ownedSkins : {},
-          equippedSkins: (raw.equippedSkins && typeof raw.equippedSkins === "object") ? raw.equippedSkins : {},
+          equippedSkins: normalizeHiddenEquippedSkins((raw.equippedSkins && typeof raw.equippedSkins === "object") ? raw.equippedSkins : {}), // v482: 숨김 스킨 착용 시 기본 스킨 폴백
           shareRewardDate: typeof raw.shareRewardDate === "string" ? raw.shareRewardDate : "",
           shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(raw.shareRewardCount) || 0))),
           claimedWeeklyRewards: (raw.claimedWeeklyRewards && typeof raw.claimedWeeklyRewards === "object") ? raw.claimedWeeklyRewards : {},

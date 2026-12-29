@@ -652,7 +652,7 @@
         equipped: (data.equipped && typeof data.equipped === "object") ? data.equipped : {},
         skinTickets: Math.max(0, Math.floor(Number(data.skinTickets) || 0)),
         ownedSkins: (data.ownedSkins && typeof data.ownedSkins === "object") ? data.ownedSkins : {},
-        equippedSkins: (data.equippedSkins && typeof data.equippedSkins === "object") ? data.equippedSkins : {},
+        equippedSkins: normalizeHiddenEquippedSkins((data.equippedSkins && typeof data.equippedSkins === "object") ? data.equippedSkins : {}), // v482: 숨김 스킨(꿀밍 고양이 집사) 착용 시 기본 스킨으로 폴백 · ownedSkins 보존
         shareRewardDate: typeof data.shareRewardDate === "string" ? data.shareRewardDate : "",
         shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(data.shareRewardCount) || 0))),
         claimedWeeklyRewards: (() => {
