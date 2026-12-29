@@ -1229,6 +1229,7 @@
   const TITAN_DUR = 5.0;
   // === v474: 🛡️ 꿀밍(성기사) 전용 리워크 상태 — 다른 캐릭·집사 모드에서는 항상 비활성 ===
   let palRepelTickCd = 0;      // Lv.40 '성광의 반발' 0.5초 틱 타이머
+  let palCrossTickCd = 0;      // v480: 홀리 크로스 0.5초 틱 타이머 (첫 프레임 즉시 1틱 후 6회)
   let palRepelFlash = 0;       // 반발 발동 순간 결계 금빛 충격파 플래시
   let palBarrierTimers = [];   // Lv.50 '성광의 장벽' 깨진 스택별 복구 남은 시간 (5.0 → 0)
   let palBarrierFlash = 0;     // 장벽이 탄막을 소멸시킨 순간 결계 테두리 반짝임
@@ -1380,7 +1381,7 @@
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0; playerKbVx = 0; playerKbVy = 0; playerKbT = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; hardHazards = []; hardTitanPillars = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
-    palRepelTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; // v474: 꿀밍 전용 상태 초기화
+    palRepelTickCd = 0; palCrossTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; // v474: 꿀밍 전용 상태 초기화
     if (TEST_DEVIL_MODE) {
       lv = 90;
       UPGRADES.forEach(u => { upgLv[u.id] = gMaxLv(u); });

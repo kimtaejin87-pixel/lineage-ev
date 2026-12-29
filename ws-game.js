@@ -178,12 +178,14 @@
     syncHUD();
   });
   function redSeaMaxCd() {
-    return 20 * (selectedBoot === "cdr" ? 0.65 : 1.0) * eqCdr();
+    const _baseCd = (!isKidsModeActive() && isPaladinChar()) ? 100 : 20; // v480: 꿀밍 전용 홀리 크로스 쿨 100초 (마법사 3캐릭·집사 모드 20초 그대로)
+    return _baseCd * (selectedBoot === "cdr" ? 0.65 : 1.0) * eqCdr();
   }
   function castRedSea() {
     if (mode !== "play" || gLv("red_sea") <= 0 || redSeaCd > 0) return;
     redSeaCd = redSeaMaxCd();
     redSeaTimer = 3.0;
+    if (!isKidsModeActive() && isPaladinChar()) palCrossTickCd = 0; // v480: 꿀밍 홀리 크로스 — 첫 프레임 즉시 1틱 후 0.5초 간격 총 6회
     const hw = 100;
     redSeaCross = { x: player.x, y: player.y - 10, hw, t: 0, dur: 3.0, pal: isPaladinChar() };
     shake = Math.max(shake, 9);
@@ -1098,15 +1100,18 @@
       redSeaCross.curHw = 5 + (240 - 5) * _openEase;
       const cx = redSeaCross.x, cy = redSeaCross.y, hw = redSeaCross.curHw;
       const reach = 560;
-      for (const m of mobs) {
-        if (m.isBoss || m.isGoblin) continue;
-        const dx = m.x - cx, dy = m.y - cy;
-        if (Math.abs(dy) < hw && Math.abs(dx) < reach) {
-          const signY = dy >= 0 ? 1 : -1;
-          m.y += signY * (hw + 14 - Math.abs(dy)) * Math.min(1, dt * 14);
-        } else if (Math.abs(dx) < hw && Math.abs(dy) < reach) {
-          const signX = dx >= 0 ? 1 : -1;
-          m.x += signX * (hw + 14 - Math.abs(dx)) * Math.min(1, dt * 14);
+      const _palHolyCross = !isKidsModeActive() && isPaladinChar(); // v480: 꿀밍 전용 홀리 크로스 (마법사 3캐릭·집사 모드 100% 무변경)
+      if (!_palHolyCross) {
+        for (const m of mobs) {
+          if (m.isBoss || m.isGoblin) continue;
+          const dx = m.x - cx, dy = m.y - cy;
+          if (Math.abs(dy) < hw && Math.abs(dx) < reach) {
+            const signY = dy >= 0 ? 1 : -1;
+            m.y += signY * (hw + 14 - Math.abs(dy)) * Math.min(1, dt * 14);
+          } else if (Math.abs(dx) < hw && Math.abs(dy) < reach) {
+            const signX = dx >= 0 ? 1 : -1;
+            m.x += signX * (hw + 14 - Math.abs(dx)) * Math.min(1, dt * 14);
+          }
         }
       }
       for (let i = ebolts.length - 1; i >= 0; i--) {
@@ -1115,6 +1120,97 @@
         if ((Math.abs(dy) < hw && Math.abs(dx) < reach) || (Math.abs(dx) < hw && Math.abs(dy) < reach)) {
           pops.push({ ring: true, x: eb.x, y: eb.y, r: 2, maxR: 16, life: 0.16, maxLife: 0.16, color: "#f9a8d4" });
           ebolts.splice(i, 1);
+        }
+      }
+      if (_palHolyCross && redSeaCross.t < redSeaCross.dur) {
+        // v480: 🌟 꿀밍 홀리 크로스 — 밀치기 없음 · 0.5초마다(첫 프레임 즉시 1틱 → 총 6회) 십자가 영역(+모양) 안 몹 즉사(하드 1HP 감소) + 보스 100×파괴의 가호 피해
+        palCrossTickCd -= dt;
+        if (palCrossTickCd <= 0) {
+          palCrossTickCd += 0.5;
+          if (palCrossTickCd <= 0) palCrossTickCd = 0.5;
+          const _hcBossDmg = Math.round(100 * (1 + blessLv() * 0.1) * 10) / 10; // 100 × 파괴의 가호 (6회 = 총 600 × 가호)
+          for (let mi = mobs.length - 1; mi >= 0; mi--) {
+            const m = mobs[mi];
+            if (m.isGoblin) continue;
+            const mdx = m.x - cx, mdy = m.y - cy;
+            if (!((Math.abs(mdy) < hw && Math.abs(mdx) < reach) || (Math.abs(mdx) < hw && Math.abs(mdy) < reach))) continue;
+            if (m.isBoss) {
+              m.hp -= _hcBossDmg;
+              m.hitFlash = Math.max(m.hitFlash || 0, 0.15);
+              texts.push({ x: m.x + (Math.random() - 0.5) * 16, y: m.y - 44, txt: `-${_hcBossDmg}`, color: "#fde047", life: 0.55, maxLife: 0.55, size: 14 });
+              if (m.hp <= 0) {
+                const mx = m.x, my = m.y;
+                mobs.splice(mi, 1);
+                kills++;
+                texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+                if (m.isFinal) {
+                  mode = "clearing";
+                  clearingTimer = 2.0;
+                  joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+                  shake = 12;
+                  sfx.clear();
+                  texts.push({ x: player.x, y: player.y - 52, txt: "CLEAR!", color: "#fef08a", life: 2.0, maxLife: 2.0, size: 28 });
+                  return;
+                }
+                addExp(m.exp);
+                bossKills = Math.min(6, bossKills + 1);
+                lastBossTime = Math.round(elapsed * 10) / 10;
+                pendingBossRewards++;
+                if (bossDelayTimer <= 0) bossDelayTimer = 1.1;
+                sfx.lvup();
+                texts.push({ x: player.x, y: player.y - 60, txt: "BOSS CLEAR!", color: "#fde047", life: 1.2, maxLife: 1.2, size: 22 });
+                pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 88, life: 0.55, maxLife: 0.55, color: "#fde047" });
+              }
+              continue;
+            }
+            if (isHardModeActive() && m.hp > 1) {
+              m.hp -= 1;
+              m.hitFlash = 0.12;
+              continue;
+            }
+            // 즉시 처치 — 기존 black_hole / red_sea 처치 로직과 동일 (킬·경험치·드랍)
+            const mx = m.x, my = m.y;
+            mobs.splice(mi, 1);
+            kills++;
+            addExp(m.exp);
+            pops.push({ ring: true, x: mx, y: my - 14, r: 5, maxR: 30, life: 0.22, maxLife: 0.22, color: "#fde047" });
+            const bgr = Math.random();
+            if (bgr < 0.000111) {
+              const tr = bgr < 0.000001 ? 5 : (bgr < 0.000011 ? 4 : 3);
+              const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+              const tObj = TU_TIERS[tr] || TU_TIERS[3];
+              drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
+              texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
+            }
+            if (Math.random() < 0.05) {
+              const gSt = Math.min(5, curStageIdx());
+              const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
+              const [glo, ghi] = gRanges[gSt];
+              const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
+              if (Math.random() < 0.001) {
+                trimDrops(62);
+                for (let gi = 0; gi < 30; gi++) {
+                  const ga = (gi / 30) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+                  const gd = 18 + Math.random() * 68;
+                  drops.push({ type: "gold", amt: Math.round((glo + Math.random() * (ghi - glo)) * goldMul()), x: mx + Math.cos(ga) * gd, y: my + Math.sin(ga) * gd * 0.78, bob: Math.random() * 6.28 });
+                }
+                pops.push({ ring: true, x: mx, y: my, r: 10, maxR: 86, life: 0.55, maxLife: 0.55, color: "#fde047" });
+                texts.push({ x: mx, y: my - 46, txt: "💰 골드 폭발 ×30!!", color: "#fde047", life: 1.5, maxLife: 1.5, size: 17 });
+                if (sfx.lvup) sfx.lvup();
+              } else {
+                trimDrops(56);
+                drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
+              }
+            }
+            if (Math.random() < 0.04) {
+              const stIdx = Math.min(5, curStageIdx());
+              const fRanges = [[16, 33], [23, 39], [28, 49], [33, 61], [39, 67], [49, 77]];
+              const [flo, fhi] = fRanges[stIdx];
+              const famt = flo + Math.floor(Math.random() * (fhi - flo + 1));
+              trimDrops(56);
+              drops.push({ type: "frag", amt: famt, x: mx, y: my, bob: Math.random() * 6.28 });
+            }
+          }
         }
       }
       if (redSeaCross.t >= redSeaCross.dur) { redSeaCross = null; redSeaTimer = 0; }
