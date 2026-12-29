@@ -2028,7 +2028,8 @@
     // Pops & floating text
     pops.forEach(p => {
       p.life -= dt;
-      if (p.ring) p.r = p.maxR * (1 - p.life / p.maxLife);
+      if (p.spearArc) { /* v487: 🛡️ 꿀밍 홀리 스피어 궤적 — 물리 이동 없음 (life만 감소) */ }
+      else if (p.ring) p.r = p.maxR * (1 - p.life / p.maxLife);
       else if (p.kind === "heart" || p.kind === "star") {
         // v404: 자녀 모드 하트·반짝이 — 둥실둥실 떠오르며 잔잔히 감속 (기존 사각 파편 물리는 그대로)
         p.x += p.vx * dt; p.y += p.vy * dt;
@@ -3950,7 +3951,55 @@
       const a = Math.max(0, p.life / p.maxLife);
       ctx.save();
       ctx.globalAlpha = a;
-      if (p.bolt) {
+      if (p.spearArc) {
+        // v487: 🛡️ 꿀밍 홀리 스피어 — 플레이어 → 타겟 방향 사거리(120px) 끝까지 휙! 황금 성창 궤적 (초승달 슬래시 아크 + 창끝 스파클)
+        const prog = 1 - Math.max(0, p.life) / p.maxLife;
+        const grow = Math.min(1, prog * 3.2);
+        const fade = a * a;
+        const ox = p.x, oy = p.y, ang = p.ang, R = p.r;
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        // 초승달 슬래시 아크 — 반경 R(120px)이 실제 사거리와 정확히 일치
+        const half = 0.46 * grow;
+        ctx.globalAlpha = 0.5 * fade;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.arc(ox, oy, R, ang - half, ang + half); ctx.stroke();
+        ctx.globalAlpha = 0.85 * fade;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 5.5;
+        ctx.beginPath(); ctx.arc(ox, oy, R, ang - half, ang + half); ctx.stroke();
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = "#fef9c3";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ox, oy, R - 3, ang - half * 0.92, ang + half * 0.92); ctx.stroke();
+        // 성창 줄기 (플레이어 중심 → 사거리 끝까지 휙 뻗음)
+        const tipD = R * Math.min(1, 0.15 + prog * 4);
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const bx = ox + ca * R * 0.16, by = oy + sa * R * 0.16;
+        const tx = ox + ca * tipD, ty = oy + sa * tipD;
+        const sg = ctx.createLinearGradient(bx, by, tx, ty);
+        sg.addColorStop(0, "rgba(254,249,195,0)");
+        sg.addColorStop(0.55, "rgba(253,224,71,0.6)");
+        sg.addColorStop(1, "rgba(255,255,255,0.95)");
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+        // 창끝 잔상 스파클 (사거리 120px 지점)
+        if (tipD >= R * 0.98) {
+          const gx = ox + ca * R, gy = oy + sa * R;
+          const sp = 5 + 5 * (1 - prog);
+          ctx.globalAlpha = 0.95 * fade;
+          ctx.strokeStyle = "#fffbeb";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(gx - sp, gy); ctx.lineTo(gx + sp, gy);
+          ctx.moveTo(gx, gy - sp); ctx.lineTo(gx, gy + sp);
+          ctx.stroke();
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath(); ctx.arc(gx, gy, 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (p.bolt) {
         ctx.strokeStyle = p.color;
         ctx.lineWidth = 2.5;
         ctx.beginPath();

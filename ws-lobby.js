@@ -2768,6 +2768,11 @@
       // v404: 자녀 모드 전용 — 빙글빙글 츄르 투척의 출발점(시전자) (일반·랭크에는 미포함 → 기존 로직 100% 동일)
       ...(isKidsModeActive() ? { ox: player.x, oy: player.y - 24, kidsSpin: 1 } : {}),
     });
+    // v487: 🛡️ 꿀밍 홀리 스피어 — 사거리(120px) 끝까지 휙! 뻗는 황금 성창 궤적 (마법사 3캐릭·집사 모드 100% 무변경)
+    if (!isKidsModeActive() && isPaladinChar()) {
+      const _sx = player.x, _sy = player.y - 12;
+      pops.push({ spearArc: true, x: _sx, y: _sy, ang: Math.atan2((best.y - 14) - _sy, best.x - _sx), r: PALADIN_BASE_RANGE, life: 0.25, maxLife: 0.25 });
+    }
     return best.id;
   }
 
