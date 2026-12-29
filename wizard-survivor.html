@@ -2020,10 +2020,32 @@
   .pvp-die-num { font-family: "Press Start 2P", "Courier New", monospace; font-size: var(--pdie-fs); line-height: 1; min-height: calc(var(--pdie-fs) + 1px); color: #fde68a; text-shadow: 0 2px 0 #3a2500; }
   .pvp-die.idle .pvp-die-num { color: #64748b; text-shadow: none; }
   .pvp-die.landed .pvp-die-num { animation: diceNumPop 0.3s ease-out; }
-  .pvp-prod { text-align: center; font-family: "Press Start 2P", "Courier New", monospace; font-size: 10px; color: #94a3b8; line-height: 1.5; min-height: 15px; white-space: nowrap; letter-spacing: -0.03em; }
-  .pvp-prod-me { font-size: 11px; color: #fde68a; text-shadow: 0 2px 0 #3a2500; }
+  .pvp-prod { text-align: center; font-family: "Press Start 2P", "Courier New", monospace; font-size: 9px; color: #94a3b8; line-height: 1.5; min-height: 15px; white-space: nowrap; letter-spacing: -0.04em; }
+  .pvp-prod-me { font-size: 9.5px; color: #fde68a; text-shadow: 0 2px 0 #3a2500; }
   .pvp-prod.show { color: #fbbf24; text-shadow: 0 2px 0 #5a3600, 0 0 10px rgba(251,191,36,0.45); }
   .pvp-prod-me.show { color: #fde047; }
+  /* v457: 하나씩 자유 탭 굴리기 — 내 주사위 ready(골드 펄스) · 상대 실시간 공개 팝 · 탭 힌트 */
+  .pvp-dice-my .pvp-die.ready { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .pvp-dice-my .pvp-die.ready .pvp-die-wrap { border-radius: 10px; animation: pvpReadyBreathe 1.05s ease-in-out infinite; }
+  .pvp-dice-my .pvp-die.ready .pvp-die-wrap::after {
+    content: ""; position: absolute; inset: 1px; border-radius: 10px; pointer-events: none;
+    box-shadow: 0 0 0 1.5px rgba(253,224,71,0.75), 0 0 10px rgba(251,191,36,0.7), inset 0 0 8px rgba(251,191,36,0.25);
+    animation: pvpReadyRing 1.05s ease-in-out infinite;
+  }
+  .pvp-dice-my .pvp-die.ready .pvp-die-img { opacity: 0.55; filter: none; }
+  .pvp-dice-my .pvp-die.ready .pvp-die-q { opacity: 1; animation: pvpReadyQPulse 1.05s ease-in-out infinite; }
+  .pvp-dice-my .pvp-die.ready:active .pvp-die-wrap { transform: scale(0.92); }
+  @keyframes pvpReadyBreathe { 0%, 100% { filter: brightness(0.95); } 50% { filter: brightness(1.18); } }
+  @keyframes pvpReadyRing { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+  @keyframes pvpReadyQPulse { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.12); } }
+  .pvp-die.reveal-pop .pvp-die-wrap { animation: pvpRevealPop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  .pvp-die.reveal-pop .pvp-die-flash { animation: diceFlash 0.34s ease-out; }
+  @keyframes pvpRevealPop { 0% { transform: scale(0.6) rotate(-10deg); opacity: 0.4; } 60% { transform: scale(1.2) rotate(3deg); } 100% { transform: scale(1) rotate(0); } }
+  .pvp-tap-hint {
+    text-align: center; font-size: 10.5px; font-weight: 900; color: #fde68a; line-height: 1.3;
+    text-shadow: 0 0 8px rgba(251,191,36,0.45); animation: pvpHintPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pvpHintPulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
   .pvp-timer-row { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 18px; }
   .pvp-timer { font-family: "Press Start 2P", "Courier New", monospace; font-size: 12px; color: #fde68a; text-shadow: 0 2px 0 #3a2500; line-height: 1.2; }
   .pvp-timer.low { color: #fca5a5; text-shadow: 0 0 8px rgba(248,113,113,0.7), 0 2px 0 #4a1010; animation: pvpTimerPulse 0.7s ease-in-out infinite; }
@@ -2038,6 +2060,7 @@
   }
   .pvp-roll-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a4a08; }
   .pvp-roll-btn:disabled { animation: none; opacity: 0.6; filter: saturate(0.7); cursor: default; }
+  .pvp-roll-remain-btn { font-size: 14px; padding: 10px 8px; }
   .pvp-result { display: none; text-align: center; border-radius: 12px; padding: 10px 8px; border: 1.5px solid #e2b96f; background: rgba(15,23,42,0.85); }
   .pvp-result.show { display: block; animation: diceResPop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1); }
   .pvp-result.win { border-color: #fde047; box-shadow: 0 0 20px rgba(253,224,71,0.55), inset 0 0 14px rgba(251,191,36,0.15); }
@@ -2546,6 +2569,22 @@
   }
   .dice-main-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a4a08; }
   .dice-main-btn:disabled { opacity: 0.55; filter: saturate(0.65); cursor: default; }
+  /* v457: 🎲 한번에 굴리기 — 남은 주사위 일괄 굴림 (보조 버튼 · 골드 글로우) */
+  .dice-all-btn {
+    width: 100%; padding: 10px 10px; border-radius: 12px; border: 2px solid #fbbf24;
+    background: linear-gradient(180deg, #263c74 0%, #14224a 100%); color: #fef3c7;
+    font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer; box-sizing: border-box;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 14px rgba(251,191,36,0.25);
+    letter-spacing: -0.01em; line-height: 1.2; animation: diceAllGlow 1.15s ease-in-out infinite;
+  }
+  .dice-all-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 0 #070d1c; }
+  .dice-all-btn:disabled { opacity: 0.55; cursor: default; animation: none; }
+  @keyframes diceAllGlow {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 4px rgba(251,191,36,0.25); }
+    50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 15px rgba(253,224,71,0.75); }
+  }
+  #diceCard.cat-mode .dice-all-btn { border-color: #f472b6; background: linear-gradient(180deg, #4a2152 0%, #24132e 100%); color: #fce7f3; }
+  #diceCard.cat-mode .dice-all-btn { animation-name: none; }
   .dice-after { display: none; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 7px; }
   .dice-after.show { display: grid; }
   .dice-after.single { grid-template-columns: 1fr; }
@@ -3138,13 +3177,14 @@
       <div class="pvp-panel pvp-my-panel">
         <div class="pvp-panel-head"><span class="pvp-side-tag pvp-tag-me" id="pvpMyTag">나</span><span class="pvp-nick" id="pvpMyNick">-</span></div>
         <div class="pvp-dice-grid pvp-dice-my" id="pvpMyDice"></div>
+        <div class="pvp-tap-hint" id="pvpTapHint">주사위를 하나씩 눌러 굴리세요</div>
         <div class="pvp-prod pvp-prod-me" id="pvpMyProd">? × ? × ? × ? × ? = ???</div>
       </div>
+      <button class="pvp-roll-btn pvp-roll-remain-btn" id="pvpRollBtn" type="button">남은 주사위 한번에 굴리기</button>
       <div class="pvp-timer-row">
         <span class="pvp-timer" id="pvpTimer">⏱ 30s</span>
         <span class="pvp-wait-txt" id="pvpWaitTxt"></span>
       </div>
-      <button class="pvp-roll-btn" id="pvpRollBtn" type="button">굴리기!</button>
       <div class="pvp-result" id="pvpResultBanner"></div>
       <div class="pvp-result-btns" id="pvpResultBtns">
         <button class="pvp-again-btn" id="pvpAgainBtn" type="button">다시 매칭</button>
@@ -3269,6 +3309,7 @@
       </div>
       <div class="dice-credit" id="diceCreditMsg"></div>
       <button id="diceMainBtn" class="dice-main-btn" type="button">🎲 주사위 굴리기</button>
+      <button id="diceRollAllBtn" class="dice-all-btn" type="button" style="display:none;">한번에 굴리기</button>
       <div class="dice-after" id="diceAfterRow">
         <button id="diceRerollBtn" class="dice-reroll-btn" type="button"><span class="dr-main" id="diceRerollTxt">다시 굴리기</span><span class="dr-cost" id="diceRerollSub">보유 0개</span></button>
         <button id="diceCloseBtn" class="dice-close-btn" type="button">닫기</button>
@@ -4597,7 +4638,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 456; // v456: 🐾 고양이 주사위 티켓 방식 통일 (구매 1만G / 굴리기 · 보유 N개 · 다시 굴리기 보유 티켓) + 패치노트·제작일지 정리
+  const APP_VER = 457; // v457: 🎲 한번에 굴리기 · ⚔️ 파이브 다이스 하나씩 자유 탭 실시간 공개 · /live 주사위·대전중 표시
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -4729,9 +4770,12 @@
   const FB_LIVE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/live";
   const LIVE_SID = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   let liveActive = false;
-  function clearLivePresence() {
+  let liveMode = ""; // v457: 마지막으로 발행한 /live presence mode (닫기 시 해당 모드만 정리)
+  function clearLivePresence(onlyModes) {
     if (!liveActive) return;
+    if (Array.isArray(onlyModes) && liveMode && !onlyModes.includes(liveMode)) return;
     liveActive = false;
+    liveMode = "";
     try { fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); } catch (e) {}
   }
   let specSid = null;
@@ -4849,6 +4893,8 @@
         if (p.mode === "puzzle" || p.isPuzzle) return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #c4b5fd;background:rgba(76,29,149,0.88);color:#c4b5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("퍼즐", "Puzzle")}</span>`;
         if (p.mode === "cardflip") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #22d3ee;background:rgba(8,51,68,0.9);color:#67e8f9;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("카드", "Card")}</span>`;
         if (p.mode === "zeroback") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fb923c;background:rgba(124,45,18,0.9);color:#fdba74;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("제로백", "0-100")}</span>`;
+        if (p.mode === "dice") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(120,53,15,0.9);color:#fbbf24;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("🎲 주사위", "🎲 Dice")}</span>`; // v457: 황금·고양이 주사위 통합
+        if (p.mode === "pvp") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(127,29,29,0.9);color:#fde68a;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("⚔️ 대전", "⚔️ PvP")}</span>`; // v457
         if (p.runMode === "ranked") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #fbbf24;background:rgba(120,53,15,0.9);color:#fbbf24;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("랭크", "Ranked")}</span>`;
         if (p.runMode === "kids") return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #f9a8d4;background:rgba(157,23,77,0.9);color:#fbcfe8;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("🐾 집사", "🐾 Butler")}</span>`;
         return `<span style="display:inline-block;padding:1px 5px;border-radius:999px;border:1px solid #93c5fd;background:rgba(12,74,110,0.9);color:#93c5fd;font-size:9.5px;font-weight:900;line-height:1.15;letter-spacing:0.02em;vertical-align:middle;margin-right:2px;">${T("일반", "Normal")}</span>`;
@@ -4878,6 +4924,15 @@
             : T("준비", "Ready");
           return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="zeroback" style="font:inherit;background:rgba(124,45,18,0.72);border:1px solid rgba(251,146,60,0.68);border-radius:999px;padding:3px 8px;color:#ffedd5;cursor:pointer;touch-action:manipulation;">${modePill(p)}🏎️ ${nm} ${stTxt}</button>`;
         }
+        if (p.mode === "dice") { // v457: 🎲 황금 · 고양이 주사위 통합 칩 (같은 앰버/골드 필 · 닉네임만)
+          const txt = T(`🎲 주사위 ${nm}`, `🎲 Dice ${nm}`);
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="dice" style="font:inherit;background:rgba(120,53,15,0.78);border:1px solid rgba(253,224,71,0.78);border-radius:999px;padding:3px 8px;color:#fef3c7;cursor:pointer;touch-action:manipulation;">${txt}</button>`;
+        }
+        if (p.mode === "pvp") { // v457: ⚔️ 1:1 파이브 다이스 대전 칩
+          const stakeTxt = (() => { try { return pvpStakeLabel(p.stake, false); } catch (e) { return Math.max(0, Math.floor(Number(p.stake) || 0)).toLocaleString() + "G"; } })();
+          const txt = T(`⚔️ 대전 ${nm} ${escHtml(stakeTxt)}`, `⚔️ PvP ${nm} ${escHtml(stakeTxt)}`);
+          return `<button type="button" data-spec-sid="${escHtml(p.sid)}" data-minigame="pvp" style="font:inherit;background:rgba(127,29,29,0.78);border:1px solid rgba(251,191,36,0.78);border-radius:999px;padding:3px 8px;color:#fde68a;cursor:pointer;touch-action:manipulation;">${txt}</button>`;
+        }
         return `<button type="button" data-spec-sid="${escHtml(p.sid)}" style="font:inherit;background:rgba(20,83,45,0.72);border:1px solid rgba(74,222,128,0.68);border-radius:999px;padding:3px 8px;color:#dcfce7;cursor:pointer;touch-action:manipulation;">${modePill(p)}${nm} Lv.${p.lv || 1} ${tm} 👁</button>`;
       }).join("");
       box.innerHTML = `${toggleBtn}${pvpWaitChipHtml()}<div style="width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-height:110px;overflow-y:auto;margin-top:4px;padding:2px 0;">${chips}</div>`;
@@ -4894,8 +4949,12 @@
     bindPvpQueueStatBtn();
     box.querySelectorAll("[data-spec-sid]").forEach(btn => {
       btn.onclick = () => {
-        if (btn.getAttribute("data-minigame")) { // v435: 카드·제로백은 던전 관전 모달 대신 안내 토스트
-          try { showToast(T("미니게임은 관전을 지원하지 않아요", "Spectating is not available for mini-games")); } catch (e) {}
+        if (btn.getAttribute("data-minigame")) { // v435: 카드·제로백은 던전 관전 모달 대신 안내 토스트 · v457: 주사위·대전도 같은 안내
+          try {
+            const mg = btn.getAttribute("data-minigame");
+            if (mg === "dice" || mg === "pvp") showToast(T("미니게임은 관전을 지원하지 않아요", "Dice games cannot be spectated"));
+            else showToast(T("미니게임은 관전을 지원하지 않아요", "Spectating is not available for mini-games"));
+          } catch (e) {}
           return;
         }
         openSpecWatch(btn.getAttribute("data-spec-sid"));
@@ -4932,15 +4991,44 @@
     const ts = Date.now();
     return { nick: _liveNickNow(), mode: "zeroback", state: st, phase: st, kmh: Math.round(speed * 10) / 10, cat: catDef ? catDef.name : "", catId: cid, ms, time: Math.floor(ms / 1000), updatedAt: ts, ts, sid: LIVE_SID };
   }
+  function _diceLiveActiveNow() {
+    try {
+      if (!diceSession) return false;
+      const m = document.getElementById("diceRollModal");
+      return !!(m && m.classList.contains("open"));
+    } catch (e) { return false; }
+  }
+  function _diceLivePayload() { // v457: 🎲 황금 · 🐾 고양이 주사위 굴리는 중 표시
+    const s = diceSession || {};
+    const ts = Date.now();
+    const isCat = !!s.cat;
+    const cnt = isCat ? 3 : Math.max(1, Math.min(5, Math.floor(Number(s.count) || 3)));
+    return { nick: _liveNickNow(), mode: "dice", sub: isCat ? "cat" : "gold", count: cnt, state: s.done ? "done" : (s.rolling ? "rolling" : "idle"), updatedAt: ts, ts, sid: LIVE_SID };
+  }
+  function _pvpLiveActiveNow() {
+    try {
+      if (!pvp || (pvp.phase !== "room" && pvp.phase !== "result") || !pvp.roomId) return false;
+      const rm = document.getElementById("pvpRoomModal");
+      return !!(rm && rm.classList.contains("open"));
+    } catch (e) { return false; }
+  }
+  function _pvpLivePayload() { // v457: ⚔️ 1:1 파이브 다이스 대전 중 표시
+    const ts = Date.now();
+    const stake = Math.max(0, Math.floor(Number((pvp && pvp.room && pvp.room.stake) || (pvp && pvp.stake)) || 0));
+    return { nick: _liveNickNow(), mode: "pvp", stake, updatedAt: ts, ts, sid: LIVE_SID };
+  }
   function publishMinigameLive() {
     try {
       if (typeof mode !== "undefined" && (mode === "play" || mode === "level" || mode === "skill" || mode === "tali" || mode === "chest")) return false; // 던전 하트비트 우선
       let payload = null;
-      if (cardFlip.open) payload = _cardFlipLivePayload();
+      if (_diceLiveActiveNow()) payload = _diceLivePayload();
+      else if (_pvpLiveActiveNow()) payload = _pvpLivePayload();
+      else if (cardFlip.open) payload = _cardFlipLivePayload();
       else if (zb.state && zb.state !== "closed") payload = _zerobackLivePayload();
       if (!payload) return false;
       if (typeof document !== "undefined" && document.hidden) { clearLivePresence(); return true; }
       liveActive = true;
+      liveMode = payload.mode || "";
       fetch(`${FB_LIVE_BASE}/${LIVE_SID}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -4952,6 +5040,7 @@
   function pushLiveHeartbeat() {
     if (typeof mode !== "undefined" && (mode === "play" || mode === "level" || mode === "skill" || mode === "tali" || mode === "chest")) {
       liveActive = true;
+      liveMode = "run";
       const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
       const chName = (typeof curChar === "function" && curChar()) ? curChar().name : "";
       const btName = (typeof selectedBoot === "string" && typeof BOOT_LIST !== "undefined") ? (BOOT_LIST.find(b => b.id === selectedBoot)?.name || "") : "";
@@ -19892,7 +19981,13 @@
   const DICE_COUNTS = [1, 2, 3, 4, 5];
   let _diceNoticeShownDate = ""; // 매일 첫접속 알림 1회 제한 (세션 내 KST 날짜)
   let _diceSpinTimer = 0;
+  let _diceSpinTimers = []; // v457: 한번에 굴리기 다중 스핀 타이머
   let diceSession = null; // { count, rolls:[], done, reward, all6, rolling, ticketUsed } · v454 cat:true 면 고양이 주사위 세션
+  function diceClearSpinTimers() {
+    _diceSpinTimers.forEach(t => clearTimeout(t));
+    _diceSpinTimers = [];
+    clearTimeout(_diceSpinTimer); _diceSpinTimer = 0;
+  }
 
   function normDiceTickets(obj) {
     const out = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "cat": 0 }; // v456: cat = 🐾 고양이 주사위 티켓
@@ -19968,12 +20063,28 @@
   function diceUpdateMainButton() {
     const s = diceSession;
     const main = document.getElementById("diceMainBtn");
-    if (!main || !s) return;
-    if (s.done) { main.style.display = "none"; return; }
-    main.style.display = "";
-    main.disabled = !!s.rolling;
-    const rolled = s.rolls.filter(v => v != null).length;
-    main.textContent = LANG === "en" ? `🎲 Roll Dice (${rolled}/${s.count})` : `🎲 주사위 굴리기 (${rolled}/${s.count})`;
+    if (main && s) {
+      if (s.done) { main.style.display = "none"; }
+      else {
+        main.style.display = "";
+        main.disabled = !!s.rolling;
+        const rolled = s.rolls.filter(v => v != null).length;
+        main.textContent = LANG === "en" ? `🎲 Roll Dice (${rolled}/${s.count})` : `🎲 주사위 굴리기 (${rolled}/${s.count})`;
+      }
+    }
+    diceUpdateRollAllButton();
+  }
+
+  // v457: 🎲 한번에 굴리기 — 2개 이상 주사위 + 남은 주사위 ≥ 1 + 굴리는 중 아닐 때만 노출 (1개 주사위·완료 시 숨김)
+  function diceUpdateRollAllButton() {
+    const s = diceSession;
+    const btn = document.getElementById("diceRollAllBtn");
+    if (!btn) return;
+    const remains = s ? s.rolls.filter(v => v == null).length : 0;
+    const show = !!s && !s.done && !s.rolling && s.count >= 2 && remains >= 1;
+    btn.style.display = show ? "" : "none";
+    btn.disabled = !show || !!s.rolling;
+    btn.textContent = T("한번에 굴리기", "Roll All");
   }
 
   function updateDiceRerollButton() {
@@ -20015,6 +20126,7 @@
     _setTxt("diceShopSubCat", T("🐾×3 고양이 · 🐾×2 츄르", "🐾×3 Cat · 🐾×2 Churu"));
     _setTxt("diceBuyCatTxt", T("구매", "Buy"));
     _setTxt("diceCatGoBtn", T("굴리기", "Roll"));
+    _setTxt("diceRollAllBtn", T("한번에 굴리기", "Roll All")); // v457
     _setAriaLabel("diceSelectCloseBtn", T("닫기", "Close"));
     _setAriaLabel("diceRollCloseBtn", T("닫기", "Close"));
     const s = diceSession;
@@ -20235,6 +20347,7 @@
     diceBuildGrid(s.count);
     diceUpdateSlots();
     diceUpdateEquation();
+    diceClearSpinTimers();
     if (s.cat) {
       _setTxt("diceRollTitle", T("🐾 고양이 주사위", "🐾 Cat Dice"));
       _setTxt("diceRollSub", T("🐾×3 고양이 · 🐾×2 츄르", "🐾×3 Cat · 🐾×2 Churu"));
@@ -20247,6 +20360,7 @@
     diceUpdateMainButton();
     const modal = document.getElementById("diceRollModal");
     if (modal) { modal.classList.add("open"); modal.scrollTop = 0; }
+    try { publishMinigameLive(); } catch (e) {} // v457: 🎲 주사위 굴리는 중 표시
   }
 
   function diceOnSlotTap(i) {
@@ -20257,28 +20371,35 @@
     diceRollNext();
   }
 
+  // v457: 티켓 차감 가드 — 첫 주사위(단일 굴리기 또는 한번에 굴리기)가 시작되는 순간 정확히 1회만 차감
+  function diceConsumeTicket(s) {
+    if (!s) return false;
+    if (s.ticketUsed) return true;
+    if (s.cat && diceCatHeld() <= 0) { updateDiceRerollButton(); diceToastCatNoTicket(); return false; } // v456: 🐾 고양이 주사위 티켓 없음
+    s.ticketUsed = true;
+    meta.diceTickets = normDiceTickets(meta.diceTickets);
+    const tkKey = s.cat ? "cat" : String(s.count); // v456: 고양이 주사위도 티켓 1개 차감 (골드 직접 차감 없음)
+    meta.diceTickets[tkKey] = Math.max(0, meta.diceTickets[tkKey] - 1);
+    saveMetaLocal();
+    try { pushMetaToCloud(); } catch (e) {}
+    updateDiceSelectUI();
+    updateDiceFreeBadge();
+    return true;
+  }
+
   function diceRollNext() {
     const s = diceSession;
     if (!s || s.done || s.rolling) return false;
     const idx = s.rolls.findIndex(v => v == null);
     if (idx < 0) return false;
-    // 보유 티켓은 첫 주사위가 굴러가기 시작하는 순간 차감 (중간 새로고침/닫기로 재굴림 방지)
-    if (!s.ticketUsed) {
-      if (s.cat && diceCatHeld() <= 0) { updateDiceRerollButton(); return diceToastCatNoTicket(); } // v456: 🐾 고양이 주사위 티켓 없음
-      s.ticketUsed = true;
-      meta.diceTickets = normDiceTickets(meta.diceTickets);
-      const tkKey = s.cat ? "cat" : String(s.count); // v456: 고양이 주사위도 티켓 1개 차감 (골드 직접 차감 없음)
-      meta.diceTickets[tkKey] = Math.max(0, meta.diceTickets[tkKey] - 1);
-      saveMetaLocal();
-      try { pushMetaToCloud(); } catch (e) {}
-      updateDiceSelectUI();
-      updateDiceFreeBadge();
-    }
+    // 보유 티켓은 첫 주사위가 굴러가기 시작하는 순간 차감 (중간 새로고침/닫기로 재굽림 방지)
+    if (!diceConsumeTicket(s)) return false;
     s.rolling = true;
     const slots = document.querySelectorAll("#diceGrid .dice-slot");
     const el = slots[idx];
     const closeX = document.getElementById("diceRollCloseBtn"); if (closeX) closeX.disabled = true;
     diceUpdateMainButton();
+    try { publishMinigameLive(); } catch (e) {} // v457: 주사위 굴리는 중 표시
     if (el) {
       el.classList.remove("idle", "next", "landed", "jack", "disabled");
       el.classList.add("rolling");
@@ -20298,6 +20419,71 @@
       };
       spin();
     }
+    return true;
+  }
+
+  // v457: 🎲 한번에 굴리기 — 남은 주사위를 모두 동시에(0/60/120/180/240ms 스태거 · ~0.9초 내 착지) 굴리고
+  //       전부 착지하면 기존 정산(diceFinalize / diceFinalizeCat)을 그대로 호출 (보상 계산 중복 없음)
+  const DICE_ALL_STAGGER_MS = 60;
+  function diceRollAll() {
+    const s = diceSession;
+    if (!s || s.done || s.rolling) return false;
+    if (s.count < 2) return false;
+    const idxs = [];
+    for (let i = 0; i < s.count; i++) if (s.rolls[i] == null) idxs.push(i);
+    if (!idxs.length) return false;
+    if (!diceConsumeTicket(s)) return false;
+    s.rolling = true;
+    const slots = document.querySelectorAll("#diceGrid .dice-slot");
+    const closeX = document.getElementById("diceRollCloseBtn"); if (closeX) closeX.disabled = true;
+    diceUpdateMainButton();
+    try { publishMinigameLive(); } catch (e) {} // v457
+    let pending = idxs.length;
+    const finishOne = (idx, val) => {
+      if (diceSession !== s) return;
+      s.rolls[idx] = val;
+      const el = slots[idx];
+      if (el) {
+        el.classList.remove("rolling", "disabled");
+        el.classList.add("landed");
+        if (val === 6) el.classList.add("jack");
+        el.dataset.state = val === 6 ? "landed jack" : "landed";
+        const img = el.querySelector(".die-img"); if (img) img.src = diceFaceUrl(val);
+        const num = el.querySelector(".dice-num"); if (num) num.textContent = (s.cat && val === 6) ? "🐾" : String(val);
+      }
+      try { casinoSfx.stop(idx); } catch (e) {}
+      diceUpdateEquation();
+      pending--;
+      if (pending <= 0) {
+        s.rolling = false;
+        if (closeX) closeX.disabled = false;
+        if (s.rolls.some(v => v == null)) { diceUpdateSlots(); diceUpdateMainButton(); try { publishMinigameLive(); } catch (e) {} }
+        else { diceUpdateMainButton(); diceFinalize(); }
+      }
+    };
+    idxs.forEach((idx, order) => {
+      const val = Math.floor(Math.random() * 6) + 1;
+      const el = slots[idx];
+      if (!el) { finishOne(idx, val); return; }
+      el.classList.remove("idle", "next", "landed", "jack", "disabled");
+      el.classList.add("rolling");
+      el.dataset.state = "rolling";
+      const num = el.querySelector(".dice-num"); if (num) num.textContent = "";
+      const img = el.querySelector(".die-img");
+      const delay = order * DICE_ALL_STAGGER_MS;
+      let tick = order * 2;
+      const startAt = Date.now() + delay;
+      const spin = () => {
+        if (diceSession !== s) return;
+        const t = Date.now() - startAt;
+        if (t >= DICE_ROLL_MS) { finishOne(idx, val); return; }
+        if (img) img.src = diceRollUrl((tick % 6) + 1);
+        if (tick % 2 === 0) { try { casinoSfx.spinStep(tick >> 1); } catch (e) {} }
+        tick++;
+        _diceSpinTimer = setTimeout(spin, 62);
+      };
+      _diceSpinTimers.push(setTimeout(spin, delay));
+    });
     return true;
   }
 
@@ -20325,6 +20511,7 @@
     if (remains >= 0) {
       diceUpdateSlots();
       diceUpdateMainButton();
+      try { publishMinigameLive(); } catch (e) {} // v457
     } else {
       diceFinalize();
     }
@@ -20409,6 +20596,7 @@
     if (after) after.classList.add("show");
     updateDiceRerollButton();
     updateDiceSelectUI();
+    try { publishMinigameLive(); } catch (e) {} // v457: 주사위 완료 상태 표시
   }
 
   function diceFinalize() {
@@ -20455,6 +20643,7 @@
     updateDiceRerollButton();
     updateDiceFreeBadge();
     updateDiceSelectUI();
+    try { publishMinigameLive(); } catch (e) {} // v457: 주사위 완료 상태 표시
   }
 
   function closeDiceRollModal() {
@@ -20466,10 +20655,12 @@
       // 부분 진행(≥1개 굴림) 세션은 메모리에 유지 → 🎲 버튼으로 이어서 굴리기
     }
     clearTimeout(_diceSpinTimer); _diceSpinTimer = 0;
+    diceClearSpinTimers();
     const modal = document.getElementById("diceRollModal");
     if (modal) modal.classList.remove("open");
     const card = document.getElementById("diceCard"); if (card) card.classList.remove("jackpot");
     updateDiceFreeBadge();
+    try { clearLivePresence(["dice"]); } catch (e) {} // v457: 주사위 닫기 → 실시간 플레이중 정리
     return true;
   }
 
@@ -20547,6 +20738,7 @@
     on("diceRollCloseBtn", "click", closeDiceRollModal);
     on("diceCloseBtn", "click", closeDiceRollModal);
     on("diceMainBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollNext(); });
+    on("diceRollAllBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollAll(); }); // v457
     on("diceRerollBtn", "click", onDiceReroll);
     on("diceBuyCatBtn", "click", onDiceBuyCat);
     on("diceCatGoBtn", "click", onDiceCatGo);
@@ -20581,6 +20773,8 @@
   const PVP_QUEUE_HB_MS = 3000;
   const PVP_QUEUE_STALE_MS = 15000;
   const PVP_POLL_MS = 1000;
+  const PVP_ROOM_POLL_MS = 800; // v457: 대전방 실시간 공개 폴링 (0.8초)
+  const PVP_DIE_ROLL_MS = 550;  // v457: 주사위 1개 굴림 애니메이션 (~0.55초)
   const PVP_ROOM_MS = 30000;
   const PVP_PEER_TIMEOUT_MS = 20000;
   const PVP_CHAT_KEEP = 30;
@@ -20603,7 +20797,9 @@
       pollTimer: 0, hbTimer: 0, beatTimer: 0, queuePromise: null,
       qBusy: false, rBusy: false,
       rolling: false, myDice: null, myRolled: false,
-      oppAnimating: false, oppShownSig: "",
+      myRolling: [false, false, false, false, false], // v457: 슬롯별 스핀 잠금 (중복 탭 방지)
+      oppDiceShown: [null, null, null, null, null], oppAnimating: false, oppShownSig: "",
+      saveChain: null, // v457: 슬롯 PATCH 직렬화
       result: null, chatSig: "", chatCount: 0,
     };
   }
@@ -20772,8 +20968,8 @@
       const t = Date.now();
       const room = {
         game: "fivedice", stake: s.stake, status: "playing", createdAt: t, deadline: t + PVP_ROOM_MS,
-        p1: { id: s.myId, nick: s.myNick, dice: null, product: null, rolledAt: null, lastBeat: t },
-        p2: { id: peer.id, nick: peer.nick, dice: null, product: null, rolledAt: null, lastBeat: t },
+        p1: { id: s.myId, nick: s.myNick, dice: null, product: null, rolledCount: 0, rolledAt: null, lastBeat: t },
+        p2: { id: peer.id, nick: peer.nick, dice: null, product: null, rolledCount: 0, rolledAt: null, lastBeat: t },
         winner: null, chat: {},
       };
       try {
@@ -20805,12 +21001,16 @@
     s.roomId = roomId;
     s.room = presetRoom || null;
     s.mySlot = "";
-    s.myDice = null; s.myRolled = false; s.rolling = false; s.result = null;
-    s.oppShownSig = ""; s.oppAnimating = false; s.chatSig = ""; s.chatCount = 0;
+    s.myDice = [null, null, null, null, null]; s.myRolling = [false, false, false, false, false]; s.myRolled = false; s.rolling = false; s.result = null;
+    s.oppShownSig = ""; s.oppAnimating = false; s.oppDiceShown = [null, null, null, null, null]; s.chatSig = ""; s.chatCount = 0;
+    s.saveChain = Promise.resolve();
     const lm = document.getElementById("pvpLobbyModal"); if (lm) lm.classList.remove("open");
     const rm = document.getElementById("pvpRoomModal"); if (rm) { rm.classList.add("open"); rm.scrollTop = 0; }
     try { stopPvpModalRefreshIfIdle(); } catch (e) {} // v455: 로비 닫힘 → 3초 갱신 정지
     pvpBuildRoomDice();
+    pvpRenderMyDice(s);
+    pvpRenderAction(s, s.room || { stake: s.stake, p1: {}, p2: {} });
+    try { publishMinigameLive(); } catch (e) {} // v457: ⚔️ 1:1 대전중 표시
     // 매칭 완료 — 내 대기열 원소 삭제
     try { pvpFb("DELETE", `/pvp_queue/fivedice/${s.stake}/${s.myId}`).catch(() => {}); } catch (e) {}
     try { refreshPvpQueue(true); } catch (e) {} // v453: · 대전대기 Z 즉시 갱신 (v455: 공유 캐시)
@@ -20819,7 +21019,8 @@
       if (pvp !== s || s.phase !== "room") return;
     }
     if (s.room) pvpHandleRoom(s, s.room);
-    if (!s.pollTimer) s.pollTimer = setInterval(() => { pvpPoll(s); }, PVP_POLL_MS);
+    if (s.pollTimer) { clearInterval(s.pollTimer); s.pollTimer = 0; }
+    s.pollTimer = setInterval(() => { pvpPoll(s); }, PVP_ROOM_POLL_MS); // v457: 대전방은 800ms 고속 폴링 (상대 주사위 실시간 공개)
     if (!s.beatTimer) s.beatTimer = setInterval(() => { pvpHeartbeat(s); }, 2500);
     pvpStartTick(s);
     pvpRenderRoom(s, s.room || { stake: s.stake, p1: {}, p2: {} });
@@ -20856,12 +21057,16 @@
     if (!s.mySlot) return;
     // 에스크로: status === "playing" 방에 처음 들어오면 판돈 즉시 차감 (방당 1회 · _pvpEscrowRoomId 가드)
     if (room.status === "playing" && _pvpEscrowRoomId !== s.roomId) pvpEscrow(s, room);
-    // 새로고침/재진입으로 내가 굴린 값이 방에 이미 있으면 동기화
+    // 새로고침/재진입으로 내가 굴린 값이 방에 이미 있으면 동기화 (v457: 부분 굴림도 슬롯별로 병합)
     const mine = room[s.mySlot] || {};
-    if (!s.myRolled && !s.rolling && mine.product != null && Array.isArray(mine.dice) && mine.dice.length === 5) {
-      s.myDice = mine.dice.map(v => Math.max(1, Math.min(6, Math.floor(Number(v) || 1))));
-      s.myRolled = true;
+    const md = pvpNormDice(mine.dice);
+    if (md.some(v => v != null)) {
+      if (!s.myDice) s.myDice = [null, null, null, null, null];
+      for (let i = 0; i < 5; i++) {
+        if (!s.myRolling[i] && md[i] != null) s.myDice[i] = md[i];
+      }
     }
+    s.myRolled = !!(s.myDice && s.myDice.every(v => v != null));
     if (_pvpSettledRoomId !== s.roomId) pvpTryResolve(s, room);
     pvpRenderRoom(s, room);
   }
@@ -20905,40 +21110,66 @@
       else if (casinoSfx && casinoSfx.win) casinoSfx.win();
     } catch (e) {}
     pvpRenderLobby();
+    try { publishMinigameLive(); } catch (e) {} // v457: 대전 결과 상태로 presence 갱신
   }
+
+  // v457: 방에 저장된 주사위(배열/객체 · 슬롯별 PATCH로 일부만 있어도 OK) → 길이 5 배열 (미굴림은 null)
+  function pvpNormDice(raw) {
+    const out = [null, null, null, null, null];
+    if (!raw || typeof raw !== "object") return out;
+    for (let i = 0; i < 5; i++) {
+      const v = raw[i];
+      if (v != null && v !== "") {
+        const n = Math.floor(Number(v));
+        if (Number.isFinite(n) && n >= 1) out[i] = Math.max(1, Math.min(6, n));
+      }
+    }
+    return out;
+  }
+  // v457: 슬롯 상태 — 굴린 주사위들의 곱(부분 곱) · 굴린 개수 · 5개 완료 여부 (양쪽 클라이언트 동일 계산)
+  function pvpSlotInfo(o) {
+    o = o || {};
+    const dice = pvpNormDice(o.dice);
+    const rolled = dice.filter(v => v != null);
+    const rolledCount = rolled.length;
+    const product = rolledCount > 0 ? rolled.reduce((a, b) => a * b, 1) : null;
+    return { dice, rolledCount, product, done: rolledCount >= 5 };
+  }
+  function pvpFinalProduct(info) { return info && info.rolledCount > 0 ? info.product : 0; }
 
   function pvpTryResolve(s, room) {
     if (!s || pvp !== s || s.phase !== "room") return;
     const mySlot = s.mySlot; if (!mySlot) return;
-    const p1 = room.p1 || {}, p2 = room.p2 || {};
     const oppSlot = mySlot === "p1" ? "p2" : "p1";
-    // 1) 방에 winner 가 이미 기록됨 (기권 · 시간초과 · 양쪽 굴림 후 상대가 기록)
+    // 1) 방에 winner 가 이미 기록됨 (기권 · 시간초과 · 상대가 기록)
     if (room.winner === "p1" || room.winner === "p2" || room.winner === "draw") {
       pvpSettle(s, room.winner === "draw" ? "draw" : (room.winner === mySlot ? "win" : "lose"));
       return;
     }
-    // 2) 양쪽 다 굴림 → 곱 비교 (같으면 무승부)
-    const pa = p1.product, pb = p2.product;
-    if (pa != null && pb != null) {
-      const w = pa > pb ? "p1" : (pb > pa ? "p2" : "draw");
+    const me = pvpSlotInfo(room[mySlot]);
+    const opp = pvpSlotInfo(room[oppSlot]);
+    // 2) 양쪽 다 5개 완료 → 곱 비교 (같으면 무승부)
+    if (me.done && opp.done) {
+      const w = me.product > opp.product ? mySlot : (opp.product > me.product ? oppSlot : "draw");
       pvpSettle(s, w === "draw" ? "draw" : (w === mySlot ? "win" : "lose"));
       pvpWriteFinished(s, room, w);
       return;
     }
-    // 3) 30초 마감 / 상대 20초 무응답 → 기권·시간초과 판정 (결정적이라 양쪽 계산이 일치)
+    // 3) 30초 마감 / 상대 20초 무응답 → 결정적 판정 (양쪽 모두 같은 방 상태로 계산해 항상 일치)
     const now = Date.now();
     const deadline = Number(room.deadline) || ((Number(room.createdAt) || 0) + PVP_ROOM_MS);
-    const myRolled = room[mySlot] ? room[mySlot].product != null : false;
-    const opp = room[oppSlot] || {};
-    const oppRolled = opp.product != null;
-    const oppBeat = Number(opp.lastBeat) || Number(room.createdAt) || 0;
+    const oppBeat = Number(room[oppSlot] && room[oppSlot].lastBeat) || Number(room.createdAt) || 0;
     const oppSilent = (now - oppBeat) > PVP_PEER_TIMEOUT_MS;
     const expired = now >= deadline;
-    if (!expired && !(oppSilent && myRolled && !oppRolled)) return;
+    if (!expired && !(oppSilent && me.done && !opp.done)) return;
     let w;
-    if (myRolled && !oppRolled) w = mySlot;
-    else if (!myRolled && oppRolled) w = oppSlot;
-    else w = "draw";
+    if (expired) {
+      // 마감 시: 굴린 게 있으면 부분 곱, 없으면 0 — 둘 다 안 굴렸으면 무승부 전액 환불
+      const a = pvpFinalProduct(me), b = pvpFinalProduct(opp);
+      w = a > b ? mySlot : (b > a ? oppSlot : "draw");
+    } else {
+      w = mySlot; // 상대가 20초째 응답 없음 + 나는 5개 완료
+    }
     pvpSettle(s, w === "draw" ? "draw" : (w === mySlot ? "win" : "lose"));
     pvpWriteFinished(s, room, w);
   }
@@ -20949,100 +21180,142 @@
   }
 
   // ---------- 주사위 렌더링 (황금 픽셀 주사위 3+2 · assets/ws/dice) ----------
-  function pvpDiceRowsHtml() {
-    const d = () => `<div class="pvp-die idle"><span class="pvp-die-wrap"><img class="pvp-die-img" src="${diceFaceUrl(1)}" alt="" draggable="false" /><span class="pvp-die-q" aria-hidden="true">?</span><span class="pvp-die-flash" aria-hidden="true"></span></span><span class="pvp-die-num">?</span></div>`;
+  // v457: 내 주사위 5개는 각각 탭 가능 (data-idx 0..4) · 상대 주사위는 상대가 굴릴 때마다 슬롯별 실시간 공개
+  function pvpDiceRowsHtml(mine) {
+    let idx = 0;
+    const d = () => {
+      const i = idx++;
+      const aria = mine ? ` role="button" tabindex="0" aria-label="${escHtml(T(`주사위 ${i + 1} 굴리기`, `Roll die ${i + 1}`))}"` : "";
+      return `<div class="pvp-die idle" data-idx="${i}"${aria}><span class="pvp-die-wrap"><img class="pvp-die-img" src="${diceFaceUrl(1)}" alt="" draggable="false" /><span class="pvp-die-q" aria-hidden="true">?</span><span class="pvp-die-flash" aria-hidden="true"></span></span><span class="pvp-die-num">?</span></div>`;
+    };
     const x = `<span class="pvp-x" aria-hidden="true">×</span>`;
     return `<div class="pvp-drow">${d()}${x}${d()}${x}${d()}</div><div class="pvp-drow">${d()}${x}${d()}</div>`;
   }
   function pvpBuildRoomDice() {
-    const my = document.getElementById("pvpMyDice"); if (my) my.innerHTML = pvpDiceRowsHtml();
-    const opp = document.getElementById("pvpOppDice"); if (opp) opp.innerHTML = pvpDiceRowsHtml();
+    const my = document.getElementById("pvpMyDice"); if (my) my.innerHTML = pvpDiceRowsHtml(true);
+    const opp = document.getElementById("pvpOppDice"); if (opp) opp.innerHTML = pvpDiceRowsHtml(false);
   }
   function pvpSetDiceIdle(box) {
     if (!box) return;
     box.querySelectorAll(".pvp-die").forEach((el, i) => {
-      el.classList.remove("rolling", "landed"); el.classList.add("idle");
+      el.classList.remove("rolling", "landed", "ready", "reveal-pop"); el.classList.add("idle"); el.dataset.pstate = "idle";
       const img = el.querySelector(".pvp-die-img"); if (img) img.src = diceFaceUrl((i % 6) + 1);
       const q = el.querySelector(".pvp-die-q"); if (q) q.style.display = "";
       const num = el.querySelector(".pvp-die-num"); if (num) num.textContent = "?";
     });
   }
-  function pvpAnimateDice(container, dice, baseMs, staggerMs) {
+  // v457: 슬롯 1개 스핀 애니메이션 (~0.55초) → 착지
+  function pvpAnimateSingleDie(container, i, val, ms) {
     return new Promise((resolve) => {
-      const els = Array.from(container.querySelectorAll(".pvp-die"));
-      let left = els.length;
-      if (!left) { resolve(); return; }
-      els.forEach((el, i) => {
-        const img = el.querySelector(".pvp-die-img");
-        const num = el.querySelector(".pvp-die-num");
-        const q = el.querySelector(".pvp-die-q");
-        el.classList.remove("idle", "landed"); el.classList.add("rolling");
-        if (q) q.style.display = "none";
-        if (num) num.textContent = "";
-        let tick = i * 2;
-        const spin = setInterval(() => {
-          if (img) img.src = diceRollUrl((tick % 6) + 1);
-          if (tick % 2 === 0) { try { casinoSfx.spinStep(tick >> 1); } catch (e) {} }
-          tick++;
-        }, 62);
-        setTimeout(() => {
-          clearInterval(spin);
-          el.classList.remove("rolling");
-          el.classList.add("landed");
-          if (img) img.src = diceFaceUrl(dice[i]);
-          if (num) num.textContent = String(dice[i]);
-          try { casinoSfx.stop(i); } catch (e) {}
-          left--;
-          if (left === 0) resolve();
-        }, baseMs + i * staggerMs);
-      });
+      const el = container ? container.querySelectorAll(".pvp-die")[i] : null;
+      if (!el) { resolve(); return; }
+      const img = el.querySelector(".pvp-die-img");
+      const num = el.querySelector(".pvp-die-num");
+      const q = el.querySelector(".pvp-die-q");
+      el.classList.remove("idle", "landed", "ready", "reveal-pop");
+      el.classList.add("rolling");
+      el.dataset.pstate = "rolling";
+      if (q) q.style.display = "none";
+      if (num) num.textContent = "";
+      let tick = i * 2;
+      const spin = setInterval(() => {
+        if (img) img.src = diceRollUrl((tick % 6) + 1);
+        if (tick % 2 === 0) { try { casinoSfx.spinStep(tick >> 1); } catch (e) {} }
+        tick++;
+      }, 62);
+      setTimeout(() => {
+        clearInterval(spin);
+        el.classList.remove("rolling");
+        el.classList.add("landed");
+        el.dataset.pstate = "landed";
+        if (img) img.src = diceFaceUrl(val);
+        if (num) num.textContent = String(val);
+        try { casinoSfx.stop(i); } catch (e) {}
+        resolve();
+      }, Math.max(0, Number(ms) || PVP_DIE_ROLL_MS));
     });
   }
 
   function pvpRenderMyDice(s) {
     const box = document.getElementById("pvpMyDice");
-    if (!box || s.rolling) return;
-    const d = s.myDice;
-    if (!d || d.length !== 5) { pvpSetDiceIdle(box); return; }
+    if (!box) return;
+    if (!box.querySelector(".pvp-die")) box.innerHTML = pvpDiceRowsHtml(true);
+    if (!s.myDice) s.myDice = [null, null, null, null, null];
+    if (!s.myRolling) s.myRolling = [false, false, false, false, false];
+    const frozen = !!(s.result || (s.room && s.room.status === "finished"));
     box.querySelectorAll(".pvp-die").forEach((el, i) => {
-      el.classList.remove("idle", "rolling"); el.classList.add("landed");
-      const img = el.querySelector(".pvp-die-img"); if (img) img.src = diceFaceUrl(d[i]);
-      const q = el.querySelector(".pvp-die-q"); if (q) q.style.display = "none";
-      const num = el.querySelector(".pvp-die-num"); if (num) num.textContent = String(d[i]);
+      if (s.myRolling[i]) return; // 스핀 중 — 애니메이션 유지
+      const v = s.myDice[i];
+      const want = v != null ? "landed" : (frozen ? "idle" : "ready");
+      if (el.dataset.pstate === want) return;
+      el.classList.remove("idle", "ready", "landed", "rolling", "reveal-pop");
+      el.classList.add(want);
+      el.dataset.pstate = want;
+      const img = el.querySelector(".pvp-die-img");
+      const q = el.querySelector(".pvp-die-q");
+      const num = el.querySelector(".pvp-die-num");
+      if (v != null) {
+        if (img) img.src = diceFaceUrl(v);
+        if (q) q.style.display = "none";
+        if (num) num.textContent = String(v);
+      } else {
+        if (img) img.src = diceFaceUrl((i % 6) + 1);
+        if (q) q.style.display = "";
+        if (num) num.textContent = "?";
+      }
     });
   }
+  // v457: 상대 주사위 — 상대가 하나 굴릴 때마다 그 슬롯만 ? → 실제 눈으로 팝 공개
   function pvpRenderOpp(s, opp) {
     const box = document.getElementById("pvpOppDice");
     if (!box) return;
-    const dice = (opp && opp.product != null && Array.isArray(opp.dice) && opp.dice.length === 5)
-      ? opp.dice.map(v => Math.max(1, Math.min(6, Math.floor(Number(v) || 1)))) : null;
-    if (s.oppAnimating) return;
-    if (dice) {
-      const sig = dice.join(",");
-      if (s.oppShownSig !== sig) {
-        s.oppShownSig = sig;
-        s.oppAnimating = true;
-        pvpAnimateDice(box, dice, 480, 90).then(() => { s.oppAnimating = false; });
+    if (!box.querySelector(".pvp-die")) box.innerHTML = pvpDiceRowsHtml(false);
+    const dice = pvpNormDice(opp && opp.dice);
+    const prev = s.oppDiceShown || [null, null, null, null, null];
+    box.querySelectorAll(".pvp-die").forEach((el, i) => {
+      const v = dice[i];
+      const want = v != null ? "landed" : "idle";
+      if (el.dataset.pstate === want) return;
+      const freshReveal = v != null && prev[i] == null;
+      el.classList.remove("idle", "ready", "landed", "rolling", "reveal-pop");
+      el.classList.add(want);
+      el.dataset.pstate = want;
+      const img = el.querySelector(".pvp-die-img");
+      const q = el.querySelector(".pvp-die-q");
+      const num = el.querySelector(".pvp-die-num");
+      if (v != null) {
+        if (img) img.src = diceFaceUrl(v);
+        if (q) q.style.display = "none";
+        if (num) num.textContent = String(v);
+        if (freshReveal) {
+          void el.offsetWidth;
+          el.classList.add("reveal-pop");
+          setTimeout(() => { try { el.classList.remove("reveal-pop"); } catch (e) {} }, 440);
+        }
+      } else {
+        if (img) img.src = diceFaceUrl((i % 6) + 1);
+        if (q) q.style.display = "";
+        if (num) num.textContent = "?";
       }
-    } else if (s.oppShownSig !== "") {
-      s.oppShownSig = "";
-      pvpSetDiceIdle(box);
-    } else if (!box.querySelector(".pvp-die")) {
-      box.innerHTML = pvpDiceRowsHtml();
-      pvpSetDiceIdle(box);
-    }
+    });
+    s.oppDiceShown = dice.slice();
+    s.oppShownSig = dice.map(v => v == null ? "" : v).join(",");
   }
+  // v457: 실시간 부분 곱 (예: 3 × ? × ? × 6 × ? = 18 · 2/5)
   function pvpRenderProd(id, dice, placeholder) {
     const el = document.getElementById(id);
     if (!el) return;
-    if (dice && dice.length === 5) {
-      const prod = dice.reduce((a, b) => a * b, 1);
-      el.textContent = `${dice.join(" × ")} = ${prod.toLocaleString()}`;
-      el.classList.add("show");
-    } else {
+    const arr = Array.isArray(dice) ? dice.slice(0, 5) : [null, null, null, null, null];
+    while (arr.length < 5) arr.push(null);
+    const rolled = arr.filter(v => v != null);
+    if (!rolled.length) {
       el.textContent = placeholder;
       el.classList.remove("show");
+      return;
     }
+    const prod = rolled.reduce((a, b) => a * b, 1);
+    el.textContent = `${arr.map(v => v == null ? "?" : String(v)).join(" × ")} = ${prod.toLocaleString()} · ${rolled.length}/5`;
+    el.classList.add("show");
   }
 
   function pvpRenderRoom(s, room) {
@@ -21058,10 +21331,9 @@
     const myNickEl = document.getElementById("pvpMyNick"); if (myNickEl) myNickEl.textContent = me.nick || s.myNick || "-";
     const oppNickEl = document.getElementById("pvpOppNick"); if (oppNickEl) oppNickEl.textContent = opp.nick || "???";
     pvpRenderMyDice(s);
-    pvpRenderProd("pvpMyProd", (s.myRolled && s.myDice && s.myDice.length === 5) ? s.myDice : null, "? × ? × ? × ? × ? = ???");
+    pvpRenderProd("pvpMyProd", s.myDice || [null, null, null, null, null], "? × ? × ? × ? × ? = ???");
     pvpRenderOpp(s, opp);
-    const oppDice = (opp && opp.product != null && Array.isArray(opp.dice) && opp.dice.length === 5) ? opp.dice : null;
-    pvpRenderProd("pvpOppProd", oppDice, "???");
+    pvpRenderProd("pvpOppProd", pvpNormDice(opp.dice), "???");
     pvpRenderAction(s, room);
     pvpRenderChat(s, room);
     pvpTick(s);
@@ -21070,12 +21342,14 @@
   function pvpRenderAction(s, room) {
     const rollBtn = document.getElementById("pvpRollBtn");
     const waitTxt = document.getElementById("pvpWaitTxt");
+    const hint = document.getElementById("pvpTapHint");
     const resultEl = document.getElementById("pvpResultBanner");
     const btns = document.getElementById("pvpResultBtns");
     const res = s.result;
     if (res) {
       if (rollBtn) { rollBtn.style.display = "none"; rollBtn.disabled = true; }
       if (waitTxt) waitTxt.textContent = "";
+      if (hint) hint.style.display = "none";
       if (btns) btns.classList.add("show");
       if (resultEl) {
         const cls = res.outcome === "win" ? "win" : res.outcome === "lose" ? "lose" : "draw";
@@ -21096,19 +21370,28 @@
     }
     if (btns) btns.classList.remove("show");
     if (resultEl) { resultEl.className = "pvp-result"; resultEl.innerHTML = ""; }
+    const mySlot = s.mySlot || "p1";
+    const oppSlot = mySlot === "p1" ? "p2" : "p1";
+    const opp = (room && room[oppSlot]) || {};
+    const oppCnt = pvpNormDice(opp.dice).filter(v => v != null).length;
+    const myCnt = (s.myDice || []).filter(v => v != null).length;
+    const myDone = myCnt >= 5;
+    const oppDone = oppCnt >= 5;
+    if (hint) {
+      hint.style.display = myDone ? "none" : "";
+      hint.textContent = T("주사위를 하나씩 눌러 굴리세요", "Tap each die to roll");
+    }
     if (waitTxt) {
-      const mySlot = s.mySlot || "p1";
-      const oppSlot = mySlot === "p1" ? "p2" : "p1";
-      const opp = (room && room[oppSlot]) || {};
-      if (!s.rolling && !s.myRolled && opp.product != null) waitTxt.textContent = T("상대가 먼저 굴렸어요!", "Opponent already rolled!");
-      else if (!s.rolling && s.myRolled && opp.product == null) waitTxt.textContent = T("상대 차례 기다리는 중", "Waiting for opponent…");
+      if (s.rolling) waitTxt.textContent = "";
+      else if (myDone && !oppDone) waitTxt.textContent = T("상대 차례 기다리는 중", "Waiting for opponent…");
+      else if (!myDone && oppDone) waitTxt.textContent = T("상대가 먼저 끝냈어요!", "Opponent already finished!");
       else waitTxt.textContent = "";
     }
     if (rollBtn) {
       rollBtn.style.display = "";
       if (s.rolling) { rollBtn.disabled = true; rollBtn.textContent = T("굴리는 중...", "Rolling..."); }
-      else if (s.myRolled) { rollBtn.disabled = true; rollBtn.textContent = T("상대를 기다리는 중...", "Waiting for opponent..."); }
-      else { rollBtn.disabled = false; rollBtn.textContent = T("굴리기!", "Roll!"); }
+      else if (myDone) { rollBtn.disabled = true; rollBtn.textContent = T("상대를 기다리는 중...", "Waiting for opponent..."); }
+      else { rollBtn.disabled = false; rollBtn.textContent = T("남은 주사위 한번에 굴리기", "Roll Remaining"); }
     }
   }
 
@@ -21167,48 +21450,116 @@
     return true;
   }
 
-  // ---------- 굴리기! (5개 주사위 3D 롤 스프라이트 → 스태거 착지 → 방에 기록) ----------
-  async function pvpOnRoll() {
-    const s = pvp;
-    if (!s || s.phase !== "room" || !s.roomId || !s.mySlot) return false;
-    if (s.rolling || s.myRolled || s.result) return false;
-    if (s.room && s.room.status === "finished") return false;
-    // 최종 눈 5개 — (검증용) window.__wsPvpForceDice 가 있으면 그 값 사용
-    let dice = null;
+  // ---------- v457: 하나씩 자유 탭 굴리기 + 남은 주사위 한번에 굴리기 (슬롯별 즉시 공개) ----------
+  function pvpPickDieValue(i) {
     try {
-      if (Array.isArray(window.__wsPvpForceDice) && window.__wsPvpForceDice.length === 5) {
-        dice = window.__wsPvpForceDice.slice(0, 5).map(v => Math.max(1, Math.min(6, Math.floor(Number(v) || 1))));
+      const f = window.__wsPvpForceDice;
+      if (Array.isArray(f) && f.length === 5 && f[i] != null) {
+        return Math.max(1, Math.min(6, Math.floor(Number(f[i]) || 1)));
       }
-    } catch (e) { dice = null; }
-    if (!dice) { dice = []; for (let i = 0; i < 5; i++) dice.push(Math.floor(Math.random() * 6) + 1); }
-    const product = dice.reduce((a, b) => a * b, 1);
-    s.rolling = true;
-    s.myDice = dice;
-    pvpRenderAction(s, s.room || {});
-    const box = document.getElementById("pvpMyDice");
-    try { if (box) await pvpAnimateDice(box, dice, 780, 130); } catch (e) {}
-    if (pvp !== s) return false;
-    s.rolling = false;
-    try {
-      const payload = { dice, product, rolledAt: Date.now() };
-      await pvpFb("PATCH", `/pvp_rooms/${s.roomId}/${s.mySlot}`, payload);
-      if (pvp !== s) return false;
-      s.myRolled = true;
-      if (s.room) s.room[s.mySlot] = Object.assign({}, s.room[s.mySlot] || {}, payload);
-      pvpPollRoom(s);
-    } catch (e) {
-      if (pvp === s) {
-        s.rolling = false; s.myDice = null; s.myRolled = false;
+    } catch (e) {}
+    return Math.floor(Math.random() * 6) + 1;
+  }
+
+  // v457: 슬롯 PATCH 직렬화 — dice/{i} 단일 슬롯 + 부분 product · rolledCount · lastBeat (+ 완료 시 rolledAt)
+  function pvpQueueSave(s, idxs) {
+    const run = async () => {
+      if (pvp !== s || s.phase !== "room") return false;
+      const diceArr = s.myDice || [null, null, null, null, null];
+      const rolled = diceArr.filter(v => v != null);
+      const cnt = rolled.length;
+      const prod = cnt > 0 ? rolled.reduce((a, b) => a * b, 1) : 0;
+      const payload = { product: prod, rolledCount: cnt, lastBeat: Date.now() };
+      if (cnt >= 5) payload.rolledAt = Date.now();
+      try {
+        for (const i of idxs) {
+          if (diceArr[i] != null) await pvpFb("PATCH", `/pvp_rooms/${s.roomId}/${s.mySlot}/dice/${i}`, diceArr[i]);
+        }
+        await pvpFb("PATCH", `/pvp_rooms/${s.roomId}/${s.mySlot}`, payload);
+      } catch (e) {
+        idxs.forEach(i => { s.myDice[i] = null; });
+        s.myRolled = !!(s.myDice && s.myDice.every(v => v != null));
+        s.rolling = (s.myRolling || []).some(Boolean);
         showToast(T("네트워크 오류로 굴리기를 저장하지 못했어요. 다시 시도해 주세요.", "Network error — couldn't save your roll. Try again."));
         pvpRenderMyDice(s);
-        pvpRenderProd("pvpMyProd", null, "? × ? × ? × ? × ? = ???");
+        pvpRenderProd("pvpMyProd", s.myDice, "? × ? × ? × ? × ? = ???");
         pvpRenderAction(s, s.room || {});
+        return false;
       }
-      return false;
-    }
-    pvpRenderRoom(s, s.room || {});
-    return true;
+      if (s.room) {
+        const cur = Object.assign({}, s.room[s.mySlot] || {});
+        cur.dice = s.myDice.slice();
+        cur.product = payload.product;
+        cur.rolledCount = payload.rolledCount;
+        cur.lastBeat = payload.lastBeat;
+        if (payload.rolledAt) cur.rolledAt = payload.rolledAt;
+        s.room[s.mySlot] = cur;
+      }
+      s.myRolled = !!(s.myDice && s.myDice.every(v => v != null));
+      pvpRenderMyDice(s);
+      pvpRenderProd("pvpMyProd", s.myDice, "? × ? × ? × ? × ? = ???");
+      pvpRenderAction(s, s.room || {});
+      try { publishMinigameLive(); } catch (e) {} // v457: 대전중 presence 갱신
+      pvpPollRoom(s);
+      return true;
+    };
+    s.saveChain = (s.saveChain || Promise.resolve()).then(run, run);
+    return s.saveChain;
   }
+
+  // v457: 내 주사위 i 하나 탭 → 슬롯 잠금 → 스핀(~0.55s) → 공정한 1..6 → 슬롯 PATCH → 내 식 즉시 갱신
+  async function pvpRollDie(i) {
+    const s = pvp;
+    if (!s || s.phase !== "room" || !s.roomId || !s.mySlot || s.result) return false;
+    if (s.room && s.room.status === "finished") return false;
+    i = Number(i);
+    if (!Number.isInteger(i) || i < 0 || i > 4) return false;
+    if (!s.myDice) s.myDice = [null, null, null, null, null];
+    if (!s.myRolling) s.myRolling = [false, false, false, false, false];
+    if (s.myDice[i] != null || s.myRolling[i]) return false; // 중복 탭 방지
+    const val = pvpPickDieValue(i);
+    s.myRolling[i] = true;
+    s.rolling = true;
+    pvpRenderMyDice(s);
+    pvpRenderAction(s, s.room || {});
+    const box = document.getElementById("pvpMyDice");
+    try { await pvpAnimateSingleDie(box, i, val, PVP_DIE_ROLL_MS); } catch (e) {}
+    if (pvp !== s) return false;
+    s.myDice[i] = val;
+    s.myRolling[i] = false;
+    s.rolling = s.myRolling.some(Boolean);
+    return await pvpQueueSave(s, [i]);
+  }
+
+  // v457: 남은 주사위 한번에 굴리기 — 미굴림 슬롯 모두 동시 스핀(0/60/120/180ms) → 슬롯별 PATCH
+  async function pvpRollRemaining() {
+    const s = pvp;
+    if (!s || s.phase !== "room" || !s.roomId || !s.mySlot || s.result) return false;
+    if (s.room && s.room.status === "finished") return false;
+    if (!s.myDice) s.myDice = [null, null, null, null, null];
+    if (!s.myRolling) s.myRolling = [false, false, false, false, false];
+    const idxs = [];
+    for (let i = 0; i < 5; i++) if (s.myDice[i] == null && !s.myRolling[i]) idxs.push(i);
+    if (!idxs.length) return false;
+    const vals = {};
+    idxs.forEach(i => { vals[i] = pvpPickDieValue(i); s.myRolling[i] = true; });
+    s.rolling = true;
+    pvpRenderMyDice(s);
+    pvpRenderAction(s, s.room || {});
+    const box = document.getElementById("pvpMyDice");
+    try {
+      await Promise.all(idxs.map((i, k) => new Promise((res) => {
+        setTimeout(() => { pvpAnimateSingleDie(box, i, vals[i], PVP_DIE_ROLL_MS).then(res); }, k * 60);
+      })));
+    } catch (e) {}
+    if (pvp !== s) return false;
+    idxs.forEach(i => { s.myDice[i] = vals[i]; s.myRolling[i] = false; });
+    s.rolling = s.myRolling.some(Boolean);
+    return await pvpQueueSave(s, idxs);
+  }
+
+  // v453 호환 별칭 (외부 검증 훅 · 기존 굴리기 버튼 핸들러)
+  async function pvpOnRoll() { return await pvpRollRemaining(); }
 
   // ---------- 나가기 · 다시 매칭 ----------
   function pvpCloseRoom() {
@@ -21216,6 +21567,7 @@
     pvpStopTick();
     const rm = document.getElementById("pvpRoomModal");
     if (rm) rm.classList.remove("open");
+    try { clearLivePresence(["pvp"]); } catch (e) {} // v457: 대전방 나가기 → 실시간 대전중 정리
   }
   async function pvpLeaveRoom(force) {
     const s = pvp;
@@ -21267,7 +21619,8 @@
     });
     _setTxt("pvpRoomTitle", T("🎲 5주사위 대전", "🎲 5-Dice Battle"));
     _setTxt("pvpLeaveBtn", T("나가기", "Leave"));
-    _setTxt("pvpRollBtn", T("굴리기!", "Roll!"));
+    _setTxt("pvpRollBtn", T("남은 주사위 한번에 굴리기", "Roll Remaining"));
+    _setTxt("pvpTapHint", T("주사위를 하나씩 눌러 굴리세요", "Tap each die to roll"));
     _setTxt("pvpAgainBtn", T("다시 매칭", "Play Again"));
     _setTxt("pvpExitBtn", T("나가기", "Leave"));
     _setTxt("pvpOppTag", T("상대", "Opponent"));
@@ -21457,7 +21810,24 @@
     document.getElementById("pvpLeaveBtn")?.addEventListener("click", () => { pvpLeaveRoom(false); });
     document.getElementById("pvpAgainBtn")?.addEventListener("click", () => { pvpAgain(); });
     document.getElementById("pvpExitBtn")?.addEventListener("click", () => { pvpExitToLobby(); });
-    document.getElementById("pvpRollBtn")?.addEventListener("click", () => { pvpOnRoll(); });
+    document.getElementById("pvpRollBtn")?.addEventListener("click", () => { pvpRollRemaining(); });
+    // v457: 내 주사위 하나씩 자유 탭 → 그 슬롯만 즉시 굴리기 (중복 탭은 pvpRollDie 내부 잠금)
+    document.getElementById("pvpMyDice")?.addEventListener("click", (e) => {
+      const t = e && e.target;
+      const el = t && t.closest ? t.closest(".pvp-die") : null;
+      if (!el) return;
+      const i = Number(el.getAttribute("data-idx"));
+      if (Number.isInteger(i) && i >= 0 && i < 5) pvpRollDie(i);
+    });
+    document.getElementById("pvpMyDice")?.addEventListener("keydown", (e) => {
+      if (!e || (e.key !== "Enter" && e.key !== " ")) return;
+      const t = e.target;
+      const el = t && t.closest ? t.closest(".pvp-die") : null;
+      if (!el) return;
+      if (e.preventDefault) e.preventDefault();
+      const i = Number(el.getAttribute("data-idx"));
+      if (Number.isInteger(i) && i >= 0 && i < 5) pvpRollDie(i);
+    });
     document.getElementById("pvpChatSendBtn")?.addEventListener("click", () => { pvpSendChat(); });
     document.getElementById("pvpChatInput")?.addEventListener("keydown", (e) => {
       if (e && e.key === "Enter") { if (e.preventDefault) e.preventDefault(); pvpSendChat(); }
@@ -21491,17 +21861,18 @@
 
   // v453: 검증 훅 (게임플레이 영향 없음)
   window.__ws453 = {
-    openPvpLobby, closePvpLobby, pvpOnStake, pvpCancelSearch, pvpOnRoll, pvpLeaveRoom, pvpSendChat, pvpAgain, pvpExitToLobby,
-    PVP_STAKES, PVP_FEE_RATE, PVP_ROOM_MS, PVP_QUEUE_STALE_MS, PVP_PEER_TIMEOUT_MS, PVP_QUEUE_HB_MS, pvpPayout, pvpStakeLabel, applyPvpLang,
+    openPvpLobby, closePvpLobby, pvpOnStake, pvpCancelSearch, pvpOnRoll, pvpRollDie, pvpRollRemaining, pvpLeaveRoom, pvpSendChat, pvpAgain, pvpExitToLobby,
+    PVP_STAKES, PVP_FEE_RATE, PVP_ROOM_MS, PVP_QUEUE_STALE_MS, PVP_PEER_TIMEOUT_MS, PVP_QUEUE_HB_MS, PVP_ROOM_POLL_MS, PVP_DIE_ROLL_MS, pvpPayout, pvpStakeLabel, applyPvpLang,
+    pvpNormDice, pvpSlotInfo, pvpFinalProduct,
     countPvpWait, syncPvpWaitCount, pvpWaitChipHtml, bindPvpQueueStatBtn, getPvpWaitCount: () => Math.max(0, Math.floor(Number(window._pvpWaitCount) || 0)),
     getState: () => {
       const isOpen = (id) => { const el = document.getElementById(id); return !!(el && el.classList && el.classList.contains("open")); };
       const lpb = document.getElementById("livePlayersBox");
       const base = { appVer: APP_VER, gold: meta.gold, escrowRoomId: _pvpEscrowRoomId, settledRoomId: _pvpSettledRoomId, lobbyOpen: isOpen("pvpLobbyModal"), roomOpen: isOpen("pvpRoomModal"), pvpWaitCount: Math.max(0, Math.floor(Number(window._pvpWaitCount) || 0)), livePlayersText: lpb ? lpb.innerText.replace(/\s+/g, " ").trim() : "" };
-      if (!pvp) return Object.assign(base, { phase: "none", stake: 0, myId: "", myNick: "", roomId: "", mySlot: "", rolling: false, myDice: null, myRolled: false, result: null, room: null });
+      if (!pvp) return Object.assign(base, { phase: "none", stake: 0, myId: "", myNick: "", roomId: "", mySlot: "", rolling: false, myDice: null, myRolling: null, myRolled: false, result: null, room: null });
       return Object.assign(base, {
         phase: pvp.phase, stake: pvp.stake, myId: pvp.myId, myNick: pvp.myNick, roomId: pvp.roomId, mySlot: pvp.mySlot,
-        rolling: pvp.rolling, myDice: pvp.myDice ? pvp.myDice.slice() : null, myRolled: pvp.myRolled,
+        rolling: pvp.rolling, myDice: pvp.myDice ? pvp.myDice.slice() : null, myRolling: pvp.myRolling ? pvp.myRolling.slice() : null, myRolled: pvp.myRolled,
         result: pvp.result ? Object.assign({}, pvp.result) : null,
         room: pvp.room ? JSON.parse(JSON.stringify(pvp.room)) : null,
       });
@@ -21600,7 +21971,7 @@
   window.__ws445 = {
     openDiceSelectModal, closeDiceSelectModal, closeDiceRollModal, closeDiceNoticeModal,
     openDiceRoll: (c) => { if (diceSession) diceSession = null; return diceStartSession(c || 3); },
-    maybeAutoShowDice, diceRollNext, updateDiceFreeBadge, updateDiceSelectUI,
+    maybeAutoShowDice, diceRollNext, diceRollAll, updateDiceFreeBadge, updateDiceSelectUI,
     DICE_MODES, DICE_CAT_COST, diceStartCatSession, onDiceCatGo, onDiceReroll, onDiceBuyCat, diceCatHeld, // v456: 고양이 주사위 티켓 검증 훅
     getState: () => {
       const btn = document.getElementById("openDiceBtn");
@@ -21673,6 +22044,9 @@
         closeBtnTxt: (document.getElementById("diceCloseBtn") || {}).textContent || "",
         mainShown: (() => { const m = document.getElementById("diceMainBtn"); return !!(m && m.style.display !== "none"); })(),
         mainTxt: (document.getElementById("diceMainBtn") || {}).textContent || "",
+        rollAllShown: (() => { const b = document.getElementById("diceRollAllBtn"); return !!(b && b.style.display !== "none"); })(),
+        rollAllTxt: (document.getElementById("diceRollAllBtn") || {}).textContent || "",
+        rollAllDisabled: !!(document.getElementById("diceRollAllBtn") && document.getElementById("diceRollAllBtn").disabled),
         rollTitle: (document.getElementById("diceRollTitle") || {}).textContent || "",
         rollSub: (document.getElementById("diceRollSub") || {}).textContent || "",
         foot: (document.getElementById("diceFoot") || {}).textContent || "",
@@ -21682,6 +22056,25 @@
         slotBoxes: Array.from(document.querySelectorAll("#diceGrid .dice-slot")).map(e => { const r = e.getBoundingClientRect(); return { i: e.dataset.idx, st: e.dataset.state || "", l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; }),
         stageOverflow: (() => { const g = document.getElementById("diceGrid"); const st = document.getElementById("diceStage"); if (!g || !st) return null; const a = g.getBoundingClientRect(), b = st.getBoundingClientRect(); return { gw: Math.round(a.width), sw: Math.round(b.width), left: Math.round(a.left - b.left), right: Math.round(b.right - a.right) }; })(),
         eqOverflow: (() => { const t = document.getElementById("diceEqTop"); const r = document.getElementById("diceEqRes"); const p = document.getElementById("diceEqPanel"); if (!t || !r || !p) return null; return { topW: Math.round(t.scrollWidth), resW: Math.round(r.scrollWidth), panelW: Math.round(p.clientWidth), topOver: t.scrollWidth > p.clientWidth + 1, resOver: r.scrollWidth > p.clientWidth + 1 }; })(),
+      };
+    },
+  };
+  // v457: 🎲 한번에 굴리기 · ⚔️ 파이브 다이스 실시간 공개 · /live 주사위·대전중 표시 검증 훅 (게임플레이 영향 없음)
+  window.__ws457 = {
+    diceRollAll, pvpRollDie, pvpRollRemaining, syncLivePlayers, renderLivePlayersBox,
+    getLiveState: () => {
+      const box = document.getElementById("livePlayersBox");
+      const chips = Array.from(document.querySelectorAll("#livePlayersBox [data-spec-sid]")).map(b => ({
+        txt: (b.innerText || b.textContent || "").trim(),
+        mg: b.getAttribute("data-minigame") || "",
+        bg: getComputedStyle(b).backgroundColor,
+        color: getComputedStyle(b).color,
+      }));
+      return {
+        text: box ? (box.innerText || "").replace(/\s+/g, " ").trim() : "",
+        expanded: !!window._liveExpanded,
+        active: (window._lastLiveActive || []).map(p => ({ sid: p.sid, mode: p.mode || "", sub: p.sub || "", count: p.count || 0, stake: p.stake || 0, nick: p.nick || "" })),
+        chips,
       };
     },
   };
