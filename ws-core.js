@@ -9,8 +9,8 @@
 
   // === v472: 🔥 하드(불지옥) · 🛡️ 꿀밍(성기사) 테섭 스위치 — 이 두 줄만 false 로 바꾸면 전 유저 즉시 오픈! ===
   //   false 가 되면 꿀밍은 10,000,000G 영구 해금, 하드는 일반 1회 클리어 시 해금으로 자연 전환된다.
-  const HARD_MODE_ADMIN_ONLY = true;   // true: 요로시쿠만 하드 입장 가능 (일반 유저: 모드 팝업 '출시 예정' 배지 + 토스트)
-  const PALADIN_ADMIN_ONLY = true;     // true: 요로시쿠만 꿀밍 선택·해금·테스트 가능 (일반 유저: '출시 예정' 잠금 + 토스트)
+  const HARD_MODE_ADMIN_ONLY = false;  // v485: 🔥 하드(불지옥) 전 유저 정식 오픈 — 일반 1회 클리어 시 해금 (기존 소급 해금 로직 유지)
+  const PALADIN_ADMIN_ONLY = false;    // v485: 🛡️ 꿀밍(성기사) 전 유저 정식 오픈 — 10,000,000G 영구 해금
   const PALADIN_PRICE = 10000000;      // 꿀밍 영구 해금 가격 (10,000,000G)
   const RANK_EXCLUDED_NICKS = ["요로시쿠"]; // v472: 요로시쿠는 모든 랭킹 제출(업로드) 제외 — 로컬 플레이·테스트 기록·클리어 판정은 정상!
   const V472_ADMIN_NICKS = ["요로시쿠"];
