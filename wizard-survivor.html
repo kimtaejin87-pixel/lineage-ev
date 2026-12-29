@@ -4157,7 +4157,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 448; // v448: 📬 통합 우편함 (수동 받기 / 모두 받기) — 운영자 선물 · 일일 출석 3주사위 · 주간 랭킹 보상 · 공유 보상 → 우편함으로 발송
+  const APP_VER = 449; // v449: 🎊 2027 신년 감사 선물 1회 발송 (기존 전체 유저 + 2027-01-03 23:59:59 KST까지 신규/방문 유저) — 우편함 1통 (5·4·3주사위 각 1개 + 스킨권 10장)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -6747,7 +6747,7 @@
     { id: "necklace", name: "목걸이", statLabel: "쿨타임 감소", unit: "%", vals: [2, 4, 6, 8, 10, 13, 16, 20],
       ico: `<img src=\"./assets/ws/equip/necklace.jpg?v=325\" alt=\"necklace\" style=\"width:36px;height:36px;border-radius:7px;object-fit:cover;display:block;mix-blend-mode:lighten;image-rendering:pixelated;filter:brightness(1.06) saturate(1.08);\" />` },
   ];
-  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0, diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 }, localInbox: [] }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 1~5개 주사위 티켓) · v447: 1·2개 추가 · v448: localInbox(📬 게스트/로컬 우편함)
+  var meta = { gold: 0, nodes: {}, inv: {}, equipped: {}, skinTickets: 0, ownedSkins: {}, equippedSkins: {}, shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {}, cats: {}, catItems: {}, shelterLv: 1, churu: 0, shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0, diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 }, localInbox: [], newYearGift2027Sent: false }; // v418: shoutTickets(📢 확성기권) · zerobackBestMs(최고 기록) · v422: shoutDailyDate/shoutDailyCount(하루 3장 제한 · KST) · v445: diceDate(🎲 일일 지급일 · KST) / diceTickets(보유 1~5개 주사위 티켓) · v447: 1·2개 추가 · v448: localInbox(📬 게스트/로컬 우편함) · v449: newYearGift2027Sent(🎊 2027 신년 감사 선물 1회 발송 플래그)
   // v336: normal vs ranked run mode (ranked zeroes permanent gear/skill-tree/blessing bonuses ONLY while the run is active)
   let runMode = "normal"; // "normal" | "ranked" | "kids" (v402: 🐾 자녀 모드 = 고양이동산)
   let rankedRulesActive = false;
@@ -6900,6 +6900,7 @@
           diceDate: typeof raw.diceDate === "string" ? raw.diceDate : "", // v445: 🎲 무료 주사위 사용일(KST)
           diceTickets: normDiceTickets(raw.diceTickets), // v445: 🎲 보유 주사위 티켓(3·4·5개)
           localInbox: normLocalInbox(raw.localInbox), // v448: 📬 로컬 우편함 (게스트/로컬 보존)
+          newYearGift2027Sent: raw.newYearGift2027Sent === true, // v449: 🎊 2027 신년 감사 선물 1회 발송 완료
         };
       }
     } catch (e) {}
@@ -7423,6 +7424,75 @@
       if (mid) mailClaimOne(mid);
     });
   })();
+  // ============================================================
+  // v449: 🎊 2027 신년 감사 선물 1회 발송
+  // - 기존 전체 유저(운영자 일괄 발송) + 2027-01-03 23:59:59 KST까지 신규/방문 유저가 로비에 들어오면 우편함으로 1통 발송
+  // - 5주사위 1개 · 4주사위 1개 · 3주사위 1개 · 스킨권 10장 (골드 0)
+  // - meta.newYearGift2027Sent = true 로 1회만 · 이미 같은 제목 우편이 있으면 중복 발송 안 함
+  // - 로그인 게이트가 내려가고(PIN 계정은 loadMetaFromCloud 완료 후) 로비에 진입한 뒤에만 실행
+  // ============================================================
+  const NEW_YEAR_2027_GIFT_END_MS = Date.parse("2027-01-03T23:59:59+09:00");
+  const NEW_YEAR_2027_GIFT_TITLE = "🎊 2027 신년 감사 선물";
+  const NEW_YEAR_2027_GIFT_MSG = "새해 복 많이 받으세요! 플레이해 주셔서 감사합니다.";
+  const NEW_YEAR_2027_GIFT_SKIN_TICKETS = 10;
+  const NEW_YEAR_2027_GIFT_DICE = { "3": 1, "4": 1, "5": 1 };
+  let _newYearGift2027Busy = false;
+  function newYearGift2027Payload() {
+    return {
+      title: NEW_YEAR_2027_GIFT_TITLE,
+      msg: NEW_YEAR_2027_GIFT_MSG,
+      gold: 0,
+      skinTickets: NEW_YEAR_2027_GIFT_SKIN_TICKETS,
+      diceTickets: { "3": NEW_YEAR_2027_GIFT_DICE["3"], "4": NEW_YEAR_2027_GIFT_DICE["4"], "5": NEW_YEAR_2027_GIFT_DICE["5"] },
+      ts: Date.now(),
+    };
+  }
+  async function maybeGrantNewYearGift2027() {
+    try {
+      const gate = document.getElementById("loginGateScreen");
+      if (gate && gate.classList.contains("open")) return false; // 로그인 게이트 위에서는 절대 발송 안 함
+      const ts = document.getElementById("titleScreen");
+      if (!ts || !ts.classList.contains("open")) return false; // 로비 진입 후에만
+      if (!(Date.now() <= NEW_YEAR_2027_GIFT_END_MS)) return false; // 2027-01-04 00:00 KST 이후 종료
+      if (meta.newYearGift2027Sent === true) return false; // 이미 1회 발송 완료
+      if (_newYearGift2027Busy) return false;
+      _newYearGift2027Busy = true;
+      try {
+        // 같은 제목의 우편이 이미 있으면(운영자 일괄 발송 등) 중복 발송하지 않고 완료 표시만
+        if (isCloudMailbox()) {
+          const owner = mailOwnerKey();
+          try {
+            const res = await fetch(`${FB_MAIL_BASE}/${owner}.json`, { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              const dup = !!(data && typeof data === "object" && Object.values(data).some(e => e && typeof e === "object" && String(e.title || "").trim() === NEW_YEAR_2027_GIFT_TITLE));
+              if (dup) {
+                meta.newYearGift2027Sent = true;
+                saveMetaLocal();
+                try { pushMetaToCloud(); } catch (e) {}
+                return false;
+              }
+            }
+          } catch (e) {}
+        } else if (Array.isArray(meta.localInbox) && meta.localInbox.some(x => String((x && x.title) || "").trim() === NEW_YEAR_2027_GIFT_TITLE)) {
+          meta.newYearGift2027Sent = true;
+          saveMetaLocal();
+          return false;
+        }
+        if (meta.newYearGift2027Sent === true) return false; // 대기 중 다른 경로에서 처리됨
+        meta.newYearGift2027Sent = true;
+        saveMetaLocal();
+        try { pushMetaToCloud(); } catch (e) {}
+        await mailboxEnqueue(newYearGift2027Payload());
+        updateMailboxBadge();
+        try { checkAdminMail(); } catch (e) {}
+        if (typeof showToast === "function") showToast(T("📬 2027 신년 감사 선물이 우편함에 도착했어요!", "📬 Your 2027 New Year gift has arrived in your mailbox!"));
+        return true;
+      } finally {
+        _newYearGift2027Busy = false;
+      }
+    } catch (e) { return false; }
+  }
   updateMailboxBadge();
   setTimeout(checkAdminMail, 1800);
   setTimeout(() => { if (typeof checkWeeklyRankingRewards === "function") checkWeeklyRankingRewards(); }, 2600);
@@ -7531,7 +7601,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -7615,6 +7685,7 @@
           const seenIn = new Set(cloudIn.map(x => String(x.id)));
           return cloudIn.concat(normLocalInbox(meta.localInbox).filter(x => !seenIn.has(String(x.id))));
         })(), // v448: 📬 로컬 우편함 (같은 닉네임 로컬과 병합 · id 중복 제거)
+        newYearGift2027Sent: (data.newYearGift2027Sent === true) || (prevOwner === nick && meta.newYearGift2027Sent === true), // v449: 🎊 2027 신년 감사 선물 1회 발송 완료 (클라우드 값 · 같은 닉네임 로컬 값 보존)
         ...(data.godHp ? { godHp: true } : {}),
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
@@ -10185,7 +10256,7 @@
     setTimeout(() => { try { layoutLobbyChatFloat(); } catch (e) {} }, 1200);
     try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { layoutLobbyChatFloat(); } catch (e) {} }); } catch (e) {}
     // v445: 🎲 당일 첫 접속 알림(오늘 첫접속 3개주사위 1개 지급!) — 게이트가 내려가고 클라우드 메타 로드가 끝난 뒤 1회
-    setTimeout(() => { try { updateDiceFreeBadge(); maybeAutoShowDice(); } catch (e) {} try { updateMailboxBadge(); checkAdminMail(); } catch (e) {} }, 320);
+    setTimeout(() => { try { updateDiceFreeBadge(); maybeAutoShowDice(); } catch (e) {} try { maybeGrantNewYearGift2027(); } catch (e) {} try { updateMailboxBadge(); checkAdminMail(); } catch (e) {} }, 320);
   }
   async function gateSubmit() {
     const nickInp = document.getElementById("playerNameInput");
@@ -19744,6 +19815,26 @@
       cards: Array.from(document.querySelectorAll("#mailboxList .mail-item")).map(c => c.textContent.replace(/\s+/g, " ").trim()),
       claimAllDisabled: !!(document.getElementById("mailboxClaimAllBtn") && document.getElementById("mailboxClaimAllBtn").disabled),
       emptyText: (document.querySelector("#mailboxList .mail-empty") || {}).textContent || "",
+    }),
+  };
+  // v449: 🎊 2027 신년 감사 선물 1회 발송 검증 훅 (게임플레이 영향 없음)
+  window.__ws449 = {
+    maybeGrantNewYearGift2027, newYearGift2027Payload, NEW_YEAR_2027_GIFT_END_MS, NEW_YEAR_2027_GIFT_TITLE,
+    getState: () => ({
+      appVer: APP_VER,
+      newYearGift2027Sent: meta.newYearGift2027Sent === true,
+      endMs: NEW_YEAR_2027_GIFT_END_MS,
+      now: Date.now(),
+      giftMails: getMailList().filter(x => String(x.title || "").trim() === NEW_YEAR_2027_GIFT_TITLE).map(x => ({ id: x.id, src: x._src, title: x.title, msg: x.msg, gold: x.gold, skinTickets: x.skinTickets, diceTickets: x.diceTickets, ts: x.ts })),
+      mailCount: getMailList().length,
+      badgeText: (document.getElementById("mailboxBadge") || {}).textContent || "",
+      badgeShown: !!(document.getElementById("mailboxBadge") && getComputedStyle(document.getElementById("mailboxBadge")).display !== "none"),
+      toast: (document.getElementById("toast") || {}).textContent || "",
+      diceTickets: normDiceTickets(meta.diceTickets),
+      skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)),
+      gold: meta.gold,
+      localInbox: Array.isArray(meta.localInbox) ? meta.localInbox.map(x => Object.assign({}, x)) : [],
+      items: getMailList().map(x => ({ id: x.id, src: x._src, title: x.title, msg: x.msg, gold: x.gold, skinTickets: x.skinTickets, diceTickets: x.diceTickets, ts: x.ts })),
     }),
   };
   _bindLangToggle();
