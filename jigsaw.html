@@ -241,6 +241,17 @@
     for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(16);
   }
+  // v460: 📊 TODAY/TOTAL 집계 — 퍼즐 단계 시작마다 1회 (wizard-survivor.html 과 같은 /plays/{KST 날짜} · { t: 1, m: "puzzle" })
+  function bumpPlayCount(mode) {
+    try {
+      const tk = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/plays/${tk}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ t: 1, m: mode || "puzzle" }),
+      }).catch(() => {});
+    } catch (e) {}
+  }
   async function syncMetaAndPuzzleRank(m, clearedStage, totalSec) {
     const nick = (localStorage.getItem(NICK_KEY) || "").trim() || "익명";
     // 1) Push global Puzzle Rank (cleared count DESC, last clear time ASC)
@@ -304,7 +315,7 @@
     if (nxt > STAGES.length) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=20&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=21&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -1047,6 +1058,8 @@
   window.addEventListener("pagehide", clearLivePuzzlePing);
   window.addEventListener("beforeunload", clearLivePuzzlePing);
 
+  // v460: 📊 퍼즐 단계 시작 집계 — 실제 단계 로드 1회 (이미 클리어한 단계는 위에서 차단·미집계 · 본게임 입장 메뉴/안내 모달은 집계 안 함)
+  bumpPlayCount("puzzle");
   initPuzzle();
   requestAnimationFrame(render);
 })();

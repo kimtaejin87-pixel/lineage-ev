@@ -4669,7 +4669,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 459; // v459: 💬 대전 매칭 대기 중(#pvpLobbyModal) 실시간 전체 채팅 바로 내장 — 기존 글로벌 채팅 캐시·렌더·전송 헬퍼 재사용
+  const APP_VER = 460; // v460: 📊 TODAY/TOTAL 집계 확장 — 퍼즐·카드 짝맞추기·제로백·1:1 대전도 라운드 시작마다 1회 집계 (솔로 주사위 제외)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -5502,7 +5502,7 @@
   document.getElementById("enterJigsawBtn")?.addEventListener("click", async () => {
     const { nextStage } = getJigsawState();
     if (!nextStage) return;
-    location.href = `./jigsaw.html?v=20&stage=${nextStage}`;
+    location.href = `./jigsaw.html?v=21&stage=${nextStage}`;
   });
   setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 
@@ -5611,12 +5611,12 @@
       if (el) el.textContent = `TODAY ${today.toLocaleString()} · TOTAL ${total.toLocaleString()}`;
     } catch (e) {}
   }
-  function bumpPlayCount() {
+  function bumpPlayCount(mode) {
     const tk = kstDateKey();
     fetch(`${FB_PLAYS_BASE}/${tk}.json`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ t: 1 }),
+      body: JSON.stringify(mode ? { t: 1, m: mode } : { t: 1 }), // v460: 미니게임은 m 기록 (기존 { t: 1 } 과 100% 호환 · syncPlayCount 는 키 개수만 셈)
     })
       .then(() => syncPlayCount())
       .catch(() => {});
@@ -18812,6 +18812,7 @@
     )).join("");
   }
   function startCardFlipRound() {
+    bumpPlayCount("cardflip"); // v460: 📊 카드 짝맞추기 라운드 시작마다 1회 집계 (열기·다시 도전 공통 · 모달 열기만으론 미집계)
     if (cardFlip.peekTimer) clearTimeout(cardFlip.peekTimer);
     if (cardFlip.peekInt) clearInterval(cardFlip.peekInt);
     if (cardFlip.flipTimer) clearTimeout(cardFlip.flipTimer);
@@ -19719,6 +19720,7 @@
       return false;
     }
     if (!owned.some(c => c.id === zb.catId)) zb.catId = owned[0].id;
+    bumpPlayCount("zeroback"); // v460: 📊 제로백 레이스 시작마다 1회 집계 (출발·다시 하기 공통 · 화면 열기만으론 미집계)
     zbClearTimers();
     zbClearFinishLock(); // v425: 다시 하기/출발 시 완주 카드 잠금 정리
     zb.state = "countdown";
@@ -21094,6 +21096,17 @@
       try { s.room = await pvpFb("GET", `/pvp_rooms/${roomId}`); } catch (e) {}
       if (pvp !== s || s.phase !== "room") return;
     }
+    // v460: 📊 1:1 대전 집계 — 매칭된 방 입장 시 참가자당 1회 (같은 방 재진입·새로고침 중복 방지 · 같은 상대 재대전은 room.createdAt 이 달라 새로 집계)
+    try {
+      const _pvpCountKey = roomId + "#" + ((s.room && s.room.createdAt) || 0);
+      let _pvpCounted = window._pvpCountedRoomId || "";
+      try { _pvpCounted = _pvpCounted || sessionStorage.getItem("ws_pvp_counted_room") || ""; } catch (e) {}
+      if (_pvpCounted !== _pvpCountKey) {
+        window._pvpCountedRoomId = _pvpCountKey;
+        try { sessionStorage.setItem("ws_pvp_counted_room", _pvpCountKey); } catch (e) {}
+        bumpPlayCount("pvp");
+      }
+    } catch (e) {}
     if (s.room) pvpHandleRoom(s, s.room);
     if (s.pollTimer) { clearInterval(s.pollTimer); s.pollTimer = 0; }
     s.pollTimer = setInterval(() => { pvpPoll(s); }, PVP_ROOM_POLL_MS); // v457: 대전방은 800ms 고속 폴링 (상대 주사위 실시간 공개)
