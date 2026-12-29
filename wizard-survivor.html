@@ -4638,7 +4638,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 457; // v457: 🎲 한번에 굴리기 · ⚔️ 파이브 다이스 하나씩 자유 탭 실시간 공개 · /live 주사위·대전중 표시
+  const APP_VER = 458; // v458: 🚑 파이브 다이스 슬롯 굴리기 저장 수정 — Firebase PATCH 스칼라 400 → 슬래시 키 원자 PATCH(객체) 1회
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -21472,10 +21472,12 @@
       const payload = { product: prod, rolledCount: cnt, lastBeat: Date.now() };
       if (cnt >= 5) payload.rolledAt = Date.now();
       try {
+        // v458: Firebase RTDB REST PATCH 는 JSON 객체만 허용(스칼라 숫자 → HTTP 400). 슬래시 키 다중 경로 1회 원자 PATCH 로 dice/{i} + payload 병합
+        const patchBody = Object.assign({}, payload);
         for (const i of idxs) {
-          if (diceArr[i] != null) await pvpFb("PATCH", `/pvp_rooms/${s.roomId}/${s.mySlot}/dice/${i}`, diceArr[i]);
+          if (diceArr[i] != null) patchBody[`dice/${i}`] = diceArr[i];
         }
-        await pvpFb("PATCH", `/pvp_rooms/${s.roomId}/${s.mySlot}`, payload);
+        await pvpFb("PATCH", `/pvp_rooms/${s.roomId}/${s.mySlot}`, patchBody);
       } catch (e) {
         idxs.forEach(i => { s.myDice[i] = null; });
         s.myRolled = !!(s.myDice && s.myDice.every(v => v != null));
