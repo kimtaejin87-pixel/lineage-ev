@@ -1971,10 +1971,13 @@
   #lobbyChatFloat #chatState { font-size: 8.5px; color: #fca5a5; text-align: center; line-height: 1.2; }
   #lobbyChatFloat #chatState:empty { display: none; }
   #lobbyChatFloat .lc-input-row { display: flex; gap: 5px; width: 100%; align-items: stretch; }
-  #lobbyChatFloat #chatInput { flex: 1 1 auto; min-width: 0; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.35); background: #0a1224; color: #fef3c7; font-family: inherit; font-size: 10.5px; outline: none; box-sizing: border-box; }
+  #lobbyChatFloat #chatInput { flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.35); background: #0a1224; color: #fef3c7; font-family: inherit; font-size: 16px; outline: none; box-sizing: border-box; }
   #lobbyChatFloat #chatInput::placeholder { color: #6b7280; }
-  #lobbyChatFloat #chatSendBtn { flex: 0 0 auto; font-family: inherit; height: 30px; padding: 0 12px; border-radius: 9px; border: 1px solid #6ee7b7; background: linear-gradient(180deg, #34d399, #10b981); color: #ffffff; font-size: 10.5px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 #047857; white-space: nowrap; }
+  #lobbyChatFloat #chatSendBtn { flex: 0 0 auto; font-family: inherit; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid #6ee7b7; background: linear-gradient(180deg, #34d399, #10b981); color: #ffffff; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 #047857; white-space: nowrap; }
   #lobbyChatFloat #chatSendBtn:active { transform: translateY(1px); box-shadow: 0 1px 0 #047857; }
+  /* === v438: iOS Safari 키보드가 올라올 때 — 가시 영역(visualViewport) 안에 패널 고정 + 최근 메시지용 목록만 유연하게 줄어듦 === */
+  #lobbyChatFloat.kb-open { transition: none; }
+  #lobbyChatFloat.kb-open #chatList { height: auto; flex: 1 1 194px; min-height: 44px; }
   /* v437: 주간 랭킹 날짜 범위 (rank-subbar 한 줄) */
   #titleScreen .rank-week-range { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 10px; font-weight: 800; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; letter-spacing: 0; }
   /* v437: 전광판 티커 탭 → 전광판 등록 모달 */
@@ -3605,7 +3608,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 437; // v437: ✨ 로비 로열 골드 시작 버튼·6색 모드 선택 모달·기본 열림 플로팅 실시간 채팅(티어 통일)·주간 날짜 범위·전광판 티커 탭
+  const APP_VER = 438; // v438: 🔮 묵직한 정화 크리스탈 펜타토닉(C4~C5)·인게임 시계(elapsed) 콤보 유지·맵 기준(월드좌표) 흐림 안개·iOS 채팅 키보드 점프 수정
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -5690,29 +5693,79 @@
     clear:    () => playSfxWav("clear"),
   };
 
-  // === v333: Weighted Turn Undead kill SFX — dark wood thump + muted holy bell climbing a pentatonic combo ladder ===
-  const _tuKillSfx = { last: 0, combo: 0, lastAt: 0 };
-  const TU_BELL_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]; // C5 D5 E5 G5 A5 C6
+  // === v438: 무거운 정화의 크리스탈 펜타토닉 (C4~C5) — 파리채 나무 타격음을 빼고 묵직한 크리스탈 정화음으로 교체 ===
+  const _tuKillSfx = { lastAt: 0, combo: 0, lastElapsed: -1, voices: [] };
+  const TU_BELL_SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // C4 D4 E4 G4 A4 C5
+  // v438: 한 음 — 깊은 성스러운 몸통 + 크리스탈 기본음/옥타브/3배음 + 아주 옅은 고주파 반짝임 (저음 타격 노이즈 없음)
+  function tuCrystalNote(f, vs) {
+    const t = actx.currentTime;
+    const dest = actx.destination;
+    // 1) deep warm sacred sub-body: sine (f*0.5)*1.08 -> f*0.5, soft attack 6ms, decay 0.45s
+    {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f * 0.5 * 1.08, t);
+      o.frequency.exponentialRampToValueAtTime(f * 0.5, t + 0.06);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.18 * vs, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.45);
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + 0.47);
+    }
+    // 2) rich crystal fundamental (f*1.012 -> f, lift 30ms) + octave harmonic twin detune (2.0 / 2.005) + faint 3rd harmonic
+    {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f * 1.012, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.14 * vs, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.52);
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + 0.54);
+    }
+    for (const [mult, gv, dur] of [[2.0, 0.045, 0.30], [2.005, 0.04, 0.28], [3.0, 0.016, 0.16]]) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f * mult, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gv * vs, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    // 3) very subtle airy high-frequency crystal sparkle (highpass >3500Hz, 30ms decay, low gain)
+    if (noiseBuf) {
+      const src = actx.createBufferSource(); src.buffer = noiseBuf;
+      const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.setValueAtTime(3500, t); hp.Q.setValueAtTime(0.7, t);
+      const g = actx.createGain();
+      g.gain.setValueAtTime(0.018 * vs, t);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.03);
+      src.connect(hp); hp.connect(g); g.connect(dest);
+      src.start(t); src.stop(t + 0.05);
+    }
+  }
   function sfxTuKill() {
     if (!soundOn) return;
     if (isKidsModeActive()) { playKidsSfx("churuHappy"); return; } // v402: 자녀 모드 — 고양이가 만족한 "냥-" 소리로 교체
     const now = performance.now();
-    if (now - _tuKillSfx.last < 55) return; // 55ms throttle: 20 simultaneous kills stay chunky, never clip or screech
-    _tuKillSfx.last = now;
-    // pentatonic combo climbs on consecutive kills, resets gently after ~0.8s idle
-    if (now - _tuKillSfx.lastAt > 800) _tuKillSfx.combo = 0;
-    else _tuKillSfx.combo = Math.min(TU_BELL_SCALE.length - 1, _tuKillSfx.combo + 1);
+    if (now - _tuKillSfx.lastAt < 45) return; // v438: 45ms anti-stack only — 20 simultaneous kills never clip
     _tuKillSfx.lastAt = now;
-    const bellF = TU_BELL_SCALE[_tuKillSfx.combo];
+    // v438: combo clock = in-game run clock(elapsed). 스킬/레벨업 모달로 멈춰 있는 동안 elapsed가 얼어 있어 콤보가 유지된다.
+    const cur = (typeof elapsed === "number" && isFinite(elapsed)) ? elapsed : 0;
+    if (cur === 0 || cur < _tuKillSfx.lastElapsed || _tuKillSfx.lastElapsed < 0 || cur - _tuKillSfx.lastElapsed > 0.85) _tuKillSfx.combo = 0;
+    else _tuKillSfx.combo = Math.min(TU_BELL_SCALE.length - 1, _tuKillSfx.combo + 1);
+    _tuKillSfx.lastElapsed = cur;
+    const noteF = TU_BELL_SCALE[_tuKillSfx.combo];
     ensureAudio();
     if (!actx) { playSfxWav("pop"); return; } // fallback if WebAudio is unavailable
-    // 1) warm low-mid dark wood thump 155 -> 72Hz (~65ms, gentle lowpass) + soft sub body
-    darkTone(155, 0.065, "triangle", 0.13, 72, 380);
-    darkTone(108, 0.055, "sine", 0.07, 62, 240);
-    darkNoise(0.032, 0.026, "lowpass", 560, 150);
-    // 2) delicate muted holy bell overtone (soft attack, short decay, lowpassed)
-    darkTone(bellF, 0.16, "sine", 0.05, null, 2500);
-    darkTone(bellF * 2, 0.085, "triangle", 0.016, null, 3200);
+    // v438: light polyphony voice cap — 0.52s decay 안에 겹치는 음 수만큼 볼륨을 부드럽게 낮춰 대량 학살에도 왜곡 없음
+    const vv = _tuKillSfx.voices;
+    while (vv.length && now - vv[0] > 520) vv.shift();
+    const poly = vv.length;
+    vv.push(now);
+    const vs = Math.max(0.12, 1 / (1 + 0.4 * poly));
+    tuCrystalNote(noteF, vs);
   }
 
   // === v325: Weighted dark-fantasy UI SFX (warm stone/wood thump, parchment sweep, gold chime) ===
@@ -11007,7 +11060,7 @@
     darkNoise(1.8, 0.032, "lowpass", 110, 45, 0.12);
     darkTone(58, 1.4, "sine", 0.045, 34, 140, 0.02);
   }
-  function drawWeather(now) {
+  function drawWeather(now, camX, camY) {
     if (mode === "title") return;
     if (isKidsModeActive()) return; // v402: 자녀 모드는 어두운 비·번개·눈 연출 없이 화사하게
     const w = runWeather;
@@ -11018,17 +11071,24 @@
     ctx.save();
     if (w === "cloudy") {
       // v341: 뿌연 안개구름 — mild cool overcast haze + 2 parallax layers of overlapping soft radial puffs
+      // v438: 안개 덩어리를 화면이 아니라 맵(월드) 좌표에 고정 — 카메라(camX/camY) 이동의 반대 방향으로 흘러 걷는 느낌이 산다
       ctx.fillStyle = CLOUDY_HAZE;
       ctx.fillRect(0, 0, VW, VH);
+      const _cmX = (typeof camX === "number" && isFinite(camX)) ? camX : 0;
+      const _cmY = (typeof camY === "number" && isFinite(camY)) ? camY : 0;
+      const _camZoom = VW <= 600 ? 0.85 : 1.0; // draw()의 camZoom과 동일 — 화면 픽셀 기준 이동량
       for (const p of weatherParticles) {
         const margin = p.extent * VW + 6;          // wrap margin ≥ full bank half-width → wraps fully off-screen
-        const span = VW + margin * 2;
-        if (!(span > 0)) continue;
-        const travel = ((p.phase * span + wt * p.speed * VW) % span + span) % span;
-        const cx = -margin + travel;
-        p._cx = cx;                                 // exposed for verified wrap checks (zero cost)
+        const spanX = VW + margin * 2;
+        const spanY = VH + margin * 2;
+        if (!(spanX > 0) || !(spanY > 0)) continue;
+        const par = p.layer === "front" ? 0.96 : 0.85; // v438: 뒤/앞 안개 모두 맵에 붙어 카메라를 따라 흐른다
+        const wx = p.phase * spanX + wt * p.speed * VW - _cmX * _camZoom * par;     // 바람 + 월드 앵커
+        const wy = p.y * spanY - _cmY * _camZoom * par + Math.sin(wt * p.bobSpd + p.bobPhase) * p.bobAmp * VH;
+        const cx = ((wx % spanX) + spanX) % spanX - margin;
+        const cy = ((wy % spanY) + spanY) % spanY - margin;
+        p._cx = cx; p._cy = cy; p._par = par;       // exposed for verified wrap checks (zero cost)
         if (cx + margin < 0 || cx - margin > VW) continue; // bank entirely off-screen
-        const cy = p.y * VH + Math.sin(wt * p.bobSpd + p.bobPhase) * p.bobAmp * VH;
         for (const q of p.puffs) {
           const px = cx + q.dx * VW;
           const py = cy + q.dy * VH;
@@ -12727,7 +12787,7 @@
       ctx.fillRect(0, 0, VW, VH);
     }
     // v340: Visual-only weather overlay (drawn beneath canvas HUD so minimap/TOP3/banners stay crisp)
-    try { drawWeather(now); } catch (e) {}
+    try { drawWeather(now, camX, camY); } catch (e) {}
     // Tactical corner radar minimap (walls, player, mobs, bosses, golden goblin, rare drops)
     if (mode === "play" || mode === "pause") {
       // Dramatic Full-Screen Center Banner when Final Boss 데빌로드 spawns!
@@ -13409,6 +13469,7 @@
     const el = document.getElementById("lobbyChatFloat");
     const cg = document.getElementById("charGrid");
     if (!el || !cg) return;
+    if (el.classList.contains("kb-open")) return; // v438: iOS 키보드 고정 중에는 가시영역 레이아웃을 덮어쓰지 않는다
     try {
       const appEl = document.getElementById("app");
       const ar = appEl ? appEl.getBoundingClientRect() : { top: 0 };
@@ -13418,6 +13479,72 @@
       if (isFinite(top) && top > 0) el.style.top = top + "px";
     } catch (e) {}
   }
+  // === v438: iOS Safari 키보드 점프 수정 — 입력 포커스 중에는 가시 영역(visualViewport) 안에 패널을 고정하고, 로비 화면은 위로 밀리지 않게 ===
+  let _lcfKbOpen = false;
+  let _lcfKbScrollFixAt = 0;
+  function _lcfResetKbLayout() {
+    const el = document.getElementById("lobbyChatFloat");
+    if (!el) return;
+    const was = _lcfKbOpen || el.classList.contains("kb-open");
+    _lcfKbOpen = false;
+    el.classList.remove("kb-open");
+    el.style.maxHeight = "";
+    el.style.top = "";
+    if (was) {
+      try { layoutLobbyChatFloat(); } catch (e) {}
+      try { const ts = document.getElementById("titleScreen"); if (ts) ts.scrollTop = 0; } catch (e) {}
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+  }
+  function _lcfApplyKbLayout() {
+    const el = document.getElementById("lobbyChatFloat");
+    const inp = document.getElementById("chatInput");
+    const vv = window.visualViewport;
+    if (!el || !inp || !vv) return;
+    if (document.activeElement !== inp) { if (_lcfKbOpen) _lcfResetKbLayout(); return; }
+    const kb = window.innerHeight - vv.height; // iOS는 innerHeight를 유지하고 visualViewport.height가 줄어든다
+    if (kb < 100) { if (_lcfKbOpen) _lcfResetKbLayout(); return; }
+    const vTop = Math.max(0, Math.round(vv.offsetTop));
+    const vBot = Math.round(vv.offsetTop + vv.height);
+    const maxH = Math.max(120, Math.round(vv.height) - 8);
+    el.classList.add("kb-open");
+    el.style.maxHeight = maxH + "px";
+    _lcfKbOpen = true;
+    const h = Math.min(el.offsetHeight || 264, maxH);
+    // 키보드 바로 위에 바닥 고정 — 화면 위쪽 여백이 모자라면 그쪽에 맞춥니다
+    el.style.top = Math.max(vTop + 6, vBot - h - 6) + "px";
+    try { const cl = document.getElementById("chatList"); if (cl) cl.scrollTop = cl.scrollHeight; } catch (e) {}
+  }
+  function _lcfOnViewportChange() {
+    try {
+      const inp = document.getElementById("chatInput");
+      const fl = document.getElementById("lobbyChatFloat");
+      if (!inp || !fl) return;
+      const vv = window.visualViewport;
+      if (document.activeElement !== inp || !vv) { if (_lcfKbOpen) _lcfResetKbLayout(); return; }
+      if (window.innerHeight - vv.height < 100) { if (_lcfKbOpen) _lcfResetKbLayout(); return; }
+      if (vv.offsetTop > 2) { // iOS가 화면을 위로 밀었으면 조용히 제자리로 (200ms 스로틀)
+        const t = Date.now();
+        if (t - _lcfKbScrollFixAt > 200) { _lcfKbScrollFixAt = t; try { window.scrollTo(0, 0); } catch (e) {} }
+      }
+      _lcfApplyKbLayout();
+    } catch (e) {}
+  }
+  (function initLobbyChatKbFix() {
+    const inp = document.getElementById("chatInput");
+    if (!inp) return;
+    inp.addEventListener("focus", () => {
+      setTimeout(() => { try { window.scrollTo(0, 0); } catch (e) {} _lcfOnViewportChange(); }, 50);
+      setTimeout(_lcfOnViewportChange, 300);
+      setTimeout(_lcfOnViewportChange, 520);
+    });
+    inp.addEventListener("blur", () => { setTimeout(_lcfResetKbLayout, 60); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", _lcfOnViewportChange);
+      window.visualViewport.addEventListener("scroll", _lcfOnViewportChange);
+    }
+    window.addEventListener("orientationchange", () => { setTimeout(_lcfResetKbLayout, 120); });
+  })();
   window.addEventListener("resize", () => { try { layoutLobbyChatFloat(); } catch (e) {} });
   document.getElementById("openChatBtn")?.addEventListener("click", () => { toggleLobbyChatFloat(); });
   document.getElementById("lobbyChatFoldBtn")?.addEventListener("click", () => { setLobbyChatOpen(false); });
