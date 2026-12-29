@@ -1655,7 +1655,7 @@
     document.getElementById("patchScreen")?.classList.remove("open");
   });
 
-  // === v388: 📓 제작일지 (Devlog) — Day 1 → Day 8 chronological, KO/EN ===
+  // === v388: 📓 제작일지 (Devlog) — Day 1 → Day 9 chronological, KO/EN ===
   /* v388-devlog:start */
   const DEVLOG_ENTRIES = [
     {
@@ -1697,6 +1697,11 @@
       date: "2026-12-30", day: 8, titleKo: "유튜브 첫 콜라보", titleEn: "First YouTube Collab",
       bodyKo: "유튜브 채널과 첫 콜라보를 성사시키고 기간한정 스킨과 새 고양이 집, 주사위·대전 편의를 채워 넣었다. 계속 쌓여 가는 버그도 하나씩 잡으며 조금씩 더 단단해지는 중.",
       bodyEn: "Launched our first creator collab with limited skins, added fantasy & cosmic cat rooms with free switching, smoothed out dice and 1v1 flow, and kept fixing rough edges along the way.",
+    },
+    {
+      date: "2026-12-30", day: 9, titleKo: "성기사와 불지옥", titleEn: "Paladin & Hell Mode",
+      bodyKo: "새 캐릭터 성기사 꿀밍과 도전 모드 하드(불지옥)를 밤새 다듬어 정식 오픈했다. 로비 화면도 금테 쇼케이스로 새롭게 단장했다.",
+      bodyEn: "Built and launched our new Paladin hero Kkulming and Hard (Hell) challenge mode overnight, along with a refreshed royal lobby showcase.",
     },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1746,7 +1751,7 @@
     const list = document.getElementById("devlogList");
     if (list) list.innerHTML = buildDevlogHtml(lg);
     _devlogSetTxt("devlogTitle", T("📓 제작일지", "📓 Devlog"));
-    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 8", "Notes from the developer · Day 1 → Day 8"));
+    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 9", "Notes from the developer · Day 1 → Day 9"));
     const btn = document.getElementById("openDevlogBtn");
     if (btn && btn.setAttribute) btn.setAttribute("aria-label", T("제작일지 열기", "Open devlog"));
   }
@@ -2063,7 +2068,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=485",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=486",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
