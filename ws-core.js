@@ -359,6 +359,7 @@
       { id: "hanbok",  name: "갓 선비 도포",  price: 10, idle: "wizHanbokIdle",  cast: "wizHanbokCast",  img: "./assets/ws/wiz_hanbok_idle.png?v=360" },
       { id: "swim",    name: "블랙 수영복",   price: 15, idle: "wizSwimIdle",   cast: "wizSwimCast",   img: "./assets/ws/wiz_swim_idle.png?v=1" },
       { id: "catbutler", name: "고양이 집사", price: 15, idle: "wizCatbutlerIdle", cast: "wizCatbutlerCast", img: "./assets/ws/wiz_catbutler_idle.png?v=371" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, idle: "wizQuokkaIdle", cast: "wizQuokkaCast", img: "./assets/ws/wiz_quokka_idle.png?v=468" },
     ],
     kwon: [
       { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=3" },
@@ -369,6 +370,7 @@
       { id: "hanbok",  name: "궁중 아씨 한복", price: 10, idle: "kwonHanbokIdle", cast: "kwonHanbokCast", img: "./assets/ws/kwon_hanbok_idle.png?v=360" },
       { id: "swim",    name: "버건디 수영복", price: 15, idle: "kwonSwimIdle",  cast: "kwonSwimCast",   img: "./assets/ws/kwon_swim_idle.png?v=1" },
       { id: "catbutler", name: "고양이 집사", price: 15, idle: "kwonCatbutlerIdle", cast: "kwonCatbutlerCast", img: "./assets/ws/kwon_catbutler_idle.png?v=371" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -379,6 +381,7 @@
       { id: "hanbok",  name: "색동 한복",     price: 10, idle: "aeHanbokIdle",  cast: "aeHanbokCast",  img: "./assets/ws/ae_hanbok_idle.png?v=362" },
       { id: "swim",    name: "오리튜브 바캉스", price: 15, idle: "aeSwimIdle",  cast: "aeSwimCast",   img: "./assets/ws/ae_swim_idle.png?v=1" },
       { id: "catbutler", name: "고양이 집사", price: 15, idle: "aeCatbutlerIdle", cast: "aeCatbutlerCast", img: "./assets/ws/ae_catbutler_idle.png?v=371" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, idle: "aeQuokkaIdle", cast: "aeQuokkaCast", img: "./assets/ws/ae_quokka_idle.png?v=468" },
     ],
   };
   let selectedCharId = "lib";
@@ -472,8 +475,13 @@
           ? `<button type="button" data-skin-equip="${s.id}" style="width:100%;padding:3px 2px;border-radius:6px;border:1px solid #e2b96f;background:#273247;color:#fef3c7;font-size:9.5px;font-weight:900;line-height:1.15;cursor:pointer;white-space:nowrap;">착용</button>`
           : `<button type="button" data-skin-buy="${s.id}" style="width:100%;padding:3px 2px;border-radius:6px;border:1px solid ${tickets >= s.price ? "#e2b96f" : "#475569"};background:${tickets >= s.price ? "linear-gradient(180deg,#b45309,#78350f)" : "#1e293b"};color:${tickets >= s.price ? "#fef3c7" : "#94a3b8"};font-size:9.5px;font-weight:900;line-height:1.15;cursor:pointer;white-space:nowrap;">🎫 ${s.price}장</button>`;
       // v360: 엽서 이미지가 있는 스킨만 🖼️ 버튼 표시 (한복 스킨은 엽서 미제작)
+      // v468: 막구 쿼카 인형탈 엽서 3종은 직소 퍼즐(24단계)에 넣지 않고 스킨 상점 엽서 보기 전용(SKIN_EXTRA_POSTCARDS)으로 인식
       let hasPostcard = false;
-      try { hasPostcard = Array.isArray(JIGSAW_POSTCARDS) && JIGSAW_POSTCARDS.indexOf(`${c.id}_${s.id}.jpg`) >= 0; } catch (e) {}
+      try {
+        const pcFile = `${c.id}_${s.id}.jpg`;
+        hasPostcard = (Array.isArray(JIGSAW_POSTCARDS) && JIGSAW_POSTCARDS.indexOf(pcFile) >= 0)
+          || (Array.isArray(SKIN_EXTRA_POSTCARDS) && SKIN_EXTRA_POSTCARDS.indexOf(pcFile) >= 0);
+      } catch (e) {}
       const postcardBtnHtml = (owned && hasPostcard)
         ? `<button type="button" data-skin-postcard="${s.id}" aria-label="엽서 보기" title="엽서 보기" style="position:absolute;top:-2px;right:-2px;width:21px;height:21px;padding:0;border-radius:6px;border:1px solid rgba(226,185,111,0.6);background:rgba(19,27,44,0.96);color:#e2b96f;font-size:10.5px;font-weight:900;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;">🖼️</button>`
         : "";
@@ -695,6 +703,8 @@
     wizHanbokCast: "./assets/ws/wiz_hanbok_cast.png?v=360",
     wizCatbutlerIdle: "./assets/ws/wiz_catbutler_idle.png?v=371",
     wizCatbutlerCast: "./assets/ws/wiz_catbutler_cast.png?v=371",
+    wizQuokkaIdle: "./assets/ws/wiz_quokka_idle.png?v=468",
+    wizQuokkaCast: "./assets/ws/wiz_quokka_cast.png?v=468",
     kwonIdle: "./assets/ws/kwon_idle.png?v=3",
     kwonCast: "./assets/ws/kwon_cast.png?v=3",
     kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=2",
@@ -711,6 +721,8 @@
     kwonHanbokCast: "./assets/ws/kwon_hanbok_cast.png?v=360",
     kwonCatbutlerIdle: "./assets/ws/kwon_catbutler_idle.png?v=371",
     kwonCatbutlerCast: "./assets/ws/kwon_catbutler_cast.png?v=371",
+    kwonQuokkaIdle: "./assets/ws/kwon_quokka_idle.png?v=468",
+    kwonQuokkaCast: "./assets/ws/kwon_quokka_cast.png?v=468",
     aeIdle: "./assets/ws/ae_idle.png?v=1",
     aeCast: "./assets/ws/ae_cast.png?v=1",
     aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=1",
@@ -727,6 +739,8 @@
     aeHanbokCast: "./assets/ws/ae_hanbok_cast.png?v=362",
     aeCatbutlerIdle: "./assets/ws/ae_catbutler_idle.png?v=371",
     aeCatbutlerCast: "./assets/ws/ae_catbutler_cast.png?v=371",
+    aeQuokkaIdle: "./assets/ws/ae_quokka_idle.png?v=468",
+    aeQuokkaCast: "./assets/ws/ae_quokka_cast.png?v=468",
     skel: "./assets/ws/skel.png",
     zombie: "./assets/ws/zombie.png",
     ghost: "./assets/ws/ghost.png",
@@ -758,7 +772,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 467; // v467: 🔒 거래소 구매자 비공개 핫픽스 — 판매자 정산함에서 구매자 닉네임(← buyer) 미표시 · 신규 정산(/market/payouts)·거래완료 로그(/market/logs) 저장에 buyer 필드 제거 · 거래완료 로그 읽기에서도 buyer 미보관 · ws-social.js?v=467
+  const APP_VER = 468; // v468: 🦫 막구 쿼카 인형탈 스킨 3종 출시 — 20장 최상위 등급(스킨권 20장) · 스프라이트 idle/cast 6종 · 엽서 3종(스킨 상점 엽서 보기 전용 · 직소 퍼즐 24단계 미포함) · 유료 스킨 24종(0/24)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -1533,6 +1547,8 @@
     "lib_hanbok.jpg","kwon_hanbok.jpg","ae_hanbok.jpg",
     "lib_catbutler.jpg","kwon_catbutler.jpg","ae_catbutler.jpg",
   ];
+  // v468: 🦫 막구 쿼카 인형탈 엽서 3종 — 스킨 상점 '🖼️ 엽서 보기' 전용 (사용자 지시: 엽서 직소 퍼즐에는 넣지 않음 · jigsaw.html 24단계 그대로)
+  const SKIN_EXTRA_POSTCARDS = ["lib_quokka.jpg","kwon_quokka.jpg","ae_quokka.jpg"];
   const JIGSAW_TOTAL_STAGES = JIGSAW_POSTCARDS.length;
   const JIGSAW_TOTAL_REWARD = JIGSAW_STAGES.reduce((s, x) => s + (Number(x.rw) || 0), 0);
   function getJigsawState() {
@@ -2055,7 +2071,7 @@
     });
     return { score, count };
   }
-  // v343: 컬렉션 랭킹 점수 = 보유 스킨(기본 스킨 3종 포함, 최대 24) + 고양이(최대 24) + 용품(최대 10) · 각 1점 (최대 58점 · v371 고양이 집사 3종 반영 · v400 아기 맹수 4종 반영)
+  // v343: 컬렉션 랭킹 점수 = 보유 스킨(기본 스킨 3종 포함, 최대 27) + 고양이(최대 24) + 용품(최대 10) · 각 1점 (최대 61점 · v371 고양이 집사 3종 반영 · v400 아기 맹수 4종 반영 · v468 막구 쿼카 인형탈 3종 반영)
   function calcCollectionInfo() {
     let skins = 0;
     Object.keys(SKINS).forEach(cid => {
