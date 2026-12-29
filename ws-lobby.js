@@ -1338,7 +1338,7 @@
     if (lv <= 0) return 0; // Require learning 체인 턴 (Lv.20+) before tree/equip chain bonuses activate!
     return 0.30 + ((lv - 1) / 49) * 0.40 + pmLv("tu_chain") * 0.01 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100 + blessJLv() * 0.005;
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_CAST_INTERVAL_MUL : 1); // v483: 🛡️ 꿀밍 시전 속도 -60% (공격 간격 ×2.5) · 마법사 3캐릭·집사 모드 1
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_CAST_INTERVAL_MUL : 1); // v485: 🛡️ 꿀밍 시전 속도 -40% (공격 간격 ×1.6667) · 마법사 3캐릭·집사 모드 1
   const GLOBAL_PACE = 0.80;
   const EBOLT_PACE = 0.80;
   const KIDS_PACE = 0.8; // v402: 🐾 자녀 모드 — 플레이어·몹·탄막 모두 일반 대비 0.8× 완만한 속도
