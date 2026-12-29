@@ -1877,6 +1877,28 @@
   #modeSelectModal #openCardFlipBtn { border: 2px solid #c4fbff; background: linear-gradient(180deg, #a8f5fc 0%, #36cee0 52%, #0e869e 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(6,62,76,0.4), 0 3px 0 #0b5e70, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(168,245,252,0.55); }
   #modeSelectModal #openZerobackBtn { border: 2px solid #ffe1b8; background: linear-gradient(180deg, #fed796 0%, #fb923c 52%, #cc5814 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(110,40,8,0.4), 0 3px 0 #8a3a0e, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(254,215,150,0.55); }
   #modeSelectModal #openJigsawBtnTxt { display: inline-block; }
+  /* === v451: ⚔️ 1:1 실시간 대전 (출시예정) — 모드 선택 모달 하단 3열 메탈릭 플레이트 === */
+  #modeSelectModal #pvpSoonRow { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 7px !important; width: 100%; margin: 0 !important; align-items: stretch; }
+  #modeSelectModal .mode-group-pvp { color: #fcd34d; font-size: 10.5px; letter-spacing: 0.02em; }
+  #modeSelectModal .pvp-soon-btn {
+    flex-direction: column; gap: 2.5px; height: 54px; padding: 0 2px;
+    font-size: 13px; letter-spacing: -0.03em; line-height: 1.1;
+    color: #f8f5ec; text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  #modeSelectModal .pvp-soon-btn::before { border-color: rgba(255,255,255,0.42); }
+  #modeSelectModal .pvp-soon-btn::after { animation-duration: 4.4s; opacity: 0.7; }
+  #modeSelectModal .pvp-soon-name { display: block; max-width: 100%; white-space: nowrap; }
+  #modeSelectModal .pvp-soon-badge {
+    display: inline-block; padding: 1.5px 6px; border-radius: 999px;
+    font-size: 8.5px; font-weight: 900; letter-spacing: 0.04em; line-height: 1.25; white-space: nowrap;
+    color: #2a1c04; text-shadow: none;
+    background: linear-gradient(180deg, #fde9a4 0%, #e7c062 55%, #c49232 100%);
+    border: 1px solid rgba(255,246,200,0.9);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 2px rgba(0,0,0,0.45);
+  }
+  #modeSelectModal #pvpOmokBtn { border: 2px solid #b9c2e8; background: linear-gradient(180deg, #8e97bd 0%, #4d5679 52%, #262c47 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(10,14,28,0.5), 0 3px 0 #171c30, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(185,194,232,0.45); }
+  #modeSelectModal #pvpFiveDiceBtn { border: 2px solid #e6c891; background: linear-gradient(180deg, #c7a26a 0%, #8a6436 52%, #4b341b 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -3px 0 rgba(40,24,8,0.5), 0 3px 0 #33220f, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(230,200,145,0.45); }
+  #modeSelectModal #pvpCard15Btn { border: 2px solid #e8a9c1; background: linear-gradient(180deg, #b25c7b 0%, #792e49 52%, #421527 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 0 rgba(36,8,18,0.5), 0 3px 0 #2c0d1a, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(232,169,193,0.45); }
   @media (prefers-reduced-motion: reduce) {
     #lobbyStartOpenBtn::after, #modeSelectModal .mode-jewel-btn::after { animation: none !important; opacity: 0; }
   }
@@ -2751,6 +2773,14 @@
         <button class="mode-jewel-btn" id="openCardFlipBtn" type="button">짝맞추기</button>
         <button class="mode-jewel-btn" id="openZerobackBtn" type="button">제로백</button>
       </div>
+      <!-- v451: ⚔️ 1:1 실시간 대전 (출시예정) 3종 — 오목 · 파이브 다이스 · 1~5 카드 -->
+      <div class="mode-select-divider"></div>
+      <div id="modeGroupPvp" class="mode-group-label mode-group-pvp">⚔️ 1:1 실시간 대전</div>
+      <div id="pvpSoonRow">
+        <button class="mode-jewel-btn pvp-soon-btn" id="pvpOmokBtn" type="button" aria-label="오목 · 출시예정"><span class="pvp-soon-name" id="pvpOmokName">오목</span><span class="pvp-soon-badge" id="pvpOmokBadge">출시예정</span></button>
+        <button class="mode-jewel-btn pvp-soon-btn" id="pvpFiveDiceBtn" type="button" aria-label="파이브 다이스 · 출시예정"><span class="pvp-soon-name" id="pvpFiveDiceName">파이브 다이스</span><span class="pvp-soon-badge" id="pvpFiveDiceBadge">출시예정</span></button>
+        <button class="mode-jewel-btn pvp-soon-btn" id="pvpCard15Btn" type="button" aria-label="1~5 카드 · 출시예정"><span class="pvp-soon-name" id="pvpCard15Name">1~5 카드</span><span class="pvp-soon-badge" id="pvpCard15Badge">출시예정</span></button>
+      </div>
     </div>
   </div>
 
@@ -3615,6 +3645,17 @@
     _setTxt("modeGroupMain", T("메인 게임", "Main Modes"));
     _setTxt("modeGroupMini", T("미니게임", "Mini-Games"));
     _setAriaLabel("modeSelectCloseBtn", T("닫기", "Close"));
+    // v451: ⚔️ 1:1 실시간 대전 (출시예정) 3종
+    _setTxt("modeGroupPvp", T("⚔️ 1:1 실시간 대전", "⚔️ 1v1 PvP Arena"));
+    _setTxt("pvpOmokName", T("오목", "Omok"));
+    _setTxt("pvpFiveDiceName", T("파이브 다이스", "5 Dice"));
+    _setTxt("pvpCard15Name", T("1~5 카드", "1~5 Card"));
+    _setTxt("pvpOmokBadge", T("출시예정", "Soon"));
+    _setTxt("pvpFiveDiceBadge", T("출시예정", "Soon"));
+    _setTxt("pvpCard15Badge", T("출시예정", "Soon"));
+    _setAriaLabel("pvpOmokBtn", T("오목 · 출시예정", "Omok · Coming soon"));
+    _setAriaLabel("pvpFiveDiceBtn", T("파이브 다이스 · 출시예정", "5 Dice · Coming soon"));
+    _setAriaLabel("pvpCard15Btn", T("1~5 카드 · 출시예정", "1~5 Card · Coming soon"));
     _setTxt("lobbyChatTitle", T("실시간 채팅", "Live Chat"));
     _setTxt("lobbyChatFoldBtn", T("접기 ▼", "Hide ▼"));
     _setPlaceholder("chatInput", T("메시지 입력...", "Type a message..."));
@@ -4154,7 +4195,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 450; // v450: 💸 전광판 할인 종료(정가 100,000G 복구) + 🔄 로그아웃·계정 전환 시 이전 계정 meta 완전 초기화 (계정 복사 버그 영구 수정)
+  const APP_VER = 451; // v451: ⚔️ 모드 선택 모달에 1:1 실시간 대전 3종(오목 · 파이브 다이스 · 1~5 카드) 출시예정 버튼 추가
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -10519,6 +10560,20 @@
   // 6개 모드 버튼 중 하나를 탭하면 모달 즉시 닫힘 (기존 리스너는 그대로 실행됨)
   ["startBtn", "rankedStartBtn", "kidsStartBtn", "openJigsawBtn", "openCardFlipBtn", "openZerobackBtn"].forEach((id) => {
     document.getElementById(id)?.addEventListener("click", () => { closeModeSelectModal(); });
+  });
+  // === v451: ⚔️ 1:1 실시간 대전 3종 (오목 · 파이브 다이스 · 1~5 카드) — 출시예정 버튼 ===
+  // 탭하면 토스트 안내만 표시: 모드 선택 모달은 그대로 열려 있고 게임은 시작하지 않는다.
+  const PVP_SOON_GAMES = [
+    { id: "pvpOmokBtn", ko: "오목", en: "Omok" },
+    { id: "pvpFiveDiceBtn", ko: "파이브 다이스", en: "5 Dice" },
+    { id: "pvpCard15Btn", ko: "1~5 카드", en: "1~5 Card" },
+  ];
+  PVP_SOON_GAMES.forEach((g) => {
+    document.getElementById(g.id)?.addEventListener("click", (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (e && e.stopPropagation) e.stopPropagation();
+      showToast(T(`⚔️ [${g.ko}] 실시간 1:1 대전 출시 예정이에요!`, `⚔️ [${g.en}] 1v1 PvP Arena coming soon!`));
+    });
   });
   document.getElementById("retryBtn").addEventListener("click", startGame);
   document.getElementById("toTitleBtn").addEventListener("click", () => {
