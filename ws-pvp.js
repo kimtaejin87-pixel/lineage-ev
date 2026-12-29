@@ -14,6 +14,10 @@
   const DICE_ROLL_MS = 650;
   const DICE_CAT_COST = 10000; // v454: 🐾 고양이 주사위 1개 가격 1만G · v456: 티켓 구매/굴리기 분리
   const DICE_PAW_URL = "./assets/ws/dice/face_paw.png?v=454";
+  const DICE_BUY10_MULT = 10; // v463: 🎲 ×10 묶음 구매 (정가 × 10 그대로 · 할인 없음)
+  // v463: ×10 묶음 가격 라벨 (고양이 10만 / 1개 40만 / 2개 140만 / 3개 500만 / 4개 1,750만 / 5개 5,500만 G)
+  const DICE_X10_LABEL_KO = { cat: "10만G", "1": "40만G", "2": "140만G", "3": "500만G", "4": "1,750만G", "5": "5,500만G" };
+  const DICE_X10_LABEL_EN = { cat: "100K G", "1": "400K G", "2": "1.4M G", "3": "5M G", "4": "17.5M G", "5": "55M G" };
   const DICE_MODES = {
     1: { count: 1, cost: 40000, badgeCost: "4만G", enBadgeCost: "40K G", all6Name: "", all6Tier: 0, lootRank: false, foot: "최소 1만 · 최대 6만 G (6)", enFoot: "Min 10K · Max 60K G (6)" },
     2: { count: 2, cost: 140000, badgeCost: "14만G", enBadgeCost: "140K G", all6Name: "", all6Tier: 0, lootRank: false, foot: "최소 1만 · 최대 36만 G (6-6)", enFoot: "Min 10K · Max 360K G (6-6)" },
@@ -25,6 +29,7 @@
   let _diceNoticeShownDate = ""; // 매일 첫접속 알림 1회 제한 (세션 내 KST 날짜)
   let _diceSpinTimer = 0;
   let _diceSpinTimers = []; // v457: 한번에 굴리기 다중 스핀 타이머
+  let _diceBatchRolling = false; // v463: ⚡ 전부 돌리기 중복 탭 가드
   let diceSession = null; // { count, rolls:[], done, reward, all6, rolling, ticketUsed } · v454 cat:true 면 고양이 주사위 세션
   function diceClearSpinTimers() {
     _diceSpinTimers.forEach(t => clearTimeout(t));
@@ -58,6 +63,16 @@
       const buyPrice = document.getElementById("diceBuy" + count + "Price");
       if (buyPrice) buyPrice.textContent = LANG === "en" ? conf.enBadgeCost : conf.badgeCost;
       if (buyBtn) { const locked = meta.gold < conf.cost; buyBtn.classList.toggle("locked", locked); buyBtn.setAttribute("aria-disabled", locked ? "true" : "false"); }
+      const buy10Btn = document.getElementById("diceBuy10" + count + "Btn"); // v463: ×10 구매
+      const buy10Price = document.getElementById("diceBuy10" + count + "Price");
+      if (buy10Price) buy10Price.textContent = LANG === "en" ? DICE_X10_LABEL_EN[String(count)] : DICE_X10_LABEL_KO[String(count)];
+      if (buy10Btn) {
+        const c10 = conf.cost * DICE_BUY10_MULT;
+        const locked10 = meta.gold < c10;
+        buy10Btn.classList.toggle("locked", locked10);
+        buy10Btn.setAttribute("aria-disabled", locked10 ? "true" : "false");
+        buy10Btn.title = T(`${count}개 주사위 10개 구매 (${diceFmt(c10)} G)`, `Buy 10× ${count} Dice (${diceFmt(c10)} G)`);
+      }
       const goBtn = document.getElementById("diceGo" + count + "Btn");
       if (goBtn) { goBtn.disabled = held <= 0; goBtn.classList.toggle("ready", held > 0); }
     });
@@ -68,6 +83,16 @@
     const catBuyPrice = document.getElementById("diceBuyCatPrice");
     if (catBuyPrice) catBuyPrice.textContent = LANG === "en" ? "10K G" : "1만G";
     if (catBuyBtn) { const locked = meta.gold < DICE_CAT_COST; catBuyBtn.classList.toggle("locked", locked); catBuyBtn.setAttribute("aria-disabled", locked ? "true" : "false"); }
+    const catBuy10Btn = document.getElementById("diceBuy10CatBtn"); // v463: 🐾 고양이 주사위 ×10 구매
+    const catBuy10Price = document.getElementById("diceBuy10CatPrice");
+    if (catBuy10Price) catBuy10Price.textContent = LANG === "en" ? DICE_X10_LABEL_EN.cat : DICE_X10_LABEL_KO.cat;
+    if (catBuy10Btn) {
+      const c10 = DICE_CAT_COST * DICE_BUY10_MULT;
+      const locked10 = meta.gold < c10;
+      catBuy10Btn.classList.toggle("locked", locked10);
+      catBuy10Btn.setAttribute("aria-disabled", locked10 ? "true" : "false");
+      catBuy10Btn.title = T(`고양이 주사위 10개 구매 (${diceFmt(c10)} G)`, `Buy 10× Cat Dice (${diceFmt(c10)} G)`);
+    }
     const catBtn = document.getElementById("diceCatGoBtn");
     if (catBtn) {
       const can = catHeld >= 1;
@@ -90,6 +115,7 @@
       }
     }
     diceUpdateRollAllButton();
+    diceUpdateBatchBtn(); // v463: ⚡ 전부 돌리기
   }
 
   // v457: 🎲 한번에 굴리기 — 2개 이상 주사위 + 남은 주사위 ≥ 1 + 굴리는 중 아닐 때만 노출 (1개 주사위·완료 시 숨김)
@@ -136,12 +162,14 @@
     [1, 2, 3, 4, 5].forEach(c => {
       _setTxt("diceShopName" + c, T(`${c}개 주사위`, `${c} Dice`));
       _setTxt("diceBuy" + c + "Txt", T("구매", "Buy"));
+      _setTxt("diceBuy10" + c + "Txt", T("×10", "×10"));
       _setTxt("diceGo" + c + "Btn", T("굴리기", "Roll"));
     });
     _setTxt("diceSelectNote", T("보상 = 주사위 눈의 곱 × 10,000 G\n최대 1개 6만 / 2개 36만 / 3개 216만 / 4개 1,296만 / 5개 7,776만 G", "Reward = dice product × 10,000 G\nMax 60K / 360K / 2.16M / 12.96M / 77.76M G (1–5 dice)"));
     _setTxt("diceShopNameCat", T("고양이 주사위", "Cat Dice"));
     _setTxt("diceShopSubCat", T("🐾×3 고양이 · 🐾×2 츄르", "🐾×3 Cat · 🐾×2 Churu"));
     _setTxt("diceBuyCatTxt", T("구매", "Buy"));
+    _setTxt("diceBuy10CatTxt", T("×10", "×10"));
     _setTxt("diceCatGoBtn", T("굴리기", "Roll"));
     _setTxt("diceRollAllBtn", T("한번에 굴리기", "Roll All")); // v457
     _setAriaLabel("diceSelectCloseBtn", T("닫기", "Close"));
@@ -160,7 +188,8 @@
       }
       diceUpdateMainButton();
       updateDiceRerollButton();
-      if (s.done && !s.cat) {
+      if (s.done && s.batch) diceRenderBatchSummary(s); // v463: ⚡ 전부 돌리기 요약 재렌더(언어 전환)
+      if (s.done && !s.cat && !s.batch) {
         const cr = document.getElementById("diceCreditMsg");
         if (cr) cr.textContent = s.all6
           ? T(`🎉 잭팟! +${diceFmt(s.reward)} G 지급 완료!`, `🎉 Jackpot! +${diceFmt(s.reward)} G credited!`)
@@ -181,23 +210,26 @@
     if (m) m.classList.remove("open");
   }
 
-  function onDiceBuy(count) {
+  function onDiceBuy(count, qty) { // v463: qty(기본 1) — ×10 구매는 qty=10 (정가 × 10 · 할인 없음)
     const conf = DICE_MODES[count];
     if (!conf) return false;
-    if (meta.gold < conf.cost) {
-      showToast(T(`골드가 부족해요! (${diceFmt(conf.cost)} G 필요)`, `Not enough gold! (need ${diceFmt(conf.cost)} G)`));
+    const n = Math.max(1, Math.floor(Number(qty) || 1));
+    const totalCost = conf.cost * n;
+    if (meta.gold < totalCost) {
+      showToast(T(`골드가 부족해요! (${diceFmt(totalCost)} G 필요)`, `Not enough gold! (need ${diceFmt(totalCost)} G)`));
       updateDiceSelectUI();
       return false;
     }
-    meta.gold -= conf.cost;
+    meta.gold -= totalCost;
     meta.diceTickets = normDiceTickets(meta.diceTickets);
-    meta.diceTickets[String(count)] = meta.diceTickets[String(count)] + 1;
+    meta.diceTickets[String(count)] = Math.min(9999, meta.diceTickets[String(count)] + n);
     saveMetaLocal();
     try { pushMetaToCloud(); } catch (e) {}
     updateDiceSelectUI();
     updateDiceFreeBadge();
     return true;
   }
+  function onDiceBuy10(count) { return onDiceBuy(count, DICE_BUY10_MULT); }
 
   function onDiceGo(count) {
     if (diceHeldOf(count) <= 0) {
@@ -209,23 +241,26 @@
     return diceStartSession(count);
   }
 
-  // v456: 🐾 고양이 주사위 — 1~5 주사위처럼 티켓 구매(1만G) / 굴리기 분리
-  function onDiceBuyCat() {
-    if (meta.gold < DICE_CAT_COST) {
-      showToast(T(`골드가 부족해요! (${diceFmt(DICE_CAT_COST)} G 필요)`, `Not enough gold! (need ${diceFmt(DICE_CAT_COST)} G)`));
+  // v456: 🐾 고양이 주사위 — 1~5 주사위처럼 티켓 구매(1만G) / 굴리기 분리 · v463: qty(기본 1) ×10 묶음 구매
+  function onDiceBuyCat(qty) {
+    const n = Math.max(1, Math.floor(Number(qty) || 1));
+    const totalCost = DICE_CAT_COST * n;
+    if (meta.gold < totalCost) {
+      showToast(T(`골드가 부족해요! (${diceFmt(totalCost)} G 필요)`, `Not enough gold! (need ${diceFmt(totalCost)} G)`));
       updateDiceSelectUI();
       return false;
     }
-    meta.gold -= DICE_CAT_COST;
+    meta.gold -= totalCost;
     meta.diceTickets = normDiceTickets(meta.diceTickets);
-    meta.diceTickets.cat = meta.diceTickets.cat + 1;
+    meta.diceTickets.cat = Math.min(9999, meta.diceTickets.cat + n);
     saveMetaLocal();
     try { pushMetaToCloud(); } catch (e) {}
     updateDiceSelectUI();
     updateDiceFreeBadge();
-    try { triggerJuice("success", document.getElementById("diceBuyCatBtn")); } catch (e) {}
+    try { triggerJuice("success", document.getElementById(n > 1 ? "diceBuy10CatBtn" : "diceBuyCatBtn")); } catch (e) {}
     return true;
   }
+  function onDiceBuy10Cat() { return onDiceBuyCat(DICE_BUY10_MULT); }
   function diceToastCatNoTicket() {
     showToast(T("고양이 주사위 티켓이 없어요! 먼저 구매해 주세요.", "No Cat Dice tickets! Buy one first."));
     updateDiceSelectUI();
@@ -233,7 +268,7 @@
   }
   function diceStartCatSession() {
     if (diceSession) diceSession = null;
-    diceSession = { count: 3, rolls: [null, null, null], done: false, reward: 0, all6: false, rolling: false, ticketUsed: false, cat: true, catOutcome: "", catId: 0, catName: "" };
+    diceSession = { count: 3, rolls: [null, null, null], done: false, reward: 0, all6: false, rolling: false, ticketUsed: false, cat: true, catOutcome: "", catId: 0, catName: "", batch: null };
     renderDiceModal();
     return true;
   }
@@ -309,6 +344,14 @@
     const top = document.getElementById("diceEqTop");
     const res = document.getElementById("diceEqRes");
     if (s.cat) { // v454: 곱셈 공식 대신 실시간 🐾 카운터 + 결과 문구
+      if (s.batch) { // v463: ⚡ 전부 돌리기(고양이) — 최고 한 방(🐾 개수) 기준 요약
+        if (top) top.textContent = T(`🎲 ${s.batch.count}회 · 최고 🐾 ${s.batch.bestPaws}`, `${s.batch.count} rolls · Best 🐾 ${s.batch.bestPaws}`);
+        if (res) {
+          res.textContent = T(`🐾 ${s.batch.catCount} · 🍖 ${s.batch.churu} · 꽝 ${s.batch.miss}`, `🐾 ${s.batch.catCount} · 🍖 ${s.batch.churu} · Miss ${s.batch.miss}`);
+          res.classList.toggle("win", s.batch.catCount + s.batch.churu > 0);
+        }
+        return;
+      }
       const paws = s.rolls.filter(v => v === 6).length;
       if (top) top.textContent = `🐾 ${paws} / 3`;
       if (res) {
@@ -340,7 +383,7 @@
   function diceStartSession(count) {
     const conf = DICE_MODES[count];
     if (!conf) return false;
-    diceSession = { count, rolls: new Array(count).fill(null), done: false, reward: 0, all6: false, rolling: false, ticketUsed: false };
+    diceSession = { count, rolls: new Array(count).fill(null), done: false, reward: 0, all6: false, rolling: false, ticketUsed: false, batch: null };
     renderDiceModal();
     return true;
   }
@@ -357,6 +400,7 @@
       _setTxt("diceCatName", ""); _setTxt("diceCatSub", "");
     }
     const cr = document.getElementById("diceCreditMsg"); if (cr) { cr.classList.remove("show", "jack"); cr.textContent = ""; }
+    diceClearBatchSummary(); // v463: ⚡ 전부 돌리기 결과 요약 초기화
     const after = document.getElementById("diceAfterRow"); if (after) after.classList.remove("show", "single");
     const main = document.getElementById("diceMainBtn"); if (main) main.style.display = "";
     const closeX = document.getElementById("diceRollCloseBtn"); if (closeX) closeX.disabled = false;
@@ -502,6 +546,223 @@
       _diceSpinTimers.push(setTimeout(spin, delay));
     });
     return true;
+  }
+
+  // ============================================================
+  // v463: ⚡ 전부 돌리기 — 보유 티켓(N장 ≥ 2)을 한 번에 전부 굴려 일괄 정산
+  // - 황금 주사위: 티켓당 count개(1~5) 독립 균등 1..6 · 보상 = 곱 × 10,000 G (단일 굴리기와 동일 공식)
+  // - 고양이 주사위: 티켓당 3개 독립 균등 1..6 (6=🐾) · 🐾×3 랜덤 고양이 1마리 · 🐾×2 츄르 1개 · 그 외 꽝
+  // - 티켓 전량 차감 · 골드 합산 1회 지급 · 로컬+클라우드 1회 저장 · 올 6 잭팟은 득템 랭크 1회 기록(스팸 방지)
+  // ============================================================
+  function diceBatchHeld(s) {
+    if (!s) return 0;
+    return s.cat ? diceCatHeld() : diceHeldOf(s.count);
+  }
+  function diceBatchEligible(s) {
+    return !!s && !s.done && !s.rolling && !s.ticketUsed && !s.batch && s.rolls.every(v => v == null);
+  }
+  function diceUpdateBatchBtn() {
+    const btn = document.getElementById("diceRollHeldAllBtn");
+    if (!btn) return;
+    const s = diceSession;
+    const pristine = diceBatchEligible(s);
+    const held = pristine ? diceBatchHeld(s) : 0;
+    const show = pristine && held >= 2 && !_diceBatchRolling; // 보유 티켓 2장 이상일 때만 노출
+    btn.style.display = show ? "" : "none";
+    btn.disabled = !show;
+    btn.textContent = LANG === "en" ? `⚡ Roll All Tickets (${held})` : `⚡ 전부 돌리기 (${held}장)`;
+  }
+  function diceClearBatchSummary() {
+    const box = document.getElementById("diceBatchSummary");
+    if (box) box.classList.remove("show", "jack", "cat");
+  }
+  function diceRenderBatchSummary(s) {
+    const box = document.getElementById("diceBatchSummary");
+    if (!box) return;
+    const b = s && s.batch;
+    if (!b) { diceClearBatchSummary(); return; }
+    const goldRows = document.getElementById("diceBatchGoldRows");
+    const catRows = document.getElementById("diceBatchCatRows");
+    box.classList.add("show");
+    box.classList.toggle("cat", b.mode === "cat");
+    box.classList.toggle("jack", b.mode === "gold" && b.jackpots > 0);
+    _setTxt("diceBatchTitle", T("⚡ 전부 돌리기 결과", "⚡ All-Tickets Roll Result"));
+    if (b.mode === "gold") {
+      if (goldRows) goldRows.style.display = "";
+      if (catRows) catRows.style.display = "none";
+      _setTxt("diceBatchCount", T(`${b.count}회 굴림`, `${b.count} rolls`));
+      _setTxt("diceBatchTotalLbl", T("총 획득 골드", "Total Gold"));
+      _setTxt("diceBatchTotal", `+${diceFmt(b.total)} G`);
+      _setTxt("diceBatchBestLbl", T("최고 한 방", "Best Roll"));
+      const bestEl = document.getElementById("diceBatchBestRoll");
+      if (bestEl) {
+        bestEl.setAttribute("aria-label", b.bestRolls.join(" x "));
+        bestEl.innerHTML = b.bestRolls.map(v => `<img class="dbs-die" src="./assets/ws/dice/face_${v}.png?v=${DICE_ASSET_V}" alt="${v}" draggable="false">`).join("<span class=\"dbs-x\">×</span>");
+      }
+      _setTxt("diceBatchBestG", `+${diceFmt(b.bestReward)} G`);
+      const jp = document.getElementById("diceBatchJackpot");
+      if (jp) {
+        jp.style.display = b.jackpots > 0 ? "" : "none";
+        jp.textContent = T(`🎉 올 6 잭팟 ×${b.jackpots}`, `🎉 All-6 Jackpot ×${b.jackpots}`);
+      }
+    } else {
+      if (goldRows) goldRows.style.display = "none";
+      if (catRows) catRows.style.display = "";
+      _setTxt("diceBatchCount", "");
+      _setTxt("diceBatchCatLine", T(`${b.count}회 결과 · 고양이 ${b.catCount}마리 · 츄르 ${b.churu}개 · 꽝 ${b.miss}회`, `${b.count} rolls · Cats ${b.catCount} · Churu ${b.churu} · Miss ${b.miss}`));
+      const listEl = document.getElementById("diceBatchCatList");
+      if (listEl) {
+        listEl.innerHTML = b.cats.map(c => `<span class="dbc-chip${c.isNew ? " new" : ""}">🐱 ${escHtml(c.name)} ×${c.got}${c.isNew ? " <b>NEW</b>" : ` <i>(보유 ×${c.owned})</i>`}</span>`).join("");
+        listEl.style.display = b.cats.length ? "" : "none";
+      }
+    }
+  }
+
+  function diceBatchRollGold(s, held) {
+    const count = s.count;
+    const conf = DICE_MODES[count];
+    const N = held;
+    let total = 0, bestRolls = null, bestReward = -1, jackpots = 0;
+    for (let i = 0; i < N; i++) {
+      const rolls = new Array(count);
+      let prod = 1;
+      for (let d = 0; d < count; d++) { const v = Math.floor(Math.random() * 6) + 1; rolls[d] = v; prod *= v; }
+      const reward = prod * 10000;
+      total += reward;
+      if (reward > bestReward) { bestReward = reward; bestRolls = rolls; }
+      if (count >= 3 && rolls.every(v => v === 6)) jackpots++; // v447 규칙: 올 6 잭팟은 3·4·5개 전용
+    }
+    meta.diceTickets = normDiceTickets(meta.diceTickets);
+    const key = String(count);
+    meta.diceTickets[key] = Math.max(0, meta.diceTickets[key] - N);
+    meta.gold += total;
+    s.ticketUsed = true;
+    s.done = true;
+    s.rolling = false;
+    s.rolls = bestRolls.slice();
+    s.reward = bestReward;
+    s.all6 = jackpots > 0;
+    s.batch = { mode: "gold", count: N, total, bestRolls: bestRolls.slice(), bestReward, jackpots };
+    saveMetaLocal();
+    try { pushMetaToCloud(); } catch (e) {}
+    try { syncMetaUI(); } catch (e) {}
+    if (jackpots > 0 && conf && conf.lootRank) {
+      try { recordLootRank(conf.all6Name, conf.all6Tier, "황금 주사위"); } catch (e) {} // 잭팟 횟수와 무관하게 1회만 기록
+      try { casinoSfx.jackpot(); } catch (e) {}
+      diceJackpotFx();
+    } else {
+      try { casinoSfx.win(); } catch (e) {}
+    }
+    diceUpdateSlots();
+    const eq = document.getElementById("diceEqPanel");
+    if (eq) {
+      eq.classList.toggle("jack", jackpots > 0);
+      eq.classList.add("pop");
+      setTimeout(() => eq.classList.remove("pop"), 380);
+    }
+    diceUpdateEquation();
+    const cr = document.getElementById("diceCreditMsg");
+    if (cr) { cr.classList.remove("show", "jack"); cr.textContent = ""; }
+    const main = document.getElementById("diceMainBtn"); if (main) main.style.display = "none";
+    const after = document.getElementById("diceAfterRow"); if (after) after.classList.add("show");
+    diceRenderBatchSummary(s);
+    diceUpdateMainButton();
+    updateDiceRerollButton();
+    updateDiceFreeBadge();
+    updateDiceSelectUI();
+    try { triggerJuice(jackpots > 0 ? "bigwin" : "success", document.getElementById("diceCard")); } catch (e) {}
+    try { publishMinigameLive(); } catch (e) {}
+    return true;
+  }
+
+  function diceBatchRollCat(s, held) {
+    const N = held;
+    const before = {};
+    const hits = {};
+    let catCount = 0, churu = 0, miss = 0;
+    let bestPaws = -1, bestRolls = [1, 1, 1];
+    for (let i = 0; i < N; i++) {
+      const rolls = [0, 0, 0];
+      let paws = 0;
+      for (let d = 0; d < 3; d++) { const v = Math.floor(Math.random() * 6) + 1; rolls[d] = v; if (v === 6) paws++; }
+      if (paws > bestPaws) { bestPaws = paws; bestRolls = rolls; }
+      if (paws === 3) {
+        const id = Math.floor(Math.random() * 24) + 1;
+        if (before[id] === undefined) before[id] = catCountOf("cat", id);
+        addCatOwned("cat", id, 1);
+        hits[id] = (hits[id] || 0) + 1;
+        catCount++;
+      } else if (paws === 2) {
+        churu++;
+      } else {
+        miss++;
+      }
+    }
+    meta.diceTickets = normDiceTickets(meta.diceTickets);
+    meta.diceTickets.cat = Math.max(0, meta.diceTickets.cat - N);
+    if (churu > 0) meta.churu = churuCount() + churu;
+    const cats = Object.keys(hits).map(k => {
+      const id = Number(k);
+      const def = CAT_BY_ID[id] || CAT_LIST[0];
+      return { id, name: def.name, got: hits[k], owned: catCountOf("cat", id), isNew: (before[id] || 0) <= 0 };
+    }).sort((a, b) => b.got - a.got || a.id - b.id);
+    s.ticketUsed = true;
+    s.done = true;
+    s.rolling = false;
+    s.rolls = bestRolls.slice();
+    s.all6 = catCount > 0;
+    s.catOutcome = "batch";
+    s.batch = { mode: "cat", count: N, catCount, churu, miss, cats, bestPaws, bestRolls: bestRolls.slice() };
+    saveMetaLocal();
+    try { pushMetaToCloud(); } catch (e) {}
+    try { syncMetaUI(); } catch (e) {}
+    const card = document.getElementById("diceCard");
+    if (catCount > 0) {
+      try { casinoSfx.jackpot(); } catch (e) {}
+      try { sfxCatSuccess(); } catch (e) {}
+      diceJackpotFx();
+      try { triggerJuice("bigwin", card); } catch (e) {}
+    } else if (churu > 0) {
+      try { casinoSfx.win(); } catch (e) {}
+      try { sfxCatSuccess(); } catch (e) {}
+      try { triggerJuice("success", card); } catch (e) {}
+    } else {
+      try { casinoSfx.miss(); } catch (e) {}
+      try { sfxCatSoftFail(); } catch (e) {}
+      try { triggerJuice("fail", card); } catch (e) {}
+    }
+    diceUpdateSlots();
+    const eq = document.getElementById("diceEqPanel");
+    if (eq) {
+      eq.classList.toggle("jack", catCount > 0 || churu > 0);
+      eq.classList.add("pop");
+      setTimeout(() => eq.classList.remove("pop"), 380);
+    }
+    diceUpdateEquation();
+    const main = document.getElementById("diceMainBtn"); if (main) main.style.display = "none";
+    const after = document.getElementById("diceAfterRow"); if (after) after.classList.add("show");
+    diceRenderBatchSummary(s);
+    diceUpdateMainButton();
+    updateDiceRerollButton();
+    updateDiceFreeBadge();
+    updateDiceSelectUI();
+    try { publishMinigameLive(); } catch (e) {}
+    return true;
+  }
+
+  function diceRollHeldAll() { // v463: ⚡ 전부 돌리기 진입점 (동기 일괄 처리 · 중복 탭 가드)
+    if (_diceBatchRolling) return false;
+    const s = diceSession;
+    if (!s || !diceBatchEligible(s)) return false;
+    const held = diceBatchHeld(s);
+    if (held < 2) return false;
+    _diceBatchRolling = true;
+    try {
+      return s.cat ? diceBatchRollCat(s, held) : diceBatchRollGold(s, held);
+    } finally {
+      _diceBatchRolling = false;
+      diceUpdateBatchBtn();
+    }
   }
 
   function diceFinishRoll(idx) {
@@ -757,10 +1018,13 @@
     on("diceMainBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollNext(); });
     on("diceRollAllBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollAll(); }); // v457
     on("diceRerollBtn", "click", onDiceReroll);
-    on("diceBuyCatBtn", "click", onDiceBuyCat);
+    on("diceBuyCatBtn", "click", () => onDiceBuyCat(1));
+    on("diceBuy10CatBtn", "click", onDiceBuy10Cat); // v463: ×10 구매
     on("diceCatGoBtn", "click", onDiceCatGo);
+    on("diceRollHeldAllBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollHeldAll(); }); // v463: ⚡ 전부 돌리기
     [1, 2, 3, 4, 5].forEach(c => {
       on("diceBuy" + c + "Btn", "click", () => onDiceBuy(c));
+      on("diceBuy10" + c + "Btn", "click", () => onDiceBuy10(c)); // v463: ×10 구매
       on("diceGo" + c + "Btn", "click", () => onDiceGo(c));
     });
     const noticeModal = document.getElementById("diceNoticeModal");
@@ -2130,6 +2394,82 @@
         slotBoxes: Array.from(document.querySelectorAll("#diceGrid .dice-slot")).map(e => { const r = e.getBoundingClientRect(); return { i: e.dataset.idx, st: e.dataset.state || "", l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; }),
         stageOverflow: (() => { const g = document.getElementById("diceGrid"); const st = document.getElementById("diceStage"); if (!g || !st) return null; const a = g.getBoundingClientRect(), b = st.getBoundingClientRect(); return { gw: Math.round(a.width), sw: Math.round(b.width), left: Math.round(a.left - b.left), right: Math.round(b.right - a.right) }; })(),
         eqOverflow: (() => { const t = document.getElementById("diceEqTop"); const r = document.getElementById("diceEqRes"); const p = document.getElementById("diceEqPanel"); if (!t || !r || !p) return null; return { topW: Math.round(t.scrollWidth), resW: Math.round(r.scrollWidth), panelW: Math.round(p.clientWidth), topOver: t.scrollWidth > p.clientWidth + 1, resOver: r.scrollWidth > p.clientWidth + 1 }; })(),
+      };
+    },
+  };
+  // v463: 🎲 주사위 6종 ×10 구매 · ⚡ 전부 돌리기(보유 티켓 일괄 굴림) 검증 훅 (게임플레이 영향 없음)
+  window.__ws463 = {
+    DICE_BUY10_MULT, DICE_X10_LABEL_KO, DICE_X10_LABEL_EN,
+    onDiceBuy, onDiceBuy10, onDiceBuyCat, onDiceBuy10Cat, diceRollHeldAll, diceUpdateBatchBtn,
+    diceBatchEligible, diceHeldOf, diceCatHeld,
+    getState: () => {
+      const s = diceSession;
+      const g = id => document.getElementById(id);
+      const vis = el => { if (!el) return false; const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0; };
+      const box = el => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height), sw: el.scrollWidth, cw: el.clientWidth }; };
+      const keys = ["Cat", "1", "2", "3", "4", "5"];
+      const btns = keys.map(k => {
+        const b1 = g("diceBuy" + k + "Btn"), b10 = g("diceBuy10" + k + "Btn"), go = g(k === "Cat" ? "diceCatGoBtn" : "diceGo" + k + "Btn");
+        return {
+          key: k, buy: box(b1), buy10: box(b10), go: box(go),
+          buyTxt: b1 && b1.querySelector(".db-main") ? b1.querySelector(".db-main").textContent.trim() : "", buy10Txt: b10 && b10.querySelector(".db-main") ? b10.querySelector(".db-main").textContent.trim() : "",
+          buy10Price: (g("diceBuy10" + k + "Price") || {}).textContent || "",
+          buyPrice: (g("diceBuy" + k + "Price") || {}).textContent || "",
+          buy10Locked: !!(b10 && b10.classList.contains("locked")), buyLocked: !!(b1 && b1.classList.contains("locked")),
+          buy10Title: b10 ? (b10.title || "") : "", goDisabled: !!(go && go.disabled),
+        };
+      });
+      const rowBoxes = keys.map(k => { const r = g("diceShopRow" + k); return r ? Object.assign({ key: k }, box(r), { over: r.scrollWidth > r.clientWidth + 1 }) : null; });
+      const selCard = document.querySelector("#diceSelectModal .dice-sel-card");
+      const card = g("diceCard");
+      const sbox = g("diceBatchSummary");
+      return {
+        appVer: APP_VER,
+        gold: meta.gold,
+        tickets: normDiceTickets(meta.diceTickets),
+        cats: Object.assign({}, meta.cats || {}),
+        churu: Math.max(0, Math.floor(Number(meta.churu) || 0)),
+        selectOpen: !!(g("diceSelectModal") && g("diceSelectModal").classList.contains("open")),
+        rollOpen: !!(g("diceRollModal") && g("diceRollModal").classList.contains("open")),
+        selCard: selCard ? Object.assign(box(selCard), { sh: selCard.scrollHeight, ch: selCard.clientHeight, over: selCard.scrollWidth > selCard.clientWidth + 1 }) : null,
+        docSW: document.documentElement.scrollWidth, vw: window.innerWidth, vh: window.innerHeight,
+        selBal: (g("diceSelectBal") || {}).textContent || "",
+        rowBoxes, btns,
+        heldTexts: keys.map(k => (g(k === "Cat" ? "diceShopHeldCat" : "diceHeld" + k) || {}).textContent || ""),
+        session: s ? { count: s.count, rolls: s.rolls.slice(), done: s.done, reward: s.reward, all6: s.all6, rolling: s.rolling, ticketUsed: s.ticketUsed, cat: !!s.cat, batch: s.batch ? JSON.parse(JSON.stringify(s.batch)) : null, catOutcome: s.catOutcome || "" } : null,
+        batchBtnShown: vis(g("diceRollHeldAllBtn")), batchBtnTxt: (g("diceRollHeldAllBtn") || {}).textContent || "", batchBtnDisabled: !!(g("diceRollHeldAllBtn") && g("diceRollHeldAllBtn").disabled),
+        rollAllShown: (() => { const b = g("diceRollAllBtn"); return !!(b && b.style.display !== "none"); })(),
+        mainShown: (() => { const m = g("diceMainBtn"); return !!(m && m.style.display !== "none"); })(),
+        mainTxt: (g("diceMainBtn") || {}).textContent || "",
+        afterShown: !!(g("diceAfterRow") && g("diceAfterRow").classList.contains("show")),
+        summaryShown: !!(sbox && sbox.classList.contains("show")),
+        summaryJack: !!(sbox && sbox.classList.contains("jack")),
+        summaryCat: !!(sbox && sbox.classList.contains("cat")),
+        summaryBox: box(sbox),
+        batchTitle: (g("diceBatchTitle") || {}).textContent || "",
+        batchCount: (g("diceBatchCount") || {}).textContent || "",
+        batchTotalLbl: (g("diceBatchTotalLbl") || {}).textContent || "",
+        batchTotal: (g("diceBatchTotal") || {}).textContent || "",
+        batchBestLbl: (g("diceBatchBestLbl") || {}).textContent || "",
+        batchBestImgs: Array.from(document.querySelectorAll("#diceBatchBestRoll img")).map(i => i.getAttribute("src")),
+        batchBestAria: (g("diceBatchBestRoll") || {}).getAttribute ? (g("diceBatchBestRoll").getAttribute("aria-label") || "") : "",
+        batchBestG: (g("diceBatchBestG") || {}).textContent || "",
+        batchJackpot: (g("diceBatchJackpot") || {}).textContent || "",
+        batchJackpotShown: vis(g("diceBatchJackpot")),
+        batchCatLine: (g("diceBatchCatLine") || {}).textContent || "",
+        batchCatChips: Array.from(document.querySelectorAll("#diceBatchCatList .dbc-chip")).map(c => c.textContent.replace(/\s+/g, " ").trim()),
+        goldRowsShown: vis(g("diceBatchGoldRows")),
+        catRowsShown: vis(g("diceBatchCatRows")),
+        eqTop: (g("diceEqTop") || {}).textContent || "",
+        eqRes: (g("diceEqRes") || {}).textContent || "",
+        slotNums: Array.from(document.querySelectorAll("#diceGrid .dice-slot .dice-num")).map(i => i.textContent),
+        slotImgs: Array.from(document.querySelectorAll("#diceGrid .dice-slot .die-img")).map(i => i.getAttribute("src")),
+        creditShown: !!(g("diceCreditMsg") && g("diceCreditMsg").classList.contains("show")),
+        catResultShown: !!(g("diceCatResult") && g("diceCatResult").classList.contains("show")),
+        rerollShown: (() => { const b = g("diceRerollBtn"); return !!(b && b.style.display !== "none"); })(),
+        rerollTxt: (g("diceRerollTxt") || {}).textContent || "",
+        cardBox: card ? Object.assign(box(card), { sh: card.scrollHeight, ch: card.clientHeight, over: card.scrollWidth > card.clientWidth + 1 }) : null,
+        toast: (g("toast") || {}).textContent || "",
       };
     },
   };

@@ -2411,35 +2411,42 @@
   .dice-sub { text-align: center; font-size: 10.5px; font-weight: 700; color: #94a3b8; line-height: 1.3; }
   .dice-balance { display: flex; justify-content: center; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 9px; background: rgba(15,23,42,0.85); border: 1px solid rgba(226,185,111,0.3); font-size: 11px; font-weight: 800; color: #cbd5e1; line-height: 1.3; }
   .dice-balance b { color: #fde047; font-size: 13px; font-weight: 900; }
-  /* 모드/상점 행 — 1개~5개 주사위: 보유 N개 · 구매(가격) · 굴리기 (v447: 1·2개 추가로 5행 컴팩트) */
+  /* 모드/상점 행 — 1개~5개 주사위: 보유 N개 · 구매(가격) · ×10(가격) · 굴리기 (v463: 2줄 컴팩트 — 1줄 아이콘·정보 / 2줄 액션 버튼 3개 그리드) */
   .dice-shop-row {
-    display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px; border-radius: 12px; box-sizing: border-box; flex: 0 0 auto;
+    display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 6px; row-gap: 4px; width: 100%; padding: 5px 8px; border-radius: 12px; box-sizing: border-box; flex: 0 0 auto;
     border: 1.5px solid #b8934e; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%);
     box-shadow: 0 3px 0 #080f20, inset 0 1px 0 rgba(255,255,255,0.12);
+    overflow: hidden;
   }
   .dice-shop-ico {
-    flex: 0 0 36px; width: 36px; height: 36px; border-radius: 9px; box-sizing: border-box;
+    grid-column: 1; grid-row: 1; width: 36px; height: 36px; border-radius: 9px; box-sizing: border-box;
     background: radial-gradient(circle, rgba(251,191,36,0.24), rgba(11,18,36,0.65));
     border: 1px solid rgba(251,191,36,0.42); display: block; object-fit: contain; image-rendering: pixelated; padding: 1px;
   }
-  .dice-shop-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .dice-shop-info { grid-column: 2; grid-row: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .dice-shop-name { font-size: 13.5px; font-weight: 900; color: #fef3c7; line-height: 1.2; white-space: nowrap; }
   .dice-shop-held { font-size: 10px; font-weight: 800; color: #94a3b8; line-height: 1.2; white-space: nowrap; }
   .dice-shop-held.has { color: #fde047; text-shadow: 0 0 8px rgba(253,224,71,0.45); }
-  .dice-shop-btns { flex: 0 0 auto; display: flex; align-items: stretch; gap: 5px; }
+  .dice-shop-btns { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.82fr); gap: 5px; align-items: stretch; min-width: 0; }
   .dice-buy-btn {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    min-width: 72px; padding: 5px 7px; border-radius: 9px; border: 1.5px solid #e2b96f;
+    width: 100%; min-width: 0; padding: 4px 4px; border-radius: 9px; border: 1.5px solid #e2b96f;
     background: linear-gradient(180deg, #3a2e16 0%, #1d1608 100%); color: #fde68a; font-family: inherit; cursor: pointer; box-sizing: border-box;
-    box-shadow: 0 2px 0 #0a0703, inset 0 1px 0 rgba(254,243,199,0.25);
+    box-shadow: 0 2px 0 #0a0703, inset 0 1px 0 rgba(254,243,199,0.25); white-space: nowrap;
   }
   .dice-buy-btn:active { transform: translateY(2px); box-shadow: 0 0 0 #0a0703; }
   .dice-buy-btn .db-main { font-size: 11px; font-weight: 900; line-height: 1.1; }
   .dice-buy-btn .db-price { font-size: 9.5px; font-weight: 800; color: #fbbf24; line-height: 1.15; white-space: nowrap; }
   .dice-buy-btn.locked { border-color: #475569; filter: grayscale(0.55) brightness(0.78); }
   .dice-buy-btn.locked .db-price { color: #fca5a5; }
+  /* v463: ×10 묶음 구매 버튼 — 정가 × 10 (골드 강조) */
+  .dice-buy10-btn { border-color: #fbbf24; background: linear-gradient(180deg, #4a3512 0%, #241a08 100%); }
+  .dice-buy10-btn .db-main { color: #fde047; letter-spacing: 0.01em; }
+  .dice-shop-row.cat-row .dice-buy10-btn { border-color: #f472b6; background: linear-gradient(180deg, #4a2152 0%, #24132e 100%); }
+  .dice-shop-row.cat-row .dice-buy10-btn .db-main { color: #fce7f3; }
+  .dice-shop-row.cat-row .dice-buy10-btn .db-price { color: #f9a8d4; }
   .dice-go-btn {
-    min-width: 64px; padding: 0 8px; border-radius: 9px; border: 2px solid #64748b;
+    width: 100%; min-width: 0; padding: 0 4px; border-radius: 9px; border: 2px solid #64748b;
     background: linear-gradient(180deg, #334155 0%, #1e293b 100%); color: #94a3b8; font-family: inherit; font-size: 12.5px; font-weight: 900;
     cursor: not-allowed; box-sizing: border-box; line-height: 1.15; white-space: nowrap;
   }
@@ -2607,6 +2614,47 @@
   }
   #diceCard.cat-mode .dice-all-btn { border-color: #f472b6; background: linear-gradient(180deg, #4a2152 0%, #24132e 100%); color: #fce7f3; }
   #diceCard.cat-mode .dice-all-btn { animation-name: none; }
+  /* === v463: ⚡ 전부 돌리기 — 보유 티켓 전량 일괄 굴림 버튼 (바이올렛 글로우) + 결과 요약 카드 === */
+  .dice-batch-btn {
+    border-color: #a78bfa; background: linear-gradient(180deg, #3b2a6d 0%, #1d1538 100%); color: #ede9fe;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 14px rgba(167,139,250,0.3);
+    animation: diceBatchGlow 1.15s ease-in-out infinite;
+  }
+  .dice-batch-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 0 #070d1c; }
+  @keyframes diceBatchGlow {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 4px rgba(167,139,250,0.3); }
+    50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 15px rgba(196,181,253,0.8); }
+  }
+  #diceCard.cat-mode .dice-batch-btn { border-color: #c084fc; background: linear-gradient(180deg, #4a2a66 0%, #24132e 100%); color: #fce7f3; animation-name: none; }
+  .dice-batch {
+    display: none; flex-direction: column; gap: 5px; padding: 8px 9px; border-radius: 13px; box-sizing: border-box; width: 100%;
+    border: 1.5px solid #a78bfa; background: linear-gradient(180deg, #241a4a 0%, #120d26 100%);
+    box-shadow: 0 0 16px rgba(167,139,250,0.3), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .dice-batch.show { display: flex; animation: diceResPop 0.34s cubic-bezier(0.2, 1.5, 0.4, 1); }
+  .dice-batch.jack { border-color: #fde047; box-shadow: 0 0 22px rgba(253,224,71,0.55), inset 0 1px 0 rgba(255,255,255,0.16); }
+  .dice-batch.cat { border-color: #f9a8d4; background: linear-gradient(180deg, #3a1a44 0%, #1a0f28 100%); box-shadow: 0 0 16px rgba(249,168,212,0.32), inset 0 1px 0 rgba(255,255,255,0.12); }
+  .dice-batch-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .dice-batch-head .dbh-title { font-size: 12px; font-weight: 900; color: #ede9fe; line-height: 1.2; }
+  .dice-batch.jack .dbh-title { color: #fde047; }
+  .dice-batch-head .dbh-count { font-size: 10.5px; font-weight: 800; color: #c4b5fd; line-height: 1.2; white-space: nowrap; }
+  .dice-batch-gold { display: flex; flex-direction: column; gap: 4px; }
+  .dice-batch-gold .dbg-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .dice-batch-gold .dbg-lbl { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #c4b5fd; line-height: 1.2; white-space: nowrap; }
+  .dice-batch-gold .dbg-total { flex: 1 1 auto; text-align: right; font-size: 15px; font-weight: 900; color: #fde047; line-height: 1.2; text-shadow: 0 0 10px rgba(253,224,71,0.45); letter-spacing: -0.01em; white-space: nowrap; }
+  .dice-batch-gold .dbg-best { padding-top: 3px; border-top: 1px dashed rgba(167,139,250,0.4); }
+  .dice-batch-gold .dbg-best-roll { flex: 1 1 auto; display: flex; align-items: center; justify-content: flex-end; gap: 1px; min-width: 0; }
+  .dice-batch-gold .dbs-die { width: 20px; height: 20px; display: block; object-fit: contain; image-rendering: pixelated; }
+  .dice-batch-gold .dbs-x { font-size: 9px; font-weight: 900; color: #c4b5fd; margin: 0 1px; line-height: 1; }
+  .dice-batch-gold .dbg-best-g { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: #fef3c7; line-height: 1.2; white-space: nowrap; }
+  .dice-batch-gold .dbg-jackpot { text-align: center; font-size: 11.5px; font-weight: 900; color: #fde047; line-height: 1.25; text-shadow: 0 0 10px rgba(253,224,71,0.6); }
+  .dice-batch-cat { display: flex; flex-direction: column; gap: 4px; }
+  .dice-batch-cat .dbc-line { text-align: center; font-size: 12px; font-weight: 900; color: #fde047; line-height: 1.3; }
+  .dice-batch.cat .dbc-line { color: #fbcfe8; }
+  .dice-batch-cat .dbc-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+  .dice-batch-cat .dbc-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(249,168,212,0.6); background: rgba(58,26,68,0.9); color: #fce7f3; font-size: 9.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+  .dice-batch-cat .dbc-chip i { font-style: normal; color: #f9a8d4; font-size: 9px; }
+  .dice-batch-cat .dbc-chip b { color: #fde047; font-size: 8.5px; font-weight: 900; }
   .dice-after { display: none; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 7px; }
   .dice-after.show { display: grid; }
   .dice-after.single { grid-template-columns: 1fr; }

@@ -758,7 +758,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 462; // v462: 🏠 고양이집 Lv.6~10 확장(천공의 구름 성·심해의 진주 신전·요정의 수정 궁전·은하수 우주 캣라운지·별자리 황금 신전 · 1,500만~3,500만G) + 구매한 집 자유 변경(집 변경 모달 · meta.shelterRoomView · 방문 스냅샷 반영)
+  const APP_VER = 463; // v463: 🎲 주사위 6종 ×10 구매(정가 × 10 · 할인 없음) + ⚡ 전부 돌리기(보유 티켓 전량 일괄 굴림 · 황금 주사위 합산 정산·최고 한 방·올 6 잭팟 / 고양이 주사위 고양이·츄르·꽝 요약)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=462" />
+<link rel="stylesheet" href="./ws-style.css?v=463" />
 </head>
 <body>
 <div class="app" id="app">
@@ -525,6 +525,7 @@
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameCat">고양이 주사위</span><span class="dice-shop-held" id="diceShopHeldCat">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubCat">🐾×3 고양이 · 🐾×2 츄르</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuyCatBtn" type="button"><span class="db-main" id="diceBuyCatTxt">구매</span><span class="db-price" id="diceBuyCatPrice">1만G</span></button>
+          <button class="dice-buy-btn dice-buy10-btn" id="diceBuy10CatBtn" type="button"><span class="db-main" id="diceBuy10CatTxt">×10</span><span class="db-price" id="diceBuy10CatPrice">10만G</span></button>
           <button class="dice-go-btn cat-go-btn" id="diceCatGoBtn" type="button">굴리기</button>
         </span>
       </div>
@@ -533,6 +534,7 @@
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName1">1개 주사위</span><span class="dice-shop-held" id="diceHeld1">보유 0개</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuy1Btn" type="button"><span class="db-main" id="diceBuy1Txt">구매</span><span class="db-price" id="diceBuy1Price">4만G</span></button>
+          <button class="dice-buy-btn dice-buy10-btn" id="diceBuy101Btn" type="button"><span class="db-main" id="diceBuy101Txt">×10</span><span class="db-price" id="diceBuy101Price">40만G</span></button>
           <button class="dice-go-btn" id="diceGo1Btn" type="button">굴리기</button>
         </span>
       </div>
@@ -541,6 +543,7 @@
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName2">2개 주사위</span><span class="dice-shop-held" id="diceHeld2">보유 0개</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuy2Btn" type="button"><span class="db-main" id="diceBuy2Txt">구매</span><span class="db-price" id="diceBuy2Price">14만G</span></button>
+          <button class="dice-buy-btn dice-buy10-btn" id="diceBuy102Btn" type="button"><span class="db-main" id="diceBuy102Txt">×10</span><span class="db-price" id="diceBuy102Price">140만G</span></button>
           <button class="dice-go-btn" id="diceGo2Btn" type="button">굴리기</button>
         </span>
       </div>
@@ -549,6 +552,7 @@
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName3">3개 주사위</span><span class="dice-shop-held" id="diceHeld3">보유 0개</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuy3Btn" type="button"><span class="db-main" id="diceBuy3Txt">구매</span><span class="db-price" id="diceBuy3Price">50만G</span></button>
+          <button class="dice-buy-btn dice-buy10-btn" id="diceBuy103Btn" type="button"><span class="db-main" id="diceBuy103Txt">×10</span><span class="db-price" id="diceBuy103Price">500만G</span></button>
           <button class="dice-go-btn" id="diceGo3Btn" type="button">굴리기</button>
         </span>
       </div>
@@ -557,6 +561,7 @@
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName4">4개 주사위</span><span class="dice-shop-held" id="diceHeld4">보유 0개</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuy4Btn" type="button"><span class="db-main" id="diceBuy4Txt">구매</span><span class="db-price" id="diceBuy4Price">175만G</span></button>
+          <button class="dice-buy-btn dice-buy10-btn" id="diceBuy104Btn" type="button"><span class="db-main" id="diceBuy104Txt">×10</span><span class="db-price" id="diceBuy104Price">1,750만G</span></button>
           <button class="dice-go-btn" id="diceGo4Btn" type="button">굴리기</button>
         </span>
       </div>
@@ -565,6 +570,7 @@
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName5">5개 주사위</span><span class="dice-shop-held" id="diceHeld5">보유 0개</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuy5Btn" type="button"><span class="db-main" id="diceBuy5Txt">구매</span><span class="db-price" id="diceBuy5Price">550만G</span></button>
+          <button class="dice-buy-btn dice-buy10-btn" id="diceBuy105Btn" type="button"><span class="db-main" id="diceBuy105Txt">×10</span><span class="db-price" id="diceBuy105Price">5,500만G</span></button>
           <button class="dice-go-btn" id="diceGo5Btn" type="button">굴리기</button>
         </span>
       </div>
@@ -593,8 +599,22 @@
         <div class="dcr-text"><div class="dcr-name" id="diceCatName"></div><div class="dcr-sub" id="diceCatSub"></div></div>
       </div>
       <div class="dice-credit" id="diceCreditMsg"></div>
+      <!-- v463: ⚡ 전부 돌리기(보유 티켓 일괄 굴림) 결과 요약 -->
+      <div class="dice-batch" id="diceBatchSummary" aria-live="polite">
+        <div class="dice-batch-head"><span class="dbh-title" id="diceBatchTitle">⚡ 전부 돌리기 결과</span><span class="dbh-count" id="diceBatchCount"></span></div>
+        <div class="dice-batch-gold" id="diceBatchGoldRows">
+          <div class="dbg-row"><span class="dbg-lbl" id="diceBatchTotalLbl">총 획득 골드</span><b class="dbg-total" id="diceBatchTotal">+0 G</b></div>
+          <div class="dbg-row dbg-best"><span class="dbg-lbl" id="diceBatchBestLbl">최고 한 방</span><span class="dbg-best-roll" id="diceBatchBestRoll"></span><b class="dbg-best-g" id="diceBatchBestG">+0 G</b></div>
+          <div class="dbg-jackpot" id="diceBatchJackpot" style="display:none;">🎉 올 6 잭팟 ×0</div>
+        </div>
+        <div class="dice-batch-cat" id="diceBatchCatRows">
+          <div class="dbc-line" id="diceBatchCatLine"></div>
+          <div class="dbc-cats" id="diceBatchCatList" style="display:none;"></div>
+        </div>
+      </div>
       <button id="diceMainBtn" class="dice-main-btn" type="button">🎲 주사위 굴리기</button>
       <button id="diceRollAllBtn" class="dice-all-btn" type="button" style="display:none;">한번에 굴리기</button>
+      <button id="diceRollHeldAllBtn" class="dice-all-btn dice-batch-btn" type="button" style="display:none;">⚡ 전부 돌리기</button>
       <div class="dice-after" id="diceAfterRow">
         <button id="diceRerollBtn" class="dice-reroll-btn" type="button"><span class="dr-main" id="diceRerollTxt">다시 굴리기</span><span class="dr-cost" id="diceRerollSub">보유 0개</span></button>
         <button id="diceCloseBtn" class="dice-close-btn" type="button">닫기</button>
@@ -1179,10 +1199,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=462"></script>
+<script src="./ws-core.js?v=463"></script>
 <script src="./ws-lobby.js?v=462"></script>
 <script src="./ws-game.js?v=462"></script>
 <script src="./ws-social.js?v=462"></script>
-<script src="./ws-pvp.js?v=462"></script>
+<script src="./ws-pvp.js?v=463"></script>
 </body>
 </html>
