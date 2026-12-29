@@ -107,7 +107,7 @@
   function castSigSpell() {
     if (isKidsModeActive()) return; // v405: 자녀 모드에는 특수 스킬 없음 (#sigRow 숨김 + 클릭/자동 시전 차단)
     // v473: 🛡️ 꿀밍(성기사) — 특수 버튼은 '신성한 결계 (상시 ON)' 표시 · 눌러도 꺼지지 않고 안내 토스트만
-    if (isPaladinChar()) { showToast("✨ 신성한 결계는 항상 발동 중이에요! (반경 190px · 50% 슬로우)"); return; }
+    if (isPaladinChar()) { showToast("✨ 신성한 결계는 항상 발동 중이에요! (반경 190px · 40% 슬로우)"); return; }
     if (mode !== "play" || sigSpellCd > 0) return;
     const ch = curChar();
     sigSpellCd = sigMaxCd();
