@@ -1379,7 +1379,24 @@
 
   /* === v343: 나의 고양이 임시보호소 · 거래소 · 컬렉션 랭킹 === */
   #titleQuickRow { position: relative; }
-  .m-badge { position: absolute; top: -5px; right: -4px; display: none; min-width: 13px; padding: 1px 4px; border-radius: 999px; background: #ef4444; border: 1px solid #fecaca; color: #ffffff; font-size: 8px; font-weight: 900; line-height: 1.2; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.55); pointer-events: none; }
+  /* v455: 🏷️ 거래소 정산대금 레드닷 — 로비 거래소 버튼 · 보호소 거래소 버튼 · 거래소 모달 📦 정산함에 선명한 글로우 레드 배지 */
+  .m-badge {
+    position: absolute; top: 4px; right: 6px; z-index: 30; display: none; align-items: center; justify-content: center;
+    min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px;
+    background: #ef4444; border: 1.5px solid #fff5f5; color: #ffffff; font-size: 9px; font-weight: 900; line-height: 1; text-align: center;
+    box-shadow: 0 0 0 1px rgba(127,29,29,0.65), 0 0 9px rgba(239,68,68,0.95), 0 2px 6px rgba(0,0,0,0.55);
+    pointer-events: none; animation: marketPayoutDotGlow 1.15s ease-in-out infinite;
+  }
+  #marketPayoutBadge {
+    display: none; align-items: center; margin-left: 3px; padding: 1px 6px; border-radius: 999px; box-sizing: border-box;
+    background: #ef4444; border: 1.5px solid #fff5f5; color: #ffffff; font-size: 9.5px; font-weight: 900; line-height: 1.3; white-space: nowrap;
+    box-shadow: 0 0 8px rgba(239,68,68,0.95), 0 1px 4px rgba(0,0,0,0.45); vertical-align: middle;
+    animation: marketPayoutDotGlow 1.15s ease-in-out infinite;
+  }
+  @keyframes marketPayoutDotGlow {
+    0%, 100% { box-shadow: 0 0 3px rgba(239,68,68,0.65), 0 2px 6px rgba(0,0,0,0.55); filter: brightness(1); }
+    50% { box-shadow: 0 0 12px rgba(239,68,68,1), 0 2px 6px rgba(0,0,0,0.55); filter: brightness(1.15); }
+  }
   #catShelterCard { overflow-x: hidden !important; }
   #catShelterScreen .cs-room { position: relative; width: 100%; box-sizing: border-box; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1.5px solid rgba(226,185,111,0.55); background: #1b130c; box-shadow: inset 0 0 28px rgba(0,0,0,0.55), 0 6px 18px rgba(0,0,0,0.5); flex: 0 0 auto; }
   #catShelterScreen .cs-room-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; user-select: none; }
@@ -2049,6 +2066,93 @@
   #pvpChatInput:focus { border-color: #e2b96f; }
   .pvp-chat-send { flex: 0 0 auto; padding: 0 12px; border-radius: 9px; border: 1.5px solid #e2b96f; background: linear-gradient(180deg, #3a2e16 0%, #1d1608 100%); color: #fde68a; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 #0a0703, inset 0 1px 0 rgba(254,243,199,0.25); }
   .pvp-chat-send:active { transform: translateY(1px); }
+  /* === v455: ⚔️ 실시간 대전 대기방 현황 — 대기방 목록 모달 · 모드 배지 · 판돈별 대기자 칩 === */
+  #pvpQueueListModal { background: rgba(4,8,18,0.88); z-index: 98; }
+  #pvpQueueListModal .pvp-queue-card { padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 9px; }
+  #pvpQueueListModal .pvp-title { font-size: 16px; }
+  .pvp-queue-list { display: flex; flex-direction: column; gap: 7px; max-height: min(56vh, 430px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .pvp-queue-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 9px; border-radius: 12px; border: 1.5px solid rgba(226,185,111,0.62);
+    background: linear-gradient(180deg, #1b2c52 0%, #101b36 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 0 #070d1c;
+    box-sizing: border-box;
+  }
+  .pvp-queue-row.self { border-color: rgba(148,163,184,0.55); background: linear-gradient(180deg, #172039 0%, #0d1529 100%); }
+  .pvp-queue-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+  .pvp-queue-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }
+  .pvp-queue-game { font-size: 12px; font-weight: 900; color: #fde68a; line-height: 1.2; white-space: nowrap; }
+  .pvp-queue-stake {
+    display: inline-block; padding: 1px 7px; border-radius: 999px; border: 1px solid #fbbf24;
+    background: linear-gradient(180deg, rgba(120,53,15,0.95) 0%, rgba(66,32,4,0.95) 100%);
+    color: #fde047; font-size: 10px; font-weight: 900; line-height: 1.3; white-space: nowrap;
+    box-shadow: 0 0 6px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .pvp-queue-nick { font-size: 13px; font-weight: 900; color: #f8fafc; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .pvp-queue-you { font-size: 10px; font-weight: 900; color: #93c5fd; margin-left: 3px; }
+  .pvp-queue-act { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+  .pvp-queue-join {
+    padding: 8px 13px; border-radius: 10px; border: 2px solid #fff0ae;
+    background: linear-gradient(180deg, #fef098 0%, #f6c44a 52%, #ca8a12 100%); color: #1a1204;
+    font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1.2; cursor: pointer; white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(140,84,8,0.4), 0 2px 0 #7a4a08, 0 0 10px rgba(251,191,36,0.4);
+    touch-action: manipulation;
+  }
+  .pvp-queue-join:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), 0 0 10px rgba(251,191,36,0.4); }
+  .pvp-queue-self, .pvp-queue-soon {
+    display: inline-block; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.6);
+    background: rgba(30,41,59,0.9); color: #cbd5e1; font-size: 11px; font-weight: 900; line-height: 1.25; white-space: nowrap;
+  }
+  .pvp-queue-soon { opacity: 0.85; }
+  .pvp-queue-cancel {
+    padding: 5px 9px; border-radius: 9px; border: 1.5px solid #fca5a5; background: rgba(60,20,24,0.85);
+    color: #fecaca; font-family: inherit; font-size: 11px; font-weight: 900; line-height: 1.25; cursor: pointer; white-space: nowrap;
+  }
+  .pvp-queue-cancel:active { transform: scale(0.96); }
+  .pvp-queue-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 10px; }
+  .pvp-queue-empty-ico { font-size: 26px; line-height: 1; opacity: 0.85; }
+  .pvp-queue-empty-txt { font-size: 12.5px; font-weight: 800; color: #cbd5e1; text-align: center; line-height: 1.35; }
+  .pvp-queue-empty-btn, .pvp-queue-mode-btn {
+    padding: 10px 10px; border-radius: 11px; font-family: inherit; font-weight: 900; line-height: 1.2;
+    cursor: pointer; box-sizing: border-box; font-size: 13px;
+  }
+  .pvp-queue-empty-btn {
+    min-width: 62%; padding: 9px 16px;
+    border: 2px solid #fff0ae; background: linear-gradient(180deg, #fef098 0%, #f6c44a 52%, #ca8a12 100%); color: #1a1204;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(140,84,8,0.4), 0 2px 0 #7a4a08;
+  }
+  .pvp-queue-mode-btn {
+    width: 100%; border: 1.5px solid #b8934e; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%); color: #fde68a;
+    box-shadow: 0 2px 0 #080f20, inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .pvp-queue-mode-btn[hidden] { display: none !important; }
+  .pvp-queue-empty-btn:active, .pvp-queue-mode-btn:active { transform: translateY(2px); }
+  /* 모드 선택 모달 — 대기 N명 골드 글로우 배지 */
+  #modeSelectModal .pvp-wait-badge {
+    display: inline-block; padding: 1.5px 6px; border-radius: 999px;
+    font-size: 8.5px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.25; white-space: nowrap;
+    color: #fde047; background: linear-gradient(180deg, #3a2506 0%, #1c1002 100%); border: 1.5px solid #fde047;
+    box-shadow: 0 0 8px rgba(253,224,71,0.85), inset 0 1px 0 rgba(255,255,255,0.18);
+    text-shadow: 0 0 6px rgba(253,224,71,0.7);
+    animation: pvpWaitBadgeGlow 1.2s ease-in-out infinite;
+  }
+  #modeSelectModal .pvp-wait-badge[hidden] { display: none !important; }
+  @keyframes pvpWaitBadgeGlow {
+    0%, 100% { box-shadow: 0 0 4px rgba(253,224,71,0.5), inset 0 1px 0 rgba(255,255,255,0.18); }
+    50% { box-shadow: 0 0 12px rgba(253,224,71,1), inset 0 1px 0 rgba(255,255,255,0.25); }
+  }
+  /* 판돈 버튼 안 — ● 닉네임 대기중 칩 (대기자 없으면 숨김 = v453 그대로) */
+  .pvp-stake-btn { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 5px; }
+  .pvp-stake-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; }
+  .pvp-stake-wait {
+    display: inline-flex; align-items: center; align-self: flex-start; max-width: 100%; box-sizing: border-box;
+    padding: 2px 8px; border-radius: 999px; background: rgba(66,32,4,0.88); border: 1px solid #fbbf24;
+    color: #fde047; font-size: 10.5px; font-weight: 900; line-height: 1.3; letter-spacing: 0.01em;
+    text-shadow: 0 0 6px rgba(251,191,36,0.65); text-align: left;
+    box-shadow: 0 0 8px rgba(251,191,36,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pvp-stake-wait[hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     #lobbyStartOpenBtn::after, #modeSelectModal .mode-jewel-btn::after { animation: none !important; opacity: 0; }
   }
@@ -2958,10 +3062,20 @@
       <div class="mode-select-divider"></div>
       <div id="modeGroupPvp" class="mode-group-label mode-group-pvp">⚔️ 1:1 실시간 대전</div>
       <div id="pvpSoonRow">
-        <button class="mode-jewel-btn pvp-soon-btn" id="pvpOmokBtn" type="button" aria-label="오목 · 출시예정"><span class="pvp-soon-name" id="pvpOmokName">오목</span><span class="pvp-soon-badge" id="pvpOmokBadge">출시예정</span></button>
-        <button class="mode-jewel-btn pvp-soon-btn pvp-live-btn" id="pvpFiveDiceBtn" type="button" aria-label="파이브 다이스"><span class="pvp-soon-name" id="pvpFiveDiceName">파이브 다이스</span></button>
-        <button class="mode-jewel-btn pvp-soon-btn" id="pvpCard15Btn" type="button" aria-label="1~5 카드 · 출시예정"><span class="pvp-soon-name" id="pvpCard15Name">1~5 카드</span><span class="pvp-soon-badge" id="pvpCard15Badge">출시예정</span></button>
+        <button class="mode-jewel-btn pvp-soon-btn" id="pvpOmokBtn" type="button" aria-label="오목 · 출시예정"><span class="pvp-soon-name" id="pvpOmokName">오목</span><span class="pvp-soon-badge" id="pvpOmokBadge">출시예정</span><span class="pvp-wait-badge" id="pvpOmokWaitBadge" hidden></span></button>
+        <button class="mode-jewel-btn pvp-soon-btn pvp-live-btn" id="pvpFiveDiceBtn" type="button" aria-label="파이브 다이스"><span class="pvp-soon-name" id="pvpFiveDiceName">파이브 다이스</span><span class="pvp-wait-badge" id="pvpFiveDiceWaitBadge" hidden></span></button>
+        <button class="mode-jewel-btn pvp-soon-btn" id="pvpCard15Btn" type="button" aria-label="1~5 카드 · 출시예정"><span class="pvp-soon-name" id="pvpCard15Name">1~5 카드</span><span class="pvp-soon-badge" id="pvpCard15Badge">출시예정</span><span class="pvp-wait-badge" id="pvpCard15WaitBadge" hidden></span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- v455: ⚔️ 실시간 대전 대기방 현황 — 어디서 · 누가 · 얼마짜리에 + 1탭 참가 (로열 네이비 + 골드) -->
+  <div class="overlay" id="pvpQueueListModal" style="z-index:98;">
+    <div class="pvp-card pvp-queue-card" role="dialog" aria-modal="true" aria-labelledby="pvpQueueListTitle">
+      <button id="pvpQueueListCloseBtn" type="button" aria-label="닫기" class="dice-x">✕</button>
+      <div id="pvpQueueListTitle" class="pvp-title">⚔️ 실시간 대전 대기방</div>
+      <div id="pvpQueueListBody" class="pvp-queue-list"></div>
+      <button id="pvpQueueOpenModeBtn" type="button" class="pvp-queue-mode-btn">직접 방 열기 (모드 선택)</button>
     </div>
   </div>
 
@@ -2973,16 +3087,25 @@
       <div class="pvp-gold-line"><span id="pvpLobbyGoldLbl">보유 골드: </span><b id="pvpLobbyGold">0</b><span id="pvpLobbyGoldUnit">G</span></div>
       <div class="pvp-stake-list" id="pvpStakeList">
         <button class="pvp-stake-btn" id="pvpStake100000" data-stake="100000" type="button">
-          <span class="pvp-stake-amt" id="pvpStake100000Amt">10만G</span>
-          <span class="pvp-stake-win" id="pvpStake100000Win">승자 <b>18만G</b> · 수수료 10%</span>
+          <span class="pvp-stake-row">
+            <span class="pvp-stake-amt" id="pvpStake100000Amt">10만G</span>
+            <span class="pvp-stake-win" id="pvpStake100000Win">승자 <b>18만G</b> · 수수료 10%</span>
+          </span>
+          <span class="pvp-stake-wait" id="pvpStake100000Wait" hidden></span>
         </button>
         <button class="pvp-stake-btn" id="pvpStake500000" data-stake="500000" type="button">
-          <span class="pvp-stake-amt" id="pvpStake500000Amt">50만G</span>
-          <span class="pvp-stake-win" id="pvpStake500000Win">승자 <b>90만G</b> · 수수료 10%</span>
+          <span class="pvp-stake-row">
+            <span class="pvp-stake-amt" id="pvpStake500000Amt">50만G</span>
+            <span class="pvp-stake-win" id="pvpStake500000Win">승자 <b>90만G</b> · 수수료 10%</span>
+          </span>
+          <span class="pvp-stake-wait" id="pvpStake500000Wait" hidden></span>
         </button>
         <button class="pvp-stake-btn" id="pvpStake1000000" data-stake="1000000" type="button">
-          <span class="pvp-stake-amt" id="pvpStake1000000Amt">100만G</span>
-          <span class="pvp-stake-win" id="pvpStake1000000Win">승자 <b>180만G</b> · 수수료 10%</span>
+          <span class="pvp-stake-row">
+            <span class="pvp-stake-amt" id="pvpStake1000000Amt">100만G</span>
+            <span class="pvp-stake-win" id="pvpStake1000000Win">승자 <b>180만G</b> · 수수료 10%</span>
+          </span>
+          <span class="pvp-stake-wait" id="pvpStake1000000Wait" hidden></span>
         </button>
       </div>
       <div class="pvp-rule-line" id="pvpRuleLine">주사위 5개의 곱(1~7,776)이 높은 쪽 승리 · 무승부 전액 환불</div>
@@ -4459,7 +4582,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 454; // v454: 🐾 고양이 주사위 (1만G · 황금 주사위 상점 첫 행 · 🐾×3 랜덤 고양이 1마리 · 🐾×2 츄르 1개)
+  const APP_VER = 455; // v455: ⚔️ 실시간 대전 대기방 현황 (어디서·누가·얼마짜리에 + 1탭 참가 · 대기 N명 배지 · ● 닉네임 대기중) + 거래소 정산대금 레드닷
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -4688,7 +4811,7 @@
       }
       window._lastLiveActive = active;
       renderLivePlayersBox();
-      try { syncPvpWaitCount(); } catch (e) {} // v453: · 대전대기 Z 함께 갱신
+      try { refreshPvpQueue(false); } catch (e) {} // v453: · 대전대기 Z 함께 갱신 (v455: 공유 캐시 경유)
     } catch (e) {}
   }
   function renderLivePlayersBox() {
@@ -4895,13 +5018,24 @@
     if (el) el.textContent = lobbyChatLiveText();
   }
   // === v453: ⚔️ 대전대기 Z — /pvp_queue 전체(모든 게임 · 모든 판돈 합산)에서 활성 대기 인원 집계 ===
-  //   활성 기준: !entry.roomId && Date.now() - entry.ts < 15000 (PVP_QUEUE_STALE_MS 와 동일)
+  //   활성 기준: !entry.roomId && 0 <= (now - entry.ts) < 15000 (PVP_QUEUE_STALE_MS 와 동일)
+  // === v455: 공유 캐시(_pvpQueueCache) — 상태바 · 모드 선택 배지 · 판돈 로비 대기자 · 대기방 목록이 모두 이 하나의 데이터를 읽는다 ===
+  //   갱신 경로: syncLivePlayers(8s) · syncLobbyOnline(15s) · 대기열 입장/취소/매칭 · 모달 열기(+ 열려 있는 동안만 3s)
+  //   같은 틱에 몰린 호출은 in-flight 합류 + 최소 간격 캐시로 묶어 중복 요청 폭주를 막는다.
   const FB_PVP_QUEUE_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/pvp_queue.json";
+  const PVP_QUEUE_CACHE_MIN_MS = 2500;
+  const PVP_MODAL_REFRESH_MS = 3000;
   window._pvpWaitCount = 0;
-  function countPvpWait(data, nowMs) {
+  window._pvpQueueCache = { data: null, at: 0, waitCount: 0 };
+  let _pvpQueueFetching = null;
+  var _pvpModalRefreshTimer = 0;
+  var _pvpQueueListSig = "";
+
+  // 활성 대기자 목록 (모든 게임 · 모든 판돈) — [{ game, stake, stakeKey, id, nick, ts, key }] · 가장 오래 기다린 순
+  function listPvpWaiters(data, nowMs) {
     const now = (typeof nowMs === "number") ? nowMs : Date.now();
     const STALE_MS = 15000;
-    let n = 0;
+    const out = [];
     const seen = new Set();
     if (data && typeof data === "object") {
       for (const g of Object.keys(data)) {
@@ -4921,27 +5055,61 @@
             const id = String(e.id || (g + "/" + st + "/" + k));
             if (seen.has(id)) continue;
             seen.add(id);
-            n++;
+            out.push({ game: String(g), stake: Math.max(0, Math.floor(Number(st) || 0)), stakeKey: String(st), id, nick: String(e.nick || "Guest"), ts, key: g + "/" + st + "/" + k });
           }
         }
       }
     }
-    return n;
+    out.sort((a, b) => a.ts - b.ts);
+    return out;
+  }
+  function countPvpWait(data, nowMs) {
+    return listPvpWaiters(data, nowMs).length;
+  }
+  function pvpActiveWaiters(nowMs) {
+    const c = window._pvpQueueCache;
+    return listPvpWaiters(c && c.data, (typeof nowMs === "number") ? nowMs : Date.now());
+  }
+  function applyPvpQueueCache(data, nowMs) {
+    const now = (typeof nowMs === "number") ? nowMs : Date.now();
+    const waitCount = countPvpWait(data, now);
+    window._pvpQueueCache = { data, at: now, waitCount };
+    window._pvpWaitCount = waitCount;
+    try { renderLivePlayersBox(); } catch (e) {}
+    try { if (typeof renderPvpQueueUi === "function") renderPvpQueueUi(now); } catch (e) {}
+  }
+  async function refreshPvpQueue(force) {
+    const c = window._pvpQueueCache;
+    const now = Date.now();
+    if (!force && c && c.at && (now - c.at) < PVP_QUEUE_CACHE_MIN_MS) {
+      // 아직 신선한 캐시 → 재요청 없이 화면만 현재 시각으로 다시 그림 (15초 지난 항목 자동 제거)
+      try { if (typeof renderPvpQueueUi === "function") renderPvpQueueUi(now); } catch (e) {}
+      return c;
+    }
+    if (_pvpQueueFetching) {
+      try { await _pvpQueueFetching; } catch (e) {}
+      if (!force) return window._pvpQueueCache;
+    }
+    const p = (async () => {
+      try {
+        const res = await fetch(FB_PVP_QUEUE_URL, { cache: "no-store" });
+        if (!res.ok) return; // 실패 시 기존 캐시 유지
+        const data = await res.json();
+        applyPvpQueueCache(data, Date.now());
+      } catch (e) {} // 실패 시 기존 캐시 유지
+    })();
+    _pvpQueueFetching = p;
+    try { await p; } catch (e) {} finally { if (_pvpQueueFetching === p) _pvpQueueFetching = null; }
+    return window._pvpQueueCache;
   }
   async function syncPvpWaitCount() {
-    try {
-      const res = await fetch(FB_PVP_QUEUE_URL, { cache: "no-store" });
-      if (!res.ok) return; // 실패 시 기존 값 유지
-      const data = await res.json();
-      window._pvpWaitCount = countPvpWait(data, Date.now());
-      if (typeof renderLivePlayersBox === "function") renderLivePlayersBox();
-    } catch (e) {} // 실패 시 기존 값 유지
+    return refreshPvpQueue(true);
   }
   function pvpWaitChipHtml() {
     const z = Math.max(0, Math.floor(Number(window._pvpWaitCount) || 0));
     const hot = z > 0;
     const label = T(`대전대기 ${z}명`, `PvP Wait ${z}`);
-    return `<button type="button" id="pvpQueueStatBtn" class="${hot ? "hot" : ""}" data-pvp-queue-open="1" aria-label="${escHtml(T(`1:1 실시간 대전 대기 ${z}명 — 모드 선택 열기`, `PvP wait ${z} — open mode select`))}">· ${escHtml(label)}</button>`;
+    return `<button type="button" id="pvpQueueStatBtn" class="${hot ? "hot" : ""}" data-pvp-queue-open="1" aria-label="${escHtml(T(`1:1 실시간 대전 대기 ${z}명 — 대기방 보기`, `PvP wait ${z} — view waiting rooms`))}">· ${escHtml(label)}</button>`;
   }
   function bindPvpQueueStatBtn() {
     const qsb = document.getElementById("pvpQueueStatBtn");
@@ -4949,8 +5117,25 @@
     qsb.onclick = (e) => {
       if (e && e.preventDefault) e.preventDefault();
       if (e && e.stopPropagation) e.stopPropagation();
-      try { openModeSelectModal(); } catch (err) {}
+      try { openPvpQueueListModal(); } catch (err) {} // v455: 대기방 목록 모달 (#pvpQueueListModal)
     };
+  }
+  // 대기방 목록 · 판돈 로비 · 모드 선택이 열려 있는 동안에만 3초 갱신 (닫히면 즉시 정지 · 백그라운드 폴링 없음)
+  function pvpLiveModalOpen() {
+    const isOpen = (id) => { const el = document.getElementById(id); return !!(el && el.classList && el.classList.contains("open")); };
+    return isOpen("pvpQueueListModal") || isOpen("pvpLobbyModal") || isOpen("modeSelectModal");
+  }
+  function startPvpModalRefresh() {
+    if (_pvpModalRefreshTimer) return;
+    _pvpModalRefreshTimer = setInterval(() => {
+      if (!pvpLiveModalOpen()) { stopPvpModalRefreshIfIdle(); return; }
+      if (typeof document !== "undefined" && document.hidden) return;
+      refreshPvpQueue(false);
+    }, PVP_MODAL_REFRESH_MS);
+  }
+  function stopPvpModalRefreshIfIdle() {
+    if (pvpLiveModalOpen()) return;
+    if (_pvpModalRefreshTimer) { clearInterval(_pvpModalRefreshTimer); _pvpModalRefreshTimer = 0; }
   }
   function leaveLobbyPresence() {
     if (!lobbyActive) return;
@@ -4968,7 +5153,9 @@
       const data = await res.json();
       applyLobbyOnlineData(data, Date.now());
       if (typeof renderLivePlayersBox === "function") renderLivePlayersBox();
-      try { syncPvpWaitCount(); } catch (e) {} // v453: · 대전대기 Z 함께 갱신
+      try { refreshPvpQueue(false); } catch (e) {} // v453: · 대전대기 Z 함께 갱신 (v455: 공유 캐시 경유)
+      // v455: 🏷️ 거래소 정산대금 레드닷 — 기존 15초 로비 틱에 얹어 조용히 갱신 (닉네임 있을 때만 · 별도 폴링 루프 없음)
+      try { if (typeof refreshMarketPayouts === "function" && typeof marketNick === "function" && marketNick()) refreshMarketPayouts(); } catch (e) {}
     } catch (e) {}
   }
   function lobbyHeartbeat() {
@@ -7144,7 +7331,7 @@
   const isMetaBonusDisabled = () => isRankedRulesActive(); // v430: 랭크(공정 모드)에서만 장비·스킬트리·가호·스킨/고양이 컬렉션 보너스 전부 미적용 · 자녀 모드도 100% 적용
   let selInvKey = null;
   const pmLv = id => isMetaBonusDisabled() ? 0 : ((meta.nodes && meta.nodes[id]) || 0);
-  const nodeCost = (n, curLv) => (n.keystone ? n.baseCost : n.baseCost * (curLv + 1)) * 10;
+  const nodeCost = (n, curLv) => (n.keystone ? n.baseCost : n.baseCost * (curLv + 1)) * 20; // v455: 스킬트리 비용 2배 (총 3,560만G)
   const eqTier = slotId => isMetaBonusDisabled() ? -1 : ((meta.equipped && typeof meta.equipped[slotId] === "number") ? meta.equipped[slotId] : -1);
   const eqVal = slotId => {
     const t = eqTier(slotId);
@@ -8136,6 +8323,7 @@
     try { _mailPrevCount = null; _mailSuppressToastUntil = 0; } catch (e) {}
     try { _lastColRankSig = ""; } catch (e) {}
     try { _nickOwnershipCache.clear(); } catch (e) {}
+    try { window._marketPayouts = {}; } catch (e) {} // v455: 거래소 정산대금 캐시도 새 계정 기준으로 초기화 (레드닷 잔상 방지)
     try { _diceNoticeShownDate = ""; } catch (e) {} // 세션 내 일일 출석 알림 1회 제한도 새 계정 기준으로 초기화
     // 2) 인메모리 meta → 완전 새 기본 객체 (이전 계정의 골드/스킨/고양이/장비/스킬트리/가호 참조 없음)
     meta = createDefaultMeta();
@@ -8148,6 +8336,7 @@
     try { if (typeof renderSkillTree === "function") renderSkillTree(); } catch (e) {}
     try { if (typeof renderEquipModal === "function") renderEquipModal(); } catch (e) {}
     try { updateMailboxBadge(); } catch (e) {}
+    try { updateMarketBadges(); } catch (e) {} // v455: 정산대금 레드닷 즉시 숨김
     try { if (typeof updateDiceFreeBadge === "function") updateDiceFreeBadge(); } catch (e) {}
     try { if (typeof refreshChuruUI === "function") refreshChuruUI(); } catch (e) {}
     // 5) 로컬 저장소의 이전 계정 데이터·캐시 제거 — UI 동기화(내부 getPlayerName 등)가 NICK_KEY를 다시 쓰므로 그 뒤에 삭제
@@ -10695,6 +10884,7 @@
     try { renderLivePlayersBox(); } catch (e) {}
     try { refreshKidsModeAccessUI(); } catch (e) {}
     try { refreshZerobackAccessUI(); } catch (e) {}
+    try { refreshMarketPayouts(); } catch (e) {} // v455: 로비 진입 즉시 거래소 정산대금 레드닷 갱신
     try { lobbyHeartbeat(); } catch (e) {}
     try { syncBgm(); } catch (e) {}
     // v437: 로비 진입 시 플로팅 실시간 채팅 기본 열림 + 위치/티어/실시간 카운터 동기화 (입력칸 자동 포커스 없음)
@@ -10879,10 +11069,12 @@
   function openModeSelectModal() {
     const m = document.getElementById("modeSelectModal");
     if (m && m.classList) m.classList.add("open");
+    try { startPvpModalRefresh(); refreshPvpQueue(false); } catch (e) {} // v455: 대기 N명 배지 최신화
   }
   function closeModeSelectModal() {
     const m = document.getElementById("modeSelectModal");
     if (m && m.classList) m.classList.remove("open");
+    try { stopPvpModalRefreshIfIdle(); } catch (e) {}
   }
   document.getElementById("lobbyStartOpenBtn")?.addEventListener("click", () => { openModeSelectModal(); });
   document.getElementById("modeSelectCloseBtn")?.addEventListener("click", () => { closeModeSelectModal(); });
@@ -17704,16 +17896,22 @@
       return window._marketListings;
     }
   }
+  let _marketPayoutFetching = false; // v455: 여러 트리거(로비 진입 · 15초 틱 · blur · 1.9s)가 겹쳐도 요청 1회
   async function refreshMarketPayouts() {
     const me = marketNick();
     if (!me) { window._marketPayouts = {}; updateMarketBadges(); return; }
+    if (_marketPayoutFetching) return;
+    _marketPayoutFetching = true;
+    const epoch = _accountEpoch; // v455: 계정 전환 후 도착한 이전 계정 정산 내역은 버린다
     try {
       const res = await fetch(`${FB_MARKET_BASE}/payouts/${safeNickKey(me)}.json`, { cache: "no-store" });
+      if (epoch !== _accountEpoch || marketNick() !== me) return;
       if (res.ok) {
         const d = await res.json();
+        if (epoch !== _accountEpoch || marketNick() !== me) return;
         window._marketPayouts = (d && typeof d === "object") ? d : {};
       }
-    } catch (e) {}
+    } catch (e) {} finally { _marketPayoutFetching = false; }
     updateMarketBadges();
     const ms = document.getElementById("marketScreen");
     if (ms && ms.classList.contains("open")) { renderMarketPayoutPanel(); updateMarketBadges(); }
@@ -17737,10 +17935,21 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.textContent = txt;
-      el.style.display = txt ? "inline-block" : "none";
+      el.style.display = txt ? "inline-flex" : "none"; // v455: 선명한 글로우 레드 뱃지 (count>0) / 0이면 숨김
+      el.classList.toggle("on", count > 0);
     });
     const pb = document.getElementById("marketPayoutBadge");
-    if (pb) pb.textContent = count > 0 ? `${count}건 · ${total.toLocaleString()}G` : "";
+    if (pb) { // v455: 📦 정산함 버튼 안 레드닷 + 건수·금액
+      if (count > 0) {
+        pb.textContent = `● ${count}건 · ${total.toLocaleString()}G`;
+        pb.style.display = "inline-flex";
+        pb.classList.add("on");
+      } else {
+        pb.textContent = "";
+        pb.style.display = "none";
+        pb.classList.remove("on");
+      }
+    }
   }
   async function claimAllMarketPayouts() {
     if (_marketBusy) return;
@@ -20394,11 +20603,13 @@
     const m = document.getElementById("pvpLobbyModal");
     if (m) m.classList.add("open");
     pvpRenderLobby();
+    try { startPvpModalRefresh(); refreshPvpQueue(false); } catch (e) {} // v455: 판돈별 대기자 칩 갱신
   }
   function closePvpLobby() {
     if (pvp && pvp.phase === "searching") pvpCancelSearch(true); // 대기열 원소 정리 · 골드 차감 없음
     const m = document.getElementById("pvpLobbyModal");
     if (m) m.classList.remove("open");
+    try { stopPvpModalRefreshIfIdle(); } catch (e) {} // v455: 3초 갱신 정지
   }
 
   function pvpRenderLobby() {
@@ -20453,7 +20664,7 @@
       return;
     }
     if (pvp !== s || s.phase !== "searching") return; // 그 사이 취소됨
-    try { syncPvpWaitCount(); } catch (e) {} // v453: · 대전대기 Z 즉시 갱신
+    try { refreshPvpQueue(true); } catch (e) {} // v453: · 대전대기 Z 즉시 갱신 (v455: 공유 캐시)
     s.hbTimer = setInterval(() => { pvpQueueHeartbeat(s); }, PVP_QUEUE_HB_MS);
     s.pollTimer = setInterval(() => { pvpPoll(s); }, PVP_POLL_MS);
     pvpPoll(s);
@@ -20473,7 +20684,7 @@
     if (s.pollTimer) { clearInterval(s.pollTimer); s.pollTimer = 0; }
     if (s.queuePromise) { try { await s.queuePromise; } catch (e) {} }
     try { await pvpFb("DELETE", `/pvp_queue/fivedice/${stake}/${myId}`); } catch (e) {}
-    try { syncPvpWaitCount(); } catch (e) {}
+    try { refreshPvpQueue(true); } catch (e) {}
     if (pvp === s && !silent) pvpRenderLobby();
     return true;
   }
@@ -20555,10 +20766,11 @@
     s.oppShownSig = ""; s.oppAnimating = false; s.chatSig = ""; s.chatCount = 0;
     const lm = document.getElementById("pvpLobbyModal"); if (lm) lm.classList.remove("open");
     const rm = document.getElementById("pvpRoomModal"); if (rm) { rm.classList.add("open"); rm.scrollTop = 0; }
+    try { stopPvpModalRefreshIfIdle(); } catch (e) {} // v455: 로비 닫힘 → 3초 갱신 정지
     pvpBuildRoomDice();
     // 매칭 완료 — 내 대기열 원소 삭제
     try { pvpFb("DELETE", `/pvp_queue/fivedice/${s.stake}/${s.myId}`).catch(() => {}); } catch (e) {}
-    try { syncPvpWaitCount(); } catch (e) {} // v453: · 대전대기 Z 즉시 갱신
+    try { refreshPvpQueue(true); } catch (e) {} // v453: · 대전대기 Z 즉시 갱신 (v455: 공유 캐시)
     if (!s.room) {
       try { s.room = await pvpFb("GET", `/pvp_rooms/${roomId}`); } catch (e) {}
       if (pvp !== s || s.phase !== "room") return;
@@ -20994,7 +21206,7 @@
   function pvpExitToLobby() {
     pvpCloseRoom();
     openPvpLobby();
-    try { syncPvpWaitCount(); } catch (e) {}
+    try { refreshPvpQueue(true); } catch (e) {}
   }
 
   // ---------- i18n ----------
@@ -21019,9 +21231,171 @@
     _setTxt("pvpMyTag", T("나", "Me"));
     _setPlaceholder("pvpChatInput", T("메시지 입력...", "Type a message..."));
     _setTxt("pvpChatSendBtn", T("전송", "Send"));
+    // v455: 대기방 목록 모달
+    _setTxt("pvpQueueListTitle", T("⚔️ 실시간 대전 대기방", "⚔️ Live PvP Queue"));
+    _setTxt("pvpQueueOpenModeBtn", T("직접 방 열기 (모드 선택)", "Open a Room (Mode Select)"));
+    _setAriaLabel("pvpQueueListCloseBtn", T("닫기", "Close"));
+    _pvpQueueListSig = "";
+    try { renderPvpQueueUi(Date.now()); } catch (e) {}
     if (pvp && pvp.phase === "searching") pvpRenderLobby();
     if (pvp && pvp.phase === "room" && pvp.room) pvpRenderRoom(pvp, pvp.room);
     if (pvp && pvp.phase === "result" && pvp.room) pvpRenderRoom(pvp, pvp.room);
+  }
+
+  // ============================================================
+  // v455: ⚔️ 실시간 대전 대기방 현황 — 어디서 · 누가 · 얼마짜리에 + 1탭 참가
+  //   · #pvpQueueListModal (상태바 `· 대전대기 Z명` 탭) · 모드 선택 배지 `대기 N명` · 판돈 로비 `● 닉네임 대기중`
+  //   · 데이터는 전부 _pvpQueueCache 공유 (전용 폴링 루프 없음 · 모달이 열려 있는 동안만 3초 갱신)
+  // ============================================================
+  const PVP_GAME_META = {
+    fivedice: { ko: "파이브 다이스", en: "5 Dice", icon: "🎲", live: true, btnId: "pvpFiveDiceBtn", badgeId: "pvpFiveDiceWaitBadge" },
+    omok: { ko: "오목", en: "Omok", icon: "⚫", live: false, btnId: "pvpOmokBtn", badgeId: "pvpOmokWaitBadge" },
+    card: { ko: "1~5 카드", en: "1~5 Card", icon: "🃏", live: false, btnId: "pvpCard15Btn", badgeId: "pvpCard15WaitBadge" },
+  };
+  function pvpGameKey(g) {
+    const k = String(g || "").toLowerCase();
+    if (k === "fivedice") return "fivedice";
+    if (k === "omok") return "omok";
+    if (k === "card" || k === "card15" || k === "card_15" || k === "card1to5" || k === "card_1_5") return "card";
+    return k;
+  }
+  function pvpGameMeta(g) {
+    const k = pvpGameKey(g);
+    if (PVP_GAME_META[k]) return PVP_GAME_META[k];
+    const nm = String(g || "?");
+    return { ko: nm, en: nm, icon: "⚔️", live: false, btnId: "", badgeId: "" };
+  }
+  function pvpOwnId() {
+    try { return (pvp && pvp.myId) ? String(pvp.myId) : ""; } catch (e) { return ""; }
+  }
+  function pvpStakeText(stake) {
+    try { return pvpStakeLabel(stake, false); } catch (e) { return Math.max(0, Math.floor(Number(stake) || 0)).toLocaleString() + "G"; }
+  }
+  function pvpWaitBadgeText(n) {
+    const c = Math.max(0, Math.floor(Number(n) || 0));
+    return T(`대기 ${c}명`, `${c} waiting`);
+  }
+  function pvpStakeWaitText(names) {
+    const arr = names || [];
+    if (!arr.length) return "";
+    const first = String(arr[0] || "Guest").trim().slice(0, 12) || "Guest";
+    if (arr.length === 1) return `● ${T(`${first} 대기중`, `${first} waiting`)}`;
+    return `● ${T(`${first} 외 ${arr.length - 1}명 대기중`, `${first} +${arr.length - 1} waiting`)}`;
+  }
+
+  function renderPvpModeBadges(nowMs) {
+    const waiters = pvpActiveWaiters(nowMs);
+    const byGame = {};
+    waiters.forEach((w) => { const k = pvpGameKey(w.game); byGame[k] = (byGame[k] || 0) + 1; });
+    Object.keys(PVP_GAME_META).forEach((k) => {
+      const gm = PVP_GAME_META[k];
+      const el = document.getElementById(gm.badgeId);
+      if (!el) return;
+      const n = byGame[k] || 0;
+      const show = n > 0 && gm.live; // 출시된 게임만 (출시예정 버튼은 기존 배지 유지)
+      el.hidden = !show;
+      el.style.display = show ? "" : "none";
+      el.textContent = show ? pvpWaitBadgeText(n) : "";
+      el.classList.toggle("show", show);
+    });
+  }
+
+  function renderPvpLobbyWaiters(nowMs) {
+    const list = document.getElementById("pvpStakeList");
+    if (!list) return;
+    const waiters = pvpActiveWaiters(nowMs).filter((w) => pvpGameKey(w.game) === "fivedice");
+    list.querySelectorAll(".pvp-stake-btn").forEach((btn) => {
+      const st = Number(btn.getAttribute("data-stake")) || 0;
+      const chip = document.getElementById("pvpStake" + st + "Wait");
+      if (!chip) return;
+      const names = waiters.filter((w) => w.stake === st).map((w) => w.nick);
+      const show = names.length > 0;
+      chip.hidden = !show;
+      chip.style.display = show ? "" : "none";
+      chip.textContent = show ? pvpStakeWaitText(names) : "";
+      chip.classList.toggle("show", show);
+    });
+  }
+
+  function pvpQueueRowHtml(w) {
+    const gm = pvpGameMeta(w.game);
+    const k = pvpGameKey(w.game);
+    const nickRaw = String(w.nick || "Guest").trim().slice(0, 12) || "Guest";
+    const nick = escHtml(nickRaw);
+    const stakeTxt = escHtml(pvpStakeText(w.stake));
+    const gameTxt = escHtml(`${gm.icon} ${T(gm.ko, gm.en)}`);
+    const selfId = pvpOwnId();
+    const self = !!(selfId && String(w.id) === selfId);
+    let act = "", you = "";
+    if (self) {
+      you = `<span class="pvp-queue-you">${escHtml(T("(나)", "(You)"))}</span>`;
+      act = `<span class="pvp-queue-self">${escHtml(T("내 대기", "You"))}</span><button type="button" class="pvp-queue-cancel" data-pvp-self-cancel="1">${escHtml(T("취소", "Cancel"))}</button>`;
+    } else if (gm.live) {
+      const aria = T(`${nickRaw}의 ${pvpStakeText(w.stake)} ${gm.ko} 대기에 참가`, `Join ${nickRaw}'s ${pvpStakeText(w.stake)} ${gm.en} queue`);
+      act = `<button type="button" class="pvp-queue-join" data-pvp-join="1" data-game="${escHtml(w.game)}" data-stake="${Math.max(0, Math.floor(Number(w.stake) || 0))}" data-id="${escHtml(w.id)}" aria-label="${escHtml(aria)}">${escHtml(T("참가", "Join"))}</button>`;
+    } else {
+      act = `<span class="pvp-queue-soon">${escHtml(T("출시예정", "Coming Soon"))}</span>`;
+    }
+    return `<div class="pvp-queue-row${self ? " self" : ""}" data-pvp-row="${escHtml(k)}" data-pvp-id="${escHtml(w.id)}">`
+      + `<div class="pvp-queue-info"><div class="pvp-queue-top"><span class="pvp-queue-game">${gameTxt}</span><span class="pvp-queue-stake">${stakeTxt}</span></div>`
+      + `<div class="pvp-queue-nick">${nick}${you}</div></div>`
+      + `<div class="pvp-queue-act">${act}</div></div>`;
+  }
+
+  function renderPvpQueueListModal(nowMs) {
+    const body = document.getElementById("pvpQueueListBody");
+    if (!body) return;
+    const footBtn = document.getElementById("pvpQueueOpenModeBtn");
+    const waiters = pvpActiveWaiters(nowMs);
+    const selfId = pvpOwnId();
+    const sig = waiters.map((w) => `${w.key}|${w.id}|${w.nick}|${w.stake}`).join(";") + "||" + selfId + "||" + LANG;
+    if (sig === _pvpQueueListSig) return; // 변화 없으면 DOM 유지 (3초 갱신 중 탭이 끊기지 않게)
+    _pvpQueueListSig = sig;
+    if (!waiters.length) {
+      body.innerHTML = `<div class="pvp-queue-empty"><div class="pvp-queue-empty-ico" aria-hidden="true">⚔️</div>`
+        + `<div class="pvp-queue-empty-txt">${escHtml(T("현재 대기 중인 유저가 없어요", "No one is waiting right now"))}</div>`
+        + `<button type="button" id="pvpQueueEmptyModeBtn" class="pvp-queue-empty-btn">${escHtml(T("대전 모드 열기", "Open Battle Modes"))}</button></div>`;
+      if (footBtn) { footBtn.hidden = true; footBtn.style.display = "none"; }
+    } else {
+      body.innerHTML = waiters.map((w) => pvpQueueRowHtml(w)).join("");
+      if (footBtn) { footBtn.hidden = false; footBtn.style.display = ""; }
+    }
+    const eb = document.getElementById("pvpQueueEmptyModeBtn");
+    if (eb) eb.onclick = (e) => { if (e && e.preventDefault) e.preventDefault(); closePvpQueueListModal(); try { openModeSelectModal(); } catch (err) {} };
+  }
+
+  function renderPvpQueueUi(nowMs) {
+    try { renderPvpModeBadges(nowMs); } catch (e) {}
+    try { renderPvpLobbyWaiters(nowMs); } catch (e) {}
+    try { renderPvpQueueListModal(nowMs); } catch (e) {}
+  }
+
+  function openPvpQueueListModal() {
+    const m = document.getElementById("pvpQueueListModal");
+    if (m && m.classList) m.classList.add("open");
+    _pvpQueueListSig = "";
+    try { renderPvpQueueUi(Date.now()); } catch (e) {}
+    try { refreshPvpQueue(true); } catch (e) {}
+    try { startPvpModalRefresh(); } catch (e) {}
+  }
+  function closePvpQueueListModal() {
+    const m = document.getElementById("pvpQueueListModal");
+    if (m && m.classList) m.classList.remove("open");
+    try { stopPvpModalRefreshIfIdle(); } catch (e) {}
+  }
+
+  // 1탭 참가 — 대기방 목록에서 `참가` → 목록 닫고 판돈 로비 열고 골드 확인 후 즉시 그 판돈 대기열 입장
+  function pvpJoinFromQueueList(game, stake, id) {
+    const gm = pvpGameMeta(game);
+    stake = Number(stake);
+    if (!gm.live || !(stake > 0)) return false;
+    const selfId = pvpOwnId();
+    if (selfId && String(id || "") === selfId) return false;
+    closePvpQueueListModal();
+    try { if (pvp && pvp.phase === "searching") pvpCancelSearch(true); } catch (e) {}
+    try { if (pvp && pvp.phase !== "idle" && pvp.phase !== "searching") pvpCloseRoom(); } catch (e) {}
+    openPvpLobby();
+    return pvpOnStake(stake); // 골드 부족 시 `골드가 부족해요!` 토스트 + 대기열 미등록
   }
 
   // ---------- DOM 이벤트 바인딩 ----------
@@ -21045,6 +21419,31 @@
     document.getElementById("pvpChatInput")?.addEventListener("keydown", (e) => {
       if (e && e.key === "Enter") { if (e.preventDefault) e.preventDefault(); pvpSendChat(); }
     });
+    // v455: ⚔️ 대기방 목록 모달
+    document.getElementById("pvpQueueListCloseBtn")?.addEventListener("click", () => { closePvpQueueListModal(); });
+    document.getElementById("pvpQueueListModal")?.addEventListener("click", (e) => {
+      if (e && e.target === document.getElementById("pvpQueueListModal")) closePvpQueueListModal();
+    });
+    document.getElementById("pvpQueueOpenModeBtn")?.addEventListener("click", () => {
+      closePvpQueueListModal();
+      try { openModeSelectModal(); } catch (e) {}
+    });
+    document.getElementById("pvpQueueListBody")?.addEventListener("click", (e) => {
+      const t = e && e.target;
+      if (!t || !t.closest) return;
+      const jb = t.closest("[data-pvp-join]");
+      if (jb) {
+        if (e.preventDefault) e.preventDefault();
+        pvpJoinFromQueueList(jb.getAttribute("data-game"), Number(jb.getAttribute("data-stake")), jb.getAttribute("data-id"));
+        return;
+      }
+      const cb = t.closest("[data-pvp-self-cancel]");
+      if (cb) {
+        if (e.preventDefault) e.preventDefault();
+        pvpCancelSearch(false);
+        return;
+      }
+    });
   })();
 
   // v453: 검증 훅 (게임플레이 영향 없음)
@@ -21063,6 +21462,95 @@
         result: pvp.result ? Object.assign({}, pvp.result) : null,
         room: pvp.room ? JSON.parse(JSON.stringify(pvp.room)) : null,
       });
+    },
+  };
+
+  // v455: ⚔️ 실시간 대전 대기방 현황 + 🏷️ 거래소 정산대금 레드닷 검증 훅 (게임플레이 영향 없음)
+  window.__ws455 = {
+    refreshPvpQueue, syncPvpWaitCount, listPvpWaiters, countPvpWait, pvpActiveWaiters, pvpGameMeta, pvpGameKey, pvpStakeLabel,
+    openPvpQueueListModal, closePvpQueueListModal, pvpJoinFromQueueList, renderPvpQueueUi, pvpQueueRowHtml,
+    refreshMarketPayouts, updateMarketBadges, marketPayoutSummary, marketNick,
+    PVP_QUEUE_CACHE_MIN_MS, PVP_MODAL_REFRESH_MS,
+    getState: () => {
+      const isOpen = (id) => { const el = document.getElementById(id); return !!(el && el.classList && el.classList.contains("open")); };
+      const rows = Array.from(document.querySelectorAll("#pvpQueueListBody .pvp-queue-row")).map((r) => ({
+        txt: (r.innerText || "").replace(/\s+/g, " ").trim(),
+        cls: r.className,
+        game: ((r.querySelector(".pvp-queue-game") || {}).textContent || ""),
+        stake: ((r.querySelector(".pvp-queue-stake") || {}).textContent || ""),
+        nick: ((r.querySelector(".pvp-queue-nick") || {}).textContent || ""),
+        join: !!r.querySelector("[data-pvp-join]"),
+        joinTxt: ((r.querySelector("[data-pvp-join]") || {}).textContent || ""),
+        self: !!r.querySelector(".pvp-queue-self"),
+        selfTxt: ((r.querySelector(".pvp-queue-self") || {}).textContent || ""),
+        cancel: !!r.querySelector("[data-pvp-self-cancel]"),
+        soon: !!r.querySelector(".pvp-queue-soon"),
+        soonTxt: ((r.querySelector(".pvp-queue-soon") || {}).textContent || ""),
+        imgTags: r.querySelectorAll("img").length,
+        html: (r.innerHTML || "").slice(0, 700),
+      }));
+      const badges = {};
+      ["pvpFiveDiceWaitBadge", "pvpOmokWaitBadge", "pvpCard15WaitBadge"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) { badges[id] = null; return; }
+        const cs = getComputedStyle(el);
+        badges[id] = { text: el.textContent || "", shown: !(el.hidden || cs.display === "none"), display: cs.display, color: cs.color, border: cs.borderTopColor, anim: cs.animationName };
+      });
+      const stakeWait = {};
+      [100000, 500000, 1000000].forEach((st) => {
+        const el = document.getElementById("pvpStake" + st + "Wait");
+        if (!el) { stakeWait[st] = null; return; }
+        const cs = getComputedStyle(el);
+        stakeWait[st] = { text: el.textContent || "", shown: !(el.hidden || cs.display === "none"), display: cs.display, color: cs.color, border: cs.borderTopColor };
+      });
+      const qb = document.getElementById("pvpQueueListBody");
+      const eb = document.getElementById("pvpQueueEmptyModeBtn");
+      const fb = document.getElementById("pvpQueueOpenModeBtn");
+      let pvpSnap = null;
+      try { pvpSnap = pvp ? { phase: pvp.phase, stake: pvp.stake, myId: pvp.myId, roomId: pvp.roomId, mySlot: pvp.mySlot, result: pvp.result ? Object.assign({}, pvp.result) : null } : null; } catch (e) {}
+      return {
+        appVer: APP_VER, lang: LANG,
+        cacheAt: (window._pvpQueueCache && window._pvpQueueCache.at) || 0,
+        pvpWaitCount: Math.max(0, Math.floor(Number(window._pvpWaitCount) || 0)),
+        active: pvpActiveWaiters(Date.now()).map((w) => ({ game: w.game, stake: w.stake, id: w.id, nick: w.nick })),
+        queueModalOpen: isOpen("pvpQueueListModal"), modeOpen: isOpen("modeSelectModal"), lobbyOpen: isOpen("pvpLobbyModal"), roomOpen: isOpen("pvpRoomModal"),
+        overlays: Array.from(document.querySelectorAll(".overlay.open")).map((e) => e.id),
+        queueTitle: (document.getElementById("pvpQueueListTitle") || {}).textContent || "",
+        rows,
+        emptyTxt: ((qb && qb.querySelector(".pvp-queue-empty-txt")) || {}).textContent || "",
+        emptyBtnTxt: (eb ? eb.textContent : ""),
+        emptyBtnShown: !!(eb && eb.getBoundingClientRect().width > 0),
+        footBtnTxt: (fb ? fb.textContent : ""),
+        footBtnShown: !!(fb && fb.getBoundingClientRect().width > 0),
+        badges, stakeWait,
+        modalRefreshActive: !!_pvpModalRefreshTimer,
+        gold: meta.gold,
+        pvp: pvpSnap,
+        market: (() => {
+          let sum = { total: 0, count: 0 };
+          try { sum = marketPayoutSummary(); } catch (e) {}
+          const info = (id) => {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            const cs = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            const host = el.parentElement || el;
+            const hr = host.getBoundingClientRect();
+            return {
+              text: el.textContent || "", display: cs.display, bg: cs.backgroundColor, color: cs.color, z: cs.zIndex, pos: cs.position, anim: cs.animationName,
+              w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom),
+              host: { id: host.id || "", l: Math.round(hr.left), t: Math.round(hr.top), r: Math.round(hr.right), b: Math.round(hr.bottom), w: Math.round(hr.width), h: Math.round(hr.height) },
+              visible: cs.display !== "none" && r.width > 0 && r.height > 0,
+            };
+          };
+          return {
+            summary: sum, payoutKeys: Object.keys(window._marketPayouts || {}).length,
+            titleBadge: info("titleMarketBadge"), shelterBadge: info("shelterMarketBadge"), payoutBadge: info("marketPayoutBadge"), payoutBtn: info("marketPayoutBtn"),
+            marketOpen: !!(document.getElementById("marketScreen") && document.getElementById("marketScreen").classList.contains("open")),
+            accountEpoch: _accountEpoch,
+          };
+        })(),
+      };
     },
   };
 
