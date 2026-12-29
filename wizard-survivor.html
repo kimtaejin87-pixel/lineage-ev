@@ -2280,6 +2280,24 @@
   /* === v438: iOS Safari 키보드가 올라올 때 — 가시 영역(visualViewport) 안에 패널 고정 + 최근 메시지용 목록만 유연하게 줄어듦 === */
   #lobbyChatFloat.kb-open { transition: none; }
   #lobbyChatFloat.kb-open #chatList { height: auto; flex: 1 1 194px; min-height: 44px; }
+  /* === v459: 💬 대전 매칭 대기 중(#pvpLobbyModal) 전체 채팅 내장 — #lobbyChatFloat 와 같은 캐시·렌더 헬퍼 공유 (별도 폴링 없음) === */
+  #pvpLobbyChat { display: flex; flex-direction: column; gap: 4px; padding: 6px 7px 7px; border-radius: 11px; border: 1px solid rgba(251,191,36,0.34); background: rgba(7,12,26,0.78); box-sizing: border-box; text-align: left; }
+  #pvpLobbyChat .pvc-head { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 1px 4px; border-bottom: 1px solid rgba(251,191,36,0.22); }
+  #pvpLobbyChat .pvc-title { flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: #fde68a; white-space: nowrap; line-height: 1.2; }
+  #pvpLobbyChat .pvc-live { flex: 1 1 auto; min-width: 0; font-size: 8.5px; font-weight: 800; color: #34d399; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; letter-spacing: -0.01em; }
+  #pvpLobbyChat .pvc-list { height: 130px; max-height: 130px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 3px; padding: 1px 2px 1px 0; text-align: left; box-sizing: border-box; }
+  #pvpLobbyChat .lc-row { display: flex; align-items: flex-start; gap: 4px; flex: 0 0 auto; padding: 2px 6px; border-radius: 7px; background: rgba(30,41,66,0.62); font-size: 10px; line-height: 1.25; text-align: left; }
+  #pvpLobbyChat .lc-tier { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 0 3px; border-radius: 4px; border: 1px solid #64748b; background: rgba(100,116,139,0.18); font-size: 8px; font-weight: 900; line-height: 1.35; white-space: nowrap; }
+  #pvpLobbyChat .lc-nick { flex: 0 0 auto; font-weight: 900; white-space: nowrap; max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
+  #pvpLobbyChat .lc-msg { flex: 1 1 auto; min-width: 0; color: #f1f5f9; font-weight: 600; word-break: break-word; overflow-wrap: anywhere; }
+  #pvpLobbyChat .lc-empty { color: #64748b; text-align: center; margin: auto 0; font-size: 10px; line-height: 1.4; }
+  #pvpLobbyChat .pvc-state { font-size: 8.5px; color: #fca5a5; text-align: center; line-height: 1.2; }
+  #pvpLobbyChat .pvc-state:empty { display: none; }
+  #pvpLobbyChat .lc-input-row { display: flex; gap: 5px; width: 100%; align-items: stretch; }
+  #pvpLobbyChat #pvpLobbyChatInput { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.35); background: #0a1224; color: #fef3c7; font-family: inherit; font-size: 16px; outline: none; box-sizing: border-box; }
+  #pvpLobbyChat #pvpLobbyChatInput::placeholder { color: #6b7280; }
+  #pvpLobbyChat #pvpLobbyChatSendBtn { flex: 0 0 auto; font-family: inherit; height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid #6ee7b7; background: linear-gradient(180deg, #34d399, #10b981); color: #ffffff; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 #047857; white-space: nowrap; }
+  #pvpLobbyChat #pvpLobbyChatSendBtn:active { transform: translateY(1px); box-shadow: 0 1px 0 #047857; }
   /* v437: 주간 랭킹 날짜 범위 (rank-subbar 한 줄) */
   #titleScreen .rank-week-range { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 10px; font-weight: 800; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; letter-spacing: 0; }
   /* v437: 전광판 티커 탭 → 전광판 등록 모달 */
@@ -3157,6 +3175,19 @@
         <div class="pvp-spinner" aria-hidden="true">🎲</div>
         <div class="pvp-searching-row"><span id="pvpSearchingLabel">상대를 찾는 중...</span><span class="pvp-sep"> · </span><button id="pvpCancelBtn" class="pvp-cancel-btn" type="button">취소</button></div>
         <div class="pvp-searching-sub" id="pvpSearchingSub"></div>
+      </div>
+      <!-- v459: 💬 매칭 대기 중 전체 채팅 바로 내장 — 글로벌 채팅(#lobbyChatFloat)과 같은 캐시·렌더 헬퍼 공유 -->
+      <div class="pvp-chat-embed" id="pvpLobbyChat">
+        <div class="pvc-head">
+          <span class="pvc-title" id="pvpLobbyChatTitle">💬 실시간 전체 채팅</span>
+          <span class="pvc-live" id="pvpLobbyChatLive">● 게임중 0 · 대기실 0</span>
+        </div>
+        <div class="pvc-list" id="pvpLobbyChatList"></div>
+        <div class="pvc-state" id="pvpLobbyChatState"></div>
+        <div class="lc-input-row">
+          <input id="pvpLobbyChatInput" type="text" maxlength="80" placeholder="메시지 입력..." autocomplete="off" />
+          <button id="pvpLobbyChatSendBtn" type="button">전송</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4638,7 +4669,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 458; // v458: 🚑 파이브 다이스 슬롯 굴리기 저장 수정 — Firebase PATCH 스칼라 400 → 슬래시 키 원자 PATCH(객체) 1회
+  const APP_VER = 459; // v459: 💬 대전 매칭 대기 중(#pvpLobbyModal) 실시간 전체 채팅 바로 내장 — 기존 글로벌 채팅 캐시·렌더·전송 헬퍼 재사용
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -5118,8 +5149,11 @@
     return `● ${T(`게임중 ${ac} · 대기실 ${lc}`, `Playing ${ac} · Lobby ${lc}`)}`;
   }
   function updateLobbyChatLive() {
+    const txt = lobbyChatLiveText();
     const el = document.getElementById("lobbyChatLive");
-    if (el) el.textContent = lobbyChatLiveText();
+    if (el) el.textContent = txt;
+    const el2 = document.getElementById("pvpLobbyChatLive"); // v459: 대전 로비 내장 채팅도 같은 실시간 카운터 공유
+    if (el2) el2.textContent = txt;
   }
   // === v453: ⚔️ 대전대기 Z — /pvp_queue 전체(모든 게임 · 모든 판돈 합산)에서 활성 대기 인원 집계 ===
   //   활성 기준: !entry.roomId && 0 <= (now - entry.ts) < 15000 (PVP_QUEUE_STALE_MS 와 동일)
@@ -15212,17 +15246,14 @@
       renderChatList();
     } catch (e) {}
   }
-  function renderChatList() {
-    const el = document.getElementById("chatList");
-    if (!el) return;
-    const arr = window._chatMsgs || [];
+  // v459: 채팅 목록 HTML — 플로팅 채팅(#chatList)과 대전 로비 내장 채팅(#pvpLobbyChatList)이 이 헬퍼 하나를 공유
+  function buildChatListHtml(arr) {
     if (!arr.length) {
-      el.innerHTML = `<div class="lc-empty">${T("아직 채팅이 없어요. 첫 인사를 남겨 보세요!", "No messages yet. Say hello!")}</div>`;
-      return;
+      return `<div class="lc-empty">${T("아직 채팅이 없어요. 첫 인사를 남겨 보세요!", "No messages yet. Say hello!")}</div>`;
     }
     // v437: 닉네임 왼쪽에 랭크 티어 배지 — 이번 주 '일반' 랭킹 순위 공용 맵 (상단바·랭킹표와 100% 동일 배지 색/스타일)
     const tierMap = (typeof buildNormalTierMap === "function") ? buildNormalTierMap() : {};
-    el.innerHTML = arr.map(m => {
+    return arr.map(m => {
       const rawN = String(m.nick == null ? "" : m.nick).trim();
       const isG = !rawN || rawN === "익명" || rawN.toLowerCase() === "guest";
       const nDisp = isG ? "Guest" : escHtml(rawN);
@@ -15231,17 +15262,26 @@
       const nCol = tInfo ? tInfo.col : "#94a3b8";
       return `<div class="lc-row">${badge}<span class="lc-nick" style="color:${nCol};">${nDisp}</span><span class="lc-msg">${escHtml(m.msg || "")}</span></div>`;
     }).join("");
-    el.scrollTop = el.scrollHeight;
   }
-  async function sendGlobalChat() {
-    const inp = document.getElementById("chatInput");
-    const st = document.getElementById("chatState");
+  function renderChatList() {
+    const arr = window._chatMsgs || [];
+    const html = buildChatListHtml(arr);
+    const el = document.getElementById("chatList");
+    if (el) { el.innerHTML = html; el.scrollTop = el.scrollHeight; }
+    // v459: 대전 로비(#pvpLobbyModal)가 열려 있는 동안에만 내장 목록도 함께 갱신 — 닫히면(대전방 전환 포함) 렌더/동기화 중단
+    if (_pvpLobbyChatActive) {
+      const emb = document.getElementById("pvpLobbyChatList");
+      if (emb) { emb.innerHTML = html; emb.scrollTop = emb.scrollHeight; }
+    }
+  }
+  // v459: 글로벌 전체 채팅 전송 코어 — 플로팅 채팅(chatInput)과 대전 로비 내장 채팅(pvpLobbyChatInput)이 같은 엔드포인트·중복방지·캐시를 공유
+  async function sendGlobalChatCore(inp, st) {
     const msg = (inp ? inp.value : "").trim().slice(0, 80);
-    if (!msg) return;
+    if (!msg) return false;
     const nowMs = Date.now();
     if (nowMs - _chatLastSend < 3000) {
       if (st) st.textContent = "도배 방지: 3초 뒤에 다시 입력해 주세요.";
-      return;
+      return false;
     }
     _chatLastSend = nowMs;
     const nick = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : "익명";
@@ -15254,10 +15294,38 @@
         body: JSON.stringify({ nick, msg, ts: nowMs }),
       });
       if (st) st.textContent = "";
+      // v459: 낙관적 반영 — 두 채팅창(플로팅 · 대전 로비 내장)에 즉시 표시한 뒤 서버 목록으로 재동기화
+      try {
+        const cur = Array.isArray(window._chatMsgs) ? window._chatMsgs.slice() : [];
+        cur.push({ nick, msg, ts: nowMs });
+        window._chatMsgs = cur.slice(-40);
+        renderChatList();
+      } catch (e) {}
       syncGlobalChat();
+      return true;
     } catch (e) {
       if (st) st.textContent = "전송 실패. 다시 시도해 주세요.";
+      return false;
     }
+  }
+  function sendGlobalChat() { return sendGlobalChatCore(document.getElementById("chatInput"), document.getElementById("chatState")); }
+  function sendPvpLobbyChat() { return sendGlobalChatCore(document.getElementById("pvpLobbyChatInput"), document.getElementById("pvpLobbyChatState")); }
+  // v459: 대전 로비 내장 전체 채팅 활성 상태 — 별도 setInterval 없이 기존 6초 전역 syncGlobalChat() 을 그대로 재사용한다
+  var _pvpLobbyChatActive = false;
+  function pvpLobbyChatActivate() {
+    _pvpLobbyChatActive = true;
+    try { renderChatList(); } catch (e) {}
+    try { updateLobbyChatLive(); } catch (e) {}
+    try { syncGlobalChat(); } catch (e) {} // 즉시 1회 갱신 · 주기 갱신은 기존 전역 6초 인터벌이 담당 (중복 폴링 없음)
+  }
+  function pvpLobbyChatDeactivate() {
+    if (!_pvpLobbyChatActive) return;
+    _pvpLobbyChatActive = false; // 이후 전역 syncGlobalChat() 이 와도 내장 목록은 더 이상 갱신하지 않는다
+    try {
+      const st = document.getElementById("pvpLobbyChatState"); if (st) st.textContent = "";
+      const inp = document.getElementById("pvpLobbyChatInput");
+      if (inp && document.activeElement === inp) inp.blur();
+    } catch (e) {}
   }
   // v437: 플로팅 채팅 열기/접기 — 접기 ▼ 또는 상단바 💬 채팅 토글 (구 채팅 드로어 대체 · 자동 포커스 없음)
   function setLobbyChatOpen(open) {
@@ -15358,6 +15426,11 @@
   document.getElementById("chatSendBtn")?.addEventListener("click", sendGlobalChat);
   document.getElementById("chatInput")?.addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); sendGlobalChat(); }
+  });
+  // v459: 대전 로비 내장 전체 채팅 — 같은 글로벌 채팅으로 전송 (전송 버튼 · Enter)
+  document.getElementById("pvpLobbyChatSendBtn")?.addEventListener("click", sendPvpLobbyChat);
+  document.getElementById("pvpLobbyChatInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); sendPvpLobbyChat(); }
   });
   const FB_CHAT_ONLINE_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/chat_online";
   async function pingAndSyncChatOnline() {
@@ -20842,12 +20915,14 @@
     const m = document.getElementById("pvpLobbyModal");
     if (m) m.classList.add("open");
     pvpRenderLobby();
+    try { pvpLobbyChatActivate(); } catch (e) {} // v459: 매칭 대기 중 내장 전체 채팅 활성화 (기존 전역 채팅 캐시·동기화 재사용)
     try { startPvpModalRefresh(); refreshPvpQueue(false); } catch (e) {} // v455: 판돈별 대기자 칩 갱신
   }
   function closePvpLobby() {
     if (pvp && pvp.phase === "searching") pvpCancelSearch(true); // 대기열 원소 정리 · 골드 차감 없음
     const m = document.getElementById("pvpLobbyModal");
     if (m) m.classList.remove("open");
+    try { pvpLobbyChatDeactivate(); } catch (e) {} // v459: 내장 채팅 갱신·렌더 정리 (남는 타이머 없음)
     try { stopPvpModalRefreshIfIdle(); } catch (e) {} // v455: 3초 갱신 정지
   }
 
@@ -21005,6 +21080,7 @@
     s.oppShownSig = ""; s.oppAnimating = false; s.oppDiceShown = [null, null, null, null, null]; s.chatSig = ""; s.chatCount = 0;
     s.saveChain = Promise.resolve();
     const lm = document.getElementById("pvpLobbyModal"); if (lm) lm.classList.remove("open");
+    try { pvpLobbyChatDeactivate(); } catch (e) {} // v459: 로비 → 대전방 전환 시 내장 전체 채팅 갱신·렌더 중단
     const rm = document.getElementById("pvpRoomModal"); if (rm) { rm.classList.add("open"); rm.scrollTop = 0; }
     try { stopPvpModalRefreshIfIdle(); } catch (e) {} // v455: 로비 닫힘 → 3초 갱신 정지
     pvpBuildRoomDice();
@@ -21629,6 +21705,12 @@
     _setTxt("pvpMyTag", T("나", "Me"));
     _setPlaceholder("pvpChatInput", T("메시지 입력...", "Type a message..."));
     _setTxt("pvpChatSendBtn", T("전송", "Send"));
+    // v459: 대전 로비 내장 전체 채팅 라벨
+    _setTxt("pvpLobbyChatTitle", T("💬 실시간 전체 채팅", "💬 Live Global Chat"));
+    _setPlaceholder("pvpLobbyChatInput", T("메시지 입력...", "Type a message..."));
+    _setTxt("pvpLobbyChatSendBtn", T("전송", "Send"));
+    try { updateLobbyChatLive(); } catch (e) {}
+    try { if (_pvpLobbyChatActive) renderChatList(); } catch (e) {}
     // v455: 대기방 목록 모달
     _setTxt("pvpQueueListTitle", T("⚔️ 실시간 대전 대기방", "⚔️ Live PvP Queue"));
     _setTxt("pvpQueueOpenModeBtn", T("직접 방 열기 (모드 선택)", "Open a Room (Mode Select)"));
@@ -21878,6 +21960,41 @@
         result: pvp.result ? Object.assign({}, pvp.result) : null,
         room: pvp.room ? JSON.parse(JSON.stringify(pvp.room)) : null,
       });
+    },
+  };
+
+  // v459: 💬 대전 매칭 대기 중 내장 전체 채팅 검증 훅 (게임플레이 영향 없음)
+  window.__ws459 = {
+    sendPvpLobbyChat, pvpLobbyChatActivate, pvpLobbyChatDeactivate, renderChatList, syncGlobalChat, updateLobbyChatLive,
+    getState: () => {
+      const isOpen = (id) => { const el = document.getElementById(id); return !!(el && el.classList && el.classList.contains("open")); };
+      const list = document.getElementById("pvpLobbyChatList");
+      const flist = document.getElementById("chatList");
+      const input = document.getElementById("pvpLobbyChatInput");
+      const sendBtn = document.getElementById("pvpLobbyChatSendBtn");
+      const cancelBtn = document.getElementById("pvpCancelBtn");
+      const card = document.querySelector("#pvpLobbyModal .pvp-lobby-card");
+      const chat = document.getElementById("pvpLobbyChat");
+      const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
+      const rowsOf = (el) => el ? Array.from(el.querySelectorAll(".lc-row")).map(x => ({ txt: (x.innerText || "").replace(/\s+/g, " ").trim(), tier: ((x.querySelector(".lc-tier") || {}).textContent || ""), nick: ((x.querySelector(".lc-nick") || {}).textContent || ""), msg: ((x.querySelector(".lc-msg") || {}).textContent || "") })) : [];
+      return {
+        appVer: APP_VER, active: _pvpLobbyChatActive,
+        lobbyOpen: isOpen("pvpLobbyModal"), roomOpen: isOpen("pvpRoomModal"),
+        title: (document.getElementById("pvpLobbyChatTitle") || {}).textContent || "",
+        live: (document.getElementById("pvpLobbyChatLive") || {}).textContent || "",
+        stateText: (document.getElementById("pvpLobbyChatState") || {}).textContent || "",
+        inputFontSize: input ? getComputedStyle(input).fontSize : "",
+        inputValue: input ? input.value : "",
+        placeholder: input ? input.placeholder : "",
+        sendTxt: sendBtn ? sendBtn.textContent : "",
+        sendVisible: !!(sendBtn && sendBtn.getBoundingClientRect().width > 0),
+        cancelVisible: !!(cancelBtn && cancelBtn.getBoundingClientRect().width > 0),
+        rows: rowsOf(list), floatRows: rowsOf(flist),
+        list: list ? { sh: list.scrollHeight, ch: list.clientHeight, st: Math.round(list.scrollTop), maxH: getComputedStyle(list).maxHeight } : null,
+        rects: { card: r(card), chat: r(chat), list: r(list), input: r(input), send: r(sendBtn), cancel: r(cancelBtn) },
+        docSW: document.documentElement.scrollWidth,
+        chatMsgs: (window._chatMsgs || []).length,
+      };
     },
   };
 
