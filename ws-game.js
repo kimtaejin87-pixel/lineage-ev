@@ -1030,14 +1030,14 @@
         if (palPhantomTrail[ti].t <= 0) palPhantomTrail.splice(ti, 1);
       }
     }
-    // Lv.40 전설 '성광의 반발' — 0.5초마다 결계(190px) 안 일반 몹 확률 넉백(110px · 재넉백 쿨 3초) + 보스 고정 성광 피해
+    // v478: Lv.40 전설 '성광의 반발' — 0.5초마다 결계(190px) 안 일반 몹 11~30% 확률 넉백(160px · 재넉백 쿨 3초) + 보스 고정 성광 피해
     if (!isKidsModeActive() && isPaladinChar() && gLv("angel_wing") > 0) {
       palRepelTickCd -= dt;
       if (palRepelTickCd <= 0) {
         palRepelTickCd += PALADIN_REPEL_INTERVAL;
         if (palRepelTickCd <= 0) palRepelTickCd = PALADIN_REPEL_INTERVAL;
         const _rLv = gLv("angel_wing");
-        const _rProb = _rLv * 0.01;                                   // Lv.1 1% → Lv.20 20%
+        const _rProb = (10 + _rLv) * 0.01;                            // v478: Lv.1 11% → Lv.20 30%
         const _rBossDmg = +((_rLv * PALADIN_REPEL_BOSS_PER_LV) * (1 + blessLv() * 0.1)).toFixed(2); // Lv.1 0.4 → Lv.20 8.0 (× 파괴의 가호)
         for (let ri = mobs.length - 1; ri >= 0; ri--) {
           const m = mobs[ri];

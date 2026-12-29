@@ -108,7 +108,7 @@
   const PALADIN_MOVE_MUL = 0.70;     // v476: 이동속도 -30% (holy_walk·신발·스킬트리 배수 계산 후 마지막에 ×0.70)
   // === v474: 🛡️ 꿀밍(성기사) 전용 리워크 수치 (마법사 3캐릭·집사 모드 100% 무변경) ===
   const PALADIN_REPEL_INTERVAL = 0.5;   // Lv.40 전설 '성광의 반발' — 결계 안 0.5초마다 판정
-  const PALADIN_REPEL_RADIUS = 110;     // 일반 몹 넉백 거리 110px
+  const PALADIN_REPEL_RADIUS = 160;     // v478: 일반 몹 넉백 거리 160px (기존 110px → 상향)
   const PALADIN_REPEL_KBCD = 3.0;       // 재넉백 쿨 3초 (m.kbCd)
   const PALADIN_REPEL_BOSS_PER_LV = 0.4; // 보스 고정 성광 피해 = lv × 0.4 (Lv.1 0.4 → Lv.20 8.0 · × 파괴의 가호)
   const PALADIN_BARRIER_RECHARGE = 5.0; // Lv.50 신화 '성광의 장벽' — 최대 1+lv개 · 개당 5초 자동 복구
@@ -480,7 +480,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=477" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=478" },
   ];
   const SKINS = {
     lib: [
@@ -506,9 +506,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=477" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=477" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=477" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=478" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=478" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=478" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -905,7 +905,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=477";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=478";
     if (eff) eff.textContent = "✨ " + paladinBaseEffectDisp();
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1047,21 +1047,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=477",
-    paladinCast: "./assets/ws/paladin_cast.png?v=477",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=478",
+    paladinCast: "./assets/ws/paladin_cast.png?v=478",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=477",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=477",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=477",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=477",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=477",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=477",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=477",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=477",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=477",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=477",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=477",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=477",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=478",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=478",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=478",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=478",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=478",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=478",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=478",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=478",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=478",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=478",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=478",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=478",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1076,7 +1076,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 477; // v477: 꿀밍 카드 노란 기본 효과 설명 박스(.cp-pal-eff) 제거 — 해금 확인 모달(#palUnlockModal) 안내는 유지
+  const APP_VER = 478; // v478: 꿀밍 Lv.40 성광의 반발 확률 11%→30% · 넉백 거리 110px→160px
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -3046,7 +3046,7 @@
   const PALADIN_SKILL_DESC = {
     turn_undead: () => T("사거리 120px · 등급·이펙트·시속 +10%/단·보스딜 상승", "Range 120px · tier · effect · cast speed +10%/lv · boss dmg up"),
     meditation: (nxt) => { const curH = (0.01 + PALADIN_BASE_REGEN + gLv("meditation") * 0.01).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + PALADIN_BASE_REGEN + nxt * 0.01).toFixed(3).replace(/0$/, ""); return T(`자동체력회복 · 초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `Auto HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); }, // v474: 꿀밍은 날개 재생 없음 · v476: 기본 재생 +0.3/초 합산 표기
-    angel_wing: (lv) => T(`결계(190px) 안 0.5초마다 일반 몹 ${Math.round(lv * 1)}% 확률 110px 넉백(재넉백 쿨 3초) · 보스 ${(lv * 0.4).toFixed(1)} 성광 피해`, `Every 0.5s inside ward (190px): ${Math.round(lv * 1)}% chance to knock normal mobs back 110px (3s CD) · ${(lv * 0.4).toFixed(1)} boss dmg`), // v474: 성광의 반발
+    angel_wing: (lv) => T(`결계(190px) 안 0.5초마다 일반 몹 ${10 + lv}% 확률 160px 넉백(재넉백 쿨 3초) · 보스 ${(lv * 0.4).toFixed(1)} 성광 피해`, `Every 0.5s inside ward (190px): ${10 + lv}% chance to knock normal mobs back 160px (3s CD) · ${(lv * 0.4).toFixed(1)} boss dmg`), // v478: 확률 11~30% · 넉백 160px
     time_slow: (lv) => T(`결계(190px) 테두리 탄막 100% 소멸 · 최대 ${1 + lv}개 · 개당 5초 자동 복구`, `Auto-erases enemy bullets at ward edge (190px) · max ${1 + lv} charges · 5s recharge each`), // v474: 성광의 장벽 (Lv.1 2개 → Lv.10 11개)
     chain_turn: (lv) => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`즉사 성공 시 주변 ${mn}~${mx}명 성창 연쇄`, `On insta-kill, chained spears strike ${mn}~${mx} nearby`); },
     king_cd: (nxt) => { const curC = fmtCd(kingMaxCd()); const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10)); return nxt <= 1 ? T(`하늘에서 심판의 빛기둥이 쏟아짐 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Pillars of judgment rain from the sky · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`디바인 저지먼트 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `Divine Judgment cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); },
