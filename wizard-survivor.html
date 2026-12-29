@@ -2726,6 +2726,10 @@
       <button id="closePatchBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div style="font-size:16px;font-weight:900;color:#e9d5ff;text-align:center;">📋 패치노트</div>
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
+        <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(56,189,248,0.7);background:rgba(10,24,38,0.95);">
+          <div style="display:flex;justify-content:space-between;font-weight:900;color:#bae6fd;margin-bottom:4px;"><span>🌐 정식 도메인 &amp; 대문 리뉴얼</span><span style="color:#38bdf8;font-size:10.5px;">2026-12-29</span></div>
+          <div style="color:#e2e8f0;">• 정식 도메인 <b>wizard-survivor.com</b> 오픈<br>• 첫 대문 · 메인 로비 리뉴얼, 게스트 입장, 모드 선택 팝업 추가<br>• 플로팅 실시간 채팅 &amp; 랭킹 탭별 티어 정리<br>• <b>집사 모드</b> 명칭 변경 및 보물상자·장비 적용<br>• 제로백 조작 · 전광판 정리 · BGM · 효과음 · 날씨 안개 개선</div>
+        </div>
         <div style="padding:8px 10px;border-radius:9px;border:1px solid rgba(248,113,113,0.7);background:rgba(34,12,12,0.95);">
           <div style="display:flex;justify-content:space-between;font-weight:900;color:#fecaca;margin-bottom:4px;"><span>🏎️ 제로백측정 출시</span><span style="color:#f87171;font-size:10.5px;">2026-12-28</span></div>
           <div style="color:#e2e8f0;">• 신규 미니게임 <b>🏎️ 제로백측정</b> 출시! (내 보호소 고양이로 캣휠 0→100km/h 도전 · 실시간 가속 + 랜덤 가속)<br>• 완주 보상 <b>📢 확성기권 +1</b> 추가 (전광판 10분 무료 등록 가능)<br>• <b>🎮 미니게임</b> 영구 랭킹 개편 (퍼즐 · 카드 · 제로백 3탭)<br>• 거래소 스킨권 거래 · 집사 주간 랭킹 보상 추가 (v417)</div>
@@ -2775,7 +2779,7 @@
     <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
       <button id="closeDevlogBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div id="devlogTitle" style="font-size:16px;font-weight:900;color:#fde68a;text-align:center;">📓 제작일지</div>
-      <div id="devlogSub" style="font-size:10px;color:#94a3b8;text-align:center;line-height:1.3;">개발자가 직접 남기는 제작 기록 · Day 1 → Day 6</div>
+      <div id="devlogSub" style="font-size:10px;color:#94a3b8;text-align:center;line-height:1.3;">개발자가 직접 남기는 제작 기록 · Day 1 → Day 7</div>
       <div id="devlogList" style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;"></div>
     </div>
   </div>
@@ -3608,7 +3612,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 443; // v443: 🔊 턴언데드 킬 펜타토닉 제거 → pop 기본 효과음 복구
+  const APP_VER = 444; // v444: 📝 패치노트·제작일지 Day 7 업데이트(도메인·대문·로비·집사·채팅)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -14670,7 +14674,7 @@
     document.getElementById("patchScreen")?.classList.remove("open");
   });
 
-  // === v388: 📓 제작일지 (Devlog) — Day 1 → Day 6 chronological, KO/EN ===
+  // === v388: 📓 제작일지 (Devlog) — Day 1 → Day 7 chronological, KO/EN ===
   /* v388-devlog:start */
   const DEVLOG_ENTRIES = [
     {
@@ -14702,6 +14706,11 @@
       date: "2026-12-28", day: 6, titleKo: "제로백측정 출시", titleEn: "Zero-Back Launch",
       bodyKo: "고양이동산에 이어 올림픽 경기장 도트 캣휠 미니게임 《제로백측정》을 하루 만에 완성해서 출시. 7세그먼트 빨간 LED 숫자가 실시간으로 올라가게 다듬고, 고양이 24종 달리기 도트를 새로 뽑아 넣음.",
       bodyEn: "Followed Cat Hill with Zero-Back, an Olympic-stadium pixel cat-wheel minigame, finished and shipped in a day. Polished the red 7-segment LED so the speed rolls up in real time, and drew 24 new running-cat sprites.",
+    },
+    {
+      date: "2026-12-29", day: 7, titleKo: "정식 도메인 오픈", titleEn: "Our Own Domain",
+      bodyKo: "5일째~7일째. 대문이랑 메인 로비를 통째로 갈아엎고, 마침내 우리 도메인 wizard-survivor.com도 샀다. 채팅·랭킹·집사 모드 정리, 제로백·음악·효과음·날씨까지 다듬은 며칠.",
+      bodyEn: "Days 5–7. Tore down and rebuilt the title and main lobby, and finally got our own domain, wizard-survivor.com. Polished live chat, rankings, Butler mode, Zero-Back, music, sound, and weather too.",
     },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
@@ -14751,7 +14760,7 @@
     const list = document.getElementById("devlogList");
     if (list) list.innerHTML = buildDevlogHtml(lg);
     _devlogSetTxt("devlogTitle", T("📓 제작일지", "📓 Devlog"));
-    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 6", "Notes from the developer · Day 1 → Day 6"));
+    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 7", "Notes from the developer · Day 1 → Day 7"));
     const btn = document.getElementById("openDevlogBtn");
     if (btn && btn.setAttribute) btn.setAttribute("aria-label", T("제작일지 열기", "Open devlog"));
   }
