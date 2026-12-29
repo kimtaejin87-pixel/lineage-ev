@@ -2770,8 +2770,10 @@
     if (w.hit) {
       const tier = curTuTier();
       const sc = tier.scale;
+      // v471: 🐾 집사 모드 대왕 츄르 파티 — 즉사 대신 피통 기반 데미지(일반 츄르의 2배). 일반·랭크는 기존 즉사 경로 그대로!
+      const _kKingWhip = isKidsModeActive() && !!w.isKing;
       // v405: 🍢 자녀 모드 일반 고양이 — 한 방에 사라지지 않고 만족도 게이지(0→100%)가 차오른다 (보스는 기존 보스 HP 바)
-      const _kCat = isKidsModeActive() && !m.isBoss && !m.isFinal;
+      const _kCat = isKidsModeActive() && !m.isBoss && !m.isFinal && !_kKingWhip; // v471: 대왕 츄르 파티는 만족도 즉사 대신 피통 데미지
       if (_kCat) {
         const _kMax = kidsChuruMaxHits();
         m.churuMax = _kMax;
@@ -2792,7 +2794,7 @@
         sfxTuKill();
         kidsHeartBurst(m.x, m.y - 16, w.isKing ? 9 : 6, sc, !!w.isKing);
         m.hp = 0;
-      } else {
+      } else if (!_kKingWhip) {
       sfxTuKill();
       if (isKidsModeActive()) {
         // v404: 자녀 모드 보스 — 하트·반짝이 퐁! (일반·랭크의 사각 파편 버스트는 아래에서 그대로)
@@ -2817,7 +2819,28 @@
       }
       }
 
-      let dmg = m.isBoss ? tier.lv : 1;
+      let dmg;
+      if (_kKingWhip) {
+        // v471: 🐾 집사 모드 대왕 츄르 파티 — 즉사 없이 피통 기반 데미지 (기존 일반 턴언데드 데미지의 2배 · 보스 포함)
+        dmg = +(curTuTier().lv * blessDmgMul() * 2).toFixed(1);
+        m.hp -= dmg;
+        m.hitFlash = 0.14;
+        texts.push({ x: m.x + (Math.random() - 0.5) * 18, y: m.y - (m.isBoss ? 42 : 32), txt: `-${dmg}`, color: m.isBoss ? "#fde047" : "#f9a8d4", life: 0.55, maxLife: 0.55, size: m.isBoss ? 15 : 13 });
+        kidsHeartBurst(m.x, m.y - 16, 9, sc, true); // 기존 츄르 하트 퐁
+        if (m.hp > 0) {
+          // 생존 — 기존 츄르 하트·살짝 연출만 남기고 유지
+          m.churuBump = 0.28;
+          kidsChuruFillPop(m.x, m.y - 30);
+          try { playSfxWav("pop"); } catch (e) {}
+          syncHUD();
+          if (!w.isChain && Math.random() < chainChance()) {
+            triggerChainTurn(m.x, m.y, m.id);
+          }
+          return;
+        }
+        sfxTuKill(); // m.hp <= 0일 때만 처치 — 아래 기존 킬 처리(경험치·드랍·보스 격파)를 그대로 재사용
+      } else {
+      dmg = m.isBoss ? tier.lv : 1;
       if (titanTimer > 0 && (m.isBoss || m.isShield)) {
         dmg = Math.max(dmg + 1, Math.round(dmg * 1.5));
       }
@@ -2831,6 +2854,7 @@
         texts.push({ x: m.x, y: m.y - 34, txt: `방어 ${m.hp}/${m.maxHp}`, color: "#67e8f9", life: 0.45, maxLife: 0.45, size: 11 });
       }
       m.hitFlash = 0.16;
+      }
       if (m.hp <= 0) {
         const mx = m.x, my = m.y, mid = m.id;
         mobs.splice(idx, 1);

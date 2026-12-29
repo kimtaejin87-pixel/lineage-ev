@@ -1000,7 +1000,19 @@
         const pullSpd = (220 + bh.scale * 28) * (1 + (1 - d / pullR) * 0.9) * rMul;
         m.x += (dx / d) * pullSpd * dt;
         m.y += (dy / d) * pullSpd * dt;
-        if (d < coreR) {
+        // v471: 🐾 집사 모드 — 코어 진입 즉사 대신 0.85초 틱마다 피통 기반 데미지 (일반·랭크는 아래 기존 코어 즉사 그대로!)
+        let bhKill = d < coreR;
+        if (isKidsModeActive()) {
+          bhKill = false;
+          if (doBossTick && d < bh.r) {
+            const kdmg = +(curTuTier().lv * blessDmgMul()).toFixed(1);
+            m.hp -= kdmg;
+            m.hitFlash = 0.12;
+            texts.push({ x: m.x, y: m.y - 42, txt: `-${kdmg}`, color: "#c084fc", life: 0.55, maxLife: 0.55, size: 14 });
+          }
+          if (m.hp <= 0) bhKill = true; // m.hp <= 0일 때만 기존 처치 처리(킬·경험치·골드 드랍·처치 이펙트)
+        }
+        if (bhKill) {
           const mx = m.x, my = m.y;
           mobs.splice(j, 1);
           kills++;
@@ -1231,13 +1243,28 @@
         m.x += (dx / d) * m.speed * sDt;
         m.y += (dy / d) * m.speed * sDt;
         if (m.isKidsBoss) {
-          // v402: 🐾 자녀 모드 보스 AI — 순한 츄르 공 3~5발 + 가끔 폴짝 점멸 (공포 패턴·레이저·광폭화 없음)
+          // v402: 🐾 자녀 모드 보스 AI — 순한 츄르 공 3~5발 + 가끔 폴짝 점멸
+          // v471: 🐾 시조의 고양이(isFinal)만 데빌로드처럼 3분(180초) 3단계 점진적 광폭화! 아기 맹수 4종은 기존 순한 패턴 그대로
+          let kidsRage = 0;
+          if (m.isFinal) {
+            m.bossAge = (m.bossAge || 0) + dt;
+            kidsRage = Math.min(1, m.bossAge / 180);
+            const kNewRS = kidsRage >= 1 ? 3 : kidsRage >= 0.66 ? 2 : kidsRage >= 0.33 ? 1 : 0;
+            if (kNewRS > (m.rageStage || 0)) {
+              m.rageStage = kNewRS;
+              const kLabels = ["", "🐾 시조의 고양이 광폭화 1단계!", "🐾🐾 시조의 고양이 광폭화 2단계!", "😿 시조의 고양이 최종 폭주!!"];
+              showToast(kLabels[kNewRS]);
+              texts.push({ x: m.x, y: m.y - (m.kidsH || 120) - 34, txt: kLabels[kNewRS], color: kNewRS >= 3 ? "#f87171" : "#fde047", life: 1.4, maxLife: 1.4, size: 17 });
+              shake = Math.max(shake, 6 + kNewRS * 3);
+              sfx.lvup();
+            }
+          }
           m.bossBoltCd = (m.bossBoltCd ?? 2.8) - dt;
           if (m.bossBoltCd <= 0 && d < 560) {
-            m.bossBoltCd = m.isFinal ? 2.7 : 3.5;
-            const cnt = m.isFinal ? 5 : 3;
+            m.bossBoltCd = m.isFinal ? 2.7 * (1 - kidsRage * 0.50) : 3.5; // v471: 시조의 고양이 2.7s → 1.35s
+            const cnt = m.isFinal ? 5 + Math.round(kidsRage * 4) : 3; // v471: 부채꼴 츄르 공 5 → 7 → 9발
             const baseAng = Math.atan2(dy, dx);
-            const bspd = m.isFinal ? 225 : 205;
+            const bspd = m.isFinal ? 225 + kidsRage * 90 : 205; // v471: 탄속 225 → 315
             const kCols = ["#fde047", "#f472b6", "#7dd3fc", "#86efac", "#fdba74"];
             for (let bi = 0; bi < cnt; bi++) {
               const ang = baseAng + (bi - (cnt - 1) / 2) * 0.26;
@@ -1245,6 +1272,22 @@
             }
             sfx.whip();
             texts.push({ x: m.x, y: m.y - (m.kidsH || 120) - 22, txt: "츄르 공!", color: "#fde047", life: 0.6, maxLife: 0.6, size: 13 });
+          }
+          if (m.isFinal) {
+            // v471: 1단계(rage 0.33) 이상부터 별도 쿨타임마다 원형 츄르 탄막 링 (12 → 20발 · 1단계 14s → 3단계 8s)
+            m.ringCd = (m.ringCd ?? 3.0) - dt;
+            if (kidsRage >= 0.33 && m.ringCd <= 0 && d < 620) {
+              m.ringCd = Math.max(8, 14 - ((m.rageStage || 1) - 1) * 3);
+              const ringN = Math.round(12 + kidsRage * 8);
+              const ringSpd = 210 + kidsRage * 70;
+              const ringOff = Math.random() * Math.PI * 2;
+              for (let ri = 0; ri < ringN; ri++) {
+                const ang = ringOff + (ri / ringN) * Math.PI * 2;
+                ebolts.push({ x: m.x, y: m.y - (m.kidsH || 120) * 0.55 + 14, vx: Math.cos(ang) * ringSpd, vy: Math.sin(ang) * ringSpd, life: 3.2, col: "#f9a8d4", src: m.name || "고양이" });
+              }
+              sfx.whip();
+              texts.push({ x: m.x, y: m.y - (m.kidsH || 120) - 22, txt: "원형 츄르 탄막!", color: "#f9a8d4", life: 0.7, maxLife: 0.7, size: 14 });
+            }
           }
           if (!m.isFinal) {
             m.bossDashCd = (m.bossDashCd ?? 5.5) - dt;

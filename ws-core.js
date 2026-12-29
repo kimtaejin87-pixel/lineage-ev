@@ -803,7 +803,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 470; // v470: 📝 패치노트·제작일지 Day 8 간략 업데이트(콜라보 스킨·고양이 집 확장·주사위/대전 편의·거래소 & 안정화)
+  const APP_VER = 471; // v471: 🐾 집사 모드 밸런스 패치 — 대왕 츄르·블랙홀 피통 기반 데미지 전환 + 시조의 고양이 3단계 광폭화(일반·랭크 무변경)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
