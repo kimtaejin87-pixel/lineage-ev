@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=461" />
+<link rel="stylesheet" href="./ws-style.css?v=462" />
 </head>
 <body>
 <div class="app" id="app">
@@ -653,13 +653,16 @@
     <div class="ov-card" id="catShelterCard" style="position:relative;width:100%;max-width:520px;max-height:94vh;display:flex;flex-direction:column;gap:8px;padding:12px 10px;border-radius:16px;border:1.5px solid rgba(226,185,111,0.7);background:linear-gradient(180deg,#1c2438,#0c1220);box-shadow:0 20px 60px rgba(0,0,0,0.85);box-sizing:border-box;overflow-y:auto;">
       <button id="closeCatShelterBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid rgba(226,185,111,0.55);background:rgba(15,23,42,0.92);color:#fef3c7;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
       <div id="catShelterTitle" style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;padding-right:26px;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;"><span id="catShelterTitleTxt" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🐱 나의 고양이 임시보호소</span><span id="catShelterChuru" style="flex:0 0 auto;font-size:11px;font-weight:900;color:#fde68a;background:rgba(15,23,42,0.92);border:1px solid rgba(253,186,116,0.65);border-radius:999px;padding:2px 8px;white-space:nowrap;line-height:1.2;">🐟 츄르 0</span></div>
-      <div id="catShelterRoomBadge" style="text-align:center;font-size:11.5px;font-weight:900;color:#fde68a;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.45);border-radius:8px;padding:3px 8px;line-height:1.3;">🏠 Lv.1 구린 판자집</div>
+      <div style="display:flex;gap:6px;align-items:stretch;width:100%;min-width:0;">
+        <div id="catShelterRoomBadge" style="flex:1;min-width:0;text-align:center;font-size:11.5px;font-weight:900;color:#fde68a;background:rgba(15,23,42,0.85);border:1px solid rgba(226,185,111,0.45);border-radius:8px;padding:3px 8px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏠 Lv.1 구린 판자집</div>
+        <button id="shelterChangeRoomBtn" type="button" style="flex:0 0 auto;font:inherit;padding:3px 9px;border-radius:8px;border:1px solid rgba(125,211,252,0.75);background:linear-gradient(180deg,#0c4a6e,#082f49);color:#e0f2fe;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1.3;">🏠 집 변경</button>
+      </div>
       <div id="catShelterGoldRow" style="display:flex;justify-content:center;margin:-3px 0 0;">
         <div id="catShelterGoldPill" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#fef3c7;background:linear-gradient(180deg,#78350f,#422006);border:1px solid rgba(250,204,21,0.8);border-radius:999px;padding:2px 11px;white-space:nowrap;line-height:1.35;box-shadow:0 0 10px rgba(250,204,21,0.25);">💰 보유 골드: <b id="shelterGoldTxt" style="color:#fde047;font-size:12.5px;">0G</b></div>
       </div>
       <div id="catShelterBuff" style="text-align:center;font-size:10.5px;font-weight:900;color:#a7f3d0;background:rgba(15,23,42,0.85);border:1px solid rgba(52,211,153,0.4);border-radius:8px;padding:4px 8px;line-height:1.3;">체력 회복 +0.000/초 (고양이 0/24 · 용품 0/10 · 랭크 제외)</div>
       <div class="cs-room">
-        <img class="cs-room-img" id="catShelterRoomImg" src="./assets/ws/cats/room_lv1.jpg?v=350" alt="나의 고양이 임시보호소" draggable="false" />
+        <img class="cs-room-img" id="catShelterRoomImg" src="./assets/ws/cats/room_lv1.jpg?v=462" alt="나의 고양이 임시보호소" draggable="false" />
         <div id="catShelterItems"></div>
         <div id="catShelterCats"></div>
         <div id="catShelterHint" style="position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);font-size:11px;font-weight:900;color:#fff7e6;background:rgba(40,26,14,0.66);border:1px solid rgba(253,230,138,0.5);border-radius:999px;padding:5px 12px;white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none;z-index:3;">던전에서 길고양이를 구조해 보세요</div>
@@ -680,6 +683,17 @@
         <button id="shelterExitBtn" type="button" style="flex:1;min-width:0;font:inherit;padding:9px 4px;border-radius:10px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🚪 방 나가기</button>
       </div>
       <div id="catShelterTip" style="font-size:9.5px;color:#94a3b8;text-align:center;line-height:1.3;">고양이를 톡톡 눌러 보세요 · 바닥의 용품을 누르면 엽서를 볼 수 있어요</div>
+    </div>
+  </div>
+
+  <!-- v462: 🏠 고양이집 변경 (구매한 Lv.1~10 집 자유 선택) Modal -->
+  <div class="overlay" id="catRoomPickerScreen" style="z-index:99;background:rgba(5,8,16,0.9);padding:10px;">
+    <div class="ov-card" id="catRoomPickerCard" style="position:relative;width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;gap:8px;padding:12px 10px;border-radius:16px;border:1.5px solid rgba(226,185,111,0.7);background:linear-gradient(180deg,#1c2438,#0c1220);box-shadow:0 20px 60px rgba(0,0,0,0.85);box-sizing:border-box;overflow-y:auto;overflow-x:hidden;">
+      <button id="closeCatRoomPickerBtn" type="button" aria-label="닫기" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid rgba(226,185,111,0.55);background:rgba(15,23,42,0.92);color:#fef3c7;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+      <div id="catRoomPickerTitle" style="font-size:16px;font-weight:900;color:#fef3c7;text-align:center;padding-right:26px;">🏠 고양이집 변경</div>
+      <div id="catRoomPickerSub" style="text-align:center;font-size:10.5px;font-weight:800;color:#cbd5e1;line-height:1.35;">보유한 집은 언제든 자유롭게 바꿀 수 있어요 · 외형 전용 (능력치 효과 없음)</div>
+      <div id="catRoomPickerGrid" class="cs-room-pick-grid"></div>
+      <div id="catRoomPickerTip" style="text-align:center;font-size:9.5px;color:#94a3b8;line-height:1.3;">🔒 잠긴 집은 업그레이드하면 열려요 · 현재 적용: <b id="catRoomPickerNow" style="color:#fde68a;">Lv.1 구린 판자집</b></div>
     </div>
   </div>
 
@@ -1165,10 +1179,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=461"></script>
-<script src="./ws-lobby.js?v=461"></script>
-<script src="./ws-game.js?v=461"></script>
-<script src="./ws-social.js?v=461"></script>
-<script src="./ws-pvp.js?v=461"></script>
+<script src="./ws-core.js?v=462"></script>
+<script src="./ws-lobby.js?v=462"></script>
+<script src="./ws-game.js?v=462"></script>
+<script src="./ws-social.js?v=462"></script>
+<script src="./ws-pvp.js?v=462"></script>
 </body>
 </html>

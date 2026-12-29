@@ -2263,6 +2263,7 @@
       cats: Object.assign({}, meta.cats || {}),
       catItems: Object.assign({}, meta.catItems || {}),
       shelterLv: meta.shelterLv,
+      shelterRoomView: meta.shelterRoomView,
       churu: meta.churu,
       diceTickets: normDiceTickets(meta.diceTickets),
       diceDate: meta.diceDate || "",

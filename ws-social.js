@@ -2270,23 +2270,38 @@
     9:  { left: 61, top: 57, w: 10.0 },  // 캣닢 화분 (near window-right)
     10: { left: 29, top: 68, w: 10.2 },  // 츄르 바구니 (mid-left)
   };
-  // --- v350: 고양이방 5단계 업그레이드 · 방 자랑하기 · 다른 유저 방 구경 · 좋아요 ---
+  // --- v350: 고양이방 업그레이드 · 방 자랑하기 · 다른 유저 방 구경 · 좋아요 ---
+  // --- v462: Lv.6~10 확장(천공의 구름 성 → 별자리 황금 신전) + 구매한 집 자유 변경(meta.shelterRoomView · 외형 전용, 능력치 효과 없음) ---
   const SHELTER_ROOMS = [
-    { lv: 1, name: "구린 판자집",            cost: 0 },         // 기본 무료
-    { lv: 2, name: "소박한 단칸방",          cost: 1000000 },   // Lv.1 → Lv.2
-    { lv: 3, name: "아늑한 원목 방",         cost: 2000000 },   // Lv.2 → Lv.3
-    { lv: 4, name: "감성 통창 펜트하우스",   cost: 5000000 },   // Lv.3 → Lv.4
-    { lv: 5, name: "초호화 캣팰리스",        cost: 12000000 },  // Lv.4 → Lv.5 (총 20,000,000G · 외형 전용, 능력치 효과 없음)
+    { lv: 1,  name: "구린 판자집",            nameEn: "Shabby Shack",             cost: 0 },        // 기본 무료
+    { lv: 2,  name: "소박한 단칸방",          nameEn: "Humble Single Room",       cost: 1000000 },   // Lv.1 → Lv.2
+    { lv: 3,  name: "아늑한 원목 방",         nameEn: "Cozy Wooden Room",         cost: 2000000 },   // Lv.2 → Lv.3
+    { lv: 4,  name: "감성 통창 펜트하우스",   nameEn: "Sunlit Penthouse Suite",   cost: 5000000 },   // Lv.3 → Lv.4
+    { lv: 5,  name: "초호화 캣팰리스",        nameEn: "Luxury Cat Palace",        cost: 12000000 },  // Lv.4 → Lv.5 (총 20,000,000G)
+    { lv: 6,  name: "천공의 구름 성",         nameEn: "Sky Cloud Castle",         cost: 15000000 },  // Lv.5 → Lv.6
+    { lv: 7,  name: "심해의 진주 신전",       nameEn: "Deep-Ocean Pearl Temple",  cost: 20000000 },  // Lv.6 → Lv.7
+    { lv: 8,  name: "요정의 수정 궁전",       nameEn: "Crystal Fairy Palace",     cost: 25000000 },  // Lv.7 → Lv.8
+    { lv: 9,  name: "은하수 우주 캣라운지",   nameEn: "Galaxy Cosmic Lounge",     cost: 30000000 },  // Lv.8 → Lv.9
+    { lv: 10, name: "별자리 황금 신전",       nameEn: "Celestial Golden Temple",  cost: 35000000 },  // Lv.9 → Lv.10 (총 145,000,000G · 외형 전용, 능력치 효과 없음)
   ];
-  const SHELTER_ROOM_MAX_LV = 5;
+  const SHELTER_ROOM_MAX_LV = 10;
   function normShelterLv(v) {
     const n = Math.floor(Number(v) || 1);
     return Math.max(1, Math.min(SHELTER_ROOM_MAX_LV, n));
   }
+  // v462: 표시 중인 집(roomView)은 보유 최고 레벨(1..unlockedLv) 범위로 보정 · 값이 없으면 보유 최고 레벨 그대로
+  function normShelterRoomView(view, unlockedLv) {
+    const max = normShelterLv(unlockedLv);
+    const n = Math.floor(Number(view) || 0);
+    return Math.max(1, Math.min(max, n || max));
+  }
   function getShelterLv() { return normShelterLv(meta && meta.shelterLv); }
+  function getShelterRoomView() { return normShelterRoomView(meta && meta.shelterRoomView, getShelterLv()); }
   function shelterRoomInfo(lv) { return SHELTER_ROOMS[normShelterLv(lv) - 1] || SHELTER_ROOMS[0]; }
   function shelterRoomName(lv) { return shelterRoomInfo(lv).name; }
-  function shelterRoomUrl(lv) { return `./assets/ws/cats/room_lv${normShelterLv(lv)}.jpg?v=350`; }
+  function shelterRoomNameEn(lv) { return shelterRoomInfo(lv).nameEn || shelterRoomInfo(lv).name; }
+  function shelterRoomDispName(lv) { return LANG === "en" ? shelterRoomNameEn(lv) : shelterRoomName(lv); }
+  function shelterRoomUrl(lv) { return `./assets/ws/cats/room_lv${normShelterLv(lv)}.jpg?v=462`; }
   function shelterUpgradeInfo(lv) {
     lv = normShelterLv(lv);
     if (lv >= SHELTER_ROOM_MAX_LV) return { maxed: true, cost: 0, nextLv: lv, nextName: shelterRoomName(lv) };
@@ -2305,7 +2320,8 @@
   }
   function renderCatShelter() {
     const visit = _shelterVisit;
-    const lv = visit ? normShelterLv(visit.lv) : getShelterLv();
+    const unlockedLv = visit ? normShelterLv(visit.lv) : getShelterLv(); // v462: 업그레이드 기준 = 보유 최고 레벨
+    const lv = visit ? normShelterRoomView(visit.roomView, visit.lv) : getShelterRoomView(); // v462: 화면에 그리는 집 = 적용 중인 집
     const room = shelterRoomInfo(lv);
     const countOf = (kind, id) => {
       if (!visit) return catCountOf(kind, id);
@@ -2319,7 +2335,7 @@
       return n;
     };
     const uc = uniqueOf("cat"), ui = uniqueOf("item");
-    // 방 배경 교체 (Lv.1~5)
+    // 방 배경 교체 (Lv.1~10 · v462: 적용 중인 집 기준)
     const roomImg = document.getElementById("catShelterRoomImg");
     if (roomImg) {
       const src = shelterRoomUrl(lv);
@@ -2334,7 +2350,13 @@
     if (goldRow) goldRow.style.display = visit ? "none" : "flex";
     updateShelterGoldUI();
     const badgeEl = document.getElementById("catShelterRoomBadge");
-    if (badgeEl) badgeEl.textContent = `🏠 Lv.${lv} ${room.name}`;
+    if (badgeEl) {
+      // v462: 적용 중인 집 표시 · 보유 최고보다 낮은 집을 보는 중이면 (최고 Lv.N) 태그
+      const bestTag = (!visit && lv < unlockedLv)
+        ? ` <span class="cs-badge-best">${LANG === "en" ? `(max Lv.${unlockedLv})` : `(최고 Lv.${unlockedLv})`}</span>`
+        : "";
+      badgeEl.innerHTML = `🏠 Lv.${lv} ${escHtml(shelterRoomDispName(lv))}${bestTag}`;
+    }
     const buffEl = document.getElementById("catShelterBuff");
     if (buffEl) {
       buffEl.textContent = visit
@@ -2347,17 +2369,19 @@
     const visitRow = document.getElementById("shelterVisitRow");
     const mktBtn = document.getElementById("shelterMarketBtn");
     const upBtn = document.getElementById("shelterUpgradeBtn");
+    const chgBtn = document.getElementById("shelterChangeRoomBtn");
     const likeBtn = document.getElementById("shelterLikeBtn");
     const tipEl = document.getElementById("catShelterTip");
     if (ownRow1) ownRow1.style.display = visit ? "none" : "flex";
     if (ownRow2) ownRow2.style.display = visit ? "none" : "flex";
     if (visitRow) visitRow.style.display = visit ? "flex" : "none";
     if (mktBtn) mktBtn.style.display = visit ? "none" : "";
+    if (chgBtn) chgBtn.style.display = visit ? "none" : ""; // v462: 🏠 집 변경 (내 방에서만 · 최고 단계/낮은 집 표시 중에도 항상 노출)
     if (tipEl) tipEl.textContent = visit ? "구경 모드 · 고양이를 톡톡 눌러 마음을 전해 보세요" : "고양이를 톡톡 눌러 보세요 · 바닥의 용품을 누르면 엽서를 볼 수 있어요";
     if (upBtn) {
-      const info = shelterUpgradeInfo(lv);
+      const info = shelterUpgradeInfo(unlockedLv); // v462: 업그레이드는 보유 최고 레벨 기준
       if (info.maxed) {
-        upBtn.textContent = "👑 최고 레벨 (Lv.5)";
+        upBtn.textContent = `👑 최고 단계 (Lv.${SHELTER_ROOM_MAX_LV})`;
         upBtn.disabled = true;
         upBtn.style.opacity = "0.88";
         upBtn.style.cursor = "default";
@@ -2519,6 +2543,7 @@
   }
   function openCatShelter() {
     _shelterVisit = null;
+    closeCatRoomPicker();
     renderCatShelter();
     document.getElementById("catShelterScreen")?.classList.add("open");
     _catRoomOpen = true;
@@ -2528,10 +2553,71 @@
     try { refreshMarketPayouts(); } catch (e) {}
   }
   function closeCatShelter() {
+    closeCatRoomPicker();
     document.getElementById("catShelterScreen")?.classList.remove("open");
     _catRoomOpen = false;
     _shelterVisit = null;
     if (_catRoomRaf) { cancelAnimationFrame(_catRoomRaf); _catRoomRaf = 0; }
+  }
+
+  // --- v462: 🏠 고양이집 변경 (구매한 Lv.1~10 집을 자유롭게 골라 적용 · 외형 전용) ---
+  function renderCatRoomPicker() {
+    const grid = document.getElementById("catRoomPickerGrid");
+    if (!grid) return;
+    const unlocked = getShelterLv();
+    const cur = getShelterRoomView();
+    const nowEl = document.getElementById("catRoomPickerNow");
+    if (nowEl) nowEl.textContent = `Lv.${cur} ${shelterRoomDispName(cur)}`;
+    grid.innerHTML = SHELTER_ROOMS.map(room => {
+      const lv = room.lv;
+      const isUnlocked = lv <= unlocked;
+      const isEquipped = lv === cur;
+      const name = shelterRoomDispName(lv);
+      const sub = isEquipped
+        ? (LANG === "en" ? "✔ Equipped" : "✔ 적용 중")
+        : (isUnlocked ? (LANG === "en" ? "Tap to equip" : "눌러서 적용") : `🔒 ${room.cost.toLocaleString()}G`);
+      return `<button type="button" class="cs-room-pick${isEquipped ? " equipped" : ""}${isUnlocked ? "" : " locked"}" data-room-pick="${lv}" ${isUnlocked ? "" : "disabled aria-disabled=\"true\""} aria-pressed="${isEquipped ? "true" : "false"}" title="${escHtml(`Lv.${lv} ${name}`)}">
+        <span class="cs-room-pick-pic"><img src="${shelterRoomUrl(lv)}" alt="${escHtml(name)}" draggable="false" /></span>
+        <span class="cs-room-pick-name">Lv.${lv} ${escHtml(name)}</span>
+        <span class="cs-room-pick-sub">${escHtml(sub)}</span>
+        ${isEquipped ? `<span class="cs-room-pick-badge">${LANG === "en" ? "Equipped" : "적용 중"}</span>` : ""}
+        ${isUnlocked ? "" : `<span class="cs-room-pick-lock" aria-hidden="true">🔒</span>`}
+      </button>`;
+    }).join("");
+    grid.querySelectorAll("[data-room-pick]").forEach(b => {
+      b.addEventListener("click", () => {
+        const lv = Math.floor(Number(b.getAttribute("data-room-pick")) || 0);
+        if (lv) shelterEquipRoom(lv);
+      });
+    });
+  }
+  function openCatRoomPicker() {
+    if (_shelterVisit) return false; // 방문 모드에서는 내 집 변경 불가
+    renderCatRoomPicker();
+    document.getElementById("catRoomPickerScreen")?.classList.add("open");
+    return true;
+  }
+  function closeCatRoomPicker() {
+    document.getElementById("catRoomPickerScreen")?.classList.remove("open");
+  }
+  function shelterEquipRoom(lv) {
+    if (_shelterVisit) return false;
+    const unlocked = getShelterLv();
+    lv = Math.floor(Number(lv) || 0);
+    if (lv < 1 || lv > unlocked) { showToast(`🔒 아직 잠긴 고양이집이에요! (Lv.${unlocked}까지 보유)`); return false; }
+    const changed = (getShelterRoomView() !== lv) || (meta.shelterRoomView !== lv);
+    meta.shelterRoomView = lv;
+    saveMetaLocal(); // 로컬 저장 + 공개 방 스냅샷 갱신(saveMetaLocal → syncShelterSnapshot)
+    pushMetaToCloud();
+    renderCatShelter();
+    renderCatRoomPicker();
+    if (changed) {
+      try { triggerJuice("success", document.querySelector(`[data-room-pick="${lv}"]`)); } catch (e) {}
+      try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+      showToast(`🏠 고양이집 변경! Lv.${lv} ${shelterRoomDispName(lv)}`);
+    }
+    closeCatRoomPicker(); // 적용 후 바로 새 집이 보이도록 닫기
+    return true;
   }
 
   // --- v350: 고양이방 업그레이드 (골드 차감 · 로컬/클라우드 저장 · 배경 즉시 교체) ---
@@ -2539,16 +2625,18 @@
     if (_shelterVisit) return false; // 방문 모드에서는 업그레이드 불가
     const lv = getShelterLv();
     const info = shelterUpgradeInfo(lv);
-    if (info.maxed) { showToast("👑 이미 최고 레벨(Lv.5) 고양이방이에요!"); return false; }
+    if (info.maxed) { showToast(`👑 이미 최고 단계(Lv.${SHELTER_ROOM_MAX_LV}) 고양이방이에요!`); return false; }
     const cost = info.cost;
     const gold = Math.floor(Number(meta.gold) || 0);
     if (gold < cost) { showToast(`골드가 부족해요! (필요: ${cost.toLocaleString()}G)`); return false; }
     meta.gold = gold - cost;
     meta.shelterLv = info.nextLv;
+    meta.shelterRoomView = info.nextLv; // v462: 새로 해금한 집을 자동 적용
     saveMetaLocal();
     pushMetaToCloud();
     updateShelterGoldUI();
     renderCatShelter();
+    try { if (document.getElementById("catRoomPickerScreen")?.classList.contains("open")) renderCatRoomPicker(); } catch (e) {}
     try { triggerJuice("bigwin", document.getElementById("shelterUpgradeBtn")); } catch (e) {}
     try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
     showToast(`🏠 고양이방 업그레이드! Lv.${info.nextLv} ${info.nextName}`);
@@ -2620,12 +2708,14 @@
         } catch (e) {}
       }
       if (!data) { showToast(`⚠️ ${targetNick}님의 고양이방을 찾을 수 없어요.`); return false; }
-      // 공개 표시용 정보만 사용: shelterLv · cats · catItems (pinHash·골드 등 사설 필드는 읽지도 저장하지도 않음)
+      // 공개 표시용 정보만 사용: shelterLv · shelterRoomView · cats · catItems (pinHash·골드 등 사설 필드는 읽지도 저장하지도 않음)
       const lv = normShelterLv(data.shelterLv);
+      const roomView = normShelterRoomView(data.shelterRoomView, lv); // v462: 상대가 적용 중인 집 (shelterRoomView 없는 구버전 스냅샷은 shelterLv 그대로)
       const cats = normCatCountMap(data.cats, 24);
       const catItems = normCatCountMap(data.catItems, 10);
       const likedToday = me ? await hasShelterLikedToday(key, me) : false;
-      _shelterVisit = { nick: targetNick, key, lv, cats, catItems, likes: Math.max(0, Math.floor(Number(likes) || 0)), likedToday, likedDate: kstDateKey() };
+      _shelterVisit = { nick: targetNick, key, lv, roomView, cats, catItems, likes: Math.max(0, Math.floor(Number(likes) || 0)), likedToday, likedDate: kstDateKey() };
+      closeCatRoomPicker();
       renderCatShelter();
       document.getElementById("catShelterScreen")?.classList.add("open");
       _catRoomOpen = true;
@@ -2698,7 +2788,7 @@
     info = info || {};
     const nick = String(info.nick || "익명");
     const lv = normShelterLv(info.lv);
-    const roomName = shelterRoomName(lv);
+    const roomName = shelterRoomDispName(lv);
     const cats = Math.max(0, Math.floor(Number(info.cats) || 0));
     const items = Math.max(0, Math.floor(Number(info.items) || 0));
     const likes = Math.max(0, Math.floor(Number(info.likes) || 0));
@@ -2780,7 +2870,7 @@
   async function shareMyShelterRoom() {
     if (_shelterVisit) return false; // 방문 모드에서는 내 방 자랑 불가
     const myNick = marketNick() || "익명";
-    const lv = getShelterLv();
+    const lv = getShelterRoomView(); // v462: 자랑 스냅샷도 현재 적용 중인 집으로
     const catIds = CAT_LIST.filter(c => catCountOf("cat", c.id) > 0).map(c => c.id);
     const itemIds = CAT_ITEM_LIST.filter(it => catCountOf("item", it.id) > 0).map(it => it.id);
     let likes = 0;
@@ -3596,6 +3686,10 @@
   document.getElementById("shelterItemDexBtn")?.addEventListener("click", () => { renderCatItemDex(); document.getElementById("catItemDexScreen")?.classList.add("open"); });
   // --- v350: 고양이방 업그레이드 · 내 방 자랑하기 · 방 구경 좋아요 · 컬렉션 랭킹 방 구경 ---
   document.getElementById("shelterUpgradeBtn")?.addEventListener("click", () => { shelterUpgrade(); });
+  // v462: 🏠 집 변경 모달
+  document.getElementById("shelterChangeRoomBtn")?.addEventListener("click", () => { openCatRoomPicker(); });
+  document.getElementById("closeCatRoomPickerBtn")?.addEventListener("click", closeCatRoomPicker);
+  document.getElementById("catRoomPickerScreen")?.addEventListener("click", (e) => { if (e.target === document.getElementById("catRoomPickerScreen")) closeCatRoomPicker(); });
   document.getElementById("shelterShareBtn")?.addEventListener("click", () => { try { trackBtnClick("share_shelter"); } catch (e) {} shareMyShelterRoom(); }); // v415: 클릭 즉시 집계
   document.getElementById("shelterLikeBtn")?.addEventListener("click", () => { shelterSendLike(); });
   document.querySelectorAll("#rankList, #resRankList").forEach(listEl => {
@@ -4868,17 +4962,18 @@
   window.__ws343 = {
     spawnStrayCat, spawnRareCatItem, openCatRescueModal, catRescueFeed, catRescueChuru, catRescueSkip, collectRareCatItem,
     catRegenBonus, uniqueCatCount, uniqueCatItemCount, calcCollectionInfo, normCollectionRank, collectionRankCmp, calcSkinScore,
-    SHELTER_ROOMS, normShelterLv, getShelterLv, shelterRoomUrl, shelterRoomName, shelterUpgradeInfo, shelterUpgrade, openCatShelterVisit, shelterSendLike, bumpShelterLikeCount, fetchShelterLikes, syncShelterSnapshot, buildShelterShareCaption, buildShelterSnapshotPlan, shareMyShelterRoom,
+    SHELTER_ROOMS, SHELTER_ROOM_MAX_LV, normShelterLv, normShelterRoomView, getShelterLv, getShelterRoomView, shelterRoomUrl, shelterRoomName, shelterRoomDispName, shelterUpgradeInfo, shelterUpgrade, shelterEquipRoom, renderCatRoomPicker, openCatRoomPicker, closeCatRoomPicker, openCatShelterVisit, shelterSendLike, bumpShelterLikeCount, fetchShelterLikes, syncShelterSnapshot, buildShelterShareCaption, buildShelterSnapshotPlan, shareMyShelterRoom,
     get isVisiting() { return !!_shelterVisit; },
     openCatShelter, closeCatShelter, renderCatShelter, renderCatDex, renderCatItemDex, openCatPostcard,
     openMarket, closeMarket, renderMarket, refreshMarketListings, refreshMarketPayouts, marketCreateListing, marketBuyListing, marketCancelListing, claimAllMarketPayouts, updateMarketBadges,
     verifyNickOwnership, showNickOwnerNotice, hideNickOwnerNotice,
     marketSkinFromKey, marketSkinOwned, renderMarketSellPanel, marketKindTagHtml, MARKET_TICKET_BUNDLES,
     catSpriteUrl, catPostcardUrl, catItemSpriteUrl, catItemPostcardUrl,
-    getState: () => ({ mode, strayCat, rareItem, gold: meta.gold, cats: meta.cats, catItems: meta.catItems, ownedSkins: meta.ownedSkins, equippedSkins: meta.equippedSkins, shelterLv: meta.shelterLv, churu: churuCount(), listings: window._marketListings || [], payouts: window._marketPayouts || {}, rankMode: window._rankMode, shelterLikes: window._shelterLikes || {} }),
+    getState: () => ({ mode, strayCat, rareItem, gold: meta.gold, cats: meta.cats, catItems: meta.catItems, ownedSkins: meta.ownedSkins, equippedSkins: meta.equippedSkins, shelterLv: meta.shelterLv, shelterRoomView: meta.shelterRoomView, churu: churuCount(), listings: window._marketListings || [], payouts: window._marketPayouts || {}, rankMode: window._rankMode, shelterLikes: window._shelterLikes || {} }),
     setGold: (g) => { meta.gold = Math.max(0, Math.floor(Number(g) || 0)); saveMetaLocal(); },
     setOwned: (kind, id, n) => { addCatOwned(kind, id, Math.max(0, Math.floor(Number(n) || 0)) - catCountOf(kind, id)); saveMetaLocal(); },
-    setShelterLv: (lv) => { meta.shelterLv = Math.max(1, Math.min(5, Math.floor(Number(lv) || 1))); saveMetaLocal(); },
+    setShelterLv: (lv) => { const n = Math.max(1, Math.min(SHELTER_ROOM_MAX_LV, Math.floor(Number(lv) || 1))); meta.shelterLv = n; meta.shelterRoomView = n; saveMetaLocal(); },
+    setShelterRoomView: (lv) => { const n = Math.max(1, Math.min(getShelterLv(), Math.floor(Number(lv) || 1))); meta.shelterRoomView = n; saveMetaLocal(); return n; },
     setOwnedSkin: (cid, sid, on) => { if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {}; if (on) meta.ownedSkins[`${cid}_${sid}`] = true; else delete meta.ownedSkins[`${cid}_${sid}`]; saveMetaLocal(); },
     setOwnedSkinCount: (cid, sid, n) => { if (!meta.ownedSkins || typeof meta.ownedSkins !== "object") meta.ownedSkins = {}; const nn = Math.max(0, Math.floor(Number(n) || 0)); if (nn > 0) meta.ownedSkins[`${cid}_${sid}`] = nn; else delete meta.ownedSkins[`${cid}_${sid}`]; saveMetaLocal(); },
     setEquippedSkin: (cid, sid) => { if (!meta.equippedSkins || typeof meta.equippedSkins !== "object") meta.equippedSkins = {}; meta.equippedSkins[cid] = sid; saveMetaLocal(); },

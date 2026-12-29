@@ -758,7 +758,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 461; // v461: 🗂️ 코드 파일 분할 리팩토링 — wizard-survivor.html 모놀리스를 ws-style.css + ws-core/lobby/game/social/pvp.js 로 분리 (동작·화면·데이터 100% 동일)
+  const APP_VER = 462; // v462: 🏠 고양이집 Lv.6~10 확장(천공의 구름 성·심해의 진주 신전·요정의 수정 궁전·은하수 우주 캣라운지·별자리 황금 신전 · 1,500만~3,500만G) + 구매한 집 자유 변경(집 변경 모달 · meta.shelterRoomView · 방문 스냅샷 반영)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -3542,7 +3542,7 @@
       shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {},
       puzzleCleared: {}, jigsawCleared: [],
       blessLv: 0, blessFail: 0, blessJLv: 0, blessJFail: 0, blessILv: 0, blessIFail: 0, blessVLv: 0, blessVFail: 0, blessCLv: 0, blessCFail: 0,
-      cats: {}, catItems: {}, shelterLv: 1, churu: 0,
+      cats: {}, catItems: {}, shelterLv: 1, shelterRoomView: 1, churu: 0,
       shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0,
       diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "cat": 0 },
       localInbox: [], newYearGift2027Sent: false,
@@ -3670,6 +3670,8 @@
     try {
       const raw = JSON.parse(localStorage.getItem(META_KEY) || "null");
       if (raw && typeof raw === "object") {
+        const _shelterLvLoaded = Math.max(1, Math.min(10, Math.floor(Number(raw.shelterLv) || 1)));
+        const _shelterViewLoaded = Math.floor(Number(raw.shelterRoomView) || 0);
         meta = {
           gold: Math.max(0, Math.floor(Number(raw.gold) || 0)),
           nodes: (raw.nodes && typeof raw.nodes === "object") ? raw.nodes : {},
@@ -3696,7 +3698,8 @@
           blessCFail: Math.max(0, Math.floor(Number(raw.blessCFail) || 0)),
           cats: normCatCountMap(raw.cats, 24),
           catItems: normCatCountMap(raw.catItems, 10),
-          shelterLv: Math.max(1, Math.min(5, Math.floor(Number(raw.shelterLv) || 1))),
+          shelterLv: _shelterLvLoaded,
+          shelterRoomView: Math.max(1, Math.min(_shelterLvLoaded, _shelterViewLoaded || _shelterLvLoaded)), // v462: 적용 중인 집 (저장값 없으면 보유 최고 레벨로)
           churu: Math.max(0, Math.floor(Number(raw.churu) || 0)),
           shoutTickets: Math.max(0, Math.floor(Number(raw.shoutTickets) || 0)),
           shoutDailyDate: typeof raw.shoutDailyDate === "string" ? raw.shoutDailyDate : "", // v422: 확성기권 일일 획득 카운터(KST YYYY-MM-DD)
@@ -3746,7 +3749,7 @@
   function safeNickKey(nick) {
     return encodeURIComponent(nick.trim().toLowerCase()).replace(/%/g, "_").replace(/[.#$[\]/]/g, "_").slice(0, 48);
   }
-  // v352: 공개 방 스냅샷 (/shelters/{key}.json) — PIN 클라우드 저장이 없는 닉네임도 🏠 구경 가능하도록 공개 필드(shelterLv·cats·catItems)만 저장
+  // v352: 공개 방 스냅샷 (/shelters/{key}.json) — PIN 클라우드 저장이 없는 닉네임도 🏠 구경 가능하도록 공개 필드(shelterLv·shelterRoomView·cats·catItems)만 저장
   // 내용 서명(sig)이 그대로면 PUT 생략 · 최소 2초 간격 레이트리밋(간격 내 변경은 타이머로 최신 상태 1회 전송)
   const SHELTER_SNAP_MIN_MS = 2000;
   let _lastShelterSnapSig = "";
@@ -3762,14 +3765,17 @@
     const nick = _shelterSnapNick();
     if (!nick || typeof meta !== "object" || !meta) return false;
     const key = safeNickKey(nick);
+    const _shelterLvSnap = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1)));
+    const _shelterViewSnap = Math.max(1, Math.min(_shelterLvSnap, Math.floor(Number(meta.shelterRoomView) || _shelterLvSnap))); // v462: 구경 화면이 실제 적용 중인 집을 그대로 보여주도록
     const payload = {
       nick,
-      shelterLv: Math.max(1, Math.min(5, Math.floor(Number(meta.shelterLv) || 1))),
+      shelterLv: _shelterLvSnap,
+      shelterRoomView: _shelterViewSnap,
       cats: normCatCountMap(meta.cats, 24),
       catItems: normCatCountMap(meta.catItems, 10),
       ts: Date.now(),
     };
-    const sig = `${key}|${payload.shelterLv}|${JSON.stringify(payload.cats)}|${JSON.stringify(payload.catItems)}`;
+    const sig = `${key}|${payload.shelterLv}|${payload.shelterRoomView}|${JSON.stringify(payload.cats)}|${JSON.stringify(payload.catItems)}`;
     if (!force && sig === _lastShelterSnapSig) return false;
     const now = Date.now();
     const wait = force ? 0 : (SHELTER_SNAP_MIN_MS - (now - _lastShelterSnapAt));
