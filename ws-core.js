@@ -758,7 +758,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 464; // v464: 🌈 전광판 광고별 고유 글씨색 — 광고마다 자기만의 글씨·테두리·배경색(goodguys_gunja 주황 · chamyunseul_chilseong 핑크 · paper_night 라벤더 · 4번째+ 광고는 순환 팔레트 결정적 배정 · Firebase /ads color/bg/border 덮어쓰기 지원)
+  const APP_VER = 465; // v465: 🎲 레벨업 희귀 보너스 — 황금 주사위 티켓 카드(0.1% 5개 +1 #fef08a/#f59e0b · 0.3% 4개 +1 #fde047/#fb923c · 1.0% 3개 +1 #fde047/#facc15 · 레벨업 1회 r=Math.random() 상호배타 누적 구간 · 전 모드 공통)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)

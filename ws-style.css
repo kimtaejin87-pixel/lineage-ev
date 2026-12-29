@@ -624,6 +624,7 @@
   }
   .choice-card.item .c-badge { color: var(--gold); }
   .choice-card.skill .c-badge { color: var(--cyan); }
+  .choice-card.dice-bonus .c-badge { color: #fde047; }
   .c-body { flex: 1; min-width: 0; }
   .c-title {
     font-size: 15px;
@@ -635,6 +636,27 @@
   }
   .c-lv { font-size: 11.5px; color: #fde68a; }
   .c-desc { font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.3; }
+  /* v465: 🎲 레벨업 희귀 보너스 — 황금 주사위 티켓 카드 (반짝이는 골드 광택) */
+  @keyframes diceBonusPulse {
+    0%, 100% { box-shadow: 0 0 12px var(--bdg-glow, rgba(250,204,21,0.62)), 0 4px 0 rgba(0,0,0,0.45), inset 0 0 18px var(--bdg-inner, rgba(253,224,71,0.16)); }
+    50% { box-shadow: 0 0 26px var(--bdg-glow, rgba(250,204,21,0.90)), 0 4px 0 rgba(0,0,0,0.45), inset 0 0 28px var(--bdg-inner, rgba(253,224,71,0.28)); }
+  }
+  @keyframes diceBonusSweep {
+    0% { transform: translateX(-160%) skewX(-18deg); }
+    55%, 100% { transform: translateX(340%) skewX(-18deg); }
+  }
+  .choice-card.dice-bonus { position: relative; overflow: hidden; animation: diceBonusPulse 1.7s ease-in-out infinite; }
+  .choice-card.dice-bonus::after {
+    content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 34%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
+    pointer-events: none; animation: diceBonusSweep 2.4s ease-in-out infinite;
+  }
+  .choice-card.dice-bonus .c-badge { position: relative; overflow: hidden; background: rgba(0,0,0,0.42); }
+  .choice-card.dice-bonus .c-badge img { width: 38px; height: 38px; image-rendering: pixelated; display: block; filter: drop-shadow(0 0 5px rgba(253,224,71,0.75)); }
+  .c-bonus-tag {
+    flex: none; font-size: 9.5px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap;
+    padding: 1px 6px; border-radius: 999px; border: 1.2px solid currentColor; background: rgba(0,0,0,0.38);
+  }
 
   /* Result screen */
   .res-card {
@@ -2442,9 +2464,7 @@
   /* v463: ×10 묶음 구매 버튼 — 정가 × 10 (골드 강조) */
   .dice-buy10-btn { border-color: #fbbf24; background: linear-gradient(180deg, #4a3512 0%, #241a08 100%); }
   .dice-buy10-btn .db-main { color: #fde047; letter-spacing: 0.01em; }
-  .dice-shop-row.cat-row .dice-buy10-btn { border-color: #f472b6; background: linear-gradient(180deg, #4a2152 0%, #24132e 100%); }
-  .dice-shop-row.cat-row .dice-buy10-btn .db-main { color: #fce7f3; }
-  .dice-shop-row.cat-row .dice-buy10-btn .db-price { color: #f9a8d4; }
+  /* v465: 🐾 고양이 주사위 ×10 버튼도 1~5개와 완전히 동일한 .dice-buy10-btn / .dice-buy-btn.locked 규칙을 그대로 상속 (cat-row 별도 오버라이드 없음 — 잠금 테두리까지 동일) */
   .dice-go-btn {
     width: 100%; min-width: 0; padding: 0 4px; border-radius: 9px; border: 2px solid #64748b;
     background: linear-gradient(180deg, #334155 0%, #1e293b 100%); color: #94a3b8; font-family: inherit; font-size: 12.5px; font-weight: 900;
@@ -2462,29 +2482,28 @@
   }
   .dice-sel-note { font-size: 9px; font-weight: 700; color: #7c8ba1; text-align: center; line-height: 1.35; white-space: pre-line; }
   /* === v454: 🐾 고양이 주사위 (상점 첫 행 + 굴리기 모달 cat 모드) === */
-  .dice-shop-row.cat-row { border-color: #f472b6; background: linear-gradient(180deg, #3a1c3f 0%, #1d1226 100%); box-shadow: 0 3px 0 #12081a, inset 0 1px 0 rgba(255,255,255,0.14); }
-  .dice-shop-row.cat-row .dice-shop-ico { background: radial-gradient(circle, rgba(244,114,182,0.3), rgba(11,18,36,0.65)); border-color: rgba(244,114,182,0.6); }
-  .dice-shop-row.cat-row .dice-shop-name { color: #fce7f3; }
-  .dice-shop-row.cat-row .dice-shop-held { color: #f9a8d4; }
+  /* v465: 고양이 주사위 상점 행 — 1~5개 황금 주사위 행과 완전히 동일한 로열 네이비+골드 테마 (cat-row 핑크/퍼플 오버라이드 제거) */
+  .dice-shop-row.cat-row { border-color: #b8934e; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%); box-shadow: 0 3px 0 #080f20, inset 0 1px 0 rgba(255,255,255,0.12); }
+  .dice-shop-row.cat-row .dice-shop-ico { background: radial-gradient(circle, rgba(251,191,36,0.24), rgba(11,18,36,0.65)); border-color: rgba(251,191,36,0.42); }
+  .dice-shop-row.cat-row .dice-shop-name { color: #fef3c7; }
+  .dice-shop-row.cat-row .dice-shop-held { color: #94a3b8; }
   .dice-shop-row.cat-row .dice-shop-held.has { color: #fde047; text-shadow: 0 0 8px rgba(253,224,71,0.45); }
-  .dice-shop-row.cat-row .dice-cat-tag { font-size: 8px; font-weight: 800; color: #f0abfc; letter-spacing: -0.02em; }
-  .dice-cat-go-btn { min-width: 0; padding: 0 9px; font-size: 11.5px; line-height: 1.15; }
-  .dice-cat-go-btn.ready { border-color: #fff0ae; background: linear-gradient(180deg, #fef098 0%, #f6c44a 52%, #ca8a12 100%); color: #1a1204; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(140,84,8,0.4), 0 2px 0 #7a4a08; animation: diceGoPulse 1.1s ease-in-out infinite; }
-  .dice-cat-go-btn.ready:active { transform: translateY(2px); box-shadow: 0 0 0 #7a4a08; }
-  .dice-cat-go-btn.locked { filter: grayscale(0.55) brightness(0.78); }
+  .dice-shop-row.cat-row .dice-cat-tag { font-size: 8px; font-weight: 800; color: #fde68a; letter-spacing: -0.02em; }
+  /* v465: 고양이 주사위 굴리기 버튼은 1~5개와 동일한 .dice-go-btn 하나만 사용 (별도 .dice-cat-go-btn 스타일 제거) */
   /* v456: 🐾 고양이 주사위 티켓 방식 통일 — 보유 0개일 때 다시 굴리기 버튼(티켓 없음 · 상점으로) */
   #diceCard.cat-mode .dice-reroll-btn.locked { border-color: #64748b; background: linear-gradient(180deg, #334155 0%, #1e293b 100%); color: #e2e8f0; box-shadow: 0 3px 0 #080f20, inset 0 1px 0 rgba(255,255,255,0.1); filter: none; }
   #diceCard.cat-mode .dice-reroll-btn.locked .dr-main { font-size: 11.5px; }
-  #diceCard.cat-mode .dice-stage { border-color: rgba(244,114,182,0.55); background: radial-gradient(ellipse at 50% 35%, #3a1a44 0%, #150c24 72%); }
-  #diceCard.cat-mode .dice-xop.cat-gap { color: #f472b6; text-shadow: none; opacity: 0.85; }
-  #diceCard.cat-mode .dice-eq { border-color: #f472b6; box-shadow: 0 0 0 1px rgba(244,114,182,0.25), inset 0 0 18px rgba(0,0,0,0.6); }
+  /* v465: cat-mode 도 1~5개 황금 주사위와 동일한 로열 네이비+골드 (무대·방정식·잭팟 연출 핑크/퍼플 오버라이드 제거) */
+  #diceCard.cat-mode .dice-stage { border-color: rgba(110,150,230,0.4); background: radial-gradient(ellipse at 50% 35%, #13224a 0%, #0a1224 72%); }
+  #diceCard.cat-mode .dice-xop.cat-gap { color: #fbbf24; text-shadow: 0 2px 0 #3a2500; opacity: 0.85; }
+  #diceCard.cat-mode .dice-eq { border-color: #e2b96f; box-shadow: 0 0 0 1px rgba(251,191,36,0.2), inset 0 0 18px rgba(0,0,0,0.6); }
   #diceCard.cat-mode .dice-eq-top, #diceCard.cat-mode .dice-eq-res { font-family: inherit; letter-spacing: 0; }
-  #diceCard.cat-mode .dice-eq-top { font-size: 15px; font-weight: 900; color: #fbcfe8; }
-  #diceCard.cat-mode .dice-eq-res { font-size: 17px; font-weight: 900; color: #fde047; }
-  #diceCard.cat-mode .dice-eq-res.win { color: #f9a8d4; }
-  #diceCard.cat-mode .dice-eq.jack { border-color: #f9a8d4; box-shadow: 0 0 0 1px rgba(249,168,212,0.55), 0 0 22px rgba(249,168,212,0.75), inset 0 0 18px rgba(0,0,0,0.6); }
-  #diceCard.cat-mode .dice-spark { background: radial-gradient(circle, #fff 0%, #f9a8d4 55%, rgba(244,114,182,0) 100%); box-shadow: 0 0 8px rgba(249,168,212,0.95); }
-  #diceRollModal .dice-card.cat-mode.jackpot { border-color: #f9a8d4; box-shadow: 0 0 42px rgba(249,168,212,0.85), inset 0 1px 0 rgba(254,243,199,0.4), 0 18px 48px rgba(0,0,0,0.8); }
+  #diceCard.cat-mode .dice-eq-top { font-size: 15px; font-weight: 900; color: #fef3c7; }
+  #diceCard.cat-mode .dice-eq-res { font-size: 17px; font-weight: 900; color: #fbbf24; }
+  #diceCard.cat-mode .dice-eq-res.win { color: #fde047; text-shadow: 0 3px 0 #5a3600, 0 0 18px rgba(253,224,71,0.9); }
+  #diceCard.cat-mode .dice-eq.jack { border-color: #fde047; box-shadow: 0 0 0 1px rgba(253,224,71,0.5), 0 0 22px rgba(253,224,71,0.7), inset 0 0 18px rgba(0,0,0,0.6); }
+  #diceCard.cat-mode .dice-spark { background: radial-gradient(circle, #fff 0%, #fde047 55%, rgba(251,191,36,0) 100%); box-shadow: 0 0 8px rgba(253,224,71,0.95); }
+  #diceRollModal .dice-card.cat-mode.jackpot { border-color: #fde047; box-shadow: 0 0 42px rgba(253,224,71,0.85), inset 0 1px 0 rgba(254,243,199,0.4), 0 18px 48px rgba(0,0,0,0.8); }
   #diceCard.cat-mode #diceRerollSub { display: none; }
   #diceCard.cat-mode .dice-after { grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr); }
   #diceCard.cat-mode .dice-reroll-btn { border-color: #fff0ae; background: linear-gradient(180deg, #fef098 0%, #f6c44a 52%, #ca8a12 100%); color: #1a1204; box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), inset 0 -3px 0 rgba(140,84,8,0.4), 0 3px 0 #7a4a08; }
@@ -2492,11 +2511,11 @@
   #diceCard.cat-mode .dice-reroll-btn .dr-main { font-size: 12.5px; }
   #diceCard.cat-mode .dice-close-btn { border: 1.5px solid #b8934e; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%); color: #fde68a; font-size: 13px; box-shadow: 0 3px 0 #080f20, inset 0 1px 0 rgba(255,255,255,0.12); }
   .dice-cat-result { display: none; }
-  .dice-cat-result.show { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 8px; border-radius: 13px; border: 1.5px solid #f9a8d4; background: linear-gradient(180deg, #3a1a44 0%, #1a0f28 100%); box-shadow: 0 0 16px rgba(249,168,212,0.35), inset 0 1px 0 rgba(255,255,255,0.12); animation: diceResPop 0.34s cubic-bezier(0.2, 1.5, 0.4, 1); }
+  .dice-cat-result.show { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 8px; border-radius: 13px; border: 1.5px solid #e2b96f; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%); box-shadow: 0 0 16px rgba(251,191,36,0.3), inset 0 1px 0 rgba(255,255,255,0.12); animation: diceResPop 0.34s cubic-bezier(0.2, 1.5, 0.4, 1); }
   .dice-cat-result .dcr-img { width: 56px; height: 56px; display: block; object-fit: contain; image-rendering: pixelated; }
   .dice-cat-result .dcr-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
   .dice-cat-result .dcr-name { font-size: 13.5px; font-weight: 900; color: #fde047; line-height: 1.2; text-shadow: 0 1px 0 rgba(0,0,0,0.6); }
-  .dice-cat-result .dcr-sub { font-size: 10px; font-weight: 800; color: #f9a8d4; line-height: 1.25; }
+  .dice-cat-result .dcr-sub { font-size: 10px; font-weight: 800; color: #fde68a; line-height: 1.25; }
   /* 굴리기 모달 */
   #diceRollModal .dice-card { width: min(94vw, 356px); padding: 14px 12px 11px; display: flex; flex-direction: column; gap: 8px; }
   #diceRollModal .dice-card[data-count="1"] { --die: 124px; --eq-fs: 16px; --eq-res: 22px; }
@@ -2612,48 +2631,46 @@
     0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 4px rgba(251,191,36,0.25); }
     50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 15px rgba(253,224,71,0.75); }
   }
-  #diceCard.cat-mode .dice-all-btn { border-color: #f472b6; background: linear-gradient(180deg, #4a2152 0%, #24132e 100%); color: #fce7f3; }
-  #diceCard.cat-mode .dice-all-btn { animation-name: none; }
-  /* === v463: ⚡ 전부 돌리기 — 보유 티켓 전량 일괄 굴림 버튼 (바이올렛 글로우) + 결과 요약 카드 === */
+  /* v465: 고양이·황금 모두 동일한 한번에 굴리기 버튼 — 네이비+골드 (cat-mode 핑크 오버라이드 제거) */
+  /* === v463: ⚡ 전부 돌리기 — 보유 티켓 전량 일괄 굴림 버튼 (골드 글로우) + 결과 요약 카드 === */
   .dice-batch-btn {
-    border-color: #a78bfa; background: linear-gradient(180deg, #3b2a6d 0%, #1d1538 100%); color: #ede9fe;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 14px rgba(167,139,250,0.3);
+    border-color: #fbbf24; background: linear-gradient(180deg, #263c74 0%, #14224a 100%); color: #fef3c7;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 14px rgba(251,191,36,0.3);
     animation: diceBatchGlow 1.15s ease-in-out infinite;
   }
   .dice-batch-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 0 #070d1c; }
   @keyframes diceBatchGlow {
-    0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 4px rgba(167,139,250,0.3); }
-    50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 15px rgba(196,181,253,0.8); }
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 4px rgba(251,191,36,0.3); }
+    50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(8,14,32,0.6), 0 3px 0 #070d1c, 0 0 15px rgba(253,224,71,0.8); }
   }
-  #diceCard.cat-mode .dice-batch-btn { border-color: #c084fc; background: linear-gradient(180deg, #4a2a66 0%, #24132e 100%); color: #fce7f3; animation-name: none; }
   .dice-batch {
     display: none; flex-direction: column; gap: 5px; padding: 8px 9px; border-radius: 13px; box-sizing: border-box; width: 100%;
-    border: 1.5px solid #a78bfa; background: linear-gradient(180deg, #241a4a 0%, #120d26 100%);
-    box-shadow: 0 0 16px rgba(167,139,250,0.3), inset 0 1px 0 rgba(255,255,255,0.12);
+    border: 1.5px solid #e2b96f; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%);
+    box-shadow: 0 0 16px rgba(251,191,36,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
   }
   .dice-batch.show { display: flex; animation: diceResPop 0.34s cubic-bezier(0.2, 1.5, 0.4, 1); }
   .dice-batch.jack { border-color: #fde047; box-shadow: 0 0 22px rgba(253,224,71,0.55), inset 0 1px 0 rgba(255,255,255,0.16); }
-  .dice-batch.cat { border-color: #f9a8d4; background: linear-gradient(180deg, #3a1a44 0%, #1a0f28 100%); box-shadow: 0 0 16px rgba(249,168,212,0.32), inset 0 1px 0 rgba(255,255,255,0.12); }
+  .dice-batch.cat { border-color: #e2b96f; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%); box-shadow: 0 0 16px rgba(251,191,36,0.28), inset 0 1px 0 rgba(255,255,255,0.12); }
   .dice-batch-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .dice-batch-head .dbh-title { font-size: 12px; font-weight: 900; color: #ede9fe; line-height: 1.2; }
+  .dice-batch-head .dbh-title { font-size: 12px; font-weight: 900; color: #fde68a; line-height: 1.2; }
   .dice-batch.jack .dbh-title { color: #fde047; }
-  .dice-batch-head .dbh-count { font-size: 10.5px; font-weight: 800; color: #c4b5fd; line-height: 1.2; white-space: nowrap; }
+  .dice-batch-head .dbh-count { font-size: 10.5px; font-weight: 800; color: #fde68a; line-height: 1.2; white-space: nowrap; }
   .dice-batch-gold { display: flex; flex-direction: column; gap: 4px; }
   .dice-batch-gold .dbg-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .dice-batch-gold .dbg-lbl { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #c4b5fd; line-height: 1.2; white-space: nowrap; }
+  .dice-batch-gold .dbg-lbl { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #fde68a; line-height: 1.2; white-space: nowrap; }
   .dice-batch-gold .dbg-total { flex: 1 1 auto; text-align: right; font-size: 15px; font-weight: 900; color: #fde047; line-height: 1.2; text-shadow: 0 0 10px rgba(253,224,71,0.45); letter-spacing: -0.01em; white-space: nowrap; }
-  .dice-batch-gold .dbg-best { padding-top: 3px; border-top: 1px dashed rgba(167,139,250,0.4); }
+  .dice-batch-gold .dbg-best { padding-top: 3px; border-top: 1px dashed rgba(226,185,111,0.45); }
   .dice-batch-gold .dbg-best-roll { flex: 1 1 auto; display: flex; align-items: center; justify-content: flex-end; gap: 1px; min-width: 0; }
   .dice-batch-gold .dbs-die { width: 20px; height: 20px; display: block; object-fit: contain; image-rendering: pixelated; }
-  .dice-batch-gold .dbs-x { font-size: 9px; font-weight: 900; color: #c4b5fd; margin: 0 1px; line-height: 1; }
+  .dice-batch-gold .dbs-x { font-size: 9px; font-weight: 900; color: #fbbf24; margin: 0 1px; line-height: 1; }
   .dice-batch-gold .dbg-best-g { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: #fef3c7; line-height: 1.2; white-space: nowrap; }
   .dice-batch-gold .dbg-jackpot { text-align: center; font-size: 11.5px; font-weight: 900; color: #fde047; line-height: 1.25; text-shadow: 0 0 10px rgba(253,224,71,0.6); }
   .dice-batch-cat { display: flex; flex-direction: column; gap: 4px; }
   .dice-batch-cat .dbc-line { text-align: center; font-size: 12px; font-weight: 900; color: #fde047; line-height: 1.3; }
-  .dice-batch.cat .dbc-line { color: #fbcfe8; }
+  .dice-batch.cat .dbc-line { color: #fde047; }
   .dice-batch-cat .dbc-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-  .dice-batch-cat .dbc-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(249,168,212,0.6); background: rgba(58,26,68,0.9); color: #fce7f3; font-size: 9.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
-  .dice-batch-cat .dbc-chip i { font-style: normal; color: #f9a8d4; font-size: 9px; }
+  .dice-batch-cat .dbc-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(251,191,36,0.6); background: rgba(15,23,42,0.9); color: #fef3c7; font-size: 9.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+  .dice-batch-cat .dbc-chip i { font-style: normal; color: #fbbf24; font-size: 9px; }
   .dice-batch-cat .dbc-chip b { color: #fde047; font-size: 8.5px; font-weight: 900; }
   .dice-after { display: none; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 7px; }
   .dice-after.show { display: grid; }

@@ -93,13 +93,8 @@
       catBuy10Btn.setAttribute("aria-disabled", locked10 ? "true" : "false");
       catBuy10Btn.title = T(`고양이 주사위 10개 구매 (${diceFmt(c10)} G)`, `Buy 10× Cat Dice (${diceFmt(c10)} G)`);
     }
-    const catBtn = document.getElementById("diceCatGoBtn");
-    if (catBtn) {
-      const can = catHeld >= 1;
-      catBtn.classList.toggle("ready", can);
-      catBtn.classList.toggle("locked", !can);
-      catBtn.setAttribute("aria-disabled", can ? "false" : "true");
-    }
+    const catBtn = document.getElementById("diceCatGoBtn"); // v465: 1~5개 굴리기 버튼과 완전히 동일한 동작(disabled + .ready) — .locked/aria-disabled 제거
+    if (catBtn) { catBtn.disabled = catHeld <= 0; catBtn.classList.toggle("ready", catHeld > 0); }
   }
 
   function diceUpdateMainButton() {

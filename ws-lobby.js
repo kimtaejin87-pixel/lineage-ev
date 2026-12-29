@@ -1994,6 +1994,33 @@
     const fn = UPGRADE_SVG[u.id];
     return fn ? fn() : SKILL_BOOK_SVG;
   }
+  // === v465: 🎲 레벨업 희귀 보너스 — 황금 주사위 티켓 카드 ===
+  //   한 번의 r = Math.random() 으로 상호배타 누적 구간 판정(희귀한 순):
+  //   r < 0.001 (0.1%) → 5개 주사위 +1 · r < 0.004 (0.3%) → 4개 주사위 +1 · r < 0.014 (1.0%) → 3개 주사위 +1
+  const DICE_BONUS_TIERS = [
+    { id: "dice5_bonus", count: 5, rate: 0.001, titleKo: "5개 주사위 +1", titleEn: "5-Dice Ticket +1", descKo: "황금 주사위(5개) 티켓을 1개 획득합니다", descEn: "Gain 1 Golden 5-Dice Ticket", badgeKo: "전설 보너스", badgeEn: "LEGENDARY", color: "#fef08a", border: "#f59e0b", glow: "rgba(245,158,11,0.88)", inner: "rgba(232,121,249,0.30)", bg: "linear-gradient(135deg,#4a1d06 0%,#5b1238 48%,#3b1404 100%)" },
+    { id: "dice4_bonus", count: 4, rate: 0.004, titleKo: "4개 주사위 +1", titleEn: "4-Dice Ticket +1", descKo: "황금 주사위(4개) 티켓을 1개 획득합니다", descEn: "Gain 1 Golden 4-Dice Ticket", badgeKo: "초희귀 보너스", badgeEn: "EPIC BONUS", color: "#fde047", border: "#fb923c", glow: "rgba(251,146,60,0.74)", inner: "rgba(253,224,71,0.22)", bg: "linear-gradient(135deg,#452a06 0%,#3a2204 55%,#231604 100%)" },
+    { id: "dice3_bonus", count: 3, rate: 0.014, titleKo: "3개 주사위 +1", titleEn: "3-Dice Ticket +1", descKo: "황금 주사위(3개) 티켓을 1개 획득합니다", descEn: "Gain 1 Golden 3-Dice Ticket", badgeKo: "희귀 보너스", badgeEn: "RARE BONUS", color: "#fde047", border: "#facc15", glow: "rgba(250,204,21,0.66)", inner: "rgba(253,224,71,0.16)", bg: "linear-gradient(135deg,#3b2f08 0%,#262010 60%,#1a1710 100%)" },
+  ];
+  function rollDiceBonusTier() {
+    const r = Math.random();
+    if (r < 0.001) return DICE_BONUS_TIERS[0]; // 0.1% · 5개 주사위 +1
+    if (r < 0.004) return DICE_BONUS_TIERS[1]; // 0.3% · 4개 주사위 +1
+    if (r < 0.014) return DICE_BONUS_TIERS[2]; // 1.0% · 3개 주사위 +1
+    return null;
+  }
+  function diceBonusTierById(id) { return DICE_BONUS_TIERS.find(t => t.id === id) || null; }
+  function claimDiceBonusCard(tier) {
+    if (!tier) return 0;
+    const diceCount = Math.max(1, Math.min(5, Math.floor(Number(tier.count) || 3)));
+    meta.diceTickets = normDiceTickets(meta.diceTickets);
+    meta.diceTickets[String(diceCount)] = Math.min(9999, meta.diceTickets[String(diceCount)] + 1);
+    saveMetaLocal();
+    try { pushMetaToCloud(); } catch (e) {}
+    try { updateDiceFreeBadge(); } catch (e) {}
+    showToast(T(`🎲 ${diceCount}개 주사위 +1 획득!`, `🎲 +1 Golden ${diceCount}-Dice Ticket!`));
+    return meta.diceTickets[String(diceCount)];
+  }
   function triggerUpgradeModal(onlySkills = false) {
     const pool = UPGRADES.filter(u => {
       if (onlySkills && u.kind !== "skill") return false;
@@ -2046,6 +2073,18 @@
       }
       picks = pool.slice(0, 4);
     }
+    // v465: 레벨업 선택지(onlySkills=false)일 때만 희귀 황금 주사위 보너스 카드 판정 — 턴 언데드 자리(보장 슬롯)는 건드리지 않고 다른 슬롯 1개를 교체
+    let diceBonus = null;
+    if (!onlySkills) {
+      diceBonus = rollDiceBonusTier();
+      if (diceBonus && picks.length) {
+        let repIdx = picks.length - 1;
+        for (let i = picks.length - 1; i >= 0; i--) {
+          if (picks[i] && picks[i].id !== "turn_undead") { repIdx = i; break; }
+        }
+        picks[repIdx] = { id: diceBonus.id, kind: "bonus", _diceBonus: diceBonus };
+      }
+    }
     document.getElementById("lvHeading").textContent = onlySkills ? T("스킬북 획득!", "Skill Book!") : `LEVEL ${lv}!`;
     const wrap = document.getElementById("choicesWrap");
     resetChoicesWrap(wrap);
@@ -2084,6 +2123,16 @@
       }).join("");
     }
     wrap.innerHTML = picks.map(u => {
+      if (u && u._diceBonus) {
+        const b = u._diceBonus;
+        return `<button class="choice-card dice-bonus" type="button" data-id="${b.id}" data-dice-bonus="${b.count}" style="--bdg-glow:${b.glow};--bdg-inner:${b.inner};border-color:${b.border};background:${b.bg};">
+          <div class="c-badge" style="border-color:${b.border};color:${b.color};"><img src="./assets/ws/dice/face_${b.count}.png?v=445" alt="" draggable="false" /></div>
+          <div class="c-body">
+            <div class="c-title"><span style="color:${b.color};text-shadow:0 0 8px ${b.glow};">${LANG === "en" ? b.titleEn : b.titleKo}</span><span class="c-bonus-tag" style="color:${b.color};border-color:${b.border};">${LANG === "en" ? b.badgeEn : b.badgeKo}</span></div>
+            <div class="c-desc" style="color:#fef3c7;font-weight:800;">${LANG === "en" ? b.descEn : b.descKo}</div>
+          </div>
+        </button>`;
+      }
       const cur = gLv(u.id);
       const next = cur + 1;
       const mx = gMaxLv(u);
@@ -2133,8 +2182,12 @@
     wrap.querySelectorAll(".choice-card").forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.id;
-        const meta = UPGRADES.find(x => x.id === id);
-        upgLv[id] = Math.min(gMaxLv(meta), gLv(id) + 1);
+        if (btn.dataset.diceBonus) {
+          claimDiceBonusCard(diceBonusTierById(id));
+        } else {
+          const meta = UPGRADES.find(x => x.id === id);
+          upgLv[id] = Math.min(gMaxLv(meta), gLv(id) + 1);
+        }
         document.getElementById("levelScreen").classList.remove("open");
         syncHUD();
         if (pendingSkillBooks > 0) {
@@ -3403,6 +3456,22 @@
         gateMsg: (document.getElementById("gateMsg") || {}).textContent || "",
         chatOpen: !!(document.getElementById("lobbyChatFloat") && document.getElementById("lobbyChatFloat").classList.contains("open") && document.getElementById("titleScreen") && document.getElementById("titleScreen").classList.contains("open")),
         lang: LANG,
+      };
+    },
+  };
+  // v465: 🎲 레벨업 희귀 보너스(황금 주사위 티켓 카드) 검증 훅 (게임플레이 영향 없음)
+  window.__ws465 = {
+    DICE_BONUS_TIERS, rollDiceBonusTier, diceBonusTierById, claimDiceBonusCard, triggerUpgradeModal,
+    getState: () => {
+      const t = normDiceTickets(meta.diceTickets);
+      return {
+        mode, lv, runMode,
+        tickets: t, ticketTotal: diceTicketTotal(),
+        badge: (document.getElementById("diceTicketBadge") || {}).textContent || "",
+        toast: (document.getElementById("toast") || {}).textContent || "",
+        toastShown: !!(document.getElementById("toast") && document.getElementById("toast").classList.contains("show")),
+        levelOpen: !!(document.getElementById("levelScreen") && document.getElementById("levelScreen").classList.contains("open")),
+        heading: (document.getElementById("lvHeading") || {}).textContent || "",
       };
     },
   };
