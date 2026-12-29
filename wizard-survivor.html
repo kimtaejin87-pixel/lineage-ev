@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=469" />
+<link rel="stylesheet" href="./ws-style.css?v=472" />
 </head>
 <body>
 <div class="app" id="app">
@@ -27,6 +27,7 @@
       <div style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
         <div class="timer-pill" id="timerTxt">00:00</div>
         <span id="runModeBadge" style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;border:2px solid #7dd3fc;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#e0f2fe;font-size:12.5px;font-weight:900;letter-spacing:0.03em;white-space:nowrap;line-height:1.15;box-shadow:0 0 9px rgba(56,189,248,0.5),0 1px 3px rgba(0,0,0,0.6);text-shadow:0 1px 2px rgba(0,0,0,0.7);">일반</span>
+        <span id="palWardBadge" style="display:none;align-items:center;padding:3px 8px;border-radius:999px;border:2px solid #fde047;background:linear-gradient(180deg,#92400e,#451a03);color:#fef9c3;font-size:11.5px;font-weight:900;letter-spacing:0.02em;white-space:nowrap;line-height:1.15;box-shadow:0 0 9px rgba(253,224,71,0.55),0 1px 3px rgba(0,0,0,0.6);text-shadow:0 1px 2px rgba(0,0,0,0.7);">✨ 결계 ON</span>
         <span id="weatherBadge" style="display:inline-flex;align-items:center;padding:2px 6px;border-radius:7px;border:1px solid #94a3b8;background:rgba(15,23,42,0.55);color:#e2e8f0;font-size:9.5px;font-weight:900;white-space:nowrap;line-height:1.1;">☀️ 맑음</span>
       </div>
       <div class="hud-right">
@@ -250,8 +251,8 @@
         <div class="wallet-card lobby-panel"><div class="w-lbl" id="titleShoutTicketLbl">확성기권</div><div class="w-val"><b id="titleShoutTicketAmt">0</b><span id="titleShoutTicketUnit">장</span></div></div>
       </div>
 
-      <!-- 3 hero cards -->
-      <div class="char-grid" id="charGrid"></div>
+      <!-- v472: 대표 캐릭 1명 크게 + 스킨 선택 · 캐릭터 변경 -->
+      <div id="heroShowcase" class="hero-showcase"></div>
 
       <!-- v437: 단일 로열 골드 시작 버튼 → 탭하면 #modeSelectModal (6모드 버튼은 그 안으로 이동) -->
       <button id="lobbyStartOpenBtn" type="button" aria-haspopup="dialog" aria-controls="modeSelectModal">
@@ -287,6 +288,7 @@
             <button type="button" data-rb="normal">일반</button>
             <button type="button" data-rb="ranked">랭크</button>
             <button type="button" data-rb="kids" style="display:none;">집사</button>
+            <button type="button" data-rb="hard">하드</button>
           </div>
           <!-- v427: 미니게임 서브탭 — 종합의 일반·랭크·자녀와 같은 .rank-subbar 자리/스타일 -->
           <div class="rank-mini-tabs" data-mini-rank-tabs="1" style="display:none;">
@@ -364,6 +366,7 @@
       <div id="modeGroupMain" class="mode-group-label">메인 게임</div>
       <div id="modeRow">
         <button class="mode-jewel-btn" id="startBtn" type="button">일반</button>
+        <button class="mode-jewel-btn hard-jewel-btn" id="hardStartBtn" type="button" aria-label="하드"><span id="hardStartBtnTxt" class="mode-btn-main">하드</span><span id="hardStartBtnBadge" class="mode-btn-badge" style="display:none;"></span></button>
         <button class="mode-jewel-btn" id="rankedStartBtn" type="button">랭크</button>
         <button class="mode-jewel-btn" id="kidsStartBtn" type="button" style="display:none;">집사</button>
       </div>
@@ -620,6 +623,16 @@
         <button id="diceCloseBtn" class="dice-close-btn" type="button">닫기</button>
       </div>
       <div class="dice-foot" id="diceFoot">최소 1만 · 최대 216만 G (6-6-6)</div>
+    </div>
+  </div>
+
+  <!-- v472: 🛡️ 캐릭터 변경 팝업 — 직업 필터 탭(전체·마법사·성기사) + 2열 스크롤 카드 그리드 -->
+  <div class="overlay" id="charPickerModal" style="z-index:94;">
+    <div class="char-picker-card" role="dialog" aria-modal="true" aria-labelledby="charPickerTitle">
+      <button id="charPickerCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
+      <div id="charPickerTitle" class="char-picker-title">캐릭터 변경</div>
+      <div id="charJobTabs" class="char-job-tabs"></div>
+      <div id="charPickerGrid" class="char-picker-grid"></div>
     </div>
   </div>
 
@@ -1195,6 +1208,7 @@
           <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
           <button type="button" data-rb="ranked" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 랭크 랭킹</button>
           <button type="button" data-rb="kids" style="display:none;flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🐾 집사 모드</button>
+          <button type="button" data-rb="hard" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🔥 하드 랭킹</button>
         </div>
         <div data-weekly-reward-banner="1" style="display:block;margin:0 0 6px;padding:4px 6px;border-radius:7px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(180deg,rgba(120,53,15,0.55),rgba(30,20,10,0.65));color:#fde68a;font-size:9.5px;font-weight:900;text-align:center;line-height:1.3;letter-spacing:-0.01em;">🏆 주간 보상: 1위 5주사위 3개 · 2위 2개 · 3위 1개 · 4~10위 4주사위 1개 · 11~30위 3주사위 1개</div>
         <div id="resRankList"></div>
@@ -1206,10 +1220,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=471"></script>
-<script src="./ws-lobby.js?v=471"></script>
-<script src="./ws-game.js?v=471"></script>
-<script src="./ws-social.js?v=470"></script>
+<script src="./ws-core.js?v=472"></script>
+<script src="./ws-lobby.js?v=472"></script>
+<script src="./ws-game.js?v=472"></script>
+<script src="./ws-social.js?v=472"></script>
 <script src="./ws-pvp.js?v=465"></script>
 </body>
 </html>

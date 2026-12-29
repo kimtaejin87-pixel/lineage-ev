@@ -125,11 +125,13 @@
     const isClr = (document.getElementById("resTitle")?.textContent || "").includes("CLEAR");
     const url = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
     const _shKids = (typeof isKidsModeActive === "function") && isKidsModeActive(); // v405: 자녀 모드 공유 문구 "마리"
+    const _shHard = (typeof isHardModeActive === "function") && isHardModeActive(); // v472: 🔥 하드 모드 공유 문구 [하드] / [H]
+    const _shHardTag = _shHard ? T("[하드] ", "[H] ") : "";
     const _shKuKo = _shKids ? "마리" : "킬";
     const _shKuEn = _shKids ? " fed" : " kills";
     const headline = isClr
-      ? T(`마법사 서바이버 클리어 ${tStr} (Lv.${lvStr} · ${kStr}${_shKuKo})`, `Wizard Survivor CLEAR ${tStr} (Lv.${lvStr} · ${kStr}${_shKuEn})`)
-      : T(`마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}${_shKuKo})`, `Wizard Survivor ${tStr} (Lv.${lvStr} · ${kStr}${_shKuEn})`);
+      ? T(`${_shHardTag}마법사 서바이버 클리어 ${tStr} (Lv.${lvStr} · ${kStr}${_shKuKo})`, `${_shHardTag}Wizard Survivor CLEAR ${tStr} (Lv.${lvStr} · ${kStr}${_shKuEn})`)
+      : T(`${_shHardTag}마법사 서바이버 ${tStr} (Lv.${lvStr} · ${kStr}${_shKuKo})`, `${_shHardTag}Wizard Survivor ${tStr} (Lv.${lvStr} · ${kStr}${_shKuEn})`);
     const shareText = `${headline}\n${url}`;
     const btn = document.getElementById("shareRecordBtn");
     let shared = false;
@@ -1771,7 +1773,7 @@
   /* v391-prerun:start */
   // === v391: ⚔️ 게임 시작 전 스펙 요약 모달 (v429: 일반·랭크·자녀 3모드 공용 · 다시 시작은 그대로 통과) ===
   const PRERUN_SLOT_EN = { staff: "Staff", book: "Spellbook", helm: "Helm", armor: "Armor", gloves: "Gloves", boots: "Boots", gaiters: "Gaiters", ring: "Ring", earring: "Earring", necklace: "Necklace" };
-  const PRERUN_STAT_EN = { "턴 성공률": "Turn Chance", "체인 턴": "Chain Turn", "최대 체력": "Max HP", "피해 무시": "Damage Block", "시전 속도": "Cast Speed", "이동 속도": "Move Speed", "회피율": "Evade", "경험치": "EXP Gain", "골드 획득": "Gold Gain", "쿨타임 감소": "Cooldown Reduction" };
+  const PRERUN_STAT_EN = { "즉사 성공률": "Insta-Kill", "체인 즉사": "Chain OHKO", "최대 체력": "Max HP", "피해 무시": "Damage Block", "시전 속도": "Cast Speed", "이동 속도": "Move Speed", "회피율": "Evade", "경험치": "EXP Gain", "골드 획득": "Gold Gain", "쿨타임 감소": "Cooldown Reduction" };
   function _prerunEsc(v) {
     return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -1806,10 +1808,10 @@
     return { equipped, totalSlots: slots.length || 10, rarity, stats };
   }
   const PRERUN_TREE_DEFS = [
-    { id: "tu_acc", col: "#c084fc", ko: lv => `턴 성공률 +${lv * 2}%`, en: lv => `Turn Chance +${lv * 2}%` },
+    { id: "tu_acc", col: "#c084fc", ko: lv => `즉사 성공률 +${lv * 2}%`, en: lv => `Insta-Kill +${lv * 2}%` },
     { id: "tu_spd", col: "#c084fc", ko: lv => `시전 속도 +${lv * 3}%`, en: lv => `Cast Speed +${lv * 3}%` },
-    { id: "tu_chain", col: "#c084fc", ko: lv => `체인 턴 확률 +${lv}%`, en: lv => `Chain Turn +${lv}%` },
-    { id: "ks_magic", col: "#fde047", ko: () => `★ 대마법사의 반향 · 체인 턴 확률 +10%`, en: () => `★ Archmage's Echo · Chain Turn +10%` },
+    { id: "tu_chain", col: "#c084fc", ko: lv => `체인 즉사 확률 +${lv}%`, en: lv => `Chain OHKO +${lv}%` },
+    { id: "ks_magic", col: "#fde047", ko: () => `★ 대마법사의 반향 · 체인 즉사 확률 +10%`, en: () => `★ Archmage's Echo · Chain OHKO +10%` },
     { id: "sv_hp", col: "#4ade80", ko: lv => `최대 체력 +${lv}`, en: lv => `Max HP +${lv}` },
     { id: "sv_evade", col: "#4ade80", ko: lv => `회피율 +${lv * 2}%`, en: lv => `Evade +${lv * 2}%` },
     { id: "sv_block", col: "#4ade80", ko: lv => `피해 무시 +${lv * 2}%`, en: lv => `Damage Block +${lv * 2}%` },
@@ -1842,7 +1844,7 @@
         eff: lv => LANG === "en" ? `Boss damage ×${(1 + lv * 0.1).toFixed(1)}` : `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
       { key: "judgment", lv: (typeof blessJLv === "function") ? blessJLv() : 0, col: "#c084fc",
         name: LANG === "en" ? "Blessing of Judgment" : "심판의 가호",
-        eff: lv => LANG === "en" ? `Turn chance +${lv}% · Chain turn +${fmt1(lv * 0.5)}%` : `턴 성공률 +${lv}% · 체인 턴 +${fmt1(lv * 0.5)}%` },
+        eff: lv => LANG === "en" ? `Insta-Kill +${lv}% · Chain OHKO +${fmt1(lv * 0.5)}%` : `즉사 성공률 +${lv}% · 체인 즉사 +${fmt1(lv * 0.5)}%` },
       { key: "illusion", lv: (typeof blessILv === "function") ? blessILv() : 0, col: "#4ade80",
         name: LANG === "en" ? "Blessing of Illusion" : "환영의 가호",
         eff: lv => LANG === "en" ? `Evade +${lv}% · Damage taken -${lv}% (cap applies)` : `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
@@ -1957,6 +1959,14 @@
         body: buildRankedPreRunSpecHtml(),
       };
     }
+    if (mode === "hard") {
+      // v472: 🔥 하드(불지옥) — 보상은 일반과 동일, 스펙 보너스는 일반과 동일 적용
+      return {
+        title: T("🔥 하드 (불지옥) 시작 전 스펙", "🔥 Hard Mode · Pre-Run Stats"),
+        sub: T("빨간 불지옥 7단계 · 현재 장비·스킬트리·가호·컬렉션 적용 · 보상은 일반과 동일", "Red Hell 7 stages · Gear, skill tree, blessings and collections apply · Same rewards as Normal"),
+        body: buildPreRunSpecHtml(preRunSpecModel()),
+      };
+    }
     if (mode === "kids") {
       return {
         title: T("🐾 집사 모드 시작 전 스펙", "🐾 Butler Mode · Pre-Run Stats"),
@@ -1983,7 +1993,7 @@
     } catch (e) {}
   }
   function openPreRunSpec(mode) {
-    preRunSpecMode = (mode === "ranked" || mode === "kids") ? mode : "normal"; // v429: 인자 없으면 기존처럼 일반
+    preRunSpecMode = (mode === "ranked" || mode === "kids" || mode === "hard") ? mode : "normal"; // v429: 인자 없으면 기존처럼 일반 · v472: hard 추가
     renderPreRunSpec();
     const scr = document.getElementById("preRunSpecModal");
     if (scr && scr.classList) scr.classList.add("open");
@@ -1998,6 +2008,7 @@
     preRunSpecMode = "normal";
     // v429: 자녀 모드는 startKidsGame에서 runMode="kids"를 미리 세팅하므로, 취소·X·배경 닫기 시 일반 상태로 원복
     if (_m === "kids") { runMode = "normal"; rankedRulesActive = false; selectedChuru = null; selectedBoot = null; }
+    if (_m === "hard") { runMode = "normal"; rankedRulesActive = false; selectedBoot = null; }
   }
   function confirmPreRunSpec() {
     const _m = preRunSpecMode;
@@ -2014,6 +2025,14 @@
       // v429: 자녀 모드 — startKidsGame에서 세팅한 runMode="kids"·selectedChuru=null 그대로, BGM 언락 후 기존 츄르 선택 모달
       try { if (typeof unlockKidsBgmGesture === "function") unlockKidsBgmGesture(); } catch (e) {}
       if (typeof showChuruSelectModal === "function") showChuruSelectModal();
+      return;
+    }
+    if (_m === "hard") {
+      // v472: 🔥 하드(불지옥) — 일반과 같은 시작 흐름(신발 선택 → 시작 스킬 → 플레이), 랭킹보드만 hard
+      runMode = "hard";
+      rankedRulesActive = false;
+      selectedChuru = null;
+      if (typeof startGameWithLoading === "function") startGameWithLoading();
       return;
     }
     runMode = "normal";
@@ -2035,7 +2054,7 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=325", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `턴 성공률 +${lv}% · 체인 턴 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=325", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
     illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=325", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
@@ -4324,6 +4343,7 @@
     if (zbTestNoCloud) return { ok: false, reason: "test" };
     const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 10) : "";
     if (!nick || nick === "익명" || nick.toLowerCase() === "guest") return { ok: false, reason: "nonick" };
+    if (typeof isRankExcludedNick === "function" && isRankExcludedNick(nick)) return { ok: false, reason: "excluded" }; // v472: 요로시쿠 — 제로백 랭킹 제출 차단
     const ms = Math.round(Number(timeMs) || 0);
     if (!(ms > 0)) return { ok: false, reason: "time" };
     const key = safeNickKey(nick);
@@ -4345,6 +4365,7 @@
     if (zbTestNoCloud) return { ok: false, reason: "test" };
     const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 10) : "";
     if (!nick || nick === "익명" || nick.toLowerCase() === "guest") return { ok: false, reason: "nonick" };
+    if (typeof isRankExcludedNick === "function" && isRankExcludedNick(nick)) return { ok: false, reason: "excluded" }; // v472: 요로시쿠 — 카드 랭킹 제출 차단
     const ms = Math.round(Number(timeMs) || 0);
     if (!(ms > 0)) return { ok: false, reason: "time" };
     const key = safeNickKey(nick);
@@ -5117,6 +5138,25 @@
     getSelectedChuru: () => selectedChuru,
     setSelectedChuruForTest: (id) => { selectedChuru = kidsChuruDef(id) ? id : null; },
     getState: () => ({ runMode, mode, maxHp, hp, elapsed, kills, selectedChuru, kingTuCd, kingMaxCd: kingMaxCd(), sigRowDisplay: (document.getElementById("sigRow") || {}).style ? document.getElementById("sigRow").style.display : "", kingFabClass: (document.getElementById("kingFab") || {}).className || "", kingFabTxt: (document.getElementById("kingFabTxt") || {}).textContent || "" }),
+  };
+  // v472: 🔥 하드(불지옥) · 🛡️ 꿀밍(성기사) · 새 로비 검증 훅 (게임플레이 영향 없음)
+  window.__ws472 = {
+    HARD_MODE_ADMIN_ONLY, PALADIN_ADMIN_ONLY, PALADIN_PRICE, RANK_EXCLUDED_NICKS, PALADIN_WARD_RADIUS, PALADIN_WARD_SLOW, PALADIN_DMG_TAKEN_MUL, PALADIN_BASE_RANGE,
+    isRankExcludedNick, isV472Admin, isHardModeAllowed, isHardModeSoonLock, isHardModeAdmin, isHardModeUnlockedByClear, syncNormalClearedFlag,
+    isPaladinSelectable, isPaladinSoonLock, isPaladinUnlocked, unlockPaladin, PALADIN_SKILL_META,
+    CHAR_JOBS, CHARS, HARD_STAGES, HARD_BOSS_SCHEDULE, buildHardTierMap, refreshV472AccessUI,
+    openCharPickerModal, closeCharPickerModal, renderCharPickerModal, onPickCharCard, rpTierInfo,
+    getState: () => ({
+      runMode, mode, rankBoard: window._rankBoard, selectedCharId: curChar().id, selectedCharName: curChar().name,
+      hardAllowed: isHardModeAllowed(), paladinSelectable: isPaladinSelectable(),
+      normalCleared: !!(meta && meta.normalCleared), hardCleared: !!(meta && meta.hardCleared),
+      unlockedChars: Object.assign({}, (meta && meta.unlockedChars) || {}),
+      sigRowDisplay: (document.getElementById("sigRow") || {}).style ? document.getElementById("sigRow").style.display : "",
+      wardBadgeDisplay: (document.getElementById("palWardBadge") || {}).style ? document.getElementById("palWardBadge").style.display : "",
+      myTier: (typeof getMyRpTier === "function") ? getMyRpTier().name : "",
+      weeklyHardLen: ((window._weeklyRanks && window._weeklyRanks.hard) || []).length,
+      hardButtonBadge: (document.getElementById("hardStartBtnBadge") || {}).textContent || "",
+    }),
   };
   // v418: 🏎️ 제로백측정 · 📢 확성기권 · 🏆 미니게임 랭킹 3탭 검증 훅 (게임플레이 영향 없음)
   window.__ws418 = {

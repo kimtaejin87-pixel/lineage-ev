@@ -607,7 +607,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), blessCLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0))), blessCFail: Math.max(0, Math.floor(Number(meta.blessCFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), ...(function () { const slv = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1))); return { shelterLv: slv, shelterRoomView: Math.max(1, Math.min(slv, Math.floor(Number(meta.shelterRoomView) || slv))) }; })(), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), blessCLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0))), blessCFail: Math.max(0, Math.floor(Number(meta.blessCFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), ...(function () { const slv = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1))); return { shelterLv: slv, shelterRoomView: Math.max(1, Math.min(slv, Math.floor(Number(meta.shelterRoomView) || slv))) }; })(), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, unlockedChars: (meta.unlockedChars && typeof meta.unlockedChars === "object") ? meta.unlockedChars : {}, normalCleared: meta.normalCleared === true, hardCleared: meta.hardCleared === true, updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -696,6 +696,9 @@
           return cloudIn.concat(normLocalInbox(meta.localInbox).filter(x => !seenIn.has(String(x.id))));
         })(), // v448: 📬 로컬 우편함 (같은 닉네임 로컬과 병합 · id 중복 제거)
         newYearGift2027Sent: (data.newYearGift2027Sent === true) || (prevOwner === nick && meta.newYearGift2027Sent === true), // v449: 🎊 2027 신년 감사 선물 1회 발송 완료 (클라우드 값 · 같은 닉네임 로컬 값 보존)
+        unlockedChars: (data.unlockedChars && typeof data.unlockedChars === "object") ? data.unlockedChars : {}, // v472: 🛡️ 꿀밍 영구 해금
+        normalCleared: (data.normalCleared === true) || (prevOwner === nick && meta.normalCleared === true), // v472: 일반 1회 클리어(하드 해금 근거)
+        hardCleared: (data.hardCleared === true) || (prevOwner === nick && meta.hardCleared === true), // v472: 🔥 하드 클리어 기록
         ...(data.godHp ? { godHp: true } : {}),
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
@@ -784,7 +787,7 @@
     const tBar = document.getElementById("treeStatBar");
     if (tBar) {
       const p = [];
-      if (pmLv("tu_acc") > 0) p.push(`<span style="color:#c084fc;">턴 +${pmLv("tu_acc") * 2}%</span>`);
+      if (pmLv("tu_acc") > 0) p.push(`<span style="color:#c084fc;">즉사율 +${pmLv("tu_acc") * 2}%</span>`);
       if (pmLv("tu_spd") > 0) p.push(`<span style="color:#c084fc;">시속 +${pmLv("tu_spd") * 3}%</span>`);
       if (pmLv("tu_chain") > 0) p.push(`<span style="color:#c084fc;">체인 +${pmLv("tu_chain")}%</span>`);
       if (pmLv("ks_magic") > 0) p.push(`<span style="color:#fde047;">★체인 +10%</span>`);
@@ -1187,6 +1190,8 @@
   const player = { x: 0, y: 0, facing: 1, castAnim: 0, walkBob: 0, hurtFlash: 0, blockGlow: 0 };
   let mobs = [];
   let whips = [];   // "휘리릭~ 팡!" golden swirling lines
+  let hardHazards = []; // v472: 🔥 하드(불지옥) 전용 위험지대 — 용암 장판(lava)·지옥 메테오(meteor) 경고/지속 피해
+  let hardTitanPillars = []; // v472: 🛡️ 꿀밍 — 디바인 저지먼트 심판의 빛기둥 연출 배열
   let pops = [];    // crisp pixel pop bursts
   let potions = []; // dropped Clear White Potions (1% drop, heals +1 HP)
   let drops = [];   // ground drops: Talisman Fragment (green) & Skill Book (red)
@@ -1277,7 +1282,7 @@
 
   // 4 Talisman Enhancement stats (each 0 -> 10단, +1% per stage under the hood!)
   const TALISMANS = [
-    { id: "acc",   name: "마법 명중", sub: "턴언데드 성공률 상승" },
+    { id: "acc",   name: "마법 명중", sub: "즉사 성공률 상승" },
     { id: "spd",   name: "시전 속도", sub: "시전 속도 상승" },
     { id: "move",  name: "이동 속도", sub: "이동 속도 상승" },
     { id: "evade", name: "회피 확률", sub: "회피 확률 상승" },
@@ -1308,7 +1313,7 @@
   const evadeChance = () => Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100 + blessILv() * 0.01);
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
-  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (1 - dmgReduce()) * 100) / 100);
+  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v472: 하드 단계별 데미지 배수(1.5~2.5) · 꿀밍 받는 데미지 -15% · 일반·랭크·집사는 기존 그대로
   // v412: 🐾 자녀 모드 접촉 지속 피해 — 접촉한 고양이 1마리당 1.0 HP/s · 고양이보호갑옷(감뎀)·고양이흘리기(무효)는 확률 기대값으로 매끄럽게 경감 (무적·넉백 없음)
   const KIDS_CONTACT_DPS = 1.0;
   const kidsContactDps = () => KIDS_CONTACT_DPS * (1 - dmgReduce()) * (1 - blockChance());
@@ -1350,13 +1355,15 @@
     if (_rsBgEl && _rsBgEl.classList) _rsBgEl.classList.remove("kids-result-lose", "kids-result-clear");
     rollRunWeather(); // v340: purely visual random weather per run (zero gameplay impact) · v402 자녀 모드는 항상 맑음
     const _kidsReset = isKidsModeActive();
-    elapsed = 0; maxHp = _kidsReset ? (5 + pmLv("sv_hp") + eqVal("helm")) : (meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
+    // v472: 🛡️ 꿀밍(성기사) — 기본 최대 체력 +2
+    const _palHpBonus = (!_kidsReset && isPaladinChar()) ? 2 : 0;
+    elapsed = 0; maxHp = _kidsReset ? (5 + pmLv("sv_hp") + eqVal("helm")) : ((meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))) + _palHpBonus); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     runHitsTaken = 0; runMisses = 0; runBlocks = 0; runSlotSpins = 0; runSlotWins = 0; runSlotHits = {}; lastDamageSource = ""; runLogSent = false;
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; bossKills = 0; lastBossTime = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0; playerKbVx = 0; playerKbVy = 0; playerKbT = 0;
-    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
+    mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; hardHazards = []; hardTitanPillars = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     if (TEST_DEVIL_MODE) {
       lv = 90;
@@ -1410,6 +1417,10 @@
   function startGame() {
     // v402: 자녀 모드는 관리자(요로시쿠)만 진입 가능 — 콘솔/이어하기 우회 차단
     if (runMode === "kids" && !isKidsModeAllowed()) runMode = "normal";
+    // v472: 🔥 하드(불지옥) — 스위치/해금 조건 미충족 시 우회 차단 (일반으로 안전 폴백)
+    if (runMode === "hard" && !isHardModeAllowed()) runMode = "normal";
+    // v472: 🛡️ 꿀밍(성기사) — 잠긴 상태로 콘솔/이어하기 우회 선택 방지
+    if (selectedCharId === "paladin" && !isPaladinSelectable()) selectedCharId = "lib";
     // v336: apply run-mode ruleset (ranked: 1.5× speed lock · board = 랭크; normal: saved speed · board = 일반; kids: board = 자녀 모드)
     rankedRulesActive = isRankedRun();
     if (isRankedRun()) {
@@ -1420,7 +1431,7 @@
     }
     syncSpeedBtn();
     updateRunModeBadge();
-    window._rankBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : "normal");
+    window._rankBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : isHardModeActive() ? "hard" : "normal");
     const _activeBoard = window._rankBoard;
     window._lastRanks = (window._weeklyRanks && window._weeklyRanks[_activeBoard] && window._weeklyRanks[_activeBoard].length) ? window._weeklyRanks[_activeBoard] : loadRanks(_activeBoard);
     syncGlobalRanks(["rankList", "resRankList"], _activeBoard);
@@ -1513,14 +1524,15 @@
     sfx.lvup();
     const t = TU_TIERS[0];
     const _stKids = isKidsModeActive();
+    const _stPal = isPaladinChar() && !_stKids; // v472: 🛡️ 꿀밍 — 첫 스킬 '홀리 스피어'
     document.getElementById("lvHeading").textContent = _stKids ? T("시작 기술 습득", "Starter Skill") : T("시작 스킬 습득", "Starter Skill");
     const wrap = document.getElementById("choicesWrap");
     resetChoicesWrap(wrap);
     wrap.innerHTML = `<button class="choice-card skill" type="button" id="starterTuBtn" style="border-color:${t.color};">
-      <div class="c-badge"><span>${T("스킬", "Skill")}</span><span style="font-size:12px;color:${t.color};font-weight:900;">${_stKids ? T("츄르", "Churu") : T("턴", "TU")}</span></div>
+      <div class="c-badge"><span>${T("스킬", "Skill")}</span><span style="font-size:12px;color:${t.color};font-weight:900;">${_stKids ? T("츄르", "Churu") : _stPal ? T("성창", "Spear") : T("턴", "TU")}</span></div>
       <div class="c-body">
-        <div class="c-title"><span style="color:${t.color};">[${tuTierDisp(0)}] ${_stKids ? T("츄르투척", "Churu Throw") : T("턴 언데드", "Turn Undead")}</span><span class="c-lv">${T("필수", "Required")}</span></div>
-        <div class="c-desc">${_stKids ? T("고양이들에게 츄르를 던지는 기본 기술!", "Basic skill: toss Churu to the cats!") : T("언데드를 성불시키는 기본 주문", "Basic spell that puts the undead to rest")}</div>
+        <div class="c-title"><span style="color:${t.color};">[${tuTierDisp(0)}] ${_stKids ? T("츄르투척", "Churu Throw") : _stPal ? T("홀리 스피어", "Holy Spear") : T("턴 언데드", "Turn Undead")}</span><span class="c-lv">${T("필수", "Required")}</span></div>
+        <div class="c-desc">${_stKids ? T("고양이들에게 츄르를 던지는 기본 기술!", "Basic skill: toss Churu to the cats!") : _stPal ? T("황금 성창을 내리꽂는 기본 기술", "Basic skill: strike with a golden spear of light") : T("언데드를 성불시키는 기본 주문", "Basic spell that puts the undead to rest")}</div>
       </div>
     </button>`;
     document.getElementById("starterTuBtn").addEventListener("click", () => {
@@ -1546,7 +1558,7 @@
     return {
       ts: Date.now(),
       ver: APP_VER,
-      runMode: isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : "normal",
+      runMode: isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : isHardModeActive() ? "hard" : "normal",
       nick: getPlayerName() || "Guest",
       clear: isClear ? 1 : 0,
       time: Math.round(elapsed * 10) / 10,
@@ -1604,8 +1616,13 @@
     if (isClear) sfx.clear(); else sfx.hurt();
     sendRunLog(isClear);
     const bObj = BOOT_LIST.find(b => b.id === selectedBoot);
-    const runBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : "normal");
+    const runBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : isHardModeActive() ? "hard" : "normal");
     window._rankBoard = runBoard;
+    // v472: 일반 1회 클리어 → meta.normalCleared (+ 하드 클리어 → meta.hardCleared) 자동 기록
+    if (isClear) {
+      if (runBoard === "normal" && !meta.normalCleared) meta.normalCleared = true;
+      if (runBoard === "hard" && !meta.hardCleared) meta.hardCleared = true;
+    }
     const _kChuruObj = isKidsModeActive() ? kidsChuruDef(selectedChuru) : null; // v405: 자녀 모드 랭킹에는 고른 츄르를 표시
     const _kChuruDisp = _kChuruObj ? churuDisp(_kChuruObj) : null;
     const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks(runBoard) : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, bossKills, lastBossTime, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || (_kChuruObj ? _kChuruObj.id : ""), bootName: bObj ? bObj.name : (_kChuruDisp ? _kChuruDisp.name : ""), runMode: runBoard });
@@ -1758,7 +1775,7 @@
       chargeDy: 0,
       x,
       y,
-      speed: (baseSpd + Math.min(44, mins * 2.8) + (Math.random() - 0.5) * 10) * curDiff().mobSpdMul * 0.85 * (isShield ? 0.92 : 1) * kidsPace(),
+      speed: (baseSpd + Math.min(44, mins * 2.8) + (Math.random() - 0.5) * 10) * curDiff().mobSpdMul * 0.85 * (isShield ? 0.92 : 1) * kidsPace() * (isHardModeActive() ? (st.spdMul || 1) : 1), // v472: 하드 = 단계별 이속 배수 (×1.10~1.25)
       radius: isShield ? 19 : 17,
       hp: maxHp,
       maxHp,
@@ -1827,7 +1844,7 @@
   }
 
   function spawnSkelMage() {
-    if (isKidsModeActive()) return; // v402: 자녀 모드에는 원거리 몹 없음 (집고양이 20종만)
+    if (isKidsModeActive() || isHardModeActive()) return; // v402: 자녀 모드에는 원거리 몹 없음 (집고양이 20종만) · v472: 하드는 지옥 몹만
     const mins = elapsed / 60;
     const ang = Math.random() * Math.PI * 2;
     const dist = Math.max(VW, VH) * 0.56 + 40;
@@ -1849,7 +1866,7 @@
     });
   }
   function spawnLaserMob() {
-    if (isKidsModeActive()) return; // v402: 자녀 모드에는 레이저 몹 없음
+    if (isKidsModeActive() || isHardModeActive()) return; // v402: 자녀 모드에는 레이저 몹 없음 · v472: 하드는 지옥 몹만
     const mins = elapsed / 60;
     const ang = Math.random() * Math.PI * 2;
     const dist = Math.max(VW, VH) * 0.56 + 44;
@@ -1947,9 +1964,14 @@
       shake = Math.max(shake, 22);
       sfx.boss();
     }
+    const _hardBoss = isHardModeActive(); // v472: 🔥 하드 보스 — 단계별 지옥 몹 스프라이트를 크게 + 단계별 이속 배수
+    const _hardSt = _hardBoss ? (HARD_STAGES[cfg.stage] || HARD_STAGES[0]) : null;
     mobs.push({
       id: nextId++,
-      kind: "boss",
+      kind: _hardBoss ? _hardSt.mob : "boss",
+      hardBoss: _hardBoss,
+      hardStage: _hardBoss ? (cfg.stage || 0) : -1,
+      hardSpdMul: _hardBoss ? (_hardSt.spdMul || 1) : 1,
       name: cfg.name,
       isBoss: true,
       isFinal: cfg.final,
@@ -1964,7 +1986,7 @@
       chargeDy: 0,
       x: player.x + Math.cos(ang) * dist,
       y: player.y + Math.sin(ang) * dist,
-      speed: (cfg.final ? 148 : 108 + bossIdx * 22) * curDiff().bossSpdMul * GLOBAL_PACE,
+      speed: (cfg.final ? 148 : 108 + bossIdx * 22) * curDiff().bossSpdMul * GLOBAL_PACE * (_hardBoss ? (_hardSt.spdMul || 1) : 1),
       radius: cfg.final ? 44 : 32,
       hp: cfg.hp,
       maxHp: cfg.hp,
@@ -2162,7 +2184,7 @@
         const curT = TU_TIERS[Math.max(0, cur - 1)];
         const nxtT = TU_TIERS[Math.max(0, Math.min(7, next - 1))];
         iconColor = nxtT.color;
-        titleHtml = `<span style="color:${nxtT.color};">${isKidsModeActive() ? T("[츄르]", "[Churu]") : T("[공격]", "[Attack]")} [${tuTierDisp(next - 1)}] ${isKidsModeActive() ? upgName(u) : T("턴 언데드", "Turn Undead")}</span>`;
+        titleHtml = `<span style="color:${nxtT.color};">${isKidsModeActive() ? T("[츄르]", "[Churu]") : T("[공격]", "[Attack]")} [${tuTierDisp(next - 1)}] ${(isKidsModeActive() || isPaladinChar()) ? upgName(u) : T("턴 언데드", "Turn Undead")}</span>`;
         lvLabel = `[${tuTierDisp(cur - 1)}] → [${tuTierDisp(next - 1)}]${next === 8 ? " (MAX)" : ""}`;
         extraStyle = ` style="border-color:${nxtT.color};"`;
       } else {
@@ -2693,8 +2715,10 @@
   // Cast single Turn Undead whip ("휘리릭~ 팡!" golden line)
   function castOneTurn(excludeId = null) {
     if (!mobs.length) return false;
+    // v472: 🛡️ 꿀밍(성기사)은 중거리 180px (마법사 3캐릭은 기존 340px 그대로!)
+    const _castRange = isPaladinChar() ? PALADIN_BASE_RANGE : 340;
     // Choose nearest enemy in range (generous so it always feels active!)
-    let best = null, bestD = 340;
+    let best = null, bestD = _castRange;
     for (const m of mobs) {
       if (excludeId != null && m.id === excludeId && mobs.length > 1) continue;
       const d = Math.hypot(m.x - player.x, m.y - player.y);
@@ -2720,6 +2744,8 @@
       resolved: false,
       isChain: false,
       seed: Math.random() * Math.PI * 2,
+      // v472: 🛡️ 꿀밍 — 황금 성창(Holy Spear) 연출 플래그 (다른 캐릭은 미포함 → 기존 연출 100% 동일)
+      ...(isPaladinChar() ? { pal: true, spear: true, sx: player.x, sy: player.y - 24 } : {}),
       // v404: 자녀 모드 전용 — 빙글빙글 츄르 투척의 출발점(시전자) (일반·랭크에는 미포함 → 기존 로직 100% 동일)
       ...(isKidsModeActive() ? { ox: player.x, oy: player.y - 24, kidsSpin: 1 } : {}),
     });
@@ -2758,6 +2784,7 @@
         resolved: false,
         isChain: true,
         seed: Math.random() * Math.PI * 2,
+        ...(isPaladinChar() ? { pal: true, spear: true, sx: ox, sy: oy - 14 } : {}),
         ...(_kidsChain ? { ox: ox, oy: oy - 14, kidsSpin: 1 } : {}),
       });
     }
@@ -3016,7 +3043,7 @@
     const bHtml = bObj
       ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;"><img src="${bObj.img}" alt="" style="width:16px;height:16px;border-radius:4px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${bootNameDisp(bObj)}</span>`
       : "";
-    return `${bHtml}<span>${T("턴", "Turn")} <b>${pct(turnChance())}</b></span><span>${T("시속", "Cast")} <b>${castSpdPct}%</b></span><span>${T("이속", "Move")} <b>${moveSpdPct}%</b></span><span>${T("회피", "Evade")} <b>${pct(evadeChance())}</b></span><span>${T("무효", "Block")} <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">${T("감뎀", "DR")} <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>` : ""}`;
+    return `${bHtml}<span>${T("즉사율", "OHKO")} <b>${pct(turnChance())}</b></span><span>${T("시속", "Cast")} <b>${castSpdPct}%</b></span><span>${T("이속", "Move")} <b>${moveSpdPct}%</b></span><span>${T("회피", "Evade")} <b>${pct(evadeChance())}</b></span><span>${T("무효", "Block")} <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">${T("감뎀", "DR")} <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>` : ""}`;
   }
   function killCountLabel(k) {
     // v405: 자녀 모드는 "N마리" (EN: N fed), 일반·랭크는 "N킬"
@@ -3038,7 +3065,7 @@
     const sIdx = _kidsHud ? 0 : curStageIdx();
     if (sIdx !== lastStageIdx) {
       lastStageIdx = sIdx;
-      if (!_kidsHud) showToast(LANG === "en" ? `Entering ${stageNameDisp(sIdx, STAGES[sIdx].name)}!` : `${STAGES[sIdx].name} 진입!`);
+      if (!_kidsHud) showToast(LANG === "en" ? `Entering ${stageNameDisp(sIdx, curStageList()[sIdx].name)}!` : `${curStageList()[sIdx].name} 진입!`);
     }
     document.getElementById("timerTxt").textContent = `${_kidsHud ? T("🐾 고양이동산", "🐾 Cat Hill") : stageNameDisp(sIdx, curStage().name)} · ${fmtTime(elapsed)}`;
     document.getElementById("goldNum").textContent = `${runGold.toLocaleString()}`;
@@ -3066,10 +3093,14 @@
     const sf = document.getElementById("sigFab");
     const st = document.getElementById("sigFabTxt");
     // v405: 🐾 자녀 모드 — 특수 스킬 없음 → 특수 스킬 줄(#sigRow) 완전 숨김 (일반·랭크는 그대로)
+    // v472: 🛡️ 꿀밍(성기사)은 항상 발동 패시브(신성한 결계) 전용 → 특수 버튼 숨김 (결계 ON 배지로 표시)
+    const _palUi = !_kidsHud && isPaladinChar();
     const _sigRow = document.getElementById("sigRow");
-    if (_sigRow) _sigRow.style.display = _kidsHud ? "none" : "";
-    if (sf) sf.style.display = _kidsHud ? "none" : "";
-    if (sf && st) {
+    if (_sigRow) _sigRow.style.display = (_kidsHud || _palUi) ? "none" : "";
+    if (sf) sf.style.display = (_kidsHud || _palUi) ? "none" : "";
+    const _wardBadge = document.getElementById("palWardBadge");
+    if (_wardBadge) _wardBadge.style.display = _palUi ? "inline-flex" : "none";
+    if (sf && st && !_palUi) {
       const ch = curChar();
       if (sigSpellCd > 0) {
         sf.disabled = true;
@@ -3088,21 +3119,21 @@
     const kf = document.getElementById("kingFab");
     const kt = document.getElementById("kingFabTxt");
     if (kf && kt) {
-      // v402: 자녀 모드 FAB 라벨 — '대왕 츄르' (92px 버튼에 맞게 짧게)
-      const _kingName = _kidsHud ? T("대왕 츄르", "King Churu") : T("왕턴", "King Turn");
+      // v402: 자녀 모드 FAB 라벨 — '대왕 츄르' (92px 버튼에 맞게 짧게) · v472: 꿀밍 = '디바인'
+      const _kingName = _kidsHud ? T("대왕 츄르", "King Churu") : _palUi ? T("디바인", "Divine") : T("왕턴", "King Turn");
       const _kingIco = _kidsHud ? "" : "⚡ ";
       if (gLv("king_cd") <= 0) {
         kf.disabled = true;
         kf.classList.remove("ready");
-        kt.textContent = _kidsHud ? T("🔒 대왕 츄르", "🔒 King Churu") : T("🔒 왕턴", "🔒 King Turn");
+        kt.textContent = _kidsHud ? T("🔒 대왕 츄르", "🔒 King Churu") : _palUi ? T("🔒 디바인", "🔒 Divine") : T("🔒 왕턴", "🔒 King Turn");
       } else if (kingTuCd > 0) {
         kf.disabled = true;
         kf.classList.remove("ready");
-        kt.textContent = _kidsHud ? T(`${_kingName} ${Math.ceil(kingTuCd)}초`, `${_kingName} ${Math.ceil(kingTuCd)}s`) : T(`⚡ 왕턴 (${Math.ceil(kingTuCd)}초)`, `⚡ King Turn (${Math.ceil(kingTuCd)}s)`);
+        kt.textContent = _kidsHud ? T(`${_kingName} ${Math.ceil(kingTuCd)}초`, `${_kingName} ${Math.ceil(kingTuCd)}s`) : _palUi ? T(`⚡ 디바인 (${Math.ceil(kingTuCd)}초)`, `⚡ Divine (${Math.ceil(kingTuCd)}s)`) : T(`⚡ 왕턴 (${Math.ceil(kingTuCd)}초)`, `⚡ King Turn (${Math.ceil(kingTuCd)}s)`);
       } else {
         kf.disabled = false;
         kf.classList.add("ready");
-        kt.textContent = _kidsHud ? _kingName : T("⚡ 왕턴", "⚡ King Turn");
+        kt.textContent = _kidsHud ? _kingName : _palUi ? T("⚡ 디바인", "⚡ Divine") : T("⚡ 왕턴", "⚡ King Turn");
       }
     }
     if (kf) {
@@ -3118,10 +3149,10 @@
     if (rsRow) rsRow.style.display = gLv("red_sea") > 0 ? "flex" : "none";
     if (rsA) { rsA.classList.toggle("on", autoRedSea); rsA.textContent = autoRedSea ? "AUTO ON" : "AUTO"; }
     if (rsF && rsT && gLv("red_sea") > 0) {
-      // v402: 자녀 모드 FAB 라벨 — '조금만'
-      const _rsName = _kidsHud ? T("조금만", "Step Back") : T("홍해", "Red Sea");
-      if (redSeaCd > 0) { rsF.disabled = true; rsF.classList.remove("ready"); rsT.textContent = _kidsHud ? T(`${_rsName} ${Math.ceil(redSeaCd)}초`, `${_rsName} ${Math.ceil(redSeaCd)}s`) : T(`✝️ 홍해 (${Math.ceil(redSeaCd)}초)`, `✝️ Red Sea (${Math.ceil(redSeaCd)}s)`); }
-      else { rsF.disabled = false; rsF.classList.add("ready"); rsT.textContent = _kidsHud ? _rsName : T("✝️ 홍해", "✝️ Red Sea"); }
+      // v402: 자녀 모드 FAB 라벨 — '조금만' · v472: 꿀밍 = '홀리크로스'
+      const _rsName = _kidsHud ? T("조금만", "Step Back") : _palUi ? T("홀리크로스", "Holy Cross") : T("홍해", "Red Sea");
+      if (redSeaCd > 0) { rsF.disabled = true; rsF.classList.remove("ready"); rsT.textContent = _kidsHud || _palUi ? T(`${_rsName} ${Math.ceil(redSeaCd)}초`, `${_rsName} ${Math.ceil(redSeaCd)}s`) : T(`✝️ 홍해 (${Math.ceil(redSeaCd)}초)`, `✝️ Red Sea (${Math.ceil(redSeaCd)}s)`); }
+      else { rsF.disabled = false; rsF.classList.add("ready"); rsT.textContent = _kidsHud ? _rsName : _palUi ? T("✝️ 홀리크로스", "✝️ Holy Cross") : T("✝️ 홍해", "✝️ Red Sea"); }
     }
     const tiRow = document.getElementById("titanRow");
     const tiA = document.getElementById("titanAutoBtn");
@@ -3130,11 +3161,11 @@
     if (tiRow) tiRow.style.display = gLv("titan") > 0 ? "flex" : "none";
     if (tiA) { tiA.classList.toggle("on", autoTitan); tiA.textContent = autoTitan ? "AUTO ON" : "AUTO"; }
     if (tiF && tiT && gLv("titan") > 0) {
-      // v402: 자녀 모드 FAB 라벨 — '급식모드'
-      const _tiName = _kidsHud ? T("급식모드", "Feeding") : T("거신", "Titan");
-      if (titanTimer > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = _kidsHud ? T(`${_tiName} 중 ${Math.ceil(titanTimer)}초`, `${_tiName} ${Math.ceil(titanTimer)}s`) : T(`✨ 거신 중 (${Math.ceil(titanTimer)}초)`, `✨ Titan (${Math.ceil(titanTimer)}s)`); }
-      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = _kidsHud ? T(`${_tiName} ${Math.ceil(titanCd)}초`, `${_tiName} ${Math.ceil(titanCd)}s`) : T(`✨ 거신 (${Math.ceil(titanCd)}초)`, `✨ Titan (${Math.ceil(titanCd)}s)`); }
-      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = _kidsHud ? _tiName : T("✨ 거신", "✨ Titan"); }
+      // v402: 자녀 모드 FAB 라벨 — '급식모드' · v472: 꿀밍 = '홀리아바타'
+      const _tiName = _kidsHud ? T("급식모드", "Feeding") : _palUi ? T("홀리아바타", "Avatar") : T("거신", "Titan");
+      if (titanTimer > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = _kidsHud || _palUi ? T(`${_tiName} 중 ${Math.ceil(titanTimer)}초`, `${_tiName} ${Math.ceil(titanTimer)}s`) : T(`✨ 거신 중 (${Math.ceil(titanTimer)}초)`, `✨ Titan (${Math.ceil(titanTimer)}s)`); }
+      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = _kidsHud ? T(`${_tiName} ${Math.ceil(titanCd)}초`, `${_tiName} ${Math.ceil(titanCd)}s`) : _palUi ? T(`✨ 홀리아바타 (${Math.ceil(titanCd)}초)`, `✨ Avatar (${Math.ceil(titanCd)}s)`) : T(`✨ 거신 (${Math.ceil(titanCd)}초)`, `✨ Titan (${Math.ceil(titanCd)}s)`); }
+      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = _kidsHud ? _tiName : _palUi ? T("✨ 홀리아바타", "✨ Avatar") : T("✨ 거신", "✨ Titan"); }
     }
     const _spVis = document.getElementById("speedBtn");
     if (_spVis && mode !== "play" && mode !== "pause") _spVis.style.display = "none";
@@ -3259,15 +3290,15 @@
     if (!bar || !btn) return;
     const s = loadResumeRun();
     if (!s) { bar.style.display = "none"; return; }
-    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : s.runMode === "kids" ? "[집사] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}${s.runMode === "kids" ? "마리" : "킬"})`;
+    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : s.runMode === "kids" ? "[집사] " : s.runMode === "hard" ? "[하드] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}${s.runMode === "kids" ? "마리" : "킬"})`;
     bar.style.display = "flex";
   }
   function applyResumeRun() {
     const s = loadResumeRun();
     if (!s) { refreshResumeBar(); return; }
     try { ensureAudio(); } catch (e) {}
-    if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId)) selectedCharId = s.selectedCharId;
-    runMode = s.runMode === "ranked" ? "ranked" : (s.runMode === "kids" && isKidsModeAllowed()) ? "kids" : "normal";
+    if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId) && (s.selectedCharId !== "paladin" || isPaladinSelectable())) selectedCharId = s.selectedCharId;
+    runMode = s.runMode === "ranked" ? "ranked" : (s.runMode === "kids" && isKidsModeAllowed()) ? "kids" : (s.runMode === "hard" && isHardModeAllowed()) ? "hard" : "normal";
     rankedRulesActive = isRankedRun();
     if (isRankedRun()) { gameSpeed = 1.5; speedLocked = true; }
     else {
@@ -3276,7 +3307,7 @@
     }
     syncSpeedBtn();
     updateRunModeBadge();
-    window._rankBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : "normal");
+    window._rankBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : isHardModeActive() ? "hard" : "normal");
     window._lastRanks = (window._weeklyRanks && window._weeklyRanks[window._rankBoard] && window._weeklyRanks[window._rankBoard].length) ? window._weeklyRanks[window._rankBoard] : loadRanks(window._rankBoard);
     resetGame();
     if (s.runWeather && WEATHERS[s.runWeather]) setRunWeather(s.runWeather); // v340: restore saved weather; else keep the freshly rolled one
@@ -3376,6 +3407,7 @@
     try { renderLivePlayersBox(); } catch (e) {}
     try { refreshKidsModeAccessUI(); } catch (e) {}
     try { refreshZerobackAccessUI(); } catch (e) {}
+    try { syncNormalClearedFlag(); refreshV472AccessUI(); } catch (e) {} // v472: 일반 클리어 기록 소급 캐싱 + 하드 버튼 상태
     try { refreshMarketPayouts(); } catch (e) {} // v455: 로비 진입 즉시 거래소 정산대금 레드닷 갱신
     try { lobbyHeartbeat(); } catch (e) {}
     try { syncBgm(); } catch (e) {}
@@ -3503,6 +3535,21 @@
   // v391: 게임 시작 클릭 시 시작 전 스펙 요약 모달을 먼저 연다 (게임 시작 → startGameWithLoading / 취소 → 타이틀 유지). 다시 시작은 그대로 통과 · v429: 일반·랭크·자녀 3모드 모두 시작 전 스펙 안내
   document.getElementById("startBtn").addEventListener("click", () => { runMode = "normal"; rankedRulesActive = false; selectedChuru = null; openPreRunSpec(); }); // v402: 일반 게임 스펙 요약은 항상 일반 기준으로 표시 · v405: 자녀 츄르 선택 초기화
   document.getElementById("rankedStartBtn").addEventListener("click", () => { openPreRunSpec("ranked"); }); // v429: 랭크도 시작 전 스펙(공정 모드) 안내 후 시작 — 확인하면 기존 랭크 시작과 동일하게 runMode="ranked" · selectedChuru=null · startGameWithLoading()
+  // v472: 🔥 하드(불지옥) 버튼 — 관리자 테섭/해금 전엔 토스트만 (모달 유지), 허용 시 스펙 안내 후 시작
+  document.getElementById("hardStartBtn")?.addEventListener("click", (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (!isHardModeAllowed()) {
+      showToast(isHardModeSoonLock() ? T("출시 예정인 모드예요!", "This mode is coming soon!") : T("일반 모드 1회 클리어 후 해금됩니다!", "Clear Normal mode once to unlock!"));
+      return;
+    }
+    runMode = "hard";
+    rankedRulesActive = false;
+    selectedChuru = null;
+    selectedBoot = null;
+    closeModeSelectModal();
+    openPreRunSpec("hard");
+  });
   // === v405: 🍢 자녀 모드(고양이동산) 전용 — 츄르 선택 6종 모달 (기존 신발 선택 대체) ===
   function showChuruSelectModal() {
     mode = "level";
@@ -3575,6 +3622,7 @@
   // 기존 6버튼(#startBtn·#rankedStartBtn·#kidsStartBtn·#openJigsawBtn·#openCardFlipBtn·#openZerobackBtn)은 모달 안으로 이동만 함 —
   // 각 버튼의 기존 리스너·가드·스펙 모달·층르 선택·프레즌스 트리거·applyLang 은 전부 그대로 유지된다.
   function openModeSelectModal() {
+    try { refreshV472AccessUI(); } catch (e) {} // v472: 하드 버튼 출시 예정/해금 배지 최신화
     const m = document.getElementById("modeSelectModal");
     if (m && m.classList) m.classList.add("open");
     try { startPvpModalRefresh(); refreshPvpQueue(false); } catch (e) {} // v455: 대기 N명 배지 최신화

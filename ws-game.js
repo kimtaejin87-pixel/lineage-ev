@@ -64,12 +64,12 @@
       ["캐릭터", `${ch.name} (${ch.perk})`],
       ["체력", `${_spKids ? (Number.isInteger(hp) ? hp : hp.toFixed(1)) : hp} / ${maxHp}`], // v412: 자녀 모드 연속 체력은 소수 첫째 자리까지 깔끔하게 (일반·랭크 표시 그대로)
       [_spKids ? "츄르투척" : "턴 언데드", `[${tuTier.name}]`],
-      [_spKids ? "츄르 성공률" : "턴 성공률", `${pct(turnChance())}`],
+      [_spKids ? "츄르 성공률" : "즉사 성공률", `${pct(turnChance())}`],
       ["시전 속도", `${castSpdPct}% (초당 ${(1 / castInterval()).toFixed(2)}회)`],
       ["이동 속도", `${moveSpdPct}%`],
       ["회피 확률", `${pct(evadeChance())}`],
       ["피해 무효", `${pct(blockChance())}`],
-      [_spKids ? "줄줄이 츄르 확률" : "체인 턴 확률", `${pct(chainChance())}`],
+      [_spKids ? "줄줄이 츄르 확률" : "체인 즉사 확률", `${pct(chainChance())}`],
       [_spKids ? "생존 / 배부른 고양이" : "생존 / 처치", _spKids ? `${fmtTime(elapsed)} / ${kills}마리` : `${fmtTime(elapsed)} / ${kills}킬`],
       _spKids ? ["재화", `스킬북 ${pendingSkillBooks}`] : ["재화", `조각 ${talismanFrags} · 스킬북 ${pendingSkillBooks}`],
     ];
@@ -106,6 +106,7 @@
   }
   function castSigSpell() {
     if (isKidsModeActive()) return; // v405: 자녀 모드에는 특수 스킬 없음 (#sigRow 숨김 + 클릭/자동 시전 차단)
+    if (isPaladinChar()) return; // v472: 🛡️ 꿀밍(성기사)은 패시브(신성한 결계) 전용 — 액티브 특수 없음
     if (mode !== "play" || sigSpellCd > 0) return;
     const ch = curChar();
     sigSpellCd = sigMaxCd();
@@ -139,7 +140,7 @@
     shake = 14;
     sfx.lvup();
     sfx.whip();
-    showToast(isKidsModeActive() ? "🍖 대왕 츄르 파티!!" : "왕 턴 언데드!!");
+    showToast(isKidsModeActive() ? "🍖 대왕 츄르 파티!!" : isPaladinChar() ? "✨ 디바인 저지먼트!!" : "왕 턴 언데드!!");
     // Wrap EVERY mob on the map in its own individual golden coil Turn Undead VFX!
     // v404: 자녀 모드에서는 대왕 츄르 파티 — 플레이어 주변에서 흩뿌려진 빙글빙글 츄르가 모든 고양이에게 쏟아진다 (일반·랭크는 그대로)
     const _kidsKing = isKidsModeActive();
@@ -162,6 +163,7 @@
           kidsSpin: (_kIdx % 2 === 0) ? 1 : -1,
           kidsDelay: Math.random() * 0.07,
         } : {}),
+        ...(isPaladinChar() ? { pal: true, judgment: true, jx: m.x + (Math.random() - 0.5) * 18, jDelay: Math.random() * 0.12 } : {}),
       });
       _kIdx++;
     }
@@ -182,13 +184,13 @@
     redSeaCd = redSeaMaxCd();
     redSeaTimer = 3.0;
     const hw = 100;
-    redSeaCross = { x: player.x, y: player.y - 10, hw, t: 0, dur: 3.0 };
+    redSeaCross = { x: player.x, y: player.y - 10, hw, t: 0, dur: 3.0, pal: isPaladinChar() };
     shake = Math.max(shake, 9);
     sfx.lvup();
     sfx.whip();
     pops.push({ ring: true, x: player.x, y: player.y - 10, r: 16, maxR: 260, life: 0.5, maxLife: 0.5, color: "#f472b6" });
     pops.push({ ring: true, x: player.x, y: player.y - 10, r: 10, maxR: 180, life: 0.42, maxLife: 0.42, color: "#fde047" });
-    showToast(isKidsModeActive() ? "🐾 조금만 떨어져 얘들아!!" : "✝️ 홍해의 십자가!!");
+    showToast(isKidsModeActive() ? "🐾 조금만 떨어져 얘들아!!" : isPaladinChar() ? "✝️ 홀리 크로스!!" : "✝️ 홍해의 십자가!!");
     syncHUD();
   }
   function titanMaxCd() {
@@ -216,7 +218,7 @@
     }
     pops.push({ ring: true, x: player.x, y: player.y - 12, r: 22, maxR: 380, life: 0.62, maxLife: 0.62, color: "#2dd4bf" });
     pops.push({ ring: true, x: player.x, y: player.y - 12, r: 14, maxR: 270, life: 0.48, maxLife: 0.48, color: "#fef08a" });
-    showToast(isKidsModeActive() ? "🍚 파워 급식모드!!" : "✨ 거신 강림!!");
+    showToast(isKidsModeActive() ? "🍚 파워 급식모드!!" : isPaladinChar() ? "✨ 홀리 아바타!!" : "✨ 거신 강림!!");
     syncHUD();
   }
   bindMultiTouchBtn("kingAutoBtn", () => {
@@ -267,8 +269,95 @@
   // Update
   // Procedural blocking dungeon obstacles (stone pillars, tombstones, braziers)
   const OBS_CELL = 260;
+  // === v472: 🔥 하드(불지옥) 단계별 지형 — 게이트(수문 기둥+대로) · 지그재그 협곡 · 체크무늬 석주 · 십자 성곽+모서리 방 · 원형 제단 링 · ㄷ자 방벽 2쌍 · 열린 아레나+4불기둥 ===
+  function hardMapKind() { return (HARD_STAGES[curStageIdx()] || HARD_STAGES[0]).map; }
+  function getHardObstacle(gx, gy) {
+    if (gx === 0 && gy === 0) return null;
+    const kind = hardMapKind();
+    const cx0 = gx * OBS_CELL + OBS_CELL / 2, cy0 = gy * OBS_CELL + OBS_CELL / 2;
+    const mk = (x, y, r, okind) => ({ x, y, r, kind: okind || "pillar", seed: gx + gy * 7 });
+    if (kind === "gate") {
+      // 양쪽 수문 기둥 + 중앙 대로: 가운데 대로(x=0)를 비우고 좌우에 수문 기둥
+      if ((gx === 1 || gx === -1) && (((gy % 2) + 2) % 2 === 0)) return mk(gx > 0 ? 185 : -185, cy0, 24, "pillar");
+      return null;
+    }
+    if (kind === "pillars") {
+      if ((((gx + gy) % 2) + 2) % 2 === 0 && (Math.abs(gx) + Math.abs(gy) > 1)) return mk(cx0, cy0, 30, "pillar");
+      return null;
+    }
+    if (kind === "altar") {
+      const lx = ((gx % 4) + 4) % 4, ly = ((gy % 4) + 4) % 4;
+      const dx = lx - 1.5, dy = ly - 1.5;
+      const rr = Math.sqrt(dx * dx + dy * dy);
+      if (Math.abs(rr - 1.75) < 0.45) return mk(cx0, cy0, 22, "pillar");
+      return null;
+    }
+    if (kind === "arena") {
+      const lx = ((gx % 3) + 3) % 3, ly = ((gy % 3) + 3) % 3;
+      if ((lx === 0 || lx === 2) && (ly === 0 || ly === 2)) {
+        if (Math.abs(gx) <= 1 && Math.abs(gy) <= 1) return null;
+        return mk(cx0, cy0, 18, "brazier");
+      }
+      return null;
+    }
+    if (kind === "zigzag" || kind === "cross" || kind === "barricade") {
+      if (((Math.abs(gx) + Math.abs(gy)) % 5 === 0) && (Math.abs(gx) + Math.abs(gy) > 2)) return mk(cx0 + 30, cy0 - 20, 16, "brazier");
+      return null;
+    }
+    return null;
+  }
+  function getHardWalls(wx, wy) {
+    if (wx === 0 && wy === 0) return [];
+    const kind = hardMapKind();
+    const x0 = wx * WALL_CELL, y0 = wy * WALL_CELL;
+    const thick = 32, out = [];
+    const addH = (x, y, len) => out.push({ x, y, w: len, h: thick, horiz: true });
+    const addV = (x, y, len) => out.push({ x, y, w: thick, h: len, horiz: false });
+    const parity = (((wx + wy) % 2) + 2) % 2;
+    if (kind === "gate") {
+      // 양쪽 수문 기둥 + 중앙 대로 — 수문 벽(양끝 통행구 남김)
+      if (wx === 0) addH(x0 + 50, y0 + 150, 340);
+      return out;
+    }
+    if (kind === "zigzag") {
+      if (parity === 0) addH(x0 + 30, y0 + 130, 330);
+      else addH(x0 + 80, y0 + 280, 330);
+      return out;
+    }
+    if (kind === "cross") {
+      const lx = ((wx % 3) + 3) % 3, ly = ((wy % 3) + 3) % 3;
+      if (lx === 1 && ly === 1) {
+        const cwx = x0 + WALL_CELL / 2 - thick / 2, cwy = y0 + WALL_CELL / 2 - thick / 2;
+        addH(x0 + 40, cwy, 170); addH(x0 + WALL_CELL - 210, cwy, 170);
+        addV(cwx, y0 + 40, 170); addV(cwx, y0 + WALL_CELL - 210, 170);
+      } else if (lx === 1) {
+        addV(x0 + WALL_CELL / 2 - thick / 2, y0 + 60, 320);
+      } else if (ly === 1) {
+        addH(x0 + 60, y0 + WALL_CELL / 2 - thick / 2, 320);
+      } else {
+        const ox = lx === 0 ? x0 + 24 : x0 + WALL_CELL - 24 - 270;
+        const oy = ly === 0 ? y0 + 24 : y0 + WALL_CELL - 24 - 270;
+        addH(ox, oy, 270); addV(ox, oy, 270); addH(ox, oy + 270, 270); addV(ox + 270, oy, 270);
+      }
+      return out;
+    }
+    if (kind === "barricade") {
+      if (parity === 0) {
+        addH(x0 + 50, y0 + 120, 260);
+        addV(x0 + 50, y0 + 120, 210);
+        addV(x0 + 50 + 260 - thick, y0 + 120, 210);
+      } else {
+        addH(x0 + 130, y0 + 320, 260);
+        addV(x0 + 130, y0 + 320 - 210 + thick, 210);
+        addV(x0 + 130 + 260 - thick, y0 + 320 - 210 + thick, 210);
+      }
+      return out;
+    }
+    return []; // arena(탁 트인 아레나) · gate · pillars · altar 은 장애물 중심
+  }
   function getCellObstacle(gx, gy) {
     if (isKidsModeActive()) return null; // v402: 자녀 모드(고양이동산)는 장애물 없는 평화로운 초원
+    if (isHardModeActive()) return getHardObstacle(gx, gy); // v472: 🔥 하드 단계별 지형
     if (gx === 0 && gy === 0) return null; // keep spawn center clear
     const h = Math.abs(Math.sin(gx * 127.1 + gy * 311.7) * 43758.5453) % 1;
     if (h > 0.42) return null;
@@ -284,6 +373,7 @@
   const WALL_CELL = 440;
   function getMazeWalls(wx, wy) {
     if (isKidsModeActive()) return []; // v402: 자녀 모드(고양이동산)는 미로 벽 없음
+    if (isHardModeActive()) return getHardWalls(wx, wy); // v472: 🔥 하드 단계별 지형
     if (wx === 0 && wy === 0) return []; // keep starting hall open
     // Macro 3x3 dungeon zones (v311): Grand Plazas, Long Connected Corridors, Dead-end Fortresses, Classic Maze!
     const zx = Math.floor(wx / 3), zy = Math.floor(wy / 3);
@@ -553,10 +643,157 @@
     if (playerKbT <= 0) { playerKbVx = 0; playerKbVy = 0; }
   }
 
+  // === v472: 🔥 하드(불지옥) — 보스 스킬 4종(용암 장판 · 지옥 메테오 · 화염 돌진 · 확산 불꽃 탄막) + 불티 ===
+  const HARD_BOSS_SPREAD = {
+    cnt:   [5, 6, 7, 8, 9, 10, 12],
+    spd:   [250, 265, 280, 295, 310, 325, 345],
+    cd:    [2.2, 1.9, 1.7, 1.55, 1.45, 1.35, 1.2],
+  };
+  function spawnHardLavaPool(x, y, r) {
+    hardHazards.push({ type: "lava", x, y, r: r || 64, t: 0, warnDur: 1.0, dur: 3.0, tickCd: 0.15 });
+  }
+  function spawnHardMeteor(x, y, r) {
+    hardHazards.push({ type: "meteor", x, y, r: r || 76, t: 0, warnDur: 1.1, boom: 0.45, ember: 1.4, exploded: false, tickCd: 0.1 });
+  }
+  function updateHardBoss(m, dx, dy, d, dt) {
+    const stIdx = Math.max(0, Math.min(6, m.hardStage ?? 0));
+    const stage = HARD_STAGES[stIdx] || HARD_STAGES[0];
+    const cdMul = stage.patCdMul || 1;
+    if (m.chargeState === "tele") {
+      m.chargeT -= dt;
+      if (m.chargeT <= 0) {
+        m.chargeState = "dash";
+        m.chargeT = 0.55;
+        sfx.boss();
+        shake = Math.max(shake, 8);
+        texts.push({ x: m.x, y: m.y - 68, txt: "🔥 화염 돌진!", color: "#fb923c", life: 0.7, maxLife: 0.7, size: 15 });
+      }
+      return;
+    }
+    if (m.chargeState === "dash") {
+      m.chargeT -= dt;
+      m.x += m.chargeDx * 560 * dt;
+      m.y += m.chargeDy * 560 * dt;
+      resolveObstacles(m, m.radius);
+      if (m.chargeT <= 0) { m.chargeState = "none"; m.patCd = Math.max(0.6, 2.4 * cdMul); }
+      return;
+    }
+    // 1) 확산 불꽃 탄막 — 단계별 밀도·탄속 증가 (일반보다 촘촘)
+    m.bossBoltCd = (m.bossBoltCd ?? 1.6) - dt;
+    if (m.bossBoltCd <= 0 && d < 640) {
+      m.bossBoltCd = Math.max(0.75, HARD_BOSS_SPREAD.cd[stIdx] * cdMul);
+      const cnt = HARD_BOSS_SPREAD.cnt[stIdx];
+      const spd = HARD_BOSS_SPREAD.spd[stIdx];
+      const baseAng = Math.atan2(dy, dx);
+      for (let bi = 0; bi < cnt; bi++) {
+        const ang = baseAng + (bi - (cnt - 1) / 2) * 0.20;
+        ebolts.push({ x: m.x, y: m.y - 30, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 3.2, col: stIdx >= 5 ? "#ff3b1a" : "#ff6a2a", src: m.name || "하드보스", hard: true });
+      }
+      sfx.whip();
+    }
+    // 2~4) 용암 장판 · 지옥 메테오 · 화염 돌진 — 단계별 점진 조합
+    m.patCd = (m.patCd ?? 2.4) - dt;
+    if (m.patCd <= 0 && d < 780) {
+      const pool = [];
+      if (stIdx >= 1) pool.push("lava");
+      if (stIdx >= 2) pool.push("meteor");
+      if (stIdx >= 4) pool.push("charge");
+      if (!pool.length) { m.patCd = 1.6 * cdMul; return; }
+      const pat = pool[Math.floor(Math.random() * pool.length)];
+      if (pat === "lava") {
+        // 용암 장판: 바닥 붉은 경고 원(1.0s) → 불길 분출(3.0s)
+        m.patCd = 3.4 * cdMul;
+        const cnt = stIdx >= 5 ? 4 : stIdx >= 3 ? 3 : 2;
+        for (let i = 0; i < cnt; i++) {
+          const ang = (i / cnt) * Math.PI * 2 + Math.random() * 0.8;
+          const rr = i === 0 ? 0 : 54 + Math.random() * 46;
+          spawnHardLavaPool(player.x + Math.cos(ang) * rr, player.y + Math.sin(ang) * rr, stIdx >= 5 ? 72 : 62);
+        }
+        texts.push({ x: m.x, y: m.y - 70, txt: "🌋 용암 장판!", color: "#ff7a1a", life: 0.8, maxLife: 0.8, size: 14 });
+        sfx.boss();
+      } else if (pat === "meteor") {
+        // 지옥 메테오: 예고 링(1.1s) → 낙하 폭발 + 잔불 데미지
+        m.patCd = 3.6 * cdMul;
+        const cnt = stIdx >= 6 ? 4 : stIdx >= 4 ? 3 : 2;
+        for (let i = 0; i < cnt; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const rr = i === 0 ? 0 : 40 + Math.random() * 76;
+          spawnHardMeteor(player.x + Math.cos(ang) * rr, player.y + Math.sin(ang) * rr, stIdx >= 5 ? 84 : 72);
+        }
+        texts.push({ x: m.x, y: m.y - 70, txt: "☄ 지옥 메테오!", color: "#ffb020", life: 0.8, maxLife: 0.8, size: 14 });
+        sfx.boss();
+      } else {
+        // 화염 돌진: 붉은 직선 예고(0.7s) → 고속 돌진
+        m.patCd = 3.8 * cdMul;
+        const ang = Math.atan2(dy, dx);
+        m.chargeDx = Math.cos(ang);
+        m.chargeDy = Math.sin(ang);
+        m.chargeState = "tele";
+        m.chargeT = 0.7;
+        texts.push({ x: m.x, y: m.y - 70, txt: "⚠ 화염 돌진 준비!", color: "#fb923c", life: 0.7, maxLife: 0.7, size: 14 });
+      }
+    }
+  }
+  function updateHardHazards(dt) {
+    if (!hardHazards.length) return;
+    for (let i = hardHazards.length - 1; i >= 0; i--) {
+      const hz = hardHazards[i];
+      hz.t += dt;
+      if (hz.type === "lava") {
+        if (hz.t >= hz.warnDur) {
+          hz.tickCd -= dt;
+          if (hz.tickCd <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r) {
+            hz.tickCd = 0.6;
+            const d = hitDmg(1.0);
+            hp = Math.max(0, Math.round((hp - d) * 100) / 100);
+            player.hurtFlash = Math.max(player.hurtFlash, 0.25);
+            texts.push({ x: player.x, y: player.y - 42, txt: `-${d} 🔥`, color: "#fb923c", life: 0.6, maxLife: 0.6, size: 14 });
+            lastDamageSource = "용암 장판";
+            runHitsTaken++;
+            sfx.hurt();
+            if (hp <= 0) { if (handleFatalHit()) return; }
+          }
+        }
+        if (hz.t >= hz.warnDur + hz.dur) hardHazards.splice(i, 1);
+      } else if (hz.type === "meteor") {
+        if (!hz.exploded && hz.t >= hz.warnDur) {
+          hz.exploded = true;
+          shake = Math.max(shake, 10);
+          sfx.boss();
+          pops.push({ ring: true, x: hz.x, y: hz.y, r: 10, maxR: hz.r * 1.3, life: 0.42, maxLife: 0.42, color: "#ffb020" });
+          if (Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r) {
+            const d = hitDmg(1.5);
+            hp = Math.max(0, Math.round((hp - d) * 100) / 100);
+            player.hurtFlash = Math.max(player.hurtFlash, 0.3);
+            texts.push({ x: player.x, y: player.y - 42, txt: `-${d} ☄`, color: "#ffb020", life: 0.65, maxLife: 0.65, size: 15 });
+            lastDamageSource = "지옥 메테오";
+            runHitsTaken++;
+            sfx.hurt();
+            if (hp <= 0) { if (handleFatalHit()) return; }
+          }
+        }
+        // 잔불(ember) 지속 피해
+        if (hz.exploded && hz.t < hz.warnDur + hz.boom + hz.ember) {
+          if (hz.t >= hz.warnDur + hz.boom) {
+            hz.tickCd -= dt;
+            if (hz.tickCd <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r * 0.85) {
+              hz.tickCd = 0.55;
+              const d = hitDmg(0.5);
+              hp = Math.max(0, Math.round((hp - d) * 100) / 100);
+              texts.push({ x: player.x, y: player.y - 42, txt: `-${d} 🔥`, color: "#fb923c", life: 0.5, maxLife: 0.5, size: 13 });
+              lastDamageSource = "잔불";
+              if (hp <= 0) { if (handleFatalHit()) return; }
+            }
+          }
+        }
+        if (hz.t >= hz.warnDur + hz.boom + hz.ember) hardHazards.splice(i, 1);
+      }
+    }
+  }
   function update(dt) {
     elapsed += dt;
-    // Boss spawn check (3, 6, 9, 12, 15 min) — v402: 자녀 모드는 아기 맹수 4종 + 시조의 고양이 스케줄
-    const _bossSch = isKidsModeActive() ? KIDS_BOSS_SCHEDULE : BOSS_SCHEDULE;
+    // Boss spawn check (3, 6, 9, 12, 15 min) — v402: 자녀 모드는 아기 맹수 4종 + 시조의 고양이 스케줄 · v472: 하드는 지옥 보스 7종
+    const _bossSch = curBossSchedule();
     if (bossIdx < _bossSch.length && elapsed >= _bossSch[bossIdx].time) {
       spawnBoss(_bossSch[bossIdx]);
       bossIdx++;
@@ -783,6 +1020,7 @@
       barrierTimer = Math.max(0, barrierTimer - dt);
       if (!isKidsModeActive()) invuln = Math.max(invuln, 0.2); // v412: 자녀 모드는 무적 판정 없음
     }
+    if (hardHazards.length) { updateHardHazards(dt); if (mode !== "play") return; } // v472: 🔥 하드 위험지대(용암 장판·메테오)
     if (kingFlash > 0) kingFlash = Math.max(0, kingFlash - dt);
     if (chestDelayTimer > 0 && mode === "play") {
       chestDelayTimer = Math.max(0, chestDelayTimer - dt);
@@ -938,6 +1176,7 @@
           blackHoles.push({
             x: player.x + Math.cos(ang) * dist,
             y: player.y + Math.sin(ang) * dist,
+            pal: isPaladinChar(), // v472: 🛡️ 꿀밍 — 세이크리드 볼텍스(황금·백색 성광) 연출용
             r: Math.round((40 + sc * 24) * (1 + blessVLv() * 0.015)), // 64px ~ 280px! (v372: 공허의 가호 +1.5%/lv)
             scale: sc,
             life: 3.5,
@@ -1095,8 +1334,10 @@
     // Update Skeleton Mage purple magic orbs (blocked by obstacles & frozen during Stop!)
     if (stopTimer <= 0) for (let i = ebolts.length - 1; i >= 0; i--) {
       const b = ebolts[i];
-      b.x += b.vx * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace();
-      b.y += b.vy * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace();
+      // v472: 🛡️ 꿀밍 신성한 결계 — 반경 150px 안 적 탄막 속도도 ×0.60
+      const _bSlow = (!isKidsModeActive() && isPaladinChar() && Math.hypot(b.x - player.x, b.y - (player.y - 16)) <= PALADIN_WARD_RADIUS) ? PALADIN_WARD_SLOW : 1;
+      b.x += b.vx * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace() * _bSlow;
+      b.y += b.vy * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace() * _bSlow;
       b.life -= sDt;
       if (b.life <= 0) { ebolts.splice(i, 1); continue; }
       // Check obstacle block
@@ -1160,6 +1401,9 @@
       const dx = player.x - m.x;
       const dy = player.y - m.y;
       const d = Math.hypot(dx, dy) || 1;
+      // v472: 🛡️ 꿀밍 신성한 결계 — 반경 150px 안 적 몹 이동속도 ×0.60 (다른 캐릭·자녀 모드 무변경)
+      const _palWardHit = !isKidsModeActive() && isPaladinChar() && d <= PALADIN_WARD_RADIUS;
+      const mSdt = _palWardHit ? sDt * PALADIN_WARD_SLOW : sDt;
       if (m.isGoblin) {
         m.despawnT -= dt;
         if (m.despawnT <= 0) {
@@ -1174,12 +1418,12 @@
         const fx = -dx / d, fy = -dy / d;
         const rx = fx * Math.cos(wob) - fy * Math.sin(wob);
         const ry = fx * Math.sin(wob) + fy * Math.cos(wob);
-        m.x += rx * m.speed * sDt;
-        m.y += ry * m.speed * sDt;
+        m.x += rx * m.speed * mSdt;
+        m.y += ry * m.speed * mSdt;
       } else if (m.isLaser) {
         if (d > 260) {
-          m.x += (dx / d) * m.speed * sDt;
-          m.y += (dy / d) * m.speed * sDt;
+          m.x += (dx / d) * m.speed * mSdt;
+          m.y += (dy / d) * m.speed * mSdt;
         } else if (d < 150) {
           m.x -= (dx / d) * m.speed * 0.55 * dt;
           m.y -= (dy / d) * m.speed * 0.55 * dt;
@@ -1192,8 +1436,8 @@
         }
       } else if (m.isMage) {
         if (d > 215) {
-          m.x += (dx / d) * m.speed * sDt;
-          m.y += (dy / d) * m.speed * sDt;
+          m.x += (dx / d) * m.speed * mSdt;
+          m.y += (dy / d) * m.speed * mSdt;
         } else if (d < 130) {
           m.x -= (dx / d) * m.speed * 0.65 * dt;
           m.y -= (dy / d) * m.speed * 0.65 * dt;
@@ -1214,24 +1458,24 @@
         }
       } else if (m.isCharger) {
         if (m.chargeState === "tele") {
-          m.chargeT -= sDt;
+          m.chargeT -= mSdt;
           if (m.chargeT <= 0) {
             m.chargeState = "dash";
             m.chargeT = 1.05;
             texts.push({ x: m.x, y: m.y - 34, txt: "돌진!", color: "#fb923c", life: 0.45, maxLife: 0.45, size: 11 });
           }
         } else if (m.chargeState === "dash") {
-          m.x += m.chargeDx * m.speed * 5.6 * sDt;
-          m.y += m.chargeDy * m.speed * 5.6 * sDt;
-          m.chargeT -= sDt;
+          m.x += m.chargeDx * m.speed * 5.6 * mSdt;
+          m.y += m.chargeDy * m.speed * 5.6 * mSdt;
+          m.chargeT -= mSdt;
           if (m.chargeT <= 0) {
             m.chargeState = "walk";
             m.chargeCd = 2.9 + Math.random() * 0.9;
           }
         } else {
-          m.x += (dx / d) * m.speed * sDt;
-          m.y += (dy / d) * m.speed * sDt;
-          m.chargeCd -= sDt;
+          m.x += (dx / d) * m.speed * mSdt;
+          m.y += (dy / d) * m.speed * mSdt;
+          m.chargeCd -= mSdt;
           if (m.chargeCd <= 0 && d < 390 && d > 55) {
             m.chargeState = "tele";
             m.chargeT = 0.65;
@@ -1240,9 +1484,12 @@
           }
         }
       } else {
-        m.x += (dx / d) * m.speed * sDt;
-        m.y += (dy / d) * m.speed * sDt;
-        if (m.isKidsBoss) {
+        m.x += (dx / d) * m.speed * mSdt;
+        m.y += (dy / d) * m.speed * mSdt;
+        if (isHardModeActive() && m.hardBoss) {
+          // v472: 🔥 하드(불지옥) 보스 AI — 단계별 불꽃 탄막 + 용암 장판/지옥 메테오/화염 돌진
+          updateHardBoss(m, dx, dy, d, dt);
+        } else if (m.isKidsBoss) {
           // v402: 🐾 자녀 모드 보스 AI — 순한 츄르 공 3~5발 + 가끔 폴짝 점멸
           // v471: 🐾 시조의 고양이(isFinal)만 데빌로드처럼 3분(180초) 3단계 점진적 광폭화! 아기 맹수 4종은 기존 순한 패턴 그대로
           let kidsRage = 0;
@@ -2040,6 +2287,12 @@
         }
         ctx.restore();
       }
+    } else if (isHardModeActive() && hellFloorPattern) {
+      // v472: 🔥 하드(불지옥) — hell_floor.jpg 바닥 + 단계별 진홍/유황 틴트
+      ctx.fillStyle = hellFloorPattern;
+      ctx.fillRect(camX - 192, camY - 192, viewW + 384, viewH + 384);
+      ctx.fillStyle = curStage().tint;
+      ctx.fillRect(camX - 192, camY - 192, viewW + 384, viewH + 384);
     } else if (floorPattern) {
       ctx.fillStyle = floorPattern;
       ctx.fillRect(camX - 192, camY - 192, viewW + 384, viewH + 384);
@@ -2047,8 +2300,8 @@
       ctx.fillStyle = curStage().tint;
       ctx.fillRect(camX - 192, camY - 192, viewW + 384, viewH + 384);
     }
-    // Stage-themed procedural floor decor objects (zero-lag, deterministic grid!) — v402 자녀 모드에서는 생략
-    if (!kidsDraw) {
+    // Stage-themed procedural floor decor objects (zero-lag, deterministic grid!) — v402 자녀 모드에서는 생략 · v472 하드는 불티로 대체
+    if (!kidsDraw && !isHardModeActive()) {
       const _si = curStageIdx();
       const _DC = 240;
       const _dx0 = Math.floor(camX / _DC) - 1, _dx1 = Math.floor((camX + viewW) / _DC) + 1;
@@ -2124,11 +2377,30 @@
       ctx.restore();
     }
 
+    // v472: 🔥 하드(불지옥) — 화면 아래서 위로 천천히 떠오르는 불티(ember) 파티클 (~25개)
+    if (isHardModeActive()) {
+      const _et = now * 0.001;
+      ctx.save();
+      for (let i = 0; i < 25; i++) {
+        const spd = 26 + (i % 5) * 9;
+        const px = camX + (((i * 89.7 + Math.sin(_et * 0.7 + i) * 30) % viewW) + viewW) % viewW;
+        const span = viewH + 40;
+        const rawY = ((i * 61.3 - _et * spd) % span + span) % span;
+        const py = camY + viewH + 20 - rawY;
+        const flick = 0.55 + 0.45 * Math.sin(_et * 6 + i * 1.7);
+        const r = (i % 3 === 0 ? 2.4 : 1.7) * (0.8 + 0.4 * flick);
+        ctx.fillStyle = i % 4 === 0 ? `rgba(255,220,120,${(0.5 + 0.35 * flick).toFixed(3)})` : `rgba(255,${90 + (i % 3) * 25},30,${(0.42 + 0.32 * flick).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
     // Draw big gothic maze walls in view
     const wx0 = Math.floor(camX / WALL_CELL) - 1;
     const wx1 = Math.floor((camX + viewW) / WALL_CELL) + 1;
     const wy0 = Math.floor(camY / WALL_CELL) - 1;
     const wy1 = Math.floor((camY + viewH) / WALL_CELL) + 1;
+    const _hardW = isHardModeActive();
     for (let wy = wy0; wy <= wy1; wy++) {
       for (let wx = wx0; wx <= wx1; wx++) {
         const ws = getMazeWalls(wx, wy);
@@ -2136,17 +2408,17 @@
           // Ground drop shadow
           ctx.fillStyle = "rgba(0,0,0,0.48)";
           ctx.fillRect(w.x + 4, w.y + 8, w.w, w.h);
-          // Dark outer stone body
-          ctx.fillStyle = "#1f2937";
+          // Dark outer stone body (v472 하드: 검붉은 흑요석 + 용암 테두리)
+          ctx.fillStyle = _hardW ? "#140608" : "#1f2937";
           ctx.fillRect(w.x, w.y - 14, w.w, w.h + 14);
           // Raised brick top face
-          ctx.fillStyle = "#374151";
+          ctx.fillStyle = _hardW ? curStage().wallTop : "#374151";
           ctx.fillRect(w.x + 2, w.y - 12, w.w - 4, w.h - 4);
-          // Top highlight trim
-          ctx.fillStyle = "#4b5563";
+          // Top highlight trim (하드: 용암빛 테두리)
+          ctx.fillStyle = _hardW ? curStage().lava : "#4b5563";
           ctx.fillRect(w.x + 2, w.y - 12, w.w - 4, 6);
           // Cracked stone mortar lines
-          ctx.fillStyle = "#111827";
+          ctx.fillStyle = _hardW ? "#2a0709" : "#111827";
           if (w.horiz) {
             for (let bx = w.x + 28; bx < w.x + w.w - 10; bx += 32) {
               ctx.fillRect(bx, w.y - 12, 2, w.h + 12);
@@ -2464,7 +2736,18 @@
         const ob = it.ob;
         ctx.fillStyle = "rgba(0,0,0,0.45)";
         ctx.beginPath(); ctx.ellipse(ob.x, ob.y + 6, ob.r + 5, 9, 0, 0, Math.PI * 2); ctx.fill();
-        if (ob.kind === "pillar") {
+        if (isHardModeActive()) {
+          // v472: 🔥 하드 장애물 — 검붉은 흑요석 기둥 + 밑동 용암 발광
+          const fl = 0.75 + Math.sin(now * 0.009 + ob.seed) * 0.25;
+          const gl = ctx.createRadialGradient(ob.x, ob.y - 4, 2, ob.x, ob.y - 4, ob.r * 2.0);
+          gl.addColorStop(0, `rgba(255,110,30,${(0.34 * fl).toFixed(3)})`);
+          gl.addColorStop(1, "rgba(255,60,10,0)");
+          ctx.fillStyle = gl;
+          ctx.beginPath(); ctx.arc(ob.x, ob.y - 4, ob.r * 2.0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1b0b0d"; ctx.fillRect(ob.x - ob.r, ob.y - ob.r * 2.3, ob.r * 2, ob.r * 2.4);
+          ctx.fillStyle = curStage().wallTop; ctx.fillRect(ob.x - ob.r + 4, ob.y - ob.r * 2.2, ob.r * 1.2, ob.r * 2.2);
+          ctx.fillStyle = curStage().lava; ctx.fillRect(ob.x - ob.r + 2, ob.y - 7, ob.r * 2 - 4, 5);
+        } else if (ob.kind === "pillar") {
           // Cracked broken gothic stone pillar
           ctx.fillStyle = "#374151"; ctx.fillRect(ob.x - 16, ob.y - 42, 32, 48);
           ctx.fillStyle = "#4b5563"; ctx.fillRect(ob.x - 14, ob.y - 40, 20, 44);
@@ -2495,6 +2778,36 @@
         continue;
       }
       if (it.type === "p") {
+        // v472: 🛡️ 꿀밍(성기사) 신성한 결계 — 은은한 황금빛 원형 성역(반경 150px) + 천천히 회전하는 룬 링
+        if (!kidsDraw && isPaladinChar()) {
+          const wr = PALADIN_WARD_RADIUS;
+          ctx.save();
+          const pulse = 0.85 + 0.15 * Math.sin(now * 0.004);
+          const wg = ctx.createRadialGradient(player.x, player.y - 4, wr * 0.25, player.x, player.y - 4, wr);
+          wg.addColorStop(0, `rgba(254,240,138,${(0.05 * pulse).toFixed(3)})`);
+          wg.addColorStop(0.82, `rgba(253,224,71,${(0.075 * pulse).toFixed(3)})`);
+          wg.addColorStop(0.97, `rgba(253,224,71,${(0.17 * pulse).toFixed(3)})`);
+          wg.addColorStop(1, "rgba(253,224,71,0)");
+          ctx.fillStyle = wg;
+          ctx.beginPath(); ctx.arc(player.x, player.y - 4, wr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = `rgba(253,224,71,${(0.42 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(player.x, player.y - 4, wr, 0, Math.PI * 2); ctx.stroke();
+          const rot = now * 0.00045;
+          ctx.strokeStyle = `rgba(254,249,195,${(0.5 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(player.x, player.y - 4, wr * 0.86, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = `rgba(254,249,195,${(0.55 * pulse).toFixed(3)})`;
+          for (let k = 0; k < 12; k++) {
+            const a = rot + (k / 12) * Math.PI * 2;
+            const tx = player.x + Math.cos(a) * wr * 0.86, ty = player.y - 4 + Math.sin(a) * wr * 0.86;
+            ctx.save(); ctx.translate(tx, ty); ctx.rotate(a + Math.PI / 2);
+            ctx.fillRect(-1.5, -5, 3, 10);
+            ctx.fillRect(-4, -1.5, 8, 3);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
         // Shadow
         ctx.fillStyle = "rgba(0,0,0,0.42)";
         ctx.beginPath(); ctx.ellipse(player.x, player.y + 4, isKidsModeActive() ? 36 : 18, isKidsModeActive() ? 13 : 7, 0, 0, Math.PI * 2); ctx.fill(); // v412: 자녀 모드는 그림자도 2배
@@ -2561,12 +2874,19 @@
             ctx.save();
             ctx.globalAlpha = 0.72 * _ease;
             const _tg = ctx.createRadialGradient(0, 2, 6, 0, 2, 86 * _ease);
-            _tg.addColorStop(0, "rgba(45,212,191,0.55)");
-            _tg.addColorStop(0.65, "rgba(94,234,212,0.22)");
-            _tg.addColorStop(1, "rgba(45,212,191,0)");
+            if (isPaladinChar()) {
+              // v472: 🛡️ 꿀밍 홀리 아바타 — 황금빛 수호신·천사 오라
+              _tg.addColorStop(0, "rgba(253,224,71,0.62)");
+              _tg.addColorStop(0.65, "rgba(254,240,138,0.26)");
+              _tg.addColorStop(1, "rgba(253,224,71,0)");
+            } else {
+              _tg.addColorStop(0, "rgba(45,212,191,0.55)");
+              _tg.addColorStop(0.65, "rgba(94,234,212,0.22)");
+              _tg.addColorStop(1, "rgba(45,212,191,0)");
+            }
             ctx.fillStyle = _tg;
             ctx.beginPath(); ctx.ellipse(0, 4, 86 * _ease, 42 * _ease, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = "#5eead4";
+            ctx.strokeStyle = isPaladinChar() ? "#fde047" : "#5eead4";
             ctx.lineWidth = 3;
             ctx.setLineDash([12, 8]);
             ctx.lineDashOffset = -now * 0.06;
@@ -2787,11 +3107,11 @@
           }
           continue;
         }
-        const bossSpriteKey = m.isBoss ? `boss${Math.min(6, Math.max(0, m.stageTheme ?? 0))}` : null;
+        const bossSpriteKey = (m.isBoss && !m.hardBoss) ? `boss${Math.min(6, Math.max(0, m.stageTheme ?? 0))}` : null;
         const im = (bossSpriteKey && imgs[bossSpriteKey] && imgs[bossSpriteKey].complete && imgs[bossSpriteKey].naturalWidth > 0)
           ? imgs[bossSpriteKey] : imgs[m.kind];
-        const dw = m.isFinal ? 136 : (m.isBoss ? 98 : (m.isGoblin ? 48 : 42));
-        const dh = m.isFinal ? 142 : (m.isBoss ? 104 : (m.isGoblin ? 50 : 48));
+        const dw = m.hardBoss ? (m.isFinal ? 158 : 108) : (m.isFinal ? 136 : (m.isBoss ? 98 : (m.isGoblin ? 48 : 42)));
+        const dh = m.hardBoss ? (m.isFinal ? 172 : 114) : (m.isFinal ? 142 : (m.isBoss ? 104 : (m.isGoblin ? 50 : 48)));
         const face = m.isGoblin ? (player.x > m.x ? 1 : -1) : (player.x < m.x ? 1 : -1); // goblin flees!
         const bob = Math.sin(now * 0.008 + m.bobOff) * (m.isBoss ? 3.5 : (m.isGoblin ? 3.8 : 2));
         if (m.isGoblin) {
@@ -2836,7 +3156,7 @@
             ctx.fillStyle = mg;
             ctx.beginPath(); ctx.arc(m.x, m.y - 20, 30, 0, Math.PI * 2); ctx.fill();
           } else if (m.isBoss) {
-            const bCol = m.stageTheme === 0 ? "rgba(56,189,248,0.42)"
+            const bCol = m.hardBoss ? "rgba(239,68,68,0.62)" : m.stageTheme === 0 ? "rgba(56,189,248,0.42)"
               : m.stageTheme === 2 ? "rgba(249,115,22,0.42)"
               : m.stageTheme === 3 ? "rgba(74,222,128,0.42)"
               : m.stageTheme === 4 ? "rgba(125,211,252,0.58)"
@@ -2850,7 +3170,7 @@
             ctx.fillStyle = bg;
             ctx.beginPath(); ctx.arc(m.x, m.y - (m.isFinal ? 52 : 34), auraR, 0, Math.PI * 2); ctx.fill();
           }
-          if ((m.isCharger || m.isFinal) && m.chargeState === "tele") {
+          if ((m.isCharger || m.isFinal || m.hardBoss) && m.chargeState === "tele") {
             ctx.save();
             ctx.strokeStyle = "rgba(248, 113, 113, 0.85)";
             ctx.lineWidth = 3;
@@ -2909,6 +3229,7 @@
     // Draw ✝️ 홍해의 십자가 (rose-pink & molten-gold gothic parting beams!)
     if (redSeaCross) {
       const rsc = redSeaCross;
+      const _rsA = (al) => rsc.pal ? `rgba(253,224,71,${al})` : `rgba(244,114,182,${al})`; // v472: 꿀밍 홀리 크로스 = 순백·황금
       const fadeIn = Math.min(1, rsc.t / 0.16);
       const fadeOut = Math.min(1, (rsc.dur - rsc.t) / 0.38);
       const alpha = Math.max(0, Math.min(fadeIn, fadeOut)) * 0.45;
@@ -2918,20 +3239,20 @@
       ctx.save();
       ctx.globalAlpha = alpha;
       const gH = ctx.createLinearGradient(0, rsc.y - hw, 0, rsc.y + hw);
-      gH.addColorStop(0, "rgba(244,114,182,0)");
-      gH.addColorStop(0.2, "rgba(244,114,182,0.38)");
-      gH.addColorStop(0.5, "rgba(255,241,242,0.82)");
-      gH.addColorStop(0.8, "rgba(244,114,182,0.38)");
-      gH.addColorStop(1, "rgba(244,114,182,0)");
+      gH.addColorStop(0, _rsA(0));
+      gH.addColorStop(0.2, _rsA(0.38));
+      gH.addColorStop(0.5, (rsc.pal ? "rgba(255,251,235,0.82)" : "rgba(255,241,242,0.82)"));
+      gH.addColorStop(0.8, _rsA(0.38));
+      gH.addColorStop(1, _rsA(0));
       ctx.fillStyle = gH;
       ctx.fillRect(rsc.x - reach, rsc.y - hw, reach * 2, hw * 2);
 
       const gV = ctx.createLinearGradient(rsc.x - hw, 0, rsc.x + hw, 0);
-      gV.addColorStop(0, "rgba(244,114,182,0)");
-      gV.addColorStop(0.2, "rgba(244,114,182,0.38)");
-      gV.addColorStop(0.5, "rgba(255,241,242,0.82)");
-      gV.addColorStop(0.8, "rgba(244,114,182,0.38)");
-      gV.addColorStop(1, "rgba(244,114,182,0)");
+      gV.addColorStop(0, _rsA(0));
+      gV.addColorStop(0.2, _rsA(0.38));
+      gV.addColorStop(0.5, (rsc.pal ? "rgba(255,251,235,0.82)" : "rgba(255,241,242,0.82)"));
+      gV.addColorStop(0.8, _rsA(0.38));
+      gV.addColorStop(1, _rsA(0));
       ctx.fillStyle = gV;
       ctx.fillRect(rsc.x - hw, rsc.y - reach, hw * 2, reach * 2);
 
@@ -2961,7 +3282,7 @@
       ctx.strokeStyle = "rgba(253,224,71,0.85)";
       ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.arc(0, 0, Math.max(28, hw * 0.62), 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "rgba(249,168,212,0.75)";
+      ctx.strokeStyle = rsc.pal ? "rgba(254,249,195,0.75)" : "rgba(249,168,212,0.75)";
       ctx.lineWidth = 1.8;
       ctx.strokeRect(-Math.max(20, hw * 0.44), -Math.max(20, hw * 0.44), Math.max(40, hw * 0.88), Math.max(40, hw * 0.88));
       ctx.restore();
@@ -2983,14 +3304,14 @@
       ctx.fill();
       ctx.stroke();
       // Radiant rose core gem
-      ctx.fillStyle = "#f472b6";
+      ctx.fillStyle = rsc.pal ? "#fde047" : "#f472b6";
       ctx.beginPath(); ctx.arc(0, 0, 7.5 * drawE, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#fff";
       ctx.beginPath(); ctx.arc(0, 0, 3.5 * drawE, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    // Draw 안식의 블랙홀 (swirling void vortex!)
+    // Draw 안식의 블랙홀 (swirling void vortex!) — v472: 꿀밍(bh.pal)은 세이크리드 볼텍스(황금·백색 성광 마법진)
     for (const bh of blackHoles) {
       const fade = Math.min(1, bh.life / 0.45, (bh.maxLife - bh.life + 0.08) / 0.28);
       const vr = bh.r * 0.58; // Slimmer visual size for visibility; physics pull radius stays bh.r * 1.15!
@@ -2999,28 +3320,128 @@
       ctx.globalAlpha = fade * 0.85;
       // Outer gravity field
       const gg = ctx.createRadialGradient(0, 0, vr * 0.18, 0, 0, vr);
-      gg.addColorStop(0, "rgba(0, 0, 0, 0.96)");
-      gg.addColorStop(0.32, "rgba(88, 28, 135, 0.68)");
-      gg.addColorStop(0.7, "rgba(168, 85, 247, 0.24)");
-      gg.addColorStop(1, "rgba(76, 29, 149, 0)");
+      if (bh.pal) {
+        gg.addColorStop(0, "rgba(255, 251, 235, 0.96)");
+        gg.addColorStop(0.34, "rgba(253, 224, 71, 0.62)");
+        gg.addColorStop(0.72, "rgba(254, 240, 138, 0.24)");
+        gg.addColorStop(1, "rgba(253, 224, 71, 0)");
+      } else {
+        gg.addColorStop(0, "rgba(0, 0, 0, 0.96)");
+        gg.addColorStop(0.32, "rgba(88, 28, 135, 0.68)");
+        gg.addColorStop(0.7, "rgba(168, 85, 247, 0.24)");
+        gg.addColorStop(1, "rgba(76, 29, 149, 0)");
+      }
       ctx.fillStyle = gg;
       ctx.beginPath(); ctx.arc(0, 0, vr, 0, Math.PI * 2); ctx.fill();
       // Swirling accretion arcs
       ctx.rotate(bh.rot);
       for (let a = 0; a < 3; a++) {
-        ctx.strokeStyle = a % 2 === 0 ? "rgba(216, 180, 254, 0.72)" : "rgba(147, 51, 234, 0.62)";
+        if (bh.pal) ctx.strokeStyle = a % 2 === 0 ? "rgba(253, 224, 71, 0.85)" : "rgba(255, 255, 255, 0.78)";
+        else ctx.strokeStyle = a % 2 === 0 ? "rgba(216, 180, 254, 0.72)" : "rgba(147, 51, 234, 0.62)";
         ctx.lineWidth = 1.6 + bh.scale * 0.22;
         ctx.beginPath();
         ctx.arc(0, 0, vr * (0.42 + a * 0.17), a * 2.1, a * 2.1 + 1.9);
         ctx.stroke();
       }
-      // Pitch-black event horizon core
-      ctx.fillStyle = "#05010d";
+      if (bh.pal) {
+        // 황금 성광 마법진 눈금 (회전 룬 링)
+        ctx.strokeStyle = "rgba(254, 249, 195, 0.75)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(0, 0, vr * 0.78, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          const a2 = (k / 8) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a2) * vr * 0.7, Math.sin(a2) * vr * 0.7); ctx.lineTo(Math.cos(a2) * vr * 0.86, Math.sin(a2) * vr * 0.86); ctx.stroke();
+        }
+      }
+      // Event horizon core (꿀밍: 백색 성광 코어)
+      ctx.fillStyle = bh.pal ? "#fffbeb" : "#05010d";
       ctx.beginPath(); ctx.arc(0, 0, Math.max(8, vr * 0.26), 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(233, 213, 255, 0.82)";
+      ctx.strokeStyle = bh.pal ? "rgba(253, 224, 71, 0.95)" : "rgba(233, 213, 255, 0.82)";
       ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.restore();
+    }
+
+    // v472: 🔥 하드 위험지대 — 용암 장판 / 지옥 메테오 경고·폭발·잔불
+    for (const hz of hardHazards) {
+      const pulse = 0.7 + 0.3 * Math.sin(now * 0.012);
+      if (hz.type === "lava") {
+        if (hz.t < hz.warnDur) {
+          const pr = Math.min(1, hz.t / hz.warnDur);
+          ctx.save();
+          ctx.strokeStyle = `rgba(255,80,40,${(0.5 + 0.5 * pr).toFixed(3)})`;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = `rgba(255,60,20,${(0.12 + 0.16 * pr).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r * pr, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else {
+          const left = Math.max(0, (hz.warnDur + hz.dur - hz.t) / hz.dur);
+          const rr = hz.r * (0.9 + 0.1 * pulse);
+          ctx.save();
+          const g = ctx.createRadialGradient(hz.x, hz.y, 4, hz.x, hz.y, rr);
+          g.addColorStop(0, `rgba(255,240,150,${(0.85 * pulse).toFixed(3)})`);
+          g.addColorStop(0.45, `rgba(255,120,30,${(0.72 * pulse).toFixed(3)})`);
+          g.addColorStop(1, `rgba(180,30,10,${(0.25 * Math.min(1, left + 0.3)).toFixed(3)})`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, rr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = `rgba(255,170,60,${(0.8 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, rr, 0, Math.PI * 2); ctx.stroke();
+          for (let k = 0; k < 5; k++) {
+            const a = (k / 5) * Math.PI * 2 + now * 0.001;
+            const fx = hz.x + Math.cos(a) * rr * 0.45, fy = hz.y + Math.sin(a) * rr * 0.45;
+            ctx.fillStyle = `rgba(255,${140 + (k % 2) * 60},40,${(0.55 + 0.3 * Math.sin(now * 0.02 + k)).toFixed(3)})`;
+            ctx.beginPath(); ctx.ellipse(fx, fy - 8 - 4 * pulse, 7, 13 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      } else if (hz.type === "meteor") {
+        if (!hz.exploded) {
+          const pr = Math.min(1, hz.t / hz.warnDur);
+          ctx.save();
+          ctx.strokeStyle = `rgba(255,150,40,${(0.55 + 0.45 * Math.abs(Math.sin(pr * Math.PI * 6))).toFixed(3)})`;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([10, 6]);
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = `rgba(255,120,20,${(0.10 + 0.2 * pr).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r * (0.3 + 0.7 * pr), 0, Math.PI * 2); ctx.fill();
+          const my2 = hz.y - (1 - pr) * 220;
+          const mg = ctx.createLinearGradient(hz.x + 40, my2 - 60, hz.x, my2);
+          mg.addColorStop(0, "rgba(255,150,40,0)");
+          mg.addColorStop(1, "rgba(255,240,150,0.95)");
+          ctx.strokeStyle = mg; ctx.lineWidth = 7; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(hz.x + 40, my2 - 60); ctx.lineTo(hz.x, my2); ctx.stroke();
+          ctx.restore();
+        } else {
+          const bt = hz.t - hz.warnDur;
+          if (bt < hz.boom) {
+            const p = bt / hz.boom;
+            ctx.save();
+            ctx.globalAlpha = 1 - p;
+            const g = ctx.createRadialGradient(hz.x, hz.y, 4, hz.x, hz.y, hz.r * (1.3 + p * 0.4));
+            g.addColorStop(0, "rgba(255,250,200,0.95)");
+            g.addColorStop(0.5, "rgba(255,140,30,0.8)");
+            g.addColorStop(1, "rgba(200,40,10,0)");
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r * (1.3 + p * 0.4), 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          } else {
+            const et = Math.max(0, Math.min(1, (bt - hz.boom) / hz.ember));
+            const er = hz.r * 0.85;
+            ctx.save();
+            ctx.fillStyle = `rgba(255,90,20,${(0.35 * (1 - et) * pulse).toFixed(3)})`;
+            ctx.beginPath(); ctx.arc(hz.x, hz.y, er, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = `rgba(255,150,50,${(0.5 * (1 - et)).toFixed(3)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(hz.x, hz.y, er * (0.4 + 0.6 * (1 - et)), 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
     }
 
     // Draw stage-themed ranged magic orbs
@@ -3070,6 +3491,44 @@
     // Golden Coil Lines directly on monster body ("휘리릭 → 잠깐 텀 → 팡!")
     for (const w of whips) {
       if (isKidsModeActive()) { drawKidsChuruWhip(w, now); continue; } // v404: 자녀 모드 전용 — 빙글빙글 츄르 투척 (일반·랭크 코일 VFX는 아래 그대로)
+      if (w.pal) {
+        // v472: 🛡️ 꿀밍 — 홀리 스피어(황금 성창 낙하/관통) · 디바인 저지먼트(심판의 빛기둥)
+        const cx0 = w.tx, cy0 = w.ty;
+        const prog = Math.min(1, w.t / Math.max(0.01, w.holdEnd));
+        const fadeP = Math.max(0, 1 - Math.max(0, w.t - w.holdEnd) / Math.max(0.01, w.dur - w.holdEnd));
+        ctx.save();
+        ctx.globalAlpha = fadeP;
+        const topY = cy0 - (w.judgment ? 320 : 230);
+        const tipY = w.judgment ? cy0 : topY + (cy0 - topY) * prog;
+        const wide = w.judgment ? 18 : 10;
+        const halo = ctx.createLinearGradient(cx0, topY, cx0, tipY);
+        halo.addColorStop(0, "rgba(254,249,195,0)");
+        halo.addColorStop(0.45, "rgba(253,224,71,0.45)");
+        halo.addColorStop(1, "rgba(255,255,255,0.9)");
+        ctx.strokeStyle = halo;
+        ctx.lineCap = "round";
+        ctx.lineWidth = wide * 2.2;
+        ctx.beginPath(); ctx.moveTo(cx0, topY); ctx.lineTo(cx0, tipY); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,254,240,0.96)";
+        ctx.lineWidth = wide * 0.7;
+        ctx.beginPath(); ctx.moveTo(cx0, topY + (tipY - topY) * 0.55); ctx.lineTo(cx0, tipY); ctx.stroke();
+        // 성창(십자) 촉
+        const tipL = w.judgment ? 16 : 11;
+        ctx.fillStyle = "#fffbeb";
+        ctx.fillRect(cx0 - tipL, tipY - tipL * 1.5, tipL * 2, 4);
+        ctx.fillRect(cx0 - 2, tipY - tipL * 2.4, 4, tipL * 2);
+        // 착탄 성광 링
+        if (prog >= 1 && w.hit) {
+          const rr = (w.judgment ? 38 : 24) * (0.72 + 0.28 * Math.sin(now * 0.02 + cx0));
+          ctx.strokeStyle = "rgba(253,224,71,0.88)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(cx0, cy0, rr, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.65)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(cx0, cy0, rr * 0.58, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
       const tier = curTuTier();
       const sc = tier.scale;
       const tm = mobs.find(m => m.id === w.targetId);
@@ -3110,9 +3569,11 @@
       ctx.lineCap = "square";
       ctx.strokeStyle = !w.hit && w.t >= w.holdEnd
         ? "#f87171"
-        : inHold
-          ? tier.glow
-          : tier.color;
+        : w.pal
+          ? (inHold ? "#fef9c3" : "#fde047")
+          : inHold
+            ? tier.glow
+            : tier.color;
 
       // Draw crisp helical coil wrapping tightly from bottom to top of the mob!
       const totalPts = 22;
@@ -3208,6 +3669,13 @@
         _kfG.addColorStop(0, `rgba(255, 190, 221, ${_kfA})`);
         _kfG.addColorStop(1, `rgba(255, 228, 150, ${_kfA})`);
         ctx.fillStyle = _kfG;
+      } else if (isPaladinChar()) {
+        // v472: 🛡️ 꿀밍 디바인 저지먼트 — 순백·황금 심판의 섬광
+        const _kfA2 = Math.min(0.4, kingFlash * 0.9);
+        const _kfG2 = ctx.createLinearGradient(0, 0, 0, VH);
+        _kfG2.addColorStop(0, `rgba(255, 255, 240, ${_kfA2})`);
+        _kfG2.addColorStop(1, `rgba(253, 224, 71, ${_kfA2})`);
+        ctx.fillStyle = _kfG2;
       } else {
         ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(0.45, kingFlash)})`;
       }
@@ -3634,7 +4102,7 @@
           ctx.font = `900 9px "Noto Sans KR", sans-serif`;
           ctx.textAlign = "left";
           ctx.fillStyle = "#fde047";
-          ctx.fillText(isRankedRun() ? "랭크 TOP 3" : isKidsModeActive() ? "집사 TOP 3" : "일반 TOP 3", tx + 6, ty + 11);
+          ctx.fillText(isRankedRun() ? "랭크 TOP 3" : isKidsModeActive() ? "집사 TOP 3" : isHardModeActive() ? "🔥 하드 TOP 3" : "일반 TOP 3", tx + 6, ty + 11);
           const meds = ["🥇", "🥈", "🥉"];
           ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
           top3.forEach((r, idx) => {
