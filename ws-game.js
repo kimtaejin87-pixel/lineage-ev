@@ -63,7 +63,7 @@
     const rows = [
       ["캐릭터", `${ch.name} (${ch.perk})`],
       ["체력", `${_spKids ? (Number.isInteger(hp) ? hp : hp.toFixed(1)) : hp} / ${maxHp}`], // v412: 자녀 모드 연속 체력은 소수 첫째 자리까지 깔끔하게 (일반·랭크 표시 그대로)
-      [_spKids ? "츄르투척" : "턴 언데드", `[${tuTier.name}]`],
+      [_spKids ? "츄르투척" : isPaladinChar() ? "홀리 스피어" : "턴 언데드", `[${tuTier.name}]`],
       [_spKids ? "츄르 성공률" : "즉사 성공률", `${pct(turnChance())}`],
       ["시전 속도", `${castSpdPct}% (초당 ${(1 / castInterval()).toFixed(2)}회)`],
       ["이동 속도", `${moveSpdPct}%`],
@@ -106,7 +106,8 @@
   }
   function castSigSpell() {
     if (isKidsModeActive()) return; // v405: 자녀 모드에는 특수 스킬 없음 (#sigRow 숨김 + 클릭/자동 시전 차단)
-    if (isPaladinChar()) return; // v472: 🛡️ 꿀밍(성기사)은 패시브(신성한 결계) 전용 — 액티브 특수 없음
+    // v473: 🛡️ 꿀밍(성기사) — 특수 버튼은 '신성한 결계 (상시 ON)' 표시 · 눌러도 꺼지지 않고 안내 토스트만
+    if (isPaladinChar()) { showToast("✨ 신성한 결계는 항상 발동 중이에요! (반경 190px · 50% 슬로우)"); return; }
     if (mode !== "play" || sigSpellCd > 0) return;
     const ch = curChar();
     sigSpellCd = sigMaxCd();
@@ -1011,7 +1012,7 @@
       if (redSeaCross.t >= redSeaCross.dur) { redSeaCross = null; redSeaTimer = 0; }
     }
     if (mobs.length > 0) {
-      if (autoSig && sigSpellCd <= 0 && !isKidsModeActive()) castSigSpell();
+      if (autoSig && sigSpellCd <= 0 && !isKidsModeActive() && !isPaladinChar()) castSigSpell();
       if (autoKing && gLv("king_cd") > 0 && kingTuCd <= 0) castKingTurn();
       if (autoRedSea && gLv("red_sea") > 0 && redSeaCd <= 0) castRedSea();
       if (autoTitan && gLv("titan") > 0 && titanCd <= 0 && titanTimer <= 0) castTitan();
@@ -1207,7 +1208,7 @@
             const dmg = +(curTuTier().lv * blessDmgMul()).toFixed(1);
             m.hp -= dmg;
             m.hitFlash = 0.12;
-            texts.push({ x: m.x, y: m.y - 42, txt: `-${dmg}`, color: "#c084fc", life: 0.55, maxLife: 0.55, size: 14 });
+            texts.push({ x: m.x, y: m.y - 42, txt: `-${dmg}`, color: "#fde047", life: 0.55, maxLife: 0.55, size: 14, _palFx: bh.pal }); // v473: 꿀밍은 황금 색
             if (m.hp <= 0) {
               const mx = m.x, my = m.y;
               mobs.splice(j, 1);
@@ -1235,13 +1236,19 @@
           continue;
         }
         // Suck regular / ranged / laser undead into the black hole core (ranged/laser pull at 50% speed!)
-        const rMul = (m.isMage || m.isLaser) ? 0.5 : 1.0;
-        const pullSpd = (220 + bh.scale * 28) * (1 + (1 - d / pullR) * 0.9) * rMul;
-        m.x += (dx / d) * pullSpd * dt;
-        m.y += (dy / d) * pullSpd * dt;
+        // v473: 🛡️ 꿀밍(성기사) 세이크리드 볼텍스 — 끌어당김(gravity pull) 없이 제자리에서 즉사/보스 틱 + 성광 마법진만 유지
+        if (!bh.pal) {
+          const rMul = (m.isMage || m.isLaser) ? 0.5 : 1.0;
+          const pullSpd = (220 + bh.scale * 28) * (1 + (1 - d / pullR) * 0.9) * rMul;
+          m.x += (dx / d) * pullSpd * dt;
+          m.y += (dy / d) * pullSpd * dt;
+        }
         // v471: 🐾 집사 모드 — 코어 진입 즉사 대신 0.85초 틱마다 피통 기반 데미지 (일반·랭크는 아래 기존 코어 즉사 그대로!)
         let bhKill = d < coreR;
-        if (isKidsModeActive()) {
+        if (bh.pal) {
+          // v473: 🌟 세이크리드 볼텍스 — 0.85초(보스 틱과 동일 주기 doBossTick)마다 마법진 범위[d <= pullR] 전체 일반 몹 즉사 (끌어당김·코어 도달 조건 없음)
+          bhKill = doBossTick;
+        } else if (isKidsModeActive()) {
           bhKill = false;
           if (doBossTick && d < bh.r) {
             const kdmg = +(curTuTier().lv * blessDmgMul()).toFixed(1);
@@ -1256,7 +1263,23 @@
           mobs.splice(j, 1);
           kills++;
           addExp(m.exp);
-          pops.push({ ring: true, x: bh.x, y: bh.y, r: 6, maxR: 22 + bh.scale * 2, life: 0.24, maxLife: 0.24, color: "#a855f7" });
+          pops.push({ ring: true, x: bh.x, y: bh.y, r: 6, maxR: 22 + bh.scale * 2, life: 0.24, maxLife: 0.24, color: bh.pal ? "#fde047" : "#a855f7" });
+          if (bh.pal) {
+            // v473: 🌟 세이크리드 볼텍스 몹 처치 — 제자리에서 황금·순백 성광 파티클 + 짧은 임팩트 링으로 펑! (은은하게 · 드랍/킬/경험치 로직은 그대로)
+            const _pbCnt = 8 + Math.min(6, bh.scale);
+            for (let pi = 0; pi < _pbCnt; pi++) {
+              const pa = (Math.PI * 2 * pi) / _pbCnt + Math.random() * 0.35;
+              const ps = 70 + Math.random() * 70;
+              pops.push({
+                x: mx, y: my - 14,
+                vx: Math.cos(pa) * ps, vy: Math.sin(pa) * ps,
+                size: pi % 2 === 0 ? 5 : 4,
+                color: pi % 3 === 0 ? "#fde047" : pi % 3 === 1 ? "#fffbeb" : "#facc15",
+                life: 0.24 + Math.random() * 0.08, maxLife: 0.32,
+              });
+            }
+            pops.push({ ring: true, x: mx, y: my - 14, r: 5, maxR: 26 + bh.scale * 1.6, life: 0.2, maxLife: 0.2, color: "#fffbeb" });
+          }
           const bgr = Math.random();
           if (!isKidsModeActive() && bgr < 0.000111) { // v402: 자녀 모드 장비 드랍 없음
             const tr = bgr < 0.000001 ? 5 : (bgr < 0.000011 ? 4 : 3);
@@ -1334,7 +1357,7 @@
     // Update Skeleton Mage purple magic orbs (blocked by obstacles & frozen during Stop!)
     if (stopTimer <= 0) for (let i = ebolts.length - 1; i >= 0; i--) {
       const b = ebolts[i];
-      // v472: 🛡️ 꿀밍 신성한 결계 — 반경 150px 안 적 탄막 속도도 ×0.60
+      // v473: 🛡️ 꿀밍 신성한 결계 — 반경 190px 안 적 탄막 속도도 ×0.50
       const _bSlow = (!isKidsModeActive() && isPaladinChar() && Math.hypot(b.x - player.x, b.y - (player.y - 16)) <= PALADIN_WARD_RADIUS) ? PALADIN_WARD_SLOW : 1;
       b.x += b.vx * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace() * _bSlow;
       b.y += b.vy * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace() * _bSlow;
@@ -1401,7 +1424,7 @@
       const dx = player.x - m.x;
       const dy = player.y - m.y;
       const d = Math.hypot(dx, dy) || 1;
-      // v472: 🛡️ 꿀밍 신성한 결계 — 반경 150px 안 적 몹 이동속도 ×0.60 (다른 캐릭·자녀 모드 무변경)
+      // v473: 🛡️ 꿀밍 신성한 결계 — 반경 190px 안 적 몹 이동속도 ×0.50 (다른 캐릭·자녀 모드 무변경)
       const _palWardHit = !isKidsModeActive() && isPaladinChar() && d <= PALADIN_WARD_RADIUS;
       const mSdt = _palWardHit ? sDt * PALADIN_WARD_SLOW : sDt;
       if (m.isGoblin) {
@@ -2778,7 +2801,7 @@
         continue;
       }
       if (it.type === "p") {
-        // v472: 🛡️ 꿀밍(성기사) 신성한 결계 — 은은한 황금빛 원형 성역(반경 150px) + 천천히 회전하는 룬 링
+        // v473: 🛡️ 꿀밍(성기사) 신성한 결계 — 은은한 황금빛 원형 성역(반경 190px) + 천천히 회전하는 룬 링
         if (!kidsDraw && isPaladinChar()) {
           const wr = PALADIN_WARD_RADIUS;
           ctx.save();
@@ -3344,14 +3367,42 @@
         ctx.stroke();
       }
       if (bh.pal) {
-        // 황금 성광 마법진 눈금 (회전 룬 링)
-        ctx.strokeStyle = "rgba(254, 249, 195, 0.75)";
+        // v473: 🌟 세이크리드 볼텍스 — 외곽(8각 별·눈금)·내부(십자 룬) 이중 황금 마법진이 서로 반대 방향으로 부드럽게 회전 (은은한 광채 · 시야 방해 X)
+        // 외곽 링: 현재 +bh.rot 회전 위에 -2.2×bh.rot 추가 → 순 역회전 (반시계)
+        ctx.save();
+        ctx.rotate(-bh.rot * 2.2);
+        ctx.strokeStyle = "rgba(254, 249, 195, 0.6)";
         ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(0, 0, vr * 0.78, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, vr * 0.84, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, vr * 0.72, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.5)";
+        ctx.lineWidth = 1.05;
+        for (let sq = 0; sq < 2; sq++) {
+          ctx.beginPath();
+          for (let k = 0; k < 4; k++) {
+            const a2 = sq * (Math.PI / 4) + (k / 4) * Math.PI * 2;
+            const px2 = Math.cos(a2) * vr * 0.72, py2 = Math.sin(a2) * vr * 0.72;
+            if (k === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+          }
+          ctx.closePath(); ctx.stroke();
+        }
         for (let k = 0; k < 8; k++) {
           const a2 = (k / 8) * Math.PI * 2;
-          ctx.beginPath(); ctx.moveTo(Math.cos(a2) * vr * 0.7, Math.sin(a2) * vr * 0.7); ctx.lineTo(Math.cos(a2) * vr * 0.86, Math.sin(a2) * vr * 0.86); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(Math.cos(a2) * vr * 0.72, Math.sin(a2) * vr * 0.72); ctx.lineTo(Math.cos(a2) * vr * 0.86, Math.sin(a2) * vr * 0.86); ctx.stroke();
         }
+        ctx.restore();
+        // 내부 십자 룬 링: 현재 +bh.rot 회전 위에 +1.2×bh.rot 추가 → 순 정회전 (시계 · 외곽과 반대)
+        ctx.save();
+        ctx.rotate(bh.rot * 1.2);
+        ctx.strokeStyle = "rgba(255, 251, 235, 0.68)";
+        ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.arc(0, 0, vr * 0.46, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const a2 = (k / 4) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a2) * vr * 0.3, Math.sin(a2) * vr * 0.3); ctx.lineTo(Math.cos(a2) * vr * 0.46, Math.sin(a2) * vr * 0.46); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(Math.cos(a2 + 0.4) * vr * 0.38, Math.sin(a2 + 0.4) * vr * 0.38); ctx.lineTo(Math.cos(a2 + 0.4) * vr * 0.46, Math.sin(a2 + 0.4) * vr * 0.46); ctx.stroke();
+        }
+        ctx.restore();
       }
       // Event horizon core (꿀밍: 백색 성광 코어)
       ctx.fillStyle = bh.pal ? "#fffbeb" : "#05010d";
@@ -3528,6 +3579,7 @@
           ctx.beginPath(); ctx.arc(cx0, cy0, rr * 0.58, 0, Math.PI * 2); ctx.stroke();
         }
         ctx.restore();
+        continue; // v473: 🛡️ 꿀밍 홀리 스피어 Lv.1~8 전 단계 — 아래 마법사 턴 언데드 코일(등급색)·원형 링 분기로 흘러가지 않게 차단
       }
       const tier = curTuTier();
       const sc = tier.scale;

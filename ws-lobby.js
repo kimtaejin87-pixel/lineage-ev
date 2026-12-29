@@ -607,7 +607,7 @@
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), blessCLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0))), blessCFail: Math.max(0, Math.floor(Number(meta.blessCFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), ...(function () { const slv = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1))); return { shelterLv: slv, shelterRoomView: Math.max(1, Math.min(slv, Math.floor(Number(meta.shelterRoomView) || slv))) }; })(), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, unlockedChars: (meta.unlockedChars && typeof meta.unlockedChars === "object") ? meta.unlockedChars : {}, normalCleared: meta.normalCleared === true, hardCleared: meta.hardCleared === true, updatedAt: Date.now() }),
+        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), blessCLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0))), blessCFail: Math.max(0, Math.floor(Number(meta.blessCFail) || 0)), blessGLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessGLv) || 0))), blessGFail: Math.max(0, Math.floor(Number(meta.blessGFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), ...(function () { const slv = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1))); return { shelterLv: slv, shelterRoomView: Math.max(1, Math.min(slv, Math.floor(Number(meta.shelterRoomView) || slv))) }; })(), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, unlockedChars: (meta.unlockedChars && typeof meta.unlockedChars === "object") ? meta.unlockedChars : {}, normalCleared: meta.normalCleared === true, hardCleared: meta.hardCleared === true, updatedAt: Date.now() }),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -660,7 +660,7 @@
           const localCl = (meta && meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {};
           return Object.assign({}, cloudCl, localCl);
         })(),
-        jigsawOrder: Array.isArray(data.jigsawOrder) && data.jigsawOrder.length === 18 ? data.jigsawOrder : undefined,
+        jigsawOrder: Array.isArray(data.jigsawOrder) && data.jigsawOrder.length === JIGSAW_TOTAL_STAGES ? data.jigsawOrder : undefined,
         jigsawCleared: (() => {
           const cloudClr = Array.isArray(data.jigsawCleared) ? data.jigsawCleared : [];
           if (prevOwner === nick && Array.isArray(meta.jigsawCleared)) {
@@ -678,6 +678,8 @@
         blessVFail: Math.max(0, Math.floor(Number(data.blessVFail) || 0)),
         blessCLv: Math.max(0, Math.min(10, Math.floor(Number(data.blessCLv) || 0))),
         blessCFail: Math.max(0, Math.floor(Number(data.blessCFail) || 0)),
+        blessGLv: Math.max(0, Math.min(10, Math.floor(Number(data.blessGLv) || 0))),
+        blessGFail: Math.max(0, Math.floor(Number(data.blessGFail) || 0)),
         cats: normCatCountMap(data.cats, 24),
         catItems: normCatCountMap(data.catItems, 10),
         shelterLv: _shelterLvCloud,
@@ -1577,7 +1579,7 @@
       slotSpins: runSlotSpins,
       slotWins: runSlotWins,
       slotHits: Object.assign({}, runSlotHits),
-      bless: { p: blessLv(), j: blessJLv(), i: blessILv(), v: blessVLv(), c: blessCLv() },
+      bless: { p: blessLv(), j: blessJLv(), i: blessILv(), v: blessVLv(), c: blessCLv(), g: blessGLv() },
       stats: {
         maxHp: r2(maxHp),
         turn: r3(turnChance()),
@@ -2120,14 +2122,14 @@
       { id: "red_sea",     label: T("조금만", "StepBack"), req: 60, col: "#f472b6" },
       { id: "titan",       label: T("급식모드", "Feeding"), req: 70, col: "#2dd4bf" },
     ] : [
-      { id: "turn_undead", label: T("일반·턴", "Common·TU"), req: 1,  col: "#f8fafc" },
+      { id: "turn_undead", label: isPaladinChar() ? T("일반·창", "Common·Spear") : T("일반·턴", "Common·TU"), req: 1,  col: "#f8fafc" },
       { id: "meditation",  label: T("고급·메", "Uncommon·Med"), req: 10, col: "#4ade80" },
-      { id: "chain_turn",  label: T("희귀·체", "Rare·Chain"), req: 20, col: "#38bdf8" },
-      { id: "black_hole",  label: T("영웅·블", "Epic·Void"), req: 30, col: "#f87171" },
+      { id: "chain_turn",  label: isPaladinChar() ? T("희귀·연쇄", "Rare·Chain") : T("희귀·체", "Rare·Chain"), req: 20, col: "#38bdf8" },
+      { id: "black_hole",  label: isPaladinChar() ? T("영웅·성광", "Epic·Vortex") : T("영웅·블", "Epic·Void"), req: 30, col: "#f87171" },
       { id: "angel_wing",  label: T("전설·날", "Legend·Wing"), req: 40, col: "#c084fc" },
       { id: "time_slow",   label: T("신화·슬", "Mythic·Slow"), req: 50, col: "#fde047" },
-      { id: "red_sea",     label: T("초월·십", "Transcend·Cross"), req: 60, col: "#f472b6" },
-      { id: "titan",       label: T("유일·거", "Unique·Titan"), req: 70, col: "#2dd4bf" },
+      { id: "red_sea",     label: isPaladinChar() ? T("초월·십자", "Transcend·Cross") : T("초월·십", "Transcend·Cross"), req: 60, col: "#f472b6" },
+      { id: "titan",       label: isPaladinChar() ? T("유일·아바타", "Unique·Avatar") : T("유일·거", "Unique·Titan"), req: 70, col: "#2dd4bf" },
     ];
     let _ovEl = document.getElementById("tierOverviewBar");
     if (!_ovEl && wrap && wrap.parentElement) {
@@ -2651,7 +2653,7 @@
     document.getElementById("lvHeading").textContent = _bossKids ? T("아기 맹수 배불리기 완료! 선물 고르기", "Baby Wildcat Full! Pick a Gift") : T("보스 격파! 확정 스펙업", "Boss Defeated! Guaranteed Upgrade");
     const rewards = [
       { id: "hp",     name: _bossKids ? T("하트 +1 & 가득 충전", "Heart +1 & Full Refill") : T("최대 체력 +1 & 전체 회복", "Max HP +1 & Full Heal"), desc: _bossKids ? T("최대 하트가 늘어나고 전부 채워져요!", "Increase max hearts and fill them all!") : T("최대 하트 증가 및 모든 체력 회복", "Increase max hearts and heal to full"), icon: "♥", col: "#f87171" },
-      { id: "spd",    name: _bossKids ? T("츄르투척 더 빠르게!", "Faster Churu Throws!") : T("시전 속도 대폭 상승", "Cast Speed Up (Large)"),      desc: _bossKids ? T("이번 판 동안 츄르를 더 빠르게 팡팡!", "Throw Churu much faster this run!") : T("턴 언데드 시전 속도 영구 대폭 상승", "Permanently boosts Turn Undead cast speed"), icon: "⚡", col: "#fde047" },
+      { id: "spd",    name: _bossKids ? T("츄르투척 더 빠르게!", "Faster Churu Throws!") : T("시전 속도 대폭 상승", "Cast Speed Up (Large)"),      desc: _bossKids ? T("이번 판 동안 츄르를 더 빠르게 팡팡!", "Throw Churu much faster this run!") : isPaladinChar() ? T("홀리 스피어 시전 속도 영구 대폭 상승", "Permanently boosts Holy Spear cast speed") : T("턴 언데드 시전 속도 영구 대폭 상승", "Permanently boosts Turn Undead cast speed"), icon: "⚡", col: "#fde047" },
       { id: "move",   name: _bossKids ? T("발걸음 더 가볍게!", "Lighter Footsteps!") : T("이동 속도 대폭 상승", "Move Speed Up (Large)"),      desc: _bossKids ? T("이번 판 동안 더 빠르게 총총!", "Move much faster this run!") : T("캐릭터 이동 속도 영구 대폭 상승", "Permanently boosts character move speed"), icon: "👟", col: "#4ade80" },
       { id: "books3", name: _bossKids ? T("간식 선물상자 3개!", "3 Treat Gift Boxes!") : T("스킬북 3개 획득", "Gain 3 Skill Books"),          desc: _bossKids ? T("스킬 고르기 창이 연속 3번 열려요!", "3 skill picks in a row!") : T("스킬 선택창 연속 3회 획득", "3 skill selections in a row"), icon: "📘", col: "#60a5fa" },
     ];
@@ -2772,7 +2774,7 @@
     for (const { m } of cands) {
       const hit = Math.random() < turnChance();
       // Longer, clearer tier-colored bolt flash from popped mob to chained target
-      if (!_kidsChain) pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.32, maxLife: 0.32, color: curTuTier().color });
+      if (!_kidsChain) pops.push({ bolt: true, x1: ox, y1: oy - 14, x2: m.x, y2: m.y - 14, life: 0.32, maxLife: 0.32, color: isPaladinChar() ? "#fde047" : curTuTier().color });
       whips.push({
         tx: m.x, ty: m.y - 14,
         targetId: m.id,
@@ -2828,7 +2830,9 @@
         kidsHeartBurst(m.x, m.y - 16, (m.isBoss || w.isKing) ? 9 : 6, sc, !!w.isKing);
       } else {
       // Crisp pixel burst scaled & colored by Turn Undead tier!
-      const bodyCol = m.kind === "zombie" ? "#86efac" : m.isBoss ? "#fca5a5" : "#e5e7eb";
+      // v473: 🛡️ 꿀밍(성기사) — 홀리 스피어 Lv.1~8 전 단계 황금·순백 파편/성광 링으로 통일 (마법사 턴 언데드 등급색 섞임 제거)
+      const _palFx = isPaladinChar() || !!w.pal;
+      const bodyCol = _palFx ? "#fffbeb" : (m.kind === "zombie" ? "#86efac" : m.isBoss ? "#fca5a5" : "#e5e7eb");
       const burstCnt = Math.round((m.isBoss ? 14 : 11) * (0.85 + sc * 0.25));
       for (let i = 0; i < burstCnt; i++) {
         const ang = (Math.PI * 2 * i) / burstCnt + Math.random() * 0.3;
@@ -2838,11 +2842,11 @@
           vx: Math.cos(ang) * sp,
           vy: Math.sin(ang) * sp,
           size: Math.round((i % 3 === 0 ? 6 : i % 3 === 1 ? 5 : 4) * (0.8 + sc * 0.22)),
-          color: i % 3 === 0 ? tier.color : i % 3 === 1 ? "#ffffff" : bodyCol,
+          color: _palFx ? (i % 3 === 0 ? "#fde047" : i % 3 === 1 ? "#fffbeb" : "#facc15") : (i % 3 === 0 ? tier.color : i % 3 === 1 ? "#ffffff" : bodyCol),
           life: 0.28 + Math.random() * 0.1, maxLife: 0.38,
         });
       }
-      pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8 * sc, maxR: (m.isBoss ? 48 : 34) * sc, life: 0.22, maxLife: 0.22, color: tier.color });
+      pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8 * sc, maxR: (m.isBoss ? 48 : 34) * sc, life: 0.22, maxLife: 0.22, color: _palFx ? "#fde047" : tier.color });
       }
       }
 
@@ -2876,7 +2880,7 @@
       }
       m.hp -= dmg;
       if (m.isBoss) {
-        texts.push({ x: m.x + (Math.random() - 0.5) * 18, y: m.y - 36, txt: `-${dmg}`, color: tier.color, life: 0.55, maxLife: 0.55, size: 14 + tier.lv });
+        texts.push({ x: m.x + (Math.random() - 0.5) * 18, y: m.y - 36, txt: `-${dmg}`, color: isPaladinChar() ? "#fde047" : tier.color, life: 0.55, maxLife: 0.55, size: 14 + tier.lv });
       } else if (m.isShield && m.hp > 0) {
         texts.push({ x: m.x, y: m.y - 34, txt: `방어 ${m.hp}/${m.maxHp}`, color: "#67e8f9", life: 0.45, maxLife: 0.45, size: 11 });
       }
@@ -3093,14 +3097,26 @@
     const sf = document.getElementById("sigFab");
     const st = document.getElementById("sigFabTxt");
     // v405: 🐾 자녀 모드 — 특수 스킬 없음 → 특수 스킬 줄(#sigRow) 완전 숨김 (일반·랭크는 그대로)
-    // v472: 🛡️ 꿀밍(성기사)은 항상 발동 패시브(신성한 결계) 전용 → 특수 버튼 숨김 (결계 ON 배지로 표시)
+    // v473: 🛡️ 꿀밍(성기사) — #sigRow 유지 · '신성한 결계 (상시 ON)' 황금 활성 버튼 표시 (AUTO 토글 숨김 · 누르면 안내 토스트만)
     const _palUi = !_kidsHud && isPaladinChar();
     const _sigRow = document.getElementById("sigRow");
-    if (_sigRow) _sigRow.style.display = (_kidsHud || _palUi) ? "none" : "";
-    if (sf) sf.style.display = (_kidsHud || _palUi) ? "none" : "";
+    if (_sigRow) _sigRow.style.display = _kidsHud ? "none" : "";
+    if (sf) {
+      sf.style.display = _kidsHud ? "none" : "";
+      sf.classList.toggle("ward-fab", _palUi);
+      sf.classList.toggle("ward-on", _palUi);
+      if (_palUi) {
+        sf.disabled = false;
+        sf.classList.remove("ready");
+        if (st) st.textContent = T("✨ 신성한 결계", "✨ Sacred Ward");
+        sf.title = T("신성한 결계 · 반경 190px · 적 몹·탄막 50% 슬로우 · 상시 발동", "Sacred Ward · 190px radius · 50% slow to enemies & bullets · Always on");
+      } else if (sf.title) {
+        sf.removeAttribute("title");
+      }
+    }
     const _wardBadge = document.getElementById("palWardBadge");
     if (_wardBadge) _wardBadge.style.display = _palUi ? "inline-flex" : "none";
-    if (sf && st && !_palUi) {
+    if (sf && st && !_palUi && !_kidsHud) {
       const ch = curChar();
       if (sigSpellCd > 0) {
         sf.disabled = true;
@@ -3113,7 +3129,7 @@
       }
     }
     const sa = document.getElementById("sigAutoBtn");
-    if (sa) { sa.classList.toggle("on", autoSig); sa.textContent = autoSig ? "AUTO ON" : "AUTO"; }
+    if (sa) { sa.style.display = _palUi ? "none" : ""; sa.classList.toggle("on", autoSig); sa.textContent = autoSig ? "AUTO ON" : "AUTO"; }
     const ka = document.getElementById("kingAutoBtn");
     if (ka) { ka.classList.toggle("on", autoKing); ka.textContent = autoKing ? "AUTO ON" : "AUTO"; }
     const kf = document.getElementById("kingFab");

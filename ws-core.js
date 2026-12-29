@@ -98,8 +98,8 @@
     return true;
   }
   const isPaladinChar = () => selectedCharId === "paladin";
-  const PALADIN_WARD_RADIUS = 150; // v472: 🛡️ 신성한 결계 반경 150px
-  const PALADIN_WARD_SLOW = 0.60;  // v472: 결계 안 적 몹·적 탄막 이동속도 ×0.60 (40% 슬로우)
+  const PALADIN_WARD_RADIUS = 190; // v473: 🛡️ 신성한 결계 반경 190px (v472 150px → 상향)
+  const PALADIN_WARD_SLOW = 0.50;  // v473: 결계 안 적 몹·적 탄막 이동속도 ×0.50 (50% 슬로우 · v472 ×0.60 → 상향)
   const PALADIN_DMG_TAKEN_MUL = 0.85; // v472: 받는 데미지 -15%
   const PALADIN_BASE_RANGE = 180;  // v472: 기본 사거리 180px (마법사 3캐릭 340px 유지)
   const app = document.getElementById("app");
@@ -457,7 +457,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "미러 이미지 · 원거리",     img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "스톱 · 원거리 · 시간정지", img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "앱솔루트 배리어 · 원거리", img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "신성한 결계 · 중거리 · 탱커", img: "./assets/ws/paladin_idle.png?v=472" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "신성한 결계 · 중거리 · 탱커", img: "./assets/ws/paladin_idle.png?v=473" },
   ];
   const SKINS = {
     lib: [
@@ -483,7 +483,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=472" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=473" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=473" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=473" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -978,16 +980,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=472",
-    paladinCast: "./assets/ws/paladin_cast.png?v=472",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=472",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=472",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=472",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=472",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=472",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=472",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=472",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=472",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=473",
+    paladinCast: "./assets/ws/paladin_cast.png?v=473",
+    // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=473",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=473",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=473",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=473",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=473",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=473",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=473",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=473",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=473",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=473",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=473",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=473",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1002,7 +1009,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 472; // v472: 🔥 꿀밍(성기사)·하드 불지옥·새 로비(대표 캐릭 1명+캐릭터 변경 팝업)·요로시쿠 테섭 & 전 랭킹 제외
+  const APP_VER = 473; // v473: 꿀밍 스킨 2종·엽서 3장(직소 26단계)·황금의 가호·신성한 결계 상향·홀리 스피어 이펙트 통일·잔여 표기 정리
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -1795,7 +1802,7 @@
   document.getElementById("weeklyRewardInfoCloseBtn")?.addEventListener("click", closeWeeklyRewardInfoModal);
   document.getElementById("weeklyRewardInfoModal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeWeeklyRewardInfoModal(); });
 
-  // === Jigsaw Puzzle 24-Stage Launcher & Live Puzzle Ranks (v371: 고양이 집사 엽서 3종 추가) ===
+  // === Jigsaw Puzzle 26-Stage Launcher & Live Puzzle Ranks (v371: 고양이 집사 엽서 3종 → v473: 꿀밍 엽서 2종 추가로 26단계) ===
   const JIGSAW_ENTRY_COST = 0; // v338: 엽서 직소 퍼즐 입장료 무료 (0G)
   const JIGSAW_STAGES = [
     { c: 4, r: 5, rw: 1 }, { c: 4, r: 5, rw: 1 }, { c: 4, r: 6, rw: 1 }, { c: 4, r: 6, rw: 1 }, { c: 5, r: 6, rw: 1 },
@@ -1804,6 +1811,7 @@
     { c: 7, r: 9, rw: 4 }, { c: 7, r: 9, rw: 4 }, { c: 8, r: 9, rw: 4 }, { c: 8, r: 10, rw: 5 },
     { c: 8, r: 10, rw: 5 }, { c: 9, r: 10, rw: 6 }, { c: 9, r: 10, rw: 6 },
     { c: 9, r: 10, rw: 7 }, { c: 9, r: 10, rw: 7 }, { c: 10, r: 10, rw: 8 },
+    { c: 10, r: 10, rw: 8 }, { c: 10, r: 10, rw: 8 }, // v473: 25·26단계 (꿀밍 엽서 기본·집사 추가 · 최종 10×10 · 보상 8장 쌍)
   ];
   const JIGSAW_POSTCARDS = [
     "lib_default.jpg","lib_swim.jpg","lib_school.jpg","lib_pajama.jpg","lib_santa.jpg","lib_beggar.jpg",
@@ -1811,9 +1819,11 @@
     "ae_default.jpg","ae_swim.jpg","ae_school.jpg","ae_pajama.jpg","ae_santa.jpg","ae_beggar.jpg",
     "lib_hanbok.jpg","kwon_hanbok.jpg","ae_hanbok.jpg",
     "lib_catbutler.jpg","kwon_catbutler.jpg","ae_catbutler.jpg",
+    "paladin_default.jpg","paladin_catbutler.jpg", // v473: 꿀밍 엽서 2장 추가 → 26단계 (쿼카는 아래 SKIN_EXTRA_POSTCARDS 전용 · 퍼즐 제외)
   ];
-  // v468: 🦫 막구 쿼카 인형탈 엽서 3종 — 스킨 상점 '🖼️ 엽서 보기' 전용 (사용자 지시: 엽서 직소 퍼즐에는 넣지 않음 · jigsaw.html 24단계 그대로)
-  const SKIN_EXTRA_POSTCARDS = ["lib_quokka.jpg","kwon_quokka.jpg","ae_quokka.jpg"];
+  // v468: 🦫 막구 쿼카 인형탈 엽서 3종 — 스킨 상점 '🖼️ 엽서 보기' 전용 (사용자 지시: 엽서 직소 퍼즐에는 넣지 않음)
+  // v473: 🛡️ 꿀밍 쿼카 화남 ver. 엽서도 동일 규칙으로 직소 퍼즐 제외 (paladin_quokka.jpg)
+  const SKIN_EXTRA_POSTCARDS = ["lib_quokka.jpg","kwon_quokka.jpg","ae_quokka.jpg","paladin_quokka.jpg"];
   const JIGSAW_TOTAL_STAGES = JIGSAW_POSTCARDS.length;
   const JIGSAW_TOTAL_REWARD = JIGSAW_STAGES.reduce((s, x) => s + (Number(x.rw) || 0), 0);
   function getJigsawState() {
@@ -1872,7 +1882,7 @@
   document.getElementById("enterJigsawBtn")?.addEventListener("click", async () => {
     const { nextStage } = getJigsawState();
     if (!nextStage) return;
-    location.href = `./jigsaw.html?v=22&stage=${nextStage}`;
+    location.href = `./jigsaw.html?v=23&stage=${nextStage}`;
   });
   setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 
@@ -2205,7 +2215,7 @@
   const BOOT_LIST = [
     { id: "tank",  name: "판금 장화",       tag: "탱",   desc: "최대 체력 +3개 추가", col: "#cbd5e1",
       img: "./assets/ws/boots/tank.jpg?v=325" },
-    { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 왕 턴 쿨타임 -35%", col: "#38bdf8",
+    { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 광역기 쿨타임 -35%", col: "#38bdf8",
       img: "./assets/ws/boots/cdr.jpg?v=325" },
     { id: "acc",   name: "마법사의 신발",   tag: "명중", desc: "인챈트 어큐러시 마스터(Lv.10)로 시작", col: "#818cf8",
       img: "./assets/ws/boots/acc.jpg?v=325" },
@@ -2951,16 +2961,18 @@
   const PALADIN_SKILL_META = {
     turn_undead: { name: "홀리 스피어",       short: "홀리스피어", en: "Holy Spear", icon: "창" },
     king_cd:     { name: "디바인 저지먼트", short: "디바인",     en: "Divine Judgment", icon: "심판" },
+    chain_turn:  { name: "체인 홀리 스피어", short: "체인스피어", en: "Chain Holy Spear", icon: "연쇄" }, // v473: 체인 턴 언데드 → 체인 홀리 스피어
     red_sea:     { name: "홀리 크로스",       short: "홀리크로스", en: "Holy Cross", icon: "십자" },
     titan:       { name: "홀리 아바타",       short: "홀리아바타", en: "Holy Avatar", icon: "아바타" },
     black_hole:  { name: "세이크리드 볼텍스", short: "볼텍스",     en: "Sacred Vortex", icon: "성광" },
   };
   const PALADIN_SKILL_DESC = {
-    turn_undead: () => T("황금 성창 관통 · 등급·이펙트·시속 +10%/단 · 보스딜 상승", "Golden spear pierce · tier · effect · cast speed +10%/lv · boss dmg up"),
+    turn_undead: () => T("사거리 180px · 등급·이펙트·시속 +10%/단·보스딜 상승", "Range 180px · tier · effect · cast speed +10%/lv · boss dmg up"),
+    chain_turn: (lv) => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`즉사 성공 시 주변 ${mn}~${mx}명 성창 연쇄`, `On insta-kill, chained spears strike ${mn}~${mx} nearby`); },
     king_cd: (nxt) => { const curC = fmtCd(kingMaxCd()); const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10)); return nxt <= 1 ? T(`하늘에서 심판의 빛기둥이 쏟아짐 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Pillars of judgment rain from the sky · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`디바인 저지먼트 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `Divine Judgment cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); },
     red_sea: () => T("순백·황금 성광 십자가 3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초", "Radiant golden cross follows you 3s · expands 10px→480px + clears bullets · 20s CD"),
     titan: () => T("황금빛 수호신 강림 · 즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초", "Golden guardian descends · instant 3.6× + long-range push · returns over 5s with +1 HP · 1.5× boss dmg · 60s CD"),
-    black_hole: (lv) => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return T(`황금·백색 성광 마법진이 회전하며 주변 흡수 · ${cnt}개 · 크기 1~${ms}`, `Golden-white sacred glyph vortex · ${cnt} spot(s), size 1~${ms}`); },
+    black_hole: (lv) => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return T(`주변 ${cnt}곳 · 크기 1~${ms} 회전 성광 마법진 소환 · 0.85초마다 범위 내 몹 폭발`, `Summons ${cnt} rotating sacred circle(s) (size 1~${ms}) · bursts enemies every 0.85s`); },
   };
   function upgName(u) {
     if (!u) return "";
@@ -3908,7 +3920,7 @@
       skinTickets: 0, ownedSkins: {}, equippedSkins: {},
       shareRewardDate: "", shareRewardCount: 0, claimedWeeklyRewards: {},
       puzzleCleared: {}, jigsawCleared: [],
-      blessLv: 0, blessFail: 0, blessJLv: 0, blessJFail: 0, blessILv: 0, blessIFail: 0, blessVLv: 0, blessVFail: 0, blessCLv: 0, blessCFail: 0,
+      blessLv: 0, blessFail: 0, blessJLv: 0, blessJFail: 0, blessILv: 0, blessIFail: 0, blessVLv: 0, blessVFail: 0, blessCLv: 0, blessCFail: 0, blessGLv: 0, blessGFail: 0, // v473: 황금의 가호
       cats: {}, catItems: {}, shelterLv: 1, shelterRoomView: 1, churu: 0,
       shoutTickets: 0, shoutDailyDate: "", shoutDailyCount: 0, zerobackBestMs: 0,
       diceDate: "", diceTickets: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "cat": 0 },
@@ -3946,8 +3958,12 @@
   const blessVFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessVFail) || 0));
   const blessCLv = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0)));
   const blessCFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessCFail) || 0));
+  // v473: 🌟 황금의 가호 — 강화당 골드 획득 +5% · 풀강(+10) +50% (1.5배) · 랭크 미적용
+  const blessGLv = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.min(10, Math.floor(Number(meta.blessGLv) || 0)));
+  const blessGFail = () => isMetaBonusDisabled() ? 0 : Math.max(0, Math.floor(Number(meta.blessGFail) || 0));
   const blessDmgMul = () => 1 + blessLv() * 0.1;
-  const goldMul = () => (isKidsModeActive() ? 3 : 1) * (1 + pmLv("wl_gold") * 0.10 + eqVal("earring") / 100); // v433: 자녀 모드 골드 획득 3배
+  // v473: goldMul — 황금의 가호 가산(+5%/강) · 랭크 모드에서는 0% 가드 (!isRankedRun())
+  const goldMul = () => (isKidsModeActive() ? 3 : 1) * (1 + pmLv("wl_gold") * 0.10 + eqVal("earring") / 100 + (!isRankedRun() ? blessGLv() * 0.05 : 0)); // v433: 자녀 모드 골드 획득 3배
   const expMul = () => (isKidsModeActive() ? 2 : 1) * (1 + pmLv("wl_exp") * 0.06 + eqVal("ring") / 100); // v414: 자녀 모드 경험치 2배 · v430: 자녀 모드도 스킬트리·장비 경험치 보너스 합산
   const eqCdr = () => Math.max(0.5, 1 - eqVal("necklace") / 100);
 
@@ -4053,7 +4069,7 @@
           shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(raw.shareRewardCount) || 0))),
           claimedWeeklyRewards: (raw.claimedWeeklyRewards && typeof raw.claimedWeeklyRewards === "object") ? raw.claimedWeeklyRewards : {},
           puzzleCleared: (raw.puzzleCleared && typeof raw.puzzleCleared === "object") ? raw.puzzleCleared : {},
-          jigsawOrder: Array.isArray(raw.jigsawOrder) && raw.jigsawOrder.length === 18 ? raw.jigsawOrder : undefined,
+          jigsawOrder: Array.isArray(raw.jigsawOrder) && raw.jigsawOrder.length === JIGSAW_TOTAL_STAGES ? raw.jigsawOrder : undefined,
           jigsawCleared: Array.isArray(raw.jigsawCleared) ? raw.jigsawCleared : [],
           blessLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessLv) || 0))),
           blessFail: Math.max(0, Math.floor(Number(raw.blessFail) || 0)),
@@ -4065,6 +4081,8 @@
           blessVFail: Math.max(0, Math.floor(Number(raw.blessVFail) || 0)),
           blessCLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessCLv) || 0))),
           blessCFail: Math.max(0, Math.floor(Number(raw.blessCFail) || 0)),
+          blessGLv: Math.max(0, Math.min(10, Math.floor(Number(raw.blessGLv) || 0))),
+          blessGFail: Math.max(0, Math.floor(Number(raw.blessGFail) || 0)),
           cats: normCatCountMap(raw.cats, 24),
           catItems: normCatCountMap(raw.catItems, 10),
           shelterLv: _shelterLvLoaded,

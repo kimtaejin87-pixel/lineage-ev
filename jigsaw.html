@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=466";
+  const MAIN_URL = "./wizard-survivor.html?v=473";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -175,9 +175,11 @@
     { file: "lib_catbutler.jpg", name: "미러 집사" },
     { file: "kwon_catbutler.jpg", name: "스톱 집사" },
     { file: "ae_catbutler.jpg", name: "배리어 집사" },
+    { file: "paladin_default.jpg", name: "성기사 기본" },
+    { file: "paladin_catbutler.jpg", name: "성기사 집사" },
   ];
 
-  // v371: 24-stage progression (21 stages + 고양이 집사 엽서 3종 · total reward = 83 skin tickets!)
+  // v473: 26-stage progression (기존 24단계 + 꿀밍 엽서 기본·집사 2장 추가 → total reward = 99 skin tickets!)
   const STAGES = [
     { c: 4, r: 5, rw: 1 }, // 1 (20)
     { c: 4, r: 5, rw: 1 }, // 2 (20)
@@ -203,6 +205,8 @@
     { c: 9, r: 10, rw: 7 }, // 22 (90)
     { c: 9, r: 10, rw: 7 }, // 23 (90)
     { c: 10, r: 10, rw: 8 }, // 24 (100)
+    { c: 10, r: 10, rw: 8 }, // 25 (100) · v473 꿀밍 엽서 기본
+    { c: 10, r: 10, rw: 8 }, // 26 (100) · v473 꿀밍 엽서 집사
   ];
 
   function loadMeta() {
@@ -321,7 +325,7 @@
     if (nxt > STAGES.length) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=22&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=23&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {

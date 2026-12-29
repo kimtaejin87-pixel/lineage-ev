@@ -307,6 +307,19 @@
     50%      { box-shadow: 0 0 22px rgba(192, 132, 252, 1.0), 0 0 32px rgba(233, 213, 255, 0.85), 0 3px 0 rgba(0,0,0,0.55); border-color: #ffffff; filter: brightness(1.22); }
   }
   .sig-fab.ready { animation: sigPulse 0.92s ease-in-out infinite; }
+  /* v473: 🛡️ 꿀밍(성기사) — 신성한 결계 상시 ON 버튼 (황금빛 활성 펄스) */
+  .sig-fab.ward-fab {
+    background: linear-gradient(180deg, #b45309, #78350f);
+    border-color: #fde047;
+    color: #fef9c3;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+  }
+  @keyframes wardPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(253, 224, 71, 0.55), 0 3px 0 rgba(0,0,0,0.55); border-color: #fde047; }
+    50%      { box-shadow: 0 0 20px rgba(253, 224, 71, 0.95), 0 0 30px rgba(254, 240, 138, 0.7), 0 3px 0 rgba(0,0,0,0.55); border-color: #fffbeb; filter: brightness(1.15); }
+  }
+  .sig-fab.ward-on { animation: wardPulse 1.3s ease-in-out infinite; opacity: 1 !important; }
+  .sig-fab.ward-on:disabled { opacity: 1; }
   .spec-bar {
     position: absolute;
     left: 6px;

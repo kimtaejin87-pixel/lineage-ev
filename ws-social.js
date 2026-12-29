@@ -1850,10 +1850,13 @@
         eff: lv => LANG === "en" ? `Evade +${lv}% · Damage taken -${lv}% (cap applies)` : `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
       { key: "void", lv: (typeof blessVLv === "function") ? blessVLv() : 0, col: "#d8b4fe",
         name: LANG === "en" ? "Blessing of the Void" : "공허의 가호",
-        eff: lv => LANG === "en" ? `Black hole size +${fmt1(lv * 1.5)}%` : `블랙홀 크기 +${fmt1(lv * 1.5)}%` },
+        eff: lv => LANG === "en" ? `Black hole / vortex size +${fmt1(lv * 1.5)}%` : `블랙홀/볼텍스 크기 +${fmt1(lv * 1.5)}%` },
       { key: "cat", lv: (typeof blessCLv === "function") ? blessCLv() : 0, col: "#f9a8d4",
         name: LANG === "en" ? "Blessing of the Cat" : "고양이의 가호",
         eff: lv => LANG === "en" ? `Stray Cat & Rare Item spawn +${lv * 10}%` : `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+      { key: "gold", lv: (typeof blessGLv === "function") ? blessGLv() : 0, col: "#fde047",
+        name: LANG === "en" ? "Blessing of Gold" : "황금의 가호",
+        eff: lv => LANG === "en" ? `Gold gain +${lv * 5}% (×${(1 + lv * 0.05).toFixed(2)})` : `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배)` },
     ];
     return { rows, totalLv: rows.reduce((a, r) => a + r.lv, 0) };
   }
@@ -1906,7 +1909,7 @@
       : `<div style="font-size:10.5px;color:${dim};font-weight:800;">${T("적용 중인 스킬트리 효과 없음", "No skill tree effects active")}</div>`;
     const trSec = _prerunSec(T("🌳 스킬트리", "🌳 Skill Tree"), `${T("포인트", "Points")} ${tr.points} · ${T("효과", "Effects")} ${tr.effects.length}`, trBody, "rgba(192,132,252,0.55)");
 
-    // 3) 가호 5종
+    // 3) 가호 6종
     const bl = m.bless;
     const blBody = bl.rows.map(r => {
       const lvTxt = `+${r.lv}${r.lv >= 10 ? " MAX" : ""}`;
@@ -1915,7 +1918,7 @@
         `<span style="color:${off ? dim : r.col};font-weight:900;white-space:nowrap;">${_prerunEsc(r.name)} <span style="color:${off ? dim : "#fde047"};">${lvTxt}</span></span>` +
         ` <span style="color:${off ? dim : "#e2e8f0"};font-weight:700;">${_prerunEsc(r.eff(r.lv))}</span></div>`;
     }).join("");
-    const blSec = _prerunSec(T("🔮 가호 5종", "🔮 Blessings"), `${T("합계", "Total")} +${bl.totalLv}`, blBody, "rgba(226,185,111,0.5)");
+    const blSec = _prerunSec(T("🔮 가호 6종", "🔮 Blessings"), `${T("합계", "Total")} +${bl.totalLv}`, blBody, "rgba(226,185,111,0.5)");
 
     // 4) 스킨 컬렉션
     const sk = m.skin;
@@ -1942,7 +1945,7 @@
     const rows = [
       [T("🎒 장비", "🎒 Equipment"), T("미적용", "Not applied")],
       [T("🌳 스킬트리", "🌳 Skill Tree"), T("미적용", "Not applied")],
-      [T("🔮 가호 5종", "🔮 Blessings"), T("미적용", "Not applied")],
+      [T("🔮 가호 6종", "🔮 Blessings"), T("미적용", "Not applied")],
       [T("👗 스킨 컬렉션", "👗 Skin Collection"), T("미적용", "Not applied")],
       [T("🐱 고양이 컬렉션", "🐱 Cat Collection"), T("미적용", "Not applied")],
     ];
@@ -2057,8 +2060,9 @@
     judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=325", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
     illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=325", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=473",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -5156,6 +5160,33 @@
       myTier: (typeof getMyRpTier === "function") ? getMyRpTier().name : "",
       weeklyHardLen: ((window._weeklyRanks && window._weeklyRanks.hard) || []).length,
       hardButtonBadge: (document.getElementById("hardStartBtnBadge") || {}).textContent || "",
+    }),
+  };
+  // v473: 🛡️ 꿀밍 스킨·엽서(직소 26단계)·황금의 가호·신성한 결계 상향·홀리 스피어 이펙트 검증 훅 (게임플레이 영향 없음)
+  window.__ws473 = {
+    PALADIN_SKILL_META, PALADIN_SKILL_DESC, PALADIN_WARD_RADIUS, PALADIN_WARD_SLOW, PALADIN_BASE_RANGE,
+    BLESS_DEFS, BLESS_COSTS, UPGRADES, SKINS, JIGSAW_POSTCARDS, JIGSAW_STAGES, JIGSAW_TOTAL_STAGES, JIGSAW_TOTAL_REWARD, SKIN_EXTRA_POSTCARDS,
+    getBlessLv, getBlessFail, blessGLv, blessGFail, goldMul, isRankedRun, totalPaidSkinCount, uniquePaidSkinCount, isPaladinChar,
+    upgName, upgShortName, upgDesc, renderBlessModal, openSkinModal, renderSkinModal,
+    setBlessForTest: (k, lv, fail) => { const d = BLESS_DEFS[k]; if (!d) return null; meta[d.lvKey] = Math.max(0, Math.min(10, Math.floor(Number(lv) || 0))); meta[d.failKey] = Math.max(0, Math.floor(Number(fail) || 0)); saveMetaLocal(); return { lv: meta[d.lvKey], fail: meta[d.failKey] }; },
+    setGoldForTest: (g) => { meta.gold = Math.max(0, Math.floor(Number(g) || 0)); saveMetaLocal(); return meta.gold; },
+    setRunModeForTest: (m) => { runMode = m; return runMode; },
+    setUpgForTest: (id, lv) => { upgLv[id] = Math.max(0, Math.floor(Number(lv) || 0)); return upgLv[id]; },
+    openBlessForTest: () => { renderBlessModal(""); document.getElementById("blessScreen")?.classList.add("open"); return true; },
+    getState: () => ({
+      runMode, mode, selectedCharId: curChar().id, blessGLv: blessGLv(), blessGFail: blessGFail(), blessCLv: blessCLv(),
+      goldMul: goldMul(), gold: meta.gold,
+      sigRowDisplay: (document.getElementById("sigRow") || {}).style ? document.getElementById("sigRow").style.display : "",
+      sigFabDisplay: (document.getElementById("sigFab") || {}).style ? document.getElementById("sigFab").style.display : "",
+      sigFabClass: (document.getElementById("sigFab") || {}).className || "",
+      sigFabTxt: (document.getElementById("sigFabTxt") || {}).textContent || "",
+      sigFabTitle: (document.getElementById("sigFab") || {}).title || "",
+      sigAutoDisplay: (document.getElementById("sigAutoBtn") || {}).style ? document.getElementById("sigAutoBtn").style.display : "",
+      wardBadgeDisplay: (document.getElementById("palWardBadge") || {}).style ? document.getElementById("palWardBadge").style.display : "",
+      upgTurnUndead: upgLv.turn_undead || 0, upgChain: upgLv.chain_turn || 0, upgBlackHole: upgLv.black_hole || 0,
+      whips: (typeof whips !== "undefined" && Array.isArray(whips)) ? whips.map(w => ({ pal: !!w.pal, t: w.t, hit: !!w.hit, isChain: !!w.isChain, judgment: !!w.judgment })) : [],
+      blackHoles: (typeof blackHoles !== "undefined" && Array.isArray(blackHoles)) ? blackHoles.map(b => ({ pal: !!b.pal, r: b.r, life: b.life, x: b.x, y: b.y })) : [],
+      mobs: (typeof mobs !== "undefined" && Array.isArray(mobs)) ? mobs.length : -1,
     }),
   };
   // v418: 🏎️ 제로백측정 · 📢 확성기권 · 🏆 미니게임 랭킹 3탭 검증 훅 (게임플레이 영향 없음)
