@@ -1227,6 +1227,14 @@
   let titanCd = 0;
   let titanTimer = 0;
   const TITAN_DUR = 5.0;
+  // === v474: 🛡️ 꿀밍(성기사) 전용 리워크 상태 — 다른 캐릭·집사 모드에서는 항상 비활성 ===
+  let palRepelTickCd = 0;      // Lv.40 '성광의 반발' 0.5초 틱 타이머
+  let palRepelFlash = 0;       // 반발 발동 순간 결계 금빛 충격파 플래시
+  let palBarrierTimers = [];   // Lv.50 '성광의 장벽' 깨진 스택별 복구 남은 시간 (5.0 → 0)
+  let palBarrierFlash = 0;     // 장벽이 탄막을 소멸시킨 순간 결계 테두리 반짝임
+  let palPhantomTimer = 0;     // Lv.70 '빛의 환영' 지속 시간 (8.0 → 0)
+  let palPhantomEmit = 0;      // 잔상 스폰 간격 타이머
+  let palPhantomTrail = [];    // 빛의 환영 황금 잔상(애프터이미지) 배열
   let dyingTimer = 0;
   let clearingTimer = 0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
@@ -1312,7 +1320,12 @@
   const turnTierSpdBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
   const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100 + blessJLv() * 0.01);
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
-  const evadeChance = () => Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100 + blessILv() * 0.01);
+  const evadeChance = () => {
+    const base = Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100 + blessILv() * 0.01);
+    // v474: 🛡️ 꿀밍 Lv.70 '빛의 환영' — 지속 중 회피율 +50% (상한 85%) · 비활성/다른 캐릭은 기존 상한 60% 그대로
+    if (!isKidsModeActive() && isPaladinChar() && palPhantomTimer > 0) return Math.min(PALADIN_PHANTOM_EVADE_CAP, base + PALADIN_PHANTOM_EVADE);
+    return base;
+  };
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
   const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v472: 하드 단계별 데미지 배수(1.5~2.5) · 꿀밍 받는 데미지 -15% · 일반·랭크·집사는 기존 그대로
@@ -1367,6 +1380,7 @@
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0; playerKbVx = 0; playerKbVy = 0; playerKbT = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; hardHazards = []; hardTitanPillars = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
+    palRepelTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; // v474: 꿀밍 전용 상태 초기화
     if (TEST_DEVIL_MODE) {
       lv = 90;
       UPGRADES.forEach(u => { upgLv[u.id] = gMaxLv(u); });
@@ -1761,7 +1775,9 @@
       for (let i = 0; i < mobs.length; i++) if (mobs[i].isShield) shCnt++;
       if (shCnt < shCap) isShield = true;
     }
-    const maxHp = isShield ? 20 : 1;
+    // v474: 🔥 하드 일반 몹 랜덤 HP — curStage().hpRange 정수 랜덤 (1방 적중 시 HP -1 · 일반·랭크·집사는 기존 1 그대로)
+    const _hardHpR = (isHardModeActive() && !isKids) ? (st.hpRange || [1, 1]) : null;
+    const maxHp = isShield ? 20 : (_hardHpR ? (_hardHpR[0] + Math.floor(Math.random() * (_hardHpR[1] - _hardHpR[0] + 1))) : 1);
     mobs.push({
       id: nextId++,
       kind: isKids ? "kidsCat" : st.mob,
@@ -1777,7 +1793,7 @@
       chargeDy: 0,
       x,
       y,
-      speed: (baseSpd + Math.min(44, mins * 2.8) + (Math.random() - 0.5) * 10) * curDiff().mobSpdMul * 0.85 * (isShield ? 0.92 : 1) * kidsPace() * (isHardModeActive() ? (st.spdMul || 1) : 1), // v472: 하드 = 단계별 이속 배수 (×1.10~1.25)
+      speed: (baseSpd + Math.min(44, mins * 2.8) + (Math.random() - 0.5) * 10) * curDiff().mobSpdMul * 0.85 * (isShield ? 0.92 : 1) * kidsPace() * (isHardModeActive() ? (st.spdMul || 1) : 1), // v474: 하드 = 단계별 이속 배수 (×1.20~1.45)
       radius: isShield ? 19 : 17,
       hp: maxHp,
       maxHp,
@@ -2126,10 +2142,10 @@
       { id: "meditation",  label: T("고급·메", "Uncommon·Med"), req: 10, col: "#4ade80" },
       { id: "chain_turn",  label: isPaladinChar() ? T("희귀·연쇄", "Rare·Chain") : T("희귀·체", "Rare·Chain"), req: 20, col: "#38bdf8" },
       { id: "black_hole",  label: isPaladinChar() ? T("영웅·성광", "Epic·Vortex") : T("영웅·블", "Epic·Void"), req: 30, col: "#f87171" },
-      { id: "angel_wing",  label: T("전설·날", "Legend·Wing"), req: 40, col: "#c084fc" },
-      { id: "time_slow",   label: T("신화·슬", "Mythic·Slow"), req: 50, col: "#fde047" },
+      { id: "angel_wing",  label: isPaladinChar() ? T("전설·반발", "Legend·Repel") : T("전설·날", "Legend·Wing"), req: 40, col: "#c084fc" }, // v474: 꿀밍 = 성광의 반발
+      { id: "time_slow",   label: isPaladinChar() ? T("신화·장벽", "Mythic·Barrier") : T("신화·슬", "Mythic·Slow"), req: 50, col: "#fde047" }, // v474: 꿀밍 = 성광의 장벽
       { id: "red_sea",     label: isPaladinChar() ? T("초월·십자", "Transcend·Cross") : T("초월·십", "Transcend·Cross"), req: 60, col: "#f472b6" },
-      { id: "titan",       label: isPaladinChar() ? T("유일·아바타", "Unique·Avatar") : T("유일·거", "Unique·Titan"), req: 70, col: "#2dd4bf" },
+      { id: "titan",       label: isPaladinChar() ? T("유일·환영", "Unique·Phantom") : T("유일·거", "Unique·Titan"), req: 70, col: "#2dd4bf" }, // v474: 꿀밍 = 빛의 환영
     ];
     let _ovEl = document.getElementById("tierOverviewBar");
     if (!_ovEl && wrap && wrap.parentElement) {
@@ -2717,7 +2733,7 @@
   // Cast single Turn Undead whip ("휘리릭~ 팡!" golden line)
   function castOneTurn(excludeId = null) {
     if (!mobs.length) return false;
-    // v472: 🛡️ 꿀밍(성기사)은 중거리 180px (마법사 3캐릭은 기존 340px 그대로!)
+    // v474: 🛡️ 꿀밍(성기사)은 기본 사거리 120px (마법사 3캐릭은 기존 340px 그대로!)
     const _castRange = isPaladinChar() ? PALADIN_BASE_RANGE : 340;
     // Choose nearest enemy in range (generous so it always feels active!)
     let best = null, bestD = _castRange;
@@ -3116,6 +3132,21 @@
     }
     const _wardBadge = document.getElementById("palWardBadge");
     if (_wardBadge) _wardBadge.style.display = _palUi ? "inline-flex" : "none";
+    // v474: 🛡️ 꿀밍 Lv.50 '성광의 장벽' — #slowRow 대체 배지 (충전 🛡️ N/MAX · 0개면 최소 복구 시간 표시)
+    const _palBarRow = document.getElementById("palBarrierRow");
+    const _palBarBadge = document.getElementById("palBarrierBadge");
+    const _palBarOn = _palUi && gLv("time_slow") > 0;
+    if (_palBarRow) _palBarRow.style.display = _palBarOn ? "flex" : "none";
+    if (_palBarBadge && _palBarOn) {
+      const _bMax = 1 + gLv("time_slow");
+      const _bCur = Math.max(0, _bMax - palBarrierTimers.length);
+      if (_bCur > 0) {
+        _palBarBadge.textContent = `🛡️ ${_bCur}/${_bMax}`;
+      } else {
+        const _minT = palBarrierTimers.length ? Math.min.apply(null, palBarrierTimers) : 0;
+        _palBarBadge.textContent = `🛡️ 0/${_bMax} (${Math.max(0, _minT).toFixed(1)}s)`;
+      }
+    }
     if (sf && st && !_palUi && !_kidsHud) {
       const ch = curChar();
       if (sigSpellCd > 0) {
@@ -3177,11 +3208,12 @@
     if (tiRow) tiRow.style.display = gLv("titan") > 0 ? "flex" : "none";
     if (tiA) { tiA.classList.toggle("on", autoTitan); tiA.textContent = autoTitan ? "AUTO ON" : "AUTO"; }
     if (tiF && tiT && gLv("titan") > 0) {
-      // v402: 자녀 모드 FAB 라벨 — '급식모드' · v472: 꿀밍 = '홀리아바타'
-      const _tiName = _kidsHud ? T("급식모드", "Feeding") : _palUi ? T("홀리아바타", "Avatar") : T("거신", "Titan");
-      if (titanTimer > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = _kidsHud || _palUi ? T(`${_tiName} 중 ${Math.ceil(titanTimer)}초`, `${_tiName} ${Math.ceil(titanTimer)}s`) : T(`✨ 거신 중 (${Math.ceil(titanTimer)}초)`, `✨ Titan (${Math.ceil(titanTimer)}s)`); }
-      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = _kidsHud ? T(`${_tiName} ${Math.ceil(titanCd)}초`, `${_tiName} ${Math.ceil(titanCd)}s`) : _palUi ? T(`✨ 홀리아바타 (${Math.ceil(titanCd)}초)`, `✨ Avatar (${Math.ceil(titanCd)}s)`) : T(`✨ 거신 (${Math.ceil(titanCd)}초)`, `✨ Titan (${Math.ceil(titanCd)}s)`); }
-      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = _kidsHud ? _tiName : _palUi ? T("✨ 홀리아바타", "✨ Avatar") : T("✨ 거신", "✨ Titan"); }
+      // v402: 자녀 모드 FAB 라벨 — '급식모드' · v474: 꿀밍 = '빛의환영' (Lv.70 빛의 환영)
+      const _tiName = _kidsHud ? T("급식모드", "Feeding") : _palUi ? T("빛의환영", "Phantom") : T("거신", "Titan");
+      const _tiLeft = _palUi ? palPhantomTimer : titanTimer; // v474: 꿀밍은 palPhantomTimer(8초) 기준
+      if (_tiLeft > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = _kidsHud || _palUi ? T(`${_tiName} 중 ${Math.ceil(_tiLeft)}초`, `${_tiName} ${Math.ceil(_tiLeft)}s`) : T(`✨ 거신 중 (${Math.ceil(titanTimer)}초)`, `✨ Titan (${Math.ceil(titanTimer)}s)`); }
+      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = _kidsHud ? T(`${_tiName} ${Math.ceil(titanCd)}초`, `${_tiName} ${Math.ceil(titanCd)}s`) : _palUi ? T(`✨ 빛의환영 (${Math.ceil(titanCd)}초)`, `✨ Phantom (${Math.ceil(titanCd)}s)`) : T(`✨ 거신 (${Math.ceil(titanCd)}초)`, `✨ Titan (${Math.ceil(titanCd)}s)`); }
+      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = _kidsHud ? _tiName : _palUi ? T("✨ 빛의환영", "✨ Phantom") : T("✨ 거신", "✨ Titan"); }
     }
     const _spVis = document.getElementById("speedBtn");
     if (_spVis && mode !== "play" && mode !== "pause") _spVis.style.display = "none";

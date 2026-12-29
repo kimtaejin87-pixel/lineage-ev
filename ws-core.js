@@ -101,7 +101,19 @@
   const PALADIN_WARD_RADIUS = 190; // v473: 🛡️ 신성한 결계 반경 190px (v472 150px → 상향)
   const PALADIN_WARD_SLOW = 0.50;  // v473: 결계 안 적 몹·적 탄막 이동속도 ×0.50 (50% 슬로우 · v472 ×0.60 → 상향)
   const PALADIN_DMG_TAKEN_MUL = 0.85; // v472: 받는 데미지 -15%
-  const PALADIN_BASE_RANGE = 180;  // v472: 기본 사거리 180px (마법사 3캐릭 340px 유지)
+  const PALADIN_BASE_RANGE = 120;  // v474: 기본 사거리 120px (v472 180px → 축소 · 마법사 3캐릭 340px 유지)
+  // === v474: 🛡️ 꿀밍(성기사) 전용 리워크 수치 (마법사 3캐릭·집사 모드 100% 무변경) ===
+  const PALADIN_REPEL_INTERVAL = 0.5;   // Lv.40 전설 '성광의 반발' — 결계 안 0.5초마다 판정
+  const PALADIN_REPEL_RADIUS = 110;     // 일반 몹 넉백 거리 110px
+  const PALADIN_REPEL_KBCD = 3.0;       // 재넉백 쿨 3초 (m.kbCd)
+  const PALADIN_REPEL_BOSS_PER_LV = 0.4; // 보스 고정 성광 피해 = lv × 0.4 (Lv.1 0.4 → Lv.20 8.0 · × 파괴의 가호)
+  const PALADIN_BARRIER_RECHARGE = 5.0; // Lv.50 신화 '성광의 장벽' — 최대 1+lv개 · 개당 5초 자동 복구
+  const PALADIN_PHANTOM_DUR = 8.0;      // Lv.70 유일 '빛의 환영' — 8초 지속
+  const PALADIN_PHANTOM_EVADE = 0.50;   // 회피율 +50%
+  const PALADIN_PHANTOM_EVADE_CAP = 0.85; // 회피율 상한 85%
+  const PALADIN_PHANTOM_CD = 45;        // 쿨 45초 (쿨감 적용)
+  const PALADIN_REPEL_FLASH = 0.42;     // 반발 발동 순간 결계 금빛 충격파 플래시 지속(연출)
+  const PALADIN_BARRIER_FLASH = 0.5;    // 장벽 탄막 소멸 순간 결계 테두리 반짝임 지속(연출)
   const app = document.getElementById("app");
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
@@ -457,7 +469,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "미러 이미지 · 원거리",     img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "스톱 · 원거리 · 시간정지", img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "앱솔루트 배리어 · 원거리", img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "신성한 결계 · 중거리 · 탱커", img: "./assets/ws/paladin_idle.png?v=473" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "신성한 결계 · 중거리 · 탱커", img: "./assets/ws/paladin_idle.png?v=474" },
   ];
   const SKINS = {
     lib: [
@@ -483,9 +495,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=473" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=473" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=473" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=474" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=474" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=474" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -591,7 +603,7 @@
       const dupCnt = (owned && s.id !== "default") ? skinOwnedCount(`${c.id}_${s.id}`) : 0;
       const dupBadge = dupCnt >= 2 ? `<span style="position:absolute;top:2px;left:3px;padding:0 4px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(253,186,116,0.7);color:#fed7aa;font-size:8.6px;font-weight:900;line-height:1.45;z-index:2;">×${dupCnt}</span>` : "";
       const previewHtml = owned
-        ? `<img src="${s.img}" alt="${s.name}" style="height:36px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.65));" />`
+        ? `<img src="${s.img}" alt="${s.name}" style="height:30px;max-height:30px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.65));" />`
         : `<div style="width:34px;height:34px;border-radius:8px;border:1.5px dashed rgba(226,185,111,0.5);background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#e2b96f;">?</div>`;
       const btnHtml = active
         ? `<button type="button" disabled style="width:100%;padding:3px 2px;border-radius:6px;border:1px solid #34d399;background:rgba(16,185,129,0.22);color:#a7f3d0;font-size:9.5px;font-weight:900;line-height:1.15;white-space:nowrap;">✓ 착용중</button>`
@@ -615,14 +627,14 @@
       const cardBg = isCollab ? "linear-gradient(180deg,#20305a,#111c36)" : "linear-gradient(180deg,#1b263b,#111929)";
       const cardNameColor = isCollab ? "#fef3c7" : "#f8f3e6";
       return `
-        <div class="skin-card${isCollab ? " skin-card-collab" : ""}"${isCollab ? ' data-skin-collab="1"' : ""} style="position:relative;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 3px;box-sizing:border-box;overflow:hidden;background:${cardBg};border:1.5px solid ${cardBorder};border-radius:10px;">
+        <div class="skin-card${isCollab ? " skin-card-collab" : ""}"${isCollab ? ' data-skin-collab="1"' : ""} style="position:relative;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 3px 3px;box-sizing:border-box;overflow:hidden;background:${cardBg};border:1.5px solid ${cardBorder};border-radius:10px;">
           ${dupBadge}
-          <div title="${s.name}" style="max-width:100%;font-size:9.5px;font-weight:900;color:${cardNameColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;letter-spacing:-0.02em;">${s.name}</div>
-          <div style="position:relative;width:100%;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;">
+          <div class="skin-card-title" title="${s.name}" style="flex:0 0 auto;max-width:100%;font-size:9px;font-weight:900;color:${cardNameColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;letter-spacing:-0.02em;">${s.name}</div>
+          <div class="skin-card-preview" style="position:relative;width:100%;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center;">
             ${previewHtml}
             ${postcardBtnHtml}
           </div>
-          ${btnHtml}
+          <div class="skin-card-actions" style="flex:0 0 auto;width:100%;display:flex;">${btnHtml}</div>
         </div>
       `;
     };
@@ -980,21 +992,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=473",
-    paladinCast: "./assets/ws/paladin_cast.png?v=473",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=474",
+    paladinCast: "./assets/ws/paladin_cast.png?v=474",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=473",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=473",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=473",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=473",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=473",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=473",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=473",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=473",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=473",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=473",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=473",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=473",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=474",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=474",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=474",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=474",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=474",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=474",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=474",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=474",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=474",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=474",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=474",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=474",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1009,7 +1021,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 473; // v473: 꿀밍 스킨 2종·엽서 3장(직소 26단계)·황금의 가호·신성한 결계 상향·홀리 스피어 이펙트 통일·잔여 표기 정리
+  const APP_VER = 474; // v474: 꿀밍 전용 리워크(홀리 스피어 120px·성광의 반발·성광의 장벽·빛의 환영) + 스킨 카드 제목 겹침 수정
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -2962,16 +2974,21 @@
     turn_undead: { name: "홀리 스피어",       short: "홀리스피어", en: "Holy Spear", icon: "창" },
     king_cd:     { name: "디바인 저지먼트", short: "디바인",     en: "Divine Judgment", icon: "심판" },
     chain_turn:  { name: "체인 홀리 스피어", short: "체인스피어", en: "Chain Holy Spear", icon: "연쇄" }, // v473: 체인 턴 언데드 → 체인 홀리 스피어
+    angel_wing:  { name: "성광의 반발",       short: "반발",       en: "Radiant Repulsion", icon: "반발" }, // v474: 대천사의 날개 → 성광의 반발
+    time_slow:   { name: "성광의 장벽",       short: "장벽",       en: "Barrier of Sacred Light", icon: "장벽" }, // v474: 타임 슬로우 → 성광의 장벽
     red_sea:     { name: "홀리 크로스",       short: "홀리크로스", en: "Holy Cross", icon: "십자" },
-    titan:       { name: "홀리 아바타",       short: "홀리아바타", en: "Holy Avatar", icon: "아바타" },
+    titan:       { name: "빛의 환영",         short: "빛의환영",   en: "Phantom of Light", icon: "환영" }, // v474: 홀리 아바타 → 빛의 환영
     black_hole:  { name: "세이크리드 볼텍스", short: "볼텍스",     en: "Sacred Vortex", icon: "성광" },
   };
   const PALADIN_SKILL_DESC = {
-    turn_undead: () => T("사거리 180px · 등급·이펙트·시속 +10%/단·보스딜 상승", "Range 180px · tier · effect · cast speed +10%/lv · boss dmg up"),
+    turn_undead: () => T("사거리 120px · 등급·이펙트·시속 +10%/단·보스딜 상승", "Range 120px · tier · effect · cast speed +10%/lv · boss dmg up"),
+    meditation: (nxt) => { const curH = (0.01 + gLv("meditation") * 0.01).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01).toFixed(3).replace(/0$/, ""); return T(`자동체력회복 · 초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `Auto HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); }, // v474: 꿀밍은 날개 재생 없음 → 메디테이션 수치만 표기
+    angel_wing: (lv) => T(`결계(190px) 안 0.5초마다 일반 몹 ${Math.round(lv * 1)}% 확률 110px 넉백(재넉백 쿨 3초) · 보스 ${(lv * 0.4).toFixed(1)} 성광 피해`, `Every 0.5s inside ward (190px): ${Math.round(lv * 1)}% chance to knock normal mobs back 110px (3s CD) · ${(lv * 0.4).toFixed(1)} boss dmg`), // v474: 성광의 반발
+    time_slow: (lv) => T(`결계(190px) 테두리 탄막 100% 소멸 · 최대 ${1 + lv}개 · 개당 5초 자동 복구`, `Auto-erases enemy bullets at ward edge (190px) · max ${1 + lv} charges · 5s recharge each`), // v474: 성광의 장벽 (Lv.1 2개 → Lv.10 11개)
     chain_turn: (lv) => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`즉사 성공 시 주변 ${mn}~${mx}명 성창 연쇄`, `On insta-kill, chained spears strike ${mn}~${mx} nearby`); },
     king_cd: (nxt) => { const curC = fmtCd(kingMaxCd()); const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10)); return nxt <= 1 ? T(`하늘에서 심판의 빛기둥이 쏟아짐 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Pillars of judgment rain from the sky · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`디바인 저지먼트 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `Divine Judgment cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); },
     red_sea: () => T("순백·황금 성광 십자가 3초 내 몸 추종 · 10px→480px 대확장+탄막 소멸 · 쿨 20초", "Radiant golden cross follows you 3s · expands 10px→480px + clears bullets · 20s CD"),
-    titan: () => T("황금빛 수호신 강림 · 즉시 3.6배+초장거리 밀기 · 5초간 복귀하며 체력+1 · 보스딜 1.5배 · 쿨 60초", "Golden guardian descends · instant 3.6× + long-range push · returns over 5s with +1 HP · 1.5× boss dmg · 60s CD"),
+    titan: () => T("8초간 회피율 +50% (최대 85%) · 황금 잔상 · 쿨 45초", "+50% evasion for 8s (max 85%) · golden afterimages · 45s CD"), // v474: 빛의 환영
     black_hole: (lv) => { const cnt = 1 + Math.floor(((lv - 1) / 29) * 2); const ms = 1 + Math.floor(((lv - 1) / 29) * 9); return T(`주변 ${cnt}곳 · 크기 1~${ms} 회전 성광 마법진 소환 · 0.85초마다 범위 내 몹 폭발`, `Summons ${cnt} rotating sacred circle(s) (size 1~${ms}) · bursts enemies every 0.85s`); },
   };
   function upgName(u) {
@@ -3025,24 +3042,25 @@
   // === v472: 🔥 일반 (하드) — 빨간 불지옥 7단계 맵·몹·보스 ===
   //   map: 하드 전용 지형 키 (ws-game.js getMazeWalls / getCellObstacle 가 이 키로 7패턴 지형을 만든다)
   //   dmgMul: 받는 접촉·탄막·보스 데미지 배수 · spdMul: 적 몹·보스 이동속도 배수 · patCdMul: 보스 패턴 쿨 배수
+  // v474: 🔥 하드 중간맛 버프 — 스폰 물량은 v472/v473 그대로, spdMul·dmgMul·patCdMul 상향(patCdMul 역전 버그 수정: 단계 오를수록 감소) + 단계별 일반 몹 랜덤 HP(hpRange)
   const HARD_STAGES = [
-    { name: "지옥의 문",   mob: "hell_imp",          tint: "rgba(150, 22, 12, 0.30)", wallTop: "#5b1616", wallMid: "#1a0709", map: "gate",      dmgMul: 1.5, spdMul: 1.10, patCdMul: 0.85, lava: "#ff5a2a" },
-    { name: "유황 협곡",   mob: "hell_lava_skel",    tint: "rgba(170, 96, 10, 0.30)", wallTop: "#7c2d12", wallMid: "#2a1006", map: "zigzag",    dmgMul: 1.5, spdMul: 1.12, patCdMul: 0.90, lava: "#ffb020" },
-    { name: "용암 광산",   mob: "hell_flame_knight", tint: "rgba(180, 40, 10, 0.34)", wallTop: "#8a2a12", wallMid: "#2c0a08", map: "pillars",   dmgMul: 2.0, spdMul: 1.15, patCdMul: 0.92, lava: "#ff6a22" },
-    { name: "재의 성",     mob: "hell_ash_wraith",   tint: "rgba(105, 30, 32, 0.36)", wallTop: "#4b2a2a", wallMid: "#180a0d", map: "cross",     dmgMul: 2.0, spdMul: 1.17, patCdMul: 0.95, lava: "#ff7a45" },
-    { name: "피의 제단",   mob: "hell_blood_fiend",  tint: "rgba(150, 12, 30, 0.40)", wallTop: "#7f1d1d", wallMid: "#26060b", map: "altar",     dmgMul: 2.0, spdMul: 1.20, patCdMul: 0.95, lava: "#ff3b5c" },
-    { name: "심연의 화로", mob: "hell_red_dragon",   tint: "rgba(160, 36, 8, 0.42)", wallTop: "#9a3412", wallMid: "#2e0c06", map: "barricade", dmgMul: 2.5, spdMul: 1.22, patCdMul: 0.95, lava: "#ff7b1a" },
-    { name: "지옥의 왕좌", mob: "hell_lord",         tint: "rgba(170, 10, 16, 0.48)", wallTop: "#b91c1c", wallMid: "#2b0508", map: "arena",     dmgMul: 2.5, spdMul: 1.25, patCdMul: 0.70, lava: "#ff4218" },
+    { name: "지옥의 문",   mob: "hell_imp",          tint: "rgba(150, 22, 12, 0.30)", wallTop: "#5b1616", wallMid: "#1a0709", map: "gate",      dmgMul: 2.0, spdMul: 1.20, patCdMul: 0.80, hpRange: [1, 2], lava: "#ff5a2a" },
+    { name: "유황 협곡",   mob: "hell_lava_skel",    tint: "rgba(170, 96, 10, 0.30)", wallTop: "#7c2d12", wallMid: "#2a1006", map: "zigzag",    dmgMul: 2.2, spdMul: 1.24, patCdMul: 0.77, hpRange: [1, 2], lava: "#ffb020" },
+    { name: "용암 광산",   mob: "hell_flame_knight", tint: "rgba(180, 40, 10, 0.34)", wallTop: "#8a2a12", wallMid: "#2c0a08", map: "pillars",   dmgMul: 2.5, spdMul: 1.28, patCdMul: 0.74, hpRange: [1, 3], lava: "#ff6a22" },
+    { name: "재의 성",     mob: "hell_ash_wraith",   tint: "rgba(105, 30, 32, 0.36)", wallTop: "#4b2a2a", wallMid: "#180a0d", map: "cross",     dmgMul: 2.7, spdMul: 1.32, patCdMul: 0.70, hpRange: [1, 4], lava: "#ff7a45" },
+    { name: "피의 제단",   mob: "hell_blood_fiend",  tint: "rgba(150, 12, 30, 0.40)", wallTop: "#7f1d1d", wallMid: "#26060b", map: "altar",     dmgMul: 3.0, spdMul: 1.36, patCdMul: 0.67, hpRange: [2, 4], lava: "#ff3b5c" },
+    { name: "심연의 화로", mob: "hell_red_dragon",   tint: "rgba(160, 36, 8, 0.42)", wallTop: "#9a3412", wallMid: "#2e0c06", map: "barricade", dmgMul: 3.2, spdMul: 1.40, patCdMul: 0.63, hpRange: [2, 5], lava: "#ff7b1a" },
+    { name: "지옥의 왕좌", mob: "hell_lord",         tint: "rgba(170, 10, 16, 0.48)", wallTop: "#b91c1c", wallMid: "#2b0508", map: "arena",     dmgMul: 3.5, spdMul: 1.45, patCdMul: 0.60, hpRange: [3, 6], lava: "#ff4218" },
   ];
-  // 하드 보스 스케줄 (일반과 같은 3/6/9/12/15/18/21분 — 같은 타임라인, 보상은 일반과 동일)
+  // 하드 보스 스케줄 (일반과 같은 3/6/9/12/15/18/21분 — 같은 타임라인, 보상은 일반과 동일 · v474 HP 상향)
   const HARD_BOSS_SCHEDULE = [
-    { time: 180,  hp: 96,    name: "지옥문 파수꾼", stage: 0, final: false },
-    { time: 360,  hp: 288,   name: "유황 해골 기사", stage: 1, final: false },
-    { time: 540,  hp: 800,   name: "용암 집행관",   stage: 2, final: false },
-    { time: 720,  hp: 1980,  name: "재의 군주",     stage: 3, final: false },
-    { time: 900,  hp: 5000,  name: "피의 대사제",   stage: 4, final: false },
-    { time: 1080, hp: 11200, name: "지옥 드래곤",   stage: 5, final: false },
-    { time: 1260, hp: 21000, name: "헬로드",        stage: 6, final: true  },
+    { time: 180,  hp: 140,   name: "지옥문 파수꾼", stage: 0, final: false },
+    { time: 360,  hp: 420,   name: "유황 해골 기사", stage: 1, final: false },
+    { time: 540,  hp: 1100,  name: "용암 집행관",   stage: 2, final: false },
+    { time: 720,  hp: 2700,  name: "재의 군주",     stage: 3, final: false },
+    { time: 900,  hp: 6800,  name: "피의 대사제",   stage: 4, final: false },
+    { time: 1080, hp: 15500, name: "지옥 드래곤",   stage: 5, final: false },
+    { time: 1260, hp: 32000, name: "헬로드",        stage: 6, final: true  },
   ];
   const curStageList = () => (isHardModeActive() ? HARD_STAGES : STAGES);
   const curBossSchedule = () => (isHardModeActive() ? HARD_BOSS_SCHEDULE : (isKidsModeActive() ? KIDS_BOSS_SCHEDULE : BOSS_SCHEDULE));

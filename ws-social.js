@@ -208,6 +208,7 @@
   });
 
   bindMultiTouchBtn("slowToggleBtn", () => {
+    if (!isKidsModeActive() && isPaladinChar()) return; // v474: 🛡️ 꿀밍은 타임 슬로우 비활성 — Lv.50 '성광의 장벽' 패시브로 대체
     if (window._slowOn) {
       showToast("⏳ 발동 중엔 해제할 수 없어요!");
       return;
@@ -2062,7 +2063,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=473",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=474",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -5188,6 +5189,65 @@
       blackHoles: (typeof blackHoles !== "undefined" && Array.isArray(blackHoles)) ? blackHoles.map(b => ({ pal: !!b.pal, r: b.r, life: b.life, x: b.x, y: b.y })) : [],
       mobs: (typeof mobs !== "undefined" && Array.isArray(mobs)) ? mobs.length : -1,
     }),
+  };
+  // v474: 🛡️ 꿀밍 전용 리워크(홀리 스피어 120px · 성광의 반발 · 성광의 장벽 · 빛의 환영) + 스킨 카드 제목 겹침 수정 검증 훅 (게임플레이 영향 없음)
+  window.__ws474 = {
+    PALADIN_BASE_RANGE, PALADIN_WARD_RADIUS, PALADIN_REPEL_INTERVAL, PALADIN_REPEL_RADIUS, PALADIN_REPEL_KBCD, PALADIN_REPEL_BOSS_PER_LV,
+    PALADIN_BARRIER_RECHARGE, PALADIN_PHANTOM_DUR, PALADIN_PHANTOM_EVADE, PALADIN_PHANTOM_EVADE_CAP, PALADIN_PHANTOM_CD,
+    PALADIN_SKILL_META, PALADIN_SKILL_DESC, HARD_STAGES, HARD_BOSS_SCHEDULE, isPaladinChar, upgName, upgShortName, upgDesc, evadeChance, castTitan, titanMaxCd,
+    getState: () => ({
+      runMode, mode, selectedCharId: curChar().id, lv, hp, maxHp,
+      palRepelTickCd, palRepelFlash, palBarrierTimers: palBarrierTimers.slice(), palBarrierFlash,
+      palPhantomTimer, palPhantomEmit, palPhantomTrailLen: palPhantomTrail.length,
+      palBarrierMax: 1 + gLv("time_slow"), palBarrierCharges: Math.max(0, 1 + gLv("time_slow") - palBarrierTimers.length),
+      titanCd, titanTimer, titanMaxCd: titanMaxCd(), evade: evadeChance(), phantoming: palPhantomTimer > 0,
+      slowOn: !!window._slowOn, slowRowDisplay: (document.getElementById("slowRow") || {}).style ? document.getElementById("slowRow").style.display : "",
+      palBarrierRowDisplay: (document.getElementById("palBarrierRow") || {}).style ? document.getElementById("palBarrierRow").style.display : "",
+      palBarrierBadgeTxt: (document.getElementById("palBarrierBadge") || {}).textContent || "",
+      titanFabTxt: (document.getElementById("titanFabTxt") || {}).textContent || "",
+      titanFabDisabled: (document.getElementById("titanFab") || {}).disabled,
+      upgTurnUndead: upgLv.turn_undead || 0, upgAngelWing: upgLv.angel_wing || 0, upgTimeSlow: upgLv.time_slow || 0, upgTitan: upgLv.titan || 0,
+      mobs: mobs.map(m => ({ id: m.id, x: m.x, y: m.y, hp: m.hp, maxHp: m.maxHp, isBoss: !!m.isBoss, isGoblin: !!m.isGoblin, isFinal: !!m.isFinal, kbCd: m.kbCd || 0, radius: m.radius || 17, speed: m.speed || 0, isMage: !!m.isMage, isLaser: !!m.isLaser, isCharger: !!m.isCharger, hitFlash: m.hitFlash || 0 })),
+      ebolts: ebolts.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, life: b.life })),
+      texts: texts.map(t => ({ txt: t.txt, color: t.color, x: t.x, y: t.y })),
+      pops: pops.length,
+    }),
+    // ---- 테스트 전용 헬퍼 (게임플레이 영향 없음: 테스트에서만 명시 호출) ----
+    addEboltForTest: (x, y, vx, vy) => { ebolts.push({ x, y, vx: vx || 0, vy: vy || 0, life: 3.2, col: "#c084fc", src: "테스트탄" }); return ebolts.length; },
+    clearEboltsForTest: () => { ebolts.length = 0; return 0; },
+    clearMobsForTest: () => { mobs.length = 0; return 0; },
+    addMobForTest: (x, y, opts) => {
+      const o = opts || {};
+      const m = { id: nextId++, x, y, hp: o.hp != null ? o.hp : 1, maxHp: o.maxHp != null ? o.maxHp : (o.hp != null ? o.hp : 1), speed: o.speed != null ? o.speed : 0, radius: o.radius != null ? o.radius : 17, exp: 1, kind: o.kind || "skeleton", hitFlash: 0, isBoss: !!o.isBoss, isFinal: !!o.isFinal, isGoblin: false, bobOff: Math.random() * 6.28 };
+      if (o.isBoss) { m.isBoss = true; m.name = o.name || "테스트보스"; m.stageTheme = 0; m.radius = o.radius != null ? o.radius : 26; m.bossBoltCd = 999; m.bossDashCd = 999; m.isFinal = !!o.isFinal; }
+      mobs.push(m);
+      return m.id;
+    },
+    setPlayerPosForTest: (x, y) => { player.x = x; player.y = y; return { x: player.x, y: player.y }; },
+    setPalStateForTest: (s) => { const o = s || {}; if (o.palRepelTickCd != null) palRepelTickCd = o.palRepelTickCd; if (o.palBarrierTimers) palBarrierTimers = o.palBarrierTimers.slice(); if (o.palPhantomTimer != null) palPhantomTimer = o.palPhantomTimer; if (o.titanCd != null) titanCd = o.titanCd; if (o.palBarrierFlash != null) palBarrierFlash = o.palBarrierFlash; if (o.palRepelFlash != null) palRepelFlash = o.palRepelFlash; return true; },
+    setInvulnForTest: (t) => { invuln = Math.max(0, Number(t) || 0); return invuln; },
+    setHpForTest: (h) => { hp = Math.max(1, Math.min(maxHp, Number(h) || 1)); return hp; },
+    setBossKillsForTest: (n) => { bossKills = Math.max(0, Math.min(6, Math.floor(Number(n) || 0))); return bossKills; },
+    spawnMobAtForTest: (x, y) => { spawnMobAt(x, y); return mobs.length ? mobs[mobs.length - 1].id : 0; },
+    setLvForTest: (n) => { lv = Math.max(1, Math.floor(Number(n) || 1)); return lv; },
+    openUpgradeForTest: (onlySkills) => { triggerUpgradeModal(!!onlySkills); return mode; },
+    findOpenDirForTest: (dist) => {
+      const dd = Math.max(40, Number(dist) || 110);
+      const clear = (x, y, pad) => {
+        const gx0 = Math.floor(x / OBS_CELL), gy0 = Math.floor(y / OBS_CELL);
+        for (let gy = gy0 - 1; gy <= gy0 + 1; gy++) for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) { const ob = getCellObstacle(gx, gy); if (ob && Math.hypot(x - ob.x, y - ob.y) < ob.r + pad) return false; }
+        const wx0 = Math.floor(x / WALL_CELL), wy0 = Math.floor(y / WALL_CELL);
+        for (let wy = wy0 - 1; wy <= wy0 + 1; wy++) for (let wx = wx0 - 1; wx <= wx0 + 1; wx++) { for (const w of getMazeWalls(wx, wy)) { if (x > w.x - pad && x < w.x + w.w + pad && y > w.y - pad && y < w.y + w.h + pad) return false; } }
+        return true;
+      };
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * Math.PI * 2;
+        let ok = true;
+        for (let rr = 20; rr <= dd + 30; rr += 10) { if (!clear(player.x + Math.cos(a) * rr, player.y + Math.sin(a) * rr, 30)) { ok = false; break; } }
+        if (ok) return a;
+      }
+      return null;
+    },
   };
   // v418: 🏎️ 제로백측정 · 📢 확성기권 · 🏆 미니게임 랭킹 3탭 검증 훅 (게임플레이 영향 없음)
   window.__ws418 = {

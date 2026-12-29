@@ -195,10 +195,28 @@
     syncHUD();
   }
   function titanMaxCd() {
+    // v474: 🛡️ 꿀밍 Lv.70 '빛의 환영' — 쿨 45초 (쿨감 적용) · 마법사 3캐릭·집사 모드 '거신 강림' 60초 그대로
+    if (!isKidsModeActive() && isPaladinChar()) return PALADIN_PHANTOM_CD * bootCdr() * eqCdr() * skinCdr();
     return 60 * (selectedBoot === "cdr" ? 0.65 : 1.0) * eqCdr();
   }
   function castTitan() {
     if (mode !== "play" || gLv("titan") <= 0 || titanCd > 0 || titanTimer > 0) return;
+    // v474: 🛡️ 꿀밍 Lv.70 유일 '빛의 환영' — 8초간 회피율 +50%(최대 85%) · 황금 잔상 · 거대화/밀치기/회복 없음
+    if (!isKidsModeActive() && isPaladinChar()) {
+      titanCd = titanMaxCd();
+      palPhantomTimer = PALADIN_PHANTOM_DUR;
+      palPhantomEmit = 0;
+      palPhantomTrail.push({ x: player.x, y: player.y, facing: player.facing, t: 1.1, maxT: 1.1 });
+      if (palPhantomTrail.length > 5) palPhantomTrail.shift();
+      shake = Math.max(shake, 6);
+      sfx.lvup();
+      sfx.whip();
+      pops.push({ ring: true, x: player.x, y: player.y - 16, r: 14, maxR: 120, life: 0.46, maxLife: 0.46, color: "#fde047" });
+      pops.push({ ring: true, x: player.x, y: player.y - 16, r: 8, maxR: 78, life: 0.36, maxLife: 0.36, color: "#fffbeb" });
+      showToast("✨ 빛의 환영!!");
+      syncHUD();
+      return;
+    }
     titanCd = titanMaxCd();
     titanTimer = TITAN_DUR;
     shake = Math.max(shake, 15);
@@ -845,7 +863,7 @@
     // Base HP regen (+0.01/s) + Meditation (+0.01 * Lv/s) + Archangel Wing (+0.025 * Lv/s when not invuln) + v343 고양이 임시보호소 buff (일반·자녀 적용 · 랭크 제외)
     if (hp > 0 && hp < maxHp) {
       const passiveRegen = 0.01 + gLv("meditation") * 0.01;
-      const wingRegen = (gLv("angel_wing") > 0 && invuln <= 0) ? 0.025 * gLv("angel_wing") : 0;
+      const wingRegen = (gLv("angel_wing") > 0 && invuln <= 0 && !(!isKidsModeActive() && isPaladinChar())) ? 0.025 * gLv("angel_wing") : 0; // v474: 꿀밍 angel_wing은 '성광의 반발' → 날개 재생 0 (메디테이션·보호소 재생은 유지)
       const shelterRegen = catRegenBonus();
       hp = Math.min(maxHp, hp + (passiveRegen + wingRegen + shelterRegen) * dt);
     }
@@ -853,8 +871,10 @@
     if (slowBtn) {
       const hasSlow = gLv("time_slow") > 0;
       const _slowRow = document.getElementById("slowRow");
-      if (_slowRow) _slowRow.style.display = hasSlow ? "flex" : "none";
-      if (hasSlow) {
+      // v474: 🛡️ 꿀밍 — time_slow는 패시브 '성광의 장벽' → 타임 슬로우 버튼(#slowRow)·HP 소모 완전 비활성 (대신 #palBarrierRow 배지)
+      const _palNoSlow = !isKidsModeActive() && isPaladinChar();
+      if (_slowRow) _slowRow.style.display = (hasSlow && !_palNoSlow) ? "flex" : "none";
+      if (hasSlow && !_palNoSlow) {
         const cd = window._slowCd || 0;
         if (window._slowOn) {
           slowBtn.innerHTML = `<span>⏳ 발동 중</span>`;
@@ -886,7 +906,7 @@
       window._slowCd = 5.0;
       showToast("⏳ HP 2 이하 — 자동 해제! (5초 쿨)");
     }
-    const slowActive = !!(window._slowOn && gLv("time_slow") > 0 && hp > 2);
+    const slowActive = !!(!isKidsModeActive() && !isPaladinChar() && window._slowOn && gLv("time_slow") > 0 && hp > 2) || !!(isKidsModeActive() && window._slowOn && gLv("time_slow") > 0 && hp > 2); // v474: 꿀밍은 타임 슬로우 비활성
 
     if (slowActive) {
       hp = Math.max(2, hp - hp * 0.30 * dt);
@@ -979,6 +999,93 @@
     if (titanTimer > 0) {
       titanTimer = Math.max(0, titanTimer - dt);
       if (hp > 0 && hp < maxHp) hp = Math.min(maxHp, hp + (1.0 / TITAN_DUR) * dt);
+    }
+    // === v474: 🛡️ 꿀밍(성기사) 전용 리워크 타이머 (다른 캐릭·집사 모드는 절대 실행되지 않음) ===
+    if (palRepelFlash > 0) palRepelFlash = Math.max(0, palRepelFlash - dt);
+    if (palBarrierFlash > 0) palBarrierFlash = Math.max(0, palBarrierFlash - dt);
+    // Lv.50 '성광의 장벽' — 깨진 스택별 5초 → 0 자동 복구
+    if (palBarrierTimers.length) {
+      for (let bi = palBarrierTimers.length - 1; bi >= 0; bi--) {
+        palBarrierTimers[bi] -= dt;
+        if (palBarrierTimers[bi] <= 0) palBarrierTimers.splice(bi, 1);
+      }
+    }
+    // Lv.70 '빛의 환영' — 8초 지속 · 황금 잔상 스폰(0.08초 간격) 및 페이드아웃
+    if (palPhantomTimer > 0) {
+      palPhantomTimer = Math.max(0, palPhantomTimer - dt);
+      palPhantomEmit -= dt;
+      if (palPhantomEmit <= 0) {
+        palPhantomEmit = 0.12;
+        const _lt = palPhantomTrail[palPhantomTrail.length - 1];
+        if (!_lt || Math.hypot(player.x - _lt.x, player.y - _lt.y) > 5) {   // 이동한 위치에만 잔상 스폰 (정지 중 같은 자리 중복 방지 → 남은 잔상이 유지됨)
+          palPhantomTrail.push({ x: player.x, y: player.y, facing: player.facing, t: 1.1, maxT: 1.1 });
+          if (palPhantomTrail.length > 5) palPhantomTrail.shift();
+        }
+      }
+    }
+    if (palPhantomTrail.length) {
+      for (let ti = palPhantomTrail.length - 1; ti >= 0; ti--) {
+        palPhantomTrail[ti].t -= dt;
+        if (palPhantomTrail[ti].t <= 0) palPhantomTrail.splice(ti, 1);
+      }
+    }
+    // Lv.40 전설 '성광의 반발' — 0.5초마다 결계(190px) 안 일반 몹 확률 넉백(110px · 재넉백 쿨 3초) + 보스 고정 성광 피해
+    if (!isKidsModeActive() && isPaladinChar() && gLv("angel_wing") > 0) {
+      palRepelTickCd -= dt;
+      if (palRepelTickCd <= 0) {
+        palRepelTickCd += PALADIN_REPEL_INTERVAL;
+        if (palRepelTickCd <= 0) palRepelTickCd = PALADIN_REPEL_INTERVAL;
+        const _rLv = gLv("angel_wing");
+        const _rProb = _rLv * 0.01;                                   // Lv.1 1% → Lv.20 20%
+        const _rBossDmg = +((_rLv * PALADIN_REPEL_BOSS_PER_LV) * (1 + blessLv() * 0.1)).toFixed(2); // Lv.1 0.4 → Lv.20 8.0 (× 파괴의 가호)
+        for (let ri = mobs.length - 1; ri >= 0; ri--) {
+          const m = mobs[ri];
+          if (m.isGoblin) continue;
+          const rdx = m.x - player.x, rdy = m.y - player.y;
+          const rd = Math.hypot(rdx, rdy) || 1;
+          if (rd > PALADIN_WARD_RADIUS) continue;
+          if (m.isBoss) {
+            // 보스: 넉백 면역 → 고정 성광 도트딜 + 작은 황금 데미지 텍스트
+            m.hp -= _rBossDmg;
+            m.hitFlash = Math.max(m.hitFlash || 0, 0.12);
+            texts.push({ x: m.x + (Math.random() - 0.5) * 16, y: m.y - 44, txt: `-${_rBossDmg}`, color: "#fde047", life: 0.5, maxLife: 0.5, size: 12.5 });
+            if (m.hp <= 0) {
+              const mx = m.x, my = m.y;
+              mobs.splice(ri, 1);
+              kills++;
+              texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+              if (m.isFinal) {
+                mode = "clearing";
+                clearingTimer = 2.0;
+                joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+                shake = 12;
+                sfx.clear();
+                texts.push({ x: player.x, y: player.y - 52, txt: "CLEAR!", color: "#fef08a", life: 2.0, maxLife: 2.0, size: 28 });
+                return;
+              }
+              addExp(m.exp);
+              bossKills = Math.min(6, bossKills + 1);
+              lastBossTime = Math.round(elapsed * 10) / 10;
+              pendingBossRewards++;
+              if (bossDelayTimer <= 0) bossDelayTimer = 1.1;
+              sfx.lvup();
+              texts.push({ x: player.x, y: player.y - 60, txt: "BOSS CLEAR!", color: "#fde047", life: 1.2, maxLife: 1.2, size: 22 });
+              pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 88, life: 0.55, maxLife: 0.55, color: "#fde047" });
+            }
+            continue;
+          }
+          if ((m.kbCd || 0) > 0) continue;                            // 재넉백 쿨 3초
+          if (Math.random() < _rProb) {
+            const ox = m.x, oy = m.y;
+            const nx = rdx / rd, ny = rdy / rd;
+            knockbackStep(m, m.radius || 17, nx * PALADIN_REPEL_RADIUS, ny * PALADIN_REPEL_RADIUS); // 벽/장애물 안전 클램프(≤4px 서브스텝)
+            m.kbCd = PALADIN_REPEL_KBCD;
+            pops.push({ ring: true, x: ox, y: oy - 14, r: 6, maxR: 48, life: 0.28, maxLife: 0.28, color: "#fde047" });
+            pops.push({ ring: true, x: ox, y: oy - 14, r: 3, maxR: 26, life: 0.2, maxLife: 0.2, color: "#fffbeb" });
+            palRepelFlash = PALADIN_REPEL_FLASH;
+          }
+        }
+      }
     }
     if (redSeaCross) {
       redSeaCross.t += dt;
@@ -1258,6 +1365,12 @@
           }
           if (m.hp <= 0) bhKill = true; // m.hp <= 0일 때만 기존 처치 처리(킬·경험치·골드 드랍·처치 이펙트)
         }
+        // v474: 🔥 하드 일반 몹 랜덤 HP — 볼텍스 0.85초 폭발도 m.hp -= 1 후 0일 때만 처치 (일반·랭크·집사는 기존 즉시 처치 그대로)
+        if (bhKill && isHardModeActive() && m.hp > 1) {
+          m.hp -= 1;
+          m.hitFlash = 0.12;
+          continue;
+        }
         if (bhKill) {
           const mx = m.x, my = m.y;
           mobs.splice(j, 1);
@@ -1363,6 +1476,22 @@
       b.y += b.vy * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace() * _bSlow;
       b.life -= sDt;
       if (b.life <= 0) { ebolts.splice(i, 1); continue; }
+      // v474: 🛡️ 꿀밍 Lv.50 '성광의 장벽' — 결계(190px) 테두리에 닿는 순간 적 탄막 100% 즉시 소멸 (충전 1개 소모 · 5초 후 복구)
+      if (!isKidsModeActive() && isPaladinChar() && gLv("time_slow") > 0 && Math.hypot(b.x - player.x, b.y - (player.y - 16)) <= PALADIN_WARD_RADIUS) {
+        const _barMax = 1 + gLv("time_slow");
+        if (_barMax - palBarrierTimers.length > 0) {
+          palBarrierTimers.push(PALADIN_BARRIER_RECHARGE);
+          palBarrierFlash = PALADIN_BARRIER_FLASH;
+          for (let pi = 0; pi < 8; pi++) {
+            const pa = (Math.PI * 2 * pi) / 8 + Math.random() * 0.4;
+            const ps = 60 + Math.random() * 60;
+            pops.push({ x: b.x, y: b.y, vx: Math.cos(pa) * ps, vy: Math.sin(pa) * ps, size: pi % 2 === 0 ? 4 : 3, color: pi % 3 === 0 ? "#fde047" : pi % 3 === 1 ? "#fffbeb" : "#facc15", life: 0.22 + Math.random() * 0.08, maxLife: 0.3 });
+          }
+          pops.push({ ring: true, x: b.x, y: b.y, r: 3, maxR: 22, life: 0.2, maxLife: 0.2, color: "#fffbeb" });
+          ebolts.splice(i, 1);
+          continue;
+        }
+      }
       // Check obstacle block
       const bgx = Math.floor(b.x / OBS_CELL);
       const bgy = Math.floor(b.y / OBS_CELL);
@@ -1420,6 +1549,7 @@
       const m = mobs[i];
       if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
       if (m.churuBump > 0) m.churuBump = Math.max(0, m.churuBump - dt); // v405: 만족도 바 통통 점프 감쇠
+      if (m.kbCd > 0) m.kbCd -= dt; // v474: 🛡️ 꿀밍 '성광의 반발' 재넉백 쿨 3초 카운트다운
       if (stopTimer > 0) continue;
       const dx = player.x - m.x;
       const dy = player.y - m.y;
@@ -2802,6 +2932,7 @@
       }
       if (it.type === "p") {
         // v473: 🛡️ 꿀밍(성기사) 신성한 결계 — 은은한 황금빛 원형 성역(반경 190px) + 천천히 회전하는 룬 링
+        // v474: 이중 황금빛 성스러운 룬 결계 링(바깥·안쪽 서로 반대 회전) + 반발/장벽 발동 순간 금빛 충격파 플래시
         if (!kidsDraw && isPaladinChar()) {
           const wr = PALADIN_WARD_RADIUS;
           ctx.save();
@@ -2813,10 +2944,12 @@
           wg.addColorStop(1, "rgba(253,224,71,0)");
           ctx.fillStyle = wg;
           ctx.beginPath(); ctx.arc(player.x, player.y - 4, wr, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = `rgba(253,224,71,${(0.42 * pulse).toFixed(3)})`;
-          ctx.lineWidth = 2;
+          const _wardHot = Math.max(palRepelFlash > 0 ? palRepelFlash / PALADIN_REPEL_FLASH : 0, palBarrierFlash > 0 ? palBarrierFlash / PALADIN_BARRIER_FLASH : 0);
+          ctx.strokeStyle = `rgba(253,224,71,${Math.min(1, 0.42 * pulse + _wardHot * 0.5).toFixed(3)})`;
+          ctx.lineWidth = 2 + _wardHot * 1.6;
           ctx.beginPath(); ctx.arc(player.x, player.y - 4, wr, 0, Math.PI * 2); ctx.stroke();
           const rot = now * 0.00045;
+          // 바깥 룬 링 (시계 방향 · 12룬 + 큰 십자 룬)
           ctx.strokeStyle = `rgba(254,249,195,${(0.5 * pulse).toFixed(3)})`;
           ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.arc(player.x, player.y - 4, wr * 0.86, 0, Math.PI * 2); ctx.stroke();
@@ -2828,6 +2961,26 @@
             ctx.fillRect(-1.5, -5, 3, 10);
             ctx.fillRect(-4, -1.5, 8, 3);
             ctx.restore();
+          }
+          // v474: 안쪽 룬 링 (반시계 방향 · 8룬) — 이중 결계
+          ctx.strokeStyle = `rgba(253,224,71,${(0.38 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(player.x, player.y - 4, wr * 0.68, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = `rgba(253,224,71,${(0.5 * pulse).toFixed(3)})`;
+          for (let k = 0; k < 8; k++) {
+            const a = -rot * 1.6 + (k / 8) * Math.PI * 2;
+            const tx = player.x + Math.cos(a) * wr * 0.68, ty = player.y - 4 + Math.sin(a) * wr * 0.68;
+            ctx.save(); ctx.translate(tx, ty); ctx.rotate(a);
+            ctx.fillRect(-1.2, -4, 2.4, 8);
+            ctx.fillRect(-1.2, -1.2, 7, 2.4);
+            ctx.restore();
+          }
+          // 장벽이 탄막을 소멸시킨 순간 결계 테두리 반짝임
+          if (palBarrierFlash > 0) {
+            const fa = Math.max(0, palBarrierFlash / PALADIN_BARRIER_FLASH);
+            ctx.strokeStyle = `rgba(255,251,235,${(0.8 * fa).toFixed(3)})`;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.arc(player.x, player.y - 4, wr, 0, Math.PI * 2); ctx.stroke();
           }
           ctx.restore();
         }
@@ -2868,6 +3021,38 @@
         const _sk = (typeof getActiveSkin === "function") ? getActiveSkin(ch.id) : null;
         const chKey = casting ? ((_sk && _sk.cast) || ch.cast) : ((_sk && _sk.idle) || ch.idle);
         const im = imgs[chKey];
+        // v474: 🛡️ 꿀밍 Lv.70 '빛의 환영' — 반짝이는 황금·순백 잔상(애프터이미지) + 은은한 후광 링
+        if (!kidsDraw && isPaladinChar() && (palPhantomTrail.length || palPhantomTimer > 0)) {
+          if (palPhantomTrail.length && im && im.complete && im.naturalWidth > 0) {
+            for (const gt of palPhantomTrail) {
+              const ga = Math.max(0, gt.t / gt.maxT);
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
+              ctx.globalAlpha = Math.min(0.9, 0.7 * ga + 0.12);
+              const gg = ctx.createRadialGradient(gt.x, gt.y - 18, 2, gt.x, gt.y - 18, 32);
+              gg.addColorStop(0, "rgba(255,251,235,0.55)");
+              gg.addColorStop(0.55, "rgba(253,224,71,0.32)");
+              gg.addColorStop(1, "rgba(253,224,71,0)");
+              ctx.fillStyle = gg;
+              ctx.beginPath(); ctx.arc(gt.x, gt.y - 18, 32, 0, Math.PI * 2); ctx.fill();
+              ctx.translate(gt.x, gt.y);
+              ctx.scale(gt.facing || 1, 1);
+              ctx.drawImage(im, -23, -52, 46, 58);
+              ctx.restore();
+            }
+          }
+          if (palPhantomTimer > 0) {
+            const hb = 0.55 + 0.45 * Math.sin(now * 0.014);
+            ctx.save();
+            ctx.strokeStyle = `rgba(253,224,71,${(0.55 * hb).toFixed(3)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(player.x, player.y - 20, 30, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = `rgba(255,251,235,${(0.4 * hb).toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(player.x, player.y - 20, 37 + 3 * hb, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
         if (im && im.complete && im.naturalWidth > 0) {
           ctx.save();
           if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52;
@@ -2925,7 +3110,8 @@
           }
           ctx.scale(player.facing * _titanScale, _titanScale);
           // Archangel Wings (2x larger, multi-feathered radiant wings!)
-          if (gLv("angel_wing") > 0) {
+          // v474: 🛡️ 꿀밍(성기사)은 angel_wing이 '성광의 반발' → 등 뒤 천사 날개를 그리지 않음
+          if (gLv("angel_wing") > 0 && !(isPaladinChar() && !isKidsModeActive())) {
             const flap = Math.sin(now * 0.01) * 9;
             ctx.save();
             ctx.globalAlpha = 0.94;
@@ -3243,6 +3429,16 @@
             ctx.fillRect(bx, by, bw * Math.max(0, m.hp / m.maxHp), bh);
             ctx.strokeStyle = "#e0f2fe";
             ctx.lineWidth = 0.8;
+            ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
+          } else if (isHardModeActive() && m.maxHp > 1) {
+            // v474: 🔥 하드 일반 몹 랜덤 HP — 머리 위 작고 깔끔한 빨간 체력바 (maxHp >= 2인 몹은 항상 살짝 표시)
+            const bw = Math.max(16, Math.min(34, 12 + m.maxHp * 5)), bh = 3.5, bx = m.x - bw / 2, by = m.y - dh - 1;
+            ctx.fillStyle = "rgba(15,23,42,0.82)";
+            ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+            ctx.fillStyle = "#ef4444";
+            ctx.fillRect(bx, by, bw * Math.max(0, m.hp / m.maxHp), bh);
+            ctx.strokeStyle = "rgba(254,202,202,0.9)";
+            ctx.lineWidth = 0.7;
             ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
           }
         }
