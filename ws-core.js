@@ -758,7 +758,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 463; // v463: 🎲 주사위 6종 ×10 구매(정가 × 10 · 할인 없음) + ⚡ 전부 돌리기(보유 티켓 전량 일괄 굴림 · 황금 주사위 합산 정산·최고 한 방·올 6 잭팟 / 고양이 주사위 고양이·츄르·꽝 요약)
+  const APP_VER = 464; // v464: 🌈 전광판 광고별 고유 글씨색 — 광고마다 자기만의 글씨·테두리·배경색(goodguys_gunja 주황 · chamyunseul_chilseong 핑크 · paper_night 라벤더 · 4번째+ 광고는 순환 팔레트 결정적 배정 · Firebase /ads color/bg/border 덮어쓰기 지원)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)

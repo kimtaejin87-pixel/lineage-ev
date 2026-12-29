@@ -471,6 +471,70 @@
     ad:      { text: "#d8b4fe", bg: "rgba(42,20,64,0.88)", border: "#c084fc" },
   };
   function tickerPalette(kind) { return TICKER_PALETTE[kind] || TICKER_PALETTE.shout; }
+  // v464: 🌈 전광판 광고별 고유 글씨색 — 서로 다른 광고는 서로 다른 색으로 구분 (확성기·거래소·문의 색과도 겹치지 않게)
+  // 순환 팔레트: 4번째+ 새 광고는 남는 색부터 결정적으로 배정된다
+  const TICKER_AD_PALETTES = [
+    { text: "#fdba74", bg: "rgba(67,20,7,0.88)",  border: "#f97316" }, // 0 주황/앰버 — goodguys_gunja
+    { text: "#f9a8d4", bg: "rgba(68,14,42,0.88)", border: "#ec4899" }, // 1 로즈/핑크 — chamyunseul_chilseong
+    { text: "#d8b4fe", bg: "rgba(42,20,64,0.88)", border: "#c084fc" }, // 2 라벤더/퍼플 — paper_night
+    { text: "#67e8f9", bg: "rgba(8,42,56,0.88)",  border: "#22d3ee" }, // 3 시안/하늘
+    { text: "#bef264", bg: "rgba(26,46,8,0.88)",  border: "#84cc16" }, // 4 라임/연두
+    { text: "#fca5a5", bg: "rgba(68,18,18,0.88)", border: "#f87171" }, // 5 레드/코랄
+  ];
+  // 현재 광고 3곳 고정 색 (정규화 키 → TICKER_AD_PALETTES 인덱스)
+  const TICKER_AD_KEY_PALETTE = {
+    goodguys_gunja: 0,
+    chamyunseul_chilseong: 1,
+    paper_night: 2,
+  };
+  function tickerSafeCssColor(v) {
+    const s = String(v == null ? "" : v).trim();
+    if (!s || s.length > 48) return "";
+    if (/^#[0-9a-fA-F]{3,8}$/.test(s)) return s;
+    if (/^(?:rgb|rgba|hsl|hsla)\([0-9.,%\s\/-]+\)$/i.test(s)) return s;
+    if (/^[a-zA-Z]{3,20}$/.test(s)) return s;
+    return "";
+  }
+  function tickerAdKeyHash(key) {
+    const s = String(key == null ? "" : key);
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function tickerAdFixedIndex(key) {
+    const k = tickerSafeAdKey(key);
+    if (Object.prototype.hasOwnProperty.call(TICKER_AD_KEY_PALETTE, k)) return TICKER_AD_KEY_PALETTE[k] % TICKER_AD_PALETTES.length;
+    return -1;
+  }
+  function tickerAdPalette(key, fallbackIdx) {
+    const n = TICKER_AD_PALETTES.length;
+    let i = tickerAdFixedIndex(key);
+    if (i < 0) {
+      if (typeof fallbackIdx === "number" && isFinite(fallbackIdx) && fallbackIdx >= 0) i = Math.floor(fallbackIdx) % n;
+      else i = tickerAdKeyHash(key) % n;
+    }
+    return TICKER_AD_PALETTES[((i % n) + n) % n];
+  }
+  // 광고 레코드({key, adKey, adIdx, color?, bg?, border?}) → 실제 팔레트 (Firebase 의 color/bg/border 로 덮어쓰기 가능)
+  function tickerAdPaletteFor(ad) {
+    const a = (ad && typeof ad === "object") ? ad : {};
+    const key = a.adKey || a.key || "";
+    const base = tickerAdPalette(key, a.adIdx);
+    return {
+      text: tickerSafeCssColor(a.color) || base.text,
+      bg: tickerSafeCssColor(a.bg) || base.bg,
+      border: tickerSafeCssColor(a.border) || base.border,
+    };
+  }
+  // 전광판 항목(큐 아이템)의 팔레트 — ad 는 광고별 고유 팔레트, 나머지는 kind 팔레트
+  function tickerPaletteFor(item) {
+    if (!item) return TICKER_PALETTE.shout;
+    if (item.kind === "ad") {
+      if (item.pal && item.pal.text) return item.pal;
+      return tickerAdPaletteFor(item);
+    }
+    return tickerPalette(item.kind);
+  }
 
   let _tickerShouts = [];       // active user gold shouts (normalized · sorted ts asc)
   let _tickerListings = [];     // normalized /market/listings
@@ -647,15 +711,49 @@
   }
   function tickerNormalizeAds(data) {
     const out = [];
-    let list = [];
-    if (Array.isArray(data)) list = data;
-    else if (data && typeof data === "object") list = Object.keys(data).map(k => data[k]);
-    for (const a of list) {
+    const entries = [];
+    if (Array.isArray(data)) {
+      for (let i = 0; i < data.length; i++) entries.push({ key: "slot" + (i + 1), v: data[i] });
+    } else if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) entries.push({ key: k, v: data[k] });
+    }
+    const used = {};
+    const valid = [];
+    for (const e of entries) {
+      const a = e.v;
       if (!a || typeof a !== "object") continue;
       if (a.active === false) continue;
       const text = String(a.text == null ? "" : a.text).trim();
       if (!text) continue;
-      out.push({ text: text, url: isSafeAdUrl(a.url) ? String(a.url).trim() : "" });
+      const rawKey = String(e.key);
+      const key = tickerSafeAdKey(rawKey);
+      valid.push({ rawKey: rawKey, key: key, a: a, text: text });
+      const fi = tickerAdFixedIndex(key);
+      if (fi >= 0) used[fi] = true;
+    }
+    // v464: 고정 3곳은 자기 색, 새 광고(4번째+)는 키 해시에서 시작해 아직 안 쓰인 팔레트를 결정적으로 배정
+    for (const it of valid) {
+      const n = TICKER_AD_PALETTES.length;
+      let idx = tickerAdFixedIndex(it.key);
+      if (idx < 0) {
+        const start = tickerAdKeyHash(it.key) % n;
+        idx = -1;
+        for (let step = 0; step < n; step++) {
+          const j = (start + step) % n;
+          if (!used[j]) { idx = j; break; }
+        }
+        if (idx < 0) idx = start;
+        used[idx] = true;
+      }
+      const pal = tickerAdPaletteFor({ adKey: it.key, adIdx: idx, color: it.a.color, bg: it.a.bg, border: it.a.border });
+      out.push({
+        key: it.rawKey,   // v464: 원본 키 보존 — 광고별 고유 색상 조회
+        adKey: it.key,    // 정규화 키 (goodguys_gunja 등)
+        adIdx: idx,
+        text: it.text,
+        url: isSafeAdUrl(it.a.url) ? String(it.a.url).trim() : "",
+        pal: pal,
+      });
     }
     return out;
   }
@@ -801,7 +899,9 @@
     const ads = Array.isArray(s.ads) ? s.ads : [];
     for (const a of ads) {
       if (!a || !String(a.text == null ? "" : a.text).trim()) continue;
-      base.push({ kind: "ad", text: String(a.text).trim(), url: isSafeAdUrl(a.url) ? String(a.url).trim() : "" });
+      const adKey = String(a.adKey || tickerSafeAdKey(a.key || ""));
+      const pal = (a.pal && a.pal.text) ? a.pal : tickerAdPaletteFor(a);
+      base.push({ kind: "ad", key: String(a.key || a.adKey || ""), adKey: adKey, adIdx: a.adIdx, text: String(a.text).trim(), url: isSafeAdUrl(a.url) ? String(a.url).trim() : "", pal: pal });
     }
     // A) active user gold shouts (only the newest up to TICKER_MAX_ACTIVE)
     let shouts = Array.isArray(s.shouts) ? s.shouts.filter(x => x && String(x.text == null ? "" : x.text).trim()) : [];
@@ -1014,9 +1114,11 @@
       const s = String(cur.text || "");
       if (txt.textContent !== s) txt.textContent = s;
       // v389: per-type palette on the bar (CSS transition eases bg / border-color / color changes)
-      const pal = tickerPalette(curKind);
-      if (_tickerDomKind !== curKind) {
-        _tickerDomKind = curKind;
+      // v464: 같은 kind="ad" 라도 광고마다 색이 다르므로 팔레트 토큰으로 변경 감지
+      const pal = tickerPaletteFor(cur);
+      const palToken = curKind + "|" + String(pal.text || "") + "|" + String(pal.bg || "") + "|" + String(pal.border || "");
+      if (_tickerDomKind !== palToken) {
+        _tickerDomKind = palToken;
         if (bar.style) { bar.style.background = pal.bg; bar.style.borderColor = pal.border; bar.style.color = pal.text; }
       }
       if (txt.style) txt.style.color = pal.text;
@@ -1037,7 +1139,7 @@
         if (!it) { if (el.style) el.style.display = "none"; continue; }
         const t = String(it.text || "");
         if (el.textContent !== t) el.textContent = t;
-        if (el.style) { el.style.display = "block"; el.style.color = tickerPalette(it.kind).text; }
+        if (el.style) { el.style.display = "block"; el.style.color = tickerPaletteFor(it).text; }
         const w = (el.scrollWidth > 0) ? el.scrollWidth : tickerMeasureWidth(t);
         off -= (w + TICKER_GAP);
         if (off + w <= 0) { if (el.style) el.style.display = "none"; break; }
@@ -1053,7 +1155,7 @@
       const th = TICKER_CANVAS_H;
       const tx = 8;
       const ty = vh - TICKER_CANVAS_BOTTOM - th;
-      const curPal = tickerPalette(item.kind);
+      const curPal = tickerPaletteFor(item);
       g.save();
       g.beginPath();
       if (g.roundRect) g.roundRect(tx, ty, tw, th, 6); else g.rect(tx, ty, tw, th);
@@ -1082,7 +1184,7 @@
         g.lineWidth = 2.2;
         g.strokeStyle = "rgba(0,0,0,0.85)";
         g.strokeText(t, tx + x, ty + th / 2 + 0.5);
-        g.fillStyle = tickerPalette(it.kind).text;
+        g.fillStyle = tickerPaletteFor(it).text;
         g.fillText(t, tx + x, ty + th / 2 + 0.5);
       };
       drawOne(item, hCur);
@@ -1450,6 +1552,7 @@
   window.__ws387 = {
     TICKER_COST, TICKER_COST_ORIGINAL, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
     TICKER_SPEED_PX_S, TICKER_GAP, TICKER_FONT, TICKER_PALETTE, TICKER_PREV_SLOTS, TICKER_AD_MAX, tickerPalette, tickerMeasureWidth, tickerEstimateWidth, tickerPassDurForWidth, tickerItemAtOffset, tickerRefreshCurW,
+    TICKER_AD_PALETTES, TICKER_AD_KEY_PALETTE, tickerSafeCssColor, tickerAdKeyHash, tickerAdPalette, tickerAdPaletteFor, tickerPaletteFor,
     TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
     tickerComma, tickerKindLabel, tickerShoutText, tickerInquiryText, tickerPromoText, tickerMarketText, isSafeAdUrl,
     TICKER_PROMO_KO, TICKER_PROMO_EN,
@@ -1462,11 +1565,19 @@
     tickerAdvance, tickerTick, tickerCurrentItem, renderTickerDom, applyTickerQueue, rebuildTickerQueue,
     openTickerPostModal, closeTickerPostModal, updateTickerStaticTexts, applyTickerLang, updateTickerSlotsUI,
     syncTickerShouts, syncTickerMarket, syncTickerAds,
-    getState: () => ({ queue: _tickerQueue.map(q => ({ kind: q.kind, text: q.text, url: q.url || "", tieCount: q.tieCount || 0 })), idx: _tickerIdx, progress: _tickerProgress, elapsed: _tickerElapsed, passDur: _tickerPassDur, curW: _tickerCurW, tieIdx: _marketTieIdx, activeCount: _tickerActiveCount, shouts: _tickerShouts.slice(), listings: _tickerListings.slice(), ads: _tickerAds.slice(), adSlots: _tickerAdSlots.slice(), adGridOrder: _tickerAdGridOrder.map(a => a ? a.key : null) }),
+    getState: () => ({ queue: _tickerQueue.map(q => ({ kind: q.kind, text: q.text, url: q.url || "", tieCount: q.tieCount || 0, key: q.key || "", adKey: q.adKey || "", pal: (q.kind === "ad") ? tickerPaletteFor(q) : null })), idx: _tickerIdx, progress: _tickerProgress, elapsed: _tickerElapsed, passDur: _tickerPassDur, curW: _tickerCurW, tieIdx: _marketTieIdx, activeCount: _tickerActiveCount, shouts: _tickerShouts.slice(), listings: _tickerListings.slice(), ads: _tickerAds.slice(), adSlots: _tickerAdSlots.slice(), adGridOrder: _tickerAdGridOrder.map(a => a ? a.key : null) }),
     setTieIdx: (n) => { _marketTieIdx = Math.max(0, Math.floor(Number(n) || 0)); },
     setShoutsForTest: (arr) => { _tickerShouts = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
     setListingsForTest: (arr) => { _tickerListings = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
     setAdsForTest: (arr) => { _tickerAds = Array.isArray(arr) ? arr.slice() : []; _tickerAdSlots = tickerNormalizeAdSlots(arr); _tickerAdGridOrder = tickerBuildAdSlots(); renderTickerAdGrid(); rebuildTickerQueue({ nowMs: Date.now() }); },
+  };
+  // v464: 🌈 전광판 광고별 고유 글씨색 훅
+  window.__ws464 = {
+    TICKER_AD_PALETTES, TICKER_AD_KEY_PALETTE,
+    tickerAdPalette, tickerAdPaletteFor, tickerPaletteFor, tickerNormalizeAds, buildTickerQueue,
+    setAdsRawForTest: (data) => { _tickerAds = tickerNormalizeAds(data); _tickerAdSlots = tickerNormalizeAdSlots(data); _tickerAdGridOrder = tickerBuildAdSlots(); renderTickerAdGrid(); rebuildTickerQueue({ nowMs: Date.now() }); },
+    getAdColors: () => _tickerAds.map(a => ({ key: a.key, adKey: a.adKey, adIdx: a.adIdx, text: a.text, pal: a.pal })),
+    getQueueColors: () => _tickerQueue.map(q => ({ kind: q.kind, key: q.key || "", adKey: q.adKey || "", text: q.text, pal: tickerPaletteFor(q) })),
   };
   rebuildTickerQueue({ nowMs: Date.now() });
   renderTickerAdGrid();
