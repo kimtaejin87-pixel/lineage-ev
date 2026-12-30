@@ -1,4 +1,4 @@
-/*! ws-fishing.js — v535 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
+/*! ws-fishing.js — v536 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
  *  - 체력/피격/사망 없음 · 7스테이지 × 60초 = 420초
  *  - 물고기는 보트로부터 반대 방향으로 도망 (떡밥 뿌리기 지속 중엔 보트 쪽으로 유인)
  *  - 물고기 스프라이트: 윗부분 58%만 수면 위 클리핑 · 아래 42%는 옅은 반투명 블루 실루엣 + 흰 V자 물결 · 물방울 · 타원형 파문 링
@@ -21,6 +21,8 @@
   const FISHING_RADAR_RIGHT = 12;             // v535: 레이더 우측 여백(px)
   const FISHING_RADAR_GAP = 8;                // v535: 상단 HUD 아래 간격(px)
   const FISHING_BAIT_TAP_EARLY_SEC = 0.5;     // v535: 떡밥 버튼 직접 탭 즉시 발동 허용 범위(쿨 완료 0.5초 전부터)
+  const FISHING_GOAL_BELOW_GAP = 8;           // v536: 목표 배너를 보트 아래로 배치할 때 간격(px)
+  const FISHING_GOAL_BOTTOM_SAFE = 122;       // v536: 하단 안전 여유 — 배너 하단 ≤ viewH - 122px (채팅/전광판/떡밥 버튼 위)
   const FISHING_BAIT_TIER_COLORS = ["#cbd5e1", "#86efac", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#fde047"]; // 일반·고급·희귀·영웅·전설·신화·유일
   const FISHING_CAST_DUR = 0.28;              // 낚싯줄 연출 지속(초)
   const FISHING_BAIT_BASE_CD = 30;            // 떡밥 뿌리기 쿨타임 30초 고정
@@ -180,7 +182,7 @@
     hudBottom: 112, radarInfo: null, goalInfo: null,
     lastNow: 0, raf: 0, hudTick: 0, spawnAcc: 0,
     flashT: 0, nextFlash: 4, oceanPattern: null,
-    bannerTimer: 0, testFreeze: false,
+    bannerTimer: 0, testFreeze: false, goalBannerHiddenForTest: false,
   };
   const FISHING_ASSET_V = 533;
   const fishAssets = {
@@ -1755,7 +1757,7 @@
     drawFishingRadar(ctx, now);
     // 3.5) v534: 인게임 채팅(최근 3줄) + 금색 전광판 스트립 — 일반/집사 모드 게임 화면과 동일 (좌하단 · 상단 HUD/보트와 겹침 최소)
     drawFishingChatAndTicker(ctx, W, H);
-    // 3.6) v535: ⏱ 남은 시간(큰 타이머) + 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트 머리 위에 나란히 수직 배치
+    // 3.6) v536: ⏱ 남은 시간(큰 타이머) + 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트 '아래쪽'에 수직 배치 (꿀밍/배 가림 0)
     drawFishingGoalAboveBoat(ctx, now);
     // 4) 가상 조이스틱
     if (g.joy.active && g.state === "play") drawJoystick(ctx);
@@ -1767,7 +1769,7 @@
     const done = g.stageCaught >= target;
     return { label: T("뭐라도 낚아보자", "Catch anything!"), value: `${g.stageCaught} / ${target}${done ? " ✓" : ""}`, done, target };
   }
-  // === v535: ⏱ 남은 시간 (보트 머리 위 큰 타이머) ===
+  // === v535: ⏱ 남은 시간 (v536: 보트 아래 큰 타이머) ===
   function fishingTimerText() {
     const g = fishGame;
     const rem = Math.max(0, Math.ceil(FISHING_STAGE_SEC - g.stageTime));
@@ -1786,20 +1788,45 @@
     ctx.stroke();
     ctx.restore();
   }
-  // === v535: ⏱ 남은 시간(큰 타이머) + 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트 머리 위에 나란히 수직 배치 ===
-  //   · 타이머가 목표 배너 "바로 위" 에 더 큰 사이즈(30px 900 · 굵은 외곽선 8px) · 마지막 10초는 빨강/주황 강조
-  //   · 상단 HUD(hudBottom) · 하단 채팅/전광판(108px) · 우측 상단 레이더와 겹치면 자동 클램프
+  // === v536: ⏱ 남은 시간(큰 타이머) + 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트 '아래쪽'에 수직 배치 (함수 이름은 v534~535 그대로 유지) ===
+  //   · 순서 유지: 남은 시간(위) + 뭐라도 낚아보자(아래) · 30px/23px 900 · 굵은 외곽선 · 마지막 10초는 빨강/주황 강조
+  //   · 보트/꿀밍 스프라이트(기울기·흔들림 여유 포함) 바로 아래에서 시작 → 머리·얼굴·배를 1px도 가리지 않는다
+  //   · 하단은 viewH - 122px(채팅/전광판/떡밥 버튼 위) 안쪽으로 클램프 · 아래 공간이 없으면(보트가 화면 맨 아래) 위쪽으로 폴백
+  //   · 상단 HUD(hudBottom) · 우측 상단 레이더와 겹치면 자동으로 비킨다
   function drawFishingGoalAboveBoat(ctx, now) {
     const g = fishGame, b = g.boat;
+    if (g.goalBannerHiddenForTest) { g.goalInfo = null; return; } // v536: 검증용 A/B 픽셀 비교(배너만 숨김)
     const gt = fishingGoalText();
     const tt = fishingTimerText();
     const goalText = `${gt.label} ${gt.value}`;
     const timerText = `${tt.label} ${tt.value}`;
     const sx = Math.round(b.x - g.camX);
-    const sy = Math.round(b.y - g.camY) - (FISHING_ANGLER_H + 30); // 캐릭터 머리 위쪽
+    const by = Math.round(b.y - g.camY); // 보트 중심(화면 좌표)
     const FAM = `"Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
     const goalFont = 23, timerFont = 30;
     const goalPh = 44, timerPh = 50, gap = 4;
+    const blockH = timerPh + gap + goalPh;
+    // --- 보트 + 꿀밍(낚시꾼)이 실제로 그려지는 화면 영역 (drawBoatAndAngler 와 같은 공식 + 흔들림·기울기 여유) ---
+    const boatImg = fishAssets.boat;
+    const bh = FISHING_BOAT_W * ((boatImg && boatImg.naturalWidth) ? (boatImg.naturalHeight / boatImg.naturalWidth) : 0.383);
+    const castingNow = g.castTimer > 0;
+    const anglerImg = castingNow ? fishAssets.anglerCast : fishAssets.anglerIdle;
+    const ah = FISHING_ANGLER_H;
+    const aw = (anglerImg && anglerImg.naturalWidth) ? (ah * anglerImg.naturalWidth / anglerImg.naturalHeight) : ah * 0.6;
+    const anchorFrac = castingNow ? 0.329 : 0.564;
+    const bobMax = 2.0;                                       // drawBoatAndAngler 의 bob 진폭
+    const tiltMax = 0.035 + 0.08;                             // 기본 tilt + 속도 tilt 최대
+    const rotPad = (FISHING_BOAT_W / 2) * Math.sin(tiltMax) + 2; // 기울어진 보트 모서리 여유
+    const boatTop = by - bh / 2 - rotPad - bobMax;
+    const boatBot = by + bh / 2 + rotPad + bobMax;
+    const feetY = by + bobMax + bh * 0.1;                     // 낚시꾼 발 위치(흔들림 최대)
+    const anglerTop = feetY - ah;
+    const anglerBot = feetY + 1;
+    const anglerHalf = Math.max(aw * anchorFrac, aw * (1 - anchorFrac));
+    const obsTop = Math.min(boatTop, anglerTop) - 1;         // 보트·꿀밍을 가리지 않기 위한 장애물 상단
+    const obsBot = Math.max(boatBot, anglerBot) + 1;          // 장애물 하단
+    const obsHalfW = Math.max(FISHING_BOAT_W / 2 + 3, anglerHalf + 2);
+    const boatBox = { left: sx - obsHalfW, top: obsTop, right: sx + obsHalfW, bottom: obsBot };
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -1810,21 +1837,36 @@
     const ttw = (typeof ctx.measureText === "function") ? (ctx.measureText(timerText).width || timerText.length * 18) : timerText.length * 18;
     const timerPw = Math.min(g.viewW - 16, Math.ceil(ttw) + 30);
     const halfMax = Math.max(goalPw, timerPw) / 2;
-    const px = fgClamp(sx, halfMax + 8, g.viewW - halfMax - 8);
-    // 기본 배치: 목표 배너(sy) + 그 바로 위에 큰 타이머
-    let gy = sy;
-    let ty = sy - (goalPh / 2 + gap + timerPh / 2);
+    let px = fgClamp(sx, halfMax + 8, g.viewW - halfMax - 8);
+    // --- 클램프 경계 ---
     const minTop = Math.max(112, (g.hudBottom || 112) + 6); // 상단 HUD 아래
-    const maxBot = g.viewH - 108; // 하단 채팅/전광판 위
-    if (ty - timerPh / 2 < minTop) { const d = minTop - (ty - timerPh / 2); ty += d; gy += d; }
-    if (gy + goalPh / 2 > maxBot) { const d = (gy + goalPh / 2) - maxBot; ty -= d; gy -= d; }
-    if (ty - timerPh / 2 < minTop) { const d = minTop - (ty - timerPh / 2); ty += d; gy += d; }
-    // 레이더(우측 상단)와 겹치면 레이더 아래로 내린다
+    // v536: 하단 안전 여유 viewH - 122 (채팅/전광판/떡밥 버튼 위) · 실제 채팅/전광판 박스가 있으면 그 위쪽으로 더 조인다
+    let maxBot = g.viewH - FISHING_GOAL_BOTTOM_SAFE;
+    try {
+      const cb = fishingChatBox(), tb = fishingTickerBox();
+      if (cb) maxBot = Math.min(maxBot, cb.top - 6);
+      if (tb) maxBot = Math.min(maxBot, tb.top - 6);
+    } catch (e) {}
+    // --- 기본 배치 v536: 보트 '아래쪽' (남은 시간 위 + 뭐라도 낚아보자 아래) ---
+    const placeBelow = (obsBot + FISHING_GOAL_BELOW_GAP + blockH <= maxBot);
+    let ty, gy;
+    if (placeBelow) {
+      ty = obsBot + FISHING_GOAL_BELOW_GAP + timerPh / 2;
+      gy = ty + timerPh / 2 + gap + goalPh / 2;
+      if (ty - timerPh / 2 < minTop) { const d = minTop - (ty - timerPh / 2); ty += d; gy += d; }
+    } else {
+      // 보트가 화면 맨 아래에 걸려 아래 공간이 없을 때만: 보트 위쪽으로 폴백 (보트는 절대 가리지 않는다)
+      const bottomLimit = Math.min(obsTop - FISHING_GOAL_BELOW_GAP, maxBot);
+      gy = bottomLimit - goalPh / 2;
+      ty = gy - goalPh / 2 - gap - timerPh / 2;
+      if (ty - timerPh / 2 < minTop) { const d = minTop - (ty - timerPh / 2); ty += d; gy += d; }
+    }
+    // 레이더(우측 상단)와 겹치면: 아래로 내릴 공간이 있으면 내리고, 없으면 왼쪽으로 비킨다
     const rad = fishingRadarRect();
-    if (gy + goalPh / 2 > rad.top - 4 && (ty - timerPh / 2) < rad.bottom + 4 && px + halfMax > rad.left - 6) {
-      const d = (rad.bottom + 6) - (ty - timerPh / 2);
-      ty += d; gy += d;
-      if (gy + goalPh / 2 > maxBot) { const d2 = (gy + goalPh / 2) - maxBot; ty -= d2; gy -= d2; }
+    const blkTop0 = ty - timerPh / 2, blkBot0 = gy + goalPh / 2;
+    if (blkBot0 > rad.top - 4 && blkTop0 < rad.bottom + 4 && px + halfMax > rad.left - 6) {
+      if (rad.bottom + 6 + blockH <= maxBot) { const d = (rad.bottom + 6) - blkTop0; ty += d; gy += d; }
+      else { px = Math.max(halfMax + 8, rad.left - 6 - halfMax); }
     }
     // --- 목표 배너 (23px 900 · 6px 외곽선) ---
     drawFishPlate(ctx, px, gy, goalPw, goalPh, gt.done ? "rgba(6,78,59,0.86)" : "rgba(4,22,36,0.82)", gt.done ? "#86efac" : "rgba(253,224,71,0.95)", 2.5);
@@ -1862,6 +1904,11 @@
     g.goalInfo = {
       goal: { cx: px, cy: gy, w: goalPw, h: goalPh, left: px - goalPw / 2, top: gy - goalPh / 2, right: px + goalPw / 2, bottom: gy + goalPh / 2, text: goalText, fontPx: goalFont },
       timer: { cx: px, cy: ty, w: timerPw, h: timerPh, left: px - timerPw / 2, top: ty - timerPh / 2, right: px + timerPw / 2, bottom: ty + timerPh / 2, text: timerText, fontPx: timerFont, rem: tt.rem, urgent },
+      // v536: 배치 검증용 — 어느 쪽에 놓였는지 + 보트·꿀밍 장애물 박스(화면 좌표) + 하단 안전 경계
+      placement: placeBelow ? "below" : "above",
+      boatBox,
+      block: { left: px - halfMax, top: ty - timerPh / 2, right: px + halfMax, bottom: gy + goalPh / 2 },
+      maxBot, minTop,
     };
   }
   // === v535: 📡 우측 상단 원형 레이더 미니맵 — 내 보트(흰/하늘 점) · 주변 물고기(초록/하늘 점) · 시조의 물고기(황금 점) ===
@@ -2224,6 +2271,24 @@
     scatterBaitNow, tryManualBait, tapBaitForTest: () => tryManualBait(),
     getState: () => (window.__ws533 ? window.__ws533.getState() : null),
   };
+  // v536 검증 훅 — 보트 아래 타이머·목표 배너(배치·가림 0 픽셀 A/B 비교)
+  window.__ws536 = {
+    FISHING_GOAL_BELOW_GAP, FISHING_GOAL_BOTTOM_SAFE,
+    setGoalBannerHiddenForTest: (on) => { fishGame.goalBannerHiddenForTest = !!on; return fishGame.goalBannerHiddenForTest; },
+    drawForTest: (now) => { drawFishing(typeof now === "number" ? now : fgNow()); return fishGame.goalInfo ? { placement: fishGame.goalInfo.placement, boatBox: fishGame.goalInfo.boatBox, block: fishGame.goalInfo.block, maxBot: fishGame.goalInfo.maxBot } : null; },
+    drawFishingGoalAboveBoat,
+    setBoatPosForTest: (x, y) => {
+      const g = fishGame;
+      g.boat.x = fgClamp(Number(x) || 0, 46, FISHING_WORLD_W - 46);
+      g.boat.y = fgClamp(Number(y) || 0, 46, FISHING_WORLD_H - 46);
+      g.boat.vx = 0; g.boat.vy = 0;
+      g.camX = fgClamp(g.boat.x - g.viewW / 2, 0, Math.max(0, FISHING_WORLD_W - g.viewW));
+      g.camY = fgClamp(g.boat.y - g.viewH / 2, 0, Math.max(0, FISHING_WORLD_H - g.viewH));
+      drawFishing(fgNow());
+      return { boat: { x: Math.round(g.boat.x), y: Math.round(g.boat.y) }, sx: Math.round(g.boat.x - g.camX), sy: Math.round(g.boat.y - g.camY), goalInfo: g.goalInfo };
+    },
+    getState: () => (window.__ws533 ? window.__ws533.getState() : null),
+  };
   function juiceState() {
     const g = fishGame;
     const boss = g.boss ? { x: Math.round(g.boss.x), y: Math.round(g.boss.y) } : null;
@@ -2277,7 +2342,7 @@
       // v535: 레이더 · 머리 위 타이머/목표 · 우하단 떡밥 버튼 · 채팅/전광판 박스
       hudBottom: g.hudBottom || 112,
       radar: g.radarInfo ? Object.assign({}, g.radarInfo) : null,
-      goalInfo: g.goalInfo ? { goal: Object.assign({}, g.goalInfo.goal), timer: Object.assign({}, g.goalInfo.timer) } : null,
+      goalInfo: g.goalInfo ? { goal: Object.assign({}, g.goalInfo.goal), timer: Object.assign({}, g.goalInfo.timer), placement: g.goalInfo.placement, boatBox: Object.assign({}, g.goalInfo.boatBox), block: Object.assign({}, g.goalInfo.block), maxBot: g.goalInfo.maxBot, minTop: g.goalInfo.minTop } : null,
       chatBox: fishingChatBox(),
       tickerBox: fishingTickerBox(),
       baitBtn: (() => {
