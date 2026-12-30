@@ -61,17 +61,25 @@
       if (heldEl) { heldEl.textContent = T(`보유 ${held}개`, `Held ${held}`); heldEl.classList.toggle("has", held > 0); }
       const buyBtn = document.getElementById("diceBuy" + count + "Btn");
       const buyPrice = document.getElementById("diceBuy" + count + "Price");
-      if (buyPrice) buyPrice.textContent = LANG === "en" ? conf.enBadgeCost : conf.badgeCost;
-      if (buyBtn) { const locked = meta.gold < conf.cost; buyBtn.classList.toggle("locked", locked); buyBtn.setAttribute("aria-disabled", locked ? "true" : "false"); }
       const buy10Btn = document.getElementById("diceBuy10" + count + "Btn"); // v463: ×10 구매
       const buy10Price = document.getElementById("diceBuy10" + count + "Price");
-      if (buy10Price) buy10Price.textContent = LANG === "en" ? DICE_X10_LABEL_EN[String(count)] : DICE_X10_LABEL_KO[String(count)];
-      if (buy10Btn) {
-        const c10 = conf.cost * DICE_BUY10_MULT;
-        const locked10 = meta.gold < c10;
-        buy10Btn.classList.toggle("locked", locked10);
-        buy10Btn.setAttribute("aria-disabled", locked10 ? "true" : "false");
-        buy10Btn.title = T(`${count}개 주사위 10개 구매 (${diceFmt(c10)} G)`, `Buy 10× ${count} Dice (${diceFmt(c10)} G)`);
+      if (count === 5) {
+        // v516: 🎲 5개 주사위는 이벤트로만 획득 가능 — 구매 버튼 비활성(이벤트 전용) · ×10 구매 버튼 숨김 · 보유 티켓 굴리기는 그대로
+        if (buyBtn) { buyBtn.disabled = true; buyBtn.classList.add("dice-event-only-btn"); buyBtn.classList.remove("locked"); buyBtn.setAttribute("aria-disabled", "true"); buyBtn.title = T("이벤트로만 획득 가능", "Event Only"); }
+        if (buyPrice) { buyPrice.textContent = ""; buyPrice.style.display = "none"; }
+        if (buy10Btn) { buy10Btn.disabled = true; buy10Btn.style.display = "none"; }
+        if (buy10Price) { buy10Price.textContent = ""; buy10Price.style.display = "none"; }
+      } else {
+        if (buyPrice) buyPrice.textContent = LANG === "en" ? conf.enBadgeCost : conf.badgeCost;
+        if (buyBtn) { const locked = meta.gold < conf.cost; buyBtn.classList.toggle("locked", locked); buyBtn.setAttribute("aria-disabled", locked ? "true" : "false"); }
+        if (buy10Price) buy10Price.textContent = LANG === "en" ? DICE_X10_LABEL_EN[String(count)] : DICE_X10_LABEL_KO[String(count)];
+        if (buy10Btn) {
+          const c10 = conf.cost * DICE_BUY10_MULT;
+          const locked10 = meta.gold < c10;
+          buy10Btn.classList.toggle("locked", locked10);
+          buy10Btn.setAttribute("aria-disabled", locked10 ? "true" : "false");
+          buy10Btn.title = T(`${count}개 주사위 10개 구매 (${diceFmt(c10)} G)`, `Buy 10× ${count} Dice (${diceFmt(c10)} G)`);
+        }
       }
       const goBtn = document.getElementById("diceGo" + count + "Btn");
       if (goBtn) { goBtn.disabled = held <= 0; goBtn.classList.toggle("ready", held > 0); }
@@ -156,7 +164,13 @@
     _setTxt("diceSelectBalLbl", T("보유 골드", "Gold"));
     [1, 2, 3, 4, 5].forEach(c => {
       _setTxt("diceShopName" + c, T(`${c}개 주사위`, `${c} Dice`));
-      _setTxt("diceBuy" + c + "Txt", T("구매", "Buy"));
+      if (c === 5) { // v516: 🎲 5개 주사위 구매 버튼 → '이벤트로만 획득 가능' (비활성 · 보유 티켓 굴리기는 그대로)
+        _setTxt("diceBuy" + c + "Txt", T("이벤트로만 획득 가능", "Event Only"));
+        const b5 = document.getElementById("diceBuy5Btn");
+        if (b5) b5.title = T("이벤트로만 획득 가능", "Event Only");
+      } else {
+        _setTxt("diceBuy" + c + "Txt", T("구매", "Buy"));
+      }
       _setTxt("diceBuy10" + c + "Txt", T("×10", "×10"));
       _setTxt("diceGo" + c + "Btn", T("굴리기", "Roll"));
     });
@@ -206,6 +220,7 @@
   }
 
   function onDiceBuy(count, qty) { // v463: qty(기본 1) — ×10 구매는 qty=10 (정가 × 10 · 할인 없음)
+    if (Number(count) === 5) { showToast(T("5개 주사위는 이벤트로만 획득 가능해요!", "5-dice ticket is Event Only!")); return; } // v516: 🎲 5개 주사위 구매 차단 (보유 5개 티켓 굴리기는 그대로)
     const conf = DICE_MODES[count];
     if (!conf) return false;
     const n = Math.max(1, Math.floor(Number(qty) || 1));
