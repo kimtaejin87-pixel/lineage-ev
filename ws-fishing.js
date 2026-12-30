@@ -1,4 +1,4 @@
-/*! ws-fishing.js — v538 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
+/*! ws-fishing.js — v539 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
  *  - 체력/피격/사망 없음 · 7스테이지 × 60초 = 420초
  *  - 물고기는 보트로부터 반대 방향으로 도망 (떡밥 뿌리기 지속 중엔 보트 쪽으로 유인)
  *  - 물고기 스프라이트: 윗부분 58%만 수면 위 클리핑 · 아래 42%는 옅은 반투명 블루 실루엣 + 흰 V자 물결 · 물방울 · 타원형 파문 링
@@ -613,7 +613,7 @@
     g.rings.push({ x, y: y + w * 0.05, r: 5, maxR: w * 0.78, life: 0.5, maxLife: 0.5, w: 2, color: "255,255,255" });
     return f;
   }
-  function spawnBoss() {
+  function spawnFishingBoss() { // v539 긴급 핫픽스: 전역 spawnBoss (ws-lobby.js: 일반·하드·랭크·집사 보스 스폰) 덮어쓰기 방지 — 낚시 전용 이름으로 분리
     const g = fishGame, b = g.boat;
     const ang = Math.random() * Math.PI * 2;
     let x = 0, y = 0, tries = 0;
@@ -653,7 +653,7 @@
     g.boss = null; g.bossSpawned = false; g.bossCaught = false; g.bossDefeated = false;
     const cap = fishingFishCapForStage(g.stageIdx);
     for (let i = 0; i < cap; i++) spawnFishAt(true);
-    if (g.stageIdx === FISHING_STAGE_COUNT - 1) spawnBoss(); // S7(360~420초) 시조의 물고기 등장
+    if (g.stageIdx === FISHING_STAGE_COUNT - 1) spawnFishingBoss(); // S7(360~420초) 시조의 물고기 등장
     g.flashT = 0; g.nextFlash = 4;
     updateCamera();
     updateHud();
@@ -2200,7 +2200,7 @@
     isFishingAllowed, isFishingBetaAdmin, isFishingButtonLive, refreshFishingAccessUI, isFishingLiveActive, fishingLiveInfo,
     openFishingEntry, openRodSelect, closeRodSelect,
     startFishingRun, closeFishingRun, returnToLobbyAfterFishing, fishCoupangRod, updateFishingLang, updateHud,
-    enterStage, spawnBoss, defeatBoss, settleStage, proceedNextStage, endFishing, pauseFishing, resumeFishing,
+    enterStage, spawnBoss: spawnFishingBoss, defeatBoss, settleStage, proceedNextStage, endFishing, pauseFishing, resumeFishing,
     castRate, successRate, boatSpeed, baitCooldown, baitDuration, fishSkillOptions, applySkillUpgrade,
     chooseSkillCard, enqueueSkillCards, openSkillQueue, closeSkillModal, giftBonusGold, grantGoldDrop,
     grantRandomFish, grantRandomDeco, grantDiceTicket, rollDrops, performCast, nearestFishInRange, bossTakeHit,
