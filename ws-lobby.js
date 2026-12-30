@@ -1438,6 +1438,7 @@
     if (runMode === "hard" && !isHardModeAllowed()) runMode = "normal";
     // v472: 🛡️ 꿀밍(성기사) — 잠긴 상태로 콘솔/이어하기 우회 선택 방지
     if (selectedCharId === "paladin" && !isPaladinSelectable()) selectedCharId = "lib";
+    if (selectedCharId === "nok") selectedCharId = "lib"; // v500: 출시 예정 캐릭터(녹) 우회 선택 방지
     // v336: apply run-mode ruleset (ranked: 1.5× speed lock · board = 랭크; normal: saved speed · board = 일반; kids: board = 자녀 모드)
     rankedRulesActive = isRankedRun();
     if (isRankedRun()) {
@@ -3351,7 +3352,7 @@
     const s = loadResumeRun();
     if (!s) { refreshResumeBar(); return; }
     try { ensureAudio(); } catch (e) {}
-    if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId) && (s.selectedCharId !== "paladin" || isPaladinSelectable())) selectedCharId = s.selectedCharId;
+    if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId && !c.comingSoon) && (s.selectedCharId !== "paladin" || isPaladinSelectable())) selectedCharId = s.selectedCharId;
     runMode = s.runMode === "ranked" ? "ranked" : (s.runMode === "kids" && isKidsModeAllowed()) ? "kids" : (s.runMode === "hard" && isHardModeAllowed()) ? "hard" : "normal";
     rankedRulesActive = isRankedRun();
     if (isRankedRun()) { gameSpeed = 1.5; speedLocked = true; }

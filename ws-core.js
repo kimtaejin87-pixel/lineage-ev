@@ -166,6 +166,7 @@
     kwon: { name: "Kwon", sig: "Stop" },
     ae:   { name: "Ae",   sig: "Absolute Barrier" },
     paladin: { name: "Kkulming", sig: "Sacred Ward" },
+    nok: { name: "Nok", sig: "Feather Barrage" },
   };
   const SIG_EN = { "미러 이미지": "Mirror Image", "스톱": "Stop", "앱솔루트 배리어": "Absolute Barrier", "신성한 결계": "Sacred Ward" };
   const BOOT_EN = {
@@ -493,16 +494,18 @@
     { id: "all",     name: "전체",   nameEn: "All" },
     { id: "wizard",  name: "마법사", nameEn: "Wizard" },
     { id: "paladin", name: "성기사", nameEn: "Paladin" },
+    { id: "ranger",  name: "원거리", nameEn: "Ranged" },
   ];
   const CHARS = [
-    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
+    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=500" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
-    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=499" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=499" },
+    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=500" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=500" },
+    { id: "nok", job: "ranger", name: "녹", idle: "nokIdle", cast: "nokCast", perk: "깃털난사", sigName: "깃털난사", sigIcon: "🪶", aura: false, comingSoon: true, trait: "원거리 · 다중공격", traitEn: "Ranged · Multi-hit", img: "./assets/ws/nok_idle.png?v=500" },
   ];
   const SKINS = {
     lib: [
-      { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=2" },
+      { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=500" },
       { id: "santa",   name: "산타 복장",   price: 10,  idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=1" },
       { id: "beggar",  name: "거지 마법사", price: 5,  idle: "wizBeggarIdle", cast: "wizBeggarCast", img: "./assets/ws/wiz_beggar_idle.png?v=1" },
       { id: "pajama",  name: "별빛 파자마", price: 10, idle: "wizPajamaIdle",cast: "wizPajamaCast",img: "./assets/ws/wiz_pajama_idle.png?v=1" },
@@ -524,12 +527,12 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=499" },
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=499" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=499" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=500" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=500" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=500" },
     ],
     ae: [
-      { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=499" },
+      { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=500" },
       { id: "santa",   name: "산타 복장",     price: 10,  idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=1" },
       { id: "beggar",  name: "꼬마 각설이",   price: 5,  idle: "aeBeggarIdle", cast: "aeBeggarCast", img: "./assets/ws/ae_beggar_idle.png?v=1" },
       { id: "pajama",  name: "곰돌이 파자마", price: 10, idle: "aePajamaIdle",cast: "aePajamaCast",img: "./assets/ws/ae_pajama_idle.png?v=1" },
@@ -538,6 +541,9 @@
       { id: "swim",    name: "오리튜브 바캉스", price: 15, idle: "aeSwimIdle",  cast: "aeSwimCast",   img: "./assets/ws/ae_swim_idle.png?v=1" },
       { id: "catbutler", name: "고양이 집사", price: 15, idle: "aeCatbutlerIdle", cast: "aeCatbutlerCast", img: "./assets/ws/ae_catbutler_idle.png?v=371" },
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "aeQuokkaIdle", cast: "aeQuokkaCast", img: "./assets/ws/ae_quokka_idle.png?v=468" },
+    ],
+    nok: [
+      { id: "default", name: "기본 스킨", nameEn: "Default", cost: 0, free: true, img: "./assets/ws/nok_idle.png?v=500", idle: "nokIdle", cast: "nokCast" },
     ],
   };
   let selectedCharId = "lib";
@@ -601,6 +607,9 @@
     return list[0];
   }
   function openSkinModal(cid) {
+    // v500: 출시 예정 캐릭터(녹) 스킨 버튼 — selectedCharId/모달 오염 없이 토스트만
+    const _soonC = CHARS.find(x => x.id === cid);
+    if (_soonC && _soonC.comingSoon) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "Coming soon!")); return; }
     // v494: 잠긴 꿀밍 스킨 버튼 — selectedCharId 오염 없이 해금 확인/출시 예정 안내
     if (cid === "paladin" && !isPaladinSelectable()) {
       if (isPaladinSoonLock()) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "This character is coming soon!")); }
@@ -866,6 +875,7 @@
   function _heroShowcaseChar() {
     // 잠긴 캐릭(비관리자 paladin 등)이 저장된 선택으로 남아 있으면 기본 캐릭으로 폴백
     if (selectedCharId === "paladin" && !isPaladinSelectable()) selectedCharId = "lib";
+    if (selectedCharId === "nok") selectedCharId = "lib"; // v500: 출시 예정 캐릭터(녹)는 절대 선택 상태가 될 수 없음
     return curChar();
   }
   function _heroDisplayChar() {
@@ -876,7 +886,7 @@
     return _heroShowcaseChar();
   }
   function _isHeroLockedChar(c) {
-    return !!(c && c.id === "paladin" && (isPaladinSoonLock() || !isPaladinSelectable()));
+    return !!(c && (c.comingSoon || (c.id === "paladin" && (isPaladinSoonLock() || !isPaladinSelectable()))));
   }
   function _heroStepChar(dir) {
     const base = _heroPreviewId ? _heroPreviewId : _heroShowcaseChar().id;
@@ -885,6 +895,13 @@
     const n = CHARS.length;
     const target = CHARS[((idx + (dir < 0 ? -1 : 1)) % n + n) % n];
     if (!target) return;
+    // v500: 출시 예정 캐릭터(녹)는 미리보기만 — selectedCharId 오염 0 (startGame 시 실제 선택 캐릭터로 시작)
+    if (target.comingSoon) {
+      _heroSetPreview(target.id);
+      renderCharGrid();
+      try { _heroPulseCast(1); } catch (e) {} // v496: 화살표 전환 직후 즉시 공격 모션 1회
+      return;
+    }
     // v498: 꿀밍 무료 오픈 — 잠금/미리보기 분기 없이 일반 캐릭터와 동일하게 즉시 선택
     _heroSetPreview(null);
     selectedCharId = target.id;
@@ -893,6 +910,8 @@
     try { _heroPulseCast(1); } catch (e) {} // v496: 화살표 전환 직후 즉시 공격 모션 1회
   }
   function _heroOpenLockInfo() {
+    const _hc = _heroDisplayChar();
+    if (_hc && _hc.comingSoon) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "Coming soon!")); return; }
     if (isPaladinSoonLock()) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "This character is coming soon!")); return; }
     openPalUnlockModal();
   }
@@ -1042,9 +1061,11 @@
     const lockedPal = _isHeroLockedChar(c);
     let lockBtn = "";
     if (lockedPal) {
-      const lockTxt = isPaladinSoonLock()
-        ? T("🔒 출시 예정", "🔒 Coming Soon")
-        : `🔒 ${PALADIN_PRICE.toLocaleString()}G ${T("해금", "Unlock")}`;
+      const lockTxt = c.comingSoon
+        ? `⏳ ${T("출시 예정", "Coming Soon")}`
+        : (isPaladinSoonLock()
+          ? T("🔒 출시 예정", "🔒 Coming Soon")
+          : `🔒 ${PALADIN_PRICE.toLocaleString()}G ${T("해금", "Unlock")}`);
       lockBtn = `<button type="button" class="hero-show-lock" id="heroLockBtn">${escHtml(lockTxt)}</button>`;
     }
     host.innerHTML = `
@@ -1121,7 +1142,9 @@
       const jobName = escHtml(_charJobDisp(c));
       const isSel = c.id === selectedCharId;
       let lock = "";
-      if (c.id === "paladin") {
+      if (c.comingSoon) {
+        lock = `<div class="cp-lock cp-lock-soon">⏳ ${T("출시 예정", "Coming Soon")}</div>`;
+      } else if (c.id === "paladin") {
         if (isPaladinSoonLock()) lock = `<div class="cp-lock cp-lock-soon">🔒 ${T("출시 예정", "Coming Soon")}</div>`;
         else if (!isPaladinSelectable()) lock = `<div class="cp-lock cp-lock-gold">🔒 ${PALADIN_PRICE.toLocaleString()}G ${T("해금", "Unlock")}</div>`;
       }
@@ -1147,7 +1170,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=499";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=500";
     if (eff) eff.innerHTML = escHtml(paladinUnlockDescDisp()).replace(/\n/g, "<br>"); // v495: 콘셉트 문구 2줄 안내
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1185,6 +1208,7 @@
   function onPickCharCard(cid) {
     const c = CHARS.find(x => x.id === cid);
     if (!c) return;
+    if (c.comingSoon) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "Coming soon!")); return; } // v500: 녹 — 모달/선택 오염 0
     if (cid === "paladin") {
       if (isPaladinSoonLock()) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "This character is coming soon!")); return; }
       if (!isPaladinSelectable()) { openPalUnlockModal(); return; } // v476: 해금 확인창(기본 효과·가격) 먼저 표시
@@ -1217,8 +1241,8 @@
   const imgs = {};
   const srcs = {
     floor: "./assets/ws/floor.jpg",
-    wizIdle: "./assets/ws/wiz_idle.png?v=2",
-    wizCast: "./assets/ws/wiz_cast.png?v=2",
+    wizIdle: "./assets/ws/wiz_idle.png?v=500",
+    wizCast: "./assets/ws/wiz_cast.png?v=500",
     wizSantaIdle: "./assets/ws/wiz_santa_idle.png?v=1",
     wizSantaCast: "./assets/ws/wiz_santa_cast.png?v=1",
     wizPajamaIdle: "./assets/ws/wiz_pajama_idle.png?v=1",
@@ -1253,8 +1277,8 @@
     kwonCatbutlerCast: "./assets/ws/kwon_catbutler_cast.png?v=371",
     kwonQuokkaIdle: "./assets/ws/kwon_quokka_idle.png?v=468",
     kwonQuokkaCast: "./assets/ws/kwon_quokka_cast.png?v=468",
-    aeIdle: "./assets/ws/ae_idle.png?v=499",
-    aeCast: "./assets/ws/ae_cast.png?v=499",
+    aeIdle: "./assets/ws/ae_idle.png?v=500",
+    aeCast: "./assets/ws/ae_cast.png?v=500",
     aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=1",
     aeSantaCast: "./assets/ws/ae_santa_cast.png?v=1",
     aePajamaIdle: "./assets/ws/ae_pajama_idle.png?v=1",
@@ -1291,21 +1315,24 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=499",
-    paladinCast: "./assets/ws/paladin_cast.png?v=499",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=500",
+    paladinCast: "./assets/ws/paladin_cast.png?v=500",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=499",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=499",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=499",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=499",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=499",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=499",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=499",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=499",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=499",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=499",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=499",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=499",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=500",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=500",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=500",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=500",
+    // === v500: 🪶 신캐 녹(원거리 · 출시 예정) 스프라이트 ===
+    nokIdle: "./assets/ws/nok_idle.png?v=500",
+    nokCast: "./assets/ws/nok_cast.png?v=500",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=500",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=500",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=500",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=500",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=500",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=500",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=500",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=500",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1320,7 +1347,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 499; // v499: ✨ 애 기본 도트(ae_idle/ae_cast) 224px 고해상도 리마스터 교체
+  const APP_VER = 500; // v500: 🎉 분주한도서관·꿀밍 기본 도트 224px 리마스터 교체 + 신캐 녹(출시 예정, 원거리·다중공격·깃털난사) 로비 미리보기 추가
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -1452,6 +1479,7 @@
       }
     }
     if (selectedCharId === "paladin" && !isPaladinSelectable()) selectedCharId = "lib";
+    if (selectedCharId === "nok") selectedCharId = "lib"; // v500: 출시 예정 캐릭터(녹) 폴백
     return { hardAllowed: isHardModeAllowed(), hardSoon: isHardModeSoonLock(), hardMaintenance: HARD_MODE_MAINTENANCE, paladinSelectable: isPaladinSelectable() };
   }
   // === v418: 🏎️ 제로백측정 — v420 정식 출시 (ZEROBACK_ADMIN_ONLY = false · 모든 플레이어 공개) · 관리자 한정 게이트 코드는 플래그로만 유지 ===
@@ -2679,6 +2707,8 @@
   function calcCollectionInfo() {
     let skins = 0;
     Object.keys(SKINS).forEach(cid => {
+      const _ch = CHARS.find(c => c.id === cid);
+      if (_ch && _ch.comingSoon) return; // v500: 출시 예정 캐릭터(녹) 스킨은 컬렉션 집계 제외
       (SKINS[cid] || []).forEach(sk => {
         if (isSkinOwned(cid, sk.id)) skins++;
       });
