@@ -1748,12 +1748,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=542", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=542", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=542", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=542", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=542", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=542", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=543", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=543", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=543", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=543", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=543", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=543", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2501,7 +2501,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=542",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=543",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3204,6 +3204,28 @@
   let _aqRaf = 0;
   let _aqLastT = 0;
   let _aqOpen = false;
+  // v543: 수족관 무대 크기 캐시 — 매 프레임 translate3d(px) 계산용 (0이면 tick에서 재조회 폴백)
+  let _aqStageW = 0;
+  let _aqStageH = 0;
+  function cacheAqStageSize() {
+    try {
+      const el = document.getElementById("aqStage") || document.getElementById("aqFish");
+      if (!el) return false;
+      const w = el.clientWidth || 0;
+      const h = el.clientHeight || 0;
+      if (w > 0) _aqStageW = w;
+      if (h > 0) _aqStageH = h;
+      return _aqStageW > 0 && _aqStageH > 0;
+    } catch (e) { return false; }
+  }
+  function aqFishTransform(f, by) {
+    if (!(_aqStageW > 0 && _aqStageH > 0)) cacheAqStageSize();
+    if (!(_aqStageW > 0 && _aqStageH > 0)) return "";
+    const yy = (by == null ? f.y : by);
+    const px = (f.x * 0.01) * _aqStageW;
+    const py = (yy * 0.01) * _aqStageH;
+    return `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%) scaleX(${f.dir})`;
+  }
   let _aqVisit = null; // null = 내 수족관 | { nick, key, lv, viewLv, fish, aqItems, likes, likedToday, likedDate }
   let _aqLikeBusy = false;
   function isAqVisitLikedToday(visit) {
@@ -3338,6 +3360,7 @@
       }
     }
     if (fishEl) {
+      cacheAqStageSize();
       shown.forEach((id, idx) => {
         const w = aqFishWidthPct(id);
         const im = document.createElement("img");
@@ -3360,10 +3383,13 @@
           minY: 8 + stag * 1.5,
           maxY: 34 + stag * 5.2,
         };
-        im.style.left = st.x.toFixed(2) + "%";
-        im.style.top = st.y.toFixed(2) + "%";
-        im.style.transform = `translate(-50%,-50%) scaleX(${st.dir})`;
+        // v543: left/top은 0 고정, 위치는 GPU translate3d로만 갱신
+        im.style.left = "0";
+        im.style.top = "0";
+        im.style.transform = `translate3d(0px, 0px, 0) translate(-50%, -50%) scaleX(${st.dir})`;
         fishEl.appendChild(im);
+        const initTf = aqFishTransform(st);
+        if (initTf) im.style.transform = initTf;
         _aqSwimmers.push(st);
       });
     }
@@ -3379,6 +3405,9 @@
   }
   function aqFishTick(now) {
     if (!_aqOpen) { _aqRaf = 0; return; }
+    if (!(_aqStageW > 0 && _aqStageH > 0)) cacheAqStageSize();
+    const W = _aqStageW > 0 ? _aqStageW : 0;
+    const H = _aqStageH > 0 ? _aqStageH : 0;
     const dt = Math.min(0.05, Math.max(0.001, (now - _aqLastT) / 1000 || 0.016));
     _aqLastT = now;
     for (const f of _aqSwimmers) {
@@ -3392,12 +3421,22 @@
       if (Math.random() < 0.004) f.yv = (Math.random() - 0.5) * 1.8;
       f.phase += dt * f.bobSpeed;
       const by = f.y + Math.sin(f.phase) * f.bobAmp;
-      f.el.style.left = f.x.toFixed(2) + "%";
-      f.el.style.top = by.toFixed(2) + "%";
-      f.el.style.transform = `translate(-50%,-50%) scaleX(${f.dir})`;
+      // v543: 레이아웃(left/top) 대신 GPU transform만 갱신 (60fps)
+      if (W > 0 && H > 0) {
+        const px = (f.x * 0.01) * W;
+        const py = (by * 0.01) * H;
+        f.el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%) scaleX(${f.dir})`;
+      }
     }
     _aqRaf = requestAnimationFrame(aqFishTick);
   }
+  // v543: 무대 크기 변경(회전·리사이즈) 시 캐시 갱신
+  try {
+    window.addEventListener("resize", () => { if (_aqOpen) cacheAqStageSize(); });
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener("resize", () => { if (_aqOpen) cacheAqStageSize(); });
+    }
+  } catch (e) {}
   function renderAqDex() {
     const visit = _aqVisit;
     const en = LANG === "en";
@@ -3464,6 +3503,7 @@
     closeAqDex();
     renderAquarium();
     document.getElementById("aquariumModal")?.classList.add("open");
+    cacheAqStageSize(); // v543: 모달 표시 후 무대 크기 캐시
     _aqOpen = true;
     _aqLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
     if (_aqRaf) cancelAnimationFrame(_aqRaf);
@@ -3623,6 +3663,7 @@
       closeAqDex();
       renderAquarium();
       document.getElementById("aquariumModal")?.classList.add("open");
+      cacheAqStageSize(); // v543: 모달 표시 후 무대 크기 캐시
       _aqOpen = true;
       _aqLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
       if (_aqRaf) cancelAnimationFrame(_aqRaf);

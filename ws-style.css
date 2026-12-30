@@ -3205,7 +3205,8 @@
   #aqDecos, #aqFish { position: absolute; inset: 0; pointer-events: none; }
   .aq-deco { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; line-height: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .aq-deco img { width: 100%; height: auto; display: block; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(2,14,26,0.5)); }
-  .aq-fish { position: absolute; height: auto; display: block; pointer-events: none; user-select: none; will-change: left, top; filter: drop-shadow(0 2px 3px rgba(2,14,26,0.45)); }
+  /* v543: GPU translate3d 유영 최적화 — left/top 레이아웃 갱신 제거, will-change: transform, drop-shadow 제거(36마리 합성 비용 절감) */
+  .aq-fish { position: absolute; left: 0; top: 0; height: auto; display: block; pointer-events: none; user-select: none; will-change: transform; transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; contain: layout paint style; }
   #aqEmptyHint {
     position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
     font-size: 11px; font-weight: 900; color: #e0f2fe; background: rgba(6,26,44,0.72);
