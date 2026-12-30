@@ -1537,7 +1537,7 @@
   .churu-card .c-title .churu-tag { font-size: 9px; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; background: rgba(255,255,255,0.08); font-weight: 900; line-height: 1.25; }
   .churu-card .c-desc { font-size: 10.5px; margin-top: 1px; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }
   .churu-card.easter { background: linear-gradient(180deg,#3a1717,#1a1014); box-shadow: 0 4px 0 rgba(0,0,0,0.45), 0 0 12px rgba(248,113,113,0.32); }
-  .churu-card .churu-note { font-size: 8px; color: #94a3b8; line-height: 1.22; margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+  .churu-card .churu-note { font-size: 8.5px; font-weight: 800; color: #fde047; line-height: 1.25; margin-bottom: 2px; word-break: keep-all; overflow-wrap: anywhere; }
   .churu-card .churu-url { font-size: 8.5px; color: #fca5a5; margin-top: 2px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .king-fab.kids-churu-stick {
     position: relative;
@@ -2276,7 +2276,7 @@
   #titleScreen .lobby-support-row #candySupportBtn { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 7px 8px; text-decoration: none; box-sizing: border-box; }
   #titleScreen .lobby-support-row #openSupportersBtn { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 7px 10px; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; box-sizing: border-box; }
   #titleScreen #titleCoupangBtn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 8px 10px; font-size: 11.5px; font-weight: 900; text-decoration: none; box-sizing: border-box; }
-  #titleScreen .coupang-note { font-size: 9px; color: #64748b; line-height: 1.3; }
+  #titleScreen .coupang-note { font-size: 10.5px; font-weight: 800; color: #fde047; line-height: 1.35; margin: 4px 0 3px; text-align: center; word-break: keep-all; text-shadow: 0 1px 2px rgba(0,0,0,0.7); }
   #titleScreen .lobby-credit { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 4px; border-radius: 11px; border: 1px solid rgba(251,191,36,0.22); background: rgba(11,18,36,0.6); box-sizing: border-box; }
   #titleScreen #titleCreditLeft { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
   #titleScreen #titleCreditText { font-size: 9.5px; font-weight: 800; color: #b8ad96; }
