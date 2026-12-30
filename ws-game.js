@@ -811,6 +811,92 @@
       }
     }
   }
+
+  // === v530: 🐠 수족관 컬렉션 옵션 '피해반사' — 피격 시 확률 발동 (일반 / 일반 8-14 / 집사 전용 · 랭크는 aqReflectChance()가 0)
+  //   확률·방식은 ws-core.js 상단 단일 상수(AQ_REFLECT_PER_FISH · AQ_REFLECT_PER_ITEM · AQ_REFLECT_MODE · AQ_REFLECT_BOSS_DMG)만 참조.
+  //   일반 몹: 즉사 (8-14 하드 몹은 HP 1 감소 후 0이면 처치 · 기존 블랙홀/홀리크로스 처치 규칙과 동일)
+  //   보스: 안전한 소량 고정 피해(AQ_REFLECT_BOSS_DMG) + '↩ 반사!' 텍스트
+  function aquariumReflectStrike(m) {
+    if (!m || m.isGoblin) return false;
+    if (typeof aqReflectChance !== "function") return false;
+    const chance = aqReflectChance();
+    if (!(chance > 0)) return false;
+    if (Math.random() >= chance) return false;
+    const mx = m.x, my = m.y;
+    pops.push({ ring: true, x: mx, y: my - 14, r: 6, maxR: 46, life: 0.32, maxLife: 0.32, color: "#38bdf8" });
+    pops.push({ ring: true, x: mx, y: my - 14, r: 3, maxR: 26, life: 0.24, maxLife: 0.24, color: "#e0f2fe" });
+    if (m.isBoss) {
+      const d = Math.max(1, Math.round(Number(AQ_REFLECT_BOSS_DMG) || 5));
+      m.hp -= d;
+      m.hitFlash = Math.max(m.hitFlash || 0, 0.15);
+      texts.push({ x: mx, y: my - 46, txt: `↩ 반사! -${d}`, color: "#7dd3fc", life: 0.85, maxLife: 0.85, size: 14 });
+      if (m.hp <= 0) {
+        const bi = mobs.indexOf(m);
+        if (bi >= 0) {
+          mobs.splice(bi, 1);
+          kills++;
+          texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+          if (m.isFinal) {
+            mode = "clearing";
+            clearingTimer = 2.0;
+            joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+            shake = 12;
+            sfx.clear();
+            texts.push({ x: player.x, y: player.y - 52, txt: "CLEAR!", color: "#fef08a", life: 2.0, maxLife: 2.0, size: 28 });
+          } else {
+            addExp(m.exp);
+            bossKills = Math.min(6, bossKills + 1);
+            lastBossTime = Math.round(elapsed * 10) / 10;
+            pendingBossRewards++;
+            if (bossDelayTimer <= 0) bossDelayTimer = 1.1;
+            sfx.lvup();
+            texts.push({ x: player.x, y: player.y - 60, txt: "BOSS CLEAR!", color: "#fde047", life: 1.2, maxLife: 1.2, size: 22 });
+            pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 88, life: 0.55, maxLife: 0.55, color: "#fde047" });
+          }
+        }
+      }
+      return true;
+    }
+    // 8-14 하드 일반 몹: 랜덤 HP 1 감소 → 0일 때만 처치
+    if (isHardModeActive() && m.hp > 1) {
+      m.hp -= 1;
+      m.hitFlash = Math.max(m.hitFlash || 0, 0.15);
+      texts.push({ x: mx, y: my - 42, txt: "↩ 반사!", color: "#7dd3fc", life: 0.85, maxLife: 0.85, size: 14 });
+      return true;
+    }
+    // 일반 몹 즉사 (일반 · 집사 모드 — 집사 모드 일반 고양이도 hp 1) · 킬·경험치·드랍은 기존 블랙홀 처치 규칙과 동일
+    const idx = mobs.indexOf(m);
+    if (idx < 0) return true;
+    mobs.splice(idx, 1);
+    kills++;
+    addExp(m.exp);
+    texts.push({ x: mx, y: my - 42, txt: "↩ 반사!", color: "#7dd3fc", life: 0.85, maxLife: 0.85, size: 15 });
+    const bgr = Math.random();
+    if (!isKidsModeActive() && bgr < 0.000111) {
+      const tr = bgr < 0.000001 ? 5 : (bgr < 0.000011 ? 4 : 3);
+      const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+      const tObj = TU_TIERS[tr] || TU_TIERS[3];
+      drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
+      texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
+    }
+    if (Math.random() < (isKidsModeActive() ? 0.10 : 0.05)) {
+      const gSt = Math.min(5, curStageIdx());
+      const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
+      const [glo, ghi] = gRanges[gSt];
+      const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
+      trimDrops(56);
+      drops.push({ type: "gold", amt: gamt, x: mx, y: my, bob: Math.random() * 6.28 });
+    }
+    if (!isKidsModeActive() && Math.random() < 0.04) {
+      const stIdx = Math.min(5, curStageIdx());
+      const fRanges = [[16, 33], [23, 39], [28, 49], [33, 61], [39, 67], [49, 77]];
+      const [flo, fhi] = fRanges[stIdx];
+      const famt = flo + Math.floor(Math.random() * (fhi - flo + 1));
+      trimDrops(56);
+      drops.push({ type: "frag", amt: famt, x: mx, y: my, bob: Math.random() * 6.28 });
+    }
+    return true;
+  }
   function update(dt) {
     elapsed += dt;
     // Boss spawn check (3, 6, 9, 12, 15 min) — v402: 자녀 모드는 아기 맹수 4종 + 시조의 고양이 스케줄 · v472: 하드는 지옥 보스 7종
@@ -1645,6 +1731,7 @@
     for (let i = 0; i < mobs.length; i++) {
       const m = mobs[i];
       if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+      if (m.aqReflectCd > 0) m.aqReflectCd -= dt; // v530: 🐠 피해반사(집사 모드 연속 접촉) 재판정 쿨다운
       if (m.churuBump > 0) m.churuBump = Math.max(0, m.churuBump - dt); // v405: 만족도 바 통통 점프 감쇠
       if (m.kbCd > 0) m.kbCd -= dt; // v474: 🛡️ 꿀밍 '성광의 반발' 재넉백 쿨 3초 카운트다운
       if (stopTimer > 0) continue;
@@ -1986,6 +2073,11 @@
             hp = Math.max(0, hp - _kDps * dt);
             if ((elapsed * 5) % 1 < 0.2) player.hurtFlash = Math.max(player.hurtFlash, 0.04); // v412: 은은한 5Hz 피격 펄스 (멈춤·넉백 없음)
             lastDamageSource = `접촉(${m.name || m.kind || "몹"})`;
+            // v530: 🐠 수족관 피해반사 — 집사 모드에서도 발동 (연속 접촉 피해라 몹별 1.2초 쿨다운으로 확률 판정)
+            if ((m.aqReflectCd || 0) <= 0) {
+              m.aqReflectCd = 1.2;
+              try { aquariumReflectStrike(m); } catch (e) {}
+            }
             if (hp <= 0) {
               if (handleFatalHit()) return;
             }
@@ -2018,6 +2110,8 @@
             if (kd < 80) knockbackStep(k, k.radius || 17, (kx / kd) * 48, (ky / kd) * 48);
           }
           applyPlayerKnockback(dx, dy, 22);
+          // v530: 🐠 수족관 컬렉션 옵션 — 피해반사 (일반 / 일반 8-14 전용 · 랭크 공정 모드 0% 차단)
+          try { aquariumReflectStrike(m); } catch (e) {}
           if (hp <= 0) {
             if (handleFatalHit()) return;
           }

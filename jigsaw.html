@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=529";
+  const MAIN_URL = "./wizard-survivor.html?v=530";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -696,7 +696,7 @@
       layoutBoard();
       syncStats();
     };
-    loaded.src = `./assets/ws/postcards/${curCard.file}?v=529`;
+    loaded.src = `./assets/ws/postcards/${curCard.file}?v=530`;
   }
 
   function syncStats() {
@@ -773,7 +773,7 @@
     }
     setTimeout(() => {
       clearTitle.textContent = stageNum === STAGES.length ? `🏆 전 ${STAGES.length}단계 올클리어!` : `🎉 ${stageNum}단계 클리어!`;
-      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=529`;
+      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=530`;
       clearReward.textContent = `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`;
       clearStats.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · ${fmtTime(elapsed)}`;
       const nb = document.getElementById("nextStageBtn");

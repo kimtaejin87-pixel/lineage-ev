@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=529" />
+<link rel="stylesheet" href="./ws-style.css?v=530" />
 </head>
 <body>
 <div class="app" id="app">
@@ -427,10 +427,10 @@
           <span class="myhome-room-name" id="myHomeCatRoomName">고양이방</span>
           <span class="myhome-room-live" id="myHomeCatRoomLive">LIVE</span>
         </button>
-        <button type="button" class="myhome-room-btn myhome-room-aqua" id="myHomeAquariumBtn" data-myhome-room="aquarium" aria-label="수족관 · 출시예정">
+        <button type="button" class="myhome-room-btn myhome-room-aqua myhome-live" id="myHomeAquariumBtn" data-myhome-room="aquarium" aria-label="수족관">
           <span class="myhome-room-ico" aria-hidden="true">🐠</span>
           <span class="myhome-room-name" id="myHomeAquariumName">수족관</span>
-          <span class="myhome-room-badge" id="myHomeAquariumBadge">출시예정</span>
+          <span class="myhome-room-live" id="myHomeAquariumLive">LIVE</span>
         </button>
         <button type="button" class="myhome-room-btn myhome-room-study" id="myHomeStudyBtn" data-myhome-room="study" aria-label="서재 · 출시예정">
           <span class="myhome-room-ico" aria-hidden="true">📚</span>
@@ -439,6 +439,60 @@
         </button>
       </div>
       <button id="myHomeCloseBtn" type="button" class="myhome-close-btn">🚪 <span id="myHomeCloseTxt">닫기</span></button>
+    </div>
+  </div>
+
+  <!-- v530: 🐠 수족관 Modal — 내 수족관 / 다른 집사 수족관 구경 공용 (고양이방 1:1 대응) -->
+  <div class="overlay" id="aquariumModal" style="z-index:97;background:rgba(3,10,20,0.92);padding:10px;">
+    <div class="ov-card aq-card" id="aquariumCard" role="dialog" aria-modal="true" aria-labelledby="aqTitleTxt">
+      <button id="closeAquariumBtn" type="button" aria-label="닫기" class="aq-x">✕</button>
+      <div id="aqTitle"><span id="aqTitleTxt">🐠 나의 수족관</span></div>
+      <div class="aq-badge-row">
+        <div id="aqRoomBadge">🌊 Lv.1 낡은 플라스틱 어항</div>
+        <button id="aqChangeRoomBtn" type="button">🌊 수조 변경</button>
+      </div>
+      <div id="aqGoldRow"><div id="aqGoldPill">💰 <span id="aqGoldLbl">보유 골드:</span> <b id="aqGoldTxt">0G</b></div></div>
+      <div id="aqBuff">🐠 피해반사 +0.0% (물고기 0/24 · 장식 0/10 · 랭크 제외)</div>
+      <div class="aq-stage" id="aqStage">
+        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=530" alt="나의 수족관" draggable="false" />
+        <div id="aqDecos"></div>
+        <div id="aqFish"></div>
+        <div id="aqEmptyHint">아직 헤엄치는 물고기가 없어요 · 낚시 모드 준비 중!</div>
+      </div>
+      <div id="aqVisitRow" style="display:none;gap:6px;width:100%;">
+        <button id="aqLikeBtn" type="button">❤️ 좋아요 (0)</button>
+      </div>
+      <div id="aqOwnRow" style="display:flex;gap:6px;width:100%;">
+        <button id="aqUpgradeBtn" type="button">⬆️ 업그레이드 (1,000,000G)</button>
+        <button id="aqShareBtn" type="button">📣 자랑하기</button>
+      </div>
+      <div id="aqBottomRow">
+        <button id="aqDexBtn" type="button">📖 도감</button>
+        <button id="aqExitBtn" type="button">🚪 나가기</button>
+      </div>
+      <div id="aqDexPanel" style="display:none;">
+        <div class="aq-dex-head">
+          <span id="aqDexTitle">📖 수족관 도감</span>
+          <span id="aqDexReflect">🐠 피해반사 +0.0%</span>
+        </div>
+        <div id="aqDexFishTitle" class="aq-dex-sub">🐟 물고기 (0/24)</div>
+        <div id="aqDexFishGrid" class="aq-dex-grid"></div>
+        <div id="aqDexItemTitle" class="aq-dex-sub">🏺 수족관 장식 (0/10)</div>
+        <div id="aqDexItemGrid" class="aq-dex-grid items"></div>
+      </div>
+      <div id="aqTip">물고기가 유유히 헤엄쳐요 · 도감에서 피해반사를 확인하세요</div>
+    </div>
+  </div>
+
+  <!-- v530: 🌊 수조 변경 · 업그레이드 피커 Modal (Lv.1~10 · 보유 레벨 자유 전환 · 다음 단계 클릭 업그레이드) -->
+  <div class="overlay" id="aqRoomPickerModal" style="z-index:99;background:rgba(3,10,20,0.92);padding:10px;">
+    <div class="ov-card" id="aqRoomPickerCard" role="dialog" aria-modal="true" aria-labelledby="aqRoomPickerTitle">
+      <button id="closeAqRoomPickerBtn" type="button" aria-label="닫기" class="aq-x">✕</button>
+      <div id="aqRoomPickerTitle">🌊 수족관 · 수조 변경 · 업그레이드</div>
+      <div id="aqRoomPickerSub">보유한 수조는 언제든 자유롭게 바꿀 수 있어요 · 외형 전용 (능력치 효과 없음)</div>
+      <div id="aqRoomPickerNowRow"><span id="aqRoomPickerNowLbl">현재 적용:</span> <b id="aqRoomPickerNow">Lv.1 낡은 플라스틱 어항</b> · 💰 <span id="aqRoomPickerGoldLbl">보유 골드:</span> <b id="aqRoomPickerGold">0G</b></div>
+      <div id="aqRoomPickerGrid" class="aq-room-pick-grid"></div>
+      <div id="aqRoomPickerTip">🔒 다음 단계 수조를 누르면 ⬆️ 업그레이드 · 보유한 수조를 누르면 바로 적용돼요</div>
     </div>
   </div>
 
@@ -696,7 +750,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=529" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=530" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1097,7 +1151,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=529" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=530" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1303,10 +1357,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=529"></script>
-<script src="./ws-lobby.js?v=529"></script>
-<script src="./ws-game.js?v=529"></script>
-<script src="./ws-social.js?v=529"></script>
-<script src="./ws-pvp.js?v=529"></script>
+<script src="./ws-core.js?v=530"></script>
+<script src="./ws-lobby.js?v=530"></script>
+<script src="./ws-game.js?v=530"></script>
+<script src="./ws-social.js?v=530"></script>
+<script src="./ws-pvp.js?v=530"></script>
 </body>
 </html>

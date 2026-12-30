@@ -1715,12 +1715,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2245,8 +2245,17 @@
     const regen = (typeof catRegenBonus === "function") ? catRegenBonus() : (cats * 0.005 + items * 0.01); // v430: 실제 고양이 컬렉션 효과(초당 체력 회복)
     return { cats, catTotal: 24, items, itemTotal: 10, roomLv, roomName, regen };
   }
+  // v530: 🐠 수족관 컬렉션 스펙 모델 — 피해반사 확률(상수 · 랭크 0%) · 표시는 소수점 1자리(0.0%~3.4%)
+  function preRunAqModel() {
+    const fish = (typeof uniqueFishCount === "function") ? uniqueFishCount() : 0;
+    const items = (typeof uniqueAqItemCount === "function") ? uniqueAqItemCount() : 0;
+    const lv = (typeof getAquariumLv === "function") ? getAquariumLv() : 1;
+    const roomName = (typeof aqRoomDispName === "function") ? aqRoomDispName(lv) : "";
+    const pct = (typeof aqReflectPct === "function") ? aqReflectPct() : (fish * 0.1 + items * 0.1).toFixed(1);
+    return { fish, fishTotal: 24, items, itemTotal: 10, lv, roomName, pct };
+  }
   function preRunSpecModel() {
-    return { equip: preRunEquipModel(), tree: preRunTreeModel(), bless: preRunBlessModel(), skin: preRunSkinModel(), cat: preRunCatModel() };
+    return { equip: preRunEquipModel(), tree: preRunTreeModel(), bless: preRunBlessModel(), skin: preRunSkinModel(), cat: preRunCatModel(), aq: preRunAqModel() };
   }
   function _prerunSec(iconTitle, right, bodyHtml, border) {
     return `<div class="prs-sec" style="padding:8px 10px;border-radius:9px;border:1px solid ${border};background:rgba(19,27,44,0.92);text-align:left;">` +
@@ -2307,7 +2316,18 @@
       `</div>`;
     const ctSec = _prerunSec(T("🐱 고양이 컬렉션", "🐱 Cat Collection"), `${ct.cats + ct.items}/${ct.catTotal + ct.itemTotal}`, ctBody, "rgba(250,204,21,0.45)");
 
-    return eqSec + trSec + blSec + skSec + ctSec;
+    // 6) 수족관 컬렉션 (v530: 피해반사 — 물고기·장식 1종당 +0.1% · 34종 풀컬렉 3.4% · 랭크 제외)
+    const aq = m.aq;
+    const aqPctTxt = `+${aq.pct}%`;
+    const aqBody = `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">` +
+      `<span class="prs-chip" style="border-color:rgba(125,211,252,0.7);color:#bae6fd;">${T("물고기", "Fish")} ${aq.fish}/${aq.fishTotal}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(125,211,252,0.7);color:#bae6fd;">${T("장식", "Deco")} ${aq.items}/${aq.itemTotal}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(148,163,184,0.55);color:#e2e8f0;">${T("수조", "Tank")} Lv.${aq.lv}</span>` +
+      `<span class="prs-chip" style="border-color:rgba(56,189,248,0.65);color:#7dd3fc;">${T("피해반사", "Damage Reflect")} ${aqPctTxt}</span>` +
+      `</div>`;
+    const aqSec = _prerunSec(T("🐠 수족관 컬렉션", "🐠 Aquarium Collection"), `${aq.fish + aq.items}/${aq.fishTotal + aq.itemTotal}`, aqBody, "rgba(56,189,248,0.45)");
+
+    return eqSec + trSec + blSec + skSec + ctSec + aqSec;
   }
   let preRunSpecMode = "normal"; // v429: 시작 전 스펙 안내 모드 — "normal" | "ranked" | "kids"
   // v429: 랭크(공정 모드) 안내 — 메타 보너스(장비·스킬트리·가호·컬렉션)는 일절 표시하지 않고 '미적용'만 간결하게 보여 준다
@@ -2319,6 +2339,7 @@
       [T("🔮 가호 6종", "🔮 Blessings"), T("미적용", "Not applied")],
       [T("👗 스킨 컬렉션", "👗 Skin Collection"), T("미적용", "Not applied")],
       [T("🐱 고양이 컬렉션", "🐱 Cat Collection"), T("미적용", "Not applied")],
+      [T("🐠 수족관 컬렉션", "🐠 Aquarium Collection"), T("미적용", "Not applied")], // v530: 피해반사도 랭크 미적용
     ];
     const body = rows.map(([name, val]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;line-height:1.45;"><span style="color:#e2e8f0;font-weight:900;">${name}</span><span style="color:${dim};font-weight:900;">${val}</span></div>`).join("") +
       `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;line-height:1.45;padding-top:3px;border-top:1px solid rgba(251,191,36,0.28);"><span style="color:#fde68a;font-weight:900;">${T("⏩ 게임 속도", "⏩ Game Speed")}</span><span style="color:#fde68a;font-weight:900;">${T("1.5배속 고정", "Locked at 1.5×")}</span></div>` +
@@ -2447,7 +2468,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=529",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=530",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3084,6 +3105,710 @@
     if (_catRoomRaf) { cancelAnimationFrame(_catRoomRaf); _catRoomRaf = 0; }
   }
 
+  // =====================================================================
+  // v530: 🐠 수족관 (고양이방 1:1 대응 — 배경 10종 · 물고기 24종(등급 없음) · 장식 10종
+  //       · Lv.1~10 업그레이드/수조 변경 · 도감 · 구경/좋아요/자랑 · 피해반사(상수))
+  // =====================================================================
+  // 수조 장식 10종 고정 배치: 하단 모래 바닥(bottom 2~20%) · 겹침 0 · 중앙 유영 공간 최대 확보
+  //   left = 중심 x(%), bottom = 바닥 기준 거리(%), w = 스테이지 폭 대비 너비(%)
+  const AQ_DECO_SPOTS = {
+    1:  { left: 5.5,  bottom: 12,   w: 4.2 },   // 기포기 (세로로 긴 기포 기둥)
+    2:  { left: 15.5, bottom: 3,    w: 10.0 },  // 산호 바위
+    3:  { left: 29.5, bottom: 3,    w: 12.5 },  // 미니 침몰선
+    4:  { left: 43.0, bottom: 3,    w: 8.5 },   // 보물상자
+    5:  { left: 54.5, bottom: 3,    w: 8.5 },   // 수초 숲
+    6:  { left: 63.5, bottom: 2,    w: 6.0 },   // 조개껍데기
+    7:  { left: 72.0, bottom: 3,    w: 6.2 },   // 모아이 석상
+    8:  { left: 82.5, bottom: 20,   w: 10.5 },  // LED 조명 바 (수조 위쪽 조명)
+    9:  { left: 92.5, bottom: 2,    w: 7.2 },   // 진주 조개
+    10: { left: 45.0, bottom: 19.5, w: 10.0 },  // 유리 다리 (뒤쪽 다리)
+  };
+  // 대물 4종(고래상어·만타가오리·해룡·황금 비단잉어)은 일반보다 1.4배 크게 · 갈치(7)는 길어서 1.3배
+  function aqFishWidthPct(id) {
+    if (id >= 21 && id <= 24) return 15.5;
+    if (id === 7) return 14.5;
+    return 11.0;
+  }
+  // 수조 방 Lv.1~10 — 가격·레벨 구조는 SHELTER_ROOMS 와 1:1 동일 (0 / 100만 / 200만 / 500만 / 1,200만 / 1,500만 / 2,000만 / 2,500만 / 3,000만 / 3,500만 · 총 145,000,000G)
+  const AQUARIUM_ROOMS = [
+    { lv: 1,  name: "낡은 플라스틱 어항",   nameEn: "Shabby Plastic Tank",           cost: 0 },
+    { lv: 2,  name: "소박한 유리 어항",     nameEn: "Humble Glass Tank",             cost: 1000000 },
+    { lv: 3,  name: "아늑한 원목 수초항",   nameEn: "Cozy Wooden Plant Tank",        cost: 2000000 },
+    { lv: 4,  name: "통창 리프 수족관",     nameEn: "Sunlit Reef Aquarium",          cost: 5000000 },
+    { lv: 5,  name: "초호화 아쿠아팰리스",  nameEn: "Luxury Aqua Palace",            cost: 12000000 },
+    { lv: 6,  name: "천공 구름바다",        nameEn: "Sky Cloud Ocean",               cost: 15000000 },
+    { lv: 7,  name: "심해 발광 수조",       nameEn: "Deep-Sea Glow Tank",            cost: 20000000 },
+    { lv: 8,  name: "수정 대성당 리프",     nameEn: "Crystal Cathedral Reef",        cost: 25000000 },
+    { lv: 9,  name: "은하수 성운 오션",     nameEn: "Galaxy Nebula Ocean",           cost: 30000000 },
+    { lv: 10, name: "별자리 황금 대수족관", nameEn: "Celestial Golden Grand Aquarium", cost: 35000000 },
+  ];
+  const AQUARIUM_ROOM_MAX_LV = 10;
+  function normAquariumLv(v) {
+    const n = Math.floor(Number(v) || 1);
+    return Math.max(1, Math.min(AQUARIUM_ROOM_MAX_LV, n));
+  }
+  function normAquariumRoomView(view, unlockedLv) {
+    const max = normAquariumLv(unlockedLv);
+    const n = Math.floor(Number(view) || 0);
+    return Math.max(1, Math.min(max, n || max));
+  }
+  function getAquariumLv() { return normAquariumLv(meta && meta.aquariumLv); }
+  function getAquariumRoomView() { return normAquariumRoomView(meta && meta.aquariumRoomView, getAquariumLv()); }
+  function aqRoomInfo(lv) { return AQUARIUM_ROOMS[normAquariumLv(lv) - 1] || AQUARIUM_ROOMS[0]; }
+  function aqRoomName(lv) { return aqRoomInfo(lv).name; }
+  function aqRoomNameEn(lv) { return aqRoomInfo(lv).nameEn || aqRoomInfo(lv).name; }
+  function aqRoomDispName(lv) { return LANG === "en" ? aqRoomNameEn(lv) : aqRoomName(lv); }
+  function aqRoomUrl(lv) { return `./assets/ws/aquarium/aq_lv${normAquariumLv(lv)}.jpg?v=${AQ_ASSET_V}`; }
+  function aqUpgradeInfo(lv) {
+    lv = normAquariumLv(lv);
+    if (lv >= AQUARIUM_ROOM_MAX_LV) return { maxed: true, cost: 0, nextLv: lv, nextName: aqRoomDispName(lv) };
+    const nx = AQUARIUM_ROOMS[lv]; // index lv = 다음 레벨(lv+1) 항목
+    return { maxed: false, cost: nx.cost, nextLv: nx.lv, nextName: LANG === "en" ? nx.nameEn : nx.name };
+  }
+  let _aqSwimmers = [];
+  let _aqRaf = 0;
+  let _aqLastT = 0;
+  let _aqOpen = false;
+  let _aqVisit = null; // null = 내 수족관 | { nick, key, lv, viewLv, fish, aqItems, likes, likedToday, likedDate }
+  let _aqLikeBusy = false;
+  function isAqVisitLikedToday(visit) {
+    if (!visit || !visit.likedToday) return false;
+    return !visit.likedDate || visit.likedDate === kstDateKey();
+  }
+  function updateAquariumGoldUI() {
+    const g = Math.floor(Math.max(0, Number(meta && meta.gold) || 0)).toLocaleString();
+    const a = document.getElementById("aqGoldTxt"); if (a) a.textContent = `${g}G`;
+    const b = document.getElementById("aqRoomPickerGold"); if (b) b.textContent = `${g}G`;
+  }
+  function syncAqDexBtn() {
+    const en = (typeof LANG !== "undefined" && LANG === "en");
+    const p = document.getElementById("aqDexPanel");
+    const b = document.getElementById("aqDexBtn");
+    if (b) b.textContent = (p && p.style.display !== "none") ? (en ? "📖 Close Dex" : "📖 도감 닫기") : (en ? "📖 Dex" : "📖 도감");
+  }
+  function renderAquarium() {
+    const visit = _aqVisit;
+    const en = LANG === "en";
+    const unlockedLv = visit ? normAquariumLv(visit.lv) : getAquariumLv();
+    const lv = visit ? normAquariumRoomView(visit.viewLv, visit.lv) : getAquariumRoomView();
+    const countFish = (id) => visit ? Math.max(0, Math.floor(Number(visit.fish && visit.fish[id]) || 0)) : fishCountOf(id);
+    const countItem = (id) => visit ? Math.max(0, Math.floor(Number(visit.aqItems && visit.aqItems[id]) || 0)) : aqItemCountOf(id);
+    let uf = 0, ui = 0;
+    for (let i = 1; i <= AQ_FISH_MAX; i++) if (countFish(i) > 0) uf++;
+    for (let i = 1; i <= AQ_ITEM_MAX; i++) if (countItem(i) > 0) ui++;
+    // 배경 수조 (Lv.1~10 · 적용 중인 수조 기준)
+    const roomImg = document.getElementById("aqRoomImg");
+    if (roomImg) {
+      const src = aqRoomUrl(lv);
+      if (roomImg.getAttribute("src") !== src) roomImg.setAttribute("src", src);
+      roomImg.alt = en ? (visit ? `${visit.nick}'s aquarium` : "My aquarium") : (visit ? `${visit.nick}님의 수족관` : "나의 수족관");
+    }
+    const ttlEl = document.getElementById("aqTitleTxt");
+    if (ttlEl) ttlEl.textContent = visit
+      ? (en ? `🐠 ${visit.nick}'s Aquarium` : `🐠 ${visit.nick}님의 수족관`)
+      : (en ? "🐠 My Aquarium" : "🐠 나의 수족관");
+    const goldRow = document.getElementById("aqGoldRow");
+    if (goldRow) goldRow.style.display = visit ? "none" : "flex";
+    updateAquariumGoldUI();
+    const goldLbl = document.getElementById("aqGoldLbl");
+    if (goldLbl) goldLbl.textContent = en ? "Gold:" : "보유 골드:";
+    const badgeEl = document.getElementById("aqRoomBadge");
+    if (badgeEl) {
+      const bestTag = (!visit && lv < unlockedLv)
+        ? ` <span class="aq-badge-best">${en ? `(max Lv.${unlockedLv})` : `(최고 Lv.${unlockedLv})`}</span>`
+        : "";
+      badgeEl.innerHTML = `🌊 Lv.${lv} ${escHtml(aqRoomDispName(lv))}${bestTag}`;
+    }
+    const chgBtn = document.getElementById("aqChangeRoomBtn");
+    if (chgBtn) chgBtn.style.display = visit ? "none" : "";
+    const buffEl = document.getElementById("aqBuff");
+    if (buffEl) {
+      buffEl.textContent = visit
+        ? (en ? `🐟 Fish ${uf}/24 · 🏺 Deco ${ui}/10 · Visiting` : `🐟 물고기 ${uf}/24 · 🏺 장식 ${ui}/10 · 구경 모드`)
+        : (en ? `🐠 Damage Reflect +${aqReflectPct()}% (Fish ${uf}/24 · Deco ${ui}/10 · Ranked excluded)`
+              : `🐠 피해반사 +${aqReflectPct()}% (물고기 ${uf}/24 · 장식 ${ui}/10 · 랭크 제외)`);
+    }
+    // 모드별 버튼 표시/라벨 (방문 모드에서는 업그레이드·수조 변경·자랑하기 숨김)
+    const ownRow = document.getElementById("aqOwnRow");
+    const visitRow = document.getElementById("aqVisitRow");
+    const upBtn = document.getElementById("aqUpgradeBtn");
+    const shareBtn = document.getElementById("aqShareBtn");
+    const likeBtn = document.getElementById("aqLikeBtn");
+    if (ownRow) ownRow.style.display = visit ? "none" : "flex";
+    if (visitRow) visitRow.style.display = visit ? "flex" : "none";
+    if (shareBtn) shareBtn.style.display = visit ? "none" : "";
+    if (upBtn) {
+      const info = aqUpgradeInfo(unlockedLv);
+      if (info.maxed) {
+        upBtn.textContent = `👑 ${en ? `Max Lv.${AQUARIUM_ROOM_MAX_LV}` : `최고 단계 (Lv.${AQUARIUM_ROOM_MAX_LV})`}`;
+        upBtn.disabled = true;
+        upBtn.style.opacity = "0.88";
+        upBtn.style.cursor = "default";
+        upBtn.style.borderColor = "rgba(253,224,71,0.9)";
+        upBtn.style.background = "linear-gradient(180deg,#854d0e,#422006)";
+        upBtn.style.color = "#fef3c7";
+      } else {
+        upBtn.textContent = `⬆️ ${en ? `Upgrade (${info.cost.toLocaleString()}G)` : `업그레이드 (${info.cost.toLocaleString()}G)`}`;
+        upBtn.disabled = false;
+        upBtn.style.opacity = "1";
+        upBtn.style.cursor = "pointer";
+        upBtn.style.borderColor = "rgba(125,211,252,0.8)";
+        upBtn.style.background = "linear-gradient(180deg,#0369a1,#075985)";
+        upBtn.style.color = "#f0f9ff";
+      }
+    }
+    if (likeBtn && visit) {
+      const likedNow = isAqVisitLikedToday(visit);
+      likeBtn.textContent = likedNow
+        ? (en ? `❤️ Liked today (${visit.likes})` : `❤️ 오늘 좋아요 완료 (${visit.likes})`)
+        : (en ? `❤️ Like (${visit.likes})` : `❤️ 좋아요 (${visit.likes})`);
+      likeBtn.disabled = false;
+      likeBtn.style.opacity = likedNow ? "0.82" : "1";
+      likeBtn.style.cursor = likedNow ? "default" : "pointer";
+    }
+    // 도감 패널 동기화 (열려 있으면 새 데이터로 재렌더)
+    const dp = document.getElementById("aqDexPanel");
+    if (dp && dp.style.display !== "none") renderAqDex();
+    syncAqDexBtn();
+    // 장식 10종 고정 배치 (하단 모래 바닥)
+    const decoEl = document.getElementById("aqDecos");
+    if (decoEl) {
+      decoEl.innerHTML = AQ_ITEM_LIST.filter(it => countItem(it.id) > 0).map(it => {
+        const sp = AQ_DECO_SPOTS[it.id] || { left: 50, bottom: 4, w: 8 };
+        const nm = fishAqName(it);
+        return `<button type="button" class="aq-deco" data-aq-deco="${it.id}" title="${escHtml(nm)}" aria-label="${escHtml(nm)}" style="left:${(sp.left - sp.w / 2).toFixed(2)}%;bottom:${sp.bottom}%;width:${sp.w}%;"><img src="${aqItemSpriteUrl(it.id)}" alt="${escHtml(nm)}" draggable="false" /></button>`;
+      }).join("");
+      decoEl.querySelectorAll("[data-aq-deco]").forEach(b => {
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const id = Number(b.getAttribute("data-aq-deco"));
+          const def = AQ_ITEM_BY_ID[id];
+          if (!def) return;
+          const n = countItem(id);
+          showToast(`🏺 ${fishAqName(def)} ×${n}`);
+        });
+      });
+    }
+    // 물고기 24종 — 보유 어종이 수조 안을 좌우로 유영 (종당 최대 3마리 · 전체 36마리 상한)
+    const fishEl = document.getElementById("aqFish");
+    if (fishEl) fishEl.innerHTML = "";
+    _aqSwimmers = [];
+    const shown = [];
+    for (let id = 1; id <= AQ_FISH_MAX; id++) if (countFish(id) > 0) shown.push(id);
+    for (let round = 2; round <= 3; round++) {
+      for (let id = 1; id <= AQ_FISH_MAX; id++) {
+        if (countFish(id) >= round && shown.length < 36) shown.push(id);
+      }
+    }
+    if (fishEl) {
+      shown.forEach((id, idx) => {
+        const w = aqFishWidthPct(id);
+        const im = document.createElement("img");
+        im.className = "aq-fish";
+        im.src = fishSpriteUrl(id);
+        im.alt = fishAqName(FISH_BY_ID[id]) || "물고기";
+        im.draggable = false;
+        im.style.width = w.toFixed(1) + "%";
+        const stag = idx % 5;
+        const st = {
+          el: im, id,
+          x: shown.length === 1 ? 50 : 8 + ((idx * 37) % 84),
+          y: 12 + ((idx * 23) % 42), // 12% ~ 53% (장식 위 수영 영역)
+          dir: (idx % 2 === 0) ? 1 : -1,
+          speed: (id >= 21 && id <= 24 ? 3.4 : 4.6) + ((idx * 7) % 5) * 0.55,
+          phase: idx * 1.37,
+          bobAmp: 1.1 + (idx % 4) * 0.35,
+          bobSpeed: 1.4 + (idx % 3) * 0.35,
+          yv: (((idx % 3) - 1) || 1) * 0.65,
+          minY: 8 + stag * 1.5,
+          maxY: 34 + stag * 5.2,
+        };
+        im.style.left = st.x.toFixed(2) + "%";
+        im.style.top = st.y.toFixed(2) + "%";
+        im.style.transform = `translate(-50%,-50%) scaleX(${st.dir})`;
+        fishEl.appendChild(im);
+        _aqSwimmers.push(st);
+      });
+    }
+    const hintEl = document.getElementById("aqEmptyHint");
+    if (hintEl) {
+      hintEl.style.display = uf === 0 ? "block" : "none";
+      hintEl.textContent = en ? "No fish swimming yet · Fishing mode coming soon!" : "아직 헤엄치는 물고기가 없어요 · 낚시 모드 준비 중!";
+    }
+    const tipEl = document.getElementById("aqTip");
+    if (tipEl) tipEl.textContent = visit
+      ? (en ? "Visiting mode · Send a ❤️ like once a day" : "구경 모드 · 하루 한 번 ❤️ 좋아요를 전해 보세요")
+      : (en ? "Fish swim gently · Check Damage Reflect in the Dex" : "물고기가 유유히 헤엄쳐요 · 도감에서 피해반사를 확인하세요");
+  }
+  function aqFishTick(now) {
+    if (!_aqOpen) { _aqRaf = 0; return; }
+    const dt = Math.min(0.05, Math.max(0.001, (now - _aqLastT) / 1000 || 0.016));
+    _aqLastT = now;
+    for (const f of _aqSwimmers) {
+      f.x += f.dir * f.speed * dt;
+      if (f.x < 4) { f.x = 4; f.dir = 1; }
+      else if (f.x > 96) { f.x = 96; f.dir = -1; }
+      // 부드러운 상하 유영: 개체별 고도 밴드 안에서 천천히 표류 + 사인 bob
+      f.y += f.yv * dt;
+      if (f.y < f.minY) { f.y = f.minY; f.yv = Math.abs(f.yv || 0.6); }
+      else if (f.y > f.maxY) { f.y = f.maxY; f.yv = -Math.abs(f.yv || 0.6); }
+      if (Math.random() < 0.004) f.yv = (Math.random() - 0.5) * 1.8;
+      f.phase += dt * f.bobSpeed;
+      const by = f.y + Math.sin(f.phase) * f.bobAmp;
+      f.el.style.left = f.x.toFixed(2) + "%";
+      f.el.style.top = by.toFixed(2) + "%";
+      f.el.style.transform = `translate(-50%,-50%) scaleX(${f.dir})`;
+    }
+    _aqRaf = requestAnimationFrame(aqFishTick);
+  }
+  function renderAqDex() {
+    const visit = _aqVisit;
+    const en = LANG === "en";
+    const countFish = (id) => visit ? Math.max(0, Math.floor(Number(visit.fish && visit.fish[id]) || 0)) : fishCountOf(id);
+    const countItem = (id) => visit ? Math.max(0, Math.floor(Number(visit.aqItems && visit.aqItems[id]) || 0)) : aqItemCountOf(id);
+    let uf = 0, ui = 0;
+    for (let i = 1; i <= AQ_FISH_MAX; i++) if (countFish(i) > 0) uf++;
+    for (let i = 1; i <= AQ_ITEM_MAX; i++) if (countItem(i) > 0) ui++;
+    const ttl = document.getElementById("aqDexTitle");
+    if (ttl) ttl.textContent = en ? "📖 Aquarium Dex" : "📖 수족관 도감";
+    const refl = document.getElementById("aqDexReflect");
+    if (refl) refl.textContent = visit
+      ? `🐟 ${uf}/24 · 🏺 ${ui}/10`
+      : (en ? `🐠 Damage Reflect +${aqReflectPct()}%` : `🐠 피해반사 +${aqReflectPct()}%`);
+    const ft = document.getElementById("aqDexFishTitle");
+    if (ft) ft.textContent = en ? `🐟 Fish (${uf}/24)` : `🐟 물고기 (${uf}/24)`;
+    const it = document.getElementById("aqDexItemTitle");
+    if (it) it.textContent = en ? `🏺 Aquarium Deco (${ui}/10)` : `🏺 수족관 장식 (${ui}/10)`;
+    const fg = document.getElementById("aqDexFishGrid");
+    if (fg) {
+      fg.innerHTML = FISH_LIST.map(f => {
+        const n = countFish(f.id);
+        const owned = n > 0;
+        const shownName = owned ? fishAqName(f) : "???";
+        return `<div class="aq-dex-card ${owned ? "owned" : "locked"}" data-aqdex-fish="${f.id}" title="${escHtml(shownName)}${owned ? ` ×${n}` : (en ? " (not yet)" : " (미보유)")}">
+          ${owned ? `<span class="aq-dex-cnt">×${n}</span>` : ""}
+          <span class="aq-dex-pic"><img class="sprite" src="${fishSpriteUrl(f.id)}" alt="" draggable="false" loading="lazy" />${owned ? "" : `<span class="aq-dex-q">?</span>`}</span>
+          <span class="aq-dex-name">${escHtml(shownName)}</span>
+        </div>`;
+      }).join("");
+    }
+    const ig = document.getElementById("aqDexItemGrid");
+    if (ig) {
+      ig.innerHTML = AQ_ITEM_LIST.map(x => {
+        const n = countItem(x.id);
+        const owned = n > 0;
+        const shownName = owned ? fishAqName(x) : "???";
+        return `<div class="aq-dex-card ${owned ? "owned" : "locked"}" data-aqdex-item="${x.id}" title="${escHtml(shownName)}${owned ? ` ×${n}` : (en ? " (not yet)" : " (미보유)")}">
+          ${owned ? `<span class="aq-dex-cnt">×${n}</span>` : ""}
+          <span class="aq-dex-pic"><img class="sprite" src="${aqItemSpriteUrl(x.id)}" alt="" draggable="false" loading="lazy" />${owned ? "" : `<span class="aq-dex-q">?</span>`}</span>
+          <span class="aq-dex-name">${escHtml(shownName)}</span>
+        </div>`;
+      }).join("");
+    }
+  }
+  function openAqDex() {
+    const p = document.getElementById("aqDexPanel");
+    if (p) p.style.display = "block";
+    renderAqDex();
+    syncAqDexBtn();
+  }
+  function closeAqDex() {
+    const p = document.getElementById("aqDexPanel");
+    if (p) p.style.display = "none";
+    syncAqDexBtn();
+  }
+  function toggleAqDex() {
+    const p = document.getElementById("aqDexPanel");
+    if (p && p.style.display !== "none") closeAqDex(); else openAqDex();
+  }
+  function openAquarium() {
+    _aqVisit = null;
+    closeAqRoomPicker();
+    closeAqDex();
+    renderAquarium();
+    document.getElementById("aquariumModal")?.classList.add("open");
+    _aqOpen = true;
+    _aqLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    if (_aqRaf) cancelAnimationFrame(_aqRaf);
+    _aqRaf = requestAnimationFrame(aqFishTick);
+  }
+  function closeAquarium() {
+    closeAqRoomPicker();
+    closeAqDex();
+    document.getElementById("aquariumModal")?.classList.remove("open");
+    _aqOpen = false;
+    _aqVisit = null;
+    _aqSwimmers = [];
+    if (_aqRaf) { cancelAnimationFrame(_aqRaf); _aqRaf = 0; }
+  }
+  // --- v530: 수족관 공개 스냅샷 (/aquariums/{key}.json) · 좋아요 (/aquarium_likes/{key}) · 구경 ---
+  const FB_AQUARIUMS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/aquariums";
+  const FB_AQUARIUM_LIKES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/aquarium_likes";
+  const AQ_SNAP_MIN_MS = 2000;
+  let _lastAqSnapSig = "";
+  let _lastAqSnapAt = 0;
+  let _aqSnapTimer = 0;
+  let _aqSnapSeq = 0;
+  function pushAquariumSnapshot(force) {
+    try {
+      const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+      // 게스트/익명 닉네임은 방문 불가라 스냅샷 생략. 랭킹 제외 닉네임(관리자·요로시쿠)은 랭킹과 별개로 수족관 방문은 가능하도록 그대로 저장한다.
+      if ((typeof isGuestOrAnonNick === "function") ? isGuestOrAnonNick(nick) : (!nick || nick === "익명" || nick.toLowerCase() === "guest")) return false;
+      if (typeof meta !== "object" || !meta) return false;
+      const key = safeNickKey(nick);
+      const lv = Math.max(1, Math.min(10, Math.floor(Number(meta.aquariumLv) || 1)));
+      const viewLv = Math.max(1, Math.min(lv, Math.floor(Number(meta.aquariumRoomView) || lv)));
+      // 스냅샷 형식: { nick, lv, viewLv, fish, aqItems, updatedAt }
+      const payload = {
+        nick,
+        lv,
+        viewLv,
+        fish: normCatCountMap(meta.fish, AQ_FISH_MAX),
+        aqItems: normCatCountMap(meta.aqItems, AQ_ITEM_MAX),
+        updatedAt: Date.now(),
+      };
+      const sig = `${key}|${payload.lv}|${payload.viewLv}|${JSON.stringify(payload.fish)}|${JSON.stringify(payload.aqItems)}`;
+      if (!force && sig === _lastAqSnapSig) return false;
+      const now = Date.now();
+      const wait = force ? 0 : (AQ_SNAP_MIN_MS - (now - _lastAqSnapAt));
+      if (wait > 0) {
+        if (!_aqSnapTimer) {
+          _aqSnapTimer = setTimeout(() => { _aqSnapTimer = 0; pushAquariumSnapshot(false); }, wait);
+        }
+        return false;
+      }
+      if (_aqSnapTimer) { clearTimeout(_aqSnapTimer); _aqSnapTimer = 0; }
+      _lastAqSnapSig = sig;
+      _lastAqSnapAt = now;
+      const snapSeq = ++_aqSnapSeq;
+      // v364: 닉네임 소유권(PIN) 확인 후에만 공개 스냅샷 PUT — 실패 시 조용히 생략(다른 집사 수족관 덮어쓰기 방지)
+      (async () => {
+        try {
+          const own = await verifyNickOwnership(nick);
+          if (!own || !own.ok) {
+            if (snapSeq === _aqSnapSeq && _lastAqSnapSig === sig) _lastAqSnapSig = "";
+            return;
+          }
+          if (snapSeq !== _aqSnapSeq) return;
+          await fetch(`${FB_AQUARIUMS_BASE}/${key}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.assign({}, payload, { updatedAt: Date.now() })),
+          }).catch(() => {});
+        } catch (e) {
+          if (snapSeq === _aqSnapSeq && _lastAqSnapSig === sig) _lastAqSnapSig = "";
+        }
+      })();
+      return true;
+    } catch (e) { return false; }
+  }
+  async function fetchAqLikes(targetKey) {
+    try {
+      const res = await fetch(`${FB_AQUARIUM_LIKES_BASE}/${targetKey}/count.json`, { cache: "no-store" });
+      if (!res.ok) return 0;
+      const v = await res.json();
+      return Math.max(0, Math.floor(Number(v) || 0));
+    } catch (e) { return 0; }
+  }
+  async function hasAqLikedToday(targetKey, visitorNick) {
+    try {
+      const vk = `${safeNickKey(visitorNick)}_${kstDateKey()}`;
+      const res = await fetch(`${FB_AQUARIUM_LIKES_BASE}/${targetKey}/voters/${encodeURIComponent(vk)}.json`, { cache: "no-store" });
+      if (!res.ok) return false;
+      const v = await res.json();
+      return !!(v && typeof v === "object");
+    } catch (e) { return false; }
+  }
+  async function bumpAqLikeCount(targetKey) {
+    const url = `${FB_AQUARIUM_LIKES_BASE}/${targetKey}/count.json`;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (!g.ok) return null;
+      const etag = g.headers.get("ETag");
+      const cur = await g.json();
+      const curN = Math.max(0, Math.floor(Number(cur) || 0));
+      const nextN = curN + 1;
+      const headers = { "Content-Type": "application/json" };
+      if (etag) headers["If-Match"] = etag;
+      const p = await fetch(url, { method: "PUT", headers, body: JSON.stringify(nextN) });
+      if (p.status === 200 || p.ok) return nextN;
+      if (p.status === 412) continue;
+      return null;
+    }
+    return null;
+  }
+  async function openAquariumVisit(nickRaw) {
+    const targetNick = String(nickRaw || "").trim();
+    if (!targetNick || targetNick === "익명" || targetNick.toLowerCase() === "guest") {
+      showToast(LANG === "en" ? "This keeper's aquarium can't be visited!" : "구경할 수 없는 집사예요!");
+      return false;
+    }
+    const me = marketNick();
+    if (me && me.toLowerCase() === targetNick.toLowerCase()) { openAquarium(); return true; }
+    const key = safeNickKey(targetNick);
+    try {
+      // 공개 수족관 스냅샷(/aquariums) 먼저 조회 → 없으면 PIN 클라우드 저장(/saves)으로 폴백
+      const [snapRes, likes] = await Promise.all([
+        fetch(`${FB_AQUARIUMS_BASE}/${key}.json`, { cache: "no-store" }).catch(() => null),
+        fetchAqLikes(key),
+      ]);
+      let snap = null;
+      if (snapRes && snapRes.ok) {
+        try { const s = await snapRes.json(); if (s && typeof s === "object") snap = s; } catch (e) {}
+      }
+      let lv = 1, viewLv = 1, fish = {}, aqItems = {};
+      if (snap) {
+        // 스냅샷: { nick, lv, viewLv, fish, aqItems, updatedAt }
+        lv = normAquariumLv(snap.lv != null ? snap.lv : snap.aquariumLv);
+        viewLv = normAquariumRoomView(snap.viewLv != null ? snap.viewLv : snap.aquariumRoomView, lv);
+        fish = normCatCountMap(snap.fish, AQ_FISH_MAX);
+        aqItems = normCatCountMap(snap.aqItems, AQ_ITEM_MAX);
+      } else {
+        const saveRes = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
+        if (!saveRes.ok) throw new Error("save " + saveRes.status);
+        let save = null;
+        try { save = await saveRes.json(); } catch (e) {}
+        if (!save || typeof save !== "object") {
+          showToast(LANG === "en" ? `⚠️ Couldn't find ${targetNick}'s aquarium.` : `⚠️ ${targetNick}님의 수족관을 찾을 수 없어요.`);
+          return false;
+        }
+        // 공개 표시용 정보만 사용 (pinHash·골드 등 사설 필드는 읽지도 저장하지도 않음)
+        lv = normAquariumLv(save.aquariumLv);
+        viewLv = normAquariumRoomView(save.aquariumRoomView, lv);
+        fish = normCatCountMap(save.fish, AQ_FISH_MAX);
+        aqItems = normCatCountMap(save.aqItems, AQ_ITEM_MAX);
+      }
+      const likedToday = me ? await hasAqLikedToday(key, me) : false;
+      _aqVisit = { nick: targetNick, key, lv, viewLv, fish, aqItems, likes: Math.max(0, Math.floor(Number(likes) || 0)), likedToday, likedDate: kstDateKey() };
+      closeAqRoomPicker();
+      closeAqDex();
+      renderAquarium();
+      document.getElementById("aquariumModal")?.classList.add("open");
+      _aqOpen = true;
+      _aqLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
+      if (_aqRaf) cancelAnimationFrame(_aqRaf);
+      _aqRaf = requestAnimationFrame(aqFishTick);
+      return true;
+    } catch (e) {
+      showToast(LANG === "en" ? "Something went wrong while visiting. Please try again." : "방문 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
+      return false;
+    }
+  }
+  async function aqSendLike() {
+    if (!_aqVisit) return false;
+    if (_aqLikeBusy) return false;
+    const en = LANG === "en";
+    const target = _aqVisit;
+    const me = marketNick();
+    if (!me) { showToast(en ? "Enter a nickname to leave a like!" : "닉네임을 입력해야 좋아요를 누를 수 있어요!"); return false; }
+    if (me.toLowerCase() === String(target.nick).toLowerCase()) { showToast(en ? "You can't like your own aquarium!" : "내 수족관에는 좋아요를 누를 수 없어요!"); return false; }
+    if (isAqVisitLikedToday(target)) { showToast(en ? `❤️ Already liked today! (${target.likes})` : `❤️ 오늘은 이미 좋아요를 눌렀어요! (${target.likes})`); return false; }
+    _aqLikeBusy = true;
+    try {
+      const dateKey = kstDateKey();
+      const vk = `${safeNickKey(me)}_${dateKey}`;
+      const voterUrl = `${FB_AQUARIUM_LIKES_BASE}/${target.key}/voters/${encodeURIComponent(vk)}.json`;
+      // 1) 다른 기기에서 이미 눌렀는지 서버 기록 확인 (하루 1회 잠금)
+      const g = await fetch(voterUrl, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (g.ok) {
+        const curV = await g.json();
+        if (curV && typeof curV === "object") {
+          target.likedToday = true;
+          target.likedDate = dateKey;
+          renderAquarium();
+          showToast(en ? `❤️ Already liked today! (${target.likes})` : `❤️ 오늘은 이미 좋아요를 눌렀어요! (${target.likes})`);
+          return false;
+        }
+      }
+      // 2) 카운트 안전 증가 (ETag 조건부 PUT · 412 시 재시도)
+      const nextCount = await bumpAqLikeCount(target.key);
+      if (nextCount == null) { showToast(en ? "Like failed. Please try again." : "좋아요 처리에 실패했어요. 잠시 후 다시 시도해 주세요."); return false; }
+      // 3) 방문자 기록 저장 (visitorKey_KST날짜 → 같은 날 중복 불가)
+      try {
+        await fetch(voterUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ by: me, ts: Date.now(), date: dateKey }),
+        });
+      } catch (e) {}
+      target.likes = nextCount;
+      target.likedToday = true;
+      target.likedDate = dateKey;
+      renderAquarium();
+      try { popLikeHeart(document.getElementById("aqLikeBtn")); } catch (e) {}
+      try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+      try { triggerJuice("success", document.getElementById("aqLikeBtn")); } catch (e) {}
+      showToast(en ? `❤️ Liked! ${target.nick}'s Aquarium (${nextCount})` : `❤️ 좋아요! ${target.nick}님의 수족관 (${nextCount})`);
+      return true;
+    } catch (e) {
+      showToast(en ? "An error occurred while liking." : "좋아요 처리 중 오류가 발생했어요.");
+      return false;
+    } finally { _aqLikeBusy = false; }
+  }
+  // --- v530: 📣 내 수족관 자랑하기 — 전체 채팅(FB_CHAT_URL) 공유 ---
+  let _aqShareBusy = false;
+  function buildAquariumShareCaption(info) {
+    info = info || {};
+    const en = LANG === "en";
+    const nick = String(info.nick || (en ? "Guest" : "익명"));
+    const lv = normAquariumLv(info.lv);
+    const fish = Math.max(0, Math.floor(Number(info.fish) || 0));
+    const items = Math.max(0, Math.floor(Number(info.items) || 0));
+    const pct = String(info.pct != null ? info.pct : aqReflectPct());
+    return en
+      ? `🐠 ${nick}'s Aquarium · Lv.${lv} ${aqRoomDispName(lv)} · Fish ${fish}/24 · Deco ${items}/10 · Damage Reflect +${pct}%`
+      : `🐠 ${nick}님의 수족관 · Lv.${lv} ${aqRoomDispName(lv)} · 물고기 ${fish}/24 · 장식 ${items}/10 · 피해반사 +${pct}%`;
+  }
+  async function shareMyAquarium() {
+    if (_aqVisit) return false;
+    if (_aqShareBusy) return false;
+    const en = LANG === "en";
+    const nick = marketNick() || (en ? "Guest" : "익명");
+    const lv = getAquariumRoomView();
+    const caption = buildAquariumShareCaption({ nick, lv, fish: uniqueFishCount(), items: uniqueAqItemCount(), pct: aqReflectPct() });
+    const nowMs = Date.now();
+    if (nowMs - _chatLastSend < 3000) {
+      showToast(en ? "Slow down: try again in 3 seconds." : "도배 방지: 3초 뒤에 다시 시도해 주세요.");
+      return false;
+    }
+    _aqShareBusy = true;
+    try {
+      _chatLastSend = nowMs;
+      const nickForChat = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : (en ? "Guest" : "익명");
+      const msg = caption.slice(0, 80);
+      await fetch(FB_CHAT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick: nickForChat, msg, ts: nowMs }),
+      });
+      try {
+        const cur = Array.isArray(window._chatMsgs) ? window._chatMsgs.slice() : [];
+        cur.push({ nick: nickForChat, msg, ts: nowMs });
+        window._chatMsgs = cur.slice(-40);
+        renderChatList();
+      } catch (e) {}
+      try { syncGlobalChat(); } catch (e) {}
+      try { triggerJuice("success", document.getElementById("aqShareBtn")); } catch (e) {}
+      showToast(en ? "📣 Shared your aquarium to the world chat!" : "📣 내 수족관을 전체 채팅에 자랑했어요!");
+      return true;
+    } catch (e) {
+      showToast(en ? "Share failed. Please try again." : "자랑하기 전송에 실패했어요. 잠시 후 다시 시도해 주세요.");
+      return false;
+    } finally { _aqShareBusy = false; }
+  }
+  // --- v530: 🌊 수조 변경 · 업그레이드 피커 (#aqRoomPickerModal · Lv.1~10) ---
+  function renderAqRoomPicker() {
+    const grid = document.getElementById("aqRoomPickerGrid");
+    if (!grid) return;
+    const en = LANG === "en";
+    const unlocked = getAquariumLv();
+    const cur = getAquariumRoomView();
+    const nowEl = document.getElementById("aqRoomPickerNow");
+    if (nowEl) nowEl.textContent = `Lv.${cur} ${aqRoomDispName(cur)}`;
+    const nowLbl = document.getElementById("aqRoomPickerNowLbl"); if (nowLbl) nowLbl.textContent = en ? "Equipped:" : "현재 적용:";
+    const pickGoldLbl = document.getElementById("aqRoomPickerGoldLbl"); if (pickGoldLbl) pickGoldLbl.textContent = en ? "Gold:" : "보유 골드:";
+    updateAquariumGoldUI();
+    grid.innerHTML = AQUARIUM_ROOMS.map(room => {
+      const lv = room.lv;
+      const isUnlocked = lv <= unlocked;
+      const isEquipped = lv === cur;
+      const isNext = lv === unlocked + 1; // 다음 단계 = 업그레이드 가능(클릭 시 구매)
+      const name = aqRoomDispName(lv);
+      let sub;
+      if (isEquipped) sub = en ? "✔ Equipped" : "✔ 적용 중";
+      else if (isUnlocked) sub = en ? "Tap to equip" : "눌러서 적용";
+      else if (isNext) sub = en ? `⬆️ Upgrade ${room.cost.toLocaleString()}G` : `⬆️ 업그레이드 ${room.cost.toLocaleString()}G`;
+      else sub = `🔒 ${room.cost.toLocaleString()}G`;
+      const cls = `aq-room-pick${isEquipped ? " equipped" : ""}${isUnlocked ? "" : (isNext ? " next" : " locked")}`;
+      return `<button type="button" class="${cls}" data-aq-room-pick="${lv}" ${(!isUnlocked && !isNext) ? "disabled aria-disabled=\"true\"" : ""} aria-pressed="${isEquipped ? "true" : "false"}" title="${escHtml(`Lv.${lv} ${name}`)}">
+        <span class="aq-room-pick-pic"><img src="${aqRoomUrl(lv)}" alt="${escHtml(name)}" draggable="false" /></span>
+        <span class="aq-room-pick-name">Lv.${lv} ${escHtml(name)}</span>
+        <span class="aq-room-pick-sub">${escHtml(sub)}</span>
+        ${isEquipped ? `<span class="aq-room-pick-badge">${en ? "Equipped" : "적용 중"}</span>` : ""}
+        ${isUnlocked ? "" : `<span class="aq-room-pick-lock" aria-hidden="true">${isNext ? "⬆️" : "🔒"}</span>`}
+      </button>`;
+    }).join("");
+    grid.querySelectorAll("[data-aq-room-pick]").forEach(b => {
+      b.addEventListener("click", () => {
+        const lv = Math.floor(Number(b.getAttribute("data-aq-room-pick")) || 0);
+        if (!lv) return;
+        if (lv <= getAquariumLv()) aqEquipRoom(lv);
+        else if (lv === getAquariumLv() + 1) aqUpgrade();
+        else showToast(en ? `🔒 Upgrade to Lv.${lv - 1} first!` : `🔒 Lv.${lv - 1} 수조부터 업그레이드해 주세요!`);
+      });
+    });
+  }
+  function openAqRoomPicker() {
+    if (_aqVisit) return false; // 방문 모드에서는 내 수조 변경 불가
+    renderAqRoomPicker();
+    document.getElementById("aqRoomPickerModal")?.classList.add("open");
+    return true;
+  }
+  function closeAqRoomPicker() {
+    document.getElementById("aqRoomPickerModal")?.classList.remove("open");
+  }
+  function aqEquipRoom(lv) {
+    if (_aqVisit) return false;
+    const en = LANG === "en";
+    const unlocked = getAquariumLv();
+    lv = Math.floor(Number(lv) || 0);
+    if (lv < 1 || lv > unlocked) { showToast(en ? `🔒 Locked tank! (Owned up to Lv.${unlocked})` : `🔒 아직 잠긴 수족관이에요! (Lv.${unlocked}까지 보유)`); return false; }
+    const changed = (getAquariumRoomView() !== lv) || (meta.aquariumRoomView !== lv);
+    meta.aquariumRoomView = lv;
+    saveMetaLocal(); // 로컬 저장 + 공개 수족관 스냅샷 갱신(saveMetaLocal → pushAquariumSnapshot)
+    pushMetaToCloud();
+    renderAquarium();
+    renderAqRoomPicker();
+    if (changed) {
+      try { triggerJuice("success", document.querySelector(`[data-aq-room-pick="${lv}"]`)); } catch (e) {}
+      try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+      showToast(en ? `🌊 Tank changed! Lv.${lv} ${aqRoomDispName(lv)}` : `🌊 수조 변경! Lv.${lv} ${aqRoomDispName(lv)}`);
+    }
+    closeAqRoomPicker();
+    return true;
+  }
+  async function aqUpgrade() {
+    if (_aqVisit) return false;
+    const en = LANG === "en";
+    const lv = getAquariumLv();
+    const info = aqUpgradeInfo(lv);
+    if (info.maxed) { showToast(en ? `👑 Already the max aquarium (Lv.${AQUARIUM_ROOM_MAX_LV})!` : `👑 이미 최고 단계(Lv.${AQUARIUM_ROOM_MAX_LV}) 수족관이에요!`); return false; }
+    const cost = info.cost;
+    const gold = Math.floor(Number(meta.gold) || 0);
+    if (gold < cost) { showToast(en ? `Not enough gold! (Need: ${cost.toLocaleString()}G)` : `골드가 부족해요! (필요: ${cost.toLocaleString()}G)`); return false; }
+    meta.gold = gold - cost;
+    meta.aquariumLv = info.nextLv;
+    meta.aquariumRoomView = info.nextLv; // 새로 해금한 수조를 자동 적용
+    saveMetaLocal();
+    pushMetaToCloud();
+    updateAquariumGoldUI();
+    renderAquarium();
+    try { if (document.getElementById("aqRoomPickerModal")?.classList.contains("open")) renderAqRoomPicker(); } catch (e) {}
+    try { triggerJuice("bigwin", document.getElementById("aqUpgradeBtn")); } catch (e) {}
+    try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+    showToast(en ? `🌊 Aquarium upgraded! Lv.${info.nextLv} ${info.nextName}` : `🌊 수족관 업그레이드! Lv.${info.nextLv} ${info.nextName}`);
+    return true;
+  }
+  // v530: 수족관 KO/EN 라벨 일괄 갱신 (applyLang → updateAquariumLang)
+  function updateAquariumLang() {
+    const en = LANG === "en";
+    const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setT("aqRoomPickerTitle", en ? "🌊 Aquarium · Tanks & Upgrade" : "🌊 수족관 · 수조 변경 · 업그레이드");
+    setT("aqRoomPickerSub", en ? "Owned tanks can be switched freely · Cosmetic only (no stat effect)" : "보유한 수조는 언제든 자유롭게 바꿀 수 있어요 · 외형 전용 (능력치 효과 없음)");
+    setT("aqRoomPickerTip", en ? "🔒 Tap the next tank to ⬆️ upgrade · Tap an owned tank to equip it" : "🔒 다음 단계 수조를 누르면 ⬆️ 업그레이드 · 보유한 수조를 누르면 바로 적용돼요");
+    setT("aqChangeRoomBtn", en ? "🌊 Tanks" : "🌊 수조 변경");
+    setT("aqShareBtn", en ? "📣 Share" : "📣 자랑하기");
+    setT("aqExitBtn", en ? "🚪 Leave" : "🚪 나가기");
+    setT("aqGoldLbl", en ? "Gold:" : "보유 골드:");
+    setT("aqRoomPickerNowLbl", en ? "Equipped:" : "현재 적용:");
+    setT("aqRoomPickerGoldLbl", en ? "Gold:" : "보유 골드:");
+    if (document.getElementById("aqRoomPickerModal")?.classList.contains("open")) renderAqRoomPicker();
+    if (document.getElementById("aquariumModal")?.classList.contains("open")) renderAquarium();
+    const dp = document.getElementById("aqDexPanel");
+    if (dp && dp.style.display !== "none") renderAqDex();
+    syncAqDexBtn();
+  }
+
   // --- v529: 🏠 우리집 (4방 허브) 모달 — 내방 · 고양이방 · 수족관 · 서재 ---
   let _myHomeVisitNick = null; // null = 내 집, 문자열 = 다른 집사 집 방문
   function myHomeVisitNick() { return _myHomeVisitNick; }
@@ -3104,14 +3829,14 @@
     _setMyHomeTxt("myHomeAquariumName", en ? "Aquarium" : "수족관");
     _setMyHomeTxt("myHomeStudyName", en ? "Study" : "서재");
     _setMyHomeTxt("myHomeMyRoomBadge", en ? "Soon" : "출시예정");
-    _setMyHomeTxt("myHomeAquariumBadge", en ? "Soon" : "출시예정");
+    _setMyHomeTxt("myHomeAquariumLive", "LIVE"); // v530: 수족관 LIVE 오픈
     _setMyHomeTxt("myHomeStudyBadge", en ? "Soon" : "출시예정");
     _setMyHomeTxt("myHomeCatRoomLive", "LIVE");
     _setMyHomeTxt("myHomeCloseTxt", en ? "Close" : "닫기");
     _setMyHomeAria("myHomeCloseXBtn", en ? "Close" : "닫기");
     _setMyHomeAria("myHomeMyRoomBtn", en ? "My Room · Soon" : "내방 · 출시예정");
     _setMyHomeAria("myHomeCatRoomBtn", en ? "Cat Room" : "고양이방");
-    _setMyHomeAria("myHomeAquariumBtn", en ? "Aquarium · Soon" : "수족관 · 출시예정");
+    _setMyHomeAria("myHomeAquariumBtn", en ? "Aquarium" : "수족관"); // v530: 수족관 LIVE
     _setMyHomeAria("myHomeStudyBtn", en ? "Study · Soon" : "서재 · 출시예정");
   }
   function openMyHome(targetNick) {
@@ -3143,6 +3868,13 @@
     closeMyHome();
     if (tn) { try { openCatShelterVisit(tn); } catch (e) {} }
     else openCatShelter();
+  }
+  // v530: 🏠 우리집 → 🐠 수족관 (내 집 / 방문 공용)
+  function enterMyHomeAquarium() {
+    const tn = _myHomeVisitNick;
+    closeMyHome();
+    if (tn) { try { openAquariumVisit(tn); } catch (e) {} }
+    else openAquarium();
   }
 
   // --- v462: 🏠 고양이집 변경 (구매한 Lv.1~10 집을 자유롭게 골라 적용 · 외형 전용) ---
@@ -4286,7 +5018,8 @@
   document.getElementById("myHomeCloseXBtn")?.addEventListener("click", closeMyHome);
   document.getElementById("myHomeModal")?.addEventListener("click", (e) => { if (e.target === document.getElementById("myHomeModal")) closeMyHome(); });
   document.getElementById("myHomeCatRoomBtn")?.addEventListener("click", () => { enterMyHomeCatRoom(); });
-  [["myHomeMyRoomBtn", "내방", "My Room"], ["myHomeAquariumBtn", "수족관", "Aquarium"], ["myHomeStudyBtn", "서재", "Study"]].forEach(([id, ko, en]) => {
+  document.getElementById("myHomeAquariumBtn")?.addEventListener("click", () => { enterMyHomeAquarium(); }); // v530: 수족관 LIVE
+  [["myHomeMyRoomBtn", "내방", "My Room"], ["myHomeStudyBtn", "서재", "Study"]].forEach(([id, ko, en]) => {
     document.getElementById(id)?.addEventListener("click", () => myHomeToastSoon(ko, en));
   });
   document.getElementById("openMarketBtn")?.addEventListener("click", () => openMarket());
@@ -4304,6 +5037,17 @@
   document.getElementById("catRoomPickerScreen")?.addEventListener("click", (e) => { if (e.target === document.getElementById("catRoomPickerScreen")) closeCatRoomPicker(); });
   document.getElementById("shelterShareBtn")?.addEventListener("click", () => { try { trackBtnClick("share_shelter"); } catch (e) {} shareMyShelterRoom(); }); // v415: 클릭 즉시 집계
   document.getElementById("shelterLikeBtn")?.addEventListener("click", () => { shelterSendLike(); });
+  // --- v530: 🐠 수족관 이벤트 배선 (열기/닫기 · 수조 피커/업그레이드 · 자랑 · 도감 · 좋아요) ---
+  document.getElementById("closeAquariumBtn")?.addEventListener("click", closeAquarium);
+  document.getElementById("aqExitBtn")?.addEventListener("click", closeAquarium);
+  document.getElementById("aquariumModal")?.addEventListener("click", (e) => { if (e.target === document.getElementById("aquariumModal")) closeAquarium(); });
+  document.getElementById("aqChangeRoomBtn")?.addEventListener("click", () => { openAqRoomPicker(); });
+  document.getElementById("aqUpgradeBtn")?.addEventListener("click", () => { aqUpgrade(); });
+  document.getElementById("aqShareBtn")?.addEventListener("click", () => { shareMyAquarium(); });
+  document.getElementById("aqDexBtn")?.addEventListener("click", () => { toggleAqDex(); });
+  document.getElementById("aqLikeBtn")?.addEventListener("click", () => { aqSendLike(); });
+  document.getElementById("closeAqRoomPickerBtn")?.addEventListener("click", closeAqRoomPicker);
+  document.getElementById("aqRoomPickerModal")?.addEventListener("click", (e) => { if (e.target === document.getElementById("aqRoomPickerModal")) closeAqRoomPicker(); });
   document.querySelectorAll("#rankList, #resRankList").forEach(listEl => {
     listEl.addEventListener("click", (e) => {
       const t = (e.target instanceof Element) ? e.target.closest("[data-visit-nick]") : null;
@@ -5581,12 +6325,14 @@
     SHELTER_ROOMS, SHELTER_ROOM_MAX_LV, normShelterLv, normShelterRoomView, getShelterLv, getShelterRoomView, shelterRoomUrl, shelterRoomName, shelterRoomDispName, shelterUpgradeInfo, shelterUpgrade, shelterEquipRoom, renderCatRoomPicker, openCatRoomPicker, closeCatRoomPicker, openCatShelterVisit, shelterSendLike, bumpShelterLikeCount, fetchShelterLikes, syncShelterSnapshot, buildShelterShareCaption, buildShelterSnapshotPlan, shareMyShelterRoom,
     get isVisiting() { return !!_shelterVisit; },
     openCatShelter, closeCatShelter, renderCatShelter, renderCatDex, renderCatItemDex, openCatPostcard,
-    openMyHome, openMyHomeVisit, closeMyHome, enterMyHomeCatRoom, updateMyHomeLang, myHomeVisitNick, isMyHomeOpen, myHomeToastSoon,
+    openMyHome, openMyHomeVisit, closeMyHome, enterMyHomeCatRoom, enterMyHomeAquarium, updateMyHomeLang, myHomeVisitNick, isMyHomeOpen, myHomeToastSoon,
+    // v530: 🐠 수족관
+    AQUARIUM_ROOMS, AQUARIUM_ROOM_MAX_LV, normAquariumLv, normAquariumRoomView, getAquariumLv, getAquariumRoomView, aqRoomUrl, aqRoomName, aqRoomDispName, aqUpgradeInfo, aqUpgrade, aqEquipRoom, renderAqRoomPicker, openAqRoomPicker, closeAqRoomPicker, openAquarium, closeAquarium, openAquariumVisit, renderAquarium, renderAqDex, aqSendLike, shareMyAquarium, pushAquariumSnapshot, updateAquariumLang,
     openMarket, closeMarket, renderMarket, refreshMarketListings, refreshMarketPayouts, marketCreateListing, marketBuyListing, marketCancelListing, claimAllMarketPayouts, updateMarketBadges,
     verifyNickOwnership, showNickOwnerNotice, hideNickOwnerNotice,
     marketSkinFromKey, marketSkinOwned, renderMarketSellPanel, marketKindTagHtml, MARKET_TICKET_BUNDLES,
     catSpriteUrl, catPostcardUrl, catItemSpriteUrl, catItemPostcardUrl,
-    getState: () => ({ mode, strayCat, rareItem, gold: meta.gold, cats: meta.cats, catItems: meta.catItems, ownedSkins: meta.ownedSkins, equippedSkins: meta.equippedSkins, shelterLv: meta.shelterLv, shelterRoomView: meta.shelterRoomView, churu: churuCount(), listings: window._marketListings || [], payouts: window._marketPayouts || {}, rankMode: window._rankMode, shelterLikes: window._shelterLikes || {} }),
+    getState: () => ({ mode, strayCat, rareItem, gold: meta.gold, cats: meta.cats, catItems: meta.catItems, fish: meta.fish, aqItems: meta.aqItems, aquariumLv: meta.aquariumLv, aquariumRoomView: meta.aquariumRoomView, ownedSkins: meta.ownedSkins, equippedSkins: meta.equippedSkins, shelterLv: meta.shelterLv, shelterRoomView: meta.shelterRoomView, churu: churuCount(), listings: window._marketListings || [], payouts: window._marketPayouts || {}, rankMode: window._rankMode, shelterLikes: window._shelterLikes || {} }),
     setGold: (g) => { meta.gold = Math.max(0, Math.floor(Number(g) || 0)); saveMetaLocal(); },
     setOwned: (kind, id, n) => { addCatOwned(kind, id, Math.max(0, Math.floor(Number(n) || 0)) - catCountOf(kind, id)); saveMetaLocal(); },
     setShelterLv: (lv) => { const n = Math.max(1, Math.min(SHELTER_ROOM_MAX_LV, Math.floor(Number(lv) || 1))); meta.shelterLv = n; meta.shelterRoomView = n; saveMetaLocal(); },
@@ -5817,6 +6563,53 @@
         open: !!(modal && modal.classList && modal.classList.contains("open")),
         title: title ? (title.textContent || "") : "",
         homeBtnLabel: btn ? ((btn.textContent || "").replace(/\s+/g, " ").trim()) : "",
+      };
+    },
+  };
+  // v530: 🐠 수족관 본편 검증 훅 (게임플레이 영향 없음)
+  window.__ws530 = {
+    AQ_ASSET_V, AQ_FISH_MAX, AQ_ITEM_MAX, AQ_DEX_TOTAL, AQ_REFLECT_PER_FISH, AQ_REFLECT_PER_ITEM, AQ_REFLECT_MODE, AQ_REFLECT_BOSS_DMG,
+    FISH_LIST, AQ_ITEM_LIST, FISH_BY_ID, AQ_ITEM_BY_ID, fishSpriteUrl, aqItemSpriteUrl, fishAqName,
+    fishCountOf, aqItemCountOf, uniqueFishCount, uniqueAqItemCount, aqReflectChance, aqReflectPct, addFishOwned, addAqItemOwned,
+    AQ_DECO_SPOTS, aqFishWidthPct, AQUARIUM_ROOMS, AQUARIUM_ROOM_MAX_LV, SHELTER_ROOMS,
+    normAquariumLv, normAquariumRoomView, getAquariumLv, getAquariumRoomView, aqRoomUrl, aqRoomName, aqRoomDispName, aqUpgradeInfo, aqUpgrade, aqEquipRoom,
+    renderAqRoomPicker, openAqRoomPicker, closeAqRoomPicker, openAquarium, closeAquarium, openAquariumVisit, renderAquarium, renderAqDex, openAqDex, closeAqDex, toggleAqDex,
+    aqSendLike, shareMyAquarium, buildAquariumShareCaption, pushAquariumSnapshot, fetchAqLikes, bumpAqLikeCount, updateAquariumLang, enterMyHomeAquarium,
+    preRunAqModel, preRunSpecModel, buildPreRunSpecHtml, buildRankedPreRunSpecHtml, renderPreRunSpec,
+    closeCatShelter, openCatShelter, openCatShelterVisit,
+    setMetaForTest: (patch) => { Object.assign(meta, patch || {}); return meta; },
+    setGold: (g) => { meta.gold = Math.max(0, Math.floor(Number(g) || 0)); saveMetaLocal(); },
+    setFish: (id, n) => { addFishOwned(id, Math.max(0, Math.floor(Number(n) || 0)) - fishCountOf(id)); saveMetaLocal(); },
+    setAqItem: (id, n) => { addAqItemOwned(id, Math.max(0, Math.floor(Number(n) || 0)) - aqItemCountOf(id)); saveMetaLocal(); },
+    setAquariumLv: (lv) => { const n = Math.max(1, Math.min(AQUARIUM_ROOM_MAX_LV, Math.floor(Number(lv) || 1))); meta.aquariumLv = n; meta.aquariumRoomView = n; saveMetaLocal(); return n; },
+    setAquariumRoomView: (lv) => { const n = Math.max(1, Math.min(getAquariumLv(), Math.floor(Number(lv) || 1))); meta.aquariumRoomView = n; saveMetaLocal(); return n; },
+    setRankedForTest: (on) => { if (on) { runMode = "ranked"; rankedRulesActive = true; } else { rankedRulesActive = false; runMode = "normal"; } return { runMode, rankedRulesActive }; },
+    getState: () => {
+      const modal = document.getElementById("aquariumModal");
+      const picker = document.getElementById("aqRoomPickerModal");
+      const dp = document.getElementById("aqDexPanel");
+      return {
+        appVer: APP_VER,
+        open: !!(modal && modal.classList && modal.classList.contains("open")),
+        pickerOpen: !!(picker && picker.classList && picker.classList.contains("open")),
+        visitNick: _aqVisit ? _aqVisit.nick : null,
+        dexOpen: !!(dp && dp.style.display !== "none"),
+        title: (document.getElementById("aqTitleTxt") || {}).textContent || "",
+        badge: (document.getElementById("aqRoomBadge") || {}).textContent || "",
+        buff: (document.getElementById("aqBuff") || {}).textContent || "",
+        dexReflect: (document.getElementById("aqDexReflect") || {}).textContent || "",
+        roomImg: (document.getElementById("aqRoomImg") || {}).getAttribute ? document.getElementById("aqRoomImg").getAttribute("src") : "",
+        fishDom: document.querySelectorAll("#aqFish .aq-fish").length,
+        decoDom: document.querySelectorAll("#aqDecos .aq-deco").length,
+        emptyHintShown: (() => { const h = document.getElementById("aqEmptyHint"); return !!(h && h.style.display !== "none"); })(),
+        fish: Object.assign({}, meta.fish || {}), aqItems: Object.assign({}, meta.aqItems || {}),
+        aquariumLv: meta.aquariumLv, aquariumRoomView: meta.aquariumRoomView,
+        reflectChance: aqReflectChance(), reflectPct: aqReflectPct(),
+        fishCount: uniqueFishCount(), itemCount: uniqueAqItemCount(),
+        swimmerCount: _aqSwimmers.length,
+        swimmers: _aqSwimmers.slice(0, 4).map(s => ({ id: s.id, x: +s.x.toFixed(2), y: +s.y.toFixed(2), dir: s.dir })),
+        gold: meta.gold,
+        rankMode: runMode, rankedRules: isRankedRulesActive(),
       };
     },
   };

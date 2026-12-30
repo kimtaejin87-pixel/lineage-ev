@@ -611,11 +611,33 @@
     for (const k of Object.keys(eq)) { const v = eq[k]; if (typeof v === "number" && v > 0) n++; }
     return n;
   }
+  // v530: 🐠 수족관 anti-wipe 가드 — 보유 물고기/장식 종류 수 · 수족관 레벨
+  function fishTotal(o) {
+    const fm = (o && typeof o === "object" && o.fish && typeof o.fish === "object") ? o.fish : null;
+    if (!fm) return 0;
+    let n = 0;
+    for (const k of Object.keys(fm)) { const v = Math.floor(Number(fm[k]) || 0); if (v > 0 && Number(k) >= 1 && Number(k) <= 24) n++; }
+    return n;
+  }
+  function aqItemTotal(o) {
+    const am = (o && typeof o === "object" && o.aqItems && typeof o.aqItems === "object") ? o.aqItems : null;
+    if (!am) return 0;
+    let n = 0;
+    for (const k of Object.keys(am)) { const v = Math.floor(Number(am[k]) || 0); if (v > 0 && Number(k) >= 1 && Number(k) <= 10) n++; }
+    return n;
+  }
+  function aqLvOf(o) {
+    return Math.max(1, Math.min(10, Math.floor(Number(o && o.aquariumLv) || 1)));
+  }
   function cloudWipeReason(cur, payload) {
     if (!cur || !payload) return "";
     if (blessTotal(cur) >= 1 && blessTotal(payload) === 0) return `blessTotal ${blessTotal(cur)} → 0`;
     if (skinTotal(cur) >= 2 && skinTotal(payload) === 0) return `skinTotal ${skinTotal(cur)} → 0`;
     if (eqTotal(cur) >= 3 && eqTotal(payload) === 0) return `eqTotal ${eqTotal(cur)} → 0`;
+    // v530: 🐠 수족관 데이터도 빈 상태로 기존 클라우드를 덮어쓰지 못하게 차단 (v525 ② 확장)
+    if (fishTotal(cur) >= 1 && fishTotal(payload) === 0) return `fishTotal ${fishTotal(cur)} → 0`;
+    if (aqItemTotal(cur) >= 1 && aqItemTotal(payload) === 0) return `aqItemTotal ${aqItemTotal(cur)} → 0`;
+    if (aqLvOf(cur) >= 2 && aqLvOf(payload) <= 1) return `aquariumLv ${aqLvOf(cur)} → ${aqLvOf(payload)}`;
     return "";
   }
   function kstDateString() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
@@ -639,6 +661,7 @@
   }
   async function pushMetaToCloud() {
     if (typeof syncShelterSnapshot === "function") syncShelterSnapshot();
+    if (typeof pushAquariumSnapshot === "function") pushAquariumSnapshot(); // v530: 🐠 수족관 공개 스냅샷(/aquariums/{key}.json)
     const nick = (document.getElementById("playerNameInput")?.value || "").trim();
     const pin = getPlayerPin();
     if (!nick || pin.length !== 4) return;
@@ -661,7 +684,7 @@
         if (st) st.textContent = "클라우드 동기화 대기 중 (불러오기 후 저장)";
         return;
       }
-      const payload = { nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), blessCLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0))), blessCFail: Math.max(0, Math.floor(Number(meta.blessCFail) || 0)), blessGLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessGLv) || 0))), blessGFail: Math.max(0, Math.floor(Number(meta.blessGFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), ...(function () { const slv = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1))); return { shelterLv: slv, shelterRoomView: Math.max(1, Math.min(slv, Math.floor(Number(meta.shelterRoomView) || slv))) }; })(), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, unlockedChars: (meta.unlockedChars && typeof meta.unlockedChars === "object") ? meta.unlockedChars : {}, normalCleared: meta.normalCleared === true, hardCleared: meta.hardCleared === true, updatedAt: Date.now() };
+      const payload = { nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), blessCLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0))), blessCFail: Math.max(0, Math.floor(Number(meta.blessCFail) || 0)), blessGLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessGLv) || 0))), blessGFail: Math.max(0, Math.floor(Number(meta.blessGFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), ...(function () { const slv = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1))); return { shelterLv: slv, shelterRoomView: Math.max(1, Math.min(slv, Math.floor(Number(meta.shelterRoomView) || slv))) }; })(), fish: normCatCountMap(meta.fish, AQ_FISH_MAX), aqItems: normCatCountMap(meta.aqItems, AQ_ITEM_MAX), ...(function () { const alv = Math.max(1, Math.min(10, Math.floor(Number(meta.aquariumLv) || 1))); return { aquariumLv: alv, aquariumRoomView: Math.max(1, Math.min(alv, Math.floor(Number(meta.aquariumRoomView) || alv))) }; })(), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, unlockedChars: (meta.unlockedChars && typeof meta.unlockedChars === "object") ? meta.unlockedChars : {}, normalCleared: meta.normalCleared === true, hardCleared: meta.hardCleared === true, updatedAt: Date.now() };
       // v525 ② 빈 값 덮어쓰기 차단 — cur에는 있었는데 payload에서 통째로 0이 된 경우 PUT 금지 + 오늘 백업
       if (cur) {
         const wipeReason = cloudWipeReason(cur, payload);
@@ -718,6 +741,8 @@
       }
       const _shelterLvCloud = Math.max(1, Math.min(10, Math.floor(Number(data.shelterLv) || 1)));
       const _shelterViewCloud = Math.max(1, Math.min(_shelterLvCloud, Math.floor(Number(data.shelterRoomView) || _shelterLvCloud))); // v462: 적용 중인 집 (저장값 없는 구버전 클라우드는 보유 최고 레벨로)
+      const _aqLvCloud = Math.max(1, Math.min(10, Math.floor(Number(data.aquariumLv) || 1))); // v530: 🐠 수족관 레벨
+      const _aqViewCloud = Math.max(1, Math.min(_aqLvCloud, Math.floor(Number(data.aquariumRoomView) || _aqLvCloud)));
       meta = {
         gold: Math.max(0, Math.floor(Number(data.gold) || 0)),
         nodes: (data.nodes && typeof data.nodes === "object") ? data.nodes : {},
@@ -757,6 +782,10 @@
         catItems: normCatCountMap(data.catItems, 10),
         shelterLv: _shelterLvCloud,
         shelterRoomView: _shelterViewCloud,
+        fish: normCatCountMap(data.fish, AQ_FISH_MAX), // v530: 🐠 수족관 물고기 24종
+        aqItems: normCatCountMap(data.aqItems, AQ_ITEM_MAX), // v530: 🐠 수족관 장식 10종
+        aquariumLv: _aqLvCloud,
+        aquariumRoomView: _aqViewCloud,
         churu: Math.max(0, Math.floor(Number(data.churu) || 0)),
         shoutTickets: Math.max(0, Math.floor(Number(data.shoutTickets) || 0)),
         shoutDailyDate: typeof data.shoutDailyDate === "string" ? data.shoutDailyDate : "", // v422: 확성기권 일일 획득 카운터(KST YYYY-MM-DD)
