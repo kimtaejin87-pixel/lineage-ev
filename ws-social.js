@@ -2002,6 +2002,11 @@
     } catch (e) {}
   }
   function openPreRunSpec(mode) {
+    // v488: 🔧 하드(불지옥) 점검 중 — 스펙 모달 진입 자체를 차단하고 토스트만
+    if (mode === "hard" && HARD_MODE_MAINTENANCE) {
+      showToast(T("🔧 하드(불지옥) 모드는 잠시 점검 중입니다.", "🔧 Hard (Hell) mode is temporarily under maintenance."));
+      return;
+    }
     preRunSpecMode = (mode === "ranked" || mode === "kids" || mode === "hard") ? mode : "normal"; // v429: 인자 없으면 기존처럼 일반 · v472: hard 추가
     renderPreRunSpec();
     const scr = document.getElementById("preRunSpecModal");
@@ -2037,6 +2042,15 @@
       return;
     }
     if (_m === "hard") {
+      // v488: 🔧 하드(불지옥) 점검 중 — 전원(관리자 포함) 시작 차단 (일반으로 폴백 · 게임 시작 안 함)
+      if (HARD_MODE_MAINTENANCE) {
+        runMode = "normal";
+        rankedRulesActive = false;
+        selectedChuru = null;
+        selectedBoot = null;
+        showToast(T("🔧 하드(불지옥) 모드는 잠시 점검 중입니다.", "🔧 Hard (Hell) mode is temporarily under maintenance."));
+        return;
+      }
       // v472: 🔥 하드(불지옥) — 일반과 같은 시작 흐름(신발 선택 → 시작 스킬 → 플레이), 랭킹보드만 hard
       runMode = "hard";
       rankedRulesActive = false;
@@ -2068,7 +2082,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=487",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=488",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -5173,14 +5187,14 @@
   };
   // v472: 🔥 하드(불지옥) · 🛡️ 꿀밍(성기사) · 새 로비 검증 훅 (게임플레이 영향 없음)
   window.__ws472 = {
-    HARD_MODE_ADMIN_ONLY, PALADIN_ADMIN_ONLY, PALADIN_PRICE, RANK_EXCLUDED_NICKS, PALADIN_WARD_RADIUS, PALADIN_WARD_SLOW, PALADIN_DMG_TAKEN_MUL, PALADIN_BASE_RANGE,
-    isRankExcludedNick, isV472Admin, isHardModeAllowed, isHardModeSoonLock, isHardModeAdmin, isHardModeUnlockedByClear, syncNormalClearedFlag,
+    HARD_MODE_ADMIN_ONLY, HARD_MODE_MAINTENANCE, PALADIN_ADMIN_ONLY, PALADIN_PRICE, RANK_EXCLUDED_NICKS, PALADIN_WARD_RADIUS, PALADIN_WARD_SLOW, PALADIN_DMG_TAKEN_MUL, PALADIN_BASE_RANGE,
+    isRankExcludedNick, isV472Admin, isHardModeAllowed, isHardModeSoonLock, isHardModeMaintenance, isHardModeAdmin, isHardModeUnlockedByClear, syncNormalClearedFlag,
     isPaladinSelectable, isPaladinSoonLock, isPaladinUnlocked, unlockPaladin, PALADIN_SKILL_META,
     CHAR_JOBS, CHARS, HARD_STAGES, HARD_BOSS_SCHEDULE, buildHardTierMap, refreshV472AccessUI,
     openCharPickerModal, closeCharPickerModal, renderCharPickerModal, onPickCharCard, rpTierInfo,
     getState: () => ({
       runMode, mode, rankBoard: window._rankBoard, selectedCharId: curChar().id, selectedCharName: curChar().name,
-      hardAllowed: isHardModeAllowed(), paladinSelectable: isPaladinSelectable(),
+      hardAllowed: isHardModeAllowed(), hardMaintenance: HARD_MODE_MAINTENANCE, paladinSelectable: isPaladinSelectable(),
       normalCleared: !!(meta && meta.normalCleared), hardCleared: !!(meta && meta.hardCleared),
       unlockedChars: Object.assign({}, (meta && meta.unlockedChars) || {}),
       sigRowDisplay: (document.getElementById("sigRow") || {}).style ? document.getElementById("sigRow").style.display : "",

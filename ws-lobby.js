@@ -3593,6 +3593,11 @@
   document.getElementById("hardStartBtn")?.addEventListener("click", (e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (e && e.stopPropagation) e.stopPropagation();
+    // v488: 🔧 하드(불지옥) 점검 중 — 전원(관리자 포함) 입장 차단 + 토스트만
+    if (HARD_MODE_MAINTENANCE) {
+      showToast(T("🔧 하드(불지옥) 모드는 잠시 점검 중입니다.", "🔧 Hard (Hell) mode is temporarily under maintenance."));
+      return;
+    }
     if (!isHardModeAllowed()) {
       showToast(isHardModeSoonLock() ? T("출시 예정인 모드예요!", "This mode is coming soon!") : T("일반 모드 1회 클리어 후 해금됩니다!", "Clear Normal mode once to unlock!"));
       return;
