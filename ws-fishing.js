@@ -1,4 +1,4 @@
-/*! ws-fishing.js — v537 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
+/*! ws-fishing.js — v538 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
  *  - 체력/피격/사망 없음 · 7스테이지 × 60초 = 420초
  *  - 물고기는 보트로부터 반대 방향으로 도망 (떡밥 뿌리기 지속 중엔 보트 쪽으로 유인)
  *  - 물고기 스프라이트: 윗부분 58%만 수면 위 클리핑 · 아래 42%는 옅은 반투명 블루 실루엣 + 흰 V자 물결 · 물방울 · 타원형 파문 링
@@ -201,8 +201,8 @@
 
   // ===== 진입 가드: 관리자 베타(FISHING_BETA_ADMIN_ONLY) + 꿀밍(paladin) + 낚시꾼 스킨(fishing) =====
   //   ★ v533 출시 방식: FISHING_BETA_ADMIN_ONLY = true → '관리자' 계정만 베타 입장 가능 (일반 유저는 '출시예정')
-  //   추후 이 한 줄을 false 로 바꾸면 전 유저 정식 오픈! (꿀밍 + 낚시꾼 스킨 조건은 그대로 유지)
-  const FISHING_BETA_ADMIN_ONLY = true;
+  //   ★ v538: 이 한 줄을 false 로 바꿔 전 유저 정식 오픈! (꿀밍 + 낚시꾼 스킨 조건은 그대로 유지 · '출시예정' 배지 숨김 · 버튼 이름 '🎣 낚시')
+  const FISHING_BETA_ADMIN_ONLY = false;
   const FISHING_BETA_ADMIN_NICKS = ["관리자"];
   const FISHING_GAME_SPEED = 1.0; // 낚시 모드 진행 중 배속 불가 — 항상 1.0× 고정
   const FISHING_BETA_SOON_TOAST = "🎣 낚시 모드는 곧 출시될 예정이에요! (관리자 베타 테스트 중)";
