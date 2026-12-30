@@ -490,7 +490,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=493" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=494" },
   ];
   const SKINS = {
     lib: [
@@ -516,9 +516,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=493" },
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=493" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=493" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=494" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=494" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=494" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -593,8 +593,15 @@
     return list[0];
   }
   function openSkinModal(cid) {
+    // v494: 잠긴 꿀밍 스킨 버튼 — selectedCharId 오염 없이 해금 확인/출시 예정 안내
+    if (cid === "paladin" && !isPaladinSelectable()) {
+      if (isPaladinSoonLock()) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "This character is coming soon!")); }
+      else openPalUnlockModal();
+      return;
+    }
     skinModalCharId = cid;
     selectedCharId = cid;
+    _heroSetPreview(null);
     renderCharGrid();
     renderSkinModal();
     const scr = document.getElementById("skinScreen");
@@ -842,10 +849,50 @@
   _wireBtnClick(document.getElementById("candyQrLink"), "donate");
   _wireBtnClick(document.getElementById("titleCoupangBtn"), "coupang");
   // === v472: 새 로비 — 대표 캐릭터 1명 크게(#heroShowcase) + 캐릭터 변경 팝업(#charPickerModal) ===
+  // v494: 쇼케이스 좌우 화살표(‹/›) 캐릭터 전환 + 발 밑 단일 "스킨 선택" 버튼 · 잠긴 꿀밍은 미리보기만(selectedCharId 무변경)
+  let _heroPreviewId = null;
+  function _heroSetPreview(cid) {
+    _heroPreviewId = cid || null;
+    try { window._previewCharId = _heroPreviewId; } catch (e) {}
+  }
   function _heroShowcaseChar() {
     // 잠긴 캐릭(비관리자 paladin 등)이 저장된 선택으로 남아 있으면 기본 캐릭으로 폴백
     if (selectedCharId === "paladin" && !isPaladinSelectable()) selectedCharId = "lib";
     return curChar();
+  }
+  function _heroDisplayChar() {
+    if (_heroPreviewId) {
+      const p = CHARS.find(x => x.id === _heroPreviewId);
+      if (p) return p;
+    }
+    return _heroShowcaseChar();
+  }
+  function _isHeroLockedChar(c) {
+    return !!(c && c.id === "paladin" && (isPaladinSoonLock() || !isPaladinSelectable()));
+  }
+  function _heroStepChar(dir) {
+    const base = _heroPreviewId ? _heroPreviewId : _heroShowcaseChar().id;
+    let idx = CHARS.findIndex(x => x.id === base);
+    if (idx < 0) idx = 0;
+    const n = CHARS.length;
+    const target = CHARS[((idx + (dir < 0 ? -1 : 1)) % n + n) % n];
+    if (!target) return;
+    if (_isHeroLockedChar(target)) {
+      // 잠긴 꿀밍은 선택 변경 없이 미리보기만 — selectedCharId 오염 0 (startGame 강제 시작 불가)
+      _heroSetPreview(target.id);
+      renderCharGrid();
+      return;
+    }
+    _heroSetPreview(null);
+    if (target.id !== selectedCharId) {
+      selectedCharId = target.id;
+      try { refreshKidsModeAccessUI(); } catch (e) {}
+    }
+    renderCharGrid();
+  }
+  function _heroOpenLockInfo() {
+    if (isPaladinSoonLock()) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "This character is coming soon!")); return; }
+    openPalUnlockModal();
   }
   function _charJobDisp(c) {
     const j = CHAR_JOBS.find(x => x.id === (c && c.job)) || CHAR_JOBS[0];
@@ -854,29 +901,50 @@
   function renderCharGrid() {
     const host = document.getElementById("heroShowcase");
     if (!host) return;
-    const c = _heroShowcaseChar();
+    const c = _heroDisplayChar();
     const sk = getActiveSkin(c.id);
     const dispImg = (sk && sk.img) ? sk.img : c.img;
     const jobName = escHtml(_charJobDisp(c));
+    const lockedPal = _isHeroLockedChar(c);
+    let lockBtn = "";
+    if (lockedPal) {
+      const lockTxt = isPaladinSoonLock()
+        ? T("🔒 출시 예정", "🔒 Coming Soon")
+        : `🔒 ${PALADIN_PRICE.toLocaleString()}G ${T("해금", "Unlock")}`;
+      lockBtn = `<button type="button" class="hero-show-lock" id="heroLockBtn">${escHtml(lockTxt)}</button>`;
+    }
     host.innerHTML = `
       <span class="hero-corner hero-corner-tl" aria-hidden="true"></span>
       <span class="hero-corner hero-corner-tr" aria-hidden="true"></span>
       <span class="hero-corner hero-corner-bl" aria-hidden="true"></span>
       <span class="hero-corner hero-corner-br" aria-hidden="true"></span>
-      <div class="hero-show-badge-row"><span class="hero-show-rule hero-show-rule-l" aria-hidden="true"></span><span class="hero-job-badge hero-job-${c.job}">${jobName}</span><span class="hero-show-rule hero-show-rule-r" aria-hidden="true"></span></div>
-      <div class="hero-show-name">${escHtml(charNameDisp(c))}</div>
+      <div class="hero-show-badge-row" id="heroBadgeRow" role="button" tabindex="0"><span class="hero-show-rule hero-show-rule-l" aria-hidden="true"></span><span class="hero-job-badge hero-job-${c.job}">${jobName}</span><span class="hero-show-rule hero-show-rule-r" aria-hidden="true"></span></div>
+      <div class="hero-show-name" id="openCharPickerBtn" role="button" tabindex="0">${escHtml(charNameDisp(c))}</div>
       <div class="hero-show-sub">${escHtml(charSigDisp(c))} · ${escHtml(charTraitDisp(c))}</div>
-      <div class="hero-show-art"><img src="${dispImg}" alt="${escHtml(charNameDisp(c))}" draggable="false" /></div>
-      <div class="hero-show-btns">
-        <button type="button" class="hero-btn hero-btn-change" id="openCharPickerBtn">${T("캐릭터 변경", "Change")}</button>
-        <button type="button" class="hero-btn hero-btn-skin" data-open-skin="${c.id}">${T("스킨 선택", "Skins")}</button>
+      <div class="hero-show-stage">
+        <button type="button" class="hero-show-arrow hero-show-arrow-prev" id="heroPrevBtn" aria-label="${escHtml(T("이전 캐릭터", "Previous character"))}">‹</button>
+        <div class="hero-show-art"><img src="${dispImg}" alt="${escHtml(charNameDisp(c))}" draggable="false" /></div>
+        <button type="button" class="hero-show-arrow hero-show-arrow-next" id="heroNextBtn" aria-label="${escHtml(T("다음 캐릭터", "Next character"))}">›</button>
       </div>
+      ${lockBtn}
+      <button type="button" class="hero-btn hero-btn-skin hero-skin-solo" data-open-skin="${c.id}">${T("스킨 선택", "Skins")}</button>
     `;
     host.querySelectorAll("[data-open-skin]").forEach(btn => {
       btn.addEventListener("click", (e) => { e.stopPropagation(); openSkinModal(btn.dataset.openSkin); });
     });
-    const cb = host.querySelector("#openCharPickerBtn");
-    if (cb) cb.addEventListener("click", () => openCharPickerModal());
+    const openPicker = () => openCharPickerModal();
+    ["#openCharPickerBtn", "#heroBadgeRow"].forEach(sel => {
+      const el = host.querySelector(sel);
+      if (!el) return;
+      el.addEventListener("click", openPicker);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(); } });
+    });
+    const prevB = host.querySelector("#heroPrevBtn");
+    const nextB = host.querySelector("#heroNextBtn");
+    if (prevB) prevB.addEventListener("click", (e) => { e.stopPropagation(); _heroStepChar(-1); });
+    if (nextB) nextB.addEventListener("click", (e) => { e.stopPropagation(); _heroStepChar(1); });
+    const lb = host.querySelector("#heroLockBtn");
+    if (lb) lb.addEventListener("click", (e) => { e.stopPropagation(); _heroOpenLockInfo(); });
   }
   // === v472: 캐릭터 변경 팝업 — 직업 필터 탭(전체·마법사·성기사) + 2열 스크롤 카드 그리드 ===
   let charPickerJob = "all";
@@ -929,7 +997,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=493";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=494";
     if (eff) eff.textContent = "✨ " + paladinBaseEffectDisp();
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -955,6 +1023,7 @@
     }
     closePalUnlockModal();
     selectedCharId = "paladin";
+    _heroSetPreview(null);
     try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
     renderCharGrid();
     renderCharPickerModal();
@@ -971,6 +1040,7 @@
       if (!isPaladinSelectable()) { openPalUnlockModal(); return; } // v476: 해금 확인창(기본 효과·가격) 먼저 표시
     }
     selectedCharId = cid;
+    _heroSetPreview(null);
     try { if (typeof sfx !== "undefined" && sfx.taliOk) sfx.taliOk(); } catch (e) {}
     renderCharGrid();
     renderCharPickerModal();
@@ -1071,21 +1141,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=493",
-    paladinCast: "./assets/ws/paladin_cast.png?v=493",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=494",
+    paladinCast: "./assets/ws/paladin_cast.png?v=494",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=493",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=493",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=493",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=493",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=493",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=493",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=493",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=493",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=493",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=493",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=493",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=493",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=494",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=494",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=494",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=494",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=494",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=494",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=494",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=494",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=494",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=494",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=494",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=494",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1100,7 +1170,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 493; // v493: ⚡ 게임 속도 3배속 추가 (1× → 1.5× → 2× → 3× · 보라 네온 버튼 · subSteps 3분할)
+  const APP_VER = 494; // v494: 🏹 로비 쇼케이스 좌우 화살표(‹/›) 캐릭터 전환 + 발 밑 단일 스킨 선택 버튼
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
