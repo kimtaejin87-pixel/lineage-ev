@@ -11,8 +11,9 @@
   //   false 가 되면 꿀밍은 10,000,000G 영구 해금, 하드는 일반 1회 클리어 시 해금으로 자연 전환된다.
   const HARD_MODE_ADMIN_ONLY = false;  // v485: 🔥 하드(불지옥) 전 유저 정식 오픈 — 일반 1회 클리어 시 해금 (기존 소급 해금 로직 유지)
   const HARD_MODE_MAINTENANCE = true;  // v488: 🔧 하드(불지옥) 잠시 점검 중 — 전원(관리자 포함) 입장 전면 차단 (기존 normalCleared/hardCleared·weekly_ranks_hard 무변경)
-  const PALADIN_ADMIN_ONLY = false;    // v485: 🛡️ 꿀밍(성기사) 전 유저 정식 오픈 — 10,000,000G 영구 해금
-  const PALADIN_PRICE = 10000000;      // 꿀밍 영구 해금 가격 (10,000,000G)
+  const PALADIN_ADMIN_ONLY = false;    // v485: 🛡️ 꿀밍(성기사) 전 유저 정식 오픈
+  const PALADIN_FREE_UNLOCK = true;    // v498: 🔓 꿀밍(성기사) 골드 해금 제거 — 전 유저 무료 즉시 오픈 (기존 unlockedChars 세이브 필드는 호환 유지)
+  const PALADIN_PRICE = PALADIN_FREE_UNLOCK ? 0 : 10000000; // v498: 무료 오픈 시 0 (기존 10,000,000G 해금가)
   const RANK_EXCLUDED_NICKS = ["관리자", "요로시쿠"]; // v472: 랭킹 제출(업로드) 제외 · v491: 관리자 계정 추가 (요로시쿠도 안전하게 제외 유지!) — 로컬 플레이·테스트 기록·클리어 판정은 정상!
   const V472_ADMIN_NICKS = ["관리자"]; // v491: 관리자 계정으로 전환 (테섭 오픈 시 관리자 전용)
   function isRankExcludedNick(nick) {
@@ -80,17 +81,20 @@
   function isPaladinAdmin() { return isV472Admin(); }
   function isPaladinUnlocked() {
     if (PALADIN_ADMIN_ONLY && isPaladinAdmin()) return true;
+    if (PALADIN_FREE_UNLOCK) return true; // v498: 무료 오픈 — 게스트·일반·골드 0원도 즉시 해금
     try { return !!(meta && meta.unlockedChars && meta.unlockedChars.paladin); } catch (e) { return false; }
   }
   function isPaladinSelectable() {
     if (PALADIN_ADMIN_ONLY && isPaladinAdmin()) return true;
     if (PALADIN_ADMIN_ONLY) return false;
+    if (PALADIN_FREE_UNLOCK) return true; // v498: 무료 오픈 — 전 유저 즉시 선택 가능
     return isPaladinUnlocked();
   }
   function isPaladinSoonLock() { return PALADIN_ADMIN_ONLY && !isPaladinAdmin(); }
-  function unlockPaladin() { // !PALADIN_ADMIN_ONLY 전환 후 10,000,000G 영구 해금 (골드 차감 + unlockedChars.paladin + 클라우드 저장)
+  function unlockPaladin() { // v498: PALADIN_FREE_UNLOCK 시 골드 차감 없이 즉시 true (기존 10,000,000G 해금 로직은 플래그 off 시 유지)
     if ((PALADIN_ADMIN_ONLY && isPaladinAdmin()) || isPaladinUnlocked()) return true;
     if (PALADIN_ADMIN_ONLY) return false;
+    if (PALADIN_FREE_UNLOCK) return true;
     const g = Math.max(0, Math.floor(Number(meta.gold) || 0));
     if (g < PALADIN_PRICE) return false;
     meta.gold = g - PALADIN_PRICE;
@@ -494,7 +498,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=497" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=498" },
   ];
   const SKINS = {
     lib: [
@@ -520,9 +524,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=497" },
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=497" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=497" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=498" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=498" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=498" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -881,18 +885,10 @@
     const n = CHARS.length;
     const target = CHARS[((idx + (dir < 0 ? -1 : 1)) % n + n) % n];
     if (!target) return;
-    if (_isHeroLockedChar(target)) {
-      // 잠긴 꿀밍은 선택 변경 없이 미리보기만 — selectedCharId 오염 0 (startGame 강제 시작 불가)
-      _heroSetPreview(target.id);
-      renderCharGrid();
-      try { _heroPulseCast(1); } catch (e) {} // v496: 화살표 전환 직후 즉시 공격 모션 1회
-      return;
-    }
+    // v498: 꿀밍 무료 오픈 — 잠금/미리보기 분기 없이 일반 캐릭터와 동일하게 즉시 선택
     _heroSetPreview(null);
-    if (target.id !== selectedCharId) {
-      selectedCharId = target.id;
-      try { refreshKidsModeAccessUI(); } catch (e) {}
-    }
+    selectedCharId = target.id;
+    try { refreshKidsModeAccessUI(); } catch (e) {}
     renderCharGrid();
     try { _heroPulseCast(1); } catch (e) {} // v496: 화살표 전환 직후 즉시 공격 모션 1회
   }
@@ -1151,7 +1147,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=497";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=498";
     if (eff) eff.innerHTML = escHtml(paladinUnlockDescDisp()).replace(/\n/g, "<br>"); // v495: 콘셉트 문구 2줄 안내
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1295,21 +1291,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=497",
-    paladinCast: "./assets/ws/paladin_cast.png?v=497",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=498",
+    paladinCast: "./assets/ws/paladin_cast.png?v=498",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=497",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=497",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=497",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=497",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=497",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=497",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=497",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=497",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=497",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=497",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=497",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=497",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=498",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=498",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=498",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=498",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=498",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=498",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=498",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=498",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=498",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=498",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=498",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=498",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1324,7 +1320,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 497; // v497: 마법사 3명 기본 사거리 340px → 320px · 캐릭터 표기 마법사=중거리 · 꿀밍=근거리
+  const APP_VER = 498; // v498: 🔓 꿀밍(성기사) 골드 해금 제거 — 전 유저 무료 즉시 오픈 (PALADIN_FREE_UNLOCK = true · PALADIN_PRICE = 0)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
