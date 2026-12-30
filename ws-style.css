@@ -1978,6 +1978,8 @@
   #modeSelectModal #pvpCard15Btn { border: 2px solid #e8a9c1; background: linear-gradient(180deg, #b25c7b 0%, #792e49 52%, #421527 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 0 rgba(36,8,18,0.5), 0 3px 0 #2c0d1a, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(232,169,193,0.45); }
   /* === v521: 🎣 서브게임 '낚시' (출시예정) — 기존 PvP 출시예정 주얼 버튼 스타일 재사용 · 바다 블루 메탈릭 === */
   #modeSelectModal #fishingSoonBtn { border: 2px solid #a8d8ec; background: linear-gradient(180deg, #6db7d6 0%, #2f7aa0 52%, #164766 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(8,30,46,0.5), 0 3px 0 #0e3046, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(168,216,236,0.45); }
+  /* === v522: 📚 서브게임 '독서' (출시예정) — 기존 PvP 출시예정 주얼 버튼 스타일 재사용 · 따뜻한 서재 브라운/앰버 메탈릭 === */
+  #modeSelectModal #readingSoonBtn { border: 2px solid #e2c08f; background: linear-gradient(180deg, #b58c5a 0%, #7a542e 55%, #462e17 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(38,22,8,0.5), 0 3px 0 #2e1b0b, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(226,192,143,0.45); }
   /* === v453: ⚔️ 1:1 실시간 대전 — 1번 타자 🎲 파이브 다이스 (로비 · 대전방 · 1:1 채팅) === */
   #modeSelectModal #pvpFiveDiceBtn.pvp-live-btn {
     border: 2px solid #ffe9a8;
