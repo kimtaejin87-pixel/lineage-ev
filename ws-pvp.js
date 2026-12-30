@@ -15,7 +15,7 @@
   const DICE_CAT_COST = 10000; // v454: 🐾 고양이 주사위 1개 가격 1만G · v456: 티켓 구매/굴리기 분리
   const DICE_PAW_URL = "./assets/ws/dice/face_paw.png?v=454";
   const DICE_FISH_COST = 10000; // v531: 🐟 물고기 주사위 1개 가격 1만G (고양이 주사위와 1:1 동일)
-  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=543"; // v531: 6 = 🐟 물고기 면
+  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=544"; // v531: 6 = 🐟 물고기 면
   const DICE_BUY10_MULT = 10; // v463: 🎲 ×10 묶음 구매 (정가 × 10 그대로 · 할인 없음)
   // v463: ×10 묶음 가격 라벨 · v531: "1" → fish(물고기 10만G) (고양이 10만 / 물고기 10만 / 2개 140만 / 3개 500만 / 4개 1,750만 / 5개 5,500만 G)
   const DICE_X10_LABEL_KO = { cat: "10만G", fish: "10만G", "2": "140만G", "3": "500만G", "4": "1,750만G", "5": "5,500만G" };
@@ -573,6 +573,8 @@
     try { pushMetaToCloud(); } catch (e) {}
     updateDiceSelectUI();
     updateDiceFreeBadge();
+    // v544: 🎲 주사위 굴림 집계 — 티켓 1장 소모 = 실제 굴림 1회분 (diceRollNext · diceRollAll 공통 진입점 · 1회만 집계)
+    try { if (typeof logDiceRoll === "function") logDiceRoll(tkKey, 1); } catch (e) {}
     return true;
   }
 
@@ -775,6 +777,8 @@
     const key = String(count);
     meta.diceTickets[key] = Math.max(0, meta.diceTickets[key] - N);
     meta.gold += total;
+    // v544: 🎲 전부 돌리기 집계 — 티켓 N장 소모 = N회 굴림
+    try { if (typeof logDiceRoll === "function") logDiceRoll(key, N); } catch (e) {}
     s.ticketUsed = true;
     s.done = true;
     s.rolling = false;
@@ -839,6 +843,8 @@
     }
     meta.diceTickets = normDiceTickets(meta.diceTickets);
     meta.diceTickets.cat = Math.max(0, meta.diceTickets.cat - N);
+    // v544: 🎲 전부 돌리기 집계 — 고양이 티켓 N장 소모 = N회 굴림
+    try { if (typeof logDiceRoll === "function") logDiceRoll("cat", N); } catch (e) {}
     if (churu > 0) meta.churu = churuCount() + churu;
     const cats = Object.keys(hits).map(k => {
       const id = Number(k);
@@ -924,6 +930,8 @@
     }
     const restored = Math.max(0, queue);
     if (restored > 0) meta.diceTickets.fish = Math.min(9999, meta.diceTickets.fish + restored); // 캡 도달 시 남은 횟수 티켓 복구
+    // v544: 🎲 전부 돌리기 집계 — 물고기 주사위는 실제 굴린 횟수(count) 기준 (🐟×2 무료 재굴림으로 늘어난 굴림 포함 · 단일 모드의 티켓 환급 재굴림과 동일한 기준)
+    try { if (typeof logDiceRoll === "function") logDiceRoll("fish", count); } catch (e) {}
     const fish = Object.keys(hits).map(k => {
       const id = Number(k);
       const def = FISH_BY_ID[id] || FISH_LIST[0];

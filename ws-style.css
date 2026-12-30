@@ -1845,6 +1845,12 @@
   #titleScreen .lobby-chip:active { transform: scale(0.96); }
   #titleScreen .lobby-yt { border-color: rgba(248,113,113,0.5); color: #fca5a5; padding: 4px 7px; }
   #titleScreen .lobby-chat-chip { border-color: rgba(134,239,172,0.5); color: #a7f3d0; }
+  /* v544: 상단 💬 채팅 버튼 발광(glow/pulse) — 채팅창 기본 접힘에 따라 열기 유도 (기존 🎲 버튼 발광 톤과 통일) */
+  #titleScreen #openChatBtn { border-color: rgba(110,231,183,0.85); animation: chatChipGlow 1.7s ease-in-out infinite; }
+  @keyframes chatChipGlow {
+    0%, 100% { box-shadow: 0 0 4px rgba(52,211,153,0.45), inset 0 1px 0 rgba(255,255,255,0.14); filter: brightness(1); }
+    50% { box-shadow: 0 0 12px rgba(110,231,183,0.95), 0 0 20px rgba(52,211,153,0.55), inset 0 1px 0 rgba(255,255,255,0.35); filter: brightness(1.22); }
+  }
   #titleScreen #langToggle.lobby-lang {
     position: static !important; transform: none !important; right: auto !important; top: auto !important;
     display: inline-flex; align-items: center; gap: 1px; padding: 1px; border-radius: 7px;
@@ -3048,11 +3054,12 @@
     transition: transform 0.08s ease, filter 0.08s ease;
   }
   #titleScreen .hero-show-arrow:active { transform: scale(0.92); filter: brightness(1.18); }
-  /* === v500: 좌우 커버플로우 캐러셀 peek — 이전/다음 캐릭터가 박스 좌우 테두리에 절반씩 걸쳐 보임 === */
-  #titleScreen .hero-show-peek { position: absolute; top: 50%; width: 92px; height: 92px; object-fit: contain; image-rendering: pixelated; opacity: 0.38; filter: brightness(0.85) saturate(0.75); transform: translateY(-50%); cursor: pointer; user-select: none; -webkit-user-select: none; pointer-events: auto; z-index: 1; transition: opacity 0.15s; -webkit-tap-highlight-color: transparent; }
-  #titleScreen .hero-peek-prev { left: -46px; }
-  #titleScreen .hero-peek-next { right: -46px; }
-  #titleScreen .hero-show-peek:active { opacity: 0.7; }
+  /* === v500: 좌우 커버플로우 캐러셀 peek — 이전/다음 캐릭터가 박스 좌우 테두리에 절반씩 걸쳐 보임 ===
+     v544: 중앙 쪽으로 더 당김(±46px → ±26px) + 크기 92→96px + opacity 0.38→0.56 + scale 1.06 로 360px 모바일에서도 잘 보이게 === */
+  #titleScreen .hero-show-peek { position: absolute; top: 50%; width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; opacity: 0.56; filter: brightness(0.95) saturate(0.85) drop-shadow(0 2px 5px rgba(0,0,0,0.55)); transform: translateY(-50%) scale(1.06); cursor: pointer; user-select: none; -webkit-user-select: none; pointer-events: auto; z-index: 1; transition: opacity 0.15s; -webkit-tap-highlight-color: transparent; }
+  #titleScreen .hero-peek-prev { left: -26px; }
+  #titleScreen .hero-peek-next { right: -26px; }
+  #titleScreen .hero-show-peek:active { opacity: 0.82; }
   #titleScreen .hero-show-stage .hero-show-art, #titleScreen .hero-show-stage .hero-show-arrow { position: relative; z-index: 2; }
   #titleScreen .hero-show-name[role="button"], #titleScreen .hero-show-badge-row[role="button"] { cursor: pointer; }
   #titleScreen .hero-show-lock {

@@ -3592,8 +3592,8 @@
     try { refreshMarketPayouts(); } catch (e) {} // v455: 로비 진입 즉시 거래소 정산대금 레드닷 갱신
     try { lobbyHeartbeat(); } catch (e) {}
     try { syncBgm(); } catch (e) {}
-    // v437: 로비 진입 시 플로팅 실시간 채팅 기본 열림 + 위치/티어/실시간 카운터 동기화 (입력칸 자동 포커스 없음)
-    try { const _cf = document.getElementById("lobbyChatFloat"); if (_cf) _cf.classList.add("open"); } catch (e) {}
+    // v544: 플로팅 실시간 채팅은 기본 접힘 상태로 시작 (로비 진입 시 자동 열림 제거 · 상단 💬 채팅 버튼으로 열기) + 위치/티어/실시간 카운터 동기화
+    try { const _cf = document.getElementById("lobbyChatFloat"); if (_cf) _cf.classList.remove("open"); } catch (e) {}
     try { layoutLobbyChatFloat(); } catch (e) {}
     try { updateLobbyChatLive(); } catch (e) {}
     try { renderChatList(); } catch (e) {}
