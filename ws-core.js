@@ -104,7 +104,7 @@
   const PALADIN_WARD_RADIUS = 190; // v473: 🛡️ 신성한 결계 반경 190px (v472 150px → 상향)
   const PALADIN_WARD_SLOW = 0.40;  // v483: 결계 안 적 몹·적 탄막 이동속도 ×0.40 (40% 슬로우 · v473 ×0.50 → 재조정)
   const PALADIN_DMG_TAKEN_MUL = 0.80; // v481: 🛡️ 꿀밍 저거너트 — 받는 데미지 -20% (v476 -30% → -20%)
-  const PALADIN_BASE_RANGE = 120;  // v474: 기본 사거리 120px (v472 180px → 축소 · 마법사 3캐릭 340px 유지)
+  const PALADIN_BASE_RANGE = 120;  // v474: 기본 사거리 120px (v472 180px → 축소 · 마법사 3캐릭 320px 유지, v497 340→320)
   // v485: 🛡️ 꿀밍(성기사) 기본 스탯 — 기본 최대 체력 10(3+7) · 기본 재생 +0.1/초 · 이동속도 -50%(×0.50) · 시전 간격 ×1.6667(시속 -40%) · 체인 사거리 135px
   const PALADIN_BASE_HP_BONUS = 7;   // v476: 법사 3 대비 +7 → 기본 최대 체력 10 (기존 +2 → +7)
   const PALADIN_BASE_REGEN = 0.10;   // v483: 기본 체력 재생 +0.1/초 (메디테이션·보호소 재생에 합산)
@@ -213,7 +213,7 @@
 
   const charNameDisp = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].name : (c ? c.name : "");
   const charSigDisp  = (c) => (LANG === "en" && CHARS_EN[c && c.id]) ? CHARS_EN[c.id].sig  : (c ? c.sigName : "");
-  // v475: 캐릭터 변경 카드 맨 밑줄 설명 통일 (원거리/중거리 · 핵심 특성) — KO/EN
+  // v475: 캐릭터 변경 카드 맨 밑줄 설명 통일 (중거리/근거리 · 핵심 특성 · v497 마법사=중거리·꿀밍=근거리) — KO/EN
   const charTraitDisp = (c) => (LANG === "en" && c && c.traitEn) ? c.traitEn : (c ? (c.trait || "") : "");
   // v476: 🛡️ 꿀밍(성기사) 기본 효과 안내 — 캐릭터 변경 카드 · 해금 확인창 · 툴팁 공용 (KO/EN)
   const PALADIN_BASE_EFFECT_KO = "체력 10 · 피격 -20% · 재생 +0.1/초 · 이속 -50% · 시속 -40% · 사거리 120px · 결계 190px 40% 슬로우";
@@ -491,10 +491,10 @@
     { id: "paladin", name: "성기사", nameEn: "Paladin" },
   ];
   const CHARS = [
-    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
-    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
-    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=496" },
+    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
+    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
+    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=497" },
   ];
   const SKINS = {
     lib: [
@@ -520,9 +520,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=496" },
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=496" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=496" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=497" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=497" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=497" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -1151,7 +1151,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=496";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=497";
     if (eff) eff.innerHTML = escHtml(paladinUnlockDescDisp()).replace(/\n/g, "<br>"); // v495: 콘셉트 문구 2줄 안내
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1295,21 +1295,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=496",
-    paladinCast: "./assets/ws/paladin_cast.png?v=496",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=497",
+    paladinCast: "./assets/ws/paladin_cast.png?v=497",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=496",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=496",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=496",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=496",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=496",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=496",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=496",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=496",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=496",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=496",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=496",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=496",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=497",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=497",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=497",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=497",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=497",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=497",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=497",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=497",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=497",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=497",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=497",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=497",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1324,7 +1324,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 496; // v496: 🎭 로비 쇼케이스(#heroShowcase) 대기 호흡/흔들림 + 주기적 공격(cast) 모션 연출
+  const APP_VER = 497; // v497: 마법사 3명 기본 사거리 340px → 320px · 캐릭터 표기 마법사=중거리 · 꿀밍=근거리
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)

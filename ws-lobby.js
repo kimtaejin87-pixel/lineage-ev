@@ -2734,8 +2734,8 @@
   // Cast single Turn Undead whip ("휘리릭~ 팡!" golden line)
   function castOneTurn(excludeId = null) {
     if (!mobs.length) return false;
-    // v474: 🛡️ 꿀밍(성기사)은 기본 사거리 120px (마법사 3캐릭은 기존 340px 그대로!)
-    const _castRange = isPaladinChar() ? PALADIN_BASE_RANGE : 340;
+    // v474: 🛡️ 꿀밍(성기사)은 기본 사거리 120px (v497: 마법사 3캐릭 기본 사거리 340px → 320px)
+    const _castRange = isPaladinChar() ? PALADIN_BASE_RANGE : 320;
     // Choose nearest enemy in range (generous so it always feels active!)
     let best = null, bestD = _castRange;
     for (const m of mobs) {
