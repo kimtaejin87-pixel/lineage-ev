@@ -498,10 +498,10 @@
   ];
   const CHARS = [
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=500" },
-    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
-    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=500" },
     { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=500" },
+    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "nok", job: "ranger", name: "녹", idle: "nokIdle", cast: "nokCast", perk: "깃털난사", sigName: "깃털난사", sigIcon: "🪶", aura: false, comingSoon: true, trait: "원거리 · 다중공격", traitEn: "Ranged · Multi-hit", img: "./assets/ws/nok_idle.png?v=500" },
+    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=500" },
   ];
   const SKINS = {
     lib: [
@@ -1054,6 +1054,13 @@
     const c = _heroDisplayChar();
     const sk = getActiveSkin(c.id);
     const dispImg = (sk && sk.img) ? sk.img : c.img;
+    // v500: 좌우 커버플로우 캐러셀 — 현재 표시 캐릭터 기준 이전/다음 캐릭터 반투명 미리보기
+    const _peekImgOf = (cc) => { const s2 = cc ? getActiveSkin(cc.id) : null; return (s2 && s2.img) ? s2.img : (cc ? cc.img : ""); };
+    const curIdx = Math.max(0, CHARS.findIndex(x => x.id === c.id));
+    const prevChar = CHARS[(curIdx - 1 + CHARS.length) % CHARS.length];
+    const nextChar = CHARS[(curIdx + 1) % CHARS.length];
+    const prevPeekImg = _peekImgOf(prevChar);
+    const nextPeekImg = _peekImgOf(nextChar);
     const castKey = (sk && sk.cast) || c.cast || "";
     let castImg = "";
     try { castImg = (castKey && srcs && srcs[castKey]) ? srcs[castKey] : ""; } catch (e) { castImg = ""; }
@@ -1080,6 +1087,8 @@
         <button type="button" class="hero-show-arrow hero-show-arrow-prev" id="heroPrevBtn" aria-label="${escHtml(T("이전 캐릭터", "Previous character"))}">‹</button>
         <div class="hero-show-art"><img src="${dispImg}" alt="${escHtml(charNameDisp(c))}" draggable="false" /></div>
         <button type="button" class="hero-show-arrow hero-show-arrow-next" id="heroNextBtn" aria-label="${escHtml(T("다음 캐릭터", "Next character"))}">›</button>
+        <img class="hero-show-peek hero-peek-prev" src="${prevPeekImg}" alt="" data-step="-1" draggable="false" />
+        <img class="hero-show-peek hero-peek-next" src="${nextPeekImg}" alt="" data-step="1" draggable="false" />
       </div>
       ${lockBtn}
       <button type="button" class="hero-btn hero-btn-skin hero-skin-solo" data-open-skin="${c.id}">${T("스킨 선택", "Skins")}</button>
@@ -1098,6 +1107,10 @@
     const nextB = host.querySelector("#heroNextBtn");
     if (prevB) prevB.addEventListener("click", (e) => { e.stopPropagation(); _heroStepChar(-1); });
     if (nextB) nextB.addEventListener("click", (e) => { e.stopPropagation(); _heroStepChar(1); });
+    // v500: 좌우 커버플로우 peek 이미지 탭 시에도 이전/다음 캐릭터 전환
+    host.querySelectorAll(".hero-show-peek").forEach(pk => {
+      pk.addEventListener("click", (e) => { e.stopPropagation(); _heroStepChar(Number(pk.dataset.step) < 0 ? -1 : 1); });
+    });
     const lb = host.querySelector("#heroLockBtn");
     if (lb) lb.addEventListener("click", (e) => { e.stopPropagation(); _heroOpenLockInfo(); });
     // v496: 로비 쇼케이스 대기/공격 모션 — 그림 직접 탭 시 즉시 cast 1회 · cast 로드 실패 시 조용히 idle 복귀

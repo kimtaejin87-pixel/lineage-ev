@@ -2918,7 +2918,7 @@
   @keyframes heroIdleBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.015); } }
   @keyframes heroCastPop { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-2px) scale(1.05); } 100% { transform: translateY(0) scale(1); } }
   /* v494: 좌우 화살표(‹/›) 캐릭터 전환 + 발 밑 단일 "스킨 선택" 버튼 */
-  #titleScreen .hero-show-stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+  #titleScreen .hero-show-stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; width: calc(100% + 24px); margin: 0 -12px; }
   #titleScreen .hero-show-arrow {
     flex: 0 0 auto; width: 38px; height: 38px; padding: 0 0 4px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
@@ -2931,6 +2931,12 @@
     transition: transform 0.08s ease, filter 0.08s ease;
   }
   #titleScreen .hero-show-arrow:active { transform: scale(0.92); filter: brightness(1.18); }
+  /* === v500: 좌우 커버플로우 캐러셀 peek — 이전/다음 캐릭터가 박스 좌우 테두리에 절반씩 걸쳐 보임 === */
+  #titleScreen .hero-show-peek { position: absolute; top: 50%; width: 92px; height: 92px; object-fit: contain; image-rendering: pixelated; opacity: 0.38; filter: brightness(0.85) saturate(0.75); transform: translateY(-50%); cursor: pointer; user-select: none; -webkit-user-select: none; pointer-events: auto; z-index: 1; transition: opacity 0.15s; -webkit-tap-highlight-color: transparent; }
+  #titleScreen .hero-peek-prev { left: -46px; }
+  #titleScreen .hero-peek-next { right: -46px; }
+  #titleScreen .hero-show-peek:active { opacity: 0.7; }
+  #titleScreen .hero-show-stage .hero-show-art, #titleScreen .hero-show-stage .hero-show-arrow { position: relative; z-index: 2; }
   #titleScreen .hero-show-name[role="button"], #titleScreen .hero-show-badge-row[role="button"] { cursor: pointer; }
   #titleScreen .hero-show-lock {
     margin-top: 2px; padding: 2px 12px; border-radius: 999px;
