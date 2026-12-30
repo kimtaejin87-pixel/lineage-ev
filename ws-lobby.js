@@ -587,6 +587,56 @@
     const el = document.getElementById("pinOwnerNotice");
     if (el) el.style.display = "none";
   }
+  // === v525: 🛡️ 클라우드 저장 3중 안전장치 (① 로드 완료 전 저장 잠금 · ② 빈 값 덮어쓰기 차단 · ③ 하루 1회 자동 백업) ===
+  //   2026-12-30 발생한 계정 부분 유실 사고(전체 PUT 덮어쓰기로 bless*·churu·스킨 소실) 재발 방지.
+  const FB_SAVES_BACKUP_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves_backup";
+  let _cloudLoadedKey = "";      // 이 세션에서 loadMetaFromCloud()로 실제 불러온 계정 key
+  let _cloudLoadedPinHash = "";  // 그 때 검증을 통과한 PIN 해시
+  const _v525Num = v => { const n = Number(v); return (isFinite(n) && n > 0) ? n : 0; };
+  function blessTotal(o) {
+    if (!o || typeof o !== "object") return 0;
+    return _v525Num(o.blessLv) + _v525Num(o.blessFail) + _v525Num(o.blessJLv) + _v525Num(o.blessJFail) + _v525Num(o.blessILv) + _v525Num(o.blessIFail) + _v525Num(o.blessVLv) + _v525Num(o.blessVFail) + _v525Num(o.blessCLv) + _v525Num(o.blessCFail) + _v525Num(o.blessGLv) + _v525Num(o.blessGFail);
+  }
+  function skinTotal(o) {
+    const sk = (o && typeof o === "object" && o.ownedSkins && typeof o.ownedSkins === "object") ? o.ownedSkins : null;
+    if (!sk) return 0;
+    let n = 0;
+    for (const k of Object.keys(sk)) { const v = sk[k]; if (v === true || (typeof v === "number" && v > 0)) n++; }
+    return n;
+  }
+  function eqTotal(o) {
+    const eq = (o && typeof o === "object" && o.equipped && typeof o.equipped === "object") ? o.equipped : null;
+    if (!eq) return 0;
+    let n = 0;
+    for (const k of Object.keys(eq)) { const v = eq[k]; if (typeof v === "number" && v > 0) n++; }
+    return n;
+  }
+  function cloudWipeReason(cur, payload) {
+    if (!cur || !payload) return "";
+    if (blessTotal(cur) >= 1 && blessTotal(payload) === 0) return `blessTotal ${blessTotal(cur)} → 0`;
+    if (skinTotal(cur) >= 2 && skinTotal(payload) === 0) return `skinTotal ${skinTotal(cur)} → 0`;
+    if (eqTotal(cur) >= 3 && eqTotal(payload) === 0) return `eqTotal ${eqTotal(cur)} → 0`;
+    return "";
+  }
+  function kstDateString() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  function backupCloudSaveOnce(key, cur) {
+    // 하루 1회 자동 백업 — 메인 PUT을 막지 않도록 fire-and-forget · 성공 시 날짜 플래그 저장 · 실패는 조용히 무시
+    try {
+      if (!key || !cur) return;
+      const kstDate = kstDateString();
+      const bkKey = "ws_backup_date_" + key;
+      let done = "";
+      try { done = localStorage.getItem(bkKey) || ""; } catch (e) {}
+      if (done === kstDate) return;
+      fetch(`${FB_SAVES_BACKUP_BASE}/${key}/${kstDate}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign({}, cur, { backupAt: Date.now() })),
+      }).then(res => {
+        if (res && res.ok) { try { localStorage.setItem(bkKey, kstDate); } catch (e) {} }
+      }).catch(() => {});
+    } catch (e) {}
+  }
   async function pushMetaToCloud() {
     if (typeof syncShelterSnapshot === "function") syncShelterSnapshot();
     const nick = (document.getElementById("playerNameInput")?.value || "").trim();
@@ -596,18 +646,40 @@
       const key = safeNickKey(nick);
       const pinHash = await hashPin(nick, pin);
       const curRes = await fetch(`${FB_SAVES_BASE}/${key}.json`, { cache: "no-store" });
+      let cur = null;
       if (curRes.ok) {
-        const cur = await curRes.json();
+        cur = await curRes.json();
         if (cur && cur.pinHash && cur.pinHash !== pinHash) {
           const st = document.getElementById("treeSaveState");
           if (st) st.textContent = "PIN 불일치 — 클라우드 저장 생략됨";
           return;
         }
       }
+      // v525 ① 로드 완료 전 저장 잠금 — 기존 클라우드 데이터와 같은 PIN인데 이 세션에서 loadMetaFromCloud()를 통과하지 않았으면 덮어쓰지 않는다
+      if (cur && cur.pinHash === pinHash && (_cloudLoadedKey !== key || _cloudLoadedPinHash !== pinHash)) {
+        const st = document.getElementById("treeSaveState");
+        if (st) st.textContent = "클라우드 동기화 대기 중 (불러오기 후 저장)";
+        return;
+      }
+      const payload = { nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), blessCLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0))), blessCFail: Math.max(0, Math.floor(Number(meta.blessCFail) || 0)), blessGLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessGLv) || 0))), blessGFail: Math.max(0, Math.floor(Number(meta.blessGFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), ...(function () { const slv = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1))); return { shelterLv: slv, shelterRoomView: Math.max(1, Math.min(slv, Math.floor(Number(meta.shelterRoomView) || slv))) }; })(), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, unlockedChars: (meta.unlockedChars && typeof meta.unlockedChars === "object") ? meta.unlockedChars : {}, normalCleared: meta.normalCleared === true, hardCleared: meta.hardCleared === true, updatedAt: Date.now() };
+      // v525 ② 빈 값 덮어쓰기 차단 — cur에는 있었는데 payload에서 통째로 0이 된 경우 PUT 금지 + 오늘 백업
+      if (cur) {
+        const wipeReason = cloudWipeReason(cur, payload);
+        if (wipeReason) {
+          console.warn("[v525 anti-wipe]", wipeReason);
+          backupCloudSaveOnce(key, cur);
+          const st = document.getElementById("treeSaveState");
+          if (st) st.textContent = "⚠️ 데이터 보호: 빈 값 덮어쓰기 차단됨";
+          try { if (typeof showToast === "function") showToast("⚠️ 데이터 보호: 빈 값 저장을 차단했어요. 새로고침 후 다시 확인해 주세요."); } catch (e) {}
+          return;
+        }
+        // v525 ③ 하루 1회 자동 백업 (KST 날짜 · fire-and-forget · 메인 PUT 진행)
+        backupCloudSaveOnce(key, cur);
+      }
       await fetch(`${FB_SAVES_BASE}/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick, pinHash, gold: meta.gold, nodes: meta.nodes, inv: meta.inv, equipped: meta.equipped, skinTickets: Math.max(0, Math.floor(Number(meta.skinTickets) || 0)), ownedSkins: meta.ownedSkins || {}, equippedSkins: meta.equippedSkins || {}, shareRewardDate: (typeof meta.shareRewardDate === "string" ? meta.shareRewardDate : ""), shareRewardCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shareRewardCount) || 0))), claimedWeeklyRewards: (meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {}, ...(Array.isArray(meta.jigsawOrder) ? { jigsawOrder: meta.jigsawOrder } : {}), ...(Array.isArray(meta.jigsawCleared) ? { jigsawCleared: meta.jigsawCleared } : {}), blessLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessLv) || 0))), blessFail: Math.max(0, Math.floor(Number(meta.blessFail) || 0)), blessJLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessJLv) || 0))), blessJFail: Math.max(0, Math.floor(Number(meta.blessJFail) || 0)), blessILv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessILv) || 0))), blessIFail: Math.max(0, Math.floor(Number(meta.blessIFail) || 0)), blessVLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessVLv) || 0))), blessVFail: Math.max(0, Math.floor(Number(meta.blessVFail) || 0)), blessCLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessCLv) || 0))), blessCFail: Math.max(0, Math.floor(Number(meta.blessCFail) || 0)), blessGLv: Math.max(0, Math.min(10, Math.floor(Number(meta.blessGLv) || 0))), blessGFail: Math.max(0, Math.floor(Number(meta.blessGFail) || 0)), ...(meta.godHp ? { godHp: true } : {}), cats: normCatCountMap(meta.cats, 24), catItems: normCatCountMap(meta.catItems, 10), ...(function () { const slv = Math.max(1, Math.min(10, Math.floor(Number(meta.shelterLv) || 1))); return { shelterLv: slv, shelterRoomView: Math.max(1, Math.min(slv, Math.floor(Number(meta.shelterRoomView) || slv))) }; })(), churu: Math.max(0, Math.floor(Number(meta.churu) || 0)), shoutTickets: Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)), shoutDailyDate: (typeof meta.shoutDailyDate === "string" ? meta.shoutDailyDate : ""), shoutDailyCount: Math.max(0, Math.min(3, Math.floor(Number(meta.shoutDailyCount) || 0))), zerobackBestMs: Math.max(0, Math.round(Number(meta.zerobackBestMs) || 0)), diceDate: (typeof meta.diceDate === "string" ? meta.diceDate : ""), diceTickets: normDiceTickets(meta.diceTickets), localInbox: normLocalInbox(meta.localInbox), newYearGift2027Sent: meta.newYearGift2027Sent === true, unlockedChars: (meta.unlockedChars && typeof meta.unlockedChars === "object") ? meta.unlockedChars : {}, normalCleared: meta.normalCleared === true, hardCleared: meta.hardCleared === true, updatedAt: Date.now() }),
+        body: JSON.stringify(payload),
       });
       const st = document.getElementById("treeSaveState");
       if (st) st.textContent = `클라우드 저장 완료 (${nick})`;
@@ -633,6 +705,7 @@
           return false;
         }
         try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
+        _cloudLoadedKey = key; _cloudLoadedPinHash = pinHash; // v525 ①: 새 계정 생성 승인 직후 로드 완료로 표시
         await pushMetaToCloud();
         if (notify && !quietSuccess) openSynthPopup(`새 계정 생성 완료!`, `<div style="font-size:12px;font-weight:800;color:#bae6fd;text-align:center;line-height:1.5;">닉네임: <b style="color:#fde047;">${escHtml(nick)}</b><br/>보유 골드: <b style="color:#facc15;">${meta.gold.toLocaleString()}G</b></div>`, "☁️ 저장 생성");
         return true;
@@ -704,6 +777,7 @@
         ...(data.godHp ? { godHp: true } : {}),
       };
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
+      _cloudLoadedKey = key; _cloudLoadedPinHash = pinHash; // v525 ①: 기존 계정 불러오기(PIN 일치·meta 채움) 완료
       saveMetaLocal();
       updateShareRecordBtnLabel();
       if (typeof checkWeeklyRankingRewards === "function") checkWeeklyRankingRewards();
@@ -777,6 +851,7 @@
     try {
       localStorage.removeItem(META_KEY);
       localStorage.removeItem(META_OWNER_KEY);
+      _cloudLoadedKey = ""; _cloudLoadedPinHash = ""; // v525 ①: 로그아웃/계정 전환 시 로드 잠금 해제
       localStorage.removeItem(PIN_KEY);
       localStorage.removeItem(NICK_KEY);
       localStorage.removeItem("ws_resume_v1"); // 이전 계정의 이어하기 저장
@@ -1319,7 +1394,7 @@
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
   const turnTierSpdBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
-  const turnChance = () => Math.min(1.0, 0.30 + ((!isKidsModeActive() && isPaladinChar()) ? 0.10 : 0) + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100 + blessJLv() * 0.01); // v519: 꿀밍 기본 명중률 +10% (30% → 40%) · 그 외 캐릭·집사 모드 100% 그대로
+  const turnChance = () => Math.min(1.0, 0.30 + ((!isKidsModeActive() && isPaladinChar()) ? 0.15 : 0) + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100 + blessJLv() * 0.01); // v525: 꿀밍 기본 명중률 내부 보너스 (내부 수치만 조정 · UI/패치노트 미표기)
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => {
     const base = Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100 + blessILv() * 0.01);

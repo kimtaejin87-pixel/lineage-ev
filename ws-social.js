@@ -1711,6 +1711,17 @@
       bodyEn: "Opened Paladin Kkulming and Normal 8-14. Spent most of the day redrawing all 26 skin sprites and 30 watercolor postcards to fix proportions. Reorganized the mode picker into 4 groups with Fishing & Reading slots ready. Let me know if anything looks off and I'll fix it right away.",
     },
   ];
+  // v525: 📓 제작일지 → '제작일지 만화' · 기존 텍스트 일지(DEVLOG_ENTRIES)는 삭제하지 않고 보존(나중 참고용 · 화면에는 노출하지 않음)
+  // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
+  const DEVLOG_COMIC_EPISODE = { titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
+  const DEVLOG_COMICS = [
+    { src: "./assets/ws/comics/ep1_01.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+  ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const DEVLOG_ACCENTS = [
@@ -1753,14 +1764,38 @@
         + `</div>`;
     }).join("");
   }
+  function buildDevlogComicsHtml(lang) {
+    const lg = _devlogLang(lang);
+    const comics = Array.isArray(DEVLOG_COMICS) ? DEVLOG_COMICS : [];
+    if (!comics.length) {
+      return `<div class="devlog-comic-empty" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px 10px;text-align:center;">`
+        + `<div style="font-size:18px;line-height:1.2;">📓</div>`
+        + `<div style="font-size:13px;font-weight:900;color:#fde68a;line-height:1.45;">${_devlogEsc(lg === "en" ? "Devlog comics coming soon!" : "제작일지 만화를 준비 중이에요!")}</div>`
+        + `<div style="font-size:11px;font-weight:700;color:#94a3b8;">${_devlogEsc(lg === "en" ? "Stay tuned for comic updates" : "곧 만화로 돌아올게요")}</div>`
+        + `</div>`;
+    }
+    const epTitle = (lg === "en") ? DEVLOG_COMIC_EPISODE.titleEn : DEVLOG_COMIC_EPISODE.titleKo;
+    const pages = comics.map((c) => {
+      const it = (c && typeof c === "object") ? c : {};
+      const src = (typeof it.src === "string") ? it.src : "";
+      const title = (typeof it.title === "string" && it.title) ? it.title : epTitle;
+      if (!src) return "";
+      return `<img class="devlog-comic-img" src="${_devlogEsc(src)}" alt="${_devlogEsc(title)}" style="width:100%;display:block;border-radius:6px;" />`;
+    }).join("");
+    return `<div class="devlog-comic-episode" style="width:100%;">`
+      + `<div class="devlog-comic-title" style="font-size:14px;font-weight:900;color:#fde68a;text-align:center;line-height:1.35;padding:2px 4px 8px;">${_devlogEsc(epTitle)}</div>`
+      + `<div class="devlog-comic-pages" style="display:flex;flex-direction:column;gap:6px;width:100%;">${pages}</div>`
+      + `<div class="devlog-comic-foot" style="font-size:11px;font-weight:900;color:#cbd5e1;text-align:center;padding:8px 4px 2px;">${_devlogEsc(lg === "en" ? "Part 2 coming soon!" : "2부 준비 중!")}</div>`
+      + `</div>`;
+  }
   function renderDevlog() {
     const lg = _devlogLang();
     const list = document.getElementById("devlogList");
-    if (list) list.innerHTML = buildDevlogHtml(lg);
-    _devlogSetTxt("devlogTitle", T("📓 제작일지", "📓 Devlog"));
-    _devlogSetTxt("devlogSub", T("개발자가 직접 남기는 제작 기록 · Day 1 → Day 10", "Notes from the developer · Day 1 → Day 10"));
+    if (list) list.innerHTML = buildDevlogComicsHtml(lg); // v525: 텍스트 일지 대신 만화 뷰어(이미지) 렌더링
+    _devlogSetTxt("devlogTitle", T("📓 제작일지 만화", "📓 Devlog Comic"));
+    _devlogSetTxt("devlogSub", T("만화로 보는 개발 이야기", "Game dev story in comics"));
     const btn = document.getElementById("openDevlogBtn");
-    if (btn && btn.setAttribute) btn.setAttribute("aria-label", T("제작일지 열기", "Open devlog"));
+    if (btn && btn.setAttribute) btn.setAttribute("aria-label", T("제작일지 만화 열기", "Open devlog comic"));
   }
   function openDevlog() {
     renderDevlog();
@@ -1772,15 +1807,15 @@
     if (scr && scr.classList) scr.classList.remove("open");
   }
   function applyDevlogLang() {
-    _devlogSetTxt("openDevlogBtn", T("제작일지", "Dev Log"));
+    _devlogSetTxt("openDevlogBtn", T("제작일지 만화", "Devlog Comic"));
     renderDevlog();
   }
   document.getElementById("openDevlogBtn")?.addEventListener("click", () => { openDevlog(); });
   document.getElementById("closeDevlogBtn")?.addEventListener("click", () => { closeDevlog(); });
   document.getElementById("devlogScreen")?.addEventListener("click", (e) => { if (e && e.target === document.getElementById("devlogScreen")) closeDevlog(); });
   window.__ws388 = {
-    DEVLOG_ENTRIES, DEVLOG_DOW_KO, DEVLOG_DOW_EN, DEVLOG_ACCENTS,
-    devlogDow, devlogHeader, buildDevlogHtml, renderDevlog, openDevlog, closeDevlog, applyDevlogLang,
+    DEVLOG_ENTRIES, DEVLOG_COMICS, DEVLOG_COMIC_EPISODE, DEVLOG_DOW_KO, DEVLOG_DOW_EN, DEVLOG_ACCENTS,
+    devlogDow, devlogHeader, buildDevlogHtml, buildDevlogComicsHtml, renderDevlog, openDevlog, closeDevlog, applyDevlogLang,
   };
   /* v388-devlog:end */
   /* v391-prerun:start */
@@ -2089,7 +2124,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=524",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=525",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }

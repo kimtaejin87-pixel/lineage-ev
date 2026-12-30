@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=524" />
+<link rel="stylesheet" href="./ws-style.css?v=525" />
 </head>
 <body>
 <div class="app" id="app">
@@ -322,7 +322,7 @@
         <button id="tickerPostBtn" type="button" aria-label="전광판 등록">전광판</button>
         <button id="openFbBtn" type="button">한줄평</button>
         <button id="openPatchBtn" type="button">패치노트</button>
-        <button id="openDevlogBtn" type="button" aria-label="제작일지 열기">제작일지</button>
+        <button id="openDevlogBtn" type="button" aria-label="제작일지 만화 열기">제작일지 만화</button>
       </div>
 
       <!-- Below-the-fold auxiliary area (scroll): hidden legacy slots, support, credits -->
@@ -663,7 +663,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=524" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=525" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1064,7 +1064,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=524" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=525" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1160,8 +1160,8 @@
   <div class="overlay" id="devlogScreen" style="z-index:91;">
     <div class="title-card" style="position:relative;max-width:390px;max-height:82vh;display:flex;flex-direction:column;gap:8px;padding:16px 14px;">
       <button id="closeDevlogBtn" type="button" aria-label="닫기" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#e2e8f0;font-size:14px;font-weight:900;cursor:pointer;line-height:1;">✕</button>
-      <div id="devlogTitle" style="font-size:16px;font-weight:900;color:#fde68a;text-align:center;">📓 제작일지</div>
-      <div id="devlogSub" style="font-size:10px;color:#94a3b8;text-align:center;line-height:1.3;">개발자가 직접 남기는 제작 기록 · Day 1 → Day 9</div>
+      <div id="devlogTitle" style="font-size:16px;font-weight:900;color:#fde68a;text-align:center;">📓 제작일지 만화</div>
+      <div id="devlogSub" style="font-size:10px;color:#94a3b8;text-align:center;line-height:1.3;">만화로 보는 개발 이야기</div>
       <div id="devlogList" style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;"></div>
     </div>
   </div>
@@ -1270,10 +1270,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=524"></script>
-<script src="./ws-lobby.js?v=524"></script>
-<script src="./ws-game.js?v=524"></script>
-<script src="./ws-social.js?v=524"></script>
-<script src="./ws-pvp.js?v=524"></script>
+<script src="./ws-core.js?v=525"></script>
+<script src="./ws-lobby.js?v=525"></script>
+<script src="./ws-game.js?v=525"></script>
+<script src="./ws-social.js?v=525"></script>
+<script src="./ws-pvp.js?v=525"></script>
 </body>
 </html>
