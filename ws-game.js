@@ -164,7 +164,7 @@
           kidsSpin: (_kIdx % 2 === 0) ? 1 : -1,
           kidsDelay: Math.random() * 0.07,
         } : {}),
-        ...(isPaladinChar() ? { pal: true, judgment: true, jx: m.x + (Math.random() - 0.5) * 18, jDelay: Math.random() * 0.12 } : {}),
+        ...(isPaladinChar() ? { pal: true, judgment: true, palLv: Math.max(1, Math.min(8, Number(upgLv.turn_undead) || 1)), jx: m.x + (Math.random() - 0.5) * 18, jDelay: Math.random() * 0.12 } : {}),
       });
       _kIdx++;
     }
@@ -2502,6 +2502,119 @@
     }
   }
 
+  // ============================================================
+  // v518: 🛡️ 꿀밍(성기사) 홀리 스피어 — 레벨별(Lv.1~8) 날렵한 성광 이펙트 헬퍼
+  //   · 전부 빛 색 통일(마법사 턴 언데드 등급색 절대 미사용): 앰버 골드 #f59e0b → 레몬 #fde047/#fef08a → 백금 #fffef5/#ffffff
+  //   · 뭉툭한 막대·네모 끝 금지 → 양 끝 0px 테이퍼 초승달 창기 · 마름모 성창 촉 · 예리한 십자 성문/빛 파편
+  // ============================================================
+  const PAL_LV_STAGE = (lv) => { const n = Math.max(1, Math.round(Number(lv) || 1)); return n <= 2 ? 1 : n <= 5 ? 2 : 3; };
+  const PAL_LV_OF = (o) => Math.max(1, Math.min(8, Number(o && o.palLv != null ? o.palLv : (typeof upgLv === "object" && upgLv ? upgLv.turn_undead : 1)) || 1));
+
+  // 양 끝이 0px로 뾰족하게 수렴하는 테이퍼 초승달 창기 (중앙 최대 두께 thick · sin(πt) 폐곡선 폴리곤 fill)
+  function drawTaperedArc(g, cx, cy, radius, ang, half, thick, fill, alpha, exp) {
+    if (!g || !Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(radius) || !Number.isFinite(ang) || !Number.isFinite(half) || !Number.isFinite(thick)) return;
+    const h = Math.abs(half); if (h < 0.002 || !(thick > 0) || !(radius > 0)) return;
+    const a = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1; if (a <= 0) return;
+    const N = 20, s0 = ang - h, s1 = ang + h, p = (Number.isFinite(exp) && exp > 0) ? exp : 1;
+    g.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, sa = Math.sin(Math.PI * u);
+      const th = (thick * 0.5) * (p === 1 ? sa : Math.pow(sa, p));
+      const aa = s0 + (s1 - s0) * u, rr = radius + th;
+      const x = cx + Math.cos(aa) * rr, y = cy + Math.sin(aa) * rr;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    for (let i = N; i >= 0; i--) {
+      const u = i / N, sa = Math.sin(Math.PI * u);
+      const th = (thick * 0.5) * (p === 1 ? sa : Math.pow(sa, p));
+      const aa = s0 + (s1 - s0) * u, rr = Math.max(0, radius - th);
+      g.lineTo(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr);
+    }
+    g.closePath();
+    g.globalAlpha = a; g.fillStyle = fill; g.fill();
+  }
+
+  // 뒤쪽(꼬리) 0px → 서서히 살찌는 창대 → 날렵한 마름모 창촉(다이아몬드 팁) 실루엣
+  function drawSpearPoly(g, x0, y0, x1, y1, bodyW, headW, headLen, fill, alpha) {
+    if (!g || !Number.isFinite(x0) || !Number.isFinite(y0) || !Number.isFinite(x1) || !Number.isFinite(y1)) return;
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+    if (!(L > 0.5)) return;
+    const a = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1; if (a <= 0) return;
+    const ux = dx / L, uy = dy / L, px = -uy, py = ux;
+    const bw = Math.max(0, Number(bodyW) || 0), hw = Math.max(0, Number(headW) || 0);
+    const hl = Math.max(0, Math.min(Number(headLen) || 0, L * 0.82));
+    const sx = x1 - ux * hl, sy = y1 - uy * hl, mx = x0 + (sx - x0) * 0.78, my = y0 + (sy - y0) * 0.78;
+    const bw2 = bw * 0.42;
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(mx + px * bw2, my + py * bw2);
+    g.lineTo(sx + px * bw * 0.5, sy + py * bw * 0.5);
+    g.lineTo(sx + px * hw * 0.5, sy + py * hw * 0.5);
+    g.lineTo(x1, y1);
+    g.lineTo(sx - px * hw * 0.5, sy - py * hw * 0.5);
+    g.lineTo(sx - px * bw * 0.5, sy - py * bw * 0.5);
+    g.lineTo(mx - px * bw2, my - py * bw2);
+    g.closePath();
+    g.globalAlpha = a; g.fillStyle = fill; g.fill();
+  }
+
+  // 예리한 4갈래 십자 성문(크로스 플레어) — 긴 축 armL · 짧은 축 armS · 중심 inner
+  function drawCrossFlare(g, cx, cy, ang, armL, armS, inner, fill, alpha, rot) {
+    if (!g || !Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(ang)) return;
+    const a = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1; if (a <= 0) return;
+    const L = Math.max(0, Number(armL) || 0), S = Math.max(0, Number(armS) || 0), inn = Math.max(0, Number(inner) || 0);
+    if (L <= 0 && S <= 0) return;
+    const base = ang + (Number.isFinite(rot) ? rot : 0);
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const aa = base + (i * Math.PI) / 4;
+      const rr = (i & 1) ? inn : ((i % 4 === 0) ? L : S);
+      const x = cx + Math.cos(aa) * rr, y = cy + Math.sin(aa) * rr;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath();
+    g.globalAlpha = a; g.fillStyle = fill; g.fill();
+  }
+
+  // 위쪽으로 부드럽게 사라지는 수직 백금 빛기둥 (바닥은 살짝 뾰족 · 위는 투명)
+  function drawLightPillar(g, cx, baseY, height, halfW, alpha, topHalfRatio) {
+    if (!g || !Number.isFinite(cx) || !Number.isFinite(baseY) || !(height > 1) || !(halfW > 0)) return;
+    const a = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1; if (a <= 0) return;
+    const topY = baseY - height, tr = Number.isFinite(topHalfRatio) ? Math.max(0.02, topHalfRatio) : 0.35;
+    const grad = g.createLinearGradient(cx, baseY, cx, topY);
+    grad.addColorStop(0, "rgba(255,255,255,0.95)");
+    grad.addColorStop(0.18, "rgba(255,254,245,0.85)");
+    grad.addColorStop(0.5, "rgba(254,240,138,0.5)");
+    grad.addColorStop(0.82, "rgba(253,224,71,0.18)");
+    grad.addColorStop(1, "rgba(253,224,71,0)");
+    const bw = halfW, tw = halfW * tr;
+    g.beginPath();
+    g.moveTo(cx, baseY + bw * 0.55);
+    g.lineTo(cx + bw, baseY);
+    g.lineTo(cx + tw, topY);
+    g.lineTo(cx, topY - tw * 0.9);
+    g.lineTo(cx - tw, topY);
+    g.lineTo(cx - bw, baseY);
+    g.closePath();
+    g.globalAlpha = a; g.fillStyle = grad; g.fill();
+  }
+
+  // 예리한 방사형 빛 파편/빛줄기 (마름모 촉 니들)
+  function drawPalShards(g, cx, cy, count, r0, len, bodyW, headW, alpha, rot0, fillA, fillB) {
+    if (!g || !Number.isFinite(cx) || !Number.isFinite(cy)) return;
+    const n = Math.max(1, Math.round(Number(count) || 1));
+    const a = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1; if (a <= 0) return;
+    const r = Math.max(0, Number(r0) || 0), L = Math.max(1, Number(len) || 1);
+    const fA = fillA || "rgba(253,224,71,0.95)", fB = fillB || "rgba(255,254,245,0.98)";
+    const base = Number.isFinite(rot0) ? rot0 : 0;
+    for (let i = 0; i < n; i++) {
+      const aa = base + (i * Math.PI * 2) / n;
+      const ca = Math.cos(aa), sa = Math.sin(aa);
+      const li = L * ((i % 2 === 0) ? 1 : 0.68);
+      drawSpearPoly(g, cx + ca * r, cy + sa * r, cx + ca * (r + li), cy + sa * (r + li), bodyW, headW, li * 0.55, (i % 2 === 0) ? fA : fB, a);
+    }
+  }
+
   function draw(now) {
     ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
@@ -3839,43 +3952,106 @@
     for (const w of whips) {
       if (isKidsModeActive()) { drawKidsChuruWhip(w, now); continue; } // v404: 자녀 모드 전용 — 빙글빙글 츄르 투척 (일반·랭크 코일 VFX는 아래 그대로)
       if (w.pal) {
-        // v472: 🛡️ 꿀밍 — 홀리 스피어(황금 성창 낙하/관통) · 디바인 저지먼트(심판의 빛기둥)
+        // v518: 🛡️ 꿀밍 — 홀리 스피어(레벨별 Lv.1~8 날렵한 성광 성창 낙하) · 디바인 저지먼트(백금 빛기둥 심판)
         const cx0 = w.tx, cy0 = w.ty;
-        const prog = Math.min(1, w.t / Math.max(0.01, w.holdEnd));
+        const st = PAL_LV_STAGE(PAL_LV_OF(w)); // 1: Lv.1~2 · 2: Lv.3~5 · 3: Lv.6~8
+        const jd = !!w.judgment;
+        const sz = jd ? 1.65 : 1; // 저지먼트는 광역기 — 성광 품질 유지한 채 스케일 확대
+        const prog = Math.max(0, Math.min(1, w.t / Math.max(0.01, w.holdEnd)));
         const fadeP = Math.max(0, 1 - Math.max(0, w.t - w.holdEnd) / Math.max(0.01, w.dur - w.holdEnd));
+        const land = Math.max(0, Math.min(1, (w.t - w.holdEnd) / Math.max(0.01, w.dur - w.holdEnd)));
+        const landed = prog >= 1 && w.hit;
         ctx.save();
-        ctx.globalAlpha = fadeP;
-        const topY = cy0 - (w.judgment ? 320 : 230);
-        const tipY = w.judgment ? cy0 : topY + (cy0 - topY) * prog;
-        const wide = w.judgment ? 18 : 10;
-        const halo = ctx.createLinearGradient(cx0, topY, cx0, tipY);
-        halo.addColorStop(0, "rgba(254,249,195,0)");
-        halo.addColorStop(0.45, "rgba(253,224,71,0.45)");
-        halo.addColorStop(1, "rgba(255,255,255,0.9)");
-        ctx.strokeStyle = halo;
-        ctx.lineCap = "round";
-        ctx.lineWidth = wide * 2.2;
-        ctx.beginPath(); ctx.moveTo(cx0, topY); ctx.lineTo(cx0, tipY); ctx.stroke();
-        ctx.strokeStyle = "rgba(255,254,240,0.96)";
-        ctx.lineWidth = wide * 0.7;
-        ctx.beginPath(); ctx.moveTo(cx0, topY + (tipY - topY) * 0.55); ctx.lineTo(cx0, tipY); ctx.stroke();
-        // 성창(십자) 촉
-        const tipL = w.judgment ? 16 : 11;
-        ctx.fillStyle = "#fffbeb";
-        ctx.fillRect(cx0 - tipL, tipY - tipL * 1.5, tipL * 2, 4);
-        ctx.fillRect(cx0 - 2, tipY - tipL * 2.4, 4, tipL * 2);
-        // 착탄 성광 링
-        if (prog >= 1 && w.hit) {
-          const rr = (w.judgment ? 38 : 24) * (0.72 + 0.28 * Math.sin(now * 0.02 + cx0));
-          ctx.strokeStyle = "rgba(253,224,71,0.88)";
-          ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.arc(cx0, cy0, rr, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = "rgba(255,255,255,0.65)";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.arc(cx0, cy0, rr * 0.58, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalCompositeOperation = "lighter";
+        // 낙하 성창 궤적: 위쪽 꼬리는 0px로 뾰족하게 사라지고 ↓ 아래 창촉은 날카로운 다이아몬드(마름모)
+        const topY = cy0 - (jd ? 320 : 230);
+        const tipY = jd ? cy0 : topY + (cy0 - topY) * prog;
+        const wide = (jd ? 16 : 9) * (st === 1 ? 1 : st === 2 ? 1.15 : 1.32);
+        const fallA = fadeP * (jd ? (0.55 + 0.45 * (1 - land)) : 1);
+        if (fadeP > 0) {
+          const span = Math.max(1, tipY - topY);
+          const gr = ctx.createLinearGradient(cx0, topY, cx0, Math.max(topY + 1, tipY));
+          gr.addColorStop(0, "rgba(253,224,71,0)");
+          gr.addColorStop(0.45, st === 1 ? "rgba(253,224,71,0.75)" : "rgba(254,240,138,0.85)");
+          gr.addColorStop(1, "rgba(255,254,245,0.98)");
+          // 1) 외곽 앰버 골드 헤일로 (넓고 부드러운 성광)
+          drawSpearPoly(ctx, cx0, topY, cx0, tipY, wide * (st === 1 ? 2.1 : st === 2 ? 2.5 : 3.0) * sz, wide * (st === 1 ? 4.4 : st === 2 ? 5.4 : 6.6) * sz, span * 0.52, "rgba(245,158,11,0.42)", 0.55 * fallA);
+          // 2) 골드→레몬 창대 + 날카로운 마름모 촉
+          drawSpearPoly(ctx, cx0, topY, cx0, tipY, wide * 1.15 * sz, wide * (st === 1 ? 2.5 : st === 2 ? 3.1 : 3.9) * sz, span * (st === 1 ? 0.4 : 0.46), gr, 0.92 * fallA);
+          // 3) 백금 화이트 코어 (쨍한 심)
+          drawSpearPoly(ctx, cx0, topY + span * 0.3, cx0, tipY, wide * 0.5 * sz, wide * (st === 1 ? 1.15 : st === 2 ? 1.45 : 1.8) * sz, span * 0.34, "rgba(255,255,255,0.98)", 1 * fallA);
+          // 2단계 이상: 양엘을 뒤따르는 보조 성광날 (이중/삼중 날렵함)
+          if (st >= 2) {
+            const sideOff = wide * 0.95 * sz, tl0 = topY + span * 0.14;
+            const tl1 = Math.max(tl0 + 1, tipY - span * (st === 3 ? 0.3 : 0.2));
+            drawSpearPoly(ctx, cx0 + sideOff, tl0, cx0 + sideOff, tl1, wide * 0.42 * sz, wide * 1.1 * sz, span * 0.3, "rgba(254,240,138,0.8)", 0.6 * fallA);
+            drawSpearPoly(ctx, cx0 - sideOff, tl0, cx0 - sideOff, tl1, wide * 0.42 * sz, wide * 1.1 * sz, span * 0.3, "rgba(254,240,138,0.8)", 0.6 * fallA);
+          }
+          if (st === 3) {
+            // 3단계: 창 주변 수직 백금 광휘(낙하 궤적 자체가 빛기둥) + 예리한 별빛 파편 흔적
+            drawLightPillar(ctx, cx0, tipY, span, wide * 2.6 * sz, 0.34 * fallA, 0.18);
+            for (let i = 0; i < 6; i++) {
+              const yy = tipY - span * (0.12 + i * 0.13);
+              const off = wide * (1.35 + (i % 3) * 0.75) * ((i % 2 === 0) ? 1 : -1) * sz;
+              drawSpearPoly(ctx, cx0 + off, yy - 9, cx0 + off * 1.15, yy + 11, 1.3, 3.4, 10, "rgba(254,240,138,0.85)", 0.55 * fallA);
+            }
+          }
+          // 창끝 십자 섬광(착지 직전까지 성창 촉을 선명하게)
+          const tipFl = (st === 1 ? 10 : st === 2 ? 15 : 21) * sz;
+          drawCrossFlare(ctx, cx0, tipY, -Math.PI / 2, tipFl * 1.25, tipFl * 0.8, tipFl * 0.2, "rgba(253,224,71,0.95)", 0.9 * fallA);
+          drawCrossFlare(ctx, cx0, tipY, -Math.PI / 2, tipFl * 0.7, tipFl * 0.42, tipFl * 0.12, "rgba(255,255,255,0.98)", 1 * fallA);
+        }
+        // 착탄 성광 폭발 — 레벨 3단계별 진화
+        if (landed) {
+          const eOut = 1 - Math.pow(1 - land, 2); // 빠르게 퍼지고 천천히 멎는 확장
+          const out = Math.max(0, 1 - land);       // 페이드아웃
+          const ring = (rad, lw, col, al) => {
+            if (!(rad > 0) || !(al > 0)) return;
+            ctx.globalAlpha = Math.max(0, Math.min(1, al)); ctx.strokeStyle = col; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(cx0, cy0, rad, 0, Math.PI * 2); ctx.stroke();
+          };
+          if (st === 1) {
+            // Lv.1~2: 단일 착탄 링 + 작은 십자 섬광
+            ring((14 + 26 * eOut) * sz, 2.4, "rgba(253,224,71,0.9)", out);
+            ring((8 + 14 * eOut) * sz, 1.4, "rgba(255,254,245,0.9)", out * 0.9);
+            drawCrossFlare(ctx, cx0, cy0, -Math.PI / 2, (10 + 8 * eOut) * sz, (7 + 5 * eOut) * sz, (2.1 + 1.2 * eOut) * sz, "rgba(253,224,71,0.95)", out);
+            drawCrossFlare(ctx, cx0, cy0, -Math.PI / 2, (6 + 5 * eOut) * sz, (4 + 3 * eOut) * sz, 1.2 * sz, "rgba(255,255,255,0.98)", out);
+          } else if (st === 2) {
+            // Lv.3~5: 이중 성광 링 + 회전하지 않는 예리한 십자 성문 + 빛 파편 6개
+            ring((16 + 40 * eOut) * sz, 3.0, "rgba(245,158,11,0.85)", out);
+            ring((10 + 26 * eOut) * sz, 1.8, "rgba(253,224,71,0.95)", out);
+            ring((6 + 12 * eOut) * sz, 1.2, "rgba(255,254,245,0.95)", out);
+            drawCrossFlare(ctx, cx0, cy0, -Math.PI / 2, (30 + 22 * eOut) * sz, (19 + 12 * eOut) * sz, (3.4 + 1.4 * eOut) * sz, "rgba(253,224,71,0.92)", out);
+            drawCrossFlare(ctx, cx0, cy0, -Math.PI / 2, (17 + 13 * eOut) * sz, (10 + 7 * eOut) * sz, (1.8 + 0.8 * eOut) * sz, "rgba(255,255,255,0.98)", out);
+            drawPalShards(ctx, cx0, cy0, 6, (9 + 20 * eOut) * sz, 22 * sz, 2.0, 5.2, out * 0.95, Math.PI / 6);
+          } else {
+            // Lv.6~8: 삼중 확장 링 + 대형 십자 성문(루나 크로스) + 수직 백금 빛기둥 폭발 + 방사형 빛줄기/별빛 파편 12개
+            ring((20 + 56 * eOut) * sz, 3.6, "rgba(245,158,11,0.85)", out);
+            ring((13 + 38 * eOut) * sz, 2.4, "rgba(253,224,71,0.95)", out);
+            ring((8 + 22 * eOut) * sz, 1.5, "rgba(254,240,138,0.95)", out);
+            ring((4 + 10 * eOut) * sz, 1.2, "rgba(255,255,255,0.98)", out);
+            drawCrossFlare(ctx, cx0, cy0, -Math.PI / 2, (46 + 34 * eOut) * sz, (30 + 20 * eOut) * sz, (5.0 + 2.0 * eOut) * sz, "rgba(253,224,71,0.92)", out);
+            drawCrossFlare(ctx, cx0, cy0, -Math.PI / 2, (27 + 20 * eOut) * sz, (16 + 12 * eOut) * sz, (2.8 + 1.2 * eOut) * sz, "rgba(254,240,138,0.98)", out);
+            drawCrossFlare(ctx, cx0, cy0, -Math.PI / 2, (15 + 11 * eOut) * sz, (9 + 7 * eOut) * sz, (1.5 + 0.7 * eOut) * sz, "rgba(255,255,255,1)", out);
+            drawCrossFlare(ctx, cx0, cy0, -Math.PI / 4, (14 + 10 * eOut) * sz, (8 + 6 * eOut) * sz, 1.2 * sz, "rgba(254,240,138,0.9)", out * 0.85);
+            drawLightPillar(ctx, cx0, cy0, (120 + 60 * eOut) * (jd ? 1.5 : 1), (20 + 6 * eOut) * sz, out * 0.95, 0.2);
+            drawLightPillar(ctx, cx0, cy0, (170 + 70 * eOut) * (jd ? 1.5 : 1), (9 + 3 * eOut) * sz, out * 0.9, 0.1);
+            drawPalShards(ctx, cx0, cy0, 12, (14 + 30 * eOut) * sz, 30 * sz, 2.4, 6.4, out * 0.95, Math.PI / 12);
+            drawPalShards(ctx, cx0, cy0, 12, (8 + 18 * eOut) * sz, 16 * sz, 1.4, 3.4, out * 0.9, Math.PI / 12 + Math.PI / 12, "#fffef5");
+          }
+          // 강한 백금 코어 섬광 (착탄 직후)
+          if (out > 0.02) {
+            const cr = (st === 1 ? 16 : st === 2 ? 24 : 34) * sz;
+            const cg = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, cr);
+            cg.addColorStop(0, "rgba(255,255,255,0.95)");
+            cg.addColorStop(0.45, "rgba(254,240,138,0.55)");
+            cg.addColorStop(1, "rgba(253,224,71,0)");
+            ctx.globalAlpha = Math.min(1, out * 1.2); ctx.fillStyle = cg;
+            ctx.beginPath(); ctx.arc(cx0, cy0, cr, 0, Math.PI * 2); ctx.fill();
+          }
         }
         ctx.restore();
-        continue; // v473: 🛡️ 꿀밍 홀리 스피어 Lv.1~8 전 단계 — 아래 마법사 턴 언데드 코일(등급색)·원형 링 분기로 흘러가지 않게 차단
+        continue; // v473/518: 🛡️ 꿀밍 홀리 스피어 Lv.1~8 전 단계 — 아래 마법사 턴 언데드 코일(등급색)·원형 링 분기로 흘러가지 않게 차단
       }
       const tier = curTuTier();
       const sc = tier.scale;
@@ -3954,52 +4130,71 @@
       ctx.save();
       ctx.globalAlpha = a;
       if (p.spearArc) {
-        // v487: 🛡️ 꿀밍 홀리 스피어 — 플레이어 → 타겟 방향 사거리(120px) 끝까지 휙! 황금 성창 궤적 (초승달 슬래시 아크 + 창끝 스파클)
-        const prog = 1 - Math.max(0, p.life) / p.maxLife;
-        const grow = Math.min(1, prog * 3.2);
+        // v518: 🛡️ 꿀밍 홀리 스피어 — 레벨별(Lv.1~8) 날렵한 성광 창기(양 끝 0px 테이퍼 초승달) + 다이아몬드 성창 촉 + 십자 섬광/별빛 파편
+        //   Lv.1~2: 단일 창기 · Lv.3~5: 이중 창기 + 십자 섬광 · Lv.6~8: 삼중 창기 + 별빛 파편 (전부 빛 색·등급색 미사용)
+        const prog = 1 - Math.max(0, p.life) / Math.max(0.01, p.maxLife);
+        const grow = Math.min(1, Math.max(0, prog) * 3.2);
         const fade = a * a;
         const ox = p.x, oy = p.y, ang = p.ang, R = p.r;
-        ctx.globalCompositeOperation = "lighter";
-        ctx.lineCap = "round";
-        // 초승달 슬래시 아크 — 반경 R(120px)이 실제 사거리와 정확히 일치
-        const half = 0.46 * grow;
-        ctx.globalAlpha = 0.5 * fade;
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 11;
-        ctx.beginPath(); ctx.arc(ox, oy, R, ang - half, ang + half); ctx.stroke();
-        ctx.globalAlpha = 0.85 * fade;
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 5.5;
-        ctx.beginPath(); ctx.arc(ox, oy, R, ang - half, ang + half); ctx.stroke();
-        ctx.globalAlpha = fade;
-        ctx.strokeStyle = "#fef9c3";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(ox, oy, R - 3, ang - half * 0.92, ang + half * 0.92); ctx.stroke();
-        // 성창 줄기 (플레이어 중심 → 사거리 끝까지 휙 뻗음)
-        const tipD = R * Math.min(1, 0.15 + prog * 4);
+        const st = PAL_LV_STAGE(PAL_LV_OF(p));
         const ca = Math.cos(ang), sa = Math.sin(ang);
-        const bx = ox + ca * R * 0.16, by = oy + sa * R * 0.16;
+        ctx.globalCompositeOperation = "lighter";
+        // --- 1) 초승달 창기(테이퍼 아크) — 반경 R(120px)이 실제 사거리와 정확히 일치 ---
+        const half = (st === 1 ? 0.46 : st === 2 ? 0.54 : 0.62) * grow;
+        if (st === 3) {
+          // Lv.6~8: 외곽 앰버 헤일로 + 삼중 테이퍼 초승달 창기 + 안쪽 고속 잔상
+          drawTaperedArc(ctx, ox, oy, R + 2, ang, Math.min(1.05, half * 1.05), 26, "rgba(245,158,11,0.5)", 0.32 * fade, 1.4);
+          drawTaperedArc(ctx, ox, oy, R, ang, half, 17, "rgba(245,158,11,0.95)", 0.62 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 1.5, ang, half * 0.97, 10, "rgba(253,224,71,0.98)", 0.85 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 3, ang, half * 0.9, 5.2, "rgba(254,240,138,0.98)", 0.95 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 4.5, ang, half * 0.82, 2.2, "rgba(255,255,255,1)", 1 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 10, ang, half * 0.56, 3.2, "rgba(255,254,245,0.9)", 0.7 * fade);
+        } else if (st === 2) {
+          // Lv.3~5: 앰버 골드 + 이중 테이퍼 창기 + 안쪽 고속 흰금 슬래시
+          drawTaperedArc(ctx, ox, oy, R, ang, half, 15, "rgba(245,158,11,0.95)", 0.5 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 1, ang, half * 0.96, 8.5, "rgba(253,224,71,0.98)", 0.85 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 2.5, ang, half * 0.9, 4.2, "rgba(254,240,138,0.98)", 0.95 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 3.5, ang, half * 0.8, 2.0, "rgba(255,254,245,1)", 1 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 8, ang, half * 0.5, 2.6, "rgba(255,254,245,0.9)", 0.7 * fade);
+        } else {
+          // Lv.1~2: 기본 순수 황금 단일 테이퍼 초승달 창기
+          drawTaperedArc(ctx, ox, oy, R, ang, half, 12, "rgba(245,158,11,0.95)", 0.5 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 1, ang, half * 0.96, 6.6, "rgba(253,224,71,0.98)", 0.85 * fade);
+          drawTaperedArc(ctx, ox, oy, R - 2.5, ang, half * 0.9, 2.6, "rgba(255,254,245,1)", 1 * fade);
+        }
+        // --- 2) 창 줄기: 뒤쪽 0px → 날카로운 마름모 창촉 (실제 찌르는 속도감) ---
+        const tipD = R * Math.min(1, 0.15 + Math.max(0, prog) * 4);
+        const bx = ox + ca * R * 0.12, by = oy + sa * R * 0.12;
         const tx = ox + ca * tipD, ty = oy + sa * tipD;
-        const sg = ctx.createLinearGradient(bx, by, tx, ty);
-        sg.addColorStop(0, "rgba(254,249,195,0)");
-        sg.addColorStop(0.55, "rgba(253,224,71,0.6)");
-        sg.addColorStop(1, "rgba(255,255,255,0.95)");
-        ctx.strokeStyle = sg;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
-        // 창끝 잔상 스파클 (사거리 120px 지점)
+        const bodyW = st === 1 ? 5.2 : st === 2 ? 7.4 : 9.6;
+        const headW = st === 1 ? 13 : st === 2 ? 19 : 25;
+        const headLen = st === 1 ? 15 : st === 2 ? 21 : 28;
+        drawSpearPoly(ctx, bx, by, tx, ty, bodyW * 1.35, headW * 1.3, headLen * 1.15, "rgba(245,158,11,0.85)", 0.55 * fade);
+        drawSpearPoly(ctx, bx, by, tx, ty, bodyW, headW, headLen, "rgba(253,224,71,0.98)", 0.95 * fade);
+        drawSpearPoly(ctx, bx + ca * bodyW * 0.4, by + sa * bodyW * 0.4, tx, ty, bodyW * 0.42, headW * 0.45, headLen * 0.7, "rgba(255,254,245,1)", 1 * fade);
+        if (st >= 2) {
+          // 양옆 보조 성광날 (이중/삼중 창날)
+          const pxn = -sa, pyn = ca, midD = Math.max(R * 0.2, tipD * 0.72), sw = st === 3 ? 2.6 : 2.0;
+          const sd = st === 3 ? 9 : 7;
+          drawSpearPoly(ctx, ox + ca * R * 0.22 + pxn * 3.5, oy + sa * R * 0.22 + pyn * 3.5, ox + ca * midD + pxn * sd, oy + sa * midD + pyn * sd, sw, sw * 2.2, 10, "rgba(254,240,138,0.9)", 0.7 * fade);
+          drawSpearPoly(ctx, ox + ca * R * 0.22 - pxn * 3.5, oy + sa * R * 0.22 - pyn * 3.5, ox + ca * midD - pxn * sd, oy + sa * midD - pyn * sd, sw, sw * 2.2, 10, "rgba(254,240,138,0.9)", 0.7 * fade);
+        }
+        // --- 3) 창끝 십자 섬광 스파클 (사거리 120px 지점) ---
         if (tipD >= R * 0.98) {
           const gx = ox + ca * R, gy = oy + sa * R;
-          const sp = 5 + 5 * (1 - prog);
-          ctx.globalAlpha = 0.95 * fade;
-          ctx.strokeStyle = "#fffbeb";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(gx - sp, gy); ctx.lineTo(gx + sp, gy);
-          ctx.moveTo(gx, gy - sp); ctx.lineTo(gx, gy + sp);
-          ctx.stroke();
-          ctx.fillStyle = "#fde047";
-          ctx.beginPath(); ctx.arc(gx, gy, 2.6, 0, Math.PI * 2); ctx.fill();
+          const sp = (st === 1 ? 7 : st === 2 ? 13 : 20) + (st === 1 ? 5 : st === 2 ? 9 : 14) * (1 - prog);
+          drawCrossFlare(ctx, gx, gy, ang, sp * 1.25, sp * 0.85, sp * 0.2, "rgba(253,224,71,0.95)", 0.95 * fade);
+          drawCrossFlare(ctx, gx, gy, ang, sp * 0.75, sp * 0.48, sp * 0.13, "rgba(255,254,245,1)", 1 * fade);
+          if (st === 3) drawCrossFlare(ctx, gx, gy, ang, sp * 0.55, sp * 0.4, sp * 0.1, "rgba(255,255,255,1)", 0.9 * fade, Math.PI / 4);
+        }
+        // --- 4) Lv.6~8: 창기 뒤로 흩어지는 예리한 별빛 파편 6개 ---
+        if (st === 3 && grow > 0.35) {
+          for (let i = 0; i < 6; i++) {
+            const aa = ang + (i - 2.5) * 0.1;
+            const rr0 = R * (0.62 + 0.3 * Math.max(0, prog)) - (i % 2) * 9;
+            const sl = 11 + (i % 3) * 4;
+            drawSpearPoly(ctx, ox + Math.cos(aa) * rr0, oy + Math.sin(aa) * rr0, ox + Math.cos(aa) * (rr0 + sl), oy + Math.sin(aa) * (rr0 + sl), 1.4, 3.4, sl * 0.55, (i % 2 === 0) ? "rgba(254,240,138,0.95)" : "rgba(255,254,245,0.98)", 0.7 * fade);
+          }
         }
       } else if (p.bolt) {
         ctx.strokeStyle = p.color;

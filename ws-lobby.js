@@ -2758,6 +2758,8 @@
     const hit = Math.random() < turnChance();
     sfx.whip();
 
+    // v518: 🛡️ 꿀밍 홀리 스피어 레벨별(Lv.1~8) 성광 이펙트 — 현재 턴 언데드(=홀리 스피어) 레벨을 함께 전달
+    const palLv = Math.max(1, Math.min(8, Number(upgLv.turn_undead) || 1));
     // Whip directly wraps the monster's body:
     // 0 ~ 0.16s "휘리릭" spiral climb, 0.16 ~ 0.30s suspense beat, 0.30s "팡!" burst
     whips.push({
@@ -2772,14 +2774,14 @@
       isChain: false,
       seed: Math.random() * Math.PI * 2,
       // v472: 🛡️ 꿀밍 — 황금 성창(Holy Spear) 연출 플래그 (다른 캐릭은 미포함 → 기존 연출 100% 동일)
-      ...(isPaladinChar() ? { pal: true, spear: true, sx: player.x, sy: player.y - 24 } : {}),
+      ...(isPaladinChar() ? { pal: true, spear: true, palLv, sx: player.x, sy: player.y - 24 } : {}),
       // v404: 자녀 모드 전용 — 빙글빙글 츄르 투척의 출발점(시전자) (일반·랭크에는 미포함 → 기존 로직 100% 동일)
       ...(isKidsModeActive() ? { ox: player.x, oy: player.y - 24, kidsSpin: 1 } : {}),
     });
     // v487: 🛡️ 꿀밍 홀리 스피어 — 사거리(120px) 끝까지 휙! 뻗는 황금 성창 궤적 (마법사 3캐릭·집사 모드 100% 무변경)
     if (!isKidsModeActive() && isPaladinChar()) {
       const _sx = player.x, _sy = player.y - 12;
-      pops.push({ spearArc: true, x: _sx, y: _sy, ang: Math.atan2((best.y - 14) - _sy, best.x - _sx), r: PALADIN_BASE_RANGE, life: 0.25, maxLife: 0.25 });
+      pops.push({ spearArc: true, x: _sx, y: _sy, ang: Math.atan2((best.y - 14) - _sy, best.x - _sx), r: PALADIN_BASE_RANGE, palLv, life: 0.25, maxLife: 0.25 });
     }
     return best.id;
   }
@@ -2801,6 +2803,7 @@
       texts.push({ x: ox, y: oy - 38, txt: `CHAIN x${cands.length}!`, color: "#fde047", life: 0.65, maxLife: 0.65, size: 15 });
     }
     const _kidsChain = isKidsModeActive(); // v404: 자녀 모드 — 번개줄 대신 행복한 고양이 → 다음 고양이로 츄르가 줄줄이 날아간다
+    const _palChainLv = Math.max(1, Math.min(8, Number(upgLv.turn_undead) || 1)); // v518: 체인 성창도 현재 홀리 스피어 레벨 반영
     for (const { m } of cands) {
       const hit = Math.random() < turnChance();
       // Longer, clearer tier-colored bolt flash from popped mob to chained target
@@ -2816,7 +2819,7 @@
         resolved: false,
         isChain: true,
         seed: Math.random() * Math.PI * 2,
-        ...(isPaladinChar() ? { pal: true, spear: true, sx: ox, sy: oy - 14 } : {}),
+        ...(isPaladinChar() ? { pal: true, spear: true, palLv: _palChainLv, sx: ox, sy: oy - 14 } : {}),
         ...(_kidsChain ? { ox: ox, oy: oy - 14, kidsSpin: 1 } : {}),
       });
     }
