@@ -2282,8 +2282,9 @@
   #titleScreen #titleCreditText { font-size: 9.5px; font-weight: 800; color: #b8ad96; }
   #titleScreen #titlePickleInstallBtn { display: inline-flex; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(196,181,253,0.8); background: linear-gradient(180deg,#7c3aed,#5b21b6); color: #f5f3ff; font-size: 9.5px; font-weight: 900; text-decoration: none; white-space: nowrap; }
   /* === v437: 기본 열림 플로팅 실시간 채팅 패널 (로비 중앙 오버레이) === */
+  /* v489: 채팅창 위치 살짝 상향 (top 193px → 175px, -18px) */
   #lobbyChatFloat {
-    position: absolute; left: 50%; top: 193px; transform: translateX(-50%) translateY(6px) scale(0.98);
+    position: absolute; left: 50%; top: 175px; transform: translateX(-50%) translateY(6px) scale(0.98);
     width: clamp(248px, 72vw, 290px); z-index: 22;
     display: flex; flex-direction: column; gap: 5px;
     padding: 8px; border-radius: 13px; box-sizing: border-box;
