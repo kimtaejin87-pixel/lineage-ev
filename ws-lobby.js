@@ -1453,6 +1453,13 @@
     const _activeBoard = window._rankBoard;
     window._lastRanks = (window._weeklyRanks && window._weeklyRanks[_activeBoard] && window._weeklyRanks[_activeBoard].length) ? window._weeklyRanks[_activeBoard] : loadRanks(_activeBoard);
     syncGlobalRanks(["rankList", "resRankList"], _activeBoard);
+    // v510: 🎯 캐릭터 픽률 집계 — 실제 판 시작 시 1회 (관리자·요로시쿠 제외 · non-blocking · silent fail)
+    try {
+      const _pickNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()) : "";
+      if (!isRankExcludedNick(_pickNick) && !TEST_END_MODE && !TEST_SKILL_MODE && !TEST_VID_MODE && !TEST_DEVIL_MODE) {
+        logCharPick(window._rankBoard, selectedCharId || "lib");
+      }
+    } catch (e) {}
     if (!TEST_END_MODE && !TEST_DEVIL_MODE) bumpPlayCount();
     if (TEST_END_MODE === "die") {
       setTimeout(() => {
@@ -1643,7 +1650,7 @@
     }
     const _kChuruObj = isKidsModeActive() ? kidsChuruDef(selectedChuru) : null; // v405: 자녀 모드 랭킹에는 고른 츄르를 표시
     const _kChuruDisp = _kChuruObj ? churuDisp(_kChuruObj) : null;
-    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks(runBoard) : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, bossKills, lastBossTime, charName: curChar().sigName, playerName: getPlayerName(), bootId: selectedBoot || (_kChuruObj ? _kChuruObj.id : ""), bootName: bObj ? bObj.name : (_kChuruDisp ? _kChuruDisp.name : ""), runMode: runBoard });
+    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks(runBoard) : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, bossKills, lastBossTime, charName: curChar().sigName, charId: selectedCharId || "lib", skinId: (typeof getEquippedSkinId === "function" ? getEquippedSkinId(selectedCharId || "lib") : "default"), playerName: getPlayerName(), bootId: selectedBoot || (_kChuruObj ? _kChuruObj.id : ""), bootName: bObj ? bObj.name : (_kChuruDisp ? _kChuruDisp.name : ""), runMode: runBoard });
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;
