@@ -1,4 +1,4 @@
-/*! ws-fishing.js — v536 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
+/*! ws-fishing.js — v537 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
  *  - 체력/피격/사망 없음 · 7스테이지 × 60초 = 420초
  *  - 물고기는 보트로부터 반대 방향으로 도망 (떡밥 뿌리기 지속 중엔 보트 쪽으로 유인)
  *  - 물고기 스프라이트: 윗부분 58%만 수면 위 클리핑 · 아래 42%는 옅은 반투명 블루 실루엣 + 흰 V자 물결 · 물방울 · 타원형 파문 링
@@ -14,7 +14,7 @@
   const FISHING_TOTAL_SEC = FISHING_STAGE_COUNT * FISHING_STAGE_SEC; // 420초
   const FISHING_STAGE_TARGETS = [15, 22, 32, 44, 58, 72, 85]; // v534: S1~S7 '낚시 성공' 목표 (총 328회 · 성공률 0.15 상향 밸런스)
   const FISHING_BASE_CAST_RATE = 1.5;         // 낚아채기 기본 시전 속도 (회/초)
-  const FISHING_BASE_SUCCESS = 0.15;          // v534: 내부 기본 성공률 0.20 → 0.15 — UI/설명에 절대 미표기
+  const FISHING_BASE_SUCCESS = 0.20;          // v537: 내부 기본 성공률 0.15 → 0.20 (+5%p) — UI/설명에 절대 미표기
   const FISHING_CAST_RANGE = 230;             // v535: 낚아채기 사거리 추가 축소 (360 → 230 · 도망가는 물고기를 바짝 쫓아가는 손맛)
   const FISHING_RADAR_D = 92;                 // v535: 우측 상단 원형 레이더 미니맵 지름(px · 88~96 범위)
   const FISHING_RADAR_RANGE = 520;            // v535: 레이더에 표시하는 주변 물고기 월드 반경(px)
