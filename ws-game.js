@@ -4551,7 +4551,7 @@
   let lastT = performance.now();
   let gameSpeed = 1;
   let speedLocked = false; // v336: ranked runs lock speed at 1.5×
-  try { const sp = Number(localStorage.getItem("ws_speed_v1")); if (sp === 1.5 || sp === 2) gameSpeed = sp; } catch (e) {}
+  try { const sp = Number(localStorage.getItem("ws_speed_v1")); if (sp === 1.5 || sp === 2 || sp === 3) gameSpeed = sp; } catch (e) {}
   const speedBtnEl = document.getElementById("speedBtn");
   const syncSpeedBtn = () => {
     if (!speedBtnEl) return;
@@ -4570,17 +4570,17 @@
     speedBtnEl.style.cursor = "pointer";
     speedBtnEl.style.opacity = "1";
     speedBtnEl.style.color = "#fef08a";
-    speedBtnEl.textContent = gameSpeed === 2 ? "🔥 2×" : gameSpeed === 1.5 ? "⏩ 1.5×" : "⏩ 1×";
-    speedBtnEl.style.background = gameSpeed === 2 ? "rgba(185,28,28,0.95)" : gameSpeed === 1.5 ? "rgba(180,83,9,0.95)" : "rgba(15,23,42,0.92)";
-    speedBtnEl.style.borderColor = gameSpeed === 2 ? "#fca5a5" : gameSpeed === 1.5 ? "#fde047" : "rgba(250,204,21,0.88)";
-    speedBtnEl.style.boxShadow = gameSpeed === 2 ? "0 0 14px rgba(239,68,68,0.75)" : gameSpeed === 1.5 ? "0 0 12px rgba(250,204,21,0.6)" : "0 4px 12px rgba(0,0,0,0.55)";
+    speedBtnEl.textContent = gameSpeed === 3 ? "⚡ 3×" : gameSpeed === 2 ? "🔥 2×" : gameSpeed === 1.5 ? "⏩ 1.5×" : "⏩ 1×";
+    speedBtnEl.style.background = gameSpeed === 3 ? "rgba(109,40,217,0.95)" : gameSpeed === 2 ? "rgba(185,28,28,0.95)" : gameSpeed === 1.5 ? "rgba(180,83,9,0.95)" : "rgba(15,23,42,0.92)";
+    speedBtnEl.style.borderColor = gameSpeed === 3 ? "#d8b4fe" : gameSpeed === 2 ? "#fca5a5" : gameSpeed === 1.5 ? "#fde047" : "rgba(250,204,21,0.88)";
+    speedBtnEl.style.boxShadow = gameSpeed === 3 ? "0 0 15px rgba(192,132,252,0.85)" : gameSpeed === 2 ? "0 0 14px rgba(239,68,68,0.75)" : gameSpeed === 1.5 ? "0 0 12px rgba(250,204,21,0.6)" : "0 4px 12px rgba(0,0,0,0.55)";
   };
   syncSpeedBtn();
   if (speedBtnEl) {
     speedBtnEl.addEventListener("pointerdown", e => {
       e.preventDefault(); e.stopPropagation();
       if (speedLocked) { showToast("🔒 랭크 게임은 1.5× 고정이에요!"); return; }
-      gameSpeed = gameSpeed === 1 ? 1.5 : gameSpeed === 1.5 ? 2 : 1;
+      gameSpeed = gameSpeed === 1 ? 1.5 : gameSpeed === 1.5 ? 2 : gameSpeed === 2 ? 3 : 1;
       try { localStorage.setItem("ws_speed_v1", String(gameSpeed)); } catch (er) {}
       syncSpeedBtn();
     });
@@ -4607,7 +4607,7 @@
           finishGame(true);
         }
       } else if (mode === "play") {
-        const subSteps = gameSpeed === 1 ? 1 : 2;
+        const subSteps = gameSpeed === 3 ? 3 : gameSpeed === 1 ? 1 : 2;
         const subDt = (dt * gameSpeed) / subSteps;
         for (let step = 0; step < subSteps; step++) {
           if (mode !== "play") break;

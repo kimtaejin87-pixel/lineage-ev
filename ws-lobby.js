@@ -1444,7 +1444,7 @@
       gameSpeed = 1.5; speedLocked = true;
     } else {
       speedLocked = false;
-      try { const sp = Number(localStorage.getItem("ws_speed_v1")); gameSpeed = (sp === 1.5 || sp === 2) ? sp : 1; } catch (e) { gameSpeed = 1; }
+      try { const sp = Number(localStorage.getItem("ws_speed_v1")); gameSpeed = (sp === 1.5 || sp === 2 || sp === 3) ? sp : 1; } catch (e) { gameSpeed = 1; }
     }
     syncSpeedBtn();
     updateRunModeBadge();
@@ -3357,7 +3357,7 @@
     if (isRankedRun()) { gameSpeed = 1.5; speedLocked = true; }
     else {
       speedLocked = false;
-      try { const sp = Number(localStorage.getItem("ws_speed_v1")); gameSpeed = (sp === 1.5 || sp === 2) ? sp : 1; } catch (e) { gameSpeed = 1; }
+      try { const sp = Number(localStorage.getItem("ws_speed_v1")); gameSpeed = (sp === 1.5 || sp === 2 || sp === 3) ? sp : 1; } catch (e) { gameSpeed = 1; }
     }
     syncSpeedBtn();
     updateRunModeBadge();
