@@ -223,11 +223,12 @@
     const badgeEl = fgEl("fishingSoonBadge");
     const live = isFishingButtonLive();
     btn.classList.toggle("fish-live-btn", live);
+    btn.classList.toggle("pvp-soon-btn", !live); // v547: LIVE면 출시예정 버튼 스타일 제거 → 집사 등 활성 모드 버튼과 글씨 스타일 통일
     btn.classList.toggle("fish-beta-btn", live && FISHING_BETA_ADMIN_ONLY);
     if (live) {
       if (badgeEl) { badgeEl.style.display = "none"; badgeEl.textContent = ""; }
-      if (nameEl) nameEl.textContent = FISHING_BETA_ADMIN_ONLY ? T("🎣 낚시 (베타)", "🎣 Fishing (Beta)") : T("🎣 낚시", "🎣 Fishing");
-      btn.setAttribute("aria-label", FISHING_BETA_ADMIN_ONLY ? T("🎣 낚시 (베타)", "🎣 Fishing (Beta)") : T("🎣 낚시", "🎣 Fishing"));
+      if (nameEl) nameEl.textContent = FISHING_BETA_ADMIN_ONLY ? T("낚시 (베타)", "Fishing (Beta)") : T("낚시", "Fishing");
+      btn.setAttribute("aria-label", FISHING_BETA_ADMIN_ONLY ? T("낚시 (베타)", "Fishing (Beta)") : T("낚시", "Fishing"));
     } else {
       if (badgeEl) { badgeEl.style.display = ""; badgeEl.textContent = T("출시예정", "Soon"); }
       if (nameEl) nameEl.textContent = T("낚시", "Fishing");
