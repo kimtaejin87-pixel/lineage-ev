@@ -3332,7 +3332,7 @@
           ctx.fillRect(bx, by, bw * ratio, 2);
           const dispName = (typeof getPlayerName === "function" && getPlayerName()) ? getPlayerName() : ch.name;
           const _myTier = (typeof getMyRpTier === "function") ? getMyRpTier() : null;
-          const _nFull = _myTier ? `[${_myTier.name}] ${dispName}` : dispName;
+          const _nFull = _myTier ? (_myTier.gm ? `${_myTier.name} ${dispName}` : `[${_myTier.name}] ${dispName}`) : dispName; // v491: 관리자 → 흰색 [GM] (이중 대괄호 방지)
           ctx.font = `900 11px "Noto Sans KR", sans-serif`;
           ctx.textAlign = "center";
           ctx.lineWidth = 3.5;

@@ -13,8 +13,8 @@
   const HARD_MODE_MAINTENANCE = true;  // v488: 🔧 하드(불지옥) 잠시 점검 중 — 전원(관리자 포함) 입장 전면 차단 (기존 normalCleared/hardCleared·weekly_ranks_hard 무변경)
   const PALADIN_ADMIN_ONLY = false;    // v485: 🛡️ 꿀밍(성기사) 전 유저 정식 오픈 — 10,000,000G 영구 해금
   const PALADIN_PRICE = 10000000;      // 꿀밍 영구 해금 가격 (10,000,000G)
-  const RANK_EXCLUDED_NICKS = ["요로시쿠"]; // v472: 요로시쿠는 모든 랭킹 제출(업로드) 제외 — 로컬 플레이·테스트 기록·클리어 판정은 정상!
-  const V472_ADMIN_NICKS = ["요로시쿠"];
+  const RANK_EXCLUDED_NICKS = ["관리자", "요로시쿠"]; // v472: 랭킹 제출(업로드) 제외 · v491: 관리자 계정 추가 (요로시쿠도 안전하게 제외 유지!) — 로컬 플레이·테스트 기록·클리어 판정은 정상!
+  const V472_ADMIN_NICKS = ["관리자"]; // v491: 관리자 계정으로 전환 (테섭 오픈 시 관리자 전용)
   function isRankExcludedNick(nick) {
     const n = String(nick == null ? "" : nick).trim().toLowerCase();
     if (!n) return false;
@@ -490,7 +490,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=490" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=491" },
   ];
   const SKINS = {
     lib: [
@@ -516,9 +516,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=490" },
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=490" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=490" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=491" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=491" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=491" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -929,7 +929,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=490";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=491";
     if (eff) eff.textContent = "✨ " + paladinBaseEffectDisp();
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1071,21 +1071,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=490",
-    paladinCast: "./assets/ws/paladin_cast.png?v=490",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=491",
+    paladinCast: "./assets/ws/paladin_cast.png?v=491",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=490",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=490",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=490",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=490",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=490",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=490",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=490",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=490",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=490",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=490",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=490",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=490",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=491",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=491",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=491",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=491",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=491",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=491",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=491",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=491",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=491",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=491",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=491",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=491",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1100,7 +1100,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 490; // v490: 👟 신발 선택 설명 쉽게 변경 + 쿠팡 신발 포함 8종 랜덤 셔플
+  const APP_VER = 491; // v491: 🤍 관리자 계정·흰색 [GM] 전용 딱지·꿀밍 디바인 저지먼트 미리보기 숫자 수정
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -1175,7 +1175,7 @@
   // === v402: 🐾 자녀 모드 (고양이동산 / Cat Hill Kids Mode) — 3번째 게임 모드 · v409 정식 오픈 ===
   // v409: 정식 오픈 — 누구나 버튼·랭킹 탭이 보이고, 고양이 집사 스킨 착용 시 해금
   const KIDS_MODE_ADMIN_ONLY = false;
-  const KIDS_MODE_ADMIN_NICKS = ["요로시쿠"];
+  const KIDS_MODE_ADMIN_NICKS = ["관리자"]; // v491: 관리자 계정으로 전환
   const KIDS_MODE_UNLOCK_TOAST = "고양이 집사 스킨 착용 시 해금됩니다!";
   function isKidsModeAllowed() {
     if (isPaladinChar()) return false; // v482: 꿀밍(성기사)은 집사 모드 입장 불가
@@ -1236,7 +1236,7 @@
   }
   // === v418: 🏎️ 제로백측정 — v420 정식 출시 (ZEROBACK_ADMIN_ONLY = false · 모든 플레이어 공개) · 관리자 한정 게이트 코드는 플래그로만 유지 ===
   const ZEROBACK_ADMIN_ONLY = false; // v420: 정식 출시 — 전체 공개
-  const ZEROBACK_ADMIN_NICKS = ["요로시쿠"];
+  const ZEROBACK_ADMIN_NICKS = ["관리자"]; // v491: 관리자 계정으로 전환
   function isZerobackAdmin() {
     if (!ZEROBACK_ADMIN_ONLY) return true;
     try {
@@ -2626,6 +2626,14 @@
     if (rank <= 80)              return { name: H + "브론즈",   nameEn: H + "Bronze",     col: "#f59e0b", bg: "rgba(217,119,6,0.16)", hard: !!hard };
     return { name: H + "아이언", nameEn: H + "Iron", col: "#64748b", bg: "rgba(100,116,139,0.18)", hard: !!hard };
   }
+  // === v491: 🤍 관리자 전용 흰색 [GM] 딱지 — 티어 딱지 자리에 같은 크기·여백으로 순백색 담백 표시 (왕관·이모지·네온·금빛 없음 · 일반 티어 딱지 100% 무변경) ===
+  const RANK_ADMIN_BADGE_NICKS = ["관리자"];
+  const RANK_GM_BADGE = { name: "[GM]", nameEn: "[GM]", col: "#ffffff", bg: "rgba(255,255,255,0.10)", gm: true };
+  function isRankAdminBadgeNick(nick) {
+    const n = String(nick == null ? "" : nick).trim();
+    if (!n) return false;
+    return RANK_ADMIN_BADGE_NICKS.some(x => String(x).trim() === n);
+  }
   // === v437: 공용 티어 헬퍼 — 이번 주 '일반' 랭킹 순위만으로 산정 (상단바·랭킹표·실시간 채팅 100% 동일) ===
   // (_seasonRp · 플레이시간 RP 미사용 · comparePlayRanks 정렬 후 닉네임 중복 제거 · 1..N → rpTierInfo(rank) · 미기록은 아이언)
   function getNormalWeekRanksForTier() {
@@ -2655,6 +2663,7 @@
   function getRpTierForNick(nick) {
     const n = String(nick == null ? "" : nick).trim();
     if (!n || n === "익명" || n.toLowerCase() === "guest") return null;
+    if (isRankAdminBadgeNick(n)) return RANK_GM_BADGE; // v491: 관리자 → 흰색 [GM] 딱지
     const m = buildNormalTierMap();
     return (m[n] && m[n].info) ? m[n].info : rpTierInfo(999); // 81위+ 또는 미기록 → 아이언
   }
@@ -2701,6 +2710,7 @@
   function getMyRpTier() {
     const myNick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
     if (!myNick || myNick === "익명") return rpTierInfo(999);
+    if (isRankAdminBadgeNick(myNick)) return RANK_GM_BADGE; // v491: 관리자 → 흰색 [GM] 딱지
     // v472: 🔥 하드 랭킹에 기록이 있으면 [H] 티어 최우선 표시 (없으면 기존 일반 티어)
     try {
       const hm = buildHardTierMap();
@@ -2956,7 +2966,7 @@
           ? `<span style="display:inline-flex;align-items:center;gap:2px;color:${bObj.col};font-size:9.5px;font-weight:700;margin-left:4px;"><img src="${bObj.img}" alt="" style="width:13px;height:13px;border-radius:3px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${escHtml(bootNameDisp(bObj))}</span>`
           : (r.bootName ? `<span style="color:#cbd5e1;font-size:9.5px;margin-left:4px;">${escHtml(_bNameDisp)}</span>` : "");
         const _isHardBoard = normRankBoard(window._rankBoard) === "hard";
-        const _tInfo = isGuest ? null : rpTierInfo(i + 1, _isHardBoard);
+        const _tInfo = isGuest ? null : (isRankAdminBadgeNick(rawPn) ? RANK_GM_BADGE : rpTierInfo(i + 1, _isHardBoard)); // v491: 관리자 → 흰색 [GM]
         const _tBadge = _tInfo
           ? `<span style="display:inline-flex;align-items:center;padding:0 4px;margin-right:4px;border-radius:4px;border:1px solid ${_tInfo.col};background:${_tInfo.bg};color:${_tInfo.col};font-size:8.5px;font-weight:900;vertical-align:middle;">${rpTierDisp(_tInfo)}</span>`
           : "";
@@ -3013,7 +3023,7 @@
     { id: "holy_walk",   kind: "skill", maxLv: 10, short: "홀리워크",  name: "홀리 워크",       icon: "이동", desc: nxt => { const curM = Math.round((moveSpeed() / (119 * GLOBAL_PACE)) * 100); const nxtM = curM + 10; return T(`이동 속도 +10%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`, `Move speed +10%/lv · now <span style="color:#fde047;font-weight:900;">${curM}% → ${nxtM}%</span>`); } },
     { id: "immune_harm", kind: "skill", maxLv: 10, short: "이뮨투함",  name: "이뮨 투 함",      icon: "감뎀", desc: nxt => { const curD = Math.round(dmgReduce() * 100); const nxtD = Math.min(30, Math.round((dmgReduce() + 0.02) * 100)); return T(`피격 데미지 -2%/단 · 현재 <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`, `Damage taken -2%/lv · now <span style="color:#fde047;font-weight:900;">-${curD}% → -${nxtD}%</span>`); } },
     { id: "rec_barrier", kind: "skill", maxLv: 10, short: "리커버리",  name: "리커버리 배리어", icon: "무효", desc: nxt => { const curB = Math.round(blockChance() * 100); const nxtB = Math.min(40, Math.round((blockChance() + 0.02) * 100)); return T(`피해 무효 +2%/단 · 현재 <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`, `Damage negate +2%/lv · now <span style="color:#fde047;font-weight:900;">${curB}% → ${nxtB}%</span>`); } },
-    { id: "king_cd",     kind: "skill", maxLv: 45, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = fmtCd(kingMaxCd()); const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10)); return nxt <= 1 ? T(`맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Map-wide instant kill unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Turn cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); } },
+    { id: "king_cd",     kind: "skill", maxLv: 45, short: "왕턴언데드", name: "왕 턴 언데드",     icon: "쿨감", desc: nxt => { const curC = fmtCd(kingMaxCd()); const _palCdMul = (!isKidsModeActive() && isPaladinChar()) ? 2 : 1; const nxtC = fmtCd(Math.max(1, Math.round((55 - Math.max(0, Math.min(45, nxt) - 1)) * _palCdMul * bootCdr() * eqCdr() * skinCdr() * 10) / 10)); return nxt <= 1 ? T(`맵 전체 즉사 습득 · 쿨 <span style="color:#fde047;font-weight:900;">${nxtC}초</span>`, `Map-wide instant kill unlocked · CD <span style="color:#fde047;font-weight:900;">${nxtC}s</span>`) : T(`왕 턴 쿨타임 · 현재 <span style="color:#fde047;font-weight:900;">${curC}초 → ${nxtC}초</span>`, `King Turn cooldown · now <span style="color:#fde047;font-weight:900;">${curC}s → ${nxtC}s</span>`); } },
     { id: "telekinesis", kind: "skill", maxLv: 10, short: "텔레키네시스", name: "텔레키네시스", icon: "흡수", desc: nxt => { const curR = pickupRadius(); const nxtR = 44 + nxt * 42; return T(`획득 반경 +42px/단 · 현재 <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`, `Pickup radius +42px/lv · now <span style="color:#fde047;font-weight:900;">${curR}px → ${nxtR}px</span>`); } },
     { id: "meditation",  kind: "skill", maxLv: 10, short: "메디테이션",  name: "메디테이션",   icon: "재생", desc: nxt => { const curH = (0.01 + gLv("meditation") * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); const nxtH = (0.01 + nxt * 0.01 + gLv("angel_wing") * 0.025).toFixed(3).replace(/0$/, ""); return T(`초당 체력 +0.01/단 · 현재 <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/초</span>`, `HP regen +0.01/sec/lv · now <span style="color:#fde047;font-weight:900;">${curH} → ${nxtH}/sec</span>`); } },
     { id: "chain_turn",  kind: "skill", maxLv: 50, short: "체인턴",    name: "체인 턴 언데드",  icon: "연쇄", desc: lv => { const mn = 2 + Math.floor(((lv - 1) / 49) * 1); const mx = 4 + Math.round(((lv - 1) / 49) * 29); return T(`즉사 성공 시 주변 ${mn}~${mx}명 연쇄`, `On insta-kill, chains to ${mn}~${mx} nearby`); } },
@@ -4348,7 +4358,7 @@
       const rawN = String(m.nick == null ? "" : m.nick).trim();
       const isG = !rawN || rawN === "익명" || rawN.toLowerCase() === "guest";
       const nDisp = isG ? "Guest" : escHtml(rawN);
-      const tInfo = !isG ? ((tierMap[rawN] && tierMap[rawN].info) ? tierMap[rawN].info : rpTierInfo(999)) : null;
+      const tInfo = !isG ? (isRankAdminBadgeNick(rawN) ? RANK_GM_BADGE : ((tierMap[rawN] && tierMap[rawN].info) ? tierMap[rawN].info : rpTierInfo(999))) : null; // v491: 관리자 → 흰색 [GM]
       const badge = tInfo ? `<span class="lc-tier" style="border-color:${tInfo.col};background:${tInfo.bg};color:${tInfo.col};">${escHtml(rpTierDisp(tInfo))}</span>` : "";
       const nCol = tInfo ? tInfo.col : "#94a3b8";
       return `<div class="lc-row">${badge}<span class="lc-nick" style="color:${nCol};">${nDisp}</span><span class="lc-msg">${escHtml(m.msg || "")}</span></div>`;

@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=490";
+  const MAIN_URL = "./wizard-survivor.html?v=491";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -269,8 +269,8 @@
   async function syncMetaAndPuzzleRank(m, clearedStage, totalSec) {
     const nick = (localStorage.getItem(NICK_KEY) || "").trim() || "익명";
     // 1) Push global Puzzle Rank (cleared count DESC, last clear time ASC)
-    // v472: 요로시쿠(테섭 계정)는 퍼즐 랭킹 제출 제외 (로컬 기록·클리어 판정은 정상)
-    const _rankExcluded = ["요로시쿠"].some(x => x.toLowerCase() === String(nick).trim().toLowerCase());
+    // v472: 요로시쿠(테섭 계정)는 퍼즐 랭킹 제출 제외 (로컬 기록·클리어 판정은 정상) · v491: 관리자 계정 추가 (요로시쿠도 안전하게 제외 유지)
+    const _rankExcluded = ["관리자", "요로시쿠"].some(x => x.toLowerCase() === String(nick).trim().toLowerCase());
     try {
       if (_rankExcluded) throw new Error("excluded");
       const key = legacyPuzzleRankKey(nick);
