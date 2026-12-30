@@ -4794,7 +4794,7 @@
           ctx.font = `900 9px "Noto Sans KR", sans-serif`;
           ctx.textAlign = "left";
           ctx.fillStyle = "#fde047";
-          ctx.fillText(isRankedRun() ? "랭크 TOP 3" : isKidsModeActive() ? "집사 TOP 3" : isHardModeActive() ? "🔥 일반 8-14 TOP 3" : "일반 1-7 TOP 3", tx + 6, ty + 11);
+          ctx.fillText(isRankedRun() ? "랭크 TOP 3" : isKidsModeActive() ? "집사 TOP 3" : isHardModeActive() ? "🔥 하드 TOP 3" : "일반 TOP 3", tx + 6, ty + 11);
           const meds = ["🥇", "🥈", "🥉"];
           ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
           top3.forEach((r, idx) => {

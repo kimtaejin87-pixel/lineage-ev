@@ -1,4 +1,4 @@
-/*! ws-fishing.js — v533 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
+/*! ws-fishing.js — v535 · 🎣 낚시 모드 (서브게임 본편 · 역발상 뱀서)
  *  - 체력/피격/사망 없음 · 7스테이지 × 60초 = 420초
  *  - 물고기는 보트로부터 반대 방향으로 도망 (떡밥 뿌리기 지속 중엔 보트 쪽으로 유인)
  *  - 물고기 스프라이트: 윗부분 58%만 수면 위 클리핑 · 아래 42%는 옅은 반투명 블루 실루엣 + 흰 V자 물결 · 물방울 · 타원형 파문 링
@@ -15,7 +15,13 @@
   const FISHING_STAGE_TARGETS = [15, 22, 32, 44, 58, 72, 85]; // v534: S1~S7 '낚시 성공' 목표 (총 328회 · 성공률 0.15 상향 밸런스)
   const FISHING_BASE_CAST_RATE = 1.5;         // 낚아채기 기본 시전 속도 (회/초)
   const FISHING_BASE_SUCCESS = 0.15;          // v534: 내부 기본 성공률 0.20 → 0.15 — UI/설명에 절대 미표기
-  const FISHING_CAST_RANGE = 360;             // v534: 낚아채기 사거리 절반 축소 (720 → 360 · 도망가는 물고기를 쫓아가는 손맛)
+  const FISHING_CAST_RANGE = 230;             // v535: 낚아채기 사거리 추가 축소 (360 → 230 · 도망가는 물고기를 바짝 쫓아가는 손맛)
+  const FISHING_RADAR_D = 92;                 // v535: 우측 상단 원형 레이더 미니맵 지름(px · 88~96 범위)
+  const FISHING_RADAR_RANGE = 520;            // v535: 레이더에 표시하는 주변 물고기 월드 반경(px)
+  const FISHING_RADAR_RIGHT = 12;             // v535: 레이더 우측 여백(px)
+  const FISHING_RADAR_GAP = 8;                // v535: 상단 HUD 아래 간격(px)
+  const FISHING_BAIT_TAP_EARLY_SEC = 0.5;     // v535: 떡밥 버튼 직접 탭 즉시 발동 허용 범위(쿨 완료 0.5초 전부터)
+  const FISHING_BAIT_TIER_COLORS = ["#cbd5e1", "#86efac", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#fde047"]; // 일반·고급·희귀·영웅·전설·신화·유일
   const FISHING_CAST_DUR = 0.28;              // 낚싯줄 연출 지속(초)
   const FISHING_BAIT_BASE_CD = 30;            // 떡밥 뿌리기 쿨타임 30초 고정
   const FISHING_MOTOR_ROD_CD_MUL = 0.65;      // 전동 낚싯대: 쿨타임 -35% → 19.5초
@@ -171,6 +177,7 @@
     joy: { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 },
     keys: {},
     camX: 0, camY: 0, viewW: 360, viewH: 780, dpr: 1,
+    hudBottom: 112, radarInfo: null, goalInfo: null,
     lastNow: 0, raf: 0, hudTick: 0, spawnAcc: 0,
     flashT: 0, nextFlash: 4, oceanPattern: null,
     bannerTimer: 0, testFreeze: false,
@@ -402,6 +409,48 @@
       parts.push(`<span class="fish-chip move">🚤 ${T("엔진", "Engine")} Lv.${g.moveLv}${g.moveLv >= FISHING_MOVE_MAX_LV ? " MAX" : ""}</span>`);
       chips.innerHTML = parts.join("");
     }
+    // v535: 우측 하단 큰 떡밥 버튼 상태 (등급 색 · 쿨타임 부채꼴 · 남은 초 · 준비/자동 배지)
+    try { updateBaitButton(); } catch (e) {}
+    try { measureFishingHud(); } catch (e) {}
+  }
+  // === v535: 우측 하단 큰 떡밥 버튼 갱신 ===
+  function updateBaitButton() {
+    const g = fishGame;
+    const btn = fgEl("fishBaitBtn");
+    if (!btn) return null;
+    const cd = Math.max(0, g.baitCd);
+    const total = Math.max(0.01, baitCooldown());
+    const frac = Math.max(0, Math.min(1, cd / total));
+    const ready = cd <= 0.05;
+    const active = g.baitLeft > 0;
+    const tierName = fishBaitTierName();
+    const col = FISHING_BAIT_TIER_COLORS[g.baitTier] || FISHING_BAIT_TIER_COLORS[0];
+    btn.style.setProperty("--tier", col);
+    const pie = fgEl("fishBaitPie");
+    if (pie) pie.style.background = ready ? "none" : `conic-gradient(rgba(2,10,22,0.74) ${(frac * 100).toFixed(1)}%, rgba(0,0,0,0) 0)`;
+    btn.classList.toggle("ready", ready);
+    btn.classList.toggle("active", active);
+    btn.classList.toggle("cooling", !ready);
+    const setT2 = (id, txt) => { const el = fgEl(id); if (el) el.textContent = txt; };
+    setT2("fishBaitTier", `🍤 ${tierName}`);
+    setT2("fishBaitName", active ? T(`유인 중 ${Math.ceil(g.baitLeft)}초`, `Luring ${Math.ceil(g.baitLeft)}s`) : T("떡밥 뿌리기", "Chum Scatter"));
+    setT2("fishBaitCd", ready ? T("준비!", "GO!") : cd.toFixed(1));
+    btn.dataset.cd = cd.toFixed(2);
+    btn.dataset.ready = ready ? "1" : "0";
+    btn.dataset.active = active ? "1" : "0";
+    btn.dataset.tier = String(g.baitTier);
+    return { ready, active, cd, frac };
+  }
+  // === v535: 상단 HUD 높이 측정 (레이더·머리 위 타이머 클램프 기준 · 캔버스 좌표) ===
+  function measureFishingHud() {
+    const g = fishGame;
+    const cv = fgEl("fishingCanvas"), hud = fgEl("fishHud");
+    if (!cv || !hud || !cv.getBoundingClientRect || !hud.getBoundingClientRect) return g.hudBottom;
+    try {
+      const cr = cv.getBoundingClientRect(), hr = hud.getBoundingClientRect();
+      if (cr.height > 0 && hr.height > 0) g.hudBottom = Math.max(112, Math.round(hr.bottom - cr.top));
+    } catch (e) {}
+    return g.hudBottom;
   }
   function escFish(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
@@ -425,6 +474,9 @@
     setT("fishRodCoupangDesc", T("\"날도 좋은데 낚싯대 사서 실제 낚시 가기\"", "\"Nice day — go buy a real rod and go fishing\""));
     setT("fishRodCoupangAd", T("[광고]", "[Ad]"));
     setT("fishRodCoupangNote", T("[광고] 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.", "[Ad] As a Coupang Partners affiliate, we may earn a commission."));
+    setT("fishBaitAuto", T("자동", "Auto"));
+    setT("fishBaitName", T("떡밥 뿌리기", "Chum Scatter"));
+    setAria("fishBaitBtn", T("떡밥 뿌리기 (자동 · 탭 즉시 발동)", "Chum Scatter (auto · tap to fire)"));
     setT("fishPauseTitle", T("일시정지", "Paused"));
     setT("fishResumeBtn", T("계속하기", "Resume"));
     setT("fishQuitBtn", T("나가기", "Leave"));
@@ -470,6 +522,7 @@
     fishGame.viewH = Math.max(400, Math.round(r.height || 780));
     cv.width = Math.round(fishGame.viewW * dpr);
     cv.height = Math.round(fishGame.viewH * dpr);
+    try { measureFishingHud(); } catch (e) {}
   }
   function openFishingScreen() {
     const scr = fgEl("fishingScreen");
@@ -588,7 +641,7 @@
     g.castCd = 0.4;
     g.castTimer = 0;
     if (initial) {
-      g.baitCd = FISHING_BAIT_BASE_CD; // 첫 떡밥은 쿨타임 후 자동 시전
+      g.baitCd = baitCooldown(); // v535: 낚싯대별 쿨타임 적용 (전동 19.5초 · 나머지 30초 — 30초 고정 버그 수정)
       g.boat.x = FISHING_WORLD_W / 2; g.boat.y = FISHING_WORLD_H / 2; g.boat.vx = 0; g.boat.vy = 0;
     }
     g.baitLeft = 0;
@@ -755,13 +808,34 @@
     if (g.baitLeft > 0) g.baitLeft = Math.max(0, g.baitLeft - dt);
     g.baitCd -= dt;
     if (g.baitCd <= 0 && g.state === "play") {
-      g.baitLeft = baitDuration();
-      g.baitCd = baitCooldown();
-      g.rings.push({ x: g.boat.x, y: g.boat.y + 8, r: 12, maxR: 560, life: 1.0, maxLife: 1.0, w: 4, color: "255,232,140" });
-      showFishBanner(T(`🍤 떡밥 뿌리기! [${fishBaitTierName()}] (${baitDuration()}초)`, `🍤 Chum Scatter! [${fishBaitTierName()}] (${baitDuration()}s)`), "", 1500);
-      try { if (typeof sfx !== "undefined" && sfx.lvup) sfx.lvup(); } catch (e) {}
-      updateHud();
+      scatterBaitNow();
+      return true;
     }
+    return false;
+  }
+  // 떡밥 뿌리기 발동 (자동 = updateBait · 수동 = 버튼 탭 공용)
+  function scatterBaitNow() {
+    const g = fishGame;
+    if (g.state !== "play") return false;
+    g.baitLeft = baitDuration();
+    g.baitCd = baitCooldown();
+    g.rings.push({ x: g.boat.x, y: g.boat.y + 8, r: 12, maxR: 560, life: 1.0, maxLife: 1.0, w: 4, color: "255,232,140" });
+    showFishBanner(T(`🍤 떡밥 뿌리기! [${fishBaitTierName()}] (${baitDuration()}초)`, `🍤 Chum Scatter! [${fishBaitTierName()}] (${baitDuration()}s)`), "", 1500);
+    try { if (typeof sfx !== "undefined" && sfx.lvup) sfx.lvup(); } catch (e) {}
+    updateHud();
+    return true;
+  }
+  // v535: 우측 하단 큰 떡밥 버튼 직접 탭 — 대기 중(준비) 또는 쿨 완료 직전(0.5초 이내)이면 즉시 발동
+  function tryManualBait() {
+    const g = fishGame;
+    if (g.state !== "play") return false;
+    if (g.baitCd > FISHING_BAIT_TAP_EARLY_SEC) {
+      const btn = fgEl("fishBaitBtn");
+      if (btn) { btn.classList.remove("deny"); void btn.offsetWidth; btn.classList.add("deny"); }
+      return false;
+    }
+    if (g.baitCd > 0) g.baitCd = 0;
+    return scatterBaitNow();
   }
   function removeFish(f) {
     const g = fishGame;
@@ -1677,9 +1751,11 @@
     ctx.restore();
     // 3) 날씨 오버레이 (화면 좌표)
     drawWeatherOverlay(ctx, now);
+    // 3.4) v535: 📡 우측 상단 원형 레이더 미니맵 (상단 HUD/일시정지 버튼 아래 · 겹침 0)
+    drawFishingRadar(ctx, now);
     // 3.5) v534: 인게임 채팅(최근 3줄) + 금색 전광판 스트립 — 일반/집사 모드 게임 화면과 동일 (좌하단 · 상단 HUD/보트와 겹침 최소)
     drawFishingChatAndTicker(ctx, W, H);
-    // 3.6) v534: 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트/캐릭터 머리 위쪽 중앙에 크고 또렷하게
+    // 3.6) v535: ⏱ 남은 시간(큰 타이머) + 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트 머리 위에 나란히 수직 배치
     drawFishingGoalAboveBoat(ctx, now);
     // 4) 가상 조이스틱
     if (g.joy.active && g.state === "play") drawJoystick(ctx);
@@ -1691,37 +1767,236 @@
     const done = g.stageCaught >= target;
     return { label: T("뭐라도 낚아보자", "Catch anything!"), value: `${g.stageCaught} / ${target}${done ? " ✓" : ""}`, done, target };
   }
+  // === v535: ⏱ 남은 시간 (보트 머리 위 큰 타이머) ===
+  function fishingTimerText() {
+    const g = fishGame;
+    const rem = Math.max(0, Math.ceil(FISHING_STAGE_SEC - g.stageTime));
+    const value = `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, "0")}`;
+    const urgent = rem <= 10; // 마지막 10초 빨강/주황 강조
+    return { label: T("남은 시간", "Time left"), value, rem, urgent };
+  }
+  function drawFishPlate(ctx, cx, cy, pw, ph, bg, border, lw) {
+    ctx.save();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, 13); else ctx.rect(cx - pw / 2, cy - ph / 2, pw, ph);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = border;
+    ctx.stroke();
+    ctx.restore();
+  }
+  // === v535: ⏱ 남은 시간(큰 타이머) + 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트 머리 위에 나란히 수직 배치 ===
+  //   · 타이머가 목표 배너 "바로 위" 에 더 큰 사이즈(30px 900 · 굵은 외곽선 8px) · 마지막 10초는 빨강/주황 강조
+  //   · 상단 HUD(hudBottom) · 하단 채팅/전광판(108px) · 우측 상단 레이더와 겹치면 자동 클램프
   function drawFishingGoalAboveBoat(ctx, now) {
     const g = fishGame, b = g.boat;
     const gt = fishingGoalText();
-    const text = `${gt.label} ${gt.value}`;
+    const tt = fishingTimerText();
+    const goalText = `${gt.label} ${gt.value}`;
+    const timerText = `${tt.label} ${tt.value}`;
     const sx = Math.round(b.x - g.camX);
-    const sy = Math.round(b.y - g.camY) - (FISHING_ANGLER_H + 22); // 캐릭터 머리 위쪽
+    const sy = Math.round(b.y - g.camY) - (FISHING_ANGLER_H + 30); // 캐릭터 머리 위쪽
+    const FAM = `"Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
+    const goalFont = 23, timerFont = 30;
+    const goalPh = 44, timerPh = 50, gap = 4;
     ctx.save();
-    ctx.font = `900 19px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const tw = (typeof ctx.measureText === "function") ? (ctx.measureText(text).width || text.length * 12) : text.length * 12;
-    const pw = Math.min(g.viewW - 16, Math.ceil(tw) + 28), ph = 36;
-    const px = fgClamp(sx, pw / 2 + 8, g.viewW - pw / 2 - 8);
-    const py = fgClamp(sy, 112 + ph / 2, g.viewH - ph / 2 - 108); // 상단 HUD(≈112px) · 하단 채팅/전광판(≈108px) 회피
-    const pulse = gt.done ? 1 : 1 + Math.sin(now * 0.006) * 0.018;
-    ctx.translate(px, py);
+    ctx.font = `900 ${goalFont}px ${FAM}`;
+    const gtw = (typeof ctx.measureText === "function") ? (ctx.measureText(goalText).width || goalText.length * 14) : goalText.length * 14;
+    const goalPw = Math.min(g.viewW - 16, Math.ceil(gtw) + 26);
+    ctx.font = `900 ${timerFont}px ${FAM}`;
+    const ttw = (typeof ctx.measureText === "function") ? (ctx.measureText(timerText).width || timerText.length * 18) : timerText.length * 18;
+    const timerPw = Math.min(g.viewW - 16, Math.ceil(ttw) + 30);
+    const halfMax = Math.max(goalPw, timerPw) / 2;
+    const px = fgClamp(sx, halfMax + 8, g.viewW - halfMax - 8);
+    // 기본 배치: 목표 배너(sy) + 그 바로 위에 큰 타이머
+    let gy = sy;
+    let ty = sy - (goalPh / 2 + gap + timerPh / 2);
+    const minTop = Math.max(112, (g.hudBottom || 112) + 6); // 상단 HUD 아래
+    const maxBot = g.viewH - 108; // 하단 채팅/전광판 위
+    if (ty - timerPh / 2 < minTop) { const d = minTop - (ty - timerPh / 2); ty += d; gy += d; }
+    if (gy + goalPh / 2 > maxBot) { const d = (gy + goalPh / 2) - maxBot; ty -= d; gy -= d; }
+    if (ty - timerPh / 2 < minTop) { const d = minTop - (ty - timerPh / 2); ty += d; gy += d; }
+    // 레이더(우측 상단)와 겹치면 레이더 아래로 내린다
+    const rad = fishingRadarRect();
+    if (gy + goalPh / 2 > rad.top - 4 && (ty - timerPh / 2) < rad.bottom + 4 && px + halfMax > rad.left - 6) {
+      const d = (rad.bottom + 6) - (ty - timerPh / 2);
+      ty += d; gy += d;
+      if (gy + goalPh / 2 > maxBot) { const d2 = (gy + goalPh / 2) - maxBot; ty -= d2; gy -= d2; }
+    }
+    // --- 목표 배너 (23px 900 · 6px 외곽선) ---
+    drawFishPlate(ctx, px, gy, goalPw, goalPh, gt.done ? "rgba(6,78,59,0.86)" : "rgba(4,22,36,0.82)", gt.done ? "#86efac" : "rgba(253,224,71,0.95)", 2.5);
+    const pulse = gt.done ? 1 : 1 + Math.sin(now * 0.006) * 0.016;
+    ctx.save();
+    ctx.translate(px, gy);
     ctx.scale(pulse, pulse);
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(-pw / 2, -ph / 2, pw, ph, 12); else ctx.rect(-pw / 2, -ph / 2, pw, ph);
-    ctx.fillStyle = gt.done ? "rgba(6,78,59,0.86)" : "rgba(4,22,36,0.8)";
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = gt.done ? "#86efac" : "rgba(253,224,71,0.95)";
-    ctx.stroke();
+    ctx.font = `900 ${goalFont}px ${FAM}`;
     ctx.lineJoin = "round";
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 6;
     ctx.strokeStyle = "rgba(0,0,0,0.92)";
-    ctx.strokeText(text, 0, 1);
+    ctx.strokeText(goalText, 0, 1);
     ctx.fillStyle = gt.done ? "#bbf7d0" : "#fef9c3";
-    ctx.fillText(text, 0, 1);
+    ctx.fillText(goalText, 0, 1);
     ctx.restore();
+    // --- 남은 시간 타이머 (30px 900 · 8px 외곽선 · 마지막 10초 빨강/주황 강조) ---
+    const urgent = tt.urgent;
+    const uPulse = urgent ? (0.5 + 0.5 * Math.sin(now * 0.018)) : 0;
+    const plateBg = urgent ? `rgba(${Math.round(74 + uPulse * 34)},${Math.round(14 + uPulse * 10)},6,0.9)` : "rgba(4,22,36,0.82)";
+    const plateBd = urgent ? (uPulse > 0.5 ? "#ff8a3d" : "#f87171") : "rgba(125,211,252,0.92)";
+    drawFishPlate(ctx, px, ty, timerPw, timerPh, plateBg, plateBd, 2.8);
+    ctx.save();
+    ctx.translate(px, ty);
+    if (urgent) ctx.scale(1 + uPulse * 0.05, 1 + uPulse * 0.05);
+    ctx.font = `900 ${timerFont}px ${FAM}`;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "rgba(0,0,0,0.95)";
+    ctx.strokeText(timerText, 0, 1);
+    if (urgent) { ctx.shadowColor = "rgba(255,90,74,0.9)"; ctx.shadowBlur = 12; }
+    ctx.fillStyle = urgent ? (uPulse > 0.5 ? "#ffb347" : "#ff5a4a") : "#e0f2fe";
+    ctx.fillText(timerText, 0, 1);
+    ctx.restore();
+    ctx.restore();
+    g.goalInfo = {
+      goal: { cx: px, cy: gy, w: goalPw, h: goalPh, left: px - goalPw / 2, top: gy - goalPh / 2, right: px + goalPw / 2, bottom: gy + goalPh / 2, text: goalText, fontPx: goalFont },
+      timer: { cx: px, cy: ty, w: timerPw, h: timerPh, left: px - timerPw / 2, top: ty - timerPh / 2, right: px + timerPw / 2, bottom: ty + timerPh / 2, text: timerText, fontPx: timerFont, rem: tt.rem, urgent },
+    };
+  }
+  // === v535: 📡 우측 상단 원형 레이더 미니맵 — 내 보트(흰/하늘 점) · 주변 물고기(초록/하늘 점) · 시조의 물고기(황금 점) ===
+  function fishingRadarRect() {
+    const g = fishGame;
+    const r = FISHING_RADAR_D / 2;
+    const hudB = Math.max(112, g.hudBottom || 112);
+    let cy = hudB + FISHING_RADAR_GAP + r;
+    cy = Math.min(cy, Math.max(r + 4, g.viewH * 0.5));
+    const cx = g.viewW - FISHING_RADAR_RIGHT - r;
+    return { cx, cy, r, left: cx - r, top: cy - r, right: cx + r, bottom: cy + r };
+  }
+  function drawFishingRadar(ctx, now) {
+    const g = fishGame, R = fishingRadarRect();
+    const cx = R.cx, cy = R.cy, r = R.r;
+    const range = FISHING_RADAR_RANGE;
+    const scale = (r - 5) / range;
+    const b = g.boat;
+    let fishDots = 0, bossDot = false;
+    ctx.save();
+    // 바깥 어두운 헤일로 + 반투명 짙은 남색 원
+    ctx.beginPath(); ctx.arc(cx, cy, r + 2.4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(2,10,22,0.55)";
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    const gr = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+    gr.addColorStop(0, "rgba(14,48,84,0.8)");
+    gr.addColorStop(1, "rgba(3,14,30,0.86)");
+    ctx.fillStyle = gr;
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2); ctx.clip();
+    // 동심원 2줄 + 십자선
+    ctx.strokeStyle = "rgba(103,232,249,0.32)";
+    ctx.lineWidth = 1;
+    for (const k of [0.34, 0.67]) { ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.beginPath();
+    ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+    ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+    ctx.stroke();
+    // 은은한 회전 스캔 라인 (부채꼴 잔상 + 밝은 선 1줄)
+    const ang = (now * 0.0013) % (Math.PI * 2);
+    if (typeof ctx.createConicGradient === "function") {
+      const cg = ctx.createConicGradient(ang, cx, cy);
+      cg.addColorStop(0, "rgba(125,211,252,0.26)");
+      cg.addColorStop(0.16, "rgba(125,211,252,0)");
+      cg.addColorStop(1, "rgba(125,211,252,0)");
+      ctx.fillStyle = cg;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    ctx.strokeStyle = "rgba(165,243,252,0.62)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+    ctx.stroke();
+    // 주변 물고기 — 초록/밝은 하늘 점 (radarRange 내)
+    for (let i = 0; i < g.fish.length; i++) {
+      const f = g.fish[i];
+      const dx = f.x - b.x, dy = f.y - b.y;
+      if (Math.hypot(dx, dy) > range) continue;
+      fishDots++;
+      const px = cx + dx * scale, py = cy + dy * scale;
+      const tw = 0.7 + 0.3 * Math.sin(now * 0.006 + i * 1.7);
+      ctx.fillStyle = "rgba(4,18,32,0.85)";
+      ctx.beginPath(); ctx.arc(px, py, 3.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = (i % 3 === 0) ? `rgba(125,211,252,${tw.toFixed(2)})` : `rgba(134,239,172,${tw.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(px, py, 1.9, 0, Math.PI * 2); ctx.fill();
+    }
+    // 시조의 물고기 — 큰 반짝 황금 점
+    if (g.boss) {
+      bossDot = true;
+      const dx = g.boss.x - b.x, dy = g.boss.y - b.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const lim = r - 8;
+      let px = cx + dx * scale, py = cy + dy * scale;
+      if (d * scale > lim) { px = cx + (dx / d) * lim; py = cy + (dy / d) * lim; }
+      const bp = 1 + Math.sin(now * 0.009) * 0.22;
+      ctx.save();
+      ctx.shadowColor = "#fde047";
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath(); ctx.arc(px, py, 5.6 * bp, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath(); ctx.arc(px, py, 4.2 * bp, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(px, py, 1.8 * bp, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,250,200,0.9)";
+      ctx.lineWidth = 1.2;
+      const sp = 8 + Math.sin(now * 0.012) * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(px - sp, py); ctx.lineTo(px + sp, py);
+      ctx.moveTo(px, py - sp); ctx.lineTo(px, py + sp);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 중앙 흰/하늘 점 = 내 보트
+    ctx.fillStyle = "rgba(4,18,32,0.92)";
+    ctx.beginPath(); ctx.arc(cx, cy, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(cx, cy, 2.9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(125,211,252,0.95)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, 4.6, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    // 얆은 청록 테두리
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "rgba(94,234,212,0.85)";
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r - 3.2, 0, Math.PI * 2);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(125,211,252,0.22)";
+    ctx.stroke();
+    ctx.restore();
+    g.radarInfo = { cx: Math.round(cx), cy: Math.round(cy), r, left: cx - r, top: cy - r, right: cx + r, bottom: cy + r, range, fishDots, bossDot };
+  }
+  // 채팅/전광판 박스 계산 (겹침 검증·드로우 공용)
+  function fishingChatBox() {
+    const g = fishGame;
+    const cMsgs = (window._chatMsgs || []).slice(-3);
+    if (!cMsgs.length) return null;
+    const cw = Math.min(250, Math.round(g.viewW * 0.66));
+    const ch = 10 + cMsgs.length * 14;
+    const lift = (typeof TICKER_CHAT_LIFT !== "undefined") ? TICKER_CHAT_LIFT : 20;
+    const cx = 8, cy = g.viewH - 54 - ch - lift;
+    return { left: cx, top: cy, right: cx + cw, bottom: cy + ch, w: cw, h: ch };
+  }
+  function fishingTickerBox() {
+    const g = fishGame;
+    const th = (typeof TICKER_CANVAS_H !== "undefined") ? TICKER_CANVAS_H : 17;
+    const bottom = (typeof TICKER_CANVAS_BOTTOM !== "undefined") ? TICKER_CANVAS_BOTTOM : 55;
+    const tw = Math.min(250, Math.round(g.viewW * 0.66));
+    return { left: 8, top: g.viewH - bottom - th, right: 8 + tw, bottom: g.viewH - bottom, w: tw, h: th };
   }
   // === v534: 🎣 낚시 중에도 채팅창 · 전광판 노출 (ws-game.js 인게임 연출과 동일 · 캔버스 하단 좌측) ===
   function drawFishingChatAndTicker(ctx, W, H) {
@@ -1841,6 +2116,13 @@
     });
     // 일시정지 / 정산 / 결과
     fgEl("fishPauseBtn")?.addEventListener("click", () => { pauseFishing(); });
+    // v535: 우측 하단 큰 떡밥 버튼 — 탭 즉시 발동 (자동 발동은 updateBait 유지)
+    fgEl("fishBaitBtn")?.addEventListener("click", (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      try { ensureAudio(); } catch (err) {}
+      tryManualBait();
+    });
+    fgEl("fishBaitBtn")?.addEventListener("pointerdown", (e) => { if (e && e.stopPropagation) e.stopPropagation(); });
     fgEl("fishResumeBtn")?.addEventListener("click", () => { resumeFishing(); });
     fgEl("fishQuitBtn")?.addEventListener("click", () => { returnToLobbyAfterFishing(); });
     fgEl("fishNextStageBtn")?.addEventListener("click", () => { proceedNextStage(); });
@@ -1876,6 +2158,10 @@
     chooseSkillCard, enqueueSkillCards, openSkillQueue, closeSkillModal, giftBonusGold, grantGoldDrop,
     grantRandomFish, grantRandomDeco, grantDiceTicket, rollDrops, performCast, nearestFishInRange, bossTakeHit,
     playFishingCatchSfx, playFishingFailSfx, playFishingRareSfx, drawFishingChatAndTicker, drawFishingGoalAboveBoat, fishingGoalText,
+    // v535: 레이더 · 큰 타이머 · 사거리 230 · 우하단 떡밥 버튼
+    FISHING_RADAR_D, FISHING_RADAR_RANGE, FISHING_BAIT_TAP_EARLY_SEC, FISHING_BAIT_TIER_COLORS,
+    fishingTimerText, fishingRadarRect, drawFishingRadar, scatterBaitNow, tryManualBait, updateBaitButton, measureFishingHud, fishingChatBox, fishingTickerBox,
+    tapBaitForTest: () => tryManualBait(),
     // 테스트 전용 헬퍼
     forceCastForTest: () => { const t = nearestFishInRange(); if (!t) return null; const ok = performCast(t); updateHud(); return ok; },
     forceDropsForTest: (kind) => {
@@ -1931,6 +2217,13 @@
     freezeForTest: (on) => { fishGame.testFreeze = !!on; return fishGame.testFreeze; },
     getState: juiceState,
   };
+  // v535 검증 훅 — 레이더 미니맵 · 머리 위 큰 타이머/목표 · 사거리 230 · 우하단 큰 떡밥 버튼
+  window.__ws535 = {
+    FISHING_CAST_RANGE, FISHING_RADAR_D, FISHING_RADAR_RANGE, FISHING_BAIT_TAP_EARLY_SEC, FISHING_BAIT_TIER_COLORS,
+    fishingTimerText, fishingRadarRect, drawFishingRadar, updateBaitButton, measureFishingHud, fishingChatBox, fishingTickerBox,
+    scatterBaitNow, tryManualBait, tapBaitForTest: () => tryManualBait(),
+    getState: () => (window.__ws533 ? window.__ws533.getState() : null),
+  };
   function juiceState() {
     const g = fishGame;
     const boss = g.boss ? { x: Math.round(g.boss.x), y: Math.round(g.boss.y) } : null;
@@ -1981,6 +2274,26 @@
         banner: (fgEl("fishBanner") || {}).textContent || "",
         bannerClass: (fgEl("fishBanner") || {}).className || "",
       },
+      // v535: 레이더 · 머리 위 타이머/목표 · 우하단 떡밥 버튼 · 채팅/전광판 박스
+      hudBottom: g.hudBottom || 112,
+      radar: g.radarInfo ? Object.assign({}, g.radarInfo) : null,
+      goalInfo: g.goalInfo ? { goal: Object.assign({}, g.goalInfo.goal), timer: Object.assign({}, g.goalInfo.timer) } : null,
+      chatBox: fishingChatBox(),
+      tickerBox: fishingTickerBox(),
+      baitBtn: (() => {
+        const b = fgEl("fishBaitBtn");
+        if (!b) return null;
+        const r = (b.getBoundingClientRect) ? b.getBoundingClientRect() : { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+        const cv = fgEl("fishingCanvas");
+        const cr = (cv && cv.getBoundingClientRect) ? cv.getBoundingClientRect() : { left: 0, top: 0 };
+        return {
+          exists: true, ready: b.classList.contains("ready"), cooling: b.classList.contains("cooling"), active: b.classList.contains("active"),
+          cdText: (fgEl("fishBaitCd") || {}).textContent || "", tierText: (fgEl("fishBaitTier") || {}).textContent || "", nameText: (fgEl("fishBaitName") || {}).textContent || "",
+          autoText: (fgEl("fishBaitAuto") || {}).textContent || "",
+          left: Math.round(r.left - cr.left), top: Math.round(r.top - cr.top), right: Math.round(r.right - cr.left), bottom: Math.round(r.bottom - cr.top),
+          w: Math.round(r.width), h: Math.round(r.height), rad: 0,
+        };
+      })(),
     };
   }
 

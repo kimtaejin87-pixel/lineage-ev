@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=534" />
+<link rel="stylesheet" href="./ws-style.css?v=535" />
 </head>
 <body>
 <div class="app" id="app">
@@ -297,10 +297,10 @@
           <button type="button" data-rm="skin">컬렉션</button>
         </div>
         <div class="rank-subbar">
-          <!-- v534: 메인 서브탭 — 일반 1-7 · 일반 8-14 · 랭크 -->
+          <!-- v535: 메인 서브탭 — 일반 · 하드 · 랭크 -->
           <div class="rank-board-tabs" data-rank-board-tabs="1">
-            <button type="button" data-rb="normal">일반 1-7</button>
-            <button type="button" data-rb="hard">일반 8-14</button>
+            <button type="button" data-rb="normal">일반</button>
+            <button type="button" data-rb="hard">하드</button>
             <button type="button" data-rb="ranked">랭크</button>
           </div>
           <!-- v534: 서브 서브탭 — 집사 · 낚시 -->
@@ -384,8 +384,8 @@
       <!-- v521: 1. 메인게임 — 일반 1-7 · 일반 8-14 · 랭크 -->
       <div id="modeGroupMain" class="mode-group-label">메인게임</div>
       <div id="modeRow">
-        <button class="mode-jewel-btn" id="startBtn" type="button">일반 1-7</button>
-        <button class="mode-jewel-btn hard-jewel-btn" id="hardStartBtn" type="button" aria-label="일반 8-14"><span id="hardStartBtnTxt" class="mode-btn-main">일반 8-14</span><span id="hardStartBtnBadge" class="mode-btn-badge" style="display:none;"></span></button>
+        <button class="mode-jewel-btn" id="startBtn" type="button">일반</button>
+        <button class="mode-jewel-btn hard-jewel-btn" id="hardStartBtn" type="button" aria-label="하드"><span id="hardStartBtnTxt" class="mode-btn-main">하드</span><span id="hardStartBtnBadge" class="mode-btn-badge" style="display:none;"></span></button>
         <button class="mode-jewel-btn" id="rankedStartBtn" type="button">랭크</button>
       </div>
       <div class="mode-select-divider"></div>
@@ -464,7 +464,7 @@
       <div id="aqGoldRow"><div id="aqGoldPill">💰 <span id="aqGoldLbl">보유 골드:</span> <b id="aqGoldTxt">0G</b></div></div>
       <div id="aqBuff">🐠 피해반사 +0.0% (물고기 0/24 · 장식 0/10 · 랭크 제외)</div>
       <div class="aq-stage" id="aqStage">
-        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=534" alt="나의 수족관" draggable="false" />
+        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=535" alt="나의 수족관" draggable="false" />
         <div id="aqDecos"></div>
         <div id="aqFish"></div>
         <div id="aqEmptyHint">아직 헤엄치는 물고기가 없어요 · 낚시 모드 준비 중!</div>
@@ -653,7 +653,7 @@
       </div>
       <!-- v531: 🐟 물고기 주사위 — 기존 "1개 주사위" 자리 교체 (모든 룰 고양이 주사위 1:1 · 🐟×3 랜덤 물고기 1마리 · 🐟×2 한 번 더) -->
       <div class="dice-shop-row cat-row" id="diceShopRowFish">
-        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=534" alt="" draggable="false" />
+        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=535" alt="" draggable="false" />
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameFish">물고기 주사위</span><span class="dice-shop-held" id="diceShopHeldFish">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubFish">🐟×3 물고기 · 🐟×2 한 번 더</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuyFishBtn" type="button"><span class="db-main" id="diceBuyFishTxt">구매</span><span class="db-price" id="diceBuyFishPrice">1만G</span></button>
@@ -767,7 +767,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=534" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=535" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1122,7 +1122,7 @@
     <div class="wri-card" role="dialog" aria-modal="true" aria-labelledby="weeklyRewardInfoTitle">
       <button id="closeWeeklyRewardInfoBtn" type="button" aria-label="닫기" class="dice-x">✕</button>
       <div id="weeklyRewardInfoTitle" class="wri-title">🎁 주간 랭킹 보상</div>
-      <div id="weeklyRewardInfoSub" class="wri-sub">일반 · 랭크 · 집사 동일</div>
+      <div id="weeklyRewardInfoSub" class="wri-sub">일반 · 하드 · 랭크 · 집사 · 낚시 동일</div>
       <div class="wri-row top1"><span class="wri-rank" id="wriRank1">1위</span><span class="wri-name" id="wriName1">5주사위 3개</span><span class="wri-dice"><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /></span></div>
       <div class="wri-row"><span class="wri-rank" id="wriRank2">2위</span><span class="wri-name" id="wriName2">5주사위 2개</span><span class="wri-dice"><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /></span></div>
       <div class="wri-row"><span class="wri-rank" id="wriRank3">3위</span><span class="wri-name" id="wriName3">5주사위 1개</span><span class="wri-dice"><img class="wri-die" src="./assets/ws/dice/face_5.png?v=445" alt="" draggable="false" /></span></div>
@@ -1167,7 +1167,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=534" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=535" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1196,8 +1196,8 @@
       <div style="font-size:16px;font-weight:900;color:#e9d5ff;text-align:center;">📋 패치노트</div>
       <div style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;text-align:left;font-size:11.5px;line-height:1.45;padding-right:2px;">
         <div id="patchV524" style="padding:8px 10px;border-radius:9px;border:1px solid rgba(196,181,253,0.8);background:rgba(22,18,36,0.95);">
-            <div style="display:flex;justify-content:space-between;gap:6px;font-weight:900;color:#e9d5ff;margin-bottom:4px;"><span id="patchV524Head">🎨 전면 리뉴얼 &amp; 일반 8-14 오픈</span><span style="color:#c4b5fd;font-size:10.5px;">2026.12.30 · v524</span></div>
-            <div id="patchV524Body" style="color:#e2e8f0;">• 캐릭터·스킨 <b>26종 도트</b> 및 <b>엽서 30장 수채화풍</b> 전면 리뉴얼<br>• 성기사 <b>꿀밍</b> 전원 무료 오픈 · 홀리 스피어 3단계 이펙트 개편 · <b>거지 성기사</b> &amp; 퍼즐 27단계<br>• 신캐 <b>녹(신녀)</b> 출시예정 · <b>일반 8-14</b> 분리 오픈(7클리어 해금, 골드 2배)<br>• <b>모드 선택 4단 개편</b>(메인/서브/미니/대전) · 낚시/독서 출시예정 · 로비 화살표/3배속<br>• 효과음·게스트 8-14 해금·버튼 광택 속도·비율 버그 수정 · 황금 주사위 5개 이벤트 전용 전환</div>
+            <div style="display:flex;justify-content:space-between;gap:6px;font-weight:900;color:#e9d5ff;margin-bottom:4px;"><span id="patchV524Head">🎨 전면 리뉴얼 &amp; 하드 오픈</span><span style="color:#c4b5fd;font-size:10.5px;">2026.12.30 · v524</span></div>
+            <div id="patchV524Body" style="color:#e2e8f0;">• 캐릭터·스킨 <b>26종 도트</b> 및 <b>엽서 30장 수채화풍</b> 전면 리뉴얼<br>• 성기사 <b>꿀밍</b> 전원 무료 오픈 · 홀리 스피어 3단계 이펙트 개편 · <b>거지 성기사</b> &amp; 퍼즐 27단계<br>• 신캐 <b>녹(신녀)</b> 출시예정 · <b>하드</b> 분리 오픈(7클리어 해금, 골드 2배)<br>• <b>모드 선택 4단 개편</b>(메인/서브/미니/대전) · 낚시/독서 출시예정 · 로비 화살표/3배속<br>• 효과음·게스트 8-14 해금·버튼 광택 속도·비율 버그 수정 · 황금 주사위 5개 이벤트 전용 전환</div>
         </div>
         <div id="patchV486" style="padding:8px 10px;border-radius:9px;border:1px solid rgba(250,204,21,0.85);background:rgba(34,24,8,0.95);">
             <div style="display:flex;justify-content:space-between;gap:6px;font-weight:900;color:#fef08a;margin-bottom:4px;"><span id="patchV486Head">🛡️ 성기사 꿀밍 &amp; 하드 불지옥 정식 오픈</span><span style="color:#facc15;font-size:10.5px;">2026.12.30 · v486</span></div>
@@ -1360,8 +1360,8 @@
           <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">컬렉션</button>
         </div>
         <div data-rank-board-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
-          <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">일반 1-7</button>
-          <button type="button" data-rb="hard" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">일반 8-14</button>
+          <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">일반</button>
+          <button type="button" data-rb="hard" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">하드</button>
           <button type="button" data-rb="ranked" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">랭크</button>
         </div>
         <div data-sub-rank-tabs="1" style="display:none;gap:4px;margin:0 0 6px;">
@@ -1446,6 +1446,14 @@
     </div>
     <div class="fish-banner" id="fishBanner" aria-live="polite"></div>
     <div class="fish-feed" id="fishFeed" aria-live="polite"></div>
+    <!-- v535: 우측 하단 큰 떡밥 버튼 (자동 발동 유지 · 탭 즉시 발동 · 쿨타임 부채꼴 · 큰 남은 초 · 등급 색 · 자동 배지) -->
+    <button class="fish-bait-btn" id="fishBaitBtn" type="button" aria-label="떡밥 뿌리기 (자동 · 탭 즉시 발동)">
+      <span class="fbb-pie" id="fishBaitPie"></span>
+      <span class="fbb-auto" id="fishBaitAuto">자동</span>
+      <span class="fbb-tier" id="fishBaitTier">🍤 일반</span>
+      <span class="fbb-cd" id="fishBaitCd">19.5</span>
+      <span class="fbb-name" id="fishBaitName">떡밥 뿌리기</span>
+    </button>
 
     <!-- 스킬북 선택 (일시정지 → 선택 · 30% 스킬북 1회 / 5% 황금 스킬북 3회 연속) -->
     <div class="overlay fish-modal" id="fishSkillScreen" style="z-index:5;">
@@ -1492,11 +1500,11 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=534"></script>
-<script src="./ws-lobby.js?v=534"></script>
-<script src="./ws-game.js?v=534"></script>
-<script src="./ws-social.js?v=534"></script>
-<script src="./ws-pvp.js?v=534"></script>
-<script src="./ws-fishing.js?v=534"></script>
+<script src="./ws-core.js?v=535"></script>
+<script src="./ws-lobby.js?v=535"></script>
+<script src="./ws-game.js?v=535"></script>
+<script src="./ws-social.js?v=535"></script>
+<script src="./ws-pvp.js?v=535"></script>
+<script src="./ws-fishing.js?v=535"></script>
 </body>
 </html>

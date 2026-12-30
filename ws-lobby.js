@@ -3470,7 +3470,7 @@
     if (!bar || !btn) return;
     const s = loadResumeRun();
     if (!s) { bar.style.display = "none"; return; }
-    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : s.runMode === "kids" ? "[집사] " : s.runMode === "hard" ? "[일반 8-14] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}${s.runMode === "kids" ? "마리" : "킬"})`;
+    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : s.runMode === "kids" ? "[집사] " : s.runMode === "hard" ? "[하드] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}${s.runMode === "kids" ? "마리" : "킬"})`;
     bar.style.display = "flex";
   }
   function applyResumeRun() {
@@ -3722,11 +3722,11 @@
     if (e && e.stopPropagation) e.stopPropagation();
     // v488: 🔧 하드(불지옥) 점검 중 — 전원(관리자 포함) 입장 차단 + 토스트만
     if (HARD_MODE_MAINTENANCE) {
-      showToast(T("🔧 일반 8-14 모드는 잠시 점검 중입니다.", "🔧 Normal 8-14 mode is temporarily under maintenance."));
+      showToast(T("🔧 하드 모드는 잠시 점검 중입니다.", "🔧 Hard mode is temporarily under maintenance."));
       return;
     }
     if (!isHardModeAllowed()) {
-      showToast(isHardModeSoonLock() ? T("출시 예정인 모드예요!", "This mode is coming soon!") : T("일반 1-7 모드 1회 클리어 후 해금됩니다!", "Clear Normal 1-7 once to unlock!"));
+      showToast(isHardModeSoonLock() ? T("출시 예정인 모드예요!", "This mode is coming soon!") : T("일반 모드 1회 클리어 후 해금됩니다!", "Clear Normal once to unlock!"));
       return;
     }
     runMode = "hard";

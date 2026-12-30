@@ -126,7 +126,7 @@
     const url = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
     const _shKids = (typeof isKidsModeActive === "function") && isKidsModeActive(); // v405: 자녀 모드 공유 문구 "마리"
     const _shHard = (typeof isHardModeActive === "function") && isHardModeActive(); // v472: 🔥 하드 모드 공유 문구 [하드] / [H]
-    const _shHardTag = _shHard ? T("[일반 8-14] ", "[Normal 8-14] ") : "";
+    const _shHardTag = _shHard ? T("[하드] ", "[Hard] ") : ""; // v535: 표시 이름 통일
     const _shKuKo = _shKids ? "마리" : "킬";
     const _shKuEn = _shKids ? " fed" : " kills";
     const headline = isClr
@@ -1740,20 +1740,20 @@
     },
     {
       date: "2026-12-30", day: 10, titleKo: "꿀밍 · 도트/엽서 리뉴얼 · 8-14 오픈", titleEn: "Kkulming, Full Art Renewal & Stage 8-14",
-      bodyKo: "새 캐릭터 성기사 꿀밍과 일반 8-14를 정식 오픈했다. 오늘은 캐릭·스킨 26종 도트랑 엽서 30장 비율을 눈에 밟히는 대로 싹 다시 뽑느라 하루가 다 갔다. 모드 선택도 4단으로 나누고 낚시·독서 자리도 먼저 파뒀다. 버그나 이상한 거 보이면 편하게 말해주면 바로 고친다.",
-      bodyEn: "Opened Paladin Kkulming and Normal 8-14. Spent most of the day redrawing all 26 skin sprites and 30 watercolor postcards to fix proportions. Reorganized the mode picker into 4 groups with Fishing & Reading slots ready. Let me know if anything looks off and I'll fix it right away.",
+      bodyKo: "새 캐릭터 성기사 꿀밍과 하드를 정식 오픈했다. 오늘은 캐릭·스킨 26종 도트랑 엽서 30장 비율을 눈에 밟히는 대로 싹 다시 뽑느라 하루가 다 갔다. 모드 선택도 4단으로 나누고 낚시·독서 자리도 먼저 파뒀다. 버그나 이상한 거 보이면 편하게 말해주면 바로 고친다.",
+      bodyEn: "Opened Paladin Kkulming and Hard mode. Spent most of the day redrawing all 26 skin sprites and 30 watercolor postcards to fix proportions. Reorganized the mode picker into 4 groups with Fishing & Reading slots ready. Let me know if anything looks off and I'll fix it right away.",
     },
   ];
   // v525: 📓 제작일지 → '제작일지 만화' · 기존 텍스트 일지(DEVLOG_ENTRIES)는 삭제하지 않고 보존(나중 참고용 · 화면에는 노출하지 않음)
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=535", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=535", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=535", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=535", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=535", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=535", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2390,7 +2390,7 @@
     if (mode === "hard") {
       // v519: 🔥 일반 8-14 — 스테이지 8~14 · 장비·스킬트리·가호·컬렉션 적용 · 골드 획득 2배
       return {
-        title: T("🔥 일반 8-14 시작 전 스펙", "🔥 Normal 8-14 · Pre-Run Stats"),
+        title: T("🔥 하드 시작 전 스펙", "🔥 Hard · Pre-Run Stats"), // v535: 표시 이름 통일
         sub: T("스테이지 8~14 · 현재 장비·스킬트리·가호·컬렉션 적용 · 골드 획득 2배", "Stages 8–14 · Gear, skill tree, blessings and collections apply · 2× gold"),
         body: buildPreRunSpecHtml(preRunSpecModel()),
       };
@@ -2423,7 +2423,7 @@
   function openPreRunSpec(mode) {
     // v488: 🔧 하드(불지옥) 점검 중 — 스펙 모달 진입 자체를 차단하고 토스트만
     if (mode === "hard" && HARD_MODE_MAINTENANCE) {
-      showToast(T("🔧 일반 8-14 모드는 잠시 점검 중입니다.", "🔧 Normal 8-14 mode is temporarily under maintenance."));
+      showToast(T("🔧 하드 모드는 잠시 점검 중입니다.", "🔧 Hard mode is temporarily under maintenance."));
       return;
     }
     preRunSpecMode = (mode === "ranked" || mode === "kids" || mode === "hard") ? mode : "normal"; // v429: 인자 없으면 기존처럼 일반 · v472: hard 추가
@@ -2467,7 +2467,7 @@
         rankedRulesActive = false;
         selectedChuru = null;
         selectedBoot = null;
-        showToast(T("🔧 일반 8-14 모드는 잠시 점검 중입니다.", "🔧 Normal 8-14 mode is temporarily under maintenance."));
+        showToast(T("🔧 하드 모드는 잠시 점검 중입니다.", "🔧 Hard mode is temporarily under maintenance."));
         return;
       }
       // v472: 🔥 하드(불지옥) — 일반과 같은 시작 흐름(신발 선택 → 시작 스킬 → 플레이), 랭킹보드만 hard
@@ -2501,7 +2501,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=534",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=535",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
