@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=539";
+  const MAIN_URL = "./wizard-survivor.html?v=540";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -340,22 +340,41 @@
       });
     } catch (e) {}
   }
+  // v540: 클리어 저장 대기용 — 성공·실패·타임아웃(ms) 중 먼저 오는 것으로 항상 resolve (reject 없음)
+  function withTimeout(promise, ms) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => { if (settled) return; settled = true; resolve(); };
+      try { Promise.resolve(promise).then(done, done); } catch (e) { done(); }
+      setTimeout(done, ms);
+    });
+  }
 
   const params = new URLSearchParams(location.search);
   const meta = ensureJigsawOrder(loadMeta());
   const stageNum = Math.max(1, Math.min(STAGES.length, Number(params.get("stage")) || 1));
 
+  // v540: 클리어 저장 진행 상태 (저장 완료·타임아웃까지 오버레이 버튼 잠금 · 본게임 이동 시 최대 2초 대기)
+  let clearSavePromise = Promise.resolve();
+  let clearSaveSettled = true;
+
   const blockOverlay = document.getElementById("blockOverlay");
   const blockTitle = document.getElementById("blockTitle");
   const blockMsg = document.getElementById("blockMsg");
   document.getElementById("blockBackBtn").addEventListener("click", () => { location.href = MAIN_URL; });
-  document.getElementById("doneBackBtn").addEventListener("click", () => { location.href = MAIN_URL; });
+  document.getElementById("doneBackBtn").addEventListener("click", async () => {
+    // v540: 저장 promise가 아직 진행 중이면 최대 2초만 기다렸다가 본게임으로 이동
+    if (!clearSaveSettled) {
+      await Promise.race([clearSavePromise, new Promise(res => setTimeout(res, 2000))]);
+    }
+    location.href = MAIN_URL;
+  });
   document.getElementById("nextStageBtn").addEventListener("click", async () => {
     const nxt = stageNum + 1;
     if (nxt > STAGES.length) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=26&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=540&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -696,7 +715,7 @@
       layoutBoard();
       syncStats();
     };
-    loaded.src = `./assets/ws/postcards/${curCard.file}?v=539`;
+    loaded.src = `./assets/ws/postcards/${curCard.file}?v=540`;
   }
 
   function syncStats() {
@@ -764,28 +783,52 @@
     }
     // Award skin tickets & mark stage permanently cleared!
     const latestMeta = ensureJigsawOrder(loadMeta());
-    if (!latestMeta.jigsawCleared.includes(stageNum)) {
+    const isFirstClear = !latestMeta.jigsawCleared.includes(stageNum); // v540: 최초 클리어/재클리어(이미 수령) 구분
+    let savePromise = Promise.resolve();
+    if (isFirstClear) {
       latestMeta.jigsawCleared.push(stageNum);
       latestMeta.jigsawCleared.sort((a, b) => a - b);
       latestMeta.skinTickets = Math.max(0, Math.floor(Number(latestMeta.skinTickets) || 0)) + REWARD_TICKETS;
       saveMeta(latestMeta);
-      syncMetaAndPuzzleRank(latestMeta, stageNum, elapsed);
+      savePromise = syncMetaAndPuzzleRank(latestMeta, stageNum, elapsed);
     }
+    // v540: 클리어 저장 완료(성공·실패·최대 4초 타임아웃)까지 오버레이 버튼 잠금
+    const dbBtn = document.getElementById("doneBackBtn");
+    const nbBtn = document.getElementById("nextStageBtn");
+    const lockClearBtns = () => {
+      if (dbBtn) { dbBtn.disabled = true; dbBtn.style.opacity = "0.6"; dbBtn.textContent = "저장 중..."; }
+      if (nbBtn && stageNum < STAGES.length) { nbBtn.disabled = true; nbBtn.style.opacity = "0.6"; nbBtn.textContent = "저장 중..."; }
+    };
+    const unlockClearBtns = () => {
+      if (dbBtn) { dbBtn.disabled = false; dbBtn.style.opacity = "1"; dbBtn.textContent = "본게임으로"; }
+      if (nbBtn) {
+        nbBtn.disabled = false;
+        nbBtn.style.opacity = "1";
+        if (stageNum >= STAGES.length) {
+          nbBtn.style.display = "none";
+        } else {
+          nbBtn.style.display = "inline-flex";
+          nbBtn.textContent = `${stageNum + 1}단계 도전 (무료)`;
+        }
+      }
+    };
+    clearSaveSettled = false;
+    clearSavePromise = withTimeout(savePromise, 4000).then(() => {
+      clearSaveSettled = true;
+      unlockClearBtns();
+    });
     setTimeout(() => {
       clearTitle.textContent = stageNum === STAGES.length ? `🏆 전 ${STAGES.length}단계 올클리어!` : `🎉 ${stageNum}단계 클리어!`;
-      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=539`;
-      clearReward.textContent = `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`;
+      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=540`;
+      clearReward.textContent = isFirstClear
+        ? `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`
+        : `이미 수령 완료한 단계예요 (보상 최초 1회 · 보유 ${latestMeta.skinTickets}장)`;
       clearStats.textContent = `${curCard.name} · ${COLS}×${ROWS} (${TOTAL}조각) · ${fmtTime(elapsed)}`;
-      const nb = document.getElementById("nextStageBtn");
-      if (nb) {
-        if (stageNum >= STAGES.length) {
-          nb.style.display = "none";
-        } else {
-          nb.style.display = "inline-flex";
-          nb.disabled = false;
-          nb.style.opacity = "1";
-          nb.textContent = `${stageNum + 1}단계 도전 (무료)`;
-        }
+      if (clearSaveSettled) {
+        unlockClearBtns();
+      } else {
+        if (nbBtn && stageNum < STAGES.length) nbBtn.style.display = "inline-flex";
+        lockClearBtns();
       }
       clearOverlay.classList.add("open");
     }, 650);
