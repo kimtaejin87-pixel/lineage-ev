@@ -12,10 +12,10 @@
   const FISHING_STAGE_COUNT = 7;
   const FISHING_STAGE_SEC = 60;
   const FISHING_TOTAL_SEC = FISHING_STAGE_COUNT * FISHING_STAGE_SEC; // 420초
-  const FISHING_STAGE_TARGETS = [12, 18, 25, 35, 50, 65, 75]; // S1~S7 '낚시 성공' 목표 (총 280회)
+  const FISHING_STAGE_TARGETS = [15, 22, 32, 44, 58, 72, 85]; // v534: S1~S7 '낚시 성공' 목표 (총 328회 · 성공률 0.15 상향 밸런스)
   const FISHING_BASE_CAST_RATE = 1.5;         // 낚아채기 기본 시전 속도 (회/초)
-  const FISHING_BASE_SUCCESS = 0.20;          // 내부 기본 성공률 — UI/설명에 절대 미표기
-  const FISHING_CAST_RANGE = 720;             // 낚아채기 사거리 (거의 맵 끝까지)
+  const FISHING_BASE_SUCCESS = 0.15;          // v534: 내부 기본 성공률 0.20 → 0.15 — UI/설명에 절대 미표기
+  const FISHING_CAST_RANGE = 360;             // v534: 낚아채기 사거리 절반 축소 (720 → 360 · 도망가는 물고기를 쫓아가는 손맛)
   const FISHING_CAST_DUR = 0.28;              // 낚싯줄 연출 지속(초)
   const FISHING_BAIT_BASE_CD = 30;            // 떡밥 뿌리기 쿨타임 30초 고정
   const FISHING_MOTOR_ROD_CD_MUL = 0.65;      // 전동 낚싯대: 쿨타임 -35% → 19.5초
@@ -786,6 +786,45 @@
     const b = fishGame.boat;
     return { x: b.x + (dir >= 0 ? 1 : -1) * 34, y: b.y - 46 };
   }
+  // === v534: 🔊 낚시 전용 효과음 (기존 Web Audio darkTone/darkNoise = soundOn 음소거 토글 자동 존중) ===
+  //   성공: 짧고 맑은 물첨벙 + 밝은 상승 차임 · 실패: 가볍고 부드러운 톡/뚝 하강 · 희귀: 화려한 팡파르
+  //   게이트로 동시 다발 재생 시 겹침 과부하 방지 (성공 55ms · 실패 110ms · 희귀 180ms)
+  const fishingSfxLast = { ok: 0, fail: 0, rare: 0 };
+  function fishingSfxGate(kind, ms) {
+    const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    if (now - (fishingSfxLast[kind] || 0) < ms) return false;
+    fishingSfxLast[kind] = now;
+    return true;
+  }
+  function playFishingCatchSfx() {
+    if (typeof soundOn !== "undefined" && !soundOn) return false;
+    if (typeof darkTone !== "function" || typeof darkNoise !== "function") return false;
+    if (!fishingSfxGate("ok", 55)) return false;
+    darkNoise(0.085, 0.05, "bandpass", 950, 2600);                 // 물첨벙 (짧은 버블)
+    darkTone(523.25, 0.07, "sine", 0.055, 783.99, 3200);           // C5 → G5
+    darkTone(783.99, 0.085, "triangle", 0.05, 1046.5, 3600, 0.045); // G5 → C6
+    darkTone(1046.5, 0.10, "sine", 0.038, null, 4200, 0.09);       // C6 반짝
+    return true;
+  }
+  function playFishingFailSfx() {
+    if (typeof soundOn !== "undefined" && !soundOn) return false;
+    if (typeof darkTone !== "function" || typeof darkNoise !== "function") return false;
+    if (!fishingSfxGate("fail", 110)) return false;
+    darkTone(440, 0.075, "triangle", 0.04, 220, 1400);             // 톡 → 뚝 (부드러운 하강)
+    darkNoise(0.05, 0.026, "bandpass", 560, 260);
+    return true;
+  }
+  function playFishingRareSfx() {
+    if (typeof soundOn !== "undefined" && !soundOn) return false;
+    if (typeof darkTone !== "function") return false;
+    if (!fishingSfxGate("rare", 180)) return false;
+    darkTone(659.25, 0.10, "triangle", 0.06, null, 3600);          // E5
+    darkTone(783.99, 0.10, "triangle", 0.06, null, 4000, 0.08);    // G5
+    darkTone(1046.5, 0.12, "triangle", 0.065, null, 4400, 0.16);   // C6
+    darkTone(1318.5, 0.20, "sine", 0.065, null, 5000, 0.24);       // E6
+    darkTone(523.25, 0.28, "sine", 0.045, null, 3200, 0.24);       // C5 받침
+    return true;
+  }
   function updateCast(dt) {
     const g = fishGame;
     if (g.castTimer > 0) g.castTimer = Math.max(0, g.castTimer - dt);
@@ -812,7 +851,7 @@
       g.rings.push({ x: target.x, y: ty, r: 8, maxR: isBoss ? 260 : 78, life: isBoss ? 0.9 : 0.55, maxLife: isBoss ? 0.9 : 0.55, w: isBoss ? 4 : 3, color: "255,255,255" });
       emitDroplets(target.x, ty, isBoss ? 18 : 5, isBoss ? 130 : target.width * 0.8);
       g.texts.push({ x: target.x, y: ty - 14, txt: "+1", color: "#fef08a", life: 0.7, maxLife: 0.7, size: isBoss ? 24 : 15 });
-      try { if (typeof sfx !== "undefined" && sfx.pop) sfx.pop(); } catch (e) {}
+      try { playFishingCatchSfx(); } catch (e) {} // v534: 낚시 성공 — 물첨벙 + 밝은 상승 차임
       if (isBoss) {
         bossTakeHit(1); // 시조의 물고기 — 타격(낚시 성공) 횟수 HP (-1 / 타 · 90타 처치) · 실패 시 튕김만
       } else {
@@ -825,6 +864,7 @@
       g.rings.push({ x: target.x, y: ty, r: 4, maxR: isBoss ? 64 : 34, life: 0.4, maxLife: 0.4, w: 2, color: "255,255,255" });
       emitDroplets(target.x, ty, isBoss ? 5 : 2, isBoss ? 90 : 30);
       g.texts.push({ x: target.x, y: ty - 10, txt: "💦", color: "#bae6fd", life: 0.55, maxLife: 0.55, size: 13 });
+      try { playFishingFailSfx(); } catch (e) {} // v534: 낚시 실패 — 가볍고 부드러운 톡/뚝 하강음
       if (!isBoss) removeFish(target);
       updateHud();
     }
@@ -881,13 +921,15 @@
   }
 
   // ===== 스킬 카드 · 드랍 =====
-  // 선택 창 풀 = 패시브 3종만 (떡밥 뿌리기는 일반 고정 보유 — 풀 제외 · 합계 80회)
+  // 선택 창 풀 = 패시브 3종 + 떡밥 뿌리기 등급업 6단계 ([고급]~[유일] · v534)
+  //   시작 시 [일반] 떡밥 뿌리기 고정 보유 유지 · [유일] 도달 시 풀에서 자동 제외
   function fishSkillOptions() {
     const g = fishGame;
     const out = [];
     if (g.accLv < FISHING_ACC_MAX_LV) out.push("acc");
     if (g.spdLv < FISHING_SPD_MAX_LV) out.push("spd");
     if (g.moveLv < FISHING_MOVE_MAX_LV) out.push("move");
+    if (g.baitTier < FISHING_BAIT_TIER_DUR.length - 1) out.push("bait"); // v534: [일반]→[고급]→…→[유일] (지속 3/4/5/6/8/10초)
     return out;
   }
   function fishSkillCardHtml(id, golden) {
@@ -1066,7 +1108,7 @@
     if (kind === "gold1m") {
       showFishBanner(T("💎💰 100만G 황금 보물상자 낚았다!!", "💎💰 Hooked a 1,000,000G golden chest!!"), "boss", 3200);
       pushFishFeed(T("💎💰 100만G 황금 보물상자 낚았다!!", "💎💰 1,000,000G golden chest!"), "golden", 4200);
-      try { if (typeof sfx !== "undefined" && sfx.clear) sfx.clear(); } catch (e) {}
+      try { playFishingRareSfx(); } catch (e) {} // v534: 100만G 당첨 — 화려한 팡파르
     } else {
       showFishBanner(T("💰 10만G 주머니 낚았다!", "💰 Hooked a 100,000G pouch!"), "rare", 2400);
       pushFishFeed(T("💰 10만G 주머니 낚았다! (+100,000G)", "💰 100,000G pouch! (+100,000G)"), "golden");
@@ -1085,6 +1127,7 @@
     const nm = (typeof fishAqName === "function") ? fishAqName(def) : def.name;
     showFishBanner(T(`🐟 희귀 보상! ${nm} 획득! 수족관으로!`, `🐟 Rare reward! Got ${nm}!`), "rare", 2600);
     pushFishFeed(T(`🐟 수족관 물고기 획득: ${nm}`, `🐟 Aquarium fish: ${nm}`), "fishdrop", 4200);
+    try { playFishingRareSfx(); } catch (e) {} // v534: 물고기 당첨 — 화려한 팡파르
     return def.id;
   }
   function grantRandomDeco() {
@@ -1099,6 +1142,7 @@
     const nm = typeof LANG !== "undefined" && LANG === "en" ? (def.nameEn || def.name) : def.name;
     showFishBanner(T(`🏺 초희귀 보상! ${nm} 획득!`, `🏺 Ultra rare! Got ${nm}!`), "rare", 2800);
     pushFishFeed(T(`🏺 수족관 장식 획득: ${nm}`, `🏺 Aquarium decor: ${nm}`), "fishdrop", 4200);
+    try { playFishingRareSfx(); } catch (e) {} // v534: 장식 당첨 — 화려한 팡파르
     return def.id;
   }
   function grantDiceTicket(n) {
@@ -1121,6 +1165,7 @@
       showFishBanner(T("🎲 3개 주사위 1개 낚았다!", "🎲 Hooked a 3-dice ticket!"), "rare", 2400);
       pushFishFeed(T("🎲 3개 주사위 1개 낚았다!", "🎲 3-dice ticket!"), "fishdrop", 3600);
     }
+    try { playFishingRareSfx(); } catch (e) {} // v534: 주사위 당첨 — 화려한 팡파르
     return key;
   }
   // 낚시 성공 시 단일 상호배타 드랍 롤
@@ -1632,8 +1677,84 @@
     ctx.restore();
     // 3) 날씨 오버레이 (화면 좌표)
     drawWeatherOverlay(ctx, now);
+    // 3.5) v534: 인게임 채팅(최근 3줄) + 금색 전광판 스트립 — 일반/집사 모드 게임 화면과 동일 (좌하단 · 상단 HUD/보트와 겹침 최소)
+    drawFishingChatAndTicker(ctx, W, H);
+    // 3.6) v534: 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트/캐릭터 머리 위쪽 중앙에 크고 또렷하게
+    drawFishingGoalAboveBoat(ctx, now);
     // 4) 가상 조이스틱
     if (g.joy.active && g.state === "play") drawJoystick(ctx);
+  }
+  // === v534: 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트/캐릭터 머리 위쪽 중앙 (상단 HUD·하단 채팅/전광판과 겹침 0) ===
+  function fishingGoalText() {
+    const g = fishGame;
+    const target = fishingStageTarget(g.stageIdx);
+    const done = g.stageCaught >= target;
+    return { label: T("뭐라도 낚아보자", "Catch anything!"), value: `${g.stageCaught} / ${target}${done ? " ✓" : ""}`, done, target };
+  }
+  function drawFishingGoalAboveBoat(ctx, now) {
+    const g = fishGame, b = g.boat;
+    const gt = fishingGoalText();
+    const text = `${gt.label} ${gt.value}`;
+    const sx = Math.round(b.x - g.camX);
+    const sy = Math.round(b.y - g.camY) - (FISHING_ANGLER_H + 22); // 캐릭터 머리 위쪽
+    ctx.save();
+    ctx.font = `900 19px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const tw = (typeof ctx.measureText === "function") ? (ctx.measureText(text).width || text.length * 12) : text.length * 12;
+    const pw = Math.min(g.viewW - 16, Math.ceil(tw) + 28), ph = 36;
+    const px = fgClamp(sx, pw / 2 + 8, g.viewW - pw / 2 - 8);
+    const py = fgClamp(sy, 112 + ph / 2, g.viewH - ph / 2 - 108); // 상단 HUD(≈112px) · 하단 채팅/전광판(≈108px) 회피
+    const pulse = gt.done ? 1 : 1 + Math.sin(now * 0.006) * 0.018;
+    ctx.translate(px, py);
+    ctx.scale(pulse, pulse);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-pw / 2, -ph / 2, pw, ph, 12); else ctx.rect(-pw / 2, -ph / 2, pw, ph);
+    ctx.fillStyle = gt.done ? "rgba(6,78,59,0.86)" : "rgba(4,22,36,0.8)";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = gt.done ? "#86efac" : "rgba(253,224,71,0.95)";
+    ctx.stroke();
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(0,0,0,0.92)";
+    ctx.strokeText(text, 0, 1);
+    ctx.fillStyle = gt.done ? "#bbf7d0" : "#fef9c3";
+    ctx.fillText(text, 0, 1);
+    ctx.restore();
+  }
+  // === v534: 🎣 낚시 중에도 채팅창 · 전광판 노출 (ws-game.js 인게임 연출과 동일 · 캔버스 하단 좌측) ===
+  function drawFishingChatAndTicker(ctx, W, H) {
+    try {
+      const lift = (typeof TICKER_CHAT_LIFT !== "undefined") ? TICKER_CHAT_LIFT : 20;
+      const cMsgs = (window._chatMsgs || []).slice(-3);
+      if (cMsgs.length) {
+        const cw = Math.min(250, Math.round(W * 0.66));
+        const ch = 10 + cMsgs.length * 14;
+        const cx = 8, cy = H - 54 - ch - lift;
+        ctx.save();
+        ctx.fillStyle = "rgba(2, 6, 23, 0.48)";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cx, cy, cw, ch, 6); else ctx.rect(cx, cy, cw, ch);
+        ctx.fill();
+        ctx.font = `800 9.5px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        cMsgs.forEach((m, idx) => {
+          const rawN = (m.nick || "").trim();
+          const isGN = !rawN || rawN === "익명";
+          const dispN = isGN ? "Guest" : rawN.slice(0, 7);
+          const line = `${dispN}: ${String(m.msg || "").slice(0, 26)}`;
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = "rgba(0,0,0,0.85)";
+          ctx.strokeText(line, cx + 6, cy + 14 + idx * 14);
+          ctx.fillStyle = isGN ? "#94a3b8" : (idx === cMsgs.length - 1 ? "#ecfdf5" : "#cbd5e1");
+          ctx.fillText(line, cx + 6, cy + 14 + idx * 14);
+        });
+        ctx.restore();
+      }
+      if (typeof drawTickerCanvas === "function") drawTickerCanvas(ctx, W, H);
+    } catch (e) {}
   }
 
   function fishingLoop(now) {
@@ -1643,6 +1764,7 @@
     const dt = Math.min(0.05, Math.max(0, (now - g.lastNow) / 1000));
     g.lastNow = now;
     try {
+      try { if (typeof tickerTick === "function") tickerTick(); } catch (e) {} // v534: 낚시 중 전광판 스크롤 진행
       if (g.state === "play" && !g.testFreeze) {
         stepFishing(dt);
         g.hudTick += dt;
@@ -1753,6 +1875,7 @@
     castRate, successRate, boatSpeed, baitCooldown, baitDuration, fishSkillOptions, applySkillUpgrade,
     chooseSkillCard, enqueueSkillCards, openSkillQueue, closeSkillModal, giftBonusGold, grantGoldDrop,
     grantRandomFish, grantRandomDeco, grantDiceTicket, rollDrops, performCast, nearestFishInRange, bossTakeHit,
+    playFishingCatchSfx, playFishingFailSfx, playFishingRareSfx, drawFishingChatAndTicker, drawFishingGoalAboveBoat, fishingGoalText,
     // 테스트 전용 헬퍼
     forceCastForTest: () => { const t = nearestFishInRange(); if (!t) return null; const ok = performCast(t); updateHud(); return ok; },
     forceDropsForTest: (kind) => {

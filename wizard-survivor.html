@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=533" />
+<link rel="stylesheet" href="./ws-style.css?v=534" />
 </head>
 <body>
 <div class="app" id="app">
@@ -68,6 +68,8 @@
     </div>
   </div>
   <div class="alert-toast" id="toast"></div>
+  <!-- v534: 🐾 집사 모드 랜덤 고양이 포획 배너 (1/5,000) -->
+  <div class="kids-cat-capture-banner" id="kidsCatCaptureBanner" aria-live="polite"></div>
   <button id="speedBtn" type="button" style="display:none;position:absolute;right:10px;top:81px;z-index:22;border:1.5px solid rgba(250,204,21,0.88);background:rgba(15,23,42,0.90);color:#fef08a;border-radius:9px;padding:4px 6px;font-size:11px;font-weight:900;min-width:58px;cursor:pointer;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,0.55);">⏩ 1×</button>
   <div class="fab-stack" id="fabStack">
     <div class="fab-row" id="slowRow" style="display:none;">
@@ -286,21 +288,27 @@
 
       <!-- Ranking card -->
       <div class="rank-box lobby-rank">
+        <!-- v534: 🏆 모드 선택 구조와 1:1 통일 — 메인 · 서브 · 미니 · 장비 · 컬렉션 (EN: Main · Sub · Mini · Gear · Coll.) -->
         <div class="rank-tabs" data-rank-tabs="1">
-          <button type="button" data-rm="main">종합</button>
-          <button type="button" data-rm="rp">미니게임</button>
-          <!-- v533: 🎁 득템 탭 제거 → 그 자리에 🎣 낚시 탭 (5탭 균형 유지) -->
-          <button type="button" data-rm="fishing">🎣 낚시</button>
+          <button type="button" data-rm="main">메인</button>
+          <button type="button" data-rm="sub">서브</button>
+          <button type="button" data-rm="rp">미니</button>
           <button type="button" data-rm="gear">장비</button>
           <button type="button" data-rm="skin">컬렉션</button>
         </div>
         <div class="rank-subbar">
+          <!-- v534: 메인 서브탭 — 일반 1-7 · 일반 8-14 · 랭크 -->
           <div class="rank-board-tabs" data-rank-board-tabs="1">
-            <button type="button" data-rb="normal">일반</button>
+            <button type="button" data-rb="normal">일반 1-7</button>
+            <button type="button" data-rb="hard">일반 8-14</button>
             <button type="button" data-rb="ranked">랭크</button>
-            <button type="button" data-rb="kids" style="display:none;">집사</button>
           </div>
-          <!-- v427: 미니게임 서브탭 — 종합의 일반·랭크·자녀와 같은 .rank-subbar 자리/스타일 -->
+          <!-- v534: 서브 서브탭 — 집사 · 낚시 -->
+          <div class="rank-sub-tabs" data-sub-rank-tabs="1" style="display:none;">
+            <button type="button" data-rsb="kids">집사</button>
+            <button type="button" data-rsb="fishing">낚시</button>
+          </div>
+          <!-- v427: 미니게임 서브탭 — 메인의 일반 1-7·일반 8-14·랭크와 같은 .rank-subbar 자리/스타일 -->
           <div class="rank-mini-tabs" data-mini-rank-tabs="1" style="display:none;">
             <button type="button" data-mrt="puzzle">🧩 퍼즐</button>
             <button type="button" data-mrt="card">🃏 카드</button>
@@ -456,7 +464,7 @@
       <div id="aqGoldRow"><div id="aqGoldPill">💰 <span id="aqGoldLbl">보유 골드:</span> <b id="aqGoldTxt">0G</b></div></div>
       <div id="aqBuff">🐠 피해반사 +0.0% (물고기 0/24 · 장식 0/10 · 랭크 제외)</div>
       <div class="aq-stage" id="aqStage">
-        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=533" alt="나의 수족관" draggable="false" />
+        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=534" alt="나의 수족관" draggable="false" />
         <div id="aqDecos"></div>
         <div id="aqFish"></div>
         <div id="aqEmptyHint">아직 헤엄치는 물고기가 없어요 · 낚시 모드 준비 중!</div>
@@ -645,7 +653,7 @@
       </div>
       <!-- v531: 🐟 물고기 주사위 — 기존 "1개 주사위" 자리 교체 (모든 룰 고양이 주사위 1:1 · 🐟×3 랜덤 물고기 1마리 · 🐟×2 한 번 더) -->
       <div class="dice-shop-row cat-row" id="diceShopRowFish">
-        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=533" alt="" draggable="false" />
+        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=534" alt="" draggable="false" />
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameFish">물고기 주사위</span><span class="dice-shop-held" id="diceShopHeldFish">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubFish">🐟×3 물고기 · 🐟×2 한 번 더</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuyFishBtn" type="button"><span class="db-main" id="diceBuyFishTxt">구매</span><span class="db-price" id="diceBuyFishPrice">1만G</span></button>
@@ -759,7 +767,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=533" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=534" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1159,7 +1167,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=533" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=534" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1343,17 +1351,27 @@
       <div class="rank-box">
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;position:relative;"><button type="button" data-open-past-week="1" style="font:inherit;padding:2px 6px;border-radius:6px;border:1px solid #f59e0b;background:rgba(120,53,15,0.55);color:#fde68a;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">◀ 지난 주</button><div class="rank-title" data-weekly-title="1" style="margin:0;">순위표 TOP 100 (12/20~12/26)</div></div>
         <div data-rank-rule-hint="1" style="margin:-2px 0 6px;font-size:9.5px;font-weight:800;color:#fde68a;opacity:0.9;text-align:center;line-height:1.3;letter-spacing:-0.01em;">클리어·중간보스 최단 시간 우선 · 동률 킬 순</div>
+        <!-- v534: 로비와 1:1 동일 — 메인 · 서브 · 미니 · 장비 · 컬렉션 -->
         <div class="rank-tabs" data-rank-tabs="1" style="display:flex;gap:3px;margin:0 0 6px;">
-          <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 종합</button>
-          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎮 미니게임</button>
-          <button type="button" data-rm="loot" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🎁 득템</button>
-          <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 장비</button>
-          <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">✨ 컬렉션</button>
+          <button type="button" data-rm="main" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">메인</button>
+          <button type="button" data-rm="sub" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">서브</button>
+          <button type="button" data-rm="rp" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">미니</button>
+          <button type="button" data-rm="gear" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">장비</button>
+          <button type="button" data-rm="skin" style="flex:1;font:inherit;padding:3px 0;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">컬렉션</button>
         </div>
         <div data-rank-board-tabs="1" style="display:flex;gap:4px;margin:0 0 6px;">
-          <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
-          <button type="button" data-rb="ranked" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 랭크 랭킹</button>
-          <button type="button" data-rb="kids" style="display:none;flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🐾 집사 모드</button>
+          <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">일반 1-7</button>
+          <button type="button" data-rb="hard" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">일반 8-14</button>
+          <button type="button" data-rb="ranked" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">랭크</button>
+        </div>
+        <div data-sub-rank-tabs="1" style="display:none;gap:4px;margin:0 0 6px;">
+          <button type="button" data-rsb="kids" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">집사</button>
+          <button type="button" data-rsb="fishing" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">낚시</button>
+        </div>
+        <div data-mini-rank-tabs="1" style="display:none;gap:4px;margin:0 0 6px;">
+          <button type="button" data-mrt="puzzle" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🧩 퍼즐</button>
+          <button type="button" data-mrt="card" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🃏 카드</button>
+          <button type="button" data-mrt="zeroback" style="display:none;flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🏎️ 제로백</button>
         </div>
         <div data-weekly-reward-banner="1" style="display:block;margin:0 0 6px;padding:4px 6px;border-radius:7px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(180deg,rgba(120,53,15,0.55),rgba(30,20,10,0.65));color:#fde68a;font-size:9.5px;font-weight:900;text-align:center;line-height:1.3;letter-spacing:-0.01em;">🏆 주간 보상: 1위 5주사위 3개 · 2위 2개 · 3위 1개 · 4~10위 4주사위 1개 · 11~30위 3주사위 1개</div>
         <div id="resRankList"></div>
@@ -1416,7 +1434,7 @@
       <div class="fish-progress">
         <div class="fish-progress-head">
           <span class="fish-progress-label" id="fishProgressLabel">뭐라도 낚아보자</span>
-          <span class="fish-progress-num" id="fishSuccess">0 / 12</span>
+          <span class="fish-progress-num" id="fishSuccess">0 / 15</span>
         </div>
         <div class="fish-progress-track"><div class="fish-progress-fill" id="fishProgressFill"></div></div>
       </div>
@@ -1474,11 +1492,11 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=533"></script>
-<script src="./ws-lobby.js?v=533"></script>
-<script src="./ws-game.js?v=533"></script>
-<script src="./ws-social.js?v=533"></script>
-<script src="./ws-pvp.js?v=533"></script>
-<script src="./ws-fishing.js?v=533"></script>
+<script src="./ws-core.js?v=534"></script>
+<script src="./ws-lobby.js?v=534"></script>
+<script src="./ws-game.js?v=534"></script>
+<script src="./ws-social.js?v=534"></script>
+<script src="./ws-pvp.js?v=534"></script>
+<script src="./ws-fishing.js?v=534"></script>
 </body>
 </html>

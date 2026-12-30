@@ -165,29 +165,41 @@
   });
 
   function selectRankBoard(board, refetch = true) {
-    let b = rankDisplayBoard(board); // v519: 하드 전용 탭 제거 — "hard" 로 들어오면 일반 통합 랭킹으로
+    let b = rankDisplayBoard(board); // v534: normal(일반 1-7) | hard(일반 8-14) | ranked | kids | fishing
     if (b === "kids" && !isKidsModeButtonVisible()) b = "normal"; // v402: 관리자 전용 베타 — 권한 없으면 자녀 모드 랭킹 접근 차단
     window._rankBoard = b;
-    const cached = (window._weeklyRanks && window._weeklyRanks[b] && window._weeklyRanks[b].length) ? window._weeklyRanks[b] : loadRanks(b);
+    const cached = rankDisplayListForBoard(b); // v534: 서브탭별 표시 목록 (일반 1-7 / 일반 8-14 분리 · 집사 · 낚시)
     window._lastRanks = cached;
     renderRankList("rankList", cached);
     renderRankList("resRankList", cached);
     if (refetch) syncGlobalRanks(["rankList", "resRankList"], b);
   }
   document.querySelectorAll("[data-rank-board-tabs] button[data-rb]").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", () => { // v534: 메인 서브탭 — 일반 1-7 · 일반 8-14 · 랭크
       window._rankMode = "main";
       selectRankBoard(btn.getAttribute("data-rb"));
+    });
+  });
+  document.querySelectorAll("[data-sub-rank-tabs] button[data-rsb]").forEach(btn => {
+    btn.addEventListener("click", () => { // v534: 서브 서브탭 — 집사 · 낚시
+      window._rankMode = "sub";
+      selectRankBoard(btn.getAttribute("data-rsb"));
     });
   });
   document.querySelectorAll("[data-rank-tabs] button[data-rm]").forEach(btn => {
     btn.addEventListener("click", () => {
       window._rankMode = btn.getAttribute("data-rm") || "main";
-      if (window._rankMode === "main") {
-        selectRankBoard(window._rankBoard || "normal");
+      if (window._rankMode === "main") { // v534: 메인 탭 — 일반 1-7 · 일반 8-14 · 랭크 서브탭 유지
+        const cur = (window._rankBoard === "normal" || window._rankBoard === "hard" || window._rankBoard === "ranked") ? window._rankBoard : "normal";
+        selectRankBoard(cur);
         return;
       }
-      if (window._rankMode === "fishing") { // v533: 🎣 낚시 랭킹 탭 (득템 탭 자리) — /weekly_ranks_fishing
+      if (window._rankMode === "sub") { // v534: 서브 탭 — 집사 · 낚시 서브탭
+        const cur = (window._rankBoard === "kids" || window._rankBoard === "fishing") ? window._rankBoard : "kids";
+        selectRankBoard(cur);
+        return;
+      }
+      if (window._rankMode === "fishing") { // v533 호환: 🎣 낚시 랭킹 단독 모드
         window._fishingRanks = sortFishingRanks(readRankKey(RANK_KEY_FISHING));
         renderRankList("rankList", window._fishingRanks);
         renderRankList("resRankList", window._fishingRanks);
@@ -1736,12 +1748,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=533", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=533", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=533", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=533", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=533", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=533", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=534", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2489,7 +2501,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=533",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=534",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -6776,4 +6788,24 @@
         aqMarketBtnShown: (() => { const b = document.getElementById("aqMarketBtn"); return !!(b && b.style.display !== "none"); })(),
       };
     },
+  };
+  // v534: 🏆 랭킹 탭 통일(메인·서브·미니·장비·컬렉션 · 서브=집사/낚시) + 서브 주간 보상 + 🐾 집사 랜덤 고양이 포획 검증 훅 (게임플레이 영향 없음)
+  window.__ws534 = {
+    KIDS_RANDOM_CAT_DROP_PROB, CAT_LIST, kidsRandomCatCapture, showKidsCatCaptureBanner,
+    rankDisplayBoard, rankDisplayListForBoard, selectRankBoard, isFishingRankView, loadRanks,
+    checkWeeklyRankingRewards, computeWeeklyTopN, weeklyDiceRewardForRank, syncGlobalRanks, syncFishingRankList,
+    sortFishingRanks, compareFishingRanks,
+    getState: () => ({
+      appVer: APP_VER,
+      rankMode: window._rankMode || "main",
+      rankBoard: window._rankBoard || "normal",
+      lastLen: (window._lastRanks || []).length,
+      lastNicks: (window._lastRanks || []).map(r => ({ nick: r.playerName, hard: rankIsHardEntry(r), stage: rankStageNum(r), badge: (typeof stageBadgeInfo === "function" ? stageBadgeInfo(r).text : ""), fishing: (typeof fishingRankStageBadgeInfo === "function" && (r.clear != null || r.totalCatches != null)) ? fishingStageBadgeInfo(r).text : "" })),
+      weekly: { normal: ((window._weeklyRanks || {}).normal || []).length, hard: ((window._weeklyRanks || {}).hard || []).length, kids: ((window._weeklyRanks || {}).kids || []).length, fishing: ((window._weeklyRanks || {}).fishing || []).length, ranked: ((window._weeklyRanks || {}).ranked || []).length },
+      clearedWeekly: Object.assign({}, meta.claimedWeeklyRewards || {}),
+      catCaptureBanner: (document.getElementById("kidsCatCaptureBanner") || {}).textContent || "",
+      catCaptureBannerShown: !!(document.getElementById("kidsCatCaptureBanner") && document.getElementById("kidsCatCaptureBanner").classList.contains("show")),
+      cats: Object.assign({}, meta.cats || {}),
+      toast: (document.getElementById("toast") || {}).textContent || "",
+    }),
   };

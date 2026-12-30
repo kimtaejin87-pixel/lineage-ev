@@ -835,6 +835,7 @@
         if (bi >= 0) {
           mobs.splice(bi, 1);
           kills++;
+          try { kidsRandomCatCapture(mx, my); } catch (e) {} // v534: 🐾 집사 모드 랜덤 고양이 포획 (1/5,000 · 집사 전용 가드)
           texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
           if (m.isFinal) {
             mode = "clearing";
@@ -869,6 +870,7 @@
     if (idx < 0) return true;
     mobs.splice(idx, 1);
     kills++;
+    try { kidsRandomCatCapture(mx, my); } catch (e) {} // v534: 🐾 집사 모드 랜덤 고양이 포획 (1/5,000 · 집사 전용 가드)
     addExp(m.exp);
     texts.push({ x: mx, y: my - 42, txt: "↩ 반사!", color: "#7dd3fc", life: 0.85, maxLife: 0.85, size: 15 });
     const bgr = Math.random();
@@ -1142,6 +1144,7 @@
               const mx = m.x, my = m.y;
               mobs.splice(ri, 1);
               kills++;
+              try { kidsRandomCatCapture(mx, my); } catch (e) {} // v534: 🐾 집사 모드 랜덤 고양이 포획 (1/5,000 · 집사 전용 가드)
               texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
               if (m.isFinal) {
                 mode = "clearing";
@@ -1228,6 +1231,7 @@
                 const mx = m.x, my = m.y;
                 mobs.splice(mi, 1);
                 kills++;
+                try { kidsRandomCatCapture(mx, my); } catch (e) {} // v534: 🐾 집사 모드 랜덤 고양이 포획 (1/5,000 · 집사 전용 가드)
                 texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
                 if (m.isFinal) {
                   mode = "clearing";
@@ -1258,6 +1262,7 @@
             const mx = m.x, my = m.y;
             mobs.splice(mi, 1);
             kills++;
+            try { kidsRandomCatCapture(mx, my); } catch (e) {} // v534: 🐾 집사 모드 랜덤 고양이 포획 (1/5,000 · 집사 전용 가드)
             addExp(m.exp);
             pops.push({ ring: true, x: mx, y: my - 14, r: 5, maxR: 30, life: 0.22, maxLife: 0.22, color: "#fde047" });
             const bgr = Math.random();
@@ -1503,6 +1508,7 @@
               const mx = m.x, my = m.y;
               mobs.splice(j, 1);
               kills++;
+              try { kidsRandomCatCapture(mx, my); } catch (e) {} // v534: 🐾 집사 모드 랜덤 고양이 포획 (1/5,000 · 집사 전용 가드)
               texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
               if (m.isFinal) {
                 mode = "clearing";
@@ -1558,6 +1564,7 @@
           const mx = m.x, my = m.y;
           mobs.splice(j, 1);
           kills++;
+          try { kidsRandomCatCapture(mx, my); } catch (e) {} // v534: 🐾 집사 모드 랜덤 고양이 포획 (1/5,000 · 집사 전용 가드)
           addExp(m.exp);
           pops.push({ ring: true, x: bh.x, y: bh.y, r: 6, maxR: 22 + bh.scale * 2, life: 0.24, maxLife: 0.24, color: bh.pal ? "#fde047" : "#a855f7" });
           if (bh.pal) {

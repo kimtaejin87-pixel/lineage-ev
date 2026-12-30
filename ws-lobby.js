@@ -1784,8 +1784,10 @@
     updateRunModeBadge();
     const rtEl = document.getElementById("resTickets");
     if (rtEl) rtEl.textContent = earnedTickets > 0 ? T(`+${earnedTickets}장 (보유 ${meta.skinTickets}장)`, `+${earnedTickets} (owned ${meta.skinTickets})`) : T(`0장 (보유 ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))}장)`, `0 (owned ${Math.max(0, Math.floor(Number(meta.skinTickets) || 0))})`);
-    renderRankList("resRankList", top);
-    renderRankList("rankList", top);
+    // v534: 서브탭별 표시 목록(일반 1-7 = 1-7 기록만 · 일반 8-14 = 8-14 기록만)으로 결과창·로비 랭킹 갱신
+    const _dispTop = (typeof rankDisplayListForBoard === "function") ? rankDisplayListForBoard(runBoard) : top;
+    renderRankList("resRankList", _dispTop);
+    renderRankList("rankList", _dispTop);
     if (typeof clearResumeRun === "function") clearResumeRun();
     const goScr = document.getElementById("gameOverSplash");
     const goImg = document.getElementById("gameOverSplashImg");
@@ -3035,6 +3037,7 @@
         const mx = m.x, my = m.y, mid = m.id;
         mobs.splice(idx, 1);
         kills++;
+        try { kidsRandomCatCapture(mx, my); } catch (e) {} // v534: 🐾 집사 모드 랜덤 고양이 포획 (1/5,000 · 집사 전용 가드)
         if (m.isGoblin) {
           // Instant unmissable jackpot explosion!
           sfx.clear();
