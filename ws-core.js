@@ -530,55 +530,56 @@
     { id: "ranger",  name: "신녀", nameEn: "Shrine Maiden" },
   ];
   const CHARS = [
-    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=527" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=527" },
-    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=527" },
-    { id: "nok", job: "ranger", name: "녹", idle: "nokIdle", cast: "nokCast", perk: "깃털난사", sigName: "깃털난사", sigIcon: "🪶", aura: false, comingSoon: true, trait: "원거리 · 다중공격", traitEn: "Ranged · Multi-hit", img: "./assets/ws/nok_idle.png?v=527" },
-    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=527" },
+    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=528" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=528" },
+    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=528" },
+    { id: "nok", job: "ranger", name: "녹", idle: "nokIdle", cast: "nokCast", perk: "깃털난사", sigName: "깃털난사", sigIcon: "🪶", aura: false, comingSoon: true, trait: "원거리 · 다중공격", traitEn: "Ranged · Multi-hit", img: "./assets/ws/nok_idle.png?v=528" },
+    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=528" },
   ];
   const SKINS = {
     lib: [
-      { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=527" },
-      { id: "santa",   name: "산타 복장",   price: 10,  idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=527" },
-      { id: "beggar",  name: "거지 마법사", price: 5,  idle: "wizBeggarIdle", cast: "wizBeggarCast", img: "./assets/ws/wiz_beggar_idle.png?v=527" },
-      { id: "pajama",  name: "별빛 파자마", price: 10, idle: "wizPajamaIdle",cast: "wizPajamaCast",img: "./assets/ws/wiz_pajama_idle.png?v=527" },
-      { id: "school",  name: "블레이저 교복", price: 10, idle: "wizSchoolIdle", cast: "wizSchoolCast", img: "./assets/ws/wiz_school_idle.png?v=527" },
-      { id: "hanbok",  name: "갓 선비 도포",  price: 10, idle: "wizHanbokIdle",  cast: "wizHanbokCast",  img: "./assets/ws/wiz_hanbok_idle.png?v=527" },
-      { id: "swim",    name: "블랙 수영복",   price: 15, idle: "wizSwimIdle",   cast: "wizSwimCast",   img: "./assets/ws/wiz_swim_idle.png?v=527" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "wizCatbutlerIdle", cast: "wizCatbutlerCast", img: "./assets/ws/wiz_catbutler_idle.png?v=527" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "wizQuokkaIdle", cast: "wizQuokkaCast", img: "./assets/ws/wiz_quokka_idle.png?v=527" },
+      { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=528" },
+      { id: "santa",   name: "산타 복장",   price: 10,  idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=528" },
+      { id: "beggar",  name: "거지 마법사", price: 5,  idle: "wizBeggarIdle", cast: "wizBeggarCast", img: "./assets/ws/wiz_beggar_idle.png?v=528" },
+      { id: "pajama",  name: "별빛 파자마", price: 10, idle: "wizPajamaIdle",cast: "wizPajamaCast",img: "./assets/ws/wiz_pajama_idle.png?v=528" },
+      { id: "school",  name: "블레이저 교복", price: 10, idle: "wizSchoolIdle", cast: "wizSchoolCast", img: "./assets/ws/wiz_school_idle.png?v=528" },
+      { id: "hanbok",  name: "갓 선비 도포",  price: 10, idle: "wizHanbokIdle",  cast: "wizHanbokCast",  img: "./assets/ws/wiz_hanbok_idle.png?v=528" },
+      { id: "swim",    name: "블랙 수영복",   price: 15, idle: "wizSwimIdle",   cast: "wizSwimCast",   img: "./assets/ws/wiz_swim_idle.png?v=528" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "wizCatbutlerIdle", cast: "wizCatbutlerCast", img: "./assets/ws/wiz_catbutler_idle.png?v=528" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "wizQuokkaIdle", cast: "wizQuokkaCast", img: "./assets/ws/wiz_quokka_idle.png?v=528" },
     ],
     kwon: [
-      { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=527" },
-      { id: "santa",   name: "산타 복장",   price: 10,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=527" },
-      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=527" },
-      { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=527" },
-      { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=527" },
-      { id: "hanbok",  name: "궁중 아씨 한복", price: 10, idle: "kwonHanbokIdle", cast: "kwonHanbokCast", img: "./assets/ws/kwon_hanbok_idle.png?v=527" },
-      { id: "swim",    name: "버건디 수영복", price: 15, idle: "kwonSwimIdle",  cast: "kwonSwimCast",   img: "./assets/ws/kwon_swim_idle.png?v=527" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "kwonCatbutlerIdle", cast: "kwonCatbutlerCast", img: "./assets/ws/kwon_catbutler_idle.png?v=527" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=527" },
+      { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=528" },
+      { id: "santa",   name: "산타 복장",   price: 10,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=528" },
+      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=528" },
+      { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=528" },
+      { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=528" },
+      { id: "hanbok",  name: "궁중 아씨 한복", price: 10, idle: "kwonHanbokIdle", cast: "kwonHanbokCast", img: "./assets/ws/kwon_hanbok_idle.png?v=528" },
+      { id: "swim",    name: "버건디 수영복", price: 15, idle: "kwonSwimIdle",  cast: "kwonSwimCast",   img: "./assets/ws/kwon_swim_idle.png?v=528" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "kwonCatbutlerIdle", cast: "kwonCatbutlerCast", img: "./assets/ws/kwon_catbutler_idle.png?v=528" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=528" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=527" },
-      { id: "santa",   name: "산타 복장", nameEn: "Santa Outfit", price: 10, idle: "paladinSantaIdle", cast: "paladinSantaCast", img: "./assets/ws/paladin_santa_idle.png?v=527" }, // v527: 🎅 산타 성기사 스킨 (10장 · 산타 시리즈 · 기본 다음 순서)
-      { id: "beggar",  name: "거지 성기사", nameEn: "Beggar Paladin", price: 5, idle: "paladinBeggarIdle", cast: "paladinBeggarCast", img: "./assets/ws/paladin_beggar_idle.png?v=527" }, // v520: 🪣 거지 성기사 스킨 (5장 · 거지 시리즈)
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=527" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=527" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=528" },
+      { id: "santa",   name: "산타 복장", nameEn: "Santa Outfit", price: 10, idle: "paladinSantaIdle", cast: "paladinSantaCast", img: "./assets/ws/paladin_santa_idle.png?v=528" }, // v527: 🎅 산타 성기사 스킨 (10장 · 산타 시리즈 · 기본 다음 순서)
+      { id: "beggar",  name: "거지 성기사", nameEn: "Beggar Paladin", price: 5, idle: "paladinBeggarIdle", cast: "paladinBeggarCast", img: "./assets/ws/paladin_beggar_idle.png?v=528" }, // v520: 🪣 거지 성기사 스킨 (5장 · 거지 시리즈)
+      { id: "fishing", name: "낚시꾼", nameEn: "Angler", price: 15, idle: "paladinFishingIdle", cast: "paladinFishingCast", img: "./assets/ws/paladin_fishing_idle.png?v=528" }, // v528: 🎣 낚시꾼 스킨 (15장 · 고양이 집사 카운터파트)
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=528" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=528" },
     ],
     ae: [
-      { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=527" },
-      { id: "santa",   name: "산타 복장",     price: 10,  idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=527" },
-      { id: "beggar",  name: "꼬마 각설이",   price: 5,  idle: "aeBeggarIdle", cast: "aeBeggarCast", img: "./assets/ws/ae_beggar_idle.png?v=527" },
-      { id: "pajama",  name: "곰돌이 파자마", price: 10, idle: "aePajamaIdle",cast: "aePajamaCast",img: "./assets/ws/ae_pajama_idle.png?v=527" },
-      { id: "school",  name: "꼬마 학생복",   price: 10, idle: "aeSchoolIdle", cast: "aeSchoolCast", img: "./assets/ws/ae_school_idle.png?v=527" },
-      { id: "hanbok",  name: "색동 한복",     price: 10, idle: "aeHanbokIdle",  cast: "aeHanbokCast",  img: "./assets/ws/ae_hanbok_idle.png?v=527" },
-      { id: "swim",    name: "오리튜브 바캉스", price: 15, idle: "aeSwimIdle",  cast: "aeSwimCast",   img: "./assets/ws/ae_swim_idle.png?v=527" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "aeCatbutlerIdle", cast: "aeCatbutlerCast", img: "./assets/ws/ae_catbutler_idle.png?v=527" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "aeQuokkaIdle", cast: "aeQuokkaCast", img: "./assets/ws/ae_quokka_idle.png?v=527" },
+      { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=528" },
+      { id: "santa",   name: "산타 복장",     price: 10,  idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=528" },
+      { id: "beggar",  name: "꼬마 각설이",   price: 5,  idle: "aeBeggarIdle", cast: "aeBeggarCast", img: "./assets/ws/ae_beggar_idle.png?v=528" },
+      { id: "pajama",  name: "곰돌이 파자마", price: 10, idle: "aePajamaIdle",cast: "aePajamaCast",img: "./assets/ws/ae_pajama_idle.png?v=528" },
+      { id: "school",  name: "꼬마 학생복",   price: 10, idle: "aeSchoolIdle", cast: "aeSchoolCast", img: "./assets/ws/ae_school_idle.png?v=528" },
+      { id: "hanbok",  name: "색동 한복",     price: 10, idle: "aeHanbokIdle",  cast: "aeHanbokCast",  img: "./assets/ws/ae_hanbok_idle.png?v=528" },
+      { id: "swim",    name: "오리튜브 바캉스", price: 15, idle: "aeSwimIdle",  cast: "aeSwimCast",   img: "./assets/ws/ae_swim_idle.png?v=528" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "aeCatbutlerIdle", cast: "aeCatbutlerCast", img: "./assets/ws/ae_catbutler_idle.png?v=528" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "aeQuokkaIdle", cast: "aeQuokkaCast", img: "./assets/ws/ae_quokka_idle.png?v=528" },
     ],
     nok: [
-      { id: "default", name: "기본 스킨", nameEn: "Default", cost: 0, free: true, img: "./assets/ws/nok_idle.png?v=527", idle: "nokIdle", cast: "nokCast" },
+      { id: "default", name: "기본 스킨", nameEn: "Default", cost: 0, free: true, img: "./assets/ws/nok_idle.png?v=528", idle: "nokIdle", cast: "nokCast" },
     ],
   };
   let selectedCharId = "lib";
@@ -762,7 +763,7 @@
         const ttl = document.getElementById("postcardTitle");
         const img = document.getElementById("postcardImg");
         if (ttl) ttl.textContent = `🖼️ ${c.sigName} · ${sk.name}`;
-        if (img) img.src = `./assets/ws/postcards/${c.id}_${sk.id}.jpg?v=527`;
+        if (img) img.src = `./assets/ws/postcards/${c.id}_${sk.id}.jpg?v=528`;
         if (scr) scr.classList.add("open");
       });
     });
@@ -1261,7 +1262,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=527";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=528";
     if (eff) eff.innerHTML = escHtml(paladinUnlockDescDisp()).replace(/\n/g, "<br>"); // v495: 콘셉트 문구 2줄 안내
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1332,60 +1333,60 @@
   const imgs = {};
   const srcs = {
     floor: "./assets/ws/floor.jpg",
-    wizIdle: "./assets/ws/wiz_idle.png?v=527",
-    wizCast: "./assets/ws/wiz_cast.png?v=527",
-    wizSantaIdle: "./assets/ws/wiz_santa_idle.png?v=527",
-    wizSantaCast: "./assets/ws/wiz_santa_cast.png?v=527",
-    wizPajamaIdle: "./assets/ws/wiz_pajama_idle.png?v=527",
-    wizPajamaCast: "./assets/ws/wiz_pajama_cast.png?v=527",
-    wizSchoolIdle: "./assets/ws/wiz_school_idle.png?v=527",
-    wizSchoolCast: "./assets/ws/wiz_school_cast.png?v=527",
-    wizBeggarIdle: "./assets/ws/wiz_beggar_idle.png?v=527",
-    wizBeggarCast: "./assets/ws/wiz_beggar_cast.png?v=527",
-    wizSwimIdle: "./assets/ws/wiz_swim_idle.png?v=527",
-    wizSwimCast: "./assets/ws/wiz_swim_cast.png?v=527",
-    wizHanbokIdle: "./assets/ws/wiz_hanbok_idle.png?v=527",
-    wizHanbokCast: "./assets/ws/wiz_hanbok_cast.png?v=527",
-    wizCatbutlerIdle: "./assets/ws/wiz_catbutler_idle.png?v=527",
-    wizCatbutlerCast: "./assets/ws/wiz_catbutler_cast.png?v=527",
-    wizQuokkaIdle: "./assets/ws/wiz_quokka_idle.png?v=527",
-    wizQuokkaCast: "./assets/ws/wiz_quokka_cast.png?v=527",
-    kwonIdle: "./assets/ws/kwon_idle.png?v=527",
-    kwonCast: "./assets/ws/kwon_cast.png?v=527",
-    kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=527",
-    kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=527",
-    kwonPajamaIdle: "./assets/ws/kwon_pajama_idle.png?v=527",
-    kwonPajamaCast: "./assets/ws/kwon_pajama_cast.png?v=527",
-    kwonSchoolIdle: "./assets/ws/kwon_school_idle.png?v=527",
-    kwonSchoolCast: "./assets/ws/kwon_school_cast.png?v=527",
-    kwonBeggarIdle: "./assets/ws/kwon_beggar_idle.png?v=527",
-    kwonBeggarCast: "./assets/ws/kwon_beggar_cast.png?v=527",
-    kwonSwimIdle: "./assets/ws/kwon_swim_idle.png?v=527",
-    kwonSwimCast: "./assets/ws/kwon_swim_cast.png?v=527",
-    kwonHanbokIdle: "./assets/ws/kwon_hanbok_idle.png?v=527",
-    kwonHanbokCast: "./assets/ws/kwon_hanbok_cast.png?v=527",
-    kwonCatbutlerIdle: "./assets/ws/kwon_catbutler_idle.png?v=527",
-    kwonCatbutlerCast: "./assets/ws/kwon_catbutler_cast.png?v=527",
-    kwonQuokkaIdle: "./assets/ws/kwon_quokka_idle.png?v=527",
-    kwonQuokkaCast: "./assets/ws/kwon_quokka_cast.png?v=527",
-    aeIdle: "./assets/ws/ae_idle.png?v=527",
-    aeCast: "./assets/ws/ae_cast.png?v=527",
-    aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=527",
-    aeSantaCast: "./assets/ws/ae_santa_cast.png?v=527",
-    aePajamaIdle: "./assets/ws/ae_pajama_idle.png?v=527",
-    aePajamaCast: "./assets/ws/ae_pajama_cast.png?v=527",
-    aeSchoolIdle: "./assets/ws/ae_school_idle.png?v=527",
-    aeSchoolCast: "./assets/ws/ae_school_cast.png?v=527",
-    aeBeggarIdle: "./assets/ws/ae_beggar_idle.png?v=527",
-    aeBeggarCast: "./assets/ws/ae_beggar_cast.png?v=527",
-    aeSwimIdle: "./assets/ws/ae_swim_idle.png?v=527",
-    aeSwimCast: "./assets/ws/ae_swim_cast.png?v=527",
-    aeHanbokIdle: "./assets/ws/ae_hanbok_idle.png?v=527",
-    aeHanbokCast: "./assets/ws/ae_hanbok_cast.png?v=527",
-    aeCatbutlerIdle: "./assets/ws/ae_catbutler_idle.png?v=527",
-    aeCatbutlerCast: "./assets/ws/ae_catbutler_cast.png?v=527",
-    aeQuokkaIdle: "./assets/ws/ae_quokka_idle.png?v=527",
-    aeQuokkaCast: "./assets/ws/ae_quokka_cast.png?v=527",
+    wizIdle: "./assets/ws/wiz_idle.png?v=528",
+    wizCast: "./assets/ws/wiz_cast.png?v=528",
+    wizSantaIdle: "./assets/ws/wiz_santa_idle.png?v=528",
+    wizSantaCast: "./assets/ws/wiz_santa_cast.png?v=528",
+    wizPajamaIdle: "./assets/ws/wiz_pajama_idle.png?v=528",
+    wizPajamaCast: "./assets/ws/wiz_pajama_cast.png?v=528",
+    wizSchoolIdle: "./assets/ws/wiz_school_idle.png?v=528",
+    wizSchoolCast: "./assets/ws/wiz_school_cast.png?v=528",
+    wizBeggarIdle: "./assets/ws/wiz_beggar_idle.png?v=528",
+    wizBeggarCast: "./assets/ws/wiz_beggar_cast.png?v=528",
+    wizSwimIdle: "./assets/ws/wiz_swim_idle.png?v=528",
+    wizSwimCast: "./assets/ws/wiz_swim_cast.png?v=528",
+    wizHanbokIdle: "./assets/ws/wiz_hanbok_idle.png?v=528",
+    wizHanbokCast: "./assets/ws/wiz_hanbok_cast.png?v=528",
+    wizCatbutlerIdle: "./assets/ws/wiz_catbutler_idle.png?v=528",
+    wizCatbutlerCast: "./assets/ws/wiz_catbutler_cast.png?v=528",
+    wizQuokkaIdle: "./assets/ws/wiz_quokka_idle.png?v=528",
+    wizQuokkaCast: "./assets/ws/wiz_quokka_cast.png?v=528",
+    kwonIdle: "./assets/ws/kwon_idle.png?v=528",
+    kwonCast: "./assets/ws/kwon_cast.png?v=528",
+    kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=528",
+    kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=528",
+    kwonPajamaIdle: "./assets/ws/kwon_pajama_idle.png?v=528",
+    kwonPajamaCast: "./assets/ws/kwon_pajama_cast.png?v=528",
+    kwonSchoolIdle: "./assets/ws/kwon_school_idle.png?v=528",
+    kwonSchoolCast: "./assets/ws/kwon_school_cast.png?v=528",
+    kwonBeggarIdle: "./assets/ws/kwon_beggar_idle.png?v=528",
+    kwonBeggarCast: "./assets/ws/kwon_beggar_cast.png?v=528",
+    kwonSwimIdle: "./assets/ws/kwon_swim_idle.png?v=528",
+    kwonSwimCast: "./assets/ws/kwon_swim_cast.png?v=528",
+    kwonHanbokIdle: "./assets/ws/kwon_hanbok_idle.png?v=528",
+    kwonHanbokCast: "./assets/ws/kwon_hanbok_cast.png?v=528",
+    kwonCatbutlerIdle: "./assets/ws/kwon_catbutler_idle.png?v=528",
+    kwonCatbutlerCast: "./assets/ws/kwon_catbutler_cast.png?v=528",
+    kwonQuokkaIdle: "./assets/ws/kwon_quokka_idle.png?v=528",
+    kwonQuokkaCast: "./assets/ws/kwon_quokka_cast.png?v=528",
+    aeIdle: "./assets/ws/ae_idle.png?v=528",
+    aeCast: "./assets/ws/ae_cast.png?v=528",
+    aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=528",
+    aeSantaCast: "./assets/ws/ae_santa_cast.png?v=528",
+    aePajamaIdle: "./assets/ws/ae_pajama_idle.png?v=528",
+    aePajamaCast: "./assets/ws/ae_pajama_cast.png?v=528",
+    aeSchoolIdle: "./assets/ws/ae_school_idle.png?v=528",
+    aeSchoolCast: "./assets/ws/ae_school_cast.png?v=528",
+    aeBeggarIdle: "./assets/ws/ae_beggar_idle.png?v=528",
+    aeBeggarCast: "./assets/ws/ae_beggar_cast.png?v=528",
+    aeSwimIdle: "./assets/ws/ae_swim_idle.png?v=528",
+    aeSwimCast: "./assets/ws/ae_swim_cast.png?v=528",
+    aeHanbokIdle: "./assets/ws/ae_hanbok_idle.png?v=528",
+    aeHanbokCast: "./assets/ws/ae_hanbok_cast.png?v=528",
+    aeCatbutlerIdle: "./assets/ws/ae_catbutler_idle.png?v=528",
+    aeCatbutlerCast: "./assets/ws/ae_catbutler_cast.png?v=528",
+    aeQuokkaIdle: "./assets/ws/ae_quokka_idle.png?v=528",
+    aeQuokkaCast: "./assets/ws/ae_quokka_cast.png?v=528",
     skel: "./assets/ws/skel.png",
     zombie: "./assets/ws/zombie.png",
     ghost: "./assets/ws/ghost.png",
@@ -1406,30 +1407,33 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=527",
-    paladinCast: "./assets/ws/paladin_cast.png?v=527",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=528",
+    paladinCast: "./assets/ws/paladin_cast.png?v=528",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=527",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=527",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=527",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=527",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=528",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=528",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=528",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=528",
     // === v520: 🪣 꿀밍(성기사) '거지 성기사' 스킨 스프라이트 2종 ===
-    paladinBeggarIdle: "./assets/ws/paladin_beggar_idle.png?v=527",
-    paladinBeggarCast: "./assets/ws/paladin_beggar_cast.png?v=527",
+    paladinBeggarIdle: "./assets/ws/paladin_beggar_idle.png?v=528",
+    paladinBeggarCast: "./assets/ws/paladin_beggar_cast.png?v=528",
     // === v527: 🎅 꿀밍(성기사) '산타 성기사' 스킨 스프라이트 2종 ===
-    paladinSantaIdle: "./assets/ws/paladin_santa_idle.png?v=527",
-    paladinSantaCast: "./assets/ws/paladin_santa_cast.png?v=527",
+    paladinSantaIdle: "./assets/ws/paladin_santa_idle.png?v=528",
+    paladinSantaCast: "./assets/ws/paladin_santa_cast.png?v=528",
+    // === v528: 🎣 꿀밍(성기사) '낚시꾼' 스킨 스프라이트 2종 ===
+    paladinFishingIdle: "./assets/ws/paladin_fishing_idle.png?v=528",
+    paladinFishingCast: "./assets/ws/paladin_fishing_cast.png?v=528",
     // === v500: 🪶 신캐 녹(원거리 · 출시 예정) 스프라이트 ===
-    nokIdle: "./assets/ws/nok_idle.png?v=527",
-    nokCast: "./assets/ws/nok_cast.png?v=527",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=527",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=527",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=527",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=527",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=527",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=527",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=527",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=527",
+    nokIdle: "./assets/ws/nok_idle.png?v=528",
+    nokCast: "./assets/ws/nok_cast.png?v=528",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=528",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=528",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=528",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=528",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=528",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=528",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=528",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=528",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1444,7 +1448,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 527; // v527: 🎅 꿀밍 '산타 성기사' 스킨 출시(10장) + 수채화풍 엽서 + 직소 퍼즐 28단계(100조각 · 보상 8장 · 총 115장)
+  const APP_VER = 528; // v528: 🎣 꿀밍 '낚시꾼' 스킨 출시(15장) + 수채화풍 엽서 + 직소 퍼즐 29단계(100조각 · 보상 8장 · 총 123장)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -2247,7 +2251,7 @@
   document.getElementById("weeklyRewardInfoCloseBtn")?.addEventListener("click", closeWeeklyRewardInfoModal);
   document.getElementById("weeklyRewardInfoModal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeWeeklyRewardInfoModal(); });
 
-  // === Jigsaw Puzzle 28-Stage Launcher & Live Puzzle Ranks (v371: 고양이 집사 엽서 3종 → v473: 꿀밍 엽서 2종 추가로 26단계 → v520: 꿀밍 거지 성기사 엽서 추가로 27단계 → v527: 꿀밍 산타 성기사 엽서 추가로 28단계) ===
+  // === Jigsaw Puzzle 29-Stage Launcher & Live Puzzle Ranks (v371: 고양이 집사 엽서 3종 → v473: 꿀밍 엽서 2종 추가로 26단계 → v520: 꿀밍 거지 성기사 엽서 추가로 27단계 → v527: 꿀밍 산타 성기사 엽서 추가로 28단계 → v528: 꿀밍 낚시꾼 엽서 추가로 29단계) ===
   const JIGSAW_ENTRY_COST = 0; // v338: 엽서 직소 퍼즐 입장료 무료 (0G)
   const JIGSAW_STAGES = [
     { c: 4, r: 5, rw: 1 }, { c: 4, r: 5, rw: 1 }, { c: 4, r: 6, rw: 1 }, { c: 4, r: 6, rw: 1 }, { c: 5, r: 6, rw: 1 },
@@ -2259,6 +2263,7 @@
     { c: 10, r: 10, rw: 8 }, { c: 10, r: 10, rw: 8 }, // v473: 25·26단계 (꿀밍 엽서 기본·집사 추가 · 최종 10×10 · 보상 8장 쌍)
     { c: 10, r: 10, rw: 8 }, // v520: 27단계 (꿀밍 거지 성기사 엽서 · 10×10 100조각 · 보상 8장 · 총 보상 99→107장)
     { c: 10, r: 10, rw: 8 }, // v527: 28단계 (꿀밍 산타 성기사 엽서 · 10×10 100조각 · 보상 8장 · 총 보상 107→115장)
+    { c: 10, r: 10, rw: 8 }, // v528: 29단계 (꿀밍 낚시꾼 엽서 · 10×10 100조각 · 보상 8장 · 총 보상 115→123장)
   ];
   const JIGSAW_POSTCARDS = [
     "lib_default.jpg","lib_swim.jpg","lib_school.jpg","lib_pajama.jpg","lib_santa.jpg","lib_beggar.jpg",
@@ -2269,6 +2274,7 @@
     "paladin_default.jpg","paladin_catbutler.jpg", // v473: 꿀밍 엽서 2장 추가 → 26단계 (쿼카는 아래 SKIN_EXTRA_POSTCARDS 전용 · 퍼즐 제외)
     "paladin_beggar.jpg", // v520: 꿀밍 '거지 성기사' 엽서 추가 → 27단계
     "paladin_santa.jpg", // v527: 꿀밍 '산타 성기사' 엽서 추가 → 28단계
+    "paladin_fishing.jpg", // v528: 꿀밍 '낚시꾼' 엽서 추가 → 29단계
   ];
   // v468: 🦫 막구 쿼카 인형탈 엽서 3종 — 스킨 상점 '🖼️ 엽서 보기' 전용 (사용자 지시: 엽서 직소 퍼즐에는 넣지 않음)
   // v473: 🛡️ 꿀밍 쿼카 화남 ver. 엽서도 동일 규칙으로 직소 퍼즐 제외 (paladin_quokka.jpg)
@@ -2278,6 +2284,7 @@
   // v520: 기존 유저의 짧은 jigsawOrder(예: 26장 시절)를 재셔플하지 않고 — 기존 순서는 그대로 두고
   //       빠진 엽서(신규 paladin_beggar.jpg)만 맨 뒤에 덧붙인다. 이미 클리어한 1~26단계의 엽서·보상·jigsawCleared 보존.
   // v527: paladin_santa.jpg 도 같은 규칙으로 맨 뒤(index 27)에 append — 기존 27장 순서·1~27단계 클리어 유지.
+  // v528: paladin_fishing.jpg 도 같은 규칙으로 맨 뒤(index 28)에 append — 기존 28장 순서·1~28단계 클리어 유지.
   function normalizeJigsawOrder(arr) {
     if (!Array.isArray(arr)) return null;
     const out = [];
@@ -2350,7 +2357,7 @@
   document.getElementById("enterJigsawBtn")?.addEventListener("click", async () => {
     const { nextStage } = getJigsawState();
     if (!nextStage) return;
-    location.href = `./jigsaw.html?v=25&stage=${nextStage}`;
+    location.href = `./jigsaw.html?v=26&stage=${nextStage}`;
   });
   setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 
