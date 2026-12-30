@@ -1715,12 +1715,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=530", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2468,7 +2468,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=530",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=531",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3096,6 +3096,7 @@
     if (_catRoomRaf) cancelAnimationFrame(_catRoomRaf);
     _catRoomRaf = requestAnimationFrame(catWalkerTick);
     try { refreshMarketPayouts(); } catch (e) {}
+    try { if (typeof syncHomeLivePresence === "function") syncHomeLivePresence(); } catch (e) {} // v531: 🏠 우리집 live(mode:"home") 동기화
   }
   function closeCatShelter() {
     closeCatRoomPicker();
@@ -3103,6 +3104,7 @@
     _catRoomOpen = false;
     _shelterVisit = null;
     if (_catRoomRaf) { cancelAnimationFrame(_catRoomRaf); _catRoomRaf = 0; }
+    try { if (typeof syncHomeLivePresence === "function") syncHomeLivePresence(); } catch (e) {} // v531: 🏠 우리집 live(mode:"home") 동기화
   }
 
   // =====================================================================
@@ -3431,6 +3433,7 @@
     _aqLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
     if (_aqRaf) cancelAnimationFrame(_aqRaf);
     _aqRaf = requestAnimationFrame(aqFishTick);
+    try { if (typeof syncHomeLivePresence === "function") syncHomeLivePresence(); } catch (e) {} // v531: 🏠 우리집 live(mode:"home") 동기화
   }
   function closeAquarium() {
     closeAqRoomPicker();
@@ -3440,6 +3443,7 @@
     _aqVisit = null;
     _aqSwimmers = [];
     if (_aqRaf) { cancelAnimationFrame(_aqRaf); _aqRaf = 0; }
+    try { if (typeof syncHomeLivePresence === "function") syncHomeLivePresence(); } catch (e) {} // v531: 🏠 우리집 live(mode:"home") 동기화
   }
   // --- v530: 수족관 공개 스냅샷 (/aquariums/{key}.json) · 좋아요 (/aquarium_likes/{key}) · 구경 ---
   const FB_AQUARIUMS_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/aquariums";
@@ -3588,6 +3592,7 @@
       _aqLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
       if (_aqRaf) cancelAnimationFrame(_aqRaf);
       _aqRaf = requestAnimationFrame(aqFishTick);
+      try { if (typeof syncHomeLivePresence === "function") syncHomeLivePresence(); } catch (e) {} // v531: 🏠 우리집 live(mode:"home") 동기화
       return true;
     } catch (e) {
       showToast(LANG === "en" ? "Something went wrong while visiting. Please try again." : "방문 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
@@ -3846,6 +3851,7 @@
     _myHomeVisitNick = (tn && tn !== "익명" && tn.toLowerCase() !== "guest" && !(me && me.toLowerCase() === tn.toLowerCase())) ? tn : null;
     updateMyHomeLang();
     document.getElementById("myHomeModal")?.classList.add("open");
+    try { if (typeof syncHomeLivePresence === "function") syncHomeLivePresence(); } catch (e) {} // v531: 🏠 우리집 live(mode:"home") 동기화
     return true;
   }
   function openMyHomeVisit(targetNick) {
@@ -3858,6 +3864,7 @@
   }
   function closeMyHome() {
     document.getElementById("myHomeModal")?.classList.remove("open");
+    try { if (typeof syncHomeLivePresence === "function") syncHomeLivePresence(); } catch (e) {} // v531: 🏠 우리집 live(mode:"home") 동기화
   }
   function myHomeToastSoon(roomKo, roomEn) {
     const en = (typeof LANG !== "undefined" && LANG === "en");
@@ -4039,6 +4046,7 @@
       _catRoomLastT = (typeof performance !== "undefined" ? performance.now() : Date.now());
       if (_catRoomRaf) cancelAnimationFrame(_catRoomRaf);
       _catRoomRaf = requestAnimationFrame(catWalkerTick);
+      try { if (typeof syncHomeLivePresence === "function") syncHomeLivePresence(); } catch (e) {} // v531: 🏠 우리집 live(mode:"home") 동기화
       return true;
     } catch (e) {
       showToast("방문 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");

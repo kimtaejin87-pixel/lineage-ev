@@ -31,11 +31,15 @@
   function mailDiceCompact(obj) {
     const out = {};
     if (obj && typeof obj === "object") {
-      ["1", "2", "3", "4", "5"].forEach(k => {
+      ["2", "3", "4", "5"].forEach(k => {
         const v = (obj[k] != null) ? obj[k] : obj[Number(k)];
         const n = Math.max(0, Math.min(9999, Math.floor(Number(v) || 0)));
         if (n > 0) out[k] = n;
       });
+      // v531: 🐟 물고기 주사위(fish) — 구버전 "1" 우편도 수령 시 fish로 적립(손실 0)
+      const legacy1 = (obj["1"] != null) ? obj["1"] : obj[1];
+      const fish = Math.max(0, Math.min(9999, Math.floor((Number(obj.fish) || 0) + (Number(legacy1) || 0))));
+      if (fish > 0) out.fish = fish;
     }
     return out;
   }
@@ -153,10 +157,12 @@
     const chips = [];
     if (m.gold > 0) chips.push(`<span class="mail-chip mail-chip-gold">+${Math.floor(m.gold).toLocaleString()}G</span>`);
     if (m.skinTickets > 0) chips.push(`<span class="mail-chip mail-chip-ticket">${T("스킨권", "Skin Ticket")} +${m.skinTickets}${T("장", "")}</span>`);
-    ["1", "2", "3", "4", "5"].forEach(k => {
+    ["2", "3", "4", "5"].forEach(k => {
       const q = (m.diceTickets && m.diceTickets[k]) || 0;
       if (q > 0) chips.push(`<span class="mail-chip mail-chip-dice">${T(`${k}주사위`, `${k}-Dice`)} ×${q}</span>`);
     });
+    const fq = (m.diceTickets && m.diceTickets.fish) || 0; // v531: 🐟 물고기 주사위
+    if (fq > 0) chips.push(`<span class="mail-chip mail-chip-dice">${T("물고기 주사위", "Fish Dice")} ×${fq}</span>`);
     return chips.join("");
   }
   function mailTsShort(ts) {
@@ -268,10 +274,12 @@
     const parts = [];
     if (sum.gold > 0) parts.push(`+${Math.floor(sum.gold).toLocaleString()}G`);
     if (sum.skinTickets > 0) parts.push(T(`스킨권 +${sum.skinTickets}장`, `Skin Tickets +${sum.skinTickets}`));
-    ["1", "2", "3", "4", "5"].forEach(k => {
+    ["2", "3", "4", "5"].forEach(k => {
       const q = (sum.dice && sum.dice[k]) || 0;
       if (q > 0) parts.push(T(`${k}주사위 +${q}개`, `${k}-Dice +${q}`));
     });
+    const fq = (sum.dice && sum.dice.fish) || 0; // v531: 🐟 물고기 주사위
+    if (fq > 0) parts.push(T(`물고기 주사위 +${fq}개`, `Fish Dice +${fq}`));
     return parts.join(" · ");
   }
   function mailCreditRewards(sum) {
