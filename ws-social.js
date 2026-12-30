@@ -1713,14 +1713,14 @@
   ];
   // v525: 📓 제작일지 → '제작일지 만화' · 기존 텍스트 일지(DEVLOG_ENTRIES)는 삭제하지 않고 보존(나중 참고용 · 화면에는 노출하지 않음)
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
-  const DEVLOG_COMIC_EPISODE = { titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
+  const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=525", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=526", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=526", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=526", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=526", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=526", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=526", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -1731,6 +1731,311 @@
     { border: "rgba(52,211,153,0.6)", bg: "rgba(10,26,24,0.95)", title: "#6ee7b7" },
     { border: "rgba(226,185,111,0.7)", bg: "rgba(24,20,12,0.95)", title: "#fde68a" },
   ];
+  // === v526: 📓 제작일지 만화 에피소드별 ❤️ 좋아요 + 최대 10자 한줄 댓글 ===
+  //   좋아요: /comic_likes/{epId}.json · 댓글: /comic_comments/{epId}.json (epId = DEVLOG_COMIC_EPISODE.id · 2부는 "ep2")
+  const FB_COMIC_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const COMIC_MAX_LEN = 10;
+  const COMIC_COOLDOWN_MS = 10000;
+  const COMIC_COMMENT_SHOW_MAX = 50;
+  const COMIC_LIKED_KEY_PREFIX = "ws_comic_liked_";
+  const COMIC_LAST_TS_KEY_PREFIX = "ws_comic_last_ts_";
+  let _comicLikesCount = 0;
+  let _comicComments = [];
+  let _comicLikeBusy = false;
+  let _comicPostBusy = false;
+  let _comicLoadSeq = 0;
+  let _comicStateEp = "";
+  const _comicLastPostAt = {};
+  function devlogEpisodeId() {
+    const id = (DEVLOG_COMIC_EPISODE && DEVLOG_COMIC_EPISODE.id) ? String(DEVLOG_COMIC_EPISODE.id).trim() : "";
+    return id || "ep1";
+  }
+  function ensureComicStateForEpisode(epId) {
+    const id = String(epId || devlogEpisodeId());
+    if (_comicStateEp === id) return;
+    _comicStateEp = id;
+    _comicLikesCount = 0;
+    _comicComments = [];
+  }
+  function comicLikesUrl(epId) { return `${FB_COMIC_BASE}/comic_likes/${encodeURIComponent(epId || devlogEpisodeId())}.json`; }
+  function comicCommentsUrl(epId) { return `${FB_COMIC_BASE}/comic_comments/${encodeURIComponent(epId || devlogEpisodeId())}.json`; }
+  function comicCommentLen(raw) { return Array.from(String(raw == null ? "" : raw)).length; }
+  function clampComicComment(raw) {
+    // 이모지·한글 글자 수 기준 10자 클램프 (앞뒤 공백 제거 후)
+    return Array.from(String(raw == null ? "" : raw).trim()).slice(0, COMIC_MAX_LEN).join("");
+  }
+  function isComicGuestNick(nick) {
+    const n = String(nick == null ? "" : nick).trim();
+    if (!n) return true;
+    if (typeof isGuestOrAnonNick === "function") return !!isGuestOrAnonNick(n);
+    const l = n.toLowerCase();
+    return l === "익명" || l === "guest" || l === "게스트";
+  }
+  function comicNick() {
+    try {
+      const n = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+      return isComicGuestNick(n) ? "" : n;
+    } catch (e) { return ""; }
+  }
+  function isComicLiked(epId) {
+    try { return localStorage.getItem(COMIC_LIKED_KEY_PREFIX + (epId || devlogEpisodeId())) === "1"; } catch (e) { return false; }
+  }
+  function markComicLiked(epId) {
+    try { localStorage.setItem(COMIC_LIKED_KEY_PREFIX + (epId || devlogEpisodeId()), "1"); } catch (e) {}
+  }
+  function getComicLastPostAt(epId) {
+    const id = String(epId || devlogEpisodeId());
+    let at = Number(_comicLastPostAt[id]) || 0;
+    try {
+      const saved = Number(localStorage.getItem(COMIC_LAST_TS_KEY_PREFIX + id)) || 0;
+      if (saved > at) at = saved;
+    } catch (e) {}
+    return at;
+  }
+  function setComicLastPostAt(epId, ts) {
+    const id = String(epId || devlogEpisodeId());
+    _comicLastPostAt[id] = Number(ts) || 0;
+    try { localStorage.setItem(COMIC_LAST_TS_KEY_PREFIX + id, String(_comicLastPostAt[id])); } catch (e) {}
+  }
+  function validateComicComment(raw, nick, nowMs, lastAt) {
+    if (isComicGuestNick(nick)) return { ok: false, reason: "login", text: "" };
+    const text = clampComicComment(raw);
+    if (!text) return { ok: false, reason: "empty", text: "" };
+    const now = Number(nowMs) || 0;
+    const last = Number(lastAt) || 0;
+    const elapsed = now - last;
+    if (last > 0 && elapsed >= 0 && elapsed < COMIC_COOLDOWN_MS) {
+      return { ok: false, reason: "cooldown", waitSec: Math.max(1, Math.ceil((COMIC_COOLDOWN_MS - elapsed) / 1000)), text };
+    }
+    return { ok: true, reason: "", text };
+  }
+  function fmtComicTime(ts) {
+    const n = Number(ts) || 0;
+    if (!n) return "";
+    const d = new Date(n);
+    if (isNaN(d.getTime())) return "";
+    return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+  function buildComicCommentRowHtml(c) {
+    const it = c || {};
+    const nick = String(it.nick == null ? "" : it.nick);
+    const text = String(it.text == null ? "" : it.text);
+    const time = fmtComicTime(it.ts);
+    return `<div class="devlog-comic-comment" style="display:flex;align-items:baseline;gap:6px;padding:5px 8px;border-radius:8px;background:rgba(30,41,59,0.78);border:1px solid #334155;font-size:11px;line-height:1.35;">`
+      + `<b style="color:#7dd3fc;flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(nick)}</b>`
+      + `<span style="color:#f1f5f9;font-weight:700;flex:1;min-width:0;word-break:break-word;">${escHtml(text)}</span>`
+      + `<span style="color:#64748b;font-size:9.5px;flex:none;white-space:nowrap;">${escHtml(time)}</span>`
+      + `</div>`;
+  }
+  function buildComicCommentListHtml(lang) {
+    const lg = _devlogLang(lang);
+    const rows = (Array.isArray(_comicComments) ? _comicComments : [])
+      .slice()
+      .sort((a, b) => (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0))
+      .slice(0, COMIC_COMMENT_SHOW_MAX);
+    if (!rows.length) {
+      return `<div class="devlog-comic-comment-empty" style="padding:10px 6px;text-align:center;font-size:11px;font-weight:700;color:#64748b;">${escHtml(lg === "en" ? "Be the first to comment!" : "첫 댓글을 남겨 보세요!")}</div>`;
+    }
+    return rows.map(c => buildComicCommentRowHtml(c)).join("");
+  }
+  function comicLikeBtnStyleObj(liked) {
+    return liked
+      ? { border: "1.5px solid #f87171", background: "rgba(127,29,29,0.88)", color: "#fecaca", boxShadow: "0 0 10px rgba(248,113,113,0.35)" }
+      : { border: "1.5px solid #475569", background: "#1e293b", color: "#cbd5e1", boxShadow: "none" };
+  }
+  function buildComicLikeBtnStyle(liked) {
+    const s = comicLikeBtnStyleObj(liked);
+    return `border:${s.border};background:${s.background};color:${s.color};box-shadow:${s.boxShadow};`;
+  }
+  function buildDevlogComicSocialHtml(lang) {
+    const lg = _devlogLang(lang);
+    const epId = devlogEpisodeId();
+    const liked = isComicLiked(epId);
+    const count = Math.max(0, Math.floor(Number(_comicLikesCount) || 0));
+    const canPost = !isComicGuestNick(comicNick());
+    const ph = canPost
+      ? (lg === "en" ? "Max 10 chars" : "최대 10자 댓글 (예: 2부빨리요)")
+      : (lg === "en" ? "Log in to comment!" : "로그인(닉네임) 후 작성할 수 있어요!");
+    const likeStyle = buildComicLikeBtnStyle(liked);
+    return `<div class="devlog-comic-social" id="devlogComicSocial" style="margin-top:10px;padding:10px;border-radius:10px;border:1px solid #334155;background:rgba(15,23,42,0.92);display:flex;flex-direction:column;gap:8px;box-sizing:border-box;width:100%;">`
+      + `<button id="comicLikeBtn" type="button" aria-pressed="${liked ? "true" : "false"}" style="font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:900;cursor:pointer;${likeStyle}">`
+      + `<span style="font-size:14px;line-height:1;">❤️</span><span>${escHtml(lg === "en" ? "Like" : "좋아요")}</span><span id="comicLikeCount" style="font-variant-numeric:tabular-nums;">${count}</span></button>`
+      + `<div style="display:flex;align-items:center;gap:5px;">`
+      + `<input id="comicCommentInput" type="text" maxlength="${COMIC_MAX_LEN}" autocomplete="off" placeholder="${escHtml(ph)}" style="flex:1;min-width:0;padding:8px 9px;border-radius:8px;border:1.5px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;font-weight:700;" />`
+      + `<span id="comicCommentCount" style="flex:none;min-width:30px;text-align:right;font-size:10px;font-weight:700;color:#64748b;font-variant-numeric:tabular-nums;">0/${COMIC_MAX_LEN}</span>`
+      + `<button id="comicCommentSubmit" type="button" style="font:inherit;flex:none;padding:8px 10px;border-radius:8px;border:1.5px solid #38bdf8;background:#0369a1;color:#fff;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">${escHtml(lg === "en" ? "Post" : "등록")}</button>`
+      + `</div>`
+      + `<div id="comicCommentList" style="display:flex;flex-direction:column;gap:4px;max-height:154px;overflow-y:auto;">${buildComicCommentListHtml(lg)}</div>`
+      + `</div>`;
+  }
+  function updateComicCommentCount() {
+    const inp = document.getElementById("comicCommentInput");
+    const el = document.getElementById("comicCommentCount");
+    if (inp) {
+      const raw = String(inp.value || "");
+      const clamped = Array.from(raw).slice(0, COMIC_MAX_LEN).join("");
+      if (clamped !== raw) inp.value = clamped;
+    }
+    if (!el) return;
+    const len = comicCommentLen(inp ? inp.value : "");
+    el.textContent = `${len}/${COMIC_MAX_LEN}`;
+  }
+  function renderComicLikeButton() {
+    const btn = document.getElementById("comicLikeBtn");
+    const cnt = document.getElementById("comicLikeCount");
+    const liked = isComicLiked(devlogEpisodeId());
+    if (cnt) cnt.textContent = String(Math.max(0, Math.floor(Number(_comicLikesCount) || 0)));
+    if (btn) {
+      if (btn.setAttribute) btn.setAttribute("aria-pressed", liked ? "true" : "false");
+      if (btn.style) Object.assign(btn.style, comicLikeBtnStyleObj(liked));
+    }
+  }
+  function renderComicCommentList() {
+    const el = document.getElementById("comicCommentList");
+    if (el) el.innerHTML = buildComicCommentListHtml(_devlogLang());
+  }
+  function bindDevlogComicEvents() {
+    const likeBtn = document.getElementById("comicLikeBtn");
+    if (likeBtn) likeBtn.onclick = () => { sendComicLike(); };
+    const inp = document.getElementById("comicCommentInput");
+    if (inp) {
+      inp.oninput = () => { updateComicCommentCount(); };
+      inp.onkeydown = (e) => {
+        if (e && e.key === "Enter" && !e.isComposing) { e.preventDefault(); submitComicComment(); }
+      };
+    }
+    const subBtn = document.getElementById("comicCommentSubmit");
+    if (subBtn) subBtn.onclick = () => { submitComicComment(); };
+    updateComicCommentCount();
+  }
+  async function bumpComicLikeCount(epId) {
+    const url = comicLikesUrl(epId);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (!g || !g.ok) return null;
+      const etag = g.headers && g.headers.get ? g.headers.get("ETag") : null;
+      let cur = null;
+      try { cur = await g.json(); } catch (e) {}
+      const nextN = Math.max(0, Math.floor(Number(cur) || 0)) + 1;
+      if (etag) {
+        const p = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json", "If-Match": etag }, body: JSON.stringify(nextN) });
+        if (p && (p.ok || p.status === 200)) return nextN;
+        if (p && p.status === 412) continue; // 동시에 다른 사람이 누름 → 최신 카운트로 재시도
+        return null;
+      }
+      // ETag 헤더가 없는 환경: RTDB 원자적 increment
+      const inc = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ".sv": { increment: 1 } }) });
+      if (!inc || !inc.ok) return null;
+      const after = await fetch(url, { cache: "no-store" });
+      let v = nextN;
+      try { if (after && after.ok) v = await after.json(); } catch (e) {}
+      return Math.max(0, Math.floor(Number(v) || nextN));
+    }
+    return null;
+  }
+  async function sendComicLike() {
+    if (_comicLikeBusy) return false;
+    const epId = devlogEpisodeId();
+    if (isComicLiked(epId)) {
+      showToast(T("이미 좋아요를 눌렀어요!", "You already liked this!"));
+      return false;
+    }
+    _comicLikeBusy = true;
+    try {
+      const nextN = await bumpComicLikeCount(epId);
+      if (nextN == null) {
+        showToast(T("좋아요 처리에 실패했어요. 다시 시도해 주세요.", "Could not save your like. Please try again."));
+        return false;
+      }
+      markComicLiked(epId);
+      _comicLikesCount = nextN;
+      renderComicLikeButton();
+      try { popLikeHeart(document.getElementById("comicLikeBtn")); } catch (e) {}
+      try { if (typeof sfx !== "undefined" && sfx && sfx.taliOk) sfx.taliOk(); } catch (e) {}
+      try { if (typeof triggerJuice === "function") triggerJuice("success", document.getElementById("comicLikeBtn")); } catch (e) {}
+      showToast(T(`❤️ 좋아요! (${nextN})`, `❤️ Liked! (${nextN})`));
+      return true;
+    } catch (e) {
+      showToast(T("좋아요 처리에 실패했어요. 다시 시도해 주세요.", "Could not save your like. Please try again."));
+      return false;
+    } finally { _comicLikeBusy = false; }
+  }
+  async function submitComicComment() {
+    if (_comicPostBusy) return false;
+    const epId = devlogEpisodeId();
+    const inp = document.getElementById("comicCommentInput");
+    const raw = inp ? String(inp.value || "") : "";
+    const nick = comicNick();
+    const now = Date.now();
+    const res = validateComicComment(raw, nick, now, getComicLastPostAt(epId));
+    if (!res.ok) {
+      if (res.reason === "login") showToast(T("로그인(닉네임) 후 작성할 수 있어요!", "Log in to comment!"));
+      else if (res.reason === "empty") showToast(T("댓글을 입력해 주세요!", "Please enter a comment!"));
+      else if (res.reason === "cooldown") showToast(T(`${res.waitSec}초 후 다시 달아 주세요!`, `Please wait ${res.waitSec}s before posting again!`));
+      return false;
+    }
+    _comicPostBusy = true;
+    try {
+      const payload = { nick, text: res.text, ts: now };
+      const r = await fetch(comicCommentsUrl(epId), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!r || !r.ok) throw new Error("comment " + (r ? r.status : 0));
+      setComicLastPostAt(epId, now);
+      // 낙관적 반영 — 최신 댓글이 맨 위
+      _comicComments = [payload].concat(Array.isArray(_comicComments) ? _comicComments : []).slice(0, COMIC_COMMENT_SHOW_MAX);
+      if (inp) inp.value = "";
+      updateComicCommentCount();
+      renderComicCommentList();
+      showToast(T("한줄 댓글을 남겼어요!", "Comment posted!"));
+      return true;
+    } catch (e) {
+      showToast(T("댓글 등록에 실패했어요. 다시 시도해 주세요.", "Could not post your comment. Please try again."));
+      return false;
+    } finally { _comicPostBusy = false; }
+  }
+  async function loadComicActivity(epId) {
+    const id = String(epId || devlogEpisodeId());
+    ensureComicStateForEpisode(id);
+    const seq = ++_comicLoadSeq;
+    try {
+      const [likesRes, commentsRes] = await Promise.all([
+        fetch(comicLikesUrl(id), { cache: "no-store" }).catch(() => null),
+        fetch(comicCommentsUrl(id), { cache: "no-store" }).catch(() => null),
+      ]);
+      if (seq !== _comicLoadSeq) return false;
+      if (likesRes && likesRes.ok) {
+        try {
+          const v = await likesRes.json();
+          if (seq !== _comicLoadSeq) return false;
+          _comicLikesCount = Math.max(0, Math.floor(Number(v) || 0));
+        } catch (e) {}
+      }
+      if (commentsRes && commentsRes.ok) {
+        try {
+          const d = await commentsRes.json();
+          if (seq !== _comicLoadSeq) return false;
+          const rows = [];
+          if (d && typeof d === "object") {
+            for (const [cid, r] of Object.entries(d)) {
+              if (!r || typeof r !== "object") continue;
+              const text = String(r.text == null ? "" : r.text);
+              if (!text) continue;
+              rows.push({ id: cid, nick: String(r.nick == null ? "" : r.nick), text, ts: Number(r.ts) || 0 });
+            }
+          }
+          rows.sort((a, b) => (b.ts - a.ts));
+          _comicComments = rows.slice(0, COMIC_COMMENT_SHOW_MAX);
+        } catch (e) {}
+      }
+      if (seq !== _comicLoadSeq) return false;
+      renderComicLikeButton();
+      renderComicCommentList();
+      return true;
+    } catch (e) { return false; }
+  }
   function _devlogLang(lang) {
     if (lang === "en" || lang === "ko") return lang;
     try { return (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ko"; } catch (e) { return "ko"; }
@@ -1786,21 +2091,30 @@
       + `<div class="devlog-comic-title" style="font-size:14px;font-weight:900;color:#fde68a;text-align:center;line-height:1.35;padding:2px 4px 8px;">${_devlogEsc(epTitle)}</div>`
       + `<div class="devlog-comic-pages" style="display:flex;flex-direction:column;gap:6px;width:100%;">${pages}</div>`
       + `<div class="devlog-comic-foot" style="font-size:11px;font-weight:900;color:#cbd5e1;text-align:center;padding:8px 4px 2px;">${_devlogEsc(lg === "en" ? "Part 2 coming soon!" : "2부 준비 중!")}</div>`
+      + buildDevlogComicSocialHtml(lg) // v526: 2부 준비 중! 바로 아래 ❤️ 좋아요 + 최대 10자 한줄 댓글 카드
       + `</div>`;
   }
   function renderDevlog() {
     const lg = _devlogLang();
+    ensureComicStateForEpisode(devlogEpisodeId());
     const list = document.getElementById("devlogList");
-    if (list) list.innerHTML = buildDevlogComicsHtml(lg); // v525: 텍스트 일지 대신 만화 뷰어(이미지) 렌더링
+    const prevInp = document.getElementById("comicCommentInput");
+    const prevVal = prevInp ? String(prevInp.value || "") : "";
+    if (list) list.innerHTML = buildDevlogComicsHtml(lg); // v525: 텍스트 일지 대신 만화 뷰어(이미지) 렌더링 · v526: 하단 좋아요·댓글 카드 포함
+    if (prevVal) { const inp = document.getElementById("comicCommentInput"); if (inp) inp.value = prevVal; }
+    bindDevlogComicEvents();
     _devlogSetTxt("devlogTitle", T("📓 제작일지 만화", "📓 Devlog Comic"));
     _devlogSetTxt("devlogSub", T("만화로 보는 개발 이야기", "Game dev story in comics"));
     const btn = document.getElementById("openDevlogBtn");
     if (btn && btn.setAttribute) btn.setAttribute("aria-label", T("제작일지 만화 열기", "Open devlog comic"));
   }
   function openDevlog() {
+    const epId = devlogEpisodeId();
+    ensureComicStateForEpisode(epId);
     renderDevlog();
     const scr = document.getElementById("devlogScreen");
     if (scr && scr.classList) scr.classList.add("open");
+    try { loadComicActivity(epId); } catch (e) {}
   }
   function closeDevlog() {
     const scr = document.getElementById("devlogScreen");
@@ -1816,6 +2130,15 @@
   window.__ws388 = {
     DEVLOG_ENTRIES, DEVLOG_COMICS, DEVLOG_COMIC_EPISODE, DEVLOG_DOW_KO, DEVLOG_DOW_EN, DEVLOG_ACCENTS,
     devlogDow, devlogHeader, buildDevlogHtml, buildDevlogComicsHtml, renderDevlog, openDevlog, closeDevlog, applyDevlogLang,
+  };
+  window.__ws526 = {
+    FB_COMIC_BASE, COMIC_MAX_LEN, COMIC_COOLDOWN_MS, COMIC_COMMENT_SHOW_MAX, COMIC_LIKED_KEY_PREFIX, COMIC_LAST_TS_KEY_PREFIX,
+    devlogEpisodeId, ensureComicStateForEpisode, comicLikesUrl, comicCommentsUrl, comicCommentLen, clampComicComment,
+    isComicGuestNick, comicNick, isComicLiked, markComicLiked, getComicLastPostAt, setComicLastPostAt, validateComicComment,
+    fmtComicTime, buildComicCommentRowHtml, buildComicCommentListHtml, buildComicLikeBtnStyle, buildDevlogComicSocialHtml,
+    updateComicCommentCount, renderComicLikeButton, renderComicCommentList, bindDevlogComicEvents,
+    bumpComicLikeCount, sendComicLike, submitComicComment, loadComicActivity,
+    buildDevlogComicsHtml, renderDevlog, openDevlog, applyDevlogLang,
   };
   /* v388-devlog:end */
   /* v391-prerun:start */
@@ -2124,7 +2447,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=525",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=526",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
