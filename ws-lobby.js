@@ -1319,7 +1319,7 @@
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
   const turnTierSpdBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
-  const turnChance = () => Math.min(1.0, 0.30 + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100 + blessJLv() * 0.01);
+  const turnChance = () => Math.min(1.0, 0.30 + ((!isKidsModeActive() && isPaladinChar()) ? 0.10 : 0) + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100 + blessJLv() * 0.01); // v519: 꿀밍 기본 명중률 +10% (30% → 40%) · 그 외 캐릭·집사 모드 100% 그대로
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => {
     const base = Math.min(0.60, tLv("evade") * 0.01 + bootEvade() + pmLv("sv_evade") * 0.02 + eqVal("gaiters") / 100 + blessILv() * 0.01);
@@ -1450,7 +1450,7 @@
     syncSpeedBtn();
     updateRunModeBadge();
     window._rankBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : isHardModeActive() ? "hard" : "normal");
-    const _activeBoard = window._rankBoard;
+    const _activeBoard = rankDisplayBoard(window._rankBoard); // v519: 일반 8-14(hard) → 일반 통합 랭킹 탭
     window._lastRanks = (window._weeklyRanks && window._weeklyRanks[_activeBoard] && window._weeklyRanks[_activeBoard].length) ? window._weeklyRanks[_activeBoard] : loadRanks(_activeBoard);
     syncGlobalRanks(["rankList", "resRankList"], _activeBoard);
     // v510: 🎯 캐릭터 픽률 집계 — 실제 판 시작 시 1회 (관리자·요로시쿠 제외 · non-blocking · silent fail)
@@ -3355,7 +3355,7 @@
     if (!bar || !btn) return;
     const s = loadResumeRun();
     if (!s) { bar.style.display = "none"; return; }
-    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : s.runMode === "kids" ? "[집사] " : s.runMode === "hard" ? "[하드] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}${s.runMode === "kids" ? "마리" : "킬"})`;
+    btn.textContent = `🔄 이어하기 ${s.runMode === "ranked" ? "[랭크] " : s.runMode === "kids" ? "[집사] " : s.runMode === "hard" ? "[일반 8-14] " : ""}(${fmtTime(s.elapsed)} · LV.${s.lv || 1} · ${s.kills || 0}${s.runMode === "kids" ? "마리" : "킬"})`;
     bar.style.display = "flex";
   }
   function applyResumeRun() {
@@ -3373,7 +3373,8 @@
     syncSpeedBtn();
     updateRunModeBadge();
     window._rankBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : isHardModeActive() ? "hard" : "normal");
-    window._lastRanks = (window._weeklyRanks && window._weeklyRanks[window._rankBoard] && window._weeklyRanks[window._rankBoard].length) ? window._weeklyRanks[window._rankBoard] : loadRanks(window._rankBoard);
+    const _resumeDisp = rankDisplayBoard(window._rankBoard);
+    window._lastRanks = (window._weeklyRanks && window._weeklyRanks[_resumeDisp] && window._weeklyRanks[_resumeDisp].length) ? window._weeklyRanks[_resumeDisp] : loadRanks(_resumeDisp);
     resetGame();
     if (s.runWeather && WEATHERS[s.runWeather]) setRunWeather(s.runWeather); // v340: restore saved weather; else keep the freshly rolled one
     elapsed = Number(s.elapsed) || 0;
@@ -3606,11 +3607,11 @@
     if (e && e.stopPropagation) e.stopPropagation();
     // v488: 🔧 하드(불지옥) 점검 중 — 전원(관리자 포함) 입장 차단 + 토스트만
     if (HARD_MODE_MAINTENANCE) {
-      showToast(T("🔧 하드(불지옥) 모드는 잠시 점검 중입니다.", "🔧 Hard (Hell) mode is temporarily under maintenance."));
+      showToast(T("🔧 일반 8-14 모드는 잠시 점검 중입니다.", "🔧 Normal 8-14 mode is temporarily under maintenance."));
       return;
     }
     if (!isHardModeAllowed()) {
-      showToast(isHardModeSoonLock() ? T("출시 예정인 모드예요!", "This mode is coming soon!") : T("일반 모드 1회 클리어 후 해금됩니다!", "Clear Normal mode once to unlock!"));
+      showToast(isHardModeSoonLock() ? T("출시 예정인 모드예요!", "This mode is coming soon!") : T("일반 1-7 모드 1회 클리어 후 해금됩니다!", "Clear Normal 1-7 once to unlock!"));
       return;
     }
     runMode = "hard";

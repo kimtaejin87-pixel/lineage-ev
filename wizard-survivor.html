@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=518" />
+<link rel="stylesheet" href="./ws-style.css?v=519" />
 </head>
 <body>
 <div class="app" id="app">
@@ -298,7 +298,6 @@
             <button type="button" data-rb="normal">일반</button>
             <button type="button" data-rb="ranked">랭크</button>
             <button type="button" data-rb="kids" style="display:none;">집사</button>
-            <button type="button" data-rb="hard">하드</button>
           </div>
           <!-- v427: 미니게임 서브탭 — 종합의 일반·랭크·자녀와 같은 .rank-subbar 자리/스타일 -->
           <div class="rank-mini-tabs" data-mini-rank-tabs="1" style="display:none;">
@@ -375,11 +374,11 @@
       <div class="mode-select-divider"></div>
       <div id="modeGroupMain" class="mode-group-label">메인 게임</div>
       <div id="modeRow">
-        <button class="mode-jewel-btn" id="startBtn" type="button">일반</button>
+        <button class="mode-jewel-btn" id="startBtn" type="button">일반 1-7</button>
+        <!-- v519: 🔥 일반 8-14 버튼을 2번째로 이동 — 순서: 일반 1-7 · 일반 8-14 · 랭크 · 집사 -->
+        <button class="mode-jewel-btn hard-jewel-btn" id="hardStartBtn" type="button" aria-label="일반 8-14"><span id="hardStartBtnTxt" class="mode-btn-main">일반 8-14</span><span id="hardStartBtnBadge" class="mode-btn-badge" style="display:none;"></span></button>
         <button class="mode-jewel-btn" id="rankedStartBtn" type="button">랭크</button>
         <button class="mode-jewel-btn" id="kidsStartBtn" type="button" style="display:none;">집사</button>
-        <!-- v474: 🔥 하드 버튼을 맨 우측(마지막)으로 이동 — 순서: 일반 · 랭크 · 집사 · 하드 -->
-        <button class="mode-jewel-btn hard-jewel-btn" id="hardStartBtn" type="button" aria-label="하드"><span id="hardStartBtnTxt" class="mode-btn-main">하드</span><span id="hardStartBtnBadge" class="mode-btn-badge" style="display:none;"></span></button>
       </div>
       <div class="mode-select-divider"></div>
       <div id="modeGroupMini" class="mode-group-label">미니게임</div>
@@ -653,7 +652,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=518" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=519" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1054,7 +1053,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=518" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=519" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1245,7 +1244,6 @@
           <button type="button" data-rb="normal" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid #38bdf8;background:linear-gradient(180deg,#0369a1,#0c4a6e);color:#fff;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ 일반 랭킹</button>
           <button type="button" data-rb="ranked" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🏆 랭크 랭킹</button>
           <button type="button" data-rb="kids" style="display:none;flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🐾 집사 모드</button>
-          <button type="button" data-rb="hard" style="flex:1;font:inherit;padding:4px 0;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:#172033;color:#cbd5e1;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;">🔥 하드 랭킹</button>
         </div>
         <div data-weekly-reward-banner="1" style="display:block;margin:0 0 6px;padding:4px 6px;border-radius:7px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(180deg,rgba(120,53,15,0.55),rgba(30,20,10,0.65));color:#fde68a;font-size:9.5px;font-weight:900;text-align:center;line-height:1.3;letter-spacing:-0.01em;">🏆 주간 보상: 1위 5주사위 3개 · 2위 2개 · 3위 1개 · 4~10위 4주사위 1개 · 11~30위 3주사위 1개</div>
         <div id="resRankList"></div>
@@ -1257,10 +1255,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=518"></script>
-<script src="./ws-lobby.js?v=518"></script>
-<script src="./ws-game.js?v=518"></script>
-<script src="./ws-social.js?v=518"></script>
-<script src="./ws-pvp.js?v=518"></script>
+<script src="./ws-core.js?v=519"></script>
+<script src="./ws-lobby.js?v=519"></script>
+<script src="./ws-game.js?v=519"></script>
+<script src="./ws-social.js?v=519"></script>
+<script src="./ws-pvp.js?v=519"></script>
 </body>
 </html>

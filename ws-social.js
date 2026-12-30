@@ -126,7 +126,7 @@
     const url = "https://kimtaejin87-pixel.github.io/lineage-ev/wizard-survivor.html";
     const _shKids = (typeof isKidsModeActive === "function") && isKidsModeActive(); // v405: 자녀 모드 공유 문구 "마리"
     const _shHard = (typeof isHardModeActive === "function") && isHardModeActive(); // v472: 🔥 하드 모드 공유 문구 [하드] / [H]
-    const _shHardTag = _shHard ? T("[하드] ", "[H] ") : "";
+    const _shHardTag = _shHard ? T("[일반 8-14] ", "[Normal 8-14] ") : "";
     const _shKuKo = _shKids ? "마리" : "킬";
     const _shKuEn = _shKids ? " fed" : " kills";
     const headline = isClr
@@ -165,7 +165,7 @@
   });
 
   function selectRankBoard(board, refetch = true) {
-    let b = normRankBoard(board);
+    let b = rankDisplayBoard(board); // v519: 하드 전용 탭 제거 — "hard" 로 들어오면 일반 통합 랭킹으로
     if (b === "kids" && !isKidsModeButtonVisible()) b = "normal"; // v402: 관리자 전용 베타 — 권한 없으면 자녀 모드 랭킹 접근 차단
     window._rankBoard = b;
     const cached = (window._weeklyRanks && window._weeklyRanks[b] && window._weeklyRanks[b].length) ? window._weeklyRanks[b] : loadRanks(b);
@@ -1971,10 +1971,10 @@
       };
     }
     if (mode === "hard") {
-      // v472: 🔥 하드(불지옥) — 보상은 일반과 동일, 스펙 보너스는 일반과 동일 적용
+      // v519: 🔥 일반 8-14 — 스테이지 8~14 · 장비·스킬트리·가호·컬렉션 적용 · 골드 획득 2배
       return {
-        title: T("🔥 하드 (불지옥) 시작 전 스펙", "🔥 Hard Mode · Pre-Run Stats"),
-        sub: T("빨간 불지옥 7단계 · 현재 장비·스킬트리·가호·컬렉션 적용 · 보상은 일반과 동일", "Red Hell 7 stages · Gear, skill tree, blessings and collections apply · Same rewards as Normal"),
+        title: T("🔥 일반 8-14 시작 전 스펙", "🔥 Normal 8-14 · Pre-Run Stats"),
+        sub: T("스테이지 8~14 · 현재 장비·스킬트리·가호·컬렉션 적용 · 골드 획득 2배", "Stages 8–14 · Gear, skill tree, blessings and collections apply · 2× gold"),
         body: buildPreRunSpecHtml(preRunSpecModel()),
       };
     }
@@ -2006,7 +2006,7 @@
   function openPreRunSpec(mode) {
     // v488: 🔧 하드(불지옥) 점검 중 — 스펙 모달 진입 자체를 차단하고 토스트만
     if (mode === "hard" && HARD_MODE_MAINTENANCE) {
-      showToast(T("🔧 하드(불지옥) 모드는 잠시 점검 중입니다.", "🔧 Hard (Hell) mode is temporarily under maintenance."));
+      showToast(T("🔧 일반 8-14 모드는 잠시 점검 중입니다.", "🔧 Normal 8-14 mode is temporarily under maintenance."));
       return;
     }
     preRunSpecMode = (mode === "ranked" || mode === "kids" || mode === "hard") ? mode : "normal"; // v429: 인자 없으면 기존처럼 일반 · v472: hard 추가
@@ -2050,7 +2050,7 @@
         rankedRulesActive = false;
         selectedChuru = null;
         selectedBoot = null;
-        showToast(T("🔧 하드(불지옥) 모드는 잠시 점검 중입니다.", "🔧 Hard (Hell) mode is temporarily under maintenance."));
+        showToast(T("🔧 일반 8-14 모드는 잠시 점검 중입니다.", "🔧 Normal 8-14 mode is temporarily under maintenance."));
         return;
       }
       // v472: 🔥 하드(불지옥) — 일반과 같은 시작 흐름(신발 선택 → 시작 스킬 → 플레이), 랭킹보드만 hard
@@ -2084,7 +2084,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=518",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=519",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -5204,6 +5204,17 @@
       myTier: (typeof getMyRpTier === "function") ? getMyRpTier().name : "",
       weeklyHardLen: ((window._weeklyRanks && window._weeklyRanks.hard) || []).length,
       hardButtonBadge: (document.getElementById("hardStartBtnBadge") || {}).textContent || "",
+    }),
+  };
+  // v519: 🔥 일반 1-7 · 일반 8-14 개편 + 일반 통합 랭킹 + 전 모드 스테이지 배지(S1~S14 · ★ S7 · 👑 S14) 검증 훅 (게임플레이 영향 없음)
+  window.__ws519 = {
+    rankDisplayBoard, rankIsHardEntry, rankStageNum, normalizeRankEntry, mergeNormalRanks, stageBadgeInfo, stageBadgeHtml, comparePlayRanks, sortTop5,
+    STAGE_BADGE_STYLES, HARD_STAGE_BADGE_STYLES, HARD_MODE_MAINTENANCE, HARD_STAGES, HARD_BOSS_SCHEDULE, goldMul, saveRank, loadRanks,
+    getState: () => ({
+      rankBoard: window._rankBoard, runMode, goldMul: goldMul(),
+      weeklyNormalLen: ((window._weeklyRanks && window._weeklyRanks.normal) || []).length,
+      weeklyHardLen: ((window._weeklyRanks && window._weeklyRanks.hard) || []).length,
+      lastRanks: (window._lastRanks || []).map(r => ({ nick: r.playerName, stageNum: rankStageNum(r), isHard: rankIsHardEntry(r), badge: stageBadgeInfo(r).text })),
     }),
   };
   // v473: 🛡️ 꿀밍 스킨·엽서(직소 26단계)·황금의 가호·신성한 결계 상향·홀리 스피어 이펙트 검증 훅 (게임플레이 영향 없음)

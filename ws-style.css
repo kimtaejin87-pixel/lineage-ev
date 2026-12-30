@@ -3008,6 +3008,9 @@
   #modeSelectModal #modeRow .mode-jewel-btn { font-size: 14px; letter-spacing: -0.04em; }
   #modeSelectModal .hard-jewel-btn { flex-direction: column; gap: 1px; line-height: 1.05; }
   #modeSelectModal .hard-jewel-btn .mode-btn-main { font-size: 14px; font-weight: 900; }
+  /* v519: 일반 1-7 · 일반 8-14 라벨이 4열 버튼 폭에 들어가도록 살짝 조정 */
+  #modeSelectModal #modeRow #startBtn { font-size: 12.5px; letter-spacing: -0.05em; }
+  #modeSelectModal .hard-jewel-btn .mode-btn-main { font-size: 12.5px; letter-spacing: -0.05em; white-space: nowrap; }
   #modeSelectModal .hard-jewel-btn .mode-btn-badge { display: inline-block; font-size: 7.5px; font-weight: 900; line-height: 1.25; white-space: nowrap; padding: 0 3px; border-radius: 999px; letter-spacing: -0.02em; }
   #modeSelectModal #hardStartBtn { border: 2px solid #fca5a5; background: linear-gradient(180deg, #f05252 0%, #b91c1c 52%, #7f1d1d 100%); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,0.45); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -3px 0 rgba(60,10,10,0.5), 0 3px 0 #5b0f0f, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(252,165,165,0.5); }
   #modeSelectModal #hardStartBtn.soon-lock, #modeSelectModal #hardStartBtn.clear-lock, #modeSelectModal #hardStartBtn.maint-lock { border-color: #7f1d1d; background: linear-gradient(180deg,#5b1717 0%,#3b0d0d 52%,#220708 100%); color: #d8a0a0; text-shadow: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 3px 0 #1a0505, 0 4px 8px rgba(0,0,0,0.4); }
