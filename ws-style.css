@@ -3013,10 +3013,18 @@
   /* === v513: 🛒 쿠팡 파트너스 대가성 문구 — 접속 첫 화면(#loginGateScreen) · 메인 로비(#titleScreen) 최상단 상시 노출 === */
   .coupang-top-banner {
     width: 100%; box-sizing: border-box; padding: 3px 8px; text-align: center;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
     font-size: 9.5px; font-weight: 800; line-height: 1.3; color: #fde047;
     background: rgba(5, 9, 20, 0.88); border-bottom: 1px solid rgba(253, 224, 71, 0.35);
     word-break: keep-all; position: relative; z-index: 5;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  }
+  /* v514: 🛒 상단 배너 문구 + 우측 🛒 쿠팡 pill 버튼 */
+  .coupang-top-banner .cp-top-txt { flex: 1 1 auto; min-width: 0; }
+  .coupang-top-banner .cp-top-btn {
+    flex: 0 0 auto; white-space: nowrap; font-size: 9px; font-weight: 900;
+    padding: 2px 7px; border-radius: 999px; background: #f97316; color: #fff;
+    text-decoration: none; line-height: 1.25; text-shadow: none;
   }
   #loginGateScreen .gate-wrap > .coupang-top-banner {
     flex-shrink: 0; width: calc(100% + 40px);
