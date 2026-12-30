@@ -1715,12 +1715,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=528", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=528", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=528", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=528", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=528", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=528", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=529", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2447,7 +2447,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=528",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=529",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3082,6 +3082,67 @@
     _catRoomOpen = false;
     _shelterVisit = null;
     if (_catRoomRaf) { cancelAnimationFrame(_catRoomRaf); _catRoomRaf = 0; }
+  }
+
+  // --- v529: 🏠 우리집 (4방 허브) 모달 — 내방 · 고양이방 · 수족관 · 서재 ---
+  let _myHomeVisitNick = null; // null = 내 집, 문자열 = 다른 집사 집 방문
+  function myHomeVisitNick() { return _myHomeVisitNick; }
+  function isMyHomeOpen() { return !!document.getElementById("myHomeModal")?.classList.contains("open"); }
+  function _setMyHomeTxt(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+  function _setMyHomeAria(id, txt) { const el = document.getElementById(id); if (el && el.setAttribute) el.setAttribute("aria-label", txt); }
+  function updateMyHomeLang() {
+    const en = (typeof LANG !== "undefined" && LANG === "en");
+    const tn = _myHomeVisitNick;
+    const titleEl = document.getElementById("myHomeTitle");
+    // 방문 대상 닉네임은 textContent 로만 넣는다 (XSS 방지 — innerHTML 미사용)
+    if (titleEl) titleEl.textContent = tn
+      ? (en ? `🏠 ${tn}'s Home` : `🏠 ${tn}님의 우리집`)
+      : (en ? "🏠 My Home" : "🏠 우리집");
+    _setMyHomeTxt("myHomeSubtitle", en ? "Choose a room to visit" : "들어가 볼 방을 선택하세요");
+    _setMyHomeTxt("myHomeMyRoomName", en ? "My Room" : "내방");
+    _setMyHomeTxt("myHomeCatRoomName", en ? "Cat Room" : "고양이방");
+    _setMyHomeTxt("myHomeAquariumName", en ? "Aquarium" : "수족관");
+    _setMyHomeTxt("myHomeStudyName", en ? "Study" : "서재");
+    _setMyHomeTxt("myHomeMyRoomBadge", en ? "Soon" : "출시예정");
+    _setMyHomeTxt("myHomeAquariumBadge", en ? "Soon" : "출시예정");
+    _setMyHomeTxt("myHomeStudyBadge", en ? "Soon" : "출시예정");
+    _setMyHomeTxt("myHomeCatRoomLive", "LIVE");
+    _setMyHomeTxt("myHomeCloseTxt", en ? "Close" : "닫기");
+    _setMyHomeAria("myHomeCloseXBtn", en ? "Close" : "닫기");
+    _setMyHomeAria("myHomeMyRoomBtn", en ? "My Room · Soon" : "내방 · 출시예정");
+    _setMyHomeAria("myHomeCatRoomBtn", en ? "Cat Room" : "고양이방");
+    _setMyHomeAria("myHomeAquariumBtn", en ? "Aquarium · Soon" : "수족관 · 출시예정");
+    _setMyHomeAria("myHomeStudyBtn", en ? "Study · Soon" : "서재 · 출시예정");
+  }
+  function openMyHome(targetNick) {
+    const tn = String(targetNick == null ? "" : targetNick).trim();
+    const me = marketNick();
+    // 대상 없음 · 익명/게스트 · 내 닉네임(대소문자 무시)이면 내 집
+    _myHomeVisitNick = (tn && tn !== "익명" && tn.toLowerCase() !== "guest" && !(me && me.toLowerCase() === tn.toLowerCase())) ? tn : null;
+    updateMyHomeLang();
+    document.getElementById("myHomeModal")?.classList.add("open");
+    return true;
+  }
+  function openMyHomeVisit(targetNick) {
+    const tn = String(targetNick == null ? "" : targetNick).trim();
+    if (!tn || tn === "익명" || tn.toLowerCase() === "guest") {
+      showToast((typeof LANG !== "undefined" && LANG === "en") ? "This keeper's home can't be visited!" : "구경할 수 없는 집사예요!");
+      return false;
+    }
+    return openMyHome(tn);
+  }
+  function closeMyHome() {
+    document.getElementById("myHomeModal")?.classList.remove("open");
+  }
+  function myHomeToastSoon(roomKo, roomEn) {
+    const en = (typeof LANG !== "undefined" && LANG === "en");
+    showToast(en ? `🚧 [${roomEn}] coming soon!` : `🚧 [${roomKo}] 출시예정이에요!`);
+  }
+  function enterMyHomeCatRoom() {
+    const tn = _myHomeVisitNick;
+    closeMyHome();
+    if (tn) { try { openCatShelterVisit(tn); } catch (e) {} }
+    else openCatShelter();
   }
 
   // --- v462: 🏠 고양이집 변경 (구매한 Lv.1~10 집을 자유롭게 골라 적용 · 외형 전용) ---
@@ -4219,7 +4280,15 @@
   }
 
   // --- v343 UI wiring ---
-  document.getElementById("openCatRoomBtn")?.addEventListener("click", () => openCatShelter());
+  // v529: 🏠 로비 '우리집' 버튼 → 4방 허브 모달 (내 집) · 모달 내 버튼/닫기 배선
+  document.getElementById("openCatRoomBtn")?.addEventListener("click", () => openMyHome());
+  document.getElementById("myHomeCloseBtn")?.addEventListener("click", closeMyHome);
+  document.getElementById("myHomeCloseXBtn")?.addEventListener("click", closeMyHome);
+  document.getElementById("myHomeModal")?.addEventListener("click", (e) => { if (e.target === document.getElementById("myHomeModal")) closeMyHome(); });
+  document.getElementById("myHomeCatRoomBtn")?.addEventListener("click", () => { enterMyHomeCatRoom(); });
+  [["myHomeMyRoomBtn", "내방", "My Room"], ["myHomeAquariumBtn", "수족관", "Aquarium"], ["myHomeStudyBtn", "서재", "Study"]].forEach(([id, ko, en]) => {
+    document.getElementById(id)?.addEventListener("click", () => myHomeToastSoon(ko, en));
+  });
   document.getElementById("openMarketBtn")?.addEventListener("click", () => openMarket());
   document.getElementById("shelterMarketBtn")?.addEventListener("click", () => openMarket());
   document.getElementById("closeCatShelterBtn")?.addEventListener("click", closeCatShelter);
@@ -4240,7 +4309,7 @@
       const t = (e.target instanceof Element) ? e.target.closest("[data-visit-nick]") : null;
       if (!t) return;
       const vnick = t.getAttribute("data-visit-nick") || "";
-      if (vnick) openCatShelterVisit(vnick);
+      if (vnick) openMyHomeVisit(vnick); // v529: 구경 → ○○님의 우리집 허브(고양이방은 모달에서 선택)
     });
   });
   document.getElementById("closeCatDexBtn")?.addEventListener("click", () => document.getElementById("catDexScreen")?.classList.remove("open"));
@@ -5512,6 +5581,7 @@
     SHELTER_ROOMS, SHELTER_ROOM_MAX_LV, normShelterLv, normShelterRoomView, getShelterLv, getShelterRoomView, shelterRoomUrl, shelterRoomName, shelterRoomDispName, shelterUpgradeInfo, shelterUpgrade, shelterEquipRoom, renderCatRoomPicker, openCatRoomPicker, closeCatRoomPicker, openCatShelterVisit, shelterSendLike, bumpShelterLikeCount, fetchShelterLikes, syncShelterSnapshot, buildShelterShareCaption, buildShelterSnapshotPlan, shareMyShelterRoom,
     get isVisiting() { return !!_shelterVisit; },
     openCatShelter, closeCatShelter, renderCatShelter, renderCatDex, renderCatItemDex, openCatPostcard,
+    openMyHome, openMyHomeVisit, closeMyHome, enterMyHomeCatRoom, updateMyHomeLang, myHomeVisitNick, isMyHomeOpen, myHomeToastSoon,
     openMarket, closeMarket, renderMarket, refreshMarketListings, refreshMarketPayouts, marketCreateListing, marketBuyListing, marketCancelListing, claimAllMarketPayouts, updateMarketBadges,
     verifyNickOwnership, showNickOwnerNotice, hideNickOwnerNotice,
     marketSkinFromKey, marketSkinOwned, renderMarketSellPanel, marketKindTagHtml, MARKET_TICKET_BUNDLES,
@@ -5733,4 +5803,20 @@
       hardAllowed: isHardModeAllowed(),
       beggarSkin: (SKINS.paladin || []).find(s => s.id === "beggar") || null,
     }),
+  };
+  // v529: 🏠 우리집 4방 허브 모달 검증 훅 (게임플레이 영향 없음)
+  window.__ws529 = {
+    openMyHome, openMyHomeVisit, closeMyHome, enterMyHomeCatRoom, updateMyHomeLang, myHomeVisitNick, isMyHomeOpen,
+    getState: () => {
+      const modal = document.getElementById("myHomeModal");
+      const btn = document.getElementById("openCatRoomBtn");
+      const title = document.getElementById("myHomeTitle");
+      return {
+        appVer: APP_VER,
+        visitNick: _myHomeVisitNick,
+        open: !!(modal && modal.classList && modal.classList.contains("open")),
+        title: title ? (title.textContent || "") : "",
+        homeBtnLabel: btn ? ((btn.textContent || "").replace(/\s+/g, " ").trim()) : "",
+      };
+    },
   };

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=528" />
+<link rel="stylesheet" href="./ws-style.css?v=529" />
 </head>
 <body>
 <div class="app" id="app">
@@ -280,7 +280,7 @@
         <button class="menu-btn" id="openEquipBtn" type="button"><span class="g-ico">🎒</span><span class="g-lbl">장비</span></button>
         <button class="menu-btn" id="openTreeBtn" type="button"><span class="g-ico">🌳</span><span class="g-lbl">스킬트리</span></button>
         <button class="menu-btn" id="openBlessBtn" type="button"><span class="g-ico">🔮</span><span class="g-lbl">가호</span></button>
-        <button class="menu-btn" id="openCatRoomBtn" type="button"><span class="g-ico">🐱</span><span class="g-lbl">고양이방</span></button>
+        <button class="menu-btn" id="openCatRoomBtn" type="button"><span class="g-ico">🏠</span><span class="g-lbl">우리집</span></button>
         <button class="menu-btn" id="openMarketBtn" type="button"><span id="openMarketTxt"><span class="g-ico">🏷️</span><span class="g-lbl">거래소</span></span><span id="titleMarketBadge" class="m-badge"></span></button>
       </div>
 
@@ -406,6 +406,39 @@
         <button class="mode-jewel-btn pvp-soon-btn pvp-live-btn" id="pvpFiveDiceBtn" type="button" aria-label="파이브 다이스"><span class="pvp-soon-name" id="pvpFiveDiceName">파이브 다이스</span><span class="pvp-wait-badge" id="pvpFiveDiceWaitBadge" hidden></span></button>
         <button class="mode-jewel-btn pvp-soon-btn" id="pvpCard15Btn" type="button" aria-label="1~5 카드 · 출시예정"><span class="pvp-soon-name" id="pvpCard15Name">1~5 카드</span><span class="pvp-soon-badge" id="pvpCard15Badge">출시예정</span><span class="pvp-wait-badge" id="pvpCard15WaitBadge" hidden></span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- v529: 🏠 우리집 (4방 허브) — 내방 · 고양이방 · 수족관 · 서재 (내 집 / 다른 집사 집 방문 공용) -->
+  <div class="overlay" id="myHomeModal" style="z-index:96;background:rgba(4,8,18,0.8);">
+    <div class="myhome-card" role="dialog" aria-modal="true" aria-labelledby="myHomeTitle">
+      <button id="myHomeCloseXBtn" type="button" aria-label="닫기" class="myhome-x">✕</button>
+      <div id="myHomeTitle" class="myhome-title">🏠 우리집</div>
+      <div id="myHomeSubtitle" class="myhome-subtitle">들어가 볼 방을 선택하세요</div>
+      <div class="myhome-divider"></div>
+      <div id="myHomeGrid" class="myhome-grid">
+        <button type="button" class="myhome-room-btn myhome-room-mine" id="myHomeMyRoomBtn" data-myhome-room="myroom" aria-label="내방 · 출시예정">
+          <span class="myhome-room-ico" aria-hidden="true">🛏️</span>
+          <span class="myhome-room-name" id="myHomeMyRoomName">내방</span>
+          <span class="myhome-room-badge" id="myHomeMyRoomBadge">출시예정</span>
+        </button>
+        <button type="button" class="myhome-room-btn myhome-room-cat myhome-live" id="myHomeCatRoomBtn" data-myhome-room="catroom" aria-label="고양이방">
+          <span class="myhome-room-ico" aria-hidden="true">🐱</span>
+          <span class="myhome-room-name" id="myHomeCatRoomName">고양이방</span>
+          <span class="myhome-room-live" id="myHomeCatRoomLive">LIVE</span>
+        </button>
+        <button type="button" class="myhome-room-btn myhome-room-aqua" id="myHomeAquariumBtn" data-myhome-room="aquarium" aria-label="수족관 · 출시예정">
+          <span class="myhome-room-ico" aria-hidden="true">🐠</span>
+          <span class="myhome-room-name" id="myHomeAquariumName">수족관</span>
+          <span class="myhome-room-badge" id="myHomeAquariumBadge">출시예정</span>
+        </button>
+        <button type="button" class="myhome-room-btn myhome-room-study" id="myHomeStudyBtn" data-myhome-room="study" aria-label="서재 · 출시예정">
+          <span class="myhome-room-ico" aria-hidden="true">📚</span>
+          <span class="myhome-room-name" id="myHomeStudyName">서재</span>
+          <span class="myhome-room-badge" id="myHomeStudyBadge">출시예정</span>
+        </button>
+      </div>
+      <button id="myHomeCloseBtn" type="button" class="myhome-close-btn">🚪 <span id="myHomeCloseTxt">닫기</span></button>
     </div>
   </div>
 
@@ -663,7 +696,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=528" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=529" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1064,7 +1097,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=528" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=529" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1270,10 +1303,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=528"></script>
-<script src="./ws-lobby.js?v=528"></script>
-<script src="./ws-game.js?v=528"></script>
-<script src="./ws-social.js?v=528"></script>
-<script src="./ws-pvp.js?v=528"></script>
+<script src="./ws-core.js?v=529"></script>
+<script src="./ws-lobby.js?v=529"></script>
+<script src="./ws-game.js?v=529"></script>
+<script src="./ws-social.js?v=529"></script>
+<script src="./ws-pvp.js?v=529"></script>
 </body>
 </html>
