@@ -660,7 +660,7 @@
           const localCl = (meta && meta.claimedWeeklyRewards && typeof meta.claimedWeeklyRewards === "object") ? meta.claimedWeeklyRewards : {};
           return Object.assign({}, cloudCl, localCl);
         })(),
-        jigsawOrder: Array.isArray(data.jigsawOrder) && data.jigsawOrder.length === JIGSAW_TOTAL_STAGES ? data.jigsawOrder : undefined,
+        jigsawOrder: (typeof normalizeJigsawOrder === "function" ? normalizeJigsawOrder(data.jigsawOrder) : null) || undefined, // v520: 구버전(26장) 순서 유지 + 새 엽서만 뒤에 append
         jigsawCleared: (() => {
           const cloudClr = Array.isArray(data.jigsawCleared) ? data.jigsawCleared : [];
           if (prevOwner === nick && Array.isArray(meta.jigsawCleared)) {
