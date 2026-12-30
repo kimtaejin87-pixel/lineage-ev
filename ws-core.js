@@ -167,11 +167,11 @@
   const BOOT_EN = {
     tank:    { name: "Plated Greaves",      tag: "HP",     desc: "Max HP +3" },
     cdr:     { name: "Ionian Boots",        tag: "CDR",    desc: "Special Spell · King Turn cooldown -35%" },
-    acc:     { name: "Wizard's Shoes",      tag: "ACC",    desc: "Start with Enchant Accuracy Lv.10" },
-    spd:     { name: "Berserker's Greaves", tag: "SPD",    desc: "Start with Advance Spirit Lv.10" },
-    move:    { name: "Boots of Swiftness",  tag: "MOVE",   desc: "Start with Holy Walk Lv.10" },
-    evade:   { name: "Hermes' Step",        tag: "DR",     desc: "Start with Immune to Harm Lv.10" },
-    magnet:  { name: "Magnetic Boots",      tag: "PICKUP", desc: "Start with Telekinesis Lv.10" },
+    acc:     { name: "Wizard's Shoes",      tag: "ACC",    desc: "Insta-Kill +30% (starts at Lv.10)" },
+    spd:     { name: "Berserker's Greaves", tag: "SPD",    desc: "Cast speed +100% (starts at Lv.10)" },
+    move:    { name: "Boots of Swiftness",  tag: "MOVE",   desc: "Move speed +100% (starts at Lv.10)" },
+    evade:   { name: "Hermes' Step",        tag: "DR",     desc: "Damage taken -20% (starts at Lv.10)" },
+    magnet:  { name: "Magnetic Boots",      tag: "PICKUP", desc: "Pickup radius +420px (starts at Lv.10)" },
     coupang: { name: "Coupang Boots",       tag: "IRL",    desc: "Stop grinding and go buy real shoes" },
   };
   const UPG_EN = {
@@ -490,7 +490,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=489" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=490" },
   ];
   const SKINS = {
     lib: [
@@ -516,9 +516,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=489" },
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=489" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=489" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=490" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=490" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=490" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -929,7 +929,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=489";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=490";
     if (eff) eff.textContent = "✨ " + paladinBaseEffectDisp();
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1071,21 +1071,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=489",
-    paladinCast: "./assets/ws/paladin_cast.png?v=489",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=490",
+    paladinCast: "./assets/ws/paladin_cast.png?v=490",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=489",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=489",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=489",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=489",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=489",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=489",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=489",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=489",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=489",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=489",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=489",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=489",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=490",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=490",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=490",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=490",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=490",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=490",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=490",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=490",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=490",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=490",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=490",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=490",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1100,7 +1100,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 489; // v489: 💬 로비 플로팅 채팅창 위치 살짝 상향 (top 193 → 175px)
+  const APP_VER = 490; // v490: 👟 신발 선택 설명 쉽게 변경 + 쿠팡 신발 포함 8종 랜덤 셔플
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -2314,23 +2314,29 @@
       img: "./assets/ws/boots/tank.jpg?v=325" },
     { id: "cdr",   name: "아이오니아 장화", tag: "쿨감", desc: "특수 스펠 · 광역기 쿨타임 -35%", col: "#38bdf8",
       img: "./assets/ws/boots/cdr.jpg?v=325" },
-    { id: "acc",   name: "마법사의 신발",   tag: "명중", desc: "인챈트 어큐러시 마스터(Lv.10)로 시작", col: "#818cf8",
+    { id: "acc",   name: "마법사의 신발",   tag: "명중", desc: "즉사 성공률 +30% (Lv.10으로 시작)", col: "#818cf8",
       img: "./assets/ws/boots/acc.jpg?v=325" },
-    { id: "spd",   name: "광전사의 군화",   tag: "시속", desc: "어드밴스 스피릿 마스터(Lv.10)로 시작", col: "#f87171",
+    { id: "spd",   name: "광전사의 군화",   tag: "시속", desc: "시전 속도 +100% (Lv.10으로 시작)", col: "#f87171",
       img: "./assets/ws/boots/spd.jpg?v=325" },
-    { id: "move",  name: "신속의 장화",     tag: "이속", desc: "홀리 워크 마스터(Lv.10)로 시작", col: "#2dd4bf",
+    { id: "move",  name: "신속의 장화",     tag: "이속", desc: "이동 속도 +100% (Lv.10으로 시작)", col: "#2dd4bf",
       img: "./assets/ws/boots/move.jpg?v=325" },
-    { id: "evade", name: "헤르메스의 발걸음", tag: "감뎀", desc: "이뮨 투 함 마스터(Lv.10)로 시작", col: "#4ade80",
+    { id: "evade", name: "헤르메스의 발걸음", tag: "감뎀", desc: "받는 피해 -20% (Lv.10으로 시작)", col: "#4ade80",
       img: "./assets/ws/boots/evade.jpg?v=325" },
-    { id: "magnet", name: "자석달린 장화",  tag: "자석", desc: "텔레키네시스 마스터(Lv.10)로 시작", col: "#f472b6",
+    { id: "magnet", name: "자석달린 장화",  tag: "자석", desc: "획득 반경 +420px (Lv.10으로 시작)", col: "#f472b6",
       img: "./assets/ws/boots/magnet.jpg?v=325" },
     { id: "coupang", name: "쿠팡 신발",    tag: "현실", desc: "게임 그만하고 실제 신발 사러가기", col: "#f87171",
       img: "./assets/ws/equip/boots.jpg?v=325", easter: true, url: "https://link.coupang.com/a/jMItV0qNxY",
       note: "쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다." },
   ];
   // v384: boot selection cards (KO/EN — Coupang Boots stays visible in both languages)
+  // v490: 쿠팡 신발 포함 8종을 매 오픈마다 완전 랜덤 순서로 (Fisher-Yates 셔플 — 원본 BOOT_LIST는 불변)
   function buildBootCardsHtml() {
-    return BOOT_LIST.map(b => {
+    const list = BOOT_LIST.slice();
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list.map(b => {
       const bd = bootDisp(b);
       return `
       <button class="choice-card skill" type="button" data-boot="${b.id}" style="border-color:${b.col};padding:7px 9px;${b.easter ? "background:linear-gradient(180deg,#3a1717,#1a1014);box-shadow:0 4px 0 rgba(0,0,0,0.45),0 0 12px rgba(248,113,113,0.32);" : ""}">
