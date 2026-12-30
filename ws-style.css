@@ -3191,6 +3191,7 @@
   #aqUpgradeBtn { flex: 1.35; border: 1px solid rgba(125,211,252,0.8); background: linear-gradient(180deg,#0369a1,#075985); color: #f0f9ff; }
   #aqShareBtn { flex: 1; border: 1px solid rgba(253,224,71,0.75); background: linear-gradient(180deg,#b45309,#78350f); color: #fff7ed; }
   #aqDexBtn { flex: 1; border: 1px solid rgba(125,211,252,0.75); background: linear-gradient(180deg,#155e75,#0c4a6e); color: #ecfeff; }
+  #aqMarketBtn { flex: 1; border: 1px solid rgba(226,185,111,0.75); background: linear-gradient(180deg,#3d2f18,#241b0d); color: #fef3c7; }
   #aqExitBtn { flex: 1; border: 1px solid #475569; background: rgba(8,22,38,0.9); color: #cbd5e1; }
   #aqVisitRow button:active, #aqOwnRow button:active, #aqBottomRow button:active { transform: translateY(1px); }
   #aqTip { font-size: 9.5px; color: #94a3b8; text-align: center; line-height: 1.3; }

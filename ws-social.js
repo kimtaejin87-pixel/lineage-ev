@@ -600,6 +600,8 @@
         return tag ? `Skin·${tag}` : "Skin";
       }
       if (kind === "ticket") return "🎟️ Skin Ticket"; // v417: 🎟️ 스킨권
+      if (kind === "fish") return "Fish"; // v532: 🐟 물고기
+      if (kind === "aqItem") return "Deco"; // v532: 🏺 수족관장식
       return kind === "item" ? "Item" : "Cat";
     }
     if (kind === "skin") {
@@ -607,6 +609,8 @@
       return tag ? `스킨·${tag}` : "스킨";
     }
     if (kind === "ticket") return "🎟️ 스킨권"; // v417: 🎟️ 스킨권
+    if (kind === "fish") return "물고기"; // v532: 🐟 물고기
+    if (kind === "aqItem") return "수족관장식"; // v532: 🏺 수족관장식
     return kind === "item" ? "용품" : "고양이";
   }
   function tickerShoutText(nick, text) {
@@ -622,7 +626,7 @@
   }
   function tickerMarketText(listing, lang) {
     const l = listing || {};
-    const kind = l.kind === "skin" ? "skin" : (l.kind === "item" ? "item" : (l.kind === "ticket" ? "ticket" : "cat"));
+    const kind = l.kind === "skin" ? "skin" : (l.kind === "item" ? "item" : (l.kind === "ticket" ? "ticket" : (l.kind === "fish" ? "fish" : (l.kind === "aqItem" ? "aqItem" : "cat"))));
     const seller = String(l.seller == null ? "" : l.seller).trim() || "익명";
     const price = tickerComma(l.price);
     if (kind === "ticket") { // v417: 🎟️ 스킨권 매물 전용 문구 (qty 안전 처리)
@@ -630,7 +634,13 @@
       if (_tickerLang(lang) === "en") return `📢 ${seller} is selling [${tickerKindLabel(kind, "en", l)}] ${qty} ticket${qty > 1 ? "s" : ""} for ${price}G!`;
       return `📢 ${seller}님이 [${tickerKindLabel(kind, "ko", l)}] ${qty}장을(를) ${price}G에 판매중이에요!`;
     }
-    const name = String(l.name == null ? "" : l.name);
+    let name = String(l.name == null ? "" : l.name);
+    if (kind === "fish" || kind === "aqItem") { // v532: 🐟 물고기 · 🏺 수족관장식 이름 — 도감 기준(언어별)
+      const def = kind === "fish"
+        ? ((typeof FISH_BY_ID !== "undefined" && l.itemId != null) ? FISH_BY_ID[l.itemId] : null)
+        : ((typeof AQ_ITEM_BY_ID !== "undefined" && l.itemId != null) ? AQ_ITEM_BY_ID[l.itemId] : null);
+      if (def) name = (_tickerLang(lang) === "en") ? String(def.nameEn || def.name) : String(def.name);
+    }
     if (_tickerLang(lang) === "en") return `📢 ${seller} is selling [${tickerKindLabel(kind, "en", l)}] ${name} for ${price}G!`;
     return `📢 ${seller}님이 [${tickerKindLabel(kind, "ko", l)}] ${name}을(를) ${price}G에 판매중이에요!`;
   }
@@ -689,16 +699,19 @@
         if (!v || typeof v !== "object") continue;
         const price = Math.floor(Number(v.price) || 0);
         if (!(price > 0)) continue;
-        const kind = v.kind === "skin" ? "skin" : (v.kind === "item" ? "item" : (v.kind === "ticket" ? "ticket" : "cat"));
+        const kind = v.kind === "skin" ? "skin" : (v.kind === "item" ? "item" : (v.kind === "ticket" ? "ticket" : (v.kind === "fish" ? "fish" : (v.kind === "aqItem" ? "aqItem" : "cat"))));
         const qty = kind === "ticket" ? Math.max(1, Math.floor(Number(v.qty) || 1)) : 0; // v417: 🎟️ 스킨권 수량 보존
+        const itemId = Math.floor(Number(v.itemId) || 0); // v532: 🐟 물고기 · 🏺 수족관장식 조회용
         let name = String(v.name == null ? "" : v.name).trim();
         if (!name) {
           try {
             if (kind === "item" && typeof CAT_ITEM_BY_ID !== "undefined" && CAT_ITEM_BY_ID[v.itemId]) name = CAT_ITEM_BY_ID[v.itemId].name;
             else if (kind === "cat" && typeof CAT_BY_ID !== "undefined" && CAT_BY_ID[v.itemId]) name = CAT_BY_ID[v.itemId].name;
+            else if (kind === "fish" && typeof FISH_BY_ID !== "undefined" && FISH_BY_ID[itemId]) name = FISH_BY_ID[itemId].name; // v532
+            else if (kind === "aqItem" && typeof AQ_ITEM_BY_ID !== "undefined" && AQ_ITEM_BY_ID[itemId]) name = AQ_ITEM_BY_ID[itemId].name; // v532
           } catch (e) {}
         }
-        if (!name) name = kind === "skin" ? "스킨" : (kind === "item" ? "용품" : (kind === "ticket" ? `스킨권 ${qty}장` : "고양이"));
+        if (!name) name = kind === "skin" ? "스킨" : (kind === "item" ? "용품" : (kind === "ticket" ? `스킨권 ${qty}장` : (kind === "fish" ? "물고기" : (kind === "aqItem" ? "수족관장식" : "고양이"))));
         const seller = String(v.seller == null ? "" : v.seller).trim() || "익명";
         const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : 0;
         // v393: 스킨 태그([스킨·미러이미지]) 표시용 — 원본 스키마는 건드리지 않고 읽기만 한다
@@ -707,6 +720,7 @@
         if (!cid && skinKey && skinKey.indexOf("_") > 0) cid = skinKey.slice(0, skinKey.indexOf("_"));
         const item = { key: k, kind, name, seller, price, ts, cid, skinKey };
         if (kind === "ticket") item.qty = qty;
+        if (kind === "fish" || kind === "aqItem") item.itemId = itemId; // v532
         out.push(item);
       }
     }
@@ -1715,12 +1729,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=531", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=532", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=532", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=532", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=532", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=532", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=532", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2468,7 +2482,7 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=531",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=532",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3223,6 +3237,8 @@
     }
     const chgBtn = document.getElementById("aqChangeRoomBtn");
     if (chgBtn) chgBtn.style.display = visit ? "none" : "";
+    const aqMktBtn = document.getElementById("aqMarketBtn"); // v532: 🏷️ 거래소 거래 동선 (구경 모드 숨김)
+    if (aqMktBtn) aqMktBtn.style.display = visit ? "none" : "";
     const buffEl = document.getElementById("aqBuff");
     if (buffEl) {
       buffEl.textContent = visit
@@ -3803,6 +3819,7 @@
     setT("aqRoomPickerTip", en ? "🔒 Tap the next tank to ⬆️ upgrade · Tap an owned tank to equip it" : "🔒 다음 단계 수조를 누르면 ⬆️ 업그레이드 · 보유한 수조를 누르면 바로 적용돼요");
     setT("aqChangeRoomBtn", en ? "🌊 Tanks" : "🌊 수조 변경");
     setT("aqShareBtn", en ? "📣 Share" : "📣 자랑하기");
+    setT("aqMarketBtn", en ? "🏷️ Market" : "🏷️ 거래소"); // v532: 수족관 모달 거래소 버튼
     setT("aqExitBtn", en ? "🚪 Leave" : "🚪 나가기");
     setT("aqGoldLbl", en ? "Gold:" : "보유 골드:");
     setT("aqRoomPickerNowLbl", en ? "Equipped:" : "현재 적용:");
@@ -4293,7 +4310,7 @@
   const MARKET_TICKET_BUNDLES = [1, 5, 10, 30, 50]; // v417: 🎟️ 거래소 스킨권 등록 단위 (보유량 이하만 노출)
   const MARKET_LIST_FEE_RATE = 0.05; // v475: 거래소 등록비 5% (등록 시 선차감 · 취소 시 환불 없음 · 판매 수수료 5%와 별도)
   const marketTicketQty = (v) => Math.max(1, Math.floor(Number(v) || 1));
-  let marketFilter = "all";    // all | cat | item | skin | ticket | done (v362 거래완료 · v417 스킨권)
+  let marketFilter = "all";    // all | home | cat | item | fish | aqItem | skin | ticket | done (v362 거래완료 · v417 스킨권 · v532 🏠 우리집 = 고양이·용품·물고기·수족관장식)
   let _marketLogs = [];
   let _marketLogsLoaded = false;
   // v362: 거래완료 기록 정렬 — 거래금액 내림차순, 동액이면 최근 거래 우선
@@ -4310,7 +4327,7 @@
       if (d && typeof d === "object") {
         for (const [k, v] of Object.entries(d)) {
           if (!v || typeof v !== "object") continue;
-          const logKind = v.kind === "item" ? "item" : (v.kind === "skin" ? "skin" : (v.kind === "ticket" ? "ticket" : "cat"));
+          const logKind = v.kind === "fish" ? "fish" : (v.kind === "aqItem" ? "aqItem" : (v.kind === "item" ? "item" : (v.kind === "skin" ? "skin" : (v.kind === "ticket" ? "ticket" : "cat")))); // v532: 🐟 물고기 · 🏺 수족관장식 로그
           const logQty = logKind === "ticket" ? Math.max(1, Math.floor(Number(v.qty) || 1)) : 0; // v417: 🎟️ 스킨권 수량 보존
           arr.push({
             key: k,
@@ -4423,6 +4440,19 @@
               key: k, id: String(v.id || k), seller: String(v.seller || ""), kind: "skin", itemId: 0,
               cid: skInfo.cid, sid: skInfo.sid, skinKey: skInfo.skinKey, charName: skInfo.charName,
               name: String(v.name || skInfo.name), img: skInfo.img, price, ts: Number(v.ts) || 0,
+            });
+            continue;
+          }
+          if (v.kind === "fish" || v.kind === "aqItem") { // v532: 🐟 물고기 24종 · 🏺 수족관장식 10종 매물
+            const qKind = v.kind;
+            const qId = Math.floor(Number(v.itemId) || 0);
+            const qDef = qKind === "fish"
+              ? ((typeof FISH_BY_ID !== "undefined") ? FISH_BY_ID[qId] : null)
+              : ((typeof AQ_ITEM_BY_ID !== "undefined") ? AQ_ITEM_BY_ID[qId] : null);
+            if (!qDef) continue;
+            arr.push({
+              key: k, id: String(v.id || k), seller: String(v.seller || ""), kind: qKind, itemId: qId,
+              name: String(v.name || qDef.name), price, ts: Number(v.ts) || 0,
             });
             continue;
           }
@@ -4625,16 +4655,32 @@
         return false;
       }
     }
-    const k = kind === "item" ? "item" : "cat";
+    const k = (kind === "item" || kind === "fish" || kind === "aqItem") ? kind : "cat"; // v532: 🐟 물고기 · 🏺 수족관장식
     const id = Math.floor(Number(itemId) || 0);
-    const def = k === "item" ? CAT_ITEM_BY_ID[id] : CAT_BY_ID[id];
-    if (!def) return false;
-    if (catCountOf(k, id) <= 0) { showToast("보유하고 있지 않은 항목이에요!"); return false; }
+    let def = null, owned = 0;
+    if (k === "fish") {
+      def = (typeof FISH_BY_ID !== "undefined") ? FISH_BY_ID[id] : null;
+      owned = (typeof fishCountOf === "function") ? fishCountOf(id) : 0;
+    } else if (k === "aqItem") {
+      def = (typeof AQ_ITEM_BY_ID !== "undefined") ? AQ_ITEM_BY_ID[id] : null;
+      owned = (typeof aqItemCountOf === "function") ? aqItemCountOf(id) : 0;
+    } else {
+      def = k === "item" ? CAT_ITEM_BY_ID[id] : CAT_BY_ID[id];
+      owned = catCountOf(k, id);
+    }
+    if (!def) { if (k === "fish" || k === "aqItem") showToast("알 수 없는 항목이에요!"); return false; }
+    if (owned <= 0) { showToast("보유하고 있지 않은 항목이에요!"); return false; }
     // 1) 보관함에서 먼저 1개 차감 + v475 등록비 5% 선차감
-    addCatOwned(k, id, -1);
+    if (k === "fish") addFishOwned(id, -1);
+    else if (k === "aqItem") addAqItemOwned(id, -1);
+    else addCatOwned(k, id, -1);
     meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0) - listFee);
     saveMetaLocal();
     pushMetaToCloud();
+    if (k === "fish" || k === "aqItem") { // v532: 수족관 공개 스냅샷 즉시 갱신 · 열린 수족관 화면 반영
+      try { if (typeof pushAquariumSnapshot === "function") pushAquariumSnapshot(true); } catch (e) {}
+      try { const _aqm = document.getElementById("aquariumModal"); if (_aqm && _aqm.classList && _aqm.classList.contains("open") && typeof renderAquarium === "function") renderAquarium(); } catch (e) {}
+    }
     // 2) POST /market/listings.json
     try {
       const lid = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -4648,13 +4694,21 @@
       await refreshMarketListings();
       renderMarket();
       if (_catRoomOpen) renderCatShelter();
+      if (k === "fish" || k === "aqItem") {
+        try { const _aqm = document.getElementById("aquariumModal"); if (_aqm && _aqm.classList && _aqm.classList.contains("open") && typeof renderAquarium === "function") renderAquarium(); } catch (e) {}
+      }
       return true;
     } catch (e) {
       // 3) POST 실패 → 즉시 롤백 (+1 · 등록비 복원)
-      addCatOwned(k, id, 1);
+      if (k === "fish") addFishOwned(id, 1);
+      else if (k === "aqItem") addAqItemOwned(id, 1);
+      else addCatOwned(k, id, 1);
       meta.gold = Math.floor(Number(meta.gold) || 0) + listFee;
       saveMetaLocal();
       pushMetaToCloud();
+      if (k === "fish" || k === "aqItem") {
+        try { if (typeof pushAquariumSnapshot === "function") pushAquariumSnapshot(true); } catch (e) {}
+      }
       showToast("등록 실패 — 보관함과 등록비를 되돌렸어요.");
       if (_catRoomOpen) renderCatShelter();
       return false;
@@ -4690,7 +4744,7 @@
         await refreshMarketListings(); renderMarket();
         return;
       }
-      const kind = cur.kind === "item" ? "item" : (cur.kind === "skin" ? "skin" : (cur.kind === "ticket" ? "ticket" : "cat"));
+      const kind = cur.kind === "item" ? "item" : (cur.kind === "skin" ? "skin" : (cur.kind === "ticket" ? "ticket" : (cur.kind === "fish" ? "fish" : (cur.kind === "aqItem" ? "aqItem" : "cat")))); // v532: 🐟 물고기 · 🏺 수족관장식
       const itemId = Math.floor(Number(cur.itemId) || 0);
       // v350: 스킨 매물 검증 — 미지의/기본 스킨은 DELETE 전 차단 (이미 보유 중이어도 중복 구매 가능)
       let skInfo = null;
@@ -4698,6 +4752,9 @@
         skInfo = marketSkinFromKey(cur.skinKey || (cur.cid && cur.sid ? `${cur.cid}_${cur.sid}` : ""));
         if (!skInfo) { showToast("알 수 없는 매물이라 거래를 취소했어요."); return; }
       }
+      // v532: 🐟 물고기 · 🏺 수족관장식 매물 검증 — 도감에 없는 id는 DELETE 전 차단
+      if (kind === "fish" && !((typeof FISH_BY_ID !== "undefined") && FISH_BY_ID[itemId])) { showToast("알 수 없는 매물이라 거래를 취소했어요."); return; }
+      if (kind === "aqItem" && !((typeof AQ_ITEM_BY_ID !== "undefined") && AQ_ITEM_BY_ID[itemId])) { showToast("알 수 없는 매물이라 거래를 취소했어요."); return; }
       const ticketQty = kind === "ticket" ? marketTicketQty(cur.qty != null ? cur.qty : listing.qty) : 0; // v417: 🎟️ 스킨권 수량
       // 3) If-Match 조건부 DELETE
       const del = await fetch(url, { method: "DELETE", headers: { "If-Match": etag } });
@@ -4709,7 +4766,7 @@
       }
       if (del.status !== 200) { showToast("거래 처리에 실패했어요. 잠시 후 다시 시도해 주세요."); return; }
       // 5) 200 OK → 골드 차감 · 보관함 +1(스킨은 ownedSkins) · 정산함(95%) · 감사 로그
-      const def = kind === "skin" ? skInfo : (kind === "ticket" ? { name: `스킨권 ${ticketQty}장` } : (kind === "item" ? CAT_ITEM_BY_ID[itemId] : CAT_BY_ID[itemId]));
+      const def = kind === "skin" ? skInfo : (kind === "ticket" ? { name: `스킨권 ${ticketQty}장` } : (kind === "fish" ? ((typeof FISH_BY_ID !== "undefined") ? FISH_BY_ID[itemId] : null) : (kind === "aqItem" ? ((typeof AQ_ITEM_BY_ID !== "undefined") ? AQ_ITEM_BY_ID[itemId] : null) : (kind === "item" ? CAT_ITEM_BY_ID[itemId] : CAT_BY_ID[itemId]))));
       const name = String(cur.name || (def ? def.name : listing.name) || "");
       const seller = String(cur.seller || listing.seller || "");
       const price = Math.max(0, Math.floor(Number(cur.price != null ? cur.price : listing.price) || 0));
@@ -4738,6 +4795,16 @@
         meta.skinTickets = Math.max(0, Math.floor(Number(meta.skinTickets) || 0)) + ticketQty;
         saveMetaLocal();
         pushMetaToCloud();
+      } else if (kind === "fish") { // v532: 🐟 물고기 1마리 수족관 입주
+        addFishOwned(itemId, 1);
+        saveMetaLocal();
+        pushMetaToCloud();
+        try { if (typeof pushAquariumSnapshot === "function") pushAquariumSnapshot(true); } catch (e) {}
+      } else if (kind === "aqItem") { // v532: 🏺 수족관 장식 1개 추가
+        addAqItemOwned(itemId, 1);
+        saveMetaLocal();
+        pushMetaToCloud();
+        try { if (typeof pushAquariumSnapshot === "function") pushAquariumSnapshot(true); } catch (e) {}
       } else {
         addCatOwned(kind, itemId, 1);
         saveMetaLocal();
@@ -4770,6 +4837,9 @@
       await refreshMarketListings();
       renderMarket();
       if (_catRoomOpen) renderCatShelter();
+      if (kind === "fish" || kind === "aqItem") {
+        try { const _aqm = document.getElementById("aquariumModal"); if (_aqm && _aqm.classList && _aqm.classList.contains("open") && typeof renderAquarium === "function") renderAquarium(); } catch (e) {}
+      }
     } catch (e) {
       showToast("거래 중 오류가 발생했어요. 다시 시도해 주세요.");
     } finally { _marketBusy = false; }
@@ -4799,7 +4869,7 @@
         return;
       }
       if (del.status !== 200) { showToast("취소 처리에 실패했어요."); return; }
-      const kind = cur.kind === "item" ? "item" : (cur.kind === "skin" ? "skin" : (cur.kind === "ticket" ? "ticket" : "cat"));
+      const kind = cur.kind === "item" ? "item" : (cur.kind === "skin" ? "skin" : (cur.kind === "ticket" ? "ticket" : (cur.kind === "fish" ? "fish" : (cur.kind === "aqItem" ? "aqItem" : "cat")))); // v532: 🐟 물고기 · 🏺 수족관장식
       const itemId = Math.floor(Number(cur.itemId) || 0);
       if (kind === "skin") {
         // v349: 스킨 매물 취소 → ownedSkins 복원 + 로컬/클라우드 저장 + 컬렉션 랭크 동기화
@@ -4824,6 +4894,19 @@
         showToast(`↩️ [스킨권 ${ticketQty}장] 거래 취소 — 내 스킨권으로 돌아왔어요. (등록비 환불 없음)`); // v475: 스킨권만 반환 · 등록비 환불 없음
         await refreshMarketListings();
         renderMarket();
+        return;
+      }
+      if (kind === "fish" || kind === "aqItem") { // v532: 🐟 물고기 · 🏺 수족관장식 취소 → 보유 수족관으로 복원
+        const aqDef = kind === "fish" ? ((typeof FISH_BY_ID !== "undefined") ? FISH_BY_ID[itemId] : null) : ((typeof AQ_ITEM_BY_ID !== "undefined") ? AQ_ITEM_BY_ID[itemId] : null);
+        const aqName = String(cur.name || (aqDef ? aqDef.name : listing.name) || "");
+        if (kind === "fish") addFishOwned(itemId, 1); else addAqItemOwned(itemId, 1);
+        saveMetaLocal();
+        pushMetaToCloud();
+        try { if (typeof pushAquariumSnapshot === "function") pushAquariumSnapshot(true); } catch (e) {}
+        showToast(`↩️ [${aqName}] 거래 취소 — 내 수족관으로 돌아왔어요. (등록비 환불 없음)`); // v475: 등록비 환불 없음
+        await refreshMarketListings();
+        renderMarket();
+        try { const _aqm = document.getElementById("aquariumModal"); if (_aqm && _aqm.classList && _aqm.classList.contains("open") && typeof renderAquarium === "function") renderAquarium(); } catch (e) {}
         return;
       }
       const def = kind === "item" ? CAT_ITEM_BY_ID[itemId] : CAT_BY_ID[itemId];
@@ -4860,6 +4943,17 @@
     const itemOpts = [];
     CAT_ITEM_LIST.forEach(it => { const n = catCountOf("item", it.id); if (n > 0) itemOpts.push(`<option value="item:${it.id}">🧺 ${escHtml(it.name)} (×${n})</option>`); });
     if (itemOpts.length) groups.push(`<optgroup label="🧺 용품">${itemOpts.join("")}</optgroup>`);
+    // v532: 🐟 보유 물고기 24종 · 🏺 보유 수족관 장식 10종
+    if (typeof FISH_LIST !== "undefined" && typeof fishCountOf === "function") {
+      const fishOpts = [];
+      FISH_LIST.forEach(f => { const n = fishCountOf(f.id); if (n > 0) fishOpts.push(`<option value="fish:${f.id}">🐟 ${escHtml(typeof fishAqName === "function" ? fishAqName(f) : f.name)} (×${n})</option>`); });
+      if (fishOpts.length) groups.push(`<optgroup label="🐟 물고기">${fishOpts.join("")}</optgroup>`);
+    }
+    if (typeof AQ_ITEM_LIST !== "undefined" && typeof aqItemCountOf === "function") {
+      const aqOpts = [];
+      AQ_ITEM_LIST.forEach(it => { const n = aqItemCountOf(it.id); if (n > 0) aqOpts.push(`<option value="aqItem:${it.id}">🏺 ${escHtml(typeof fishAqName === "function" ? fishAqName(it) : it.name)} (×${n})</option>`); });
+      if (aqOpts.length) groups.push(`<optgroup label="🏺 수족관장식">${aqOpts.join("")}</optgroup>`);
+    }
     // v349: 보유한 유료 스킨만 (기본 스킨 3종 제외 · 21종)
     const skinOpts = [];
     if (typeof CHARS !== "undefined" && Array.isArray(CHARS)) {
@@ -4883,7 +4977,7 @@
     MARKET_TICKET_BUNDLES.forEach(q => { if (ticketOwned >= q) ticketOpts.push(`<option value="ticket:${q}">🎟️ 스킨권 ${q}장 (보유 ${ticketOwned.toLocaleString()}장)</option>`); });
     if (ticketOpts.length) groups.push(`<optgroup label="🎟️ 스킨권">${ticketOpts.join("")}</optgroup>`);
     if (!groups.length) {
-      sel.innerHTML = `<option value="">보유 중인 고양이·용품·스킨·스킨권이 없어요</option>`;
+      sel.innerHTML = `<option value="">보유 중인 고양이·용품·물고기·수족관장식·스킨·스킨권이 없어요</option>`;
       sel.disabled = true;
       if (btn) btn.disabled = true;
     } else {
@@ -4919,10 +5013,12 @@
     }).join("");
     if (btn) { btn.disabled = false; btn.style.opacity = "1"; btn.textContent = `💰 모두 정산받기 (+${total.toLocaleString()}G) · ${keys.length}건`; }
   }
-  function marketKindTagHtml(kind) { // v417: 🎟️ 스킨권 배지 포함 매물 종류 태그
+  function marketKindTagHtml(kind) { // v417: 🎟️ 스킨권 배지 포함 매물 종류 태그 · v532: 🐟 물고기 · 🏺 수족관장식
     if (kind === "skin") return `<span style="color:#c4b5fd;">👗 스킨</span>`;
     if (kind === "item") return `<span style="color:#6ee7b7;">🧺 용품</span>`;
     if (kind === "ticket") return `<span class="mt-ticket-pill">🎟️ 스킨권</span>`;
+    if (kind === "fish") return `<span style="color:#7dd3fc;">🐟 물고기</span>`;
+    if (kind === "aqItem") return `<span style="color:#f0abfc;">🏺 수족관장식</span>`;
     return `<span style="color:#fdba74;">🐱 고양이</span>`;
   }
   function renderMarket() {
@@ -4935,7 +5031,7 @@
       b.classList.toggle("active", b.getAttribute("data-mfilter") === marketFilter);
     });
     const sortBtn = document.getElementById("marketSortBtn");
-    if (sortBtn) { sortBtn.style.display = marketFilter === "done" ? "none" : ""; sortBtn.textContent = marketSort === "low" ? "💸 최저가순" : "🕒 최신순"; }
+    if (sortBtn) { sortBtn.style.display = marketFilter === "done" ? "none" : ""; sortBtn.textContent = marketSort === "low" ? (LANG === "en" ? "💸 Lowest" : "💸 최저가순") : (LANG === "en" ? "🕒 Latest" : "🕒 최신순"); }
     renderMarketPayoutPanel();
     if (document.getElementById("marketSellPanel")?.style.display === "flex") renderMarketSellPanel();
     const el = document.getElementById("marketList");
@@ -4968,8 +5064,11 @@
       }
     } else if (el) {
       let arr = (window._marketListings || []).slice();
-      if (marketFilter === "cat") arr = arr.filter(l => l.kind === "cat");
+      if (marketFilter === "home") arr = arr.filter(l => l.kind === "cat" || l.kind === "item" || l.kind === "fish" || l.kind === "aqItem"); // v532: 🏠 우리집 = 고양이·용품·물고기·수족관장식
+      else if (marketFilter === "cat") arr = arr.filter(l => l.kind === "cat");
       else if (marketFilter === "item") arr = arr.filter(l => l.kind === "item");
+      else if (marketFilter === "fish") arr = arr.filter(l => l.kind === "fish"); // v532
+      else if (marketFilter === "aqItem") arr = arr.filter(l => l.kind === "aqItem"); // v532
       else if (marketFilter === "skin") arr = arr.filter(l => l.kind === "skin");
       else if (marketFilter === "ticket") arr = arr.filter(l => l.kind === "ticket");
       arr.sort((a, b) => marketSort === "low" ? ((a.price - b.price) || (b.ts - a.ts)) : ((b.ts - a.ts) || (a.price - b.price)));
@@ -4984,10 +5083,13 @@
           const skinTag = isSkin ? (skinCharTag({ cid: (skInfo && skInfo.cid) || l.cid || "", skinKey: l.skinKey || (skInfo && skInfo.skinKey) || "" }, LANG)) : "";
           const img = isSkin
             ? ((skInfo && skInfo.img) || l.img || "")
-            : (isTicket ? "" : (l.kind === "item" ? catItemSpriteUrl(l.itemId) : catSpriteUrl(l.itemId)));
+            : (isTicket ? "" : (l.kind === "item" ? catItemSpriteUrl(l.itemId) : (l.kind === "fish" ? fishSpriteUrl(l.itemId) : (l.kind === "aqItem" ? aqItemSpriteUrl(l.itemId) : catSpriteUrl(l.itemId))))); // v532: 🐟 물고기 · 🏺 수족관장식 스프라이트
           const mine = me && l.seller === me;
           const kindTag = marketKindTagHtml(l.kind);
-          const nameHtml = (isSkin && skinTag ? `<span style="color:#c4b5fd;font-weight:900;">[${escHtml(skinTag)}]</span> ` : "") + escHtml(l.name);
+          // v532: 물고기·수족관장식은 도감 이름(언어별)으로 표시
+          const dispName = (l.kind === "fish" && typeof FISH_BY_ID !== "undefined" && FISH_BY_ID[l.itemId]) ? fishAqName(FISH_BY_ID[l.itemId])
+            : ((l.kind === "aqItem" && typeof AQ_ITEM_BY_ID !== "undefined" && AQ_ITEM_BY_ID[l.itemId]) ? fishAqName(AQ_ITEM_BY_ID[l.itemId]) : l.name);
+          const nameHtml = (isSkin && skinTag ? `<span style="color:#c4b5fd;font-weight:900;">[${escHtml(skinTag)}]</span> ` : "") + escHtml(dispName);
           const canPay = myGold >= l.price;
           const btn = mine
             ? `<button type="button" class="m-act" data-mcancel="${escHtml(l.key)}" style="border:1px solid #f87171;background:rgba(127,29,29,0.65);color:#fecaca;">취소</button>`
@@ -5007,6 +5109,17 @@
     if (stEl) stEl.textContent = marketFilter === "done" ? "💸 거래금액 높은 순 · 상위 50건" : (me ? T(`로그인: ${me} · 등록비 5%(환불X) · 판매 수수료 5%`, `Logged in: ${me} · Listing fee 5% (non-refundable) · Sales fee 5%`) : T("닉네임을 입력하면 등록·구매·정산이 가능해요", "Enter a nickname to list, buy, and claim"));
     updateMarketBadges();
   }
+  // v532: 🏷️ 거래소 필터 탭 라벨 KO/EN (전체 · 🏠 우리집 · 스킨 · 스킨권 · 거래완료)
+  function updateMarketLang() {
+    const en = (typeof LANG !== "undefined" && LANG === "en");
+    const labels = { all: ["전체", "All"], home: ["🏠 우리집", "🏠 My Home"], skin: ["스킨", "Skin"], ticket: ["🎟️ 스킨권", "🎟️ Ticket"], done: ["거래완료", "Done"] };
+    document.querySelectorAll("[data-mfilter]").forEach(b => {
+      const m = labels[b.getAttribute("data-mfilter")];
+      if (m) b.textContent = en ? m[1] : m[0];
+    });
+    const sb = document.getElementById("marketSortBtn");
+    if (sb) sb.textContent = marketSort === "low" ? (en ? "💸 Lowest" : "💸 최저가순") : (en ? "🕒 Latest" : "🕒 최신순");
+  }
   function openMarket() {
     document.getElementById("marketScreen")?.classList.add("open");
     renderMarket();
@@ -5017,6 +5130,8 @@
   function closeMarket() {
     document.getElementById("marketScreen")?.classList.remove("open");
     if (_catRoomOpen) renderCatShelter();
+    // v532: 수족관 모달 위에서 연 거래소라면 닫을 때 수족관 화면 새로고침
+    try { const _aqm = document.getElementById("aquariumModal"); if (_aqm && _aqm.classList && _aqm.classList.contains("open") && typeof renderAquarium === "function") renderAquarium(); } catch (e) {}
   }
 
   // --- v343 UI wiring ---
@@ -5032,6 +5147,7 @@
   });
   document.getElementById("openMarketBtn")?.addEventListener("click", () => openMarket());
   document.getElementById("shelterMarketBtn")?.addEventListener("click", () => openMarket());
+  document.getElementById("aqMarketBtn")?.addEventListener("click", () => openMarket()); // v532: 🐠 수족관 모달 → 🏷️ 거래소 거래 동선
   document.getElementById("closeCatShelterBtn")?.addEventListener("click", closeCatShelter);
   document.getElementById("shelterExitBtn")?.addEventListener("click", closeCatShelter);
   document.getElementById("catShelterScreen")?.addEventListener("click", (e) => { if (e.target === document.getElementById("catShelterScreen")) closeCatShelter(); });
@@ -5103,9 +5219,9 @@
     const inp = document.getElementById("marketSellPrice");
     if (!sel || !inp) return;
     const v = sel.value || "";
-    if (!v || v.indexOf(":") < 0) { showToast("등록할 고양이·용품·스킨·스킨권이 없어요!"); return; }
+    if (!v || v.indexOf(":") < 0) { showToast("등록할 고양이·용품·물고기·수족관장식·스킨·스킨권이 없어요!"); return; }
     const parts = v.split(":");
-    const kind = parts[0] === "item" ? "item" : (parts[0] === "skin" ? "skin" : (parts[0] === "ticket" ? "ticket" : "cat"));
+    const kind = parts[0] === "item" ? "item" : (parts[0] === "skin" ? "skin" : (parts[0] === "ticket" ? "ticket" : (parts[0] === "fish" ? "fish" : (parts[0] === "aqItem" ? "aqItem" : "cat")))); // v532: 🐟 물고기 · 🏺 수족관장식
     const itemId = kind === "skin" ? String(parts[1] || "") : Math.floor(Number(parts[1]) || 0);
     const price = Math.floor(Number(inp.value) || 0);
     if (!Number.isFinite(price) || price < 1000) { showToast("최소 가격은 1,000G예요!"); return; }
@@ -6618,6 +6734,39 @@
         swimmers: _aqSwimmers.slice(0, 4).map(s => ({ id: s.id, x: +s.x.toFixed(2), y: +s.y.toFixed(2), dir: s.dir })),
         gold: meta.gold,
         rankMode: runMode, rankedRules: isRankedRulesActive(),
+      };
+    },
+  };
+  // v532: 🏷️ 거래소 물고기 24종 · 수족관 장식 10종 매매 검증 훅 (게임플레이 영향 없음)
+  window.__ws532 = {
+    updateMarketLang, marketKindTagHtml, tickerKindLabel, tickerMarketText, tickerNormalizeListings, tickerPickCheapestMarket,
+    openMarket, closeMarket, renderMarket, renderMarketSellPanel, refreshMarketListings, refreshMarketLogs, refreshMarketPayouts, updateMarketBadges,
+    marketCreateListing, marketBuyListing, marketCancelListing, claimAllMarketPayouts,
+    setMarketFilter: (f) => { marketFilter = String(f || "all"); renderMarket(); return marketFilter; },
+    setMarketSort: (s) => { marketSort = (s === "new") ? "new" : "low"; renderMarket(); return marketSort; },
+    getMarketFilter: () => marketFilter,
+    getState: () => {
+      const sel = document.getElementById("marketSellSelect");
+      const ms = document.getElementById("marketScreen");
+      const m = document.getElementById("aquariumModal");
+      const rowEls = document.querySelectorAll("#marketList .market-row");
+      return {
+        appVer: APP_VER,
+        open: !!(ms && ms.classList && ms.classList.contains("open")),
+        filter: marketFilter, sort: marketSort, gold: meta.gold,
+        fish: Object.assign({}, meta.fish || {}), aqItems: Object.assign({}, meta.aqItems || {}),
+        cats: Object.assign({}, meta.cats || {}), catItems: Object.assign({}, meta.catItems || {}),
+        listings: (window._marketListings || []).map(l => ({ key: l.key, id: l.id, kind: l.kind, itemId: l.itemId, name: l.name, price: l.price, seller: l.seller, ts: l.ts })),
+        payouts: Object.assign({}, window._marketPayouts || {}),
+        logs: (_marketLogs || []).map(l => ({ key: l.key, kind: l.kind, itemName: l.itemName, price: l.price, seller: l.seller, ts: l.ts })),
+        sellOptions: sel ? Array.from(sel.options || []).map(o => ({ value: o.value, text: o.textContent })) : [],
+        rows: Array.from(rowEls || []).map(r => r.getAttribute("data-mrow")),
+        listHtml: (document.getElementById("marketList") || {}).innerHTML || "",
+        chips: Array.from(document.querySelectorAll("[data-mfilter]") || []).map(b => ({ f: b.getAttribute("data-mfilter"), t: b.textContent, active: b.classList.contains("active") })),
+        sortBtnText: (document.getElementById("marketSortBtn") || {}).textContent || "",
+        stateText: (document.getElementById("marketState") || {}).textContent || "",
+        aqOpen: !!(m && m.classList && m.classList.contains("open")),
+        aqMarketBtnShown: (() => { const b = document.getElementById("aqMarketBtn"); return !!(b && b.style.display !== "none"); })(),
       };
     },
   };

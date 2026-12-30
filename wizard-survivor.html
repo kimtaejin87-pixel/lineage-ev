@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=531" />
+<link rel="stylesheet" href="./ws-style.css?v=532" />
 </head>
 <body>
 <div class="app" id="app">
@@ -454,7 +454,7 @@
       <div id="aqGoldRow"><div id="aqGoldPill">💰 <span id="aqGoldLbl">보유 골드:</span> <b id="aqGoldTxt">0G</b></div></div>
       <div id="aqBuff">🐠 피해반사 +0.0% (물고기 0/24 · 장식 0/10 · 랭크 제외)</div>
       <div class="aq-stage" id="aqStage">
-        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=531" alt="나의 수족관" draggable="false" />
+        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=532" alt="나의 수족관" draggable="false" />
         <div id="aqDecos"></div>
         <div id="aqFish"></div>
         <div id="aqEmptyHint">아직 헤엄치는 물고기가 없어요 · 낚시 모드 준비 중!</div>
@@ -468,6 +468,7 @@
       </div>
       <div id="aqBottomRow">
         <button id="aqDexBtn" type="button">📖 도감</button>
+        <button id="aqMarketBtn" type="button">🏷️ 거래소</button>
         <button id="aqExitBtn" type="button">🚪 나가기</button>
       </div>
       <div id="aqDexPanel" style="display:none;">
@@ -642,7 +643,7 @@
       </div>
       <!-- v531: 🐟 물고기 주사위 — 기존 "1개 주사위" 자리 교체 (모든 룰 고양이 주사위 1:1 · 🐟×3 랜덤 물고기 1마리 · 🐟×2 한 번 더) -->
       <div class="dice-shop-row cat-row" id="diceShopRowFish">
-        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=531" alt="" draggable="false" />
+        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=532" alt="" draggable="false" />
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameFish">물고기 주사위</span><span class="dice-shop-held" id="diceShopHeldFish">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubFish">🐟×3 물고기 · 🐟×2 한 번 더</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuyFishBtn" type="button"><span class="db-main" id="diceBuyFishTxt">구매</span><span class="db-price" id="diceBuyFishPrice">1만G</span></button>
@@ -756,7 +757,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=531" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=532" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -938,8 +939,7 @@
       <div id="marketLoginHint" style="display:none;text-align:center;font-size:10px;font-weight:800;color:#fca5a5;background:rgba(127,29,29,0.35);border:1px solid rgba(248,113,113,0.45);border-radius:8px;padding:4px 6px;line-height:1.3;">닉네임을 입력하면 등록·구매·정산이 가능해요 (구경은 누구나 가능!)</div>
       <div id="marketFilterRow" style="display:flex;flex-wrap:wrap;gap:4px;width:100%;">
         <button type="button" class="m-tab-btn" data-mfilter="all">전체</button>
-        <button type="button" class="m-tab-btn" data-mfilter="cat">고양이</button>
-        <button type="button" class="m-tab-btn" data-mfilter="item">용품</button>
+        <button type="button" class="m-tab-btn" data-mfilter="home">🏠 우리집</button>
         <button type="button" class="m-tab-btn" data-mfilter="skin">스킨</button>
         <button type="button" class="m-tab-btn" data-mfilter="ticket">🎟️ 스킨권</button>
         <button type="button" class="m-tab-btn" data-mfilter="done" style="font-size:9.5px;">거래완료</button>
@@ -950,7 +950,7 @@
         <button id="marketRefreshBtn" type="button" style="flex:0 0 auto;font:inherit;padding:7px 9px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#cbd5e1;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🔄 새로고침</button>
       </div>
       <div id="marketSellPanel" style="display:none;flex-direction:column;gap:5px;padding:7px 8px;border-radius:9px;border:1px solid rgba(253,186,116,0.45);background:rgba(15,23,42,0.9);">
-        <div style="font-size:10.5px;font-weight:900;color:#fde68a;text-align:left;">내 보관함에서 고양이·용품·유료 스킨·스킨권을 골라 거래소에 등록</div>
+        <div style="font-size:10.5px;font-weight:900;color:#fde68a;text-align:left;">내 보관함에서 고양이·용품·물고기·수족관장식·유료 스킨·스킨권을 골라 거래소에 등록</div>
         <select id="marketSellSelect" style="width:100%;font:inherit;font-size:11px;font-weight:800;padding:6px 6px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#f8fafc;"></select>
         <div style="display:flex;gap:5px;">
           <input id="marketSellPrice" type="number" inputmode="numeric" min="1000" step="100" placeholder="가격 (최소 1,000G)" style="flex:1;min-width:0;font:inherit;font-size:11px;font-weight:800;padding:6px 7px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#f8fafc;" />
@@ -1157,7 +1157,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=531" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=532" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1363,10 +1363,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=531"></script>
-<script src="./ws-lobby.js?v=531"></script>
-<script src="./ws-game.js?v=531"></script>
-<script src="./ws-social.js?v=531"></script>
-<script src="./ws-pvp.js?v=531"></script>
+<script src="./ws-core.js?v=532"></script>
+<script src="./ws-lobby.js?v=532"></script>
+<script src="./ws-game.js?v=532"></script>
+<script src="./ws-social.js?v=532"></script>
+<script src="./ws-pvp.js?v=532"></script>
 </body>
 </html>
