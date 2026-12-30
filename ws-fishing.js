@@ -68,8 +68,8 @@
   // 월드 · 스폰 · 보스
   const FISHING_WORLD_W = 1400, FISHING_WORLD_H = 1800;
   const FISHING_WORLD_MARGIN = 70;
-  const FISHING_FISH_CAP_BY_STAGE = [22, 24, 26, 28, 30, 32, 34]; // 동시 최대 마릿수 (스테이지별 · S1~S7)
-  const FISHING_SPAWN_RATE_BY_STAGE = [6, 7, 8, 9, 10, 11, 12];   // 초당 스폰 수 (스테이지별 · 최대 캐스팅 5.25회/초보다 항상 많게)
+  const FISHING_FISH_CAP_BY_STAGE = [18, 20, 22, 24, 26, 28, 30]; // 동시 최대 마릿수 (스테이지별 · S1~S7)
+  const FISHING_SPAWN_RATE_BY_STAGE = [4, 5, 6, 6, 7, 8, 9];   // 초당 스폰 수 (스테이지별 · 최대 캐스팅 5.25회/초보다 항상 많게)
   const FISHING_FLEE_RADIUS = 140;            // 보트와 이 거리 안이면 물고기가 반대 방향으로 도망 (좁은 화면에서도 보트 주변에 물고기가 머물도록)
   const FISHING_DESPAWN_DIST_MUL = 1.35;      // 화면 대각 × 1.35 이상 멀어진 물고기는 자연 소멸 후 랜덤 재스폰
   const FISHING_BOSS_TIME = 360;              // S7(360~420초) 진입 시 시조의 물고기 등장
