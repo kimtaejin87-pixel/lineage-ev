@@ -1423,7 +1423,7 @@
   const bootSpd   = () => 0;
   const bootMove  = () => 0;
   const bootEvade = () => 0;
-  const bootCdr   = () => selectedBoot === "cdr"   ? 0.65 : 1.0;
+  const bootCdr   = () => selectedBoot === "cdr"   ? 0.70 : 1.0; // v533: 아이오니아 장화 쿨감 -35% → -30% (5% 너프 · 치즈 츄르 0.65 · 전동 낚싯대 0.65 는 그대로)
   // v405: 🍢 자녀 모드 전용 츄르 선택 상태 — 종료/모드 전환 시 초기화, 이어하기 스냅샷에 저장
   let selectedChuru = null;
   const kidsChuruCdr = () => (isKidsModeActive() && selectedChuru === "cheese") ? 0.65 : 1.0; // 치즈 츄르: 대왕 츄르 파티 쿨 -35% (자녀 모드 전용)
@@ -3837,10 +3837,15 @@
       showToast(T(`⚔️ [${g.ko}] 실시간 1:1 대전 출시 예정이에요!`, `⚔️ [${g.en}] 1v1 PvP Arena coming soon!`));
     });
   });
-  // === v521: 🎣 서브게임 '낚시' (출시예정) — 탭하면 토스트 안내만 표시 (모달 유지 · 게임 시작 안 함) ===
+  // === v521: 🎣 서브게임 '낚시' — v533 정식 출시(LIVE · 꿀밍 + 낚시꾼 스킨 착용 시 입장) → 모드 선택 모달 닫고 낚싯대 선택 화면 ===
   document.getElementById("fishingSoonBtn")?.addEventListener("click", (e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (e && e.stopPropagation) e.stopPropagation();
+    if (typeof openFishingEntry === "function") {
+      closeModeSelectModal();
+      openFishingEntry();
+      return;
+    }
     showToast(T("🎣 낚시 모드는 곧 출시될 예정이에요!", "🎣 Fishing mode is coming soon!"));
   });
   // === v522: 📚 서브게임 '독서' (출시예정) — 탭하면 토스트 안내만 표시 (모달 유지 · 게임 시작 안 함) ===

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=532" />
+<link rel="stylesheet" href="./ws-style.css?v=533" />
 </head>
 <body>
 <div class="app" id="app">
@@ -289,7 +289,8 @@
         <div class="rank-tabs" data-rank-tabs="1">
           <button type="button" data-rm="main">종합</button>
           <button type="button" data-rm="rp">미니게임</button>
-          <button type="button" data-rm="loot">득템</button>
+          <!-- v533: 🎁 득템 탭 제거 → 그 자리에 🎣 낚시 탭 (5탭 균형 유지) -->
+          <button type="button" data-rm="fishing">🎣 낚시</button>
           <button type="button" data-rm="gear">장비</button>
           <button type="button" data-rm="skin">컬렉션</button>
         </div>
@@ -384,7 +385,8 @@
       <div id="modeGroupSub" class="mode-group-label">서브게임</div>
       <div id="subGameRow">
         <button class="mode-jewel-btn" id="kidsStartBtn" type="button" style="display:none;">집사</button>
-        <button class="mode-jewel-btn pvp-soon-btn" id="fishingSoonBtn" type="button" aria-label="낚시 · 출시예정"><span class="pvp-soon-name" id="fishingSoonName">낚시</span><span class="pvp-soon-badge" id="fishingSoonBadge">출시예정</span></button>
+        <!-- v533: 🎣 낚시 — 관리자 베타(FISHING_BETA_ADMIN_ONLY) 동안은 출시예정 배지 + 관리자만 LIVE(🎣 낚시 (베타)) -->
+        <button class="mode-jewel-btn pvp-soon-btn" id="fishingSoonBtn" type="button" aria-label="🎣 낚시"><span class="pvp-soon-name" id="fishingSoonName">🎣 낚시</span><span class="pvp-soon-badge" id="fishingSoonBadge">출시예정</span></button>
         <button class="mode-jewel-btn pvp-soon-btn" id="readingSoonBtn" type="button" aria-label="독서 · 출시예정">
           <span class="pvp-soon-name" id="readingSoonName">독서</span>
           <span class="pvp-soon-badge" id="readingSoonBadge">출시예정</span>
@@ -454,7 +456,7 @@
       <div id="aqGoldRow"><div id="aqGoldPill">💰 <span id="aqGoldLbl">보유 골드:</span> <b id="aqGoldTxt">0G</b></div></div>
       <div id="aqBuff">🐠 피해반사 +0.0% (물고기 0/24 · 장식 0/10 · 랭크 제외)</div>
       <div class="aq-stage" id="aqStage">
-        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=532" alt="나의 수족관" draggable="false" />
+        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=533" alt="나의 수족관" draggable="false" />
         <div id="aqDecos"></div>
         <div id="aqFish"></div>
         <div id="aqEmptyHint">아직 헤엄치는 물고기가 없어요 · 낚시 모드 준비 중!</div>
@@ -643,7 +645,7 @@
       </div>
       <!-- v531: 🐟 물고기 주사위 — 기존 "1개 주사위" 자리 교체 (모든 룰 고양이 주사위 1:1 · 🐟×3 랜덤 물고기 1마리 · 🐟×2 한 번 더) -->
       <div class="dice-shop-row cat-row" id="diceShopRowFish">
-        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=532" alt="" draggable="false" />
+        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=533" alt="" draggable="false" />
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameFish">물고기 주사위</span><span class="dice-shop-held" id="diceShopHeldFish">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubFish">🐟×3 물고기 · 🐟×2 한 번 더</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuyFishBtn" type="button"><span class="db-main" id="diceBuyFishTxt">구매</span><span class="db-price" id="diceBuyFishPrice">1만G</span></button>
@@ -757,7 +759,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=532" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=533" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1157,7 +1159,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=532" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=533" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1358,15 +1360,125 @@
       </div>
     </div>
   </div>
+
+  <!-- === v533: 🎣 낚시 모드 (서브게임 본편) — 낚싯대 선택(시작) · 플레이 화면 · 스킬북 선택 · 일시정지 · 정산/결과 === -->
+  <!-- v533: 🎣 낚싯대 선택 (신발 선택 대신 · 4종: 전동 · 섬세한 · 가벼운 · 쿠팡) -->
+  <div class="overlay fish-rod-screen" id="fishingRodScreen" style="z-index:111;background:rgba(4,16,28,0.94);">
+    <div class="fish-rod-card" id="fishingRodCard" role="dialog" aria-modal="true" aria-labelledby="fishRodTitle">
+      <button id="fishRodCloseBtn" type="button" aria-label="닫기" class="fish-x">✕</button>
+      <div id="fishRodTitle" class="fish-rod-title">🎣 낚싯대를 선택해 주세요</div>
+      <div id="fishRodSub" class="fish-rod-sub">낚싯대마다 시작 능력이 달라요 · 낚시 모드는 장비·가호·스킨 컬렉션 효과가 적용되지 않아요</div>
+      <div id="fishRodList" class="fish-rod-list">
+        <button type="button" class="fish-rod-btn" id="fishRodMotor" data-rod="motor">
+          <span class="fish-rod-ico" aria-hidden="true">🔋</span>
+          <span class="fish-rod-body">
+            <span class="fish-rod-head"><span class="fish-rod-name" id="fishRodMotorName">전동 낚싯대</span><span class="fish-rod-tag" id="fishRodMotorTag">CDR</span></span>
+            <span class="fish-rod-desc" id="fishRodMotorDesc">떡밥 뿌리기 쿨타임 -35% (30초 → 19.5초)</span>
+          </span>
+        </button>
+        <button type="button" class="fish-rod-btn" id="fishRodDelicate" data-rod="delicate">
+          <span class="fish-rod-ico" aria-hidden="true">🪶</span>
+          <span class="fish-rod-body">
+            <span class="fish-rod-head"><span class="fish-rod-name" id="fishRodDelicateName">섬세한 낚싯대</span><span class="fish-rod-tag" id="fishRodDelicateTag">ACC</span></span>
+            <span class="fish-rod-desc" id="fishRodDelicateDesc">섬세한 낚시 Lv.10 (+10%)으로 시작</span>
+          </span>
+        </button>
+        <button type="button" class="fish-rod-btn" id="fishRodLight" data-rod="light">
+          <span class="fish-rod-ico" aria-hidden="true">🪁</span>
+          <span class="fish-rod-body">
+            <span class="fish-rod-head"><span class="fish-rod-name" id="fishRodLightName">가벼운 낚싯대</span><span class="fish-rod-tag" id="fishRodLightTag">SPD</span></span>
+            <span class="fish-rod-desc" id="fishRodLightDesc">재빠른 낚시 Lv.10 (+50%)으로 시작</span>
+          </span>
+        </button>
+        <button type="button" class="fish-rod-btn fish-rod-coupang" id="fishRodCoupang" data-rod="coupang">
+          <span class="fish-rod-ad" id="fishRodCoupangAd">[광고]</span>
+          <span class="fish-rod-ico" aria-hidden="true">🛒</span>
+          <span class="fish-rod-body">
+            <span class="fish-rod-head"><span class="fish-rod-name" id="fishRodCoupangName">쿠팡 낚싯대</span><span class="fish-rod-tag" id="fishRodCoupangTag">IRL</span></span>
+            <span class="fish-rod-desc" id="fishRodCoupangDesc">"날도 좋은데 낚싯대 사서 실제 낚시 가기"</span>
+            <span class="fish-rod-adnote" id="fishRodCoupangNote">[광고] 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v533: 🎣 낚시 플레이 화면 (전용 캔버스 + HUD · 체력/피격/사망 없음) -->
+  <div class="overlay fish-screen" id="fishingScreen" style="z-index:110;">
+    <canvas id="fishingCanvas" aria-label="낚시 화면"></canvas>
+    <div class="fish-hud" id="fishHud">
+      <div class="fish-hud-top">
+        <span class="fish-pill fish-stage-pill" id="fishStageBadge">S1 / 7</span>
+        <span class="fish-pill fish-weather-pill" id="fishWeatherBadge">☀️ 맑음</span>
+        <span class="fish-pill fish-timer-pill" id="fishTimer">1:00</span>
+        <button class="fish-pill fish-pause-btn" id="fishPauseBtn" type="button" aria-label="일시정지">⏸</button>
+      </div>
+      <div class="fish-progress">
+        <div class="fish-progress-head">
+          <span class="fish-progress-label" id="fishProgressLabel">뭐라도 낚아보자</span>
+          <span class="fish-progress-num" id="fishSuccess">0 / 12</span>
+        </div>
+        <div class="fish-progress-track"><div class="fish-progress-fill" id="fishProgressFill"></div></div>
+      </div>
+      <div class="fish-boss-bar" id="fishBossBar" style="display:none;">
+        <div class="fish-boss-head"><span id="fishBossName">👑 시조의 물고기</span><span id="fishBossHpTxt">90 / 90</span></div>
+        <div class="fish-boss-track"><div class="fish-boss-fill" id="fishBossFill"></div></div>
+      </div>
+      <div class="fish-chips" id="fishChips"></div>
+    </div>
+    <div class="fish-banner" id="fishBanner" aria-live="polite"></div>
+    <div class="fish-feed" id="fishFeed" aria-live="polite"></div>
+
+    <!-- 스킬북 선택 (일시정지 → 선택 · 30% 스킬북 1회 / 5% 황금 스킬북 3회 연속) -->
+    <div class="overlay fish-modal" id="fishSkillScreen" style="z-index:5;">
+      <div class="lv-card-wrap">
+        <div class="lv-heading" id="fishSkillHeading">📖 스킬북!</div>
+        <div class="lv-sub" id="fishSkillSub">낚시 스킬 1개를 골라 주세요 (1 / 1)</div>
+        <div id="fishSkillCards" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </div>
+    </div>
+    <!-- 일시정지 -->
+    <div class="overlay fish-modal" id="fishPauseModal" style="z-index:6;">
+      <div class="res-card">
+        <div class="res-title" id="fishPauseTitle" style="color:var(--gold);">일시정지</div>
+        <div class="res-btns">
+          <button class="play-btn" id="fishResumeBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">계속하기</button>
+          <button class="sec-btn" id="fishQuitBtn" type="button">나가기</button>
+        </div>
+      </div>
+    </div>
+    <!-- 스테이지 정산 (0:00 · 목표 이상 → 다음 스테이지 / 목표 미달 → 종료) -->
+    <div class="overlay fish-modal" id="fishStageModal" style="z-index:6;">
+      <div class="res-card" id="fishStageCard">
+        <div class="res-title" id="fishStageTitle">스테이지 클리어!</div>
+        <div id="fishStageBody" class="fish-modal-body"></div>
+        <div class="res-btns">
+          <button class="play-btn" id="fishNextStageBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">다음 스테이지 ▶</button>
+        </div>
+      </div>
+    </div>
+    <!-- 결과 (게임오버 / 클리어) -->
+    <div class="overlay fish-modal" id="fishResultModal" style="z-index:7;">
+      <div class="res-card">
+        <div class="res-title" id="fishResultTitle">GAME OVER</div>
+        <div id="fishResultBody" class="fish-modal-body"></div>
+        <div class="res-btns">
+          <button class="play-btn" id="fishRetryBtn" type="button" style="max-width:none;font-size:15px;padding:10px;">다시 낚시</button>
+          <button class="sec-btn" id="fishToLobbyBtn" type="button">타이틀로</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=532"></script>
-<script src="./ws-lobby.js?v=532"></script>
-<script src="./ws-game.js?v=532"></script>
-<script src="./ws-social.js?v=532"></script>
-<script src="./ws-pvp.js?v=532"></script>
+<script src="./ws-core.js?v=533"></script>
+<script src="./ws-lobby.js?v=533"></script>
+<script src="./ws-game.js?v=533"></script>
+<script src="./ws-social.js?v=533"></script>
+<script src="./ws-pvp.js?v=533"></script>
+<script src="./ws-fishing.js?v=533"></script>
 </body>
 </html>

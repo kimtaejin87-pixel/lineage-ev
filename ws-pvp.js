@@ -15,7 +15,7 @@
   const DICE_CAT_COST = 10000; // v454: 🐾 고양이 주사위 1개 가격 1만G · v456: 티켓 구매/굴리기 분리
   const DICE_PAW_URL = "./assets/ws/dice/face_paw.png?v=454";
   const DICE_FISH_COST = 10000; // v531: 🐟 물고기 주사위 1개 가격 1만G (고양이 주사위와 1:1 동일)
-  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=532"; // v531: 6 = 🐟 물고기 면
+  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=533"; // v531: 6 = 🐟 물고기 면
   const DICE_BUY10_MULT = 10; // v463: 🎲 ×10 묶음 구매 (정가 × 10 그대로 · 할인 없음)
   // v463: ×10 묶음 가격 라벨 · v531: "1" → fish(물고기 10만G) (고양이 10만 / 물고기 10만 / 2개 140만 / 3개 500만 / 4개 1,750만 / 5개 5,500만 G)
   const DICE_X10_LABEL_KO = { cat: "10만G", fish: "10만G", "2": "140만G", "3": "500만G", "4": "1,750만G", "5": "5,500만G" };

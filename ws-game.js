@@ -179,7 +179,7 @@
   });
   function redSeaMaxCd() {
     const _baseCd = (!isKidsModeActive() && isPaladinChar()) ? 100 : 20; // v480: 꿀밍 전용 홀리 크로스 쿨 100초 (마법사 3캐릭·집사 모드 20초 그대로)
-    return _baseCd * (selectedBoot === "cdr" ? 0.65 : 1.0) * eqCdr();
+    return _baseCd * (selectedBoot === "cdr" ? 0.70 : 1.0) * eqCdr(); // v533: 아이오니아 장화 쿨감 -30%
   }
   function castRedSea() {
     if (mode !== "play" || gLv("red_sea") <= 0 || redSeaCd > 0) return;
@@ -199,7 +199,7 @@
   function titanMaxCd() {
     // v474: 🛡️ 꿀밍 Lv.70 '빛의 환영' — 쿨 45초 (쿨감 적용) · 마법사 3캐릭·집사 모드 '거신 강림' 60초 그대로
     if (!isKidsModeActive() && isPaladinChar()) return PALADIN_PHANTOM_CD * bootCdr() * eqCdr() * skinCdr();
-    return 60 * (selectedBoot === "cdr" ? 0.65 : 1.0) * eqCdr();
+    return 60 * (selectedBoot === "cdr" ? 0.70 : 1.0) * eqCdr(); // v533: 아이오니아 장화 쿨감 -30%
   }
   function castTitan() {
     if (mode !== "play" || gLv("titan") <= 0 || titanCd > 0 || titanTimer > 0) return;
