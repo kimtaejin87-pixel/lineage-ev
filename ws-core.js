@@ -490,7 +490,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=491" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=492" },
   ];
   const SKINS = {
     lib: [
@@ -516,9 +516,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=491" },
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=491" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=491" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=492" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=492" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=492" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -929,7 +929,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=491";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=492";
     if (eff) eff.textContent = "✨ " + paladinBaseEffectDisp();
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1071,21 +1071,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=491",
-    paladinCast: "./assets/ws/paladin_cast.png?v=491",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=492",
+    paladinCast: "./assets/ws/paladin_cast.png?v=492",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=491",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=491",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=491",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=491",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=491",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=491",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=491",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=491",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=491",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=491",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=491",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=491",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=492",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=492",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=492",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=492",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=492",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=492",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=492",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=492",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=492",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=492",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=492",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=492",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1100,7 +1100,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 491; // v491: 🤍 관리자 계정·흰색 [GM] 전용 딱지·꿀밍 디바인 저지먼트 미리보기 숫자 수정
+  const APP_VER = 492; // v492: 🔊 iOS 사파리 효과음 먹통 수정 — actx.state 체크·재개 시도 + HTMLAudio 폴백 + touchend/click 언락
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -3440,6 +3440,8 @@
   }
   window.addEventListener("pointerdown", unlockAudioGesture, { passive: true });
   window.addEventListener("touchstart", unlockAudioGesture, { passive: true });
+  window.addEventListener("touchend", unlockAudioGesture, { passive: true }); // v492: iOS 사파리 버전에 따라 touchend/click 에서만 언락되는 케이스 커버
+  window.addEventListener("click", unlockAudioGesture, { passive: true });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && soundOn) ensureAudio();
   });
@@ -3570,8 +3572,12 @@
     const now = performance.now();
     if (now - (lastSfx[name] || 0) < cfg.gap) return;
     lastSfx[name] = now;
+    // v492: iOS 사파리에서 actx.state 가 suspended/interrupted 면 Web Audio 는 무음이므로 먼저 재개를 시도하고, 안 되면 HTMLAudio 폴백으로 재생
+    if (actx && actx.state !== "running") {
+      try { ensureAudio(); } catch (e) {}
+    }
     // v442: 디코딩된 버퍼가 있으면 Web Audio GainNode 로 정확한 볼륨(cfg.vol) 재생
-    if (actx) {
+    if (actx && actx.state === "running") {
       const buf = sfxBuffers[name];
       if (buf) {
         try {
