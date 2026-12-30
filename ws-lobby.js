@@ -3725,6 +3725,12 @@
       showToast(T(`⚔️ [${g.ko}] 실시간 1:1 대전 출시 예정이에요!`, `⚔️ [${g.en}] 1v1 PvP Arena coming soon!`));
     });
   });
+  // === v521: 🎣 서브게임 '낚시' (출시예정) — 탭하면 토스트 안내만 표시 (모달 유지 · 게임 시작 안 함) ===
+  document.getElementById("fishingSoonBtn")?.addEventListener("click", (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (e && e.stopPropagation) e.stopPropagation();
+    showToast(T("🎣 낚시 모드는 곧 출시될 예정이에요!", "🎣 Fishing mode is coming soon!"));
+  });
   // v453: 🎲 파이브 다이스 정식 출시 — 모드 선택 모달을 닫고 1:1 대전 로비(#pvpLobbyModal)를 연다
   document.getElementById("pvpFiveDiceBtn")?.addEventListener("click", (e) => {
     if (e && e.preventDefault) e.preventDefault();

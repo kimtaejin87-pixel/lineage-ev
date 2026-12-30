@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=520" />
+<link rel="stylesheet" href="./ws-style.css?v=521" />
 </head>
 <body>
 <div class="app" id="app">
@@ -366,30 +366,37 @@
     </div>
   </div>
 
-  <!-- v437: 모드 선택 모달 (로열 네이비 + 골드 프레임 · 6색 메탈릭 주얼 버튼 · 설명 없음) -->
+  <!-- v437: 모드 선택 모달 (로열 네이비 + 골드 프레임 · 6색 메탈릭 주얼 버튼 · 설명 없음) · v521: 4단 재편(메인게임 · 서브게임 · 미니게임 · 대전게임) -->
   <div class="overlay" id="modeSelectModal" style="z-index:96;">
     <div class="mode-select-card" role="dialog" aria-modal="true" aria-labelledby="modeSelectTitle">
       <button id="modeSelectCloseBtn" type="button" aria-label="닫기" class="mode-select-x">✕</button>
       <div id="modeSelectTitle" class="mode-select-title">모드 선택</div>
       <div class="mode-select-divider"></div>
-      <div id="modeGroupMain" class="mode-group-label">메인 게임</div>
+      <!-- v521: 1. 메인게임 — 일반 1-7 · 일반 8-14 · 랭크 -->
+      <div id="modeGroupMain" class="mode-group-label">메인게임</div>
       <div id="modeRow">
         <button class="mode-jewel-btn" id="startBtn" type="button">일반 1-7</button>
-        <!-- v519: 🔥 일반 8-14 버튼을 2번째로 이동 — 순서: 일반 1-7 · 일반 8-14 · 랭크 · 집사 -->
         <button class="mode-jewel-btn hard-jewel-btn" id="hardStartBtn" type="button" aria-label="일반 8-14"><span id="hardStartBtnTxt" class="mode-btn-main">일반 8-14</span><span id="hardStartBtnBadge" class="mode-btn-badge" style="display:none;"></span></button>
         <button class="mode-jewel-btn" id="rankedStartBtn" type="button">랭크</button>
-        <button class="mode-jewel-btn" id="kidsStartBtn" type="button" style="display:none;">집사</button>
       </div>
       <div class="mode-select-divider"></div>
+      <!-- v521: 2. 서브게임 — 집사(기존 표시/잠금 규칙 유지) + 낚시(출시예정 · 항상 표시) -->
+      <div id="modeGroupSub" class="mode-group-label">서브게임</div>
+      <div id="subGameRow">
+        <button class="mode-jewel-btn" id="kidsStartBtn" type="button" style="display:none;">집사</button>
+        <button class="mode-jewel-btn pvp-soon-btn" id="fishingSoonBtn" type="button" aria-label="낚시 · 출시예정"><span class="pvp-soon-name" id="fishingSoonName">낚시</span><span class="pvp-soon-badge" id="fishingSoonBadge">출시예정</span></button>
+      </div>
+      <div class="mode-select-divider"></div>
+      <!-- v521: 3. 미니게임 — 퍼즐 · 짝맞추기 · 제로백 -->
       <div id="modeGroupMini" class="mode-group-label">미니게임</div>
       <div id="titlePostcardRow">
         <button class="mode-jewel-btn" id="openJigsawBtn" type="button"><span id="openJigsawBtnTxt">퍼즐</span></button>
         <button class="mode-jewel-btn" id="openCardFlipBtn" type="button">짝맞추기</button>
         <button class="mode-jewel-btn" id="openZerobackBtn" type="button">제로백</button>
       </div>
-      <!-- v451: ⚔️ 1:1 실시간 대전 (출시예정) 3종 — 오목 · 파이브 다이스 · 1~5 카드 -->
+      <!-- v451: ⚔️ 1:1 실시간 대전 (출시예정) 3종 — 오목 · 파이브 다이스 · 1~5 카드 · v521: 4. 대전게임 -->
       <div class="mode-select-divider"></div>
-      <div id="modeGroupPvp" class="mode-group-label mode-group-pvp">⚔️ 1:1 실시간 대전</div>
+      <div id="modeGroupPvp" class="mode-group-label mode-group-pvp">대전게임</div>
       <div id="pvpSoonRow">
         <button class="mode-jewel-btn pvp-soon-btn" id="pvpOmokBtn" type="button" aria-label="오목 · 출시예정"><span class="pvp-soon-name" id="pvpOmokName">오목</span><span class="pvp-soon-badge" id="pvpOmokBadge">출시예정</span><span class="pvp-wait-badge" id="pvpOmokWaitBadge" hidden></span></button>
         <button class="mode-jewel-btn pvp-soon-btn pvp-live-btn" id="pvpFiveDiceBtn" type="button" aria-label="파이브 다이스"><span class="pvp-soon-name" id="pvpFiveDiceName">파이브 다이스</span><span class="pvp-wait-badge" id="pvpFiveDiceWaitBadge" hidden></span></button>
@@ -652,7 +659,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=520" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=521" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1053,7 +1060,7 @@
           <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=520" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
+          <img src="./assets/ws/blessing_gold.jpg?v=521" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
           <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
           <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
         </button>
@@ -1255,10 +1262,10 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=520"></script>
-<script src="./ws-lobby.js?v=520"></script>
-<script src="./ws-game.js?v=520"></script>
-<script src="./ws-social.js?v=520"></script>
-<script src="./ws-pvp.js?v=520"></script>
+<script src="./ws-core.js?v=521"></script>
+<script src="./ws-lobby.js?v=521"></script>
+<script src="./ws-game.js?v=521"></script>
+<script src="./ws-social.js?v=521"></script>
+<script src="./ws-pvp.js?v=521"></script>
 </body>
 </html>

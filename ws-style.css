@@ -1907,7 +1907,8 @@
   #modeSelectModal { background: rgba(4,8,18,0.8); z-index: 96; }
   #modeSelectModal .mode-select-card {
     position: relative; width: min(92vw, 340px); max-width: 340px; box-sizing: border-box;
-    display: flex; flex-direction: column; gap: 8px; padding: 14px 12px 14px; border-radius: 16px;
+    display: flex; flex-direction: column; gap: 7px; padding: 14px 12px 14px; border-radius: 16px;
+    max-height: 86vh; max-height: 86dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     background: linear-gradient(180deg, #131f3b 0%, #0b1327 100%);
     border: 1.5px solid #e2b96f;
     box-shadow: 0 18px 48px rgba(0,0,0,0.78), inset 0 1px 0 rgba(254,243,199,0.18), 0 0 0 1px rgba(251,191,36,0.16);
@@ -1922,6 +1923,7 @@
   #modeSelectModal .mode-select-divider { height: 1px; width: 100%; background: rgba(148,163,184,0.28); flex-shrink: 0; }
   #modeSelectModal .mode-group-label { font-size: 10px; font-weight: 800; color: #94a3b8; text-align: left; padding: 0 2px; line-height: 1.2; letter-spacing: 0.01em; }
   #modeSelectModal #modeRow,
+  #modeSelectModal #subGameRow,
   #modeSelectModal #titlePostcardRow { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 7px !important; width: 100%; margin: 0 !important; align-items: stretch; }
   #modeSelectModal .mode-jewel-btn {
     position: relative; isolation: isolate; overflow: hidden;
@@ -1974,6 +1976,8 @@
   #modeSelectModal #pvpOmokBtn { border: 2px solid #b9c2e8; background: linear-gradient(180deg, #8e97bd 0%, #4d5679 52%, #262c47 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(10,14,28,0.5), 0 3px 0 #171c30, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(185,194,232,0.45); }
   #modeSelectModal #pvpFiveDiceBtn { border: 2px solid #e6c891; background: linear-gradient(180deg, #c7a26a 0%, #8a6436 52%, #4b341b 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -3px 0 rgba(40,24,8,0.5), 0 3px 0 #33220f, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(230,200,145,0.45); }
   #modeSelectModal #pvpCard15Btn { border: 2px solid #e8a9c1; background: linear-gradient(180deg, #b25c7b 0%, #792e49 52%, #421527 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 0 rgba(36,8,18,0.5), 0 3px 0 #2c0d1a, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(232,169,193,0.45); }
+  /* === v521: 🎣 서브게임 '낚시' (출시예정) — 기존 PvP 출시예정 주얼 버튼 스타일 재사용 · 바다 블루 메탈릭 === */
+  #modeSelectModal #fishingSoonBtn { border: 2px solid #a8d8ec; background: linear-gradient(180deg, #6db7d6 0%, #2f7aa0 52%, #164766 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(8,30,46,0.5), 0 3px 0 #0e3046, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(168,216,236,0.45); }
   /* === v453: ⚔️ 1:1 실시간 대전 — 1번 타자 🎲 파이브 다이스 (로비 · 대전방 · 1:1 채팅) === */
   #modeSelectModal #pvpFiveDiceBtn.pvp-live-btn {
     border: 2px solid #ffe9a8;
@@ -3003,15 +3007,12 @@
   .pal-unlock-ok { border: 1px solid #fde68a; background: linear-gradient(180deg,#d97706,#92400e); color: #fff7ed; }
   .pal-unlock-btn:active { transform: translateY(1px); filter: brightness(1.08); }
 
-  /* 모드 선택 팝업: 일반(초록) · 하드(딥 크림슨) · 랭크(골드) · 집사(핑크) 4개 동일 크기 */
-  #modeSelectModal #modeRow { grid-template-columns: repeat(4, minmax(0,1fr)) !important; gap: 5px !important; }
+  /* v521: 모드 선택 팝업 4단 재편 — 메인게임 3버튼(일반 1-7(초록) · 일반 8-14(딥 크림슨) · 랭크(골드)) 3열 동일 크기 */
+  #modeSelectModal #modeRow { grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 7px !important; }
   #modeSelectModal #modeRow .mode-jewel-btn { font-size: 14px; letter-spacing: -0.04em; }
   #modeSelectModal .hard-jewel-btn { flex-direction: column; gap: 1px; line-height: 1.05; }
-  #modeSelectModal .hard-jewel-btn .mode-btn-main { font-size: 14px; font-weight: 900; }
-  /* v519: 일반 1-7 · 일반 8-14 라벨이 4열 버튼 폭에 들어가도록 살짝 조정 */
-  #modeSelectModal #modeRow #startBtn { font-size: 12.5px; letter-spacing: -0.05em; }
-  #modeSelectModal .hard-jewel-btn .mode-btn-main { font-size: 12.5px; letter-spacing: -0.05em; white-space: nowrap; }
-  #modeSelectModal .hard-jewel-btn .mode-btn-badge { display: inline-block; font-size: 7.5px; font-weight: 900; line-height: 1.25; white-space: nowrap; padding: 0 3px; border-radius: 999px; letter-spacing: -0.02em; }
+  #modeSelectModal .hard-jewel-btn .mode-btn-main { font-size: 14px; font-weight: 900; letter-spacing: -0.04em; white-space: nowrap; }
+  #modeSelectModal .hard-jewel-btn .mode-btn-badge { display: inline-block; font-size: 8px; font-weight: 900; line-height: 1.25; white-space: nowrap; padding: 0 4px; border-radius: 999px; letter-spacing: -0.02em; }
   #modeSelectModal #hardStartBtn { border: 2px solid #fca5a5; background: linear-gradient(180deg, #f05252 0%, #b91c1c 52%, #7f1d1d 100%); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,0.45); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -3px 0 rgba(60,10,10,0.5), 0 3px 0 #5b0f0f, 0 6px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(252,165,165,0.5); }
   #modeSelectModal #hardStartBtn.soon-lock, #modeSelectModal #hardStartBtn.clear-lock, #modeSelectModal #hardStartBtn.maint-lock { border-color: #7f1d1d; background: linear-gradient(180deg,#5b1717 0%,#3b0d0d 52%,#220708 100%); color: #d8a0a0; text-shadow: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 3px 0 #1a0505, 0 4px 8px rgba(0,0,0,0.4); }
   /* v488: 🔧 하드 점검 중 — 살짝 흐린 잠금 시각 처리 */
