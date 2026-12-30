@@ -1963,7 +1963,7 @@
     color: #f8f5ec; text-shadow: 0 1px 2px rgba(0,0,0,0.6);
   }
   #modeSelectModal .pvp-soon-btn::before { border-color: rgba(255,255,255,0.42); }
-  #modeSelectModal .pvp-soon-btn::after { animation-duration: 4.4s; opacity: 0.7; }
+  #modeSelectModal .pvp-soon-btn::after { animation-duration: 2.6s; animation-delay: 0s; opacity: 0.7; }
   #modeSelectModal .pvp-soon-name { display: block; max-width: 100%; white-space: nowrap; }
   #modeSelectModal .pvp-soon-badge {
     display: inline-block; padding: 1.5px 6px; border-radius: 999px;
@@ -1988,7 +1988,7 @@
     color: #2a1602; text-shadow: 0 1px 0 rgba(255,255,255,0.6);
   }
   #modeSelectModal #pvpFiveDiceBtn.pvp-live-btn::before { border-color: rgba(255,255,255,0.85); }
-  #modeSelectModal #pvpFiveDiceBtn.pvp-live-btn::after { animation-duration: 2.2s; opacity: 1; }
+  #modeSelectModal #pvpFiveDiceBtn.pvp-live-btn::after { animation-duration: 2.6s; animation-delay: 0s; opacity: 1; }
   #pvpLobbyModal { background: rgba(4,8,18,0.86); z-index: 99; }
   #pvpRoomModal { background: rgba(4,8,18,0.9); z-index: 100; }
   #pvpLobbyModal .pvp-card,
