@@ -3039,3 +3039,14 @@
   /* v513: 상단 배너 높이만큼 로비 한 화면(360×780) 높이 계산 보정 */
   #titleScreen .lobby-main { min-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(14px, env(safe-area-inset-bottom)) - 30px); }
   #titleScreen #rankList { max-height: clamp(150px, calc(100dvh - 592px), 290px) !important; }
+
+  /* === v515: ✨ 대문 로그인창 하단 미니멀 골드 무료·무광고 안내 (B안) === */
+  /* v515: 상단 쿠팡 배너와 KR/EN 토글(.gate-top) 사이 최소 여백 확보 (겹침 방지) */
+  #loginGateScreen .gate-wrap > .gate-top { margin-top: 6px; }
+  .gate-free-note {
+    margin: 10px auto 0; padding: 0 8px; max-width: 96%; box-sizing: border-box;
+    text-align: center; font-size: 11px; font-weight: 800; line-height: 1.35;
+    color: #fef3c7; background: transparent; border: none; letter-spacing: 0.01em;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.85);
+    word-break: keep-all; position: relative; z-index: 4; flex-shrink: 0;
+  }
