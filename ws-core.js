@@ -494,7 +494,7 @@
     { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "원거리 · 분신",     traitEn: "Ranged · Clone",      img: "./assets/ws/wiz_idle.png?v=2" },
     { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "원거리 · 시간정지", traitEn: "Ranged · Time Stop",  img: "./assets/ws/kwon_idle.png?v=2" },
     { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "원거리 · 보호막",   traitEn: "Ranged · Barrier",    img: "./assets/ws/ae_idle.png?v=1" },
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=495" },
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "중거리 · 슬로우",   traitEn: "Mid-range · Slow",    img: "./assets/ws/paladin_idle.png?v=496" },
   ];
   const SKINS = {
     lib: [
@@ -520,9 +520,9 @@
       { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=468" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=495" },
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=495" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=495" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=496" },
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=496" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=496" },
     ],
     ae: [
       { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=1" },
@@ -885,6 +885,7 @@
       // 잠긴 꿀밍은 선택 변경 없이 미리보기만 — selectedCharId 오염 0 (startGame 강제 시작 불가)
       _heroSetPreview(target.id);
       renderCharGrid();
+      try { _heroPulseCast(1); } catch (e) {} // v496: 화살표 전환 직후 즉시 공격 모션 1회
       return;
     }
     _heroSetPreview(null);
@@ -893,10 +894,140 @@
       try { refreshKidsModeAccessUI(); } catch (e) {}
     }
     renderCharGrid();
+    try { _heroPulseCast(1); } catch (e) {} // v496: 화살표 전환 직후 즉시 공격 모션 1회
   }
   function _heroOpenLockInfo() {
     if (isPaladinSoonLock()) { if (typeof showToast === "function") showToast(T("출시 예정인 캐릭터예요!", "This character is coming soon!")); return; }
     openPalUnlockModal();
+  }
+  // === v496: 로비 쇼케이스(#heroShowcase) 대기(호흡/흔들림) + 주기적 공격(cast) 모션 연출 ===
+  //  - 로비가 보일 때만(mode === "title" && #titleScreen.open && !document.hidden) 약 3.5초마다 idle→cast 1~2회 스왑
+  //  - 화살표 전환(_heroStepChar) 직후 · 캐릭터 그림(.hero-show-art) 직접 탭 시 즉시 cast 1회
+  //  - cast 이미지 없음/로드 실패 시 조용히 idle 유지 (깨진 아이콘 금지)
+  const _HERO_CAST_MS = 220;
+  const _HERO_CAST_GAP_MS = 160;
+  const _HERO_IDLE_DELAY_MS = 3500;
+  let _heroAnimToken = 0;
+  let _heroCastSeq = 0;
+  let _heroCurInfo = { idle: "", cast: "" };
+  const _heroImgState = new Map(); // cast URL → "loading" | "ok" | "err"
+
+  function _heroClearAnimTimer() {
+    try {
+      if (window._heroAnimTimer) {
+        clearTimeout(window._heroAnimTimer);
+        clearInterval(window._heroAnimTimer);
+      }
+    } catch (e) {}
+    window._heroAnimTimer = null;
+  }
+  function _heroCancelAnim() {
+    _heroAnimToken++;
+    _heroClearAnimTimer();
+  }
+  function _heroScheduleAnim(fn, ms, token) {
+    _heroClearAnimTimer();
+    window._heroAnimTimer = setTimeout(() => {
+      window._heroAnimTimer = null;
+      if (token !== _heroAnimToken) return;
+      fn(token);
+    }, ms);
+  }
+  function _heroIsLobbyVisible() {
+    try {
+      if (document.hidden) return false;
+      const ts = document.getElementById("titleScreen");
+      if (!ts || !ts.classList.contains("open")) return false;
+      return (typeof mode === "undefined") ? true : mode === "title";
+    } catch (e) { return false; }
+  }
+  function _heroPreloadCast(url, key) {
+    if (!url) return;
+    try {
+      if (key && imgs[key] && imgs[key].complete && imgs[key].naturalWidth > 0) {
+        _heroImgState.set(url, "ok");
+        return;
+      }
+    } catch (e) {}
+    const st = _heroImgState.get(url);
+    if (st === "ok" || st === "err" || st === "loading") return;
+    _heroImgState.set(url, "loading");
+    const im = new Image();
+    im.onload = () => _heroImgState.set(url, (im.naturalWidth > 0) ? "ok" : "err");
+    im.onerror = () => _heroImgState.set(url, "err");
+    im.src = url; // 첫 스왑 때 깜빡임 0 — 미리 캐시
+  }
+  function _heroCanCast() {
+    return !!(_heroCurInfo.idle && _heroCurInfo.cast && _heroImgState.get(_heroCurInfo.cast) === "ok");
+  }
+  function _heroApplyCast(on) {
+    const host = document.getElementById("heroShowcase");
+    const art = host ? host.querySelector(".hero-show-art") : null;
+    const img = art ? art.querySelector("img") : null;
+    if (!art || !img) return;
+    const info = _heroCurInfo;
+    if (on) {
+      if (!_heroCanCast()) return;
+      art.classList.remove("casting");
+      if (img.getAttribute("src") !== info.cast) img.src = info.cast;
+      void art.offsetWidth; // 팝 애니메이션 재시작
+      art.classList.add("casting");
+    } else {
+      art.classList.remove("casting");
+      if (info.idle && img.getAttribute("src") !== info.idle) img.src = info.idle;
+    }
+  }
+  function _heroRunCastSeq(times, token, done) {
+    let n = 0;
+    const finish = () => {
+      _heroApplyCast(false);
+      if (typeof done === "function") done();
+    };
+    const step = () => {
+      if (token !== _heroAnimToken) return;
+      if (n >= times) { finish(); return; }
+      if (!_heroIsLobbyVisible() || !_heroCanCast()) { finish(); return; }
+      n++;
+      _heroApplyCast(true);
+      _heroScheduleAnim(() => {
+        if (token !== _heroAnimToken) return;
+        _heroApplyCast(false);
+        if (n < times) _heroScheduleAnim(step, _HERO_CAST_GAP_MS, token);
+        else finish();
+      }, _HERO_CAST_MS, token);
+    };
+    step();
+  }
+  function _heroAutoLoop(token) {
+    if (token !== _heroAnimToken) return;
+    if (!_heroIsLobbyVisible() || !_heroCanCast()) {
+      // 로비 밖이면 1.5초 뒤 재확인(모션 없음) · cast 준비 안 됐으면 다음 주기까지 idle 유지
+      _heroScheduleAnim(t => _heroAutoLoop(t), _heroIsLobbyVisible() ? _HERO_IDLE_DELAY_MS : 1500, token);
+      return;
+    }
+    _heroCastSeq = (_heroCastSeq + 1) % 2; // 번갈아 1회 → 2회
+    const times = _heroCastSeq === 0 ? 1 : 2;
+    _heroRunCastSeq(times, token, () => {
+      _heroScheduleAnim(t => _heroAutoLoop(t), _HERO_IDLE_DELAY_MS, t);
+    });
+  }
+  function _heroRestartAuto(delay) {
+    _heroCancelAnim();
+    const token = _heroAnimToken;
+    _heroScheduleAnim(t => _heroAutoLoop(t), delay == null ? _HERO_IDLE_DELAY_MS : delay, token);
+  }
+  function _heroPulseCast(times) {
+    if (!_heroIsLobbyVisible() || !_heroCanCast()) return;
+    _heroCancelAnim();
+    const token = _heroAnimToken;
+    _heroRunCastSeq(times || 1, token, () => {
+      _heroScheduleAnim(t => _heroAutoLoop(t), _HERO_IDLE_DELAY_MS, t);
+    });
+  }
+  function _heroSetupAnim(idleUrl, castUrl, castKey) {
+    _heroCurInfo = { idle: idleUrl || "", cast: castUrl || "" };
+    _heroPreloadCast(_heroCurInfo.cast, castKey);
+    _heroRestartAuto(_HERO_IDLE_DELAY_MS);
   }
   function _charJobDisp(c) {
     const j = CHAR_JOBS.find(x => x.id === (c && c.job)) || CHAR_JOBS[0];
@@ -908,6 +1039,9 @@
     const c = _heroDisplayChar();
     const sk = getActiveSkin(c.id);
     const dispImg = (sk && sk.img) ? sk.img : c.img;
+    const castKey = (sk && sk.cast) || c.cast || "";
+    let castImg = "";
+    try { castImg = (castKey && srcs && srcs[castKey]) ? srcs[castKey] : ""; } catch (e) { castImg = ""; }
     const jobName = escHtml(_charJobDisp(c));
     const lockedPal = _isHeroLockedChar(c);
     let lockBtn = "";
@@ -949,6 +1083,22 @@
     if (nextB) nextB.addEventListener("click", (e) => { e.stopPropagation(); _heroStepChar(1); });
     const lb = host.querySelector("#heroLockBtn");
     if (lb) lb.addEventListener("click", (e) => { e.stopPropagation(); _heroOpenLockInfo(); });
+    // v496: 로비 쇼케이스 대기/공격 모션 — 그림 직접 탭 시 즉시 cast 1회 · cast 로드 실패 시 조용히 idle 복귀
+    const artEl = host.querySelector(".hero-show-art");
+    if (artEl) {
+      artEl.addEventListener("click", (e) => { e.stopPropagation(); try { _heroPulseCast(1); } catch (err) {} });
+      const artImg = artEl.querySelector("img");
+      if (artImg) artImg.addEventListener("error", () => {
+        try {
+          if (_heroCurInfo.cast && artImg.getAttribute("src") === _heroCurInfo.cast) {
+            _heroImgState.set(_heroCurInfo.cast, "err");
+            artEl.classList.remove("casting");
+            if (_heroCurInfo.idle) artImg.src = _heroCurInfo.idle;
+          }
+        } catch (err) {}
+      });
+    }
+    try { _heroSetupAnim(dispImg, castImg, castKey); } catch (err) {}
   }
   // === v472: 캐릭터 변경 팝업 — 직업 필터 탭(전체·마법사·성기사) + 2열 스크롤 카드 그리드 ===
   let charPickerJob = "all";
@@ -1001,7 +1151,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=495";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=496";
     if (eff) eff.innerHTML = escHtml(paladinUnlockDescDisp()).replace(/\n/g, "<br>"); // v495: 콘셉트 문구 2줄 안내
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1145,21 +1295,21 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=495",
-    paladinCast: "./assets/ws/paladin_cast.png?v=495",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=496",
+    paladinCast: "./assets/ws/paladin_cast.png?v=496",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=495",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=495",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=495",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=495",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=495",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=495",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=495",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=495",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=495",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=495",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=495",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=495",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=496",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=496",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=496",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=496",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=496",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=496",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=496",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=496",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=496",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=496",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=496",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=496",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1174,7 +1324,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 495; // v495: 🛡️ 꿀밍 해금 확인창(#palUnlockModal) 설명을 수치 없는 콘셉트 문구 2줄로 변경
+  const APP_VER = 496; // v496: 🎭 로비 쇼케이스(#heroShowcase) 대기 호흡/흔들림 + 주기적 공격(cast) 모션 연출
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)

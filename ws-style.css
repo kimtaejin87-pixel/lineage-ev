@@ -2910,9 +2910,13 @@
     color: #e4d3a2; text-shadow: 0 1px 2px rgba(0,0,0,0.65);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
   }
-  #titleScreen .hero-show-art { position: relative; flex: 0 0 auto; width: 122px; height: 122px; margin: 3px 0 5px; display: flex; align-items: center; justify-content: center; }
+  #titleScreen .hero-show-art { position: relative; flex: 0 0 auto; width: 122px; height: 122px; margin: 3px 0 5px; display: flex; align-items: center; justify-content: center; animation: heroIdleBob 2.4s ease-in-out infinite; will-change: transform; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   #titleScreen .hero-show-art::before { content: ""; position: absolute; left: 50%; top: 50%; width: 156px; height: 156px; transform: translate(-50%,-50%); border-radius: 50%; background: radial-gradient(circle, rgba(96,140,220,0.26) 0%, rgba(60,96,170,0.10) 45%, rgba(0,0,0,0) 70%); pointer-events: none; }
   #titleScreen .hero-show-art img { position: relative; width: 122px; height: 122px; max-width: 122px; max-height: 122px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)); }
+  /* v496: 로비 쇼케이스 살아있는 대기(호흡/흔들림) + 공격 순간 팝 모션 */
+  #titleScreen .hero-show-art.casting { animation: heroCastPop 0.22s ease-out; }
+  @keyframes heroIdleBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.015); } }
+  @keyframes heroCastPop { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-2px) scale(1.05); } 100% { transform: translateY(0) scale(1); } }
   /* v494: 좌우 화살표(‹/›) 캐릭터 전환 + 발 밑 단일 "스킨 선택" 버튼 */
   #titleScreen .hero-show-stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
   #titleScreen .hero-show-arrow {
