@@ -3135,7 +3135,8 @@
               ctx.beginPath(); ctx.arc(gt.x, gt.y - 18, 32, 0, Math.PI * 2); ctx.fill();
               ctx.translate(gt.x, gt.y);
               ctx.scale(gt.facing || 1, 1);
-              ctx.drawImage(im, -23, -52, 46, 58);
+              const _gdh = 58, _gdw = (im.naturalHeight > 0) ? Math.max(24, Math.round(_gdh * im.naturalWidth / im.naturalHeight)) : 46;
+              ctx.drawImage(im, -_gdw / 2, -_gdh + 6, _gdw, _gdh);
               ctx.restore();
             }
           }
@@ -3156,8 +3157,9 @@
           if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52;
           let hurtAlpha = player.hurtFlash > 0 ? 1 : 0;
           const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
-          const dw = casting ? 60 : 46;
           const dh = 58;
+          const _natRatio = (im.naturalHeight > 0) ? (im.naturalWidth / im.naturalHeight) : (46 / 58);
+          const dw = Math.max(24, Math.round(dh * _natRatio));
           // Mirror Image: 2 glowing translucent flanking clones!
           if (mirrorTimer > 0) {
             for (const ox of [-48, 48]) {
