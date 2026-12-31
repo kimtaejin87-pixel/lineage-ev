@@ -1176,9 +1176,11 @@
   .bless-win-pop .bless-sparkle { animation: blessSparklePop 0.75s ease-out forwards; }
   .bless-fail-pop .bless-pendant-img { animation: blessFailDeflate 0.65s ease-out !important; }
   .bless-fail-pop .bless-ring { animation: blessFailRing 0.65s ease-out !important; }
-  /* === v452: 🐾 고양이의 가호 (5번째 가호) — 가호 탭 3+2 중앙 정렬 (360×780 무넘침) === */
-  #blessTabs { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 7px 8px !important; width: 100% !important; max-width: 306px !important; margin: 0 auto !important; padding: 4px 0 2px !important; }
-  #blessTabs .bless-stone-btn { flex: 0 0 calc((100% - 16px) / 3) !important; box-sizing: border-box; }
+  /* === v548: 🔮 가호 선택 탭 — 아이콘 전용 7종 (4+3 배열 · 360px 무넘침 · 누르면 하단 제단에 이름·단계·효과 표시) === */
+  #blessTabs { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: center !important; gap: 7px 8px !important; width: 100% !important; max-width: 100% !important; margin: 0 auto !important; padding: 4px 0 2px !important; }
+  #blessTabs .bless-stone-btn { flex: 0 0 calc((100% - 24px) / 4) !important; box-sizing: border-box !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 0 !important; padding: 4px !important; aspect-ratio: 1 / 1 !important; min-width: 0 !important; border-radius: 13px !important; background: radial-gradient(circle at 50% 45%, rgba(30,41,66,0.95) 0%, rgba(11,17,32,0.95) 74%); border: 2px solid rgba(148,163,184,0.35); cursor: pointer; touch-action: manipulation; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s, background 0.12s; }
+  #blessTabs .bless-stone-btn img { width: 100% !important; height: 100% !important; display: block; border-radius: 9px; object-fit: contain; mix-blend-mode: lighten; background: transparent; pointer-events: none; -webkit-user-drag: none; }
+  #blessTabs .bless-stone-btn:active { transform: scale(0.95) !important; }
 
     /* === 3D Drum Casino Slot Machine (v283) === */
     .slot-cab {

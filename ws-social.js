@@ -1748,12 +1748,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=547", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=547", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=547", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=547", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=547", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=547", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=548", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=548", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=548", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=548", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=548", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=548", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2261,6 +2261,9 @@
       { key: "gold", lv: (typeof blessGLv === "function") ? blessGLv() : 0, col: "#fde047",
         name: LANG === "en" ? "Blessing of Gold" : "황금의 가호",
         eff: lv => LANG === "en" ? `Gold gain +${lv * 5}% (×${(1 + lv * 0.05).toFixed(2)})` : `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배)` },
+      { key: "fish", lv: (typeof blessFLv === "function") ? blessFLv() : 0, col: "#67e8f9", // v548: 🎣 낚시꾼의 가호 (낚시 모드 전용)
+        name: LANG === "en" ? "Blessing of the Fisher" : "낚시꾼의 가호",
+        eff: lv => LANG === "en" ? `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` : `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)` },
     ];
     return { rows, totalLv: rows.reduce((a, r) => a + r.lv, 0) };
   }
@@ -2322,7 +2325,7 @@
       : `<div style="font-size:10.5px;color:${dim};font-weight:800;">${T("적용 중인 스킬트리 효과 없음", "No skill tree effects active")}</div>`;
     const trSec = _prerunSec(T("🌳 스킬트리", "🌳 Skill Tree"), `${T("포인트", "Points")} ${tr.points} · ${T("효과", "Effects")} ${tr.effects.length}`, trBody, "rgba(192,132,252,0.55)");
 
-    // 3) 가호 6종
+    // 3) 가호 7종 (v548: 낚시꾼의 가호 추가)
     const bl = m.bless;
     const blBody = bl.rows.map(r => {
       const lvTxt = `+${r.lv}${r.lv >= 10 ? " MAX" : ""}`;
@@ -2331,7 +2334,7 @@
         `<span style="color:${off ? dim : r.col};font-weight:900;white-space:nowrap;">${_prerunEsc(r.name)} <span style="color:${off ? dim : "#fde047"};">${lvTxt}</span></span>` +
         ` <span style="color:${off ? dim : "#e2e8f0"};font-weight:700;">${_prerunEsc(r.eff(r.lv))}</span></div>`;
     }).join("");
-    const blSec = _prerunSec(T("🔮 가호 6종", "🔮 Blessings"), `${T("합계", "Total")} +${bl.totalLv}`, blBody, "rgba(226,185,111,0.5)");
+    const blSec = _prerunSec(T("🔮 가호 7종", "🔮 Blessings"), `${T("합계", "Total")} +${bl.totalLv}`, blBody, "rgba(226,185,111,0.5)");
 
     // 4) 스킨 컬렉션
     const sk = m.skin;
@@ -2369,7 +2372,7 @@
     const rows = [
       [T("🎒 장비", "🎒 Equipment"), T("미적용", "Not applied")],
       [T("🌳 스킬트리", "🌳 Skill Tree"), T("미적용", "Not applied")],
-      [T("🔮 가호 6종", "🔮 Blessings"), T("미적용", "Not applied")],
+      [T("🔮 가호 7종", "🔮 Blessings"), T("미적용", "Not applied")],
       [T("👗 스킨 컬렉션", "👗 Skin Collection"), T("미적용", "Not applied")],
       [T("🐱 고양이 컬렉션", "🐱 Cat Collection"), T("미적용", "Not applied")],
       [T("🐠 수족관 컬렉션", "🐠 Aquarium Collection"), T("미적용", "Not applied")], // v530: 피해반사도 랭크 미적용
@@ -2501,7 +2504,8 @@
     destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=325",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
     void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=372",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
     cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=452",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=547",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=548",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=548", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -2522,9 +2526,16 @@
     document.querySelectorAll(".bless-stone-btn").forEach(b => {
       const active = b.dataset.bless === selectedBlessKey;
       const bd = BLESS_DEFS[b.dataset.bless];
+      if (!bd) return;
       b.style.borderColor = active ? bd.border : "rgba(148,163,184,0.35)";
-      b.style.boxShadow = active ? `0 0 14px ${bd.border}88` : "none";
+      b.style.boxShadow = active ? `0 0 14px ${bd.border}88, inset 0 0 12px ${bd.border}30` : "none";
+      b.style.background = active ? `radial-gradient(circle at 50% 45%, ${bd.border}38 0%, rgba(11,17,32,0.95) 76%)` : "radial-gradient(circle at 50% 45%, rgba(30,41,66,0.95) 0%, rgba(11,17,32,0.95) 74%)";
       b.style.transform = active ? "scale(1.06)" : "scale(1)";
+      // v548: 아이콘 전용 탭 — 이름·강화 단계는 aria-label/title 로 안내 (하단 제단에 크게 표시)
+      const lvK = getBlessLv(b.dataset.bless);
+      const lbl = `${bd.name} +${lvK}${lvK >= 10 ? " MAX" : ""}`;
+      b.setAttribute("aria-label", lbl);
+      b.title = lbl;
     });
     const imgEl = document.getElementById("blessDetailImg");
     if (imgEl) imgEl.src = def.img;

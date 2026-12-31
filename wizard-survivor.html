@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=547" />
+<link rel="stylesheet" href="./ws-style.css?v=548" />
 </head>
 <body>
 <div class="app" id="app">
@@ -464,7 +464,7 @@
       <div id="aqGoldRow"><div id="aqGoldPill">💰 <span id="aqGoldLbl">보유 골드:</span> <b id="aqGoldTxt">0G</b></div></div>
       <div id="aqBuff">🐠 피해반사 +0.0% (물고기 0/24 · 장식 0/10 · 랭크 제외)</div>
       <div class="aq-stage" id="aqStage">
-        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=547" alt="나의 수족관" draggable="false" />
+        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=548" alt="나의 수족관" draggable="false" />
         <div id="aqDecos"></div>
         <div id="aqFish"></div>
         <div id="aqEmptyHint">아직 헤엄치는 물고기가 없어요 · 낚시 모드 준비 중!</div>
@@ -653,7 +653,7 @@
       </div>
       <!-- v531: 🐟 물고기 주사위 — 기존 "1개 주사위" 자리 교체 (모든 룰 고양이 주사위 1:1 · 🐟×3 랜덤 물고기 1마리 · 🐟×2 한 번 더) -->
       <div class="dice-shop-row cat-row" id="diceShopRowFish">
-        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=547" alt="" draggable="false" />
+        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=548" alt="" draggable="false" />
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameFish">물고기 주사위</span><span class="dice-shop-held" id="diceShopHeldFish">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubFish">🐟×3 물고기 · 🐟×2 한 번 더</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuyFishBtn" type="button"><span class="db-main" id="diceBuyFishTxt">구매</span><span class="db-price" id="diceBuyFishPrice">1만G</span></button>
@@ -767,7 +767,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=547" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=548" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1140,36 +1140,28 @@
       <div style="display:flex;justify-content:center;margin:-3px 0 0;">
         <div id="blessGoldPill" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#fef3c7;background:linear-gradient(180deg,#78350f,#422006);border:1px solid rgba(250,204,21,0.8);border-radius:999px;padding:2px 11px;white-space:nowrap;line-height:1.35;box-shadow:0 0 10px rgba(250,204,21,0.25);">💰 보유 골드: <b id="blessGoldTxt" style="color:#fde047;font-size:12.5px;">0G</b></div>
       </div>
-      <div id="blessTabs" style="display:flex;flex-wrap:wrap;justify-content:center;gap:7px 8px;width:100%;max-width:306px;margin:0 auto;padding:4px 0 2px;">
-        <button type="button" class="bless-stone-btn" data-bless="judgment" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(192,132,252,0.45);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_judgment.jpg?v=325" alt="심판의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
-          <span style="font-size:10.5px;font-weight:900;color:#e9d5ff;white-space:nowrap;">심판의 가호</span>
-          <span id="bsLv_judgment" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+      <!-- v548: 가호 선택 탭 — 아이콘 전용 7종 (4+3 배열) · 누르면 하단 제단에 이름·단계·효과 표시 -->
+      <div id="blessTabs">
+        <button type="button" class="bless-stone-btn" data-bless="judgment" aria-label="심판의 가호" title="심판의 가호">
+          <img src="./assets/ws/blessing_judgment.jpg?v=548" alt="" draggable="false" />
         </button>
-        <button type="button" class="bless-stone-btn" data-bless="illusion" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(74,222,128,0.45);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_illusion.jpg?v=325" alt="환영의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
-          <span style="font-size:10.5px;font-weight:900;color:#86efac;white-space:nowrap;">환영의 가호</span>
-          <span id="bsLv_illusion" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+        <button type="button" class="bless-stone-btn" data-bless="illusion" aria-label="환영의 가호" title="환영의 가호">
+          <img src="./assets/ws/blessing_illusion.jpg?v=548" alt="" draggable="false" />
         </button>
-        <button type="button" class="bless-stone-btn" data-bless="destroy" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(125,211,252,0.55);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_pendant.jpg?v=325" alt="파괴의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
-          <span style="font-size:10.5px;font-weight:900;color:#7dd3fc;white-space:nowrap;">파괴의 가호</span>
-          <span id="bsLv_destroy" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+        <button type="button" class="bless-stone-btn" data-bless="destroy" aria-label="파괴의 가호" title="파괴의 가호">
+          <img src="./assets/ws/blessing_pendant.jpg?v=548" alt="" draggable="false" />
         </button>
-        <button type="button" class="bless-stone-btn" data-bless="void" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(168,85,247,0.45);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_void.jpg?v=372" alt="공허의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
-          <span style="font-size:10.5px;font-weight:900;color:#d8b4fe;white-space:nowrap;">공허의 가호</span>
-          <span id="bsLv_void" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+        <button type="button" class="bless-stone-btn" data-bless="void" aria-label="공허의 가호" title="공허의 가호">
+          <img src="./assets/ws/blessing_void.jpg?v=548" alt="" draggable="false" />
         </button>
-        <button type="button" class="bless-stone-btn" data-bless="cat" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(244,114,182,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_cat.jpg?v=452" alt="고양이의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
-          <span style="font-size:10.5px;font-weight:900;color:#f9a8d4;white-space:nowrap;">고양이의 가호</span>
-          <span id="bsLv_cat" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+        <button type="button" class="bless-stone-btn" data-bless="cat" aria-label="고양이의 가호" title="고양이의 가호">
+          <img src="./assets/ws/blessing_cat.jpg?v=548" alt="" draggable="false" />
         </button>
-        <button type="button" class="bless-stone-btn" data-bless="gold" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(15,23,42,0.85);border:2px solid rgba(250,204,21,0.5);border-radius:12px;padding:5px 4px;cursor:pointer;min-width:0;transition:transform 0.12s,border-color 0.12s,box-shadow 0.12s;">
-          <img src="./assets/ws/blessing_gold.jpg?v=547" alt="황금의 가호" style="width:52px;height:52px;border-radius:9px;object-fit:cover;mix-blend-mode:lighten;image-rendering:pixelated;" />
-          <span style="font-size:10.5px;font-weight:900;color:#fde047;white-space:nowrap;">황금의 가호</span>
-          <span id="bsLv_gold" style="font-size:10px;font-weight:900;color:#fde047;">+0</span>
+        <button type="button" class="bless-stone-btn" data-bless="gold" aria-label="황금의 가호" title="황금의 가호">
+          <img src="./assets/ws/blessing_gold.jpg?v=548" alt="" draggable="false" />
+        </button>
+        <button type="button" class="bless-stone-btn" data-bless="fish" aria-label="낚시꾼의 가호" title="낚시꾼의 가호">
+          <img src="./assets/ws/blessing_fish.jpg?v=548" alt="" draggable="false" />
         </button>
       </div>
       <div id="blessStageWrap" class="bless-stage bless-t0" style="width:118px;height:118px;margin:2px auto;">
@@ -1389,7 +1381,7 @@
     <div class="fish-rod-card" id="fishingRodCard" role="dialog" aria-modal="true" aria-labelledby="fishRodTitle">
       <button id="fishRodCloseBtn" type="button" aria-label="닫기" class="fish-x">✕</button>
       <div id="fishRodTitle" class="fish-rod-title">🎣 낚싯대를 선택해 주세요</div>
-      <div id="fishRodSub" class="fish-rod-sub">낚싯대마다 시작 능력이 달라요 · 낚시 모드는 장비·가호·스킨 컬렉션 효과가 적용되지 않아요</div>
+      <div id="fishRodSub" class="fish-rod-sub">낚싯대마다 시작 능력이 달라요 · 낚시 모드는 장비·스킨 컬렉션 효과가 적용되지 않아요 (낚시꾼의 가호만 적용)</div>
       <div id="fishRodList" class="fish-rod-list">
         <button type="button" class="fish-rod-btn" id="fishRodMotor" data-rod="motor">
           <span class="fish-rod-ico" aria-hidden="true">🔋</span>
@@ -1504,11 +1496,11 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=547"></script>
-<script src="./ws-lobby.js?v=547"></script>
-<script src="./ws-game.js?v=547"></script>
-<script src="./ws-social.js?v=547"></script>
-<script src="./ws-pvp.js?v=547"></script>
-<script src="./ws-fishing.js?v=547"></script>
+<script src="./ws-core.js?v=548"></script>
+<script src="./ws-lobby.js?v=548"></script>
+<script src="./ws-game.js?v=548"></script>
+<script src="./ws-social.js?v=548"></script>
+<script src="./ws-pvp.js?v=548"></script>
+<script src="./ws-fishing.js?v=548"></script>
 </body>
 </html>

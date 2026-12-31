@@ -3,6 +3,7 @@
  *  - 물고기는 보트로부터 반대 방향으로 도망 (떡밥 뿌리기 지속 중엔 보트 쪽으로 유인)
  *  - 물고기 스프라이트: 윗부분 58%만 수면 위 클리핑 · 아래 42%는 옅은 반투명 블루 실루엣 + 흰 V자 물결 · 물방울 · 타원형 파문 링
  *  - 모든 외부 컬렉션/스펙 미적용 (스킨 쿨감 1 · 고양이방 회복 0 · 수족관 피해반사 0 · 장비/가호/영구 스킬트리 미적용)
+ *  - v548 예외: 🎣 낚시꾼의 가호(blessFLv)만 낚시 모드 전용으로 물고기(24종) 드랍률 ×(1 + 0.10 × Lv) 적용 · 장식/다른 드랍 확률은 고정
  *  - 조작: 가상 조이스틱 / WASD / 방향키로 보트 이동 · 자동 시전(낚아채기 1.5회/초 · 떡밥 뿌리기 30초)
  *  - 시작 낚싯대 4종: 전동(-35%) · 섬세한(섬세한 낚시 Lv.10) · 가벼운(재빠른 낚시 Lv.10) · 쿠팡(실제 낚시 링크)
  *  - 낚시 성공 시 단일 상호배타 드랍 롤 (스킬북 30% · 황금 스킬북 5% · 10만G · 주사위 3·4·5 · 100만G · 물고기 · 장식 · 빈 깡통)
@@ -44,6 +45,7 @@
   const FISHING_DROP_DICE4_PROB = 1 / 2250;     // 🎲 4개 주사위 1개 (0.0444%)
   const FISHING_DROP_DICE5_PROB = 1 / 9000;     // 🌟🎲 5개 주사위 1개 (0.0111%)
   const FISHING_DROP_DECO_PROB = 1 / 15000;     // 🏺 랜덤 수족관 장식 10종 1개 (0.0067% · 물고기의 정확히 1/10)
+  const FISHING_BLESS_FISH_PER_LV = 0.10;       // v548: 🎣 낚시꾼의 가호 — 강화 1당 물고기 드랍률 +10% (Lv.10 +100% = 2배 · 낚시 모드 전용)
   const FISHING_GOLD100K_AMT = 100000;
   const FISHING_GOLD1M_AMT = 1000000;
   const FISHING_SKILL_CARDS_PER_BOOK = 1;     // 일반 스킬북 → 선택 1회
@@ -135,12 +137,26 @@
     const i = Math.max(0, Math.min(FISHING_STAGE_COUNT - 1, Math.floor(Number(stageIdx) || 0)));
     return FISHING_STAGE_TARGETS[i];
   }
-  function fishingDropTableSum() {
+  // v548: 🎣 낚시꾼의 가호 — 낚시 모드에서 유일하게 적용되는 외부 가호 (다른 가호·장비·스킬트리·컬렉션은 그대로 미적용)
+  //   랭크(공정 모드) 규칙이 활성화된 상태에서는 0 — 일반 blessFLv() 와 같은 가드
+  function fishingBlessLv() {
+    if (typeof isRankedRulesActive === "function" && isRankedRulesActive()) return 0;
+    if (typeof blessFLvRaw === "function") return blessFLvRaw(); // meta.blessFLv 0~10 클램프
+    try { return Math.max(0, Math.min(10, Math.floor(Number(meta.blessFLv) || 0))); } catch (e) { return 0; }
+  }
+  // 물고기(24종) 드랍 확률 = 1/1500 × (1 + 0.10 × Lv) — Lv.0 1/1500 · Lv.5 1/1000 · Lv.10 1/750 (2배)
+  //   장식(DECO_PROB)을 포함한 다른 드랍 확률은 그대로 고정 · 늘어난 만큼은 꽝(junk)에서 자연 차감
+  function fishingFishDropProb(blessLv) {
+    const raw = (blessLv === undefined || blessLv === null) ? fishingBlessLv() : Math.floor(Number(blessLv) || 0);
+    const lv = Math.max(0, Math.min(10, raw));
+    return FISHING_DROP_FISH_PROB * (1 + lv * FISHING_BLESS_FISH_PER_LV);
+  }
+  function fishingDropTableSum(blessLv) {
     return FISHING_DROP_BOOK_PROB + FISHING_DROP_GBOOK_PROB + FISHING_DROP_GOLD100K_PROB + FISHING_DROP_DICE3_PROB +
-      FISHING_DROP_GOLD1M_PROB + FISHING_DROP_FISH_PROB + FISHING_DROP_DICE4_PROB + FISHING_DROP_DICE5_PROB + FISHING_DROP_DECO_PROB;
+      FISHING_DROP_GOLD1M_PROB + fishingFishDropProb(blessLv) + FISHING_DROP_DICE4_PROB + FISHING_DROP_DICE5_PROB + FISHING_DROP_DECO_PROB;
   }
   // 단일 상호배타 드랍 롤: 0 ≤ r < 1 → { kind } (kind: book · gbook · gold100k · dice3 · gold1m · fish · dice4 · dice5 · deco · junk)
-  function fishingRollDropKind(r) {
+  function fishingRollDropKind(r, blessLv) {
     let acc = 0;
     const hit = (p) => { acc += p; return r < acc; };
     if (hit(FISHING_DROP_BOOK_PROB)) return "book";
@@ -148,7 +164,7 @@
     if (hit(FISHING_DROP_GOLD100K_PROB)) return "gold100k";
     if (hit(FISHING_DROP_DICE3_PROB)) return "dice3";
     if (hit(FISHING_DROP_GOLD1M_PROB)) return "gold1m";
-    if (hit(FISHING_DROP_FISH_PROB)) return "fish";
+    if (hit(fishingFishDropProb(blessLv))) return "fish";
     if (hit(FISHING_DROP_DICE4_PROB)) return "dice4";
     if (hit(FISHING_DROP_DICE5_PROB)) return "dice5";
     if (hit(FISHING_DROP_DECO_PROB)) return "deco";
@@ -466,7 +482,7 @@
     const setT = (id, txt) => { const el = fgEl(id); if (el) el.textContent = txt; };
     const setAria = (id, txt) => { const el = fgEl(id); if (el && el.setAttribute) el.setAttribute("aria-label", txt); };
     setT("fishRodTitle", T("🎣 낚싯대를 선택해 주세요", "🎣 Choose your fishing rod"));
-    setT("fishRodSub", T("낚싯대마다 시작 능력이 달라요 · 외부 스펙(장비·가호·컬렉션)은 적용되지 않아요", "Each rod starts with a different bonus · No gear, blessings or collection effects apply"));
+    setT("fishRodSub", T("낚싯대마다 시작 능력이 달라요 · 외부 스펙(장비·컬렉션)은 적용되지 않아요 (낚시꾼의 가호만 적용)", "Each rod starts with a different bonus · No gear or collection effects apply (Blessing of the Fisher applies)")); // v548: 낚시꾼의 가호 예외
     setT("fishRodMotorName", T("전동 낚싯대", "Electric Rod"));
     setT("fishRodMotorDesc", T("떡밥 뿌리기 쿨타임 -35% (30초 → 19.5초)", "Chum Scatter cooldown -35% (30s → 19.5s)"));
     setT("fishRodDelicateName", T("섬세한 낚싯대", "Delicate Rod"));
@@ -2187,6 +2203,7 @@
     FISHING_ACC_PER_LV, FISHING_ACC_MAX_LV, FISHING_SPD_PER_LV, FISHING_SPD_MAX_LV, FISHING_MOVE_PER_LV, FISHING_MOVE_MAX_LV,
     FISHING_DROP_BOOK_PROB, FISHING_DROP_GBOOK_PROB, FISHING_DROP_GOLD100K_PROB, FISHING_DROP_DICE3_PROB, FISHING_DROP_GOLD1M_PROB,
     FISHING_DROP_FISH_PROB, FISHING_DROP_DICE4_PROB, FISHING_DROP_DICE5_PROB, FISHING_DROP_DECO_PROB,
+    FISHING_BLESS_FISH_PER_LV, fishingBlessLv, fishingFishDropProb, // v548: 🎣 낚시꾼의 가호
     FISHING_GOLD100K_AMT, FISHING_GOLD1M_AMT, FISHING_JUNK_LIST,
     FISHING_SKILL_CARDS_PER_BOOK, FISHING_SKILL_CARDS_PER_GOLDEN, FISHING_BONUS_GOLD,
     FISHING_BOAT_BASE_SPEED, FISHING_FISH_BASE_RATIO, FISHING_FISH_STAGE_MUL_MAX, FISHING_FISH_SPEED_BY_STAGE,
