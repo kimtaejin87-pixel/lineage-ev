@@ -60,11 +60,12 @@
     const castSpdPct = Math.round((0.50 / castInterval()) * 100);
     const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
     const _spKids = isKidsModeActive();
+    const _nokSpecShots = isNokChar() ? (() => { const lv = nokFanLv(); return lv <= 1 ? T("3발", "3 shots") : T(`3~${2 + lv}발 랜덤`, `3~${2 + lv} shots random`); })() : ""; // v588: 🪶 깃털 부채 3~(2+Lv)발 랜덤 표기
     const rows = [
       ["캐릭터", `${ch.name} (${ch.perk})`],
       ["체력", `${_spKids ? (Number.isInteger(hp) ? hp : hp.toFixed(1)) : hp} / ${maxHp}`], // v412: 자녀 모드 연속 체력은 소수 첫째 자리까지 깔끔하게 (일반·랭크 표시 그대로)
-      isNokChar() ? ["평타", T(`부채 깃털 · 최대 ${NOK_MAX_TARGETS}타겟`, `Feather Fan · up to ${NOK_MAX_TARGETS} targets`)] : [_spKids ? "츄르투척" : isPaladinChar() ? "홀리 스피어" : "턴 언데드", `[${tuTier.name}]`], // v583: 🪶 녹 스펙 표기 · v586: 평타 2타겟
-      isNokChar() ? ["깃털 증발", `5스택 · 보스 ${NOK_BOSS_DMG}/발`] : [_spKids ? "츄르 성공률" : "즉사 성공률", `${pct(turnChance())}`],
+      isNokChar() ? ["평타", T(`부채 깃털 · ${_nokSpecShots}`, `Feather Fan · ${_nokSpecShots}`)] : [_spKids ? "츄르투척" : isPaladinChar() ? "홀리 스피어" : "턴 언데드", `[${tuTier.name}]`], // v583: 🪶 녹 스펙 표기 · v588: 3~(2+Lv)발 랜덤
+      isNokChar() ? ["깃털 증발", `5스택 · 보스 ${nokFeatherDmgBoss()}/발`] : [_spKids ? "츄르 성공률" : "즉사 성공률", `${pct(turnChance())}`], // v588: 보스딜 레벨 반영 현재값 표시
       ...(isNokChar() ? [["즉사율(=명중률)", `${pct(turnChance())}`]] : []), // v585: 🪶 녹 — 깃털 적중 판정에 쓰는 즉사율(=명중률) 스탯 표시
       ["시전 속도", `${castSpdPct}% (초당 ${(1 / castInterval()).toFixed(2)}회)`],
       ["이동 속도", `${moveSpdPct}%`],
@@ -109,9 +110,10 @@
   // === v583: 🪶 신캐 '녹(nok)' 전용 전투 — 부채 깃털 3타겟 · 5스택 증발 · '깃털 스텝' 회피 대쉬 ===
   //   ★ 아래 함수들은 isNokChar() 일 때만 호출된다 — 기존 4캐릭(lib/kwon/ae/paladin) 전투·즉사·이펙트 100% 무변경
   // =====================================================================
-  function nokFeatherDmgBoss() { return Math.round(NOK_BOSS_DMG * blessDmgMul() * 100) / 100; }
+  // v588: 🪶 턴 언데드 보스딜(등급 lv = 1~8배)과 동일한 레벨 비율 반영 — 0.3 × Lv × 파괴의 가호 (Lv.1 0.3 → Lv.8 2.4)
+  function nokFeatherDmgBoss() { return Math.round(NOK_BOSS_DMG * nokFanLv() * blessDmgMul() * 100) / 100; }
 
-  // 부채 깃털 평타: 사거리 350px 내 가장 가까운 적 최대 3마리 동시 조준 → 빛나는 깃털 3발(존재하는 수만큼)
+  // v588: 부채 깃털 평타: 사거리 350px 내에서 3 ~ (2+Lv)발 균등 랜덤 발사 (Lv.8 최대 10발) · 가장 가까운 적부터 조준, 적이 발사 수보다 적으면 가까운 적에게 여러 발
   function castNokAttack() {
     if (!mobs.length) return false;
     const cands = [];
@@ -122,7 +124,10 @@
     }
     if (!cands.length) return false;
     cands.sort((a, b) => a.d - b.d);
-    const targets = cands.slice(0, NOK_MAX_TARGETS).map(c => c.m); // 최대 3마리 (중복 조준 없음)
+    const shotCount = Math.min(NOK_MAX_TARGETS, nokFanShots()); // v588: 3 ~ (2+Lv)발 · Lv.8 3~10발
+    const pool = cands.slice(0, shotCount).map(c => c.m); // 가까운 적부터 최대 shotCount마리 (중복 없음)
+    const targets = [];
+    for (let i = 0; i < shotCount; i++) targets.push(pool[i % pool.length]); // 적이 발사 수보다 적으면 가까운 적에게 여러 발 (무한루프 없음)
     player.facing = targets[0].x >= player.x ? 1 : -1;
     player.castAnim = 0.22;
     nokPoseIdx = (nokPoseIdx + 1) % 3; // v585: 🪶 부채춤 3포즈 순환 — cast1(0) → cast2(1) → cast3(2) → cast1 … (초기 2 = idle, 첫 발사에 cast1)
@@ -131,18 +136,20 @@
     const sy0 = player.y - 22;
     targets.forEach((m, i) => {
       const _plume = nokPlumeTimer > 0; // v586: 🪶 시조의 깃 — 10초간 평타가 초대형 황금·백색 깃털로 변신
+      const rep = Math.floor(i / pool.length); // v588: 같은 적에게 여러 발일 때만(적이 발사 수보다 적을 때) 약간씩 늦게 도착
       const d = Math.max(24, Math.hypot(m.x - sx0, (m.y - 16) - sy0));
-      const dur = Math.max(0.14, Math.min(0.62, d / (_plume ? NOK_FEATHER_SPEED * 1.25 : NOK_FEATHER_SPEED)));
+      const dur = Math.max(0.14, Math.min(0.62, (d / (_plume ? NOK_FEATHER_SPEED * 1.25 : NOK_FEATHER_SPEED)) * (1 + rep * 0.07)));
+      const syI = sy0 + ((i % 3) - 1) * 2;
       nokFeathers.push({
         id: nextId++,
         targetId: m.id,
         tx: m.x, ty: m.y - 16,
-        sx: sx0, sy: sy0 + (i - 1) * 2,
+        sx: sx0, sy: syI,
         t: 0, dur,
         curve: [1, -1, 0.75][i % 3],   // 살짝 휘어지는 곡선 궤적 (좌우 교차)
         bend: _plume ? 12 : 22 + (i % 2) * 8,
         plume: _plume,
-        x: sx0, y: sy0 + (i - 1) * 2, px: sx0, py: sy0, ang: 0,
+        x: sx0, y: syI, px: sx0, py: sy0, ang: 0,
         trail: [],
       });
     });
@@ -202,7 +209,8 @@
     if (!o.guaranteed && !(Math.random() < turnChance())) { nokFeatherMiss(m); return; }
     const _plume = !!o.plume;
     if (m.isBoss) {
-      const dmg = _plume ? Math.round(NOK_BOSS_DMG * NOK_PLUME_BOSS_MUL * blessDmgMul() * 100) / 100 : nokFeatherDmgBoss(); // 시조의 깃: 0.3 × 5 = 1.5 (× 파괴의 가호)
+      const _plv = nokFanLv(); // v588: 🪶 턴 언데드 보스딜 레벨 비율(×Lv) 반영
+      const dmg = _plume ? Math.round(NOK_BOSS_DMG * NOK_PLUME_BOSS_MUL * _plv * blessDmgMul() * 100) / 100 : nokFeatherDmgBoss(); // 시조의 깃: 0.3 × 5 × Lv (× 파괴의 가호)
       m.hp -= dmg;
       m.hitFlash = Math.max(m.hitFlash || 0, _plume ? 0.2 : 0.12);
       texts.push({ x: m.x + (Math.random() - 0.5) * 18, y: m.y - (m.isFinal ? 58 : 42), txt: `-${dmg}`, color: _plume ? "#fde68a" : "#a5f3fc", life: _plume ? 0.7 : 0.55, maxLife: _plume ? 0.7 : 0.55, size: _plume ? 19 : 14 });
@@ -2278,7 +2286,7 @@
     castCd -= dt;
     if (castCd <= 0 && mobs.length > 0) {
       if (isNokChar() && !isKidsModeActive()) {
-        // v583: 🪶 녹 — 턴 언데드 대신 부채 깃털 평타 (사거리 350px · 최대 3타겟 동시)
+        // v588: 🪶 녹 — 턴 언데드 대신 부채 깃털 평타 (사거리 350px · 3 ~ (2+Lv)발 랜덤 · 최대 10발)
         if (castNokAttack()) castCd = castInterval();
       } else {
         const maxT = maxStaffTargets();

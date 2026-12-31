@@ -1367,7 +1367,7 @@
   let palPhantomTrail = [];    // 빛의 환영 황금 잔상(애프터이미지) 배열
   let palRepelTrails = [];     // v572: 성광의 반발 — 날아간 몹 궤적(금빛·백색 발광 잔상·꼬리) 배열
   // === v583: 🪶 신캐 '녹(nok)' 전용 상태 — 다른 캐릭터에서는 항상 비활성 ===
-  let nokFeathers = [];        // 부채 깃털 투사체 (최대 3타겟 동시 조준)
+  let nokFeathers = [];        // v588: 부채 깃털 투사체 (3 ~ (2+Lv)발 랜덤 · 최대 10발)
   let nokDashT = 0;            // '깃털 스텝' 대쉬 ease-out 잔여 시간
   let nokDashDur = NOK_DASH_DUR; // 대쉬 지속(초)
   let nokDashVx = 1, nokDashVy = 0; // 대쉬 단위 방향
@@ -1470,7 +1470,10 @@
 
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
-  const turnTierSpdBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
+  // v588: 🪶 녹 '깃털 부채'는 시전 속도 증가 없음 (다른 캐릭·자녀 모드는 기존 그대로)
+  const turnTierSpdBonus = () => (!isKidsModeActive() && isNokChar()) ? 0 : Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
+  const nokFanLv = () => Math.max(1, Math.min(8, Number(upgLv.turn_undead) || 1)); // v588: 🪶 깃털 부채 레벨 (1~8)
+  const nokFanShots = () => NOK_MIN_SHOTS + Math.floor(Math.random() * (2 + nokFanLv() - NOK_MIN_SHOTS + 1)); // v588: 🪶 3 ~ (2+Lv)발 균등 랜덤 (Lv.1 3발 · Lv.8 3~10발)
   const turnChance = () => Math.min(1.0, 0.30 + ((!isKidsModeActive() && isPaladinChar()) ? 0.15 : 0) + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100 + blessJLv() * 0.01); // v525: 꿀밍 기본 명중률 내부 보너스 (내부 수치만 조정 · UI/패치노트 미표기)
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => {
