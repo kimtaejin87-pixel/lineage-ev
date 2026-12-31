@@ -1186,7 +1186,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=575') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=576') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -3784,3 +3784,8 @@
   @media (prefers-reduced-motion: reduce) {
     .anc-card.unlocked, .cs-ancestor, .aq-ancestor, .aq-ancestor img, .anc-unlock-rays, .anc-unlock-crown, .adopt-new { animation: none !important; }
   }
+
+  /* === v576: 📋 패치노트 구버전 접기 — '지난 패치노트 보기 ▾' (#patchOldDetails · 기본 접힘) === */
+  #patchOldDetails > summary { list-style: none; }
+  #patchOldDetails > summary::-webkit-details-marker { display: none; }
+  #patchOldDetails[open] > summary .patch-old-arrow { transform: rotate(180deg); }
