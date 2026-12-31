@@ -580,7 +580,14 @@
   const TICKER_DURATION_MS = 10 * 60 * 1000;
   const TICKER_MAX_LEN = 20;
   const TICKER_MAX_ACTIVE = 5;
-  const TICKER_SPEED_PX_S = 24;      // v389: constant slow scroll speed (px/sec) — comfortable reading speed
+  // === v569: ⏳ 전광판 예약 대기 (Dynamic Surge Pricing Queue · 최대 50) ===
+  //  - 0–4/5 이용중: 즉시 송출 100,000G 또는 확성기권 1장 (기존과 동일)
+  //  - 5/5 만석: 예약 대기 N번째 비용 = (2 + N) × 100,000G · 확성기권 (2 + N)장 · 하드캡 50건
+  //    N=0 → 200,000G / 2장 · N=1 → 300,000G / 3장 · N=2 → 400,000G / 4장 · N=49 → 5,100,000G / 51장
+  const TICKER_SHOUT_DURATION_MS = TICKER_DURATION_MS; // v569: 10분(600,000ms) 별칭
+  const TICKER_MAX_RESERVATIONS = 50;                  // v569: 예약 대기 하드캡
+  const TICKER_RESERVE_BASE_MULT = 2;                  // v569: (2 + N) 배수 — N=0 → 2배
+  const TICKER_SPEED_PX_S = 24;       // v389: constant slow scroll speed (px/sec) — comfortable reading speed
   const TICKER_GAP = 48;             // v389: gap (px) between consecutive messages in the train (40–60px)
   const TICKER_PASS_MS = 20000;      // nominal reference only (~20s for an average message to cross the bar)
   const TICKER_FONT = `800 11px "Noto Sans KR", sans-serif`;
@@ -685,6 +692,10 @@
   let _tickerProgress = 0;      // 0..1 within the current pass
   let _marketTieIdx = 0;        // round-robin cursor for cheapest-price ties
   let _tickerActiveCount = null;
+  let _tickerShoutsRaw = null;      // v569: latest raw /ticker_shouts.json — active·pending·expired 를 시간 경과에 따라 로컬 재정규화
+  let _tickerPendingShouts = [];    // v569: normalized 예약 대기 (startsAt 전 · 전광판에는 아직 표시 안 함 · N 에 포함)
+  let _tickerQuote = null;          // v569: modal UI 용 최신 예약 견적 (activeCount/pendingCount/cost/ticketCost/startsAt)
+  let _tickerLastLocalCheckMs = 0;  // v569: pending→active 로컬 전환 체크 스로틀
   let _tickerPostBusy = false;
   let _tickerMeasureSpan = null;
   let _tickerMeasureCtx = null;
@@ -783,12 +794,34 @@
   }
 
   // ---- source normalization (all read-only) ----
+  // v569: ⏳ 예약 대기 레코드 판정 — startsAt 이 미래면 pending(대기) · 지났으면 active(송출 중) · expiresAt 을 지나면 expired
+  function tickerShoutStart(v) {
+    if (!v || typeof v !== "object") return 0;
+    if (typeof v.startsAt === "number" && isFinite(v.startsAt)) return v.startsAt;
+    if (typeof v.ts === "number" && isFinite(v.ts)) return v.ts; // v569: startsAt 없는 기존 shout → startsAt = ts (하위 호환)
+    return 0;
+  }
   function tickerShoutExpiry(v) {
     if (!v || typeof v !== "object") return 0;
     if (typeof v.expiresAt === "number" && isFinite(v.expiresAt)) return v.expiresAt;
+    if (typeof v.startsAt === "number" && isFinite(v.startsAt)) return v.startsAt + TICKER_SHOUT_DURATION_MS; // v569
     if (typeof v.ts === "number" && isFinite(v.ts)) return v.ts + TICKER_DURATION_MS;
     return 0;
   }
+  function tickerShoutRecord(k, v, exp) {
+    const startsAt = tickerShoutStart(v);
+    const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : (exp - TICKER_SHOUT_DURATION_MS);
+    return {
+      key: k,
+      nick: String(v.nick == null ? "" : v.nick).trim().slice(0, 20) || "익명",
+      text: String(v.text == null ? "" : v.text).trim().slice(0, TICKER_MAX_LEN),
+      ts: ts,
+      startsAt: startsAt,
+      expiresAt: exp,
+      reserved: (v.reserved === true) || (startsAt > ts + 1000), // v569: 예약 대기로 등록된 항목
+    };
+  }
+  // v569: active = startsAt <= nowMs < expiresAt (지금 전광판에 실제로 표시되는 항목만 — pending 은 제외)
   function tickerNormalizeShouts(data, nowMs) {
     const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
     const out = [];
@@ -798,14 +831,33 @@
         if (!v || typeof v !== "object") continue;
         const exp = tickerShoutExpiry(v);
         if (!(now < exp)) continue; // expired (includes exact boundary now === expiresAt)
-        const text = String(v.text == null ? "" : v.text).trim().slice(0, TICKER_MAX_LEN);
-        if (!text) continue;
-        const nick = String(v.nick == null ? "" : v.nick).trim().slice(0, 20) || "익명";
-        const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : (exp - TICKER_DURATION_MS);
-        out.push({ key: k, nick, text, ts, expiresAt: exp });
+        const rec = tickerShoutRecord(k, v, exp);
+        if (!rec.text) continue;
+        if (!(rec.startsAt <= now)) continue; // v569: pending(nowMs < startsAt) 은 전광판 큐에 들어가지 않는다
+        out.push(rec);
       }
     }
     out.sort((a, b) => ((a.ts - b.ts) || (String(a.key) < String(b.key) ? -1 : (String(a.key) > String(b.key) ? 1 : 0))));
+    return out;
+  }
+  // v569: pending = nowMs < startsAt (아직 송출 전 · 예약 대기열 N 에 포함 · 전광판에는 표시 안 함) — startsAt asc, ts asc
+  function tickerNormalizePendingShouts(data, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    const out = [];
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (!v || typeof v !== "object") continue;
+        const exp = tickerShoutExpiry(v);
+        if (!(now < exp)) continue; // expired
+        const rec = tickerShoutRecord(k, v, exp);
+        if (!rec.text) continue;
+        if (!(now < rec.startsAt)) continue; // 이미 시작됐거나 시작 시각이 없는 항목은 pending 이 아니다
+        rec.reserved = true; // pending 은 항상 예약 대기
+        out.push(rec);
+      }
+    }
+    out.sort((a, b) => ((a.startsAt - b.startsAt) || (a.ts - b.ts) || (String(a.key) < String(b.key) ? -1 : (String(a.key) > String(b.key) ? 1 : 0))));
     return out;
   }
   function tickerCountActiveShouts(data, nowMs) {
@@ -817,12 +869,78 @@
         if (!v || typeof v !== "object") continue;
         const exp = tickerShoutExpiry(v);
         if (!exp || !(now < exp)) continue;
+        if (tickerShoutStart(v) > now) continue; // v569: pending 은 active 로 세지 않는다
         if (!String(v.text == null ? "" : v.text).trim()) continue;
         n++;
       }
     }
     return n;
   }
+  // v569: 예약 대기 인원(N) — nowMs < startsAt < expiresAt 인 항목 수
+  function tickerCountPendingShouts(data, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    let n = 0;
+    if (data && typeof data === "object") {
+      for (const k of Object.keys(data)) {
+        const v = data[k];
+        if (!v || typeof v !== "object") continue;
+        const exp = tickerShoutExpiry(v);
+        if (!(now < exp)) continue;
+        if (!(now < tickerShoutStart(v))) continue;
+        if (!String(v.text == null ? "" : v.text).trim()) continue;
+        n++;
+      }
+    }
+    return n;
+  }
+  function tickerSplitShouts(data, nowMs) {
+    return { active: tickerNormalizeShouts(data, nowMs), pending: tickerNormalizePendingShouts(data, nowMs) };
+  }
+  // v569: ⏳ 동적 예약 가격 — 만석(5/5)일 때 N번째 예약 비용 = (2 + N) × 100,000G · 확성기권 (2 + N)장
+  function tickerReserveCost(n) {
+    const N = Math.max(0, Math.floor(Number(n) || 0));
+    return (TICKER_RESERVE_BASE_MULT + N) * TICKER_COST;
+  }
+  function tickerReserveTicketCost(n) {
+    const N = Math.max(0, Math.floor(Number(n) || 0));
+    return TICKER_RESERVE_BASE_MULT + N;
+  }
+  // v569: 5레인 최소힙 스케줄러 — 활성 5슬롯의 expiresAt 으로 lanes(길이 TICKER_MAX_ACTIVE)를 초기화하고,
+  //       pending 을 startsAt asc·ts asc 순서로 가장 빨리 비는 레인에 배정한 뒤, 새 예약이 받을 가장 이른 시작 시각을 계산한다.
+  function tickerComputeReservationSlot(data, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    const split = tickerSplitShouts(data, now);
+    const active = split.active;
+    const pending = split.pending;
+    const full = active.length >= TICKER_MAX_ACTIVE;
+    let lanes = active.map(a => a.expiresAt).sort((a, b) => a - b);
+    if (lanes.length > TICKER_MAX_ACTIVE) lanes = lanes.slice(lanes.length - TICKER_MAX_ACTIVE);
+    while (lanes.length < TICKER_MAX_ACTIVE) lanes.push(now);
+    lanes.sort((a, b) => a - b);
+    for (let i = 0; i < pending.length; i++) {
+      const p = pending[i];
+      const e = lanes.shift();
+      const st = Math.max(e, p.startsAt, now); // 저장된 약속 시각보다 앞당기지 않는다
+      lanes.push(st + TICKER_SHOUT_DURATION_MS);
+      lanes.sort((a, b) => a - b);
+    }
+    const earliest = lanes.length ? lanes.shift() : now;
+    const startsAt = Math.max(now, earliest);
+    const N = pending.length;
+    const maxed = full && N >= TICKER_MAX_RESERVATIONS;
+    return {
+      activeCount: active.length,
+      pendingCount: N,
+      full: full,
+      maxed: maxed,
+      queuePos: full ? (N + 1) : 0,
+      cost: full ? tickerReserveCost(N) : TICKER_COST,
+      ticketCost: full ? tickerReserveTicketCost(N) : 1,
+      startsAt: full ? startsAt : now,
+      expiresAt: full ? (startsAt + TICKER_SHOUT_DURATION_MS) : (now + TICKER_SHOUT_DURATION_MS),
+    };
+  }
+  function tickerReservationQuote(data, nowMs) { return tickerComputeReservationSlot(data, nowMs); }
   function tickerNormalizeListings(data) {
     const out = [];
     if (data && typeof data === "object") {
@@ -1206,6 +1324,8 @@
   // i.e. after the leading text (+48px gap) has scrolled by; the previous message keeps sliding out on the left.
   function tickerTick(nowMs) {
     const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    // v569: ⏳ startsAt 을 넘긴 예약 대기 항목을 로컬에서 즉시 active 로 전환 (오프라인 자동 활성화 · 500ms 스로틀)
+    if (now - _tickerLastLocalCheckMs >= 500) { _tickerLastLocalCheckMs = now; try { tickerLocalCheck(now); } catch (e) {} }
     if (!_tickerQueue.length) { _tickerPassStart = now; _tickerElapsed = 0; _tickerProgress = 0; return 0; } // v436: empty queue guard
     if (!_tickerPassStart) { _tickerPassStart = now; tickerRefreshCurW(); }
     let elapsed = now - _tickerPassStart;
@@ -1375,12 +1495,45 @@
     const r = await fetchTickerShoutsFromServer();
     if (!r.ok) return false;
     const nowMs = Date.now();
-    _tickerShouts = tickerNormalizeShouts(r.data, nowMs);
-    _tickerActiveCount = tickerCountActiveShouts(r.data, nowMs);
+    applyTickerShoutsRaw(r.data, nowMs); // v569: active / pending 분리 정규화 (전광판에는 active 만)
     updateTickerSlotsUI();
+    try { updateTickerDynamicPricingUI(nowMs); } catch (e) {} // v569: 만석 시 동적 예약 가격 UI 갱신
     rebuildTickerQueue({ nowMs: nowMs });
     return true;
   }
+  // v569: raw 스냅샷 정규화 — active(지금 표시) · pending(예약 대기 · startsAt 전) 분리 저장
+  function applyTickerShoutsRaw(data, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    const raw = (data && typeof data === "object") ? data : {};
+    _tickerShoutsRaw = raw;
+    _tickerShouts = tickerNormalizeShouts(raw, now);
+    _tickerPendingShouts = tickerNormalizePendingShouts(raw, now);
+    _tickerActiveCount = _tickerShouts.length;
+    return { active: _tickerShouts, pending: _tickerPendingShouts };
+  }
+  function _tickerShoutKeysSig() {
+    return _tickerShouts.map(s => s.key).join(",") + "|" + _tickerPendingShouts.map(s => s.key).join(",");
+  }
+  // v569: ⏳ 오프라인 자동 활성화 — startsAt 을 넘긴 예약은 화면이 열려 있는 모든 클라이언트에서 그 즉시 전광판으로 넘어온다 (보낸 사람이 게임을 꺼도 송출)
+  function tickerLocalCheck(nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    if (!_tickerShoutsRaw) return false;
+    const active = tickerNormalizeShouts(_tickerShoutsRaw, now);
+    const pending = tickerNormalizePendingShouts(_tickerShoutsRaw, now);
+    const sigNext = active.map(s => s.key).join(",") + "|" + pending.map(s => s.key).join(",");
+    const changed = (sigNext !== _tickerShoutKeysSig());
+    if (changed) {
+      _tickerShouts = active;
+      _tickerPendingShouts = pending;
+      _tickerActiveCount = active.length;
+      updateTickerSlotsUI();
+      rebuildTickerQueue({ nowMs: now });
+    }
+    const m = (typeof document !== "undefined" && document && typeof document.getElementById === "function") ? document.getElementById("tickerPostModal") : null;
+    if (m && m.classList && m.classList.contains("open")) { try { updateTickerDynamicPricingUI(now); } catch (e) {} }
+    return changed;
+  }
+  setInterval(() => { try { tickerLocalCheck(Date.now()); } catch (e) {} }, 1000); // v569: rAF 루프가 없어도 1초마다 예약 전환 확인
   async function syncTickerMarket(opts) {
     const o = opts || {};
     if (!o.force) { try { if (typeof document !== "undefined" && document.hidden) return false; } catch (e) {} }
@@ -1432,14 +1585,84 @@
     const el = document.getElementById("tickerPostGoldAmt");
     if (el) el.textContent = tickerComma((typeof meta === "object" && meta) ? meta.gold : 0);
   }
-  // v418: 📢 확성기권 (제로백측정 완주 보상 · 전광판 10분 무료 등록)
-  function updateTickerShoutTicketUI() {
-    const n = (typeof zbShoutTicketCount === "function") ? zbShoutTicketCount() : Math.max(0, Math.floor(Number(meta && meta.shoutTickets) || 0));
-    const el = document.getElementById("tickerShoutTicketBtn");
-    if (el) {
-      el.textContent = T(`📢 확성기권 사용 (10분 무료) · 보유 ${n}장`, `📢 Use Megaphone Ticket (10 min free) · ${n} owned`);
-      el.style.opacity = n > 0 ? "1" : "0.68";
+  // v569: ⏳ 만석(5/5) 동적 예약 가격 UI — 상태 배너 · 금액/확성기권 버튼 문구 · 다음 자동 송출 예정 시각
+  function tickerQuoteFromSnapshot(nowMs) {
+    let data = _tickerShoutsRaw;
+    if (!data || typeof data !== "object") {
+      data = {};
+      for (let i = 0; i < _tickerShouts.length; i++) data["c" + i] = _tickerShouts[i];
+      for (let j = 0; j < _tickerPendingShouts.length; j++) data["p" + j] = _tickerPendingShouts[j];
     }
+    return tickerComputeReservationSlot(data, nowMs);
+  }
+  function tickerOwnedShoutTickets() {
+    return (typeof zbShoutTicketCount === "function") ? zbShoutTicketCount() : Math.max(0, Math.floor(Number(meta && meta.shoutTickets) || 0));
+  }
+  function updateTickerDynamicPricingUI(nowMs) {
+    if (typeof document === "undefined" || !document) return null;
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    const q = tickerQuoteFromSnapshot(now);
+    _tickerQuote = q;
+    const n = tickerOwnedShoutTickets();
+    const banner = document.getElementById("tickerReserveBanner");
+    const bTitle = document.getElementById("tickerReserveBannerTitle");
+    const bNext = document.getElementById("tickerReserveBannerNext");
+    const priceEl = document.getElementById("tickerPostNowPrice");
+    const priceLbl = document.getElementById("tickerPostPriceLabel");
+    const btn = document.getElementById("tickerPostSubmitBtn");
+    const tbtn = document.getElementById("tickerShoutTicketBtn");
+    if (!q.full) {
+      // 0–4/5: 기존과 동일한 즉시 송출 (100,000G 또는 확성기권 1장)
+      if (banner && banner.style) banner.style.display = "none";
+      if (priceLbl) priceLbl.textContent = T("즉시 송출 (10분)", "Instant broadcast (10 min)");
+      if (priceEl) priceEl.textContent = tickerComma(TICKER_COST) + "G";
+      if (btn) {
+        btn.textContent = T(`10분 / ${tickerComma(TICKER_COST)}G`, `10m / ${tickerComma(TICKER_COST)}G`);
+        if (btn.style) btn.style.opacity = "1";
+        if (btn.setAttribute) btn.setAttribute("aria-disabled", "false");
+      }
+      if (tbtn) {
+        tbtn.textContent = T(`📢 확성기권 사용 (10분 무료) · 보유 ${n}장`, `📢 Use Megaphone Ticket (10 min free) · ${n} owned`);
+        if (tbtn.style) tbtn.style.opacity = n > 0 ? "1" : "0.68";
+        if (tbtn.setAttribute) tbtn.setAttribute("aria-disabled", n > 0 ? "false" : "true");
+      }
+      return q;
+    }
+    // 5/5 만석: 동적 예약 대기 — N번째 예약 비용 = (2 + N) × 100,000G · 확성기권 (2 + N)장
+    const mins = Math.max(1, Math.ceil((q.startsAt - now) / 60000));
+    const hm = tickerKstHm(q.startsAt);
+    if (banner && banner.style) banner.style.display = "flex";
+    if (bTitle) {
+      bTitle.textContent = q.maxed
+        ? T(`⏳ 전광판 만석 (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE}) · 예약 대기 마감 (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS})`, `⏳ Ticker full (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE}) · Queue full (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS})`)
+        : T(`⏳ 전광판 만석 (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE}) · 예약 대기 ${q.pendingCount}/${TICKER_MAX_RESERVATIONS}`, `⏳ Ticker full (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE}) · Queue ${q.pendingCount}/${TICKER_MAX_RESERVATIONS}`);
+    }
+    if (bNext) {
+      bNext.textContent = q.maxed
+        ? T(`예약 대기 마감 (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS}) — 자리가 나면 다시 시도해 주세요`, `Queue full (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS}) — please try again when a slot opens`)
+        : T(`다음 예약: 약 ${mins}분 뒤 자동 송출 (${hm} 예정)`, `Next reservation: auto-broadcast in ~${mins} min (${hm})`);
+    }
+    if (priceLbl) priceLbl.textContent = q.maxed ? T("⏳ 예약 대기 마감", "⏳ Queue full") : T(`⏳ 예약 대기 #${q.queuePos}`, `⏳ Reservation #${q.queuePos}`);
+    if (priceEl) priceEl.textContent = tickerComma(q.cost) + "G";
+    if (btn) {
+      btn.textContent = q.maxed
+        ? T(`예약 대기 마감 (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS})`, `Queue full (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS})`)
+        : T(`⏳ 예약 대기 · ${tickerComma(q.cost)}G`, `⏳ Reserve · ${tickerComma(q.cost)}G`);
+      if (btn.style) btn.style.opacity = q.maxed ? "0.68" : "1";
+      if (btn.setAttribute) btn.setAttribute("aria-disabled", q.maxed ? "true" : "false");
+    }
+    if (tbtn) {
+      tbtn.textContent = q.maxed
+        ? T(`예약 대기 마감 (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS})`, `Queue full (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS})`)
+        : T(`📢 예약 대기 (확성기권 ${q.ticketCost}장) · 보유 ${n}장`, `📢 Reserve (🎟 ${q.ticketCost} tickets) · ${n} owned`);
+      if (tbtn.style) tbtn.style.opacity = (!q.maxed && n >= q.ticketCost) ? "1" : "0.68";
+      if (tbtn.setAttribute) tbtn.setAttribute("aria-disabled", (!q.maxed && n >= q.ticketCost) ? "false" : "true");
+    }
+    return q;
+  }
+  // v418: 📢 확성기권 (제로백측정 완주 보상 · 전광판 10분 무료 등록) → v569: 동적 예약 가격 문구까지 함께 갱신
+  function updateTickerShoutTicketUI() {
+    return updateTickerDynamicPricingUI(Date.now());
   }
   function updateTickerCountUI() {
     const inp = document.getElementById("tickerPostInput");
@@ -1469,7 +1692,7 @@
     _tSetTxt("tickerPostHint", T("10분 동안 전광판에 표시 · 최대 20자", "Shows for 10 minutes · max 20 chars"));
     updateTickerSlotsUI();
     updateTickerModalGoldUI();
-    updateTickerShoutTicketUI(); // v418: 📢 확성기권 보유 수
+    updateTickerDynamicPricingUI(Date.now()); // v569: 만석 시 동적 예약 가격 · 아니면 기존 즉시 송출 문구
     renderTickerAdGrid();
   }
   function applyTickerLang() {
@@ -1508,12 +1731,25 @@
     const dd = String(d.getUTCDate()).padStart(2, "0");
     return `${y}-${m}-${dd}`;
   }
+  // v569: KST 'HH:MM' — 예약 자동 송출 예정 시각 표시용
+  function tickerKstHm(ts) {
+    const t = (typeof ts === "number" && isFinite(ts)) ? ts : Date.now();
+    const d = new Date(t + 9 * 3600 * 1000);
+    return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+  }
   function buildTickerAuditEntry(payload) {
     const p = payload || {};
     const ts = (typeof p.ts === "number" && isFinite(p.ts)) ? p.ts : Date.now();
     const expiresAt = (typeof p.expiresAt === "number" && isFinite(p.expiresAt)) ? p.expiresAt : (ts + TICKER_DURATION_MS);
     const usedTicket = !!p.usedTicket; // v418: 📢 확성기권(10분 무료) 사용 등록 — cost 0
-    return { nick: String(p.nick || "익명"), text: String(p.text || ""), cost: usedTicket ? 0 : TICKER_COST, originalCost: TICKER_COST_ORIGINAL, ts: ts, expiresAt: expiresAt, kstDate: tickerKstDate(ts), ...(usedTicket ? { usedTicket: true, ticketKind: "shoutTicket" } : {}) };
+    // v569: ⏳ 예약 대기 등록 — 실제 차감 cost(동적 가격) · reserved/queuePos/startsAt · ticketCount 기록
+    const costVal = (typeof p.cost === "number" && isFinite(p.cost)) ? p.cost : TICKER_COST;
+    return {
+      nick: String(p.nick || "익명"), text: String(p.text || ""), cost: usedTicket ? 0 : costVal, originalCost: TICKER_COST_ORIGINAL, ts: ts, expiresAt: expiresAt, kstDate: tickerKstDate(ts),
+      ...(usedTicket ? { usedTicket: true, ticketKind: "shoutTicket" } : {}),
+      ...(p.reserved ? { reserved: true, queuePos: Math.max(0, Math.floor(Number(p.queuePos) || 0)), startsAt: (typeof p.startsAt === "number" && isFinite(p.startsAt)) ? p.startsAt : ts } : {}),
+      ...(usedTicket && typeof p.ticketCount === "number" && p.ticketCount > 1 ? { ticketCount: p.ticketCount } : {}),
+    };
   }
   function postTickerShoutAudit(payload) {
     const entry = buildTickerAuditEntry(payload);
@@ -1527,47 +1763,83 @@
     } catch (e) {}
     return entry;
   }
+  // v569: ⏳ 예약 대기 — 서버 최신 스냅샷을 먼저 받아 active/pending/동적 가격/startsAt 를 다시 계산한다 (Atomic Fresh Fetch Safety)
+  async function _tickerFetchQuote(nowMs) {
+    const fetched = await fetchTickerShoutsFromServer();
+    let data = null;
+    if (fetched.ok) {
+      data = fetched.data;
+      applyTickerShoutsRaw(data, nowMs);
+      updateTickerSlotsUI();
+      rebuildTickerQueue({ nowMs: nowMs });
+    } else {
+      data = _tickerShoutsRaw;
+      if (!data || typeof data !== "object") {
+        data = {};
+        for (let i = 0; i < _tickerShouts.length; i++) data["c" + i] = _tickerShouts[i];
+        for (let j = 0; j < _tickerPendingShouts.length; j++) data["p" + j] = _tickerPendingShouts[j];
+      }
+    }
+    const quote = tickerComputeReservationSlot(data, nowMs);
+    try { updateTickerDynamicPricingUI(nowMs); } catch (e) {}
+    return { quote: quote, fetchedOk: !!fetched.ok };
+  }
+  // v569: 만석이면 예약 슬롯(startsAt/expiresAt/reserved:true) · 아니면 기존 즉시 송출 슬롯
+  function _tickerBuildShoutPayload(nickDisp, text, nowMs, quote) {
+    if (quote && quote.full) {
+      return { nick: nickDisp, text: text, ts: nowMs, startsAt: quote.startsAt, expiresAt: quote.expiresAt, reserved: true };
+    }
+    return { nick: nickDisp, text: text, ts: nowMs, startsAt: nowMs, expiresAt: nowMs + TICKER_SHOUT_DURATION_MS };
+  }
+  // v569: POST 성공 후 로컬 스냅샷에 즉시 반영 — 예약은 대기열에만 들어가고 전광판에는 startsAt 이 되면 자동 등장
+  function _tickerRegisterLocalShout(payload) {
+    if (!_tickerShoutsRaw || typeof _tickerShoutsRaw !== "object") _tickerShoutsRaw = {};
+    const exists = Object.keys(_tickerShoutsRaw).some(k => { const v = _tickerShoutsRaw[k]; return v && v.ts === payload.ts && v.text === payload.text && v.nick === payload.nick; });
+    if (!exists) _tickerShoutsRaw["local_" + payload.ts + "_" + Math.floor(Math.random() * 100000)] = payload;
+    applyTickerShoutsRaw(_tickerShoutsRaw, Date.now());
+  }
+  // v569: 예약 성공 문구 — 대기 번호 K · 약 M분 뒤 (HH:MM) 자동 송출 (KO/EN)
+  function tickerReservedMsg(quote, payload, nowMs) {
+    const mins = Math.max(1, Math.ceil((payload.startsAt - nowMs) / 60000));
+    const hm = tickerKstHm(payload.startsAt);
+    const k = (quote && quote.queuePos) ? quote.queuePos : 1;
+    return {
+      mins: mins, hm: hm, k: k,
+      msg: T(`예약 완료! 대기 #${k} · 약 ${mins}분 뒤 (${hm}) 자동 송출됩니다!`, `Reserved! Queue #${k} · auto-broadcast in ~${mins} min (${hm})`),
+      toast: T(`⏳ 전광판 예약 완료! 대기 #${k} · ${hm} 자동 송출`, `⏳ Ticker reserved! Queue #${k} · ${hm}`),
+    };
+  }
+  function tickerQueueFullMsg() {
+    return T(`예약 대기 마감 (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS}) · 자리가 나면 다시 시도해 주세요`, `Queue full (${TICKER_MAX_RESERVATIONS}/${TICKER_MAX_RESERVATIONS}) · Please try again when a slot opens`);
+  }
   async function submitTickerShout(rawText) {
     const text = tickerSanitizeInput(rawText);
     if (!text) {
       setTickerPostMsg(T("내용을 입력해 주세요!", "Please enter a message!"), true);
       return { ok: false, reason: "empty" };
     }
-    const goldBefore = (typeof meta === "object" && meta) ? Math.max(0, Math.floor(Number(meta.gold) || 0)) : 0;
-    if (goldBefore < TICKER_COST) {
-      setTickerPostMsg(T(`골드가 부족해요! (${tickerComma(TICKER_COST)}G 필요)`, `Not enough gold! (${tickerComma(TICKER_COST)}G needed)`), true);
-      return { ok: false, reason: "gold" };
-    }
     if (_tickerPostBusy) return { ok: false, reason: "busy" };
     _tickerPostBusy = true;
     try {
       const nowMs = Date.now();
-      // 1) capacity check — always fetch latest /ticker_shouts.json BEFORE deducting gold
-      const fetched = await fetchTickerShoutsFromServer();
-      let activeCount = null;
-      if (fetched.ok) {
-        activeCount = tickerCountActiveShouts(fetched.data, nowMs);
-        _tickerShouts = tickerNormalizeShouts(fetched.data, nowMs);
-        _tickerActiveCount = activeCount;
-        updateTickerSlotsUI();
-        rebuildTickerQueue({ nowMs: nowMs });
-      } else {
-        const cached = {};
-        for (let i = 0; i < _tickerShouts.length; i++) cached["c" + i] = _tickerShouts[i];
-        activeCount = tickerCountActiveShouts(cached, nowMs);
+      // 1) v569: always re-fetch latest /ticker_shouts.json BEFORE any deduction — live active/pending/dynamic cost recompute
+      const fq = await _tickerFetchQuote(nowMs);
+      const quote = fq.quote;
+      if (quote.maxed) {
+        setTickerPostMsg(tickerQueueFullMsg(), true);
+        return { ok: false, reason: "queue_full", activeCount: quote.activeCount, pendingCount: quote.pendingCount };
       }
-      if (activeCount === null) activeCount = _tickerShouts.length;
-      if (activeCount >= TICKER_MAX_ACTIVE) {
-        _tickerActiveCount = activeCount;
-        updateTickerSlotsUI();
-        setTickerPostMsg(T(`전광판이 꽉 찼어요! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · 잠시 후 다시 시도해 주세요)`, `Ticker is full! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · Please try again later)`), true);
-        return { ok: false, reason: "full", activeCount: activeCount };
+      const cost = quote.cost; // v569: 만석 시 (2 + N) × 100,000G · 0–4/5 는 100,000G
+      const goldBefore = (typeof meta === "object" && meta) ? Math.max(0, Math.floor(Number(meta.gold) || 0)) : 0;
+      if (goldBefore < cost) {
+        setTickerPostMsg(T(`골드가 부족해요! (${tickerComma(cost)}G 필요)`, `Not enough gold! (${tickerComma(cost)}G needed)`), true);
+        return { ok: false, reason: "gold", cost: cost, activeCount: quote.activeCount, pendingCount: quote.pendingCount };
       }
-      // 2) deduct TICKER_COST (v450: 정가 100,000G) locally & save
+      // 2) deduct cost (v450 정가 100,000G · v569 만석 시 동적 (2+N)×100,000G) locally & save
       const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 20) : "";
       const nickDisp = nick || "익명";
-      const payload = { nick: nickDisp, text: text, ts: nowMs, expiresAt: nowMs + TICKER_DURATION_MS };
-      meta.gold = goldBefore - TICKER_COST;
+      const payload = _tickerBuildShoutPayload(nickDisp, text, nowMs, quote);
+      meta.gold = goldBefore - cost;
       saveMetaLocal();
       if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e) {} }
       updateTickerModalGoldUI();
@@ -1579,24 +1851,31 @@
           body: JSON.stringify(payload),
         });
         if (!res || !res.ok) throw new Error("post " + (res ? res.status : "?"));
-        // success — show the user's new shout right away (next pass starts at this item)
-        if (!_tickerShouts.some(s => s.ts === payload.ts && s.text === payload.text && s.nick === payload.nick)) {
-          _tickerShouts.push({ key: "local_" + payload.ts, nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt });
-        }
-        _tickerShouts.sort((a, b) => (a.ts - b.ts));
-        _tickerActiveCount = _tickerShouts.length;
+        // success — local snapshot 에 즉시 반영 (예약은 pending 으로 들어가고 startsAt 이 되면 자동 active)
+        _tickerRegisterLocalShout(payload);
         updateTickerSlotsUI();
-        rebuildTickerQueue({ nowMs: Date.now(), jumpKey: `shout|${tickerShoutText(payload.nick, payload.text)}`, resetProgress: true });
+        if (quote.full) {
+          rebuildTickerQueue({ nowMs: Date.now() }); // v569: 예약은 아직 전광판에 올리지 않는다
+        } else {
+          rebuildTickerQueue({ nowMs: Date.now(), jumpKey: `shout|${tickerShoutText(payload.nick, payload.text)}`, resetProgress: true });
+        }
         // 3) permanent internal audit log (/ticker_shout_logs) — non-blocking, never shown, never deleted
-        postTickerShoutAudit(payload);
+        postTickerShoutAudit({ nick: payload.nick, text: payload.text, ts: payload.ts, startsAt: payload.startsAt, expiresAt: payload.expiresAt, cost: cost, reserved: !!quote.full, queuePos: quote.queuePos });
         if (typeof logMarqueeUse === "function") { try { logMarqueeUse(payload.nick); } catch (e) {} } // v517: 📣 유저 전광판 사용량 집계 (등록 성공 1회)
+        if (quote.full) {
+          const rm = tickerReservedMsg(quote, payload, nowMs);
+          setTickerPostMsg(rm.msg, false);
+          if (typeof showToast === "function") showToast(rm.toast);
+          closeTickerPostModal();
+          return { ok: true, payload: payload, reserved: true, queuePos: rm.k, cost: cost, startsAt: payload.startsAt, expiresAt: payload.expiresAt };
+        }
         setTickerPostMsg(T("등록 완료! 10분 동안 전광판에 표시돼요.", "Posted! It will show on the ticker for 10 minutes."), false);
         if (typeof showToast === "function") showToast(T("📢 전광판 등록 완료!", "📢 Posted on the ticker!"));
         closeTickerPostModal();
-        return { ok: true, payload: payload };
+        return { ok: true, payload: payload, reserved: false, cost: cost, startsAt: payload.startsAt, expiresAt: payload.expiresAt };
       } catch (e2) {
         // refund gold locally on POST failure
-        meta.gold = Math.floor(Number(meta.gold) || 0) + TICKER_COST;
+        meta.gold = Math.floor(Number(meta.gold) || 0) + cost;
         saveMetaLocal();
         if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e3) {} }
         updateTickerModalGoldUI();
@@ -1606,46 +1885,33 @@
     } finally { _tickerPostBusy = false; }
   }
 
-  // v418: 📢 확성기권 사용 — 골드 차감 없이 10분 무료 전광판 등록 (티켓 1장 소모 · 실패 시 롤백)
+  // v569: 📢 확성기권 사용 — 만석이면 (2 + N)장 소모하는 예약 대기, 0–4/5 면 1장 즉시 송출 (실패 시 롤백)
   async function submitTickerShoutWithTicket(rawText) {
     const text = tickerSanitizeInput(rawText);
     if (!text) {
       setTickerPostMsg(T("내용을 입력해 주세요!", "Please enter a message!"), true);
       return { ok: false, reason: "empty" };
     }
-    const have = (typeof zbShoutTicketCount === "function") ? zbShoutTicketCount() : Math.max(0, Math.floor(Number(meta && meta.shoutTickets) || 0));
-    if (have < 1) {
-      setTickerPostMsg(T("📢 확성기권이 없어요!", "📢 No megaphone tickets yet!"), true);
-      return { ok: false, reason: "ticket" };
-    }
     if (_tickerPostBusy) return { ok: false, reason: "busy" };
     _tickerPostBusy = true;
     try {
       const nowMs = Date.now();
-      const fetched = await fetchTickerShoutsFromServer();
-      let activeCount = null;
-      if (fetched.ok) {
-        activeCount = tickerCountActiveShouts(fetched.data, nowMs);
-        _tickerShouts = tickerNormalizeShouts(fetched.data, nowMs);
-        _tickerActiveCount = activeCount;
-        updateTickerSlotsUI();
-        rebuildTickerQueue({ nowMs: nowMs });
-      } else {
-        const cached = {};
-        for (let i = 0; i < _tickerShouts.length; i++) cached["c" + i] = _tickerShouts[i];
-        activeCount = tickerCountActiveShouts(cached, nowMs);
+      const fq = await _tickerFetchQuote(nowMs);
+      const quote = fq.quote;
+      if (quote.maxed) {
+        setTickerPostMsg(tickerQueueFullMsg(), true);
+        return { ok: false, reason: "queue_full", activeCount: quote.activeCount, pendingCount: quote.pendingCount };
       }
-      if (activeCount === null) activeCount = _tickerShouts.length;
-      if (activeCount >= TICKER_MAX_ACTIVE) {
-        _tickerActiveCount = activeCount;
-        updateTickerSlotsUI();
-        setTickerPostMsg(T(`전광판이 꽉 찼어요! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · 잠시 후 다시 시도해 주세요)`, `Ticker is full! (${TICKER_MAX_ACTIVE}/${TICKER_MAX_ACTIVE} · Please try again later)`), true);
-        return { ok: false, reason: "full", activeCount: activeCount };
+      const tCost = quote.ticketCost; // v569: 만석 시 (2 + N)장 · 아니면 1장
+      const have = tickerOwnedShoutTickets();
+      if (have < tCost) {
+        setTickerPostMsg(T(`📢 확성기권이 부족해요! (${tCost}장 필요 · 보유 ${have}장)`, `📢 Not enough Megaphone Tickets! (${tCost} needed · ${have} owned)`), true);
+        return { ok: false, reason: "ticket", ticketCost: tCost, have: have, activeCount: quote.activeCount, pendingCount: quote.pendingCount };
       }
       const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim().slice(0, 20) : "";
       const nickDisp = nick || "익명";
-      const payload = { nick: nickDisp, text: text, ts: nowMs, expiresAt: nowMs + TICKER_DURATION_MS };
-      meta.shoutTickets = Math.max(0, have - 1); // 골드 차감 없음 · 확성기권 1장 소모
+      const payload = _tickerBuildShoutPayload(nickDisp, text, nowMs, quote);
+      meta.shoutTickets = Math.max(0, have - tCost); // v569: 골드 차감 없음 · 확성기권 tCost장 소모
       saveMetaLocal();
       if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e) {} }
       updateTickerModalGoldUI();
@@ -1658,22 +1924,29 @@
           body: JSON.stringify(payload),
         });
         if (!res || !res.ok) throw new Error("post " + (res ? res.status : "?"));
-        if (!_tickerShouts.some(s => s.ts === payload.ts && s.text === payload.text && s.nick === payload.nick)) {
-          _tickerShouts.push({ key: "local_" + payload.ts, nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt });
-        }
-        _tickerShouts.sort((a, b) => (a.ts - b.ts));
-        _tickerActiveCount = _tickerShouts.length;
+        _tickerRegisterLocalShout(payload);
         updateTickerSlotsUI();
-        rebuildTickerQueue({ nowMs: Date.now(), jumpKey: `shout|${tickerShoutText(payload.nick, payload.text)}`, resetProgress: true });
-        postTickerShoutAudit({ nick: payload.nick, text: payload.text, ts: payload.ts, expiresAt: payload.expiresAt, usedTicket: true });
+        if (quote.full) {
+          rebuildTickerQueue({ nowMs: Date.now() });
+        } else {
+          rebuildTickerQueue({ nowMs: Date.now(), jumpKey: `shout|${tickerShoutText(payload.nick, payload.text)}`, resetProgress: true });
+        }
+        postTickerShoutAudit({ nick: payload.nick, text: payload.text, ts: payload.ts, startsAt: payload.startsAt, expiresAt: payload.expiresAt, usedTicket: true, reserved: !!quote.full, queuePos: quote.queuePos, ticketCount: tCost });
         if (typeof logMarqueeUse === "function") { try { logMarqueeUse(payload.nick); } catch (e) {} } // v517: 📣 유저 전광판 사용량 집계 (확성기권 등록 성공 1회)
+        if (quote.full) {
+          const rm = tickerReservedMsg(quote, payload, nowMs);
+          setTickerPostMsg(rm.msg, false);
+          if (typeof showToast === "function") showToast(rm.toast);
+          closeTickerPostModal();
+          return { ok: true, payload: payload, usedTicket: true, reserved: true, queuePos: rm.k, ticketCost: tCost, startsAt: payload.startsAt, expiresAt: payload.expiresAt };
+        }
         setTickerPostMsg(T("등록 완료! 10분 동안 전광판에 표시돼요.", "Posted! It will show on the ticker for 10 minutes."), false);
         if (typeof showToast === "function") showToast(T("📢 전광판 등록 완료! (확성기권 사용)", "📢 Posted on the ticker! (Megaphone Ticket used)"));
         closeTickerPostModal();
-        return { ok: true, payload: payload, usedTicket: true };
+        return { ok: true, payload: payload, usedTicket: true, reserved: false, ticketCost: tCost, startsAt: payload.startsAt, expiresAt: payload.expiresAt };
       } catch (e2) {
-        // POST 실패 → 확성기권 1장 롤백
-        meta.shoutTickets = Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)) + 1;
+        // POST 실패 → 확성기권 tCost장 롤백
+        meta.shoutTickets = Math.max(0, Math.floor(Number(meta.shoutTickets) || 0)) + tCost;
         saveMetaLocal();
         if (typeof pushMetaToCloud === "function") { try { pushMetaToCloud(); } catch (e3) {} }
         updateTickerModalGoldUI();
@@ -1701,7 +1974,7 @@
     });
   }
   window.__ws387 = {
-    TICKER_COST, TICKER_COST_ORIGINAL, TICKER_DURATION_MS, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
+    TICKER_COST, TICKER_COST_ORIGINAL, TICKER_DURATION_MS, TICKER_SHOUT_DURATION_MS, TICKER_MAX_RESERVATIONS, TICKER_RESERVE_BASE_MULT, TICKER_MAX_LEN, TICKER_MAX_ACTIVE, TICKER_PASS_MS, TICKER_CHAT_LIFT, TICKER_CANVAS_H, TICKER_CANVAS_BOTTOM,
     TICKER_SPEED_PX_S, TICKER_GAP, TICKER_FONT, TICKER_PALETTE, TICKER_PREV_SLOTS, TICKER_AD_MAX, tickerPalette, tickerMeasureWidth, tickerEstimateWidth, tickerPassDurForWidth, tickerItemAtOffset, tickerRefreshCurW,
     TICKER_AD_PALETTES, TICKER_AD_KEY_PALETTE, tickerSafeCssColor, tickerAdKeyHash, tickerAdPalette, tickerAdPaletteFor, tickerPaletteFor,
     TICKER_SHOUTS_URL, TICKER_AUDIT_URL, TICKER_MARKET_URL, TICKER_ADS_URL, TICKER_INQUIRY_EMAIL, TICKER_INQUIRY_MAILTO,
@@ -1709,6 +1982,11 @@
     TICKER_PROMO_KO, TICKER_PROMO_EN,
     CHAR_TAG_KO, CHAR_TAG_EN, charTagFromCid, charTagFromSkinKey, skinCharTag,
     tickerNormalizeShouts, tickerCountActiveShouts, tickerNormalizeListings, tickerNormalizeAds, tickerNormalizeAdSlots,
+    // v569: ⏳ 전광판 예약 대기 (동적 가격 · 5레인 스케줄러 · 오프라인 자동 활성화)
+    tickerShoutStart, tickerShoutExpiry, tickerNormalizePendingShouts, tickerCountPendingShouts, tickerSplitShouts,
+    tickerReserveCost, tickerReserveTicketCost, tickerComputeReservationSlot, tickerReservationQuote, tickerKstHm,
+    applyTickerShoutsRaw, tickerLocalCheck, tickerQuoteFromSnapshot, tickerOwnedShoutTickets, updateTickerDynamicPricingUI,
+    tickerReservedMsg, tickerQueueFullMsg, _tickerBuildShoutPayload, _tickerRegisterLocalShout, _tickerFetchQuote,
     tickerSafeAdKey, tickerSafeAdImage, tickerAdEmptyHtml, tickerAdFilledHtml, renderTickerAdGrid, trackAdClick,
     tickerFisherYates, tickerBuildAdSlots, tickerShuffleAdSlots,
     tickerPickCheapestMarket, buildTickerQueue, drawTickerCanvas,
@@ -1716,9 +1994,10 @@
     tickerAdvance, tickerTick, tickerCurrentItem, renderTickerDom, applyTickerQueue, rebuildTickerQueue,
     openTickerPostModal, closeTickerPostModal, updateTickerStaticTexts, applyTickerLang, updateTickerSlotsUI,
     syncTickerShouts, syncTickerMarket, syncTickerAds,
-    getState: () => ({ queue: _tickerQueue.map(q => ({ kind: q.kind, text: q.text, url: q.url || "", tieCount: q.tieCount || 0, key: q.key || "", adKey: q.adKey || "", pal: (q.kind === "ad") ? tickerPaletteFor(q) : null })), idx: _tickerIdx, progress: _tickerProgress, elapsed: _tickerElapsed, passDur: _tickerPassDur, curW: _tickerCurW, tieIdx: _marketTieIdx, activeCount: _tickerActiveCount, shouts: _tickerShouts.slice(), listings: _tickerListings.slice(), ads: _tickerAds.slice(), adSlots: _tickerAdSlots.slice(), adGridOrder: _tickerAdGridOrder.map(a => a ? a.key : null) }),
+    getState: () => ({ queue: _tickerQueue.map(q => ({ kind: q.kind, text: q.text, url: q.url || "", tieCount: q.tieCount || 0, key: q.key || "", adKey: q.adKey || "", pal: (q.kind === "ad") ? tickerPaletteFor(q) : null })), idx: _tickerIdx, progress: _tickerProgress, elapsed: _tickerElapsed, passDur: _tickerPassDur, curW: _tickerCurW, tieIdx: _marketTieIdx, activeCount: _tickerActiveCount, pendingCount: _tickerPendingShouts.length, pending: _tickerPendingShouts.slice(), quote: _tickerQuote, shouts: _tickerShouts.slice(), listings: _tickerListings.slice(), ads: _tickerAds.slice(), adSlots: _tickerAdSlots.slice(), adGridOrder: _tickerAdGridOrder.map(a => a ? a.key : null) }),
     setTieIdx: (n) => { _marketTieIdx = Math.max(0, Math.floor(Number(n) || 0)); },
-    setShoutsForTest: (arr) => { _tickerShouts = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
+    setShoutsForTest: (arr) => { _tickerShouts = Array.isArray(arr) ? arr.slice() : []; _tickerShoutsRaw = null; _tickerPendingShouts = []; rebuildTickerQueue({ nowMs: Date.now() }); },
+    setShoutsRawForTest: (data, nowMs) => { applyTickerShoutsRaw(data, nowMs); updateTickerSlotsUI(); updateTickerDynamicPricingUI(nowMs); rebuildTickerQueue({ nowMs: nowMs }); return { active: _tickerShouts.length, pending: _tickerPendingShouts.length }; },
     setListingsForTest: (arr) => { _tickerListings = Array.isArray(arr) ? arr.slice() : []; rebuildTickerQueue({ nowMs: Date.now() }); },
     setAdsForTest: (arr) => { _tickerAds = Array.isArray(arr) ? arr.slice() : []; _tickerAdSlots = tickerNormalizeAdSlots(arr); _tickerAdGridOrder = tickerBuildAdSlots(); renderTickerAdGrid(); rebuildTickerQueue({ nowMs: Date.now() }); },
   };
@@ -1861,12 +2140,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=568", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=568", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=568", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=568", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=568", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=568", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2612,13 +2891,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=568", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=568", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=568",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=568",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=568",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=568",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=568", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=569", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=569", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=569",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=569",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=569",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=569",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=569", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3158,7 +3437,7 @@
       anc.id = "catRoomAncestor";
       anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
       anc.setAttribute("aria-label", anc.title);
-      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=568" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=569" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
       catsEl.appendChild(anc);
     }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
@@ -4703,7 +4982,7 @@
       anc.style.display = r.ancestorNew ? "flex" : "none";
       if (r.ancestorNew) {
         const ai = document.getElementById("adoptResAncImg");
-        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=568" : "./assets/ws/boss_ancestor_cat.png?v=568"; ai.alt = ui.ancName; }
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=569" : "./assets/ws/boss_ancestor_cat.png?v=569"; ai.alt = ui.ancName; }
         _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
         _adoptSetTxt("adoptResAncTag", ui.ancTag);
       }
@@ -4753,7 +5032,7 @@
     const isFish = k === "fish";
     const img = document.getElementById("ancUnlockImg");
     if (img) {
-      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=568" : "./assets/ws/boss_ancestor_cat.png?v=568";
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=569" : "./assets/ws/boss_ancestor_cat.png?v=569";
       img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
     }
     _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
@@ -4781,7 +5060,7 @@
       const isFish = _ancestorModalKind === "fish";
       const ui = _adoptUi(isFish ? "fish" : "cat");
       const img = document.getElementById("ancUnlockImg");
-      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=568" : "./assets/ws/boss_ancestor_cat.png?v=568"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=569" : "./assets/ws/boss_ancestor_cat.png?v=569"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
       _adoptSetTxt("ancUnlockTitle", ui.ancName);
       _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
       _adoptSetTxt("ancUnlockTag", ui.ancTag);
