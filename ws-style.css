@@ -1186,7 +1186,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=570') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=571') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -3021,6 +3021,14 @@
   /* === v559: 💬 전체 채팅 미읽음 레드닷 — #openChatBtn 우상단(우편함 .mail-btn-badge 톤 · 클리핑 없이 표시) === */
   #titleScreen #openChatBtn { position: relative; overflow: visible; }
   #openChatBtn .chat-unread-dot {
+    position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%;
+    box-sizing: border-box; pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #ff8a8a 0%, #ef4444 46%, #b91c1c 100%);
+    border: 1.5px solid #1a0a0a; box-shadow: 0 0 6px rgba(239,68,68,0.85);
+  }
+  /* === v571: 🔴 패치노트 미확인 레드닷 — 로비 패치노트 버튼(#openPatchBtn) 우상단 (채팅 레드닷과 동일 톤) === */
+  #titleScreen .lobby-foot #openPatchBtn { position: relative; overflow: visible; }
+  #openPatchBtn .patch-unread-dot {
     position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%;
     box-sizing: border-box; pointer-events: none;
     background: radial-gradient(circle at 35% 30%, #ff8a8a 0%, #ef4444 46%, #b91c1c 100%);

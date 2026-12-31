@@ -43,6 +43,9 @@
       // v557: 🍽️ 오늘 뭐 먹지? 주사위(food)
       const food = Math.max(0, Math.min(9999, Math.floor(Number(obj.food) || 0)));
       if (food > 0) out.food = food;
+      // v571: 🐾 고양이 주사위(cat)
+      const cat = Math.max(0, Math.min(9999, Math.floor(Number(obj.cat) || 0)));
+      if (cat > 0) out.cat = cat;
     }
     return out;
   }
@@ -168,6 +171,8 @@
     if (fq > 0) chips.push(`<span class="mail-chip mail-chip-dice">${T("물고기 주사위", "Fish Dice")} ×${fq}</span>`);
     const foodq = (m.diceTickets && m.diceTickets.food) || 0; // v557: 🍽️ 오늘 뭐 먹지? 주사위
     if (foodq > 0) chips.push(`<span class="mail-chip mail-chip-dice">${T("오늘 뭐 먹지? 주사위", "Food Dice")} ×${foodq}</span>`);
+    const catq = (m.diceTickets && m.diceTickets.cat) || 0; // v571: 🐾 고양이 주사위
+    if (catq > 0) chips.push(`<span class="mail-chip mail-chip-dice">${T("고양이 주사위", "Cat Dice")} ×${catq}</span>`);
     return chips.join("");
   }
   function mailTsShort(ts) {
@@ -287,6 +292,8 @@
     if (fq > 0) parts.push(T(`물고기 주사위 +${fq}개`, `Fish Dice +${fq}`));
     const foodq = (sum.dice && sum.dice.food) || 0; // v557: 🍽️ 오늘 뭐 먹지? 주사위
     if (foodq > 0) parts.push(T(`오늘 뭐 먹지? 주사위 +${foodq}개`, `Food Dice +${foodq}`));
+    const catq = (sum.dice && sum.dice.cat) || 0; // v571: 🐾 고양이 주사위
+    if (catq > 0) parts.push(T(`고양이 주사위 +${catq}개`, `Cat Dice +${catq}`));
     return parts.join(" · ");
   }
   function mailCreditRewards(sum) {
@@ -3637,6 +3644,7 @@
     try { refreshZerobackAccessUI(); } catch (e) {}
     try { syncNormalClearedFlag(); refreshV472AccessUI(); } catch (e) {} // v472: 일반 클리어 기록 소급 캐싱 + 하드 버튼 상태
     try { refreshMarketPayouts(); } catch (e) {} // v455: 로비 진입 즉시 거래소 정산대금 레드닷 갱신
+    try { if (typeof updatePatchUnreadDot === "function") updatePatchUnreadDot(); } catch (e) {} // v571: 패치노트 미확인 레드닷 갱신
     try { lobbyHeartbeat(); } catch (e) {}
     try { syncBgm(); } catch (e) {}
     // v544: 플로팅 실시간 채팅은 기본 접힘 상태로 시작 (로비 진입 시 자동 열림 제거 · 상단 💬 채팅 버튼으로 열기) + 위치/티어/실시간 카운터 동기화
