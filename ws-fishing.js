@@ -31,7 +31,8 @@
   const FISHING_BAIT_TIER_DUR = [2, 3, 4, 5, 6, 8, 10]; // 일반·고급·희귀·영웅·전설·신화·유일 지속(초)
   const FISHING_BAIT_TIER_KO = ["일반", "고급", "희귀", "영웅", "전설", "신화", "유일"];
   const FISHING_BAIT_TIER_EN = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Unique"];
-  const FISHING_ACC_PER_LV = 0.01, FISHING_ACC_MAX_LV = 10;   // 섬세한 낚시: 성공률 +1%/Lv (최대 +10%)
+  const FISHING_ACC_PER_LV = 0.01, FISHING_ACC_MAX_LV = 15;   // v551: 섬세한 낚시: 성공률 +1%/Lv (최대 +15% · 10 → 15)
+  const FISHING_ACC_START_LV = 10;            // v551: 섬세한 낚싯대 시작 레벨 Lv.10 고정 (최대 Lv.15까지 +5 성장 가능)
   const FISHING_SPD_PER_LV = 0.05, FISHING_SPD_MAX_LV = 50;   // 재빠른 낚시: 낚시 속도 +5%/Lv (최대 +250%)
   const FISHING_MOVE_PER_LV = 0.05, FISHING_MOVE_MAX_LV = 20; // 보트 엔진 강화: 이동 속도 +5%/Lv (최대 +100%)
   // 드랍 — 단일 상호배타 롤 (합계 100% · 나머지는 빈 깡통/꽝)
@@ -93,7 +94,7 @@
   };
   const FISHING_RODS = [
     { id: "motor",    ko: "전동 낚싯대",   en: "Electric Rod", tag: "CDR",  ico: "🔋", start: { acc: 0, spd: 0, move: 0 } },
-    { id: "delicate", ko: "섬세한 낚싯대", en: "Delicate Rod", tag: "ACC",  ico: "🪶", start: { acc: FISHING_ACC_MAX_LV, spd: 0, move: 0 } },
+    { id: "delicate", ko: "섬세한 낚싯대", en: "Delicate Rod", tag: "ACC",  ico: "🪶", start: { acc: FISHING_ACC_START_LV, spd: 0, move: 0 } },
     { id: "light",    ko: "가벼운 낚싯대", en: "Light Rod",    tag: "SPD",  ico: "🪁", start: { acc: 0, spd: 10, move: 0 } },
     { id: "coupang",  ko: "쿠팡 낚싯대",   en: "Coupang Rod",  tag: "IRL",  ico: "🛒", coupang: true },
   ];
@@ -486,7 +487,7 @@
     setT("fishRodMotorName", T("전동 낚싯대", "Electric Rod"));
     setT("fishRodMotorDesc", T("떡밥 뿌리기 쿨타임 -35% (30초 → 19.5초)", "Chum Scatter cooldown -35% (30s → 19.5s)"));
     setT("fishRodDelicateName", T("섬세한 낚싯대", "Delicate Rod"));
-    setT("fishRodDelicateDesc", T("섬세한 낚시 Lv.10 (+10%)으로 시작", "Starts with Delicate Fishing Lv.10 (+10%)"));
+    setT("fishRodDelicateDesc", T("섬세한 낚시 Lv.10 (+10%)으로 시작 · 최대 Lv.15 (+15%)", "Starts with Delicate Fishing Lv.10 (+10%) · Max Lv.15 (+15%)")); // v551: 최대 15
     setT("fishRodLightName", T("가벼운 낚싯대", "Light Rod"));
     setT("fishRodLightDesc", T("재빠른 낚시 Lv.10 (+50%)으로 시작", "Starts with Quick Fishing Lv.10 (+50%)"));
     setT("fishRodCoupangName", T("쿠팡 낚싯대", "Coupang Rod"));
@@ -2200,7 +2201,7 @@
     FISHING_STAGE_COUNT, FISHING_STAGE_SEC, FISHING_TOTAL_SEC, FISHING_STAGE_TARGETS,
     FISHING_BASE_CAST_RATE, FISHING_BASE_SUCCESS, FISHING_CAST_RANGE, FISHING_CAST_DUR,
     FISHING_BAIT_BASE_CD, FISHING_MOTOR_ROD_CD_MUL, FISHING_BAIT_TIER_DUR, FISHING_BAIT_TIER_KO, FISHING_BAIT_TIER_EN,
-    FISHING_ACC_PER_LV, FISHING_ACC_MAX_LV, FISHING_SPD_PER_LV, FISHING_SPD_MAX_LV, FISHING_MOVE_PER_LV, FISHING_MOVE_MAX_LV,
+    FISHING_ACC_PER_LV, FISHING_ACC_MAX_LV, FISHING_ACC_START_LV, FISHING_SPD_PER_LV, FISHING_SPD_MAX_LV, FISHING_MOVE_PER_LV, FISHING_MOVE_MAX_LV,
     FISHING_DROP_BOOK_PROB, FISHING_DROP_GBOOK_PROB, FISHING_DROP_GOLD100K_PROB, FISHING_DROP_DICE3_PROB, FISHING_DROP_GOLD1M_PROB,
     FISHING_DROP_FISH_PROB, FISHING_DROP_DICE4_PROB, FISHING_DROP_DICE5_PROB, FISHING_DROP_DECO_PROB,
     FISHING_BLESS_FISH_PER_LV, fishingBlessLv, fishingFishDropProb, // v548: 🎣 낚시꾼의 가호
