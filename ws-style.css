@@ -746,7 +746,7 @@
     width: 100%; max-width: 240px; padding: 9px 12px; border-radius: 10px;
     border: 1.5px solid rgba(246, 211, 101, 0.55);
     background: rgba(15, 23, 42, 0.92); color: #f8fafc;
-    font-family: inherit; font-size: 14px; font-weight: 800; text-align: center;
+    font-family: inherit; font-size: 16px; font-weight: 800; text-align: center;
     outline: none;
   }
   .nick-input::placeholder { color: #94a3b8; font-weight: 700; }
@@ -759,7 +759,7 @@
     flex: 1; min-width: 0; padding: 7px 10px; border-radius: 10px;
     border: 1.5px solid rgba(148, 163, 184, 0.45);
     background: rgba(15, 23, 42, 0.85);
-    color: #fef08a; font-size: 12.5px; font-weight: 900; text-align: center;
+    color: #fef08a; font-size: 16px; font-weight: 900; text-align: center;
     letter-spacing: 2px; outline: none; font-family: inherit;
   }
   .pin-input::placeholder { color: #94a3b8; font-weight: 700; letter-spacing: 0; }
@@ -1186,7 +1186,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=583') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=584') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -1859,9 +1859,9 @@
     display: flex; flex-direction: column; gap: 8px; box-sizing: border-box;
   }
   .gate-input {
-    width: 100%; height: 36px; border-radius: 8px; padding: 0 10px;
+    width: 100%; height: 40px; border-radius: 8px; padding: 0 10px;
     background: rgba(5,9,20,0.92); border: 1.5px solid rgba(251,191,36,0.34);
-    color: #fef3c7; font-family: inherit; font-size: 13px; font-weight: 800;
+    color: #fef3c7; font-family: inherit; font-size: 16px; font-weight: 800;
     text-align: center; outline: none; box-sizing: border-box;
   }
   .gate-input::placeholder { color: #64748b; font-weight: 800; }
@@ -3801,3 +3801,19 @@
   #patchOldDetails > summary { list-style: none; }
   #patchOldDetails > summary::-webkit-details-marker { display: none; }
   #patchOldDetails[open] > summary .patch-old-arrow { transform: rotate(180deg); }
+
+  /* === v584: 📱 iOS 16px 입력창에서도 한줄평 입력행·거래소 등록 패널이 카드 폭을 넘지 않게 (카드 align-items:center 보정) === */
+  #fbScreen .title-card > div:has(> #fbMsgInput) { width: 100%; box-sizing: border-box; }
+  #marketSellPanel { width: 100%; box-sizing: border-box; }
+  /* === v584: 📱 iOS Safari 입력창 포커스 자동 확대(zoom-in) 100% 차단 — 16px 미만 입력 요소 전역 안전망 === */
+  @supports (-webkit-touch-callout: none) {
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    input:not([type]),
+    textarea,
+    select {
+      font-size: max(16px, 1em) !important;
+    }
+  }
