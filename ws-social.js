@@ -711,17 +711,32 @@
     const v = Math.floor(Number(n) || 0);
     return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
-  // === v393: 거래소·전광판 전용 캐릭터 표기 — 닉네임(분주한도서관/권진아/애) 대신 시그니처 스킬 태그 ===
-  // (내부 cid lib/kwon/ae · /saves · /market 스키마 · 랭킹 플레이어 닉네임은 그대로 둔다)
-  const CHAR_TAG_KO = { lib: "미러이미지", kwon: "스톱", ae: "앱솔루트" };
-  const CHAR_TAG_EN = { lib: "Mirror", kwon: "Stop", ae: "Absolute" };
+  // === v580: 거래소·전광판 캐릭터 표기 — 구 스킬명 태그(미러이미지/스톱/앱솔루트) → CHARS 캐릭터 이름(분주한도서관/권진아/애/꿀밍/녹)으로 통일 ===
+  // (내부 cid lib/kwon/ae · /saves · /market 스키마 · 이미 등록된 매물 데이터는 그대로 두고 표시 로직만 캐릭터 이름 사용)
+  const CHAR_TAG_KO = {};
+  const CHAR_TAG_EN = {};
+  try {
+    if (typeof CHARS !== "undefined" && Array.isArray(CHARS)) {
+      CHARS.forEach(c => {
+        if (!c || !c.id) return;
+        CHAR_TAG_KO[c.id] = String(c.name || "");
+        CHAR_TAG_EN[c.id] = (typeof CHARS_EN !== "undefined" && CHARS_EN[c.id] && CHARS_EN[c.id].name) ? CHARS_EN[c.id].name : String(c.nameEn || c.name || "");
+      });
+    }
+  } catch (e) {}
   function charTagFromCid(cid, lang) {
     const id = String(cid == null ? "" : cid).trim().toLowerCase();
     if (!id) return "";
     let lg = (lang === "en" || lang === "ko") ? lang : null;
     if (!lg) { try { lg = (typeof LANG !== "undefined" && LANG === "en") ? "en" : "ko"; } catch (e) { lg = "ko"; } }
     const map = lg === "en" ? CHAR_TAG_EN : CHAR_TAG_KO;
-    return map[id] || "";
+    if (map[id]) return map[id];
+    // 맵에 없는 cid도 CHARS 기준으로 폴백 (KO/EN)
+    try {
+      const ch = (typeof CHARS !== "undefined" && Array.isArray(CHARS)) ? CHARS.find(c => c.id === id) : null;
+      if (!ch) return "";
+      return lg === "en" ? String((typeof CHARS_EN !== "undefined" && CHARS_EN[id] && CHARS_EN[id].name) || ch.nameEn || ch.name || "") : String(ch.name || "");
+    } catch (e) { return ""; }
   }
   function charTagFromSkinKey(skinKey, lang) {
     const s = String(skinKey == null ? "" : skinKey);
@@ -964,7 +979,7 @@
         if (!name) name = kind === "skin" ? "스킨" : (kind === "item" ? "용품" : (kind === "ticket" ? `스킨권 ${qty}장` : (kind === "fish" ? "물고기" : (kind === "aqItem" ? "수족관장식" : "고양이"))));
         const seller = String(v.seller == null ? "" : v.seller).trim() || "익명";
         const ts = (typeof v.ts === "number" && isFinite(v.ts)) ? v.ts : 0;
-        // v393: 스킨 태그([스킨·미러이미지]) 표시용 — 원본 스키마는 건드리지 않고 읽기만 한다
+        // v393: 스킨 캐릭터 태그([스킨·캐릭터명]) 표시용 — 원본 스키마는 건드리지 않고 읽기만 한다 (v580: 구 스킬명 → 캐릭터 이름)
         const skinKey = String(v.skinKey || (v.cid && v.sid ? `${v.cid}_${v.sid}` : "")).trim();
         let cid = String(v.cid || "").trim();
         if (!cid && skinKey && skinKey.indexOf("_") > 0) cid = skinKey.slice(0, skinKey.indexOf("_"));
@@ -2169,12 +2184,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=579", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=579", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=579", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=579", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=579", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=579", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=580", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=580", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=580", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=580", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=580", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=580", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2920,13 +2935,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=579", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=579", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=579",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=579",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=579",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=579",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=579", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=580", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=580", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=580",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=580",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=580",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=580",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=580", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3466,7 +3481,7 @@
       anc.id = "catRoomAncestor";
       anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
       anc.setAttribute("aria-label", anc.title);
-      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=579" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=580" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
       catsEl.appendChild(anc);
     }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
@@ -5050,7 +5065,7 @@
       anc.style.display = r.ancestorNew ? "flex" : "none";
       if (r.ancestorNew) {
         const ai = document.getElementById("adoptResAncImg");
-        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=579" : "./assets/ws/boss_ancestor_cat.png?v=579"; ai.alt = ui.ancName; }
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=580" : "./assets/ws/boss_ancestor_cat.png?v=580"; ai.alt = ui.ancName; }
         _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
         _adoptSetTxt("adoptResAncTag", ui.ancTag);
       }
@@ -5100,7 +5115,7 @@
     const isFish = k === "fish";
     const img = document.getElementById("ancUnlockImg");
     if (img) {
-      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=579" : "./assets/ws/boss_ancestor_cat.png?v=579";
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=580" : "./assets/ws/boss_ancestor_cat.png?v=580";
       img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
     }
     _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
@@ -5128,7 +5143,7 @@
       const isFish = _ancestorModalKind === "fish";
       const ui = _adoptUi(isFish ? "fish" : "cat");
       const img = document.getElementById("ancUnlockImg");
-      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=579" : "./assets/ws/boss_ancestor_cat.png?v=579"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=580" : "./assets/ws/boss_ancestor_cat.png?v=580"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
       _adoptSetTxt("ancUnlockTitle", ui.ancName);
       _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
       _adoptSetTxt("ancUnlockTag", ui.ancTag);
@@ -5169,7 +5184,7 @@
             fee: Math.floor(Number(v.fee) || 0),
             seller: String(v.seller || ""),
             ts: Number(v.ts) || 0,
-            // v393: 완료 거래의 스킨 스킬 태그 표시용 (읽기 전용)
+            // v393: 완료 거래의 스킨 캐릭터 태그 표시용 (읽기 전용 · v580 캐릭터 이름)
             cid: String(v.cid || ""),
             sid: String(v.sid || ""),
             skinKey: String(v.skinKey || (v.cid && v.sid ? `${v.cid}_${v.sid}` : "")),
@@ -5762,61 +5777,93 @@
     const fee = Math.round(price * MARKET_LIST_FEE_RATE);
     hint.textContent = T(`등록비 5% (예: ${fee.toLocaleString()}G · 취소 시 환불 불가)`, `Listing fee 5% (e.g. ${fee.toLocaleString()}G · non-refundable on cancel)`);
   }
+  // === v580: 거래소 '+ 내 매물 등록' 카테고리 탭 6종 (고양이·용품·물고기·장식·스킨·스킨권) ===
+  const MARKET_SELL_CATS = [
+    { id: "cat",    icon: "🐱", ko: "고양이", en: "Cats" },
+    { id: "item",   icon: "🥣", ko: "용품",   en: "Items" },
+    { id: "fish",   icon: "🐟", ko: "물고기", en: "Fish" },
+    { id: "aqItem", icon: "🪸", ko: "장식",   en: "Decor" },
+    { id: "skin",   icon: "👗", ko: "스킨",   en: "Skins" },
+    { id: "ticket", icon: "🎫", ko: "스킨권", en: "Tickets" },
+  ];
+  let marketSellCat = ""; // v580: 현재 선택된 등록 카테고리 탭 (cat | item | fish | aqItem | skin | ticket)
+  // 카테고리별 보유 등록 항목 — option value 포맷(cat:1 · item:1 · fish:1 · aqItem:1 · skin:cid_sid · ticket:5)은 기존과 100% 동일
+  function marketSellCatOptions(catId) {
+    const opts = [];
+    if (catId === "cat") {
+      if (typeof CAT_LIST !== "undefined") CAT_LIST.forEach(c => { const n = catCountOf("cat", c.id); if (n > 0) opts.push({ value: `cat:${c.id}`, text: `🐱 ${c.name} (×${n})` }); });
+    } else if (catId === "item") {
+      if (typeof CAT_ITEM_LIST !== "undefined") CAT_ITEM_LIST.forEach(it => { const n = catCountOf("item", it.id); if (n > 0) opts.push({ value: `item:${it.id}`, text: `🧺 ${it.name} (×${n})` }); });
+    } else if (catId === "fish") {
+      // v532: 🐟 보유 물고기 24종
+      if (typeof FISH_LIST !== "undefined" && typeof fishCountOf === "function") {
+        FISH_LIST.forEach(f => { const n = fishCountOf(f.id); if (n > 0) opts.push({ value: `fish:${f.id}`, text: `🐟 ${typeof fishAqName === "function" ? fishAqName(f) : f.name} (×${n})` }); });
+      }
+    } else if (catId === "aqItem") {
+      // v532: 🏺 보유 수족관 장식 10종
+      if (typeof AQ_ITEM_LIST !== "undefined" && typeof aqItemCountOf === "function") {
+        AQ_ITEM_LIST.forEach(it => { const n = aqItemCountOf(it.id); if (n > 0) opts.push({ value: `aqItem:${it.id}`, text: `🏺 ${typeof fishAqName === "function" ? fishAqName(it) : it.name} (×${n})` }); });
+      }
+    } else if (catId === "skin") {
+      // v349: 보유한 유료 스킨만 (기본 스킨 3종 제외 · 21종)
+      if (typeof CHARS !== "undefined" && Array.isArray(CHARS)) {
+        CHARS.forEach(ch => {
+          (SKINS[ch.id] || []).forEach(sk => {
+            if (sk.id === "default" || !(Number(sk.price) > 0)) return;
+            if (!marketSkinOwned(ch.id, sk.id)) return;
+            const worn = (meta.equippedSkins && meta.equippedSkins[ch.id] === sk.id) ? " (착용중)" : "";
+            const cnt = marketSkinCount(ch.id, sk.id);
+            const cntTxt = cnt >= 2 ? ` (×${cnt})` : "";
+            // v580: 구 스킬명 태그([미러이미지]/[스톱]/[앱솔루트]) → CHARS 캐릭터 이름([분주한도서관]/[권진아]/[애]/[꿀밍])으로 표시 통일
+            const _tagNm = charTagFromCid(ch.id) || charNameDisp(ch);
+            opts.push({ value: `skin:${ch.id}_${sk.id}`, text: `${T("스킨", "Skin")}: [${_tagNm}] ${sk.name}${cntTxt}${worn}` });
+          });
+        });
+      }
+    } else if (catId === "ticket") {
+      // v417: 🎟️ 보유 스킨권 — 1/5/10/30/50장 번들 중 보유량 이하만 노출
+      const ticketOwned = Math.max(0, Math.floor(Number(meta.skinTickets) || 0));
+      MARKET_TICKET_BUNDLES.forEach(q => { if (ticketOwned >= q) opts.push({ value: `ticket:${q}`, text: `🎟️ 스킨권 ${q}장 (보유 ${ticketOwned.toLocaleString()}장)` }); });
+    }
+    return opts;
+  }
+  // 항목이 있는 첫 카테고리 (아무것도 없으면 첫 탭)
+  function marketSellDefaultCat() {
+    try {
+      for (const c of MARKET_SELL_CATS) { if (marketSellCatOptions(c.id).length > 0) return c.id; }
+    } catch (e) {}
+    return MARKET_SELL_CATS[0].id;
+  }
   function renderMarketSellPanel() {
     const sel = document.getElementById("marketSellSelect");
     const btn = document.getElementById("marketSellSubmitBtn");
     if (!sel) return;
+    const en = (typeof LANG !== "undefined" && LANG === "en");
+    const tabData = MARKET_SELL_CATS.map(c => ({ c, opts: marketSellCatOptions(c.id) }));
+    if (!marketSellCat || !tabData.some(t => t.c.id === marketSellCat)) marketSellCat = marketSellDefaultCat();
+    const tabs = document.getElementById("marketSellTabs");
+    if (tabs) {
+      tabs.innerHTML = tabData.map(({ c, opts }) => {
+        const on = c.id === marketSellCat;
+        const n = opts.length;
+        return `<button type="button" class="m-sell-tab${on ? " active" : ""}${n ? "" : " empty"}" data-msellcat="${c.id}" role="tab" aria-selected="${on ? "true" : "false"}">${c.icon} ${escHtml(en ? c.en : c.ko)}<span class="m-sell-tab-n">${n}</span></button>`;
+      }).join("");
+    }
     const prev = sel.value;
-    const groups = [];
-    const catOpts = [];
-    CAT_LIST.forEach(c => { const n = catCountOf("cat", c.id); if (n > 0) catOpts.push(`<option value="cat:${c.id}">🐱 ${escHtml(c.name)} (×${n})</option>`); });
-    if (catOpts.length) groups.push(`<optgroup label="🐱 고양이">${catOpts.join("")}</optgroup>`);
-    const itemOpts = [];
-    CAT_ITEM_LIST.forEach(it => { const n = catCountOf("item", it.id); if (n > 0) itemOpts.push(`<option value="item:${it.id}">🧺 ${escHtml(it.name)} (×${n})</option>`); });
-    if (itemOpts.length) groups.push(`<optgroup label="🧺 용품">${itemOpts.join("")}</optgroup>`);
-    // v532: 🐟 보유 물고기 24종 · 🏺 보유 수족관 장식 10종
-    if (typeof FISH_LIST !== "undefined" && typeof fishCountOf === "function") {
-      const fishOpts = [];
-      FISH_LIST.forEach(f => { const n = fishCountOf(f.id); if (n > 0) fishOpts.push(`<option value="fish:${f.id}">🐟 ${escHtml(typeof fishAqName === "function" ? fishAqName(f) : f.name)} (×${n})</option>`); });
-      if (fishOpts.length) groups.push(`<optgroup label="🐟 물고기">${fishOpts.join("")}</optgroup>`);
-    }
-    if (typeof AQ_ITEM_LIST !== "undefined" && typeof aqItemCountOf === "function") {
-      const aqOpts = [];
-      AQ_ITEM_LIST.forEach(it => { const n = aqItemCountOf(it.id); if (n > 0) aqOpts.push(`<option value="aqItem:${it.id}">🏺 ${escHtml(typeof fishAqName === "function" ? fishAqName(it) : it.name)} (×${n})</option>`); });
-      if (aqOpts.length) groups.push(`<optgroup label="🏺 수족관장식">${aqOpts.join("")}</optgroup>`);
-    }
-    // v349: 보유한 유료 스킨만 (기본 스킨 3종 제외 · 21종)
-    const skinOpts = [];
-    if (typeof CHARS !== "undefined" && Array.isArray(CHARS)) {
-      CHARS.forEach(ch => {
-        (SKINS[ch.id] || []).forEach(sk => {
-          if (sk.id === "default" || !(Number(sk.price) > 0)) return;
-          if (!marketSkinOwned(ch.id, sk.id)) return;
-          const worn = (meta.equippedSkins && meta.equippedSkins[ch.id] === sk.id) ? " (착용중)" : "";
-          const cnt = marketSkinCount(ch.id, sk.id);
-          const cntTxt = cnt >= 2 ? ` (×${cnt})` : "";
-          // v393: 드롭다운에도 닉네임 대신 시그니처 스킬 태그 — 스킨: [미러이미지] / Skin: [Mirror]
-          const _tagNm = charTagFromCid(ch.id) || charNameDisp(ch);
-          skinOpts.push(`<option value="skin:${ch.id}_${sk.id}">${T("스킨", "Skin")}: [${escHtml(_tagNm)}] ${escHtml(sk.name)}${cntTxt}${worn}</option>`);
-        });
-      });
-    }
-    if (skinOpts.length) groups.push(`<optgroup label="👗 스킨 (유료)">${skinOpts.join("")}</optgroup>`);
-    // v417: 🎟️ 보유 스킨권 — 1/5/10/30/50장 번들 중 보유량 이하만 노출
-    const ticketOwned = Math.max(0, Math.floor(Number(meta.skinTickets) || 0));
-    const ticketOpts = [];
-    MARKET_TICKET_BUNDLES.forEach(q => { if (ticketOwned >= q) ticketOpts.push(`<option value="ticket:${q}">🎟️ 스킨권 ${q}장 (보유 ${ticketOwned.toLocaleString()}장)</option>`); });
-    if (ticketOpts.length) groups.push(`<optgroup label="🎟️ 스킨권">${ticketOpts.join("")}</optgroup>`);
-    if (!groups.length) {
-      sel.innerHTML = `<option value="">보유 중인 고양이·용품·물고기·수족관장식·스킨·스킨권이 없어요</option>`;
+    const cur = (tabData.find(t => t.c.id === marketSellCat) || { opts: [] }).opts;
+    if (!cur.length) {
+      // 보유 항목 0개 → 드롭다운·등록 버튼 안전 비활성
+      sel.innerHTML = `<option value="">${T("보유한 항목이 없어요", "No items owned")}</option>`;
+      sel.value = "";
       sel.disabled = true;
       if (btn) btn.disabled = true;
     } else {
-      const html = groups.join("");
       sel.disabled = false;
       if (btn) btn.disabled = false;
-      sel.innerHTML = html;
-      if (prev && html.indexOf(`value="${prev}"`) >= 0) sel.value = prev;
+      sel.innerHTML = cur.map(o => `<option value="${escHtml(o.value)}">${escHtml(o.text)}</option>`).join("");
+      // 같은 카테고리 안에서는 이전 선택 유지 · 없으면 첫 항목 자동 선택
+      if (prev && cur.some(o => o.value === prev)) sel.value = prev;
+      else sel.selectedIndex = 0;
     }
     updateMarketListFeeHint();
   }
@@ -6056,8 +6103,23 @@
     if (!p) return;
     const isOpen = p.style.display === "flex";
     p.style.display = isOpen ? "none" : "flex";
-    if (!isOpen) { const pp = document.getElementById("marketPayoutPanel"); if (pp) pp.style.display = "none"; renderMarketSellPanel(); }
+    if (!isOpen) {
+      const pp = document.getElementById("marketPayoutPanel"); if (pp) pp.style.display = "none";
+      // v580: 폼을 열 때 항목이 있는 첫 카테고리 자동 선택 (이전에 고른 탭이 비었으면 첫 보유 카테고리로)
+      try { if (!marketSellCat || !marketSellCatOptions(marketSellCat).length) marketSellCat = marketSellDefaultCat(); } catch (e) {}
+      renderMarketSellPanel();
+    }
   });
+  // v580: 등록 카테고리 탭 클릭 → 해당 카테고리의 보유 항목만 필터링 + 첫 항목 자동 선택 (0개면 안내·비활성)
+  document.getElementById("marketSellTabs")?.addEventListener("click", (e) => {
+    const t = (e.target instanceof Element) ? e.target.closest("[data-msellcat]") : null;
+    if (!t) return;
+    const c = t.getAttribute("data-msellcat") || "";
+    if (!MARKET_SELL_CATS.some(x => x.id === c)) return;
+    marketSellCat = c;
+    renderMarketSellPanel();
+  });
+  document.getElementById("marketSellSelect")?.addEventListener("change", () => { updateMarketListFeeHint(); });
   document.getElementById("marketPayoutBtn")?.addEventListener("click", () => {
     const pp = document.getElementById("marketPayoutPanel");
     if (!pp) return;
@@ -6083,6 +6145,8 @@
     if (!Number.isFinite(price) || price < 1000) { showToast("최소 가격은 1,000G예요!"); return; }
     const ok = await marketCreateListing(kind, itemId, price);
     if (ok) inp.value = "";
+    // v580: 보던 카테고리를 다 올렸으면 남은 보유 항목이 있는 다음 카테고리로 자동 이동
+    if (ok && !marketSellCatOptions(marketSellCat).length) marketSellCat = marketSellDefaultCat();
     updateMarketListFeeHint();
     renderMarket();
   });
@@ -7789,5 +7853,29 @@
       if (!m) return null;
       knockbackStep(m, m.radius || 17, dx, dy);
       return { x: m.x, y: m.y };
+    },
+  };
+  // v580: 🏷️ 거래소 '+ 내 매물 등록' 카테고리 탭 6종 · 스킨 표기 캐릭터명 통일 검증 훅 (게임플레이 영향 없음)
+  window.__ws580 = {
+    MARKET_SELL_CATS, marketSellCatOptions, marketSellDefaultCat, renderMarketSellPanel,
+    charTagFromCid, charTagFromSkinKey, skinCharTag, tickerKindLabel, tickerMarketText,
+    getSellCat: () => marketSellCat,
+    setSellCatForTest: (c) => { marketSellCat = String(c == null ? "" : c); return marketSellCat; },
+    getState: () => {
+      const sel = document.getElementById("marketSellSelect");
+      const btn = document.getElementById("marketSellSubmitBtn");
+      const tabsEl = document.getElementById("marketSellTabs");
+      return {
+        appVer: APP_VER,
+        sellCat: marketSellCat,
+        tabs: tabsEl ? Array.from(tabsEl.querySelectorAll("[data-msellcat]")).map(b => ({ cat: b.getAttribute("data-msellcat"), text: b.textContent, active: b.classList.contains("active"), empty: b.classList.contains("empty") })) : [],
+        sellOptions: sel ? Array.from(sel.options || []).map(o => ({ value: o.value, text: o.textContent })) : [],
+        selectDisabled: !!(sel && sel.disabled),
+        selectValue: sel ? sel.value : "",
+        submitDisabled: !!(btn && btn.disabled),
+        feeHint: (document.getElementById("marketListFeeHint") || {}).textContent || "",
+        listHtml: (document.getElementById("marketList") || {}).innerHTML || "",
+        toast: (document.getElementById("toast") || {}).textContent || "",
+      };
     },
   };
