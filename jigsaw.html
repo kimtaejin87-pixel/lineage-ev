@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=573";
+  const MAIN_URL = "./wizard-survivor.html?v=574";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -183,6 +183,7 @@
     { file: "paladin_pajama.jpg", name: "꿀밍 파자마" }, // v545: 꿀밍 '파자마' 엽서 → 30단계
     { file: "lib_phantom.jpg", name: "미러 괴도" }, // v546: 도서관 '괴도 턱시도' 엽서 → 31단계
     { file: "paladin_school.jpg", name: "꿀밍 교복" }, // v550: 꿀밍 '교복' 엽서 → 32단계
+    { file: "paladin_hanbok.jpg", name: "꿀밍 한복" }, // v574: 꿀밍 '한복' 엽서 → 33단계
   ];
 
   // v473: 26-stage progression (기존 24단계 + 꿀밍 엽서 기본·집사 2장 추가 → total reward = 99 skin tickets!)
@@ -192,6 +193,7 @@
   // v545: 30-stage progression (+ 꿀밍 파자마 엽서 → total reward = 131 skin tickets!)
   // v546: 31-stage progression (+ 도서관 괴도 엽서 → total reward = 139 skin tickets!)
   // v550: 32-stage progression (+ 꿀밍 교복 엽서 → total reward = 147 skin tickets!)
+  // v574: 33-stage progression (+ 꿀밍 한복 엽서 → total reward = 155 skin tickets!)
   const STAGES = [
     { c: 4, r: 5, rw: 1 }, // 1 (20)
     { c: 4, r: 5, rw: 1 }, // 2 (20)
@@ -225,6 +227,7 @@
     { c: 10, r: 10, rw: 8 }, // 30 (100) · v545 꿀밍 파자마 엽서
     { c: 10, r: 10, rw: 8 }, // 31 (100) · v546 미러 괴도 엽서
     { c: 10, r: 10, rw: 8 }, // 32 (100) · v550 꿀밍 교복 엽서
+    { c: 10, r: 10, rw: 8 }, // 33 (100) · v574 꿀밍 한복 엽서
   ];
 
   function loadMeta() {
@@ -250,6 +253,7 @@
   // v545: paladin_pajama.jpg 도 같은 규칙으로 맨 뒤(index 29)에 append — 기존 29장 순서·1~29단계 클리어 유지.
   // v546: lib_phantom.jpg 도 같은 규칙으로 맨 뒤(index 30)에 append — 기존 30장 순서·1~30단계 클리어 유지.
   // v550: paladin_school.jpg 도 같은 규칙으로 맨 뒤(index 31)에 append — 기존 31장 순서·1~31단계 클리어 유지.
+  // v574: paladin_hanbok.jpg 도 같은 규칙으로 맨 뒤(index 32)에 append — 기존 32장 순서·1~32단계 클리어 유지.
   function normalizeJigsawOrder(arr) {
     if (!Array.isArray(arr)) return null;
     const valid = POSTCARDS.map(p => p.file);
@@ -386,7 +390,7 @@
     if (nxt > STAGES.length) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=573&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=574&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -727,7 +731,7 @@
       layoutBoard();
       syncStats();
     };
-    loaded.src = `./assets/ws/postcards/${curCard.file}?v=573`;
+    loaded.src = `./assets/ws/postcards/${curCard.file}?v=574`;
   }
 
   function syncStats() {
@@ -831,7 +835,7 @@
     });
     setTimeout(() => {
       clearTitle.textContent = stageNum === STAGES.length ? `🏆 전 ${STAGES.length}단계 올클리어!` : `🎉 ${stageNum}단계 클리어!`;
-      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=573`;
+      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=574`;
       clearReward.textContent = isFirstClear
         ? `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`
         : `이미 수령 완료한 단계예요 (보상 최초 1회 · 보유 ${latestMeta.skinTickets}장)`;
