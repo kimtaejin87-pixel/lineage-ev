@@ -53,7 +53,7 @@
       });
     });
   }
-  function renderSpecModal() {
+  function renderInGameSpecModal() { // v552: 전역 중복 이름 정리 — 인게임 스펙창 전용 (이전 renderSpecModal · ws-core.js 로비 관전 스펙창과 이름 충돌 방지)
     const ch = curChar();
     const tuTier = curTuTier();
     const pct = v => `${Math.round(v * 100)}%`;
