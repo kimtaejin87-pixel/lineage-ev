@@ -4,6 +4,7 @@
  *  - 물고기 스프라이트: 윗부분 58%만 수면 위 클리핑 · 아래 42%는 옅은 반투명 블루 실루엣 + 흰 V자 물결 · 물방울 · 타원형 파문 링
  *  - 모든 외부 컬렉션/스펙 미적용 (스킨 쿨감 1 · 고양이방 회복 0 · 수족관 피해반사 0 · 장비/가호/영구 스킬트리 미적용)
  *  - v548 예외: 🎣 낚시꾼의 가호(blessFLv)만 낚시 모드 전용으로 물고기(24종) 드랍률 ×(1 + 0.10 × Lv) 적용 · 장식/다른 드랍 확률은 고정
+ *  - v582: 🎣 낚시꾼의 가호(blessFLv)가 낚시 성공률도 +0.5%p/Lv 추가 (Lv.10 +5.0%p · FISHING_BLESS_ACC_PER_LV = 0.005)
  *  - 조작: 가상 조이스틱 / WASD / 방향키로 보트 이동 · 자동 시전(낚아채기 1.5회/초 · 떡밥 뿌리기 30초)
  *  - 시작 낚싯대 4종: 전동(-35%) · 섬세한(섬세한 낚시 Lv.10) · 가벼운(재빠른 낚시 Lv.10) · 쿠팡(실제 낚시 링크)
  *  - 낚시 성공 시 단일 상호배타 드랍 롤 (스킬북 30% · 황금 스킬북 5% · 10만G · 주사위 3·4·5 · 100만G · 물고기 · 장식 · 빈 깡통)
@@ -62,6 +63,7 @@
   const FISHING_DROP_DICE5_PROB = 1 / 9000;     // 🌟🎲 5개 주사위 1개 (0.0111%)
   const FISHING_DROP_DECO_PROB = 1 / 15000;     // 🏺 랜덤 수족관 장식 10종 1개 (0.0067% · 물고기의 정확히 1/10)
   const FISHING_BLESS_FISH_PER_LV = 0.10;       // v548: 🎣 낚시꾼의 가호 — 강화 1당 물고기 드랍률 +10% (Lv.10 +100% = 2배 · 낚시 모드 전용)
+  const FISHING_BLESS_ACC_PER_LV = 0.005;       // v582: 🎣 낚시꾼의 가호 — 강화 1당 낚시 성공률 +0.5%p (Lv.10 +5.0%p · 낚시 모드 전용)
   const FISHING_GOLD100K_AMT = 100000;
   const FISHING_GOLD1M_AMT = 1000000;
   const FISHING_SKILL_CARDS_PER_BOOK = 1;     // 일반 스킬북 → 선택 1회
@@ -116,15 +118,18 @@
   // ===== 상수 끝 =====
 
   // ===== 순수 계산 헬퍼 (DOM 미의존 · 단위 테스트 대상) =====
-  function fishingStatsOf(accLv, spdLv, moveLv) {
+  function fishingStatsOf(accLv, spdLv, moveLv, blessLv) {
     const a = Math.max(0, Math.min(FISHING_ACC_MAX_LV, Math.floor(Number(accLv) || 0)));
     const s = Math.max(0, Math.min(FISHING_SPD_MAX_LV, Math.floor(Number(spdLv) || 0)));
     const m = Math.max(0, Math.min(FISHING_MOVE_MAX_LV, Math.floor(Number(moveLv) || 0)));
+    // v582: 🎣 낚시꾼의 가호 — blessLv 미지정 시 실제 보유 레벨(fishingBlessLv) 반영 · 0~10 클램프
+    const bRaw = (blessLv === undefined || blessLv === null) ? fishingBlessLv() : Math.floor(Number(blessLv) || 0);
+    const b = Math.max(0, Math.min(10, bRaw));
     return {
       castRate: FISHING_BASE_CAST_RATE * (1 + s * FISHING_SPD_PER_LV),
-      successRate: FISHING_BASE_SUCCESS + a * FISHING_ACC_PER_LV,
+      successRate: FISHING_BASE_SUCCESS + a * FISHING_ACC_PER_LV + b * FISHING_BLESS_ACC_PER_LV,
       boatSpeed: FISHING_BOAT_BASE_SPEED * (1 + m * FISHING_MOVE_PER_LV),
-      accLv: a, spdLv: s, moveLv: m,
+      accLv: a, spdLv: s, moveLv: m, blessLv: b,
     };
   }
   function fishingBaitCooldownFor(rodId, tier) { // v556: 등급(tier 0~6)마다 기본 쿨타임 -1초 · 전동 낚싯대는 ×0.65 · tier 생략 시 현재 fishGame.baitTier
@@ -389,7 +394,7 @@
     return FISHING_BASE_CAST_RATE * (1 + fishGame.spdLv * FISHING_SPD_PER_LV);
   }
   function successRate() {
-    return FISHING_BASE_SUCCESS + fishGame.accLv * FISHING_ACC_PER_LV;
+    return FISHING_BASE_SUCCESS + fishGame.accLv * FISHING_ACC_PER_LV + fishingBlessLv() * FISHING_BLESS_ACC_PER_LV; // v582: 낚시꾼의 가호 +0.5%p/Lv
   }
   function boatSpeed() {
     return FISHING_BOAT_BASE_SPEED * (1 + fishGame.moveLv * FISHING_MOVE_PER_LV);
@@ -943,7 +948,7 @@
   // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
   //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
   //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
-  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=581";
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=582";
   const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
   const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
   let fishBgm = null;
@@ -2372,7 +2377,7 @@
     FISHING_ACC_PER_LV, FISHING_ACC_MAX_LV, FISHING_ACC_START_LV, FISHING_SPD_PER_LV, FISHING_SPD_MAX_LV, FISHING_MOVE_PER_LV, FISHING_MOVE_MAX_LV,
     FISHING_DROP_BOOK_PROB, FISHING_DROP_GBOOK_PROB, FISHING_DROP_GOLD100K_PROB, FISHING_DROP_DICE3_PROB, FISHING_DROP_GOLD1M_PROB,
     FISHING_DROP_FISH_PROB, FISHING_DROP_DICE4_PROB, FISHING_DROP_DICE5_PROB, FISHING_DROP_DECO_PROB,
-    FISHING_BLESS_FISH_PER_LV, fishingBlessLv, fishingFishDropProb, // v548: 🎣 낚시꾼의 가호
+    FISHING_BLESS_FISH_PER_LV, FISHING_BLESS_ACC_PER_LV, fishingBlessLv, fishingFishDropProb, // v548: 🎣 낚시꾼의 가호 · v582: 성공률 +0.5%p/Lv
     FISHING_GOLD100K_AMT, FISHING_GOLD1M_AMT, FISHING_JUNK_LIST,
     FISHING_SKILL_CARDS_PER_BOOK, FISHING_SKILL_CARDS_PER_GOLDEN, FISHING_BONUS_GOLD,
     FISHING_BOAT_BASE_SPEED, FISHING_FISH_BASE_RATIO, FISHING_FISH_STAGE_MUL_MAX, FISHING_FISH_SPEED_BY_STAGE,
