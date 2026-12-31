@@ -1335,7 +1335,7 @@
   let blackHoleMaxCd = 0.6;
   let nextGoblinCheck = 60;
   let kingTuCd = 0; // map-wide ultimate Turn Undead
-  let sigSpellCd = 0; // 100s cooldown character signature spell
+  let sigSpellCd = 0; // character signature spell cooldown (base per character: v561 lib 60s / kwon 40s / ae 80s)
   let stopTimer = 0;  // 권진아: 7s time stop
   let barrierTimer = 0; // 애: 5s absolute barrier invulnerability
   let mirrorTimer = 0;  // 분주한도서관: 7s 3-clone mirror image
@@ -2845,7 +2845,7 @@
 
   const kingMaxCd = () => { const _palCdMul = (!isKidsModeActive() && isPaladinChar()) ? 2 : 1; return Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * _palCdMul * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10); }; // v479: 🛡️ 꿀밍 전용 '디바인 저지먼트' 쿨 ×2 (Lv.1 110초 → Lv.45 22초 · 기존 쿨감 배수 유지 · 마법사 3캐릭·집사 모드 무변경 · v405 kidsChuruCdr() 자녀 모드 치즈 츄르만 0.65)
   const fmtCd = v => (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, "");
-  const sigMaxCd  = () => Math.round((curChar().id === "lib" || curChar().id === "kwon" ? 50 : 100) * bootCdr() * eqCdr() * skinCdr());
+  const sigMaxCd  = () => { const _sid = curChar().id; const _base = _sid === "lib" ? 60 : _sid === "kwon" ? 40 : 80; return Math.round(_base * bootCdr() * eqCdr() * skinCdr()); }; // v561: 시그니처 기본 쿨 — 도서관(미러 이미지) 60초 · 권진아(스톱) 40초 · 애(앱솔루트 배리어) 80초 (기존 50/50/100)
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
   function addExp(amt) {
     const testExp = (typeof meta === "object" && meta && meta.godExp) ? 1000 : 1;
