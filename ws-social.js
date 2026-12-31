@@ -247,6 +247,89 @@
   const FB_CHAT_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/chat.json";
   window._chatMsgs = [];
   let _chatLastSend = 0;
+  /* v559-chat-unread:start */
+  // v559: 💬 전체 채팅 미읽음 레드닷 — 마지막으로 채팅을 확인한 시각(localStorage) 이후 남의 새 메시지가 있으면 상단 💬 버튼에 점 표시
+  const CHAT_LAST_SEEN_KEY = "ws_chat_last_seen_ts_v1";
+  function _chatStoredLastSeen() {
+    try {
+      const raw = localStorage.getItem(CHAT_LAST_SEEN_KEY);
+      if (raw == null || raw === "") return null;
+      const n = Number(raw);
+      return (isFinite(n) && n > 0) ? n : null;
+    } catch (e) { return null; }
+  }
+  var _chatLastSeenTs = _chatStoredLastSeen();
+  function _chatMyNick() {
+    try { return (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : ""; } catch (e) { return ""; }
+  }
+  function _chatListMaxTs(arr) {
+    let maxTs = 0;
+    if (Array.isArray(arr)) {
+      for (let i = 0; i < arr.length; i++) {
+        const m = arr[i];
+        if (!m) continue;
+        const ts = Number(m.ts) || 0;
+        if (ts > maxTs) maxTs = ts;
+      }
+    }
+    return maxTs;
+  }
+  function _chatSaveLastSeen(ts) {
+    _chatLastSeenTs = Math.max(Number(_chatLastSeenTs) || 0, Number(ts) || 0);
+    try { localStorage.setItem(CHAT_LAST_SEEN_KEY, String(Math.floor(_chatLastSeenTs))); } catch (e) {}
+    return _chatLastSeenTs;
+  }
+  function _chatSetUnreadDot(show) {
+    const d = document.getElementById("chatUnreadDot");
+    if (!d) return;
+    d.style.display = show ? "block" : "none";
+  }
+  function isLobbyChatOpen() {
+    const fl = document.getElementById("lobbyChatFloat");
+    return !!(fl && fl.classList && fl.classList.contains("open"));
+  }
+  function markChatSeen() {
+    const list = Array.isArray(window._chatMsgs) ? window._chatMsgs : [];
+    if (_chatLastSeenTs == null) {
+      const maxTs = _chatListMaxTs(list);
+      _chatSaveLastSeen(maxTs > 0 ? maxTs : Date.now());
+    } else {
+      _chatSaveLastSeen(_chatListMaxTs(list));
+    }
+    _chatSetUnreadDot(false);
+    return _chatLastSeenTs;
+  }
+  function updateChatUnreadDot(arr) {
+    const list = Array.isArray(arr) ? arr : (Array.isArray(window._chatMsgs) ? window._chatMsgs : []);
+    const maxTs = _chatListMaxTs(list);
+    if (_chatLastSeenTs == null) { // v559: 첫 방문(저장된 시각 없음) — 지금 있는 메시지 기준으로 시작해 과거 채팅으로 레드닷이 뜨지 않게
+      _chatSaveLastSeen(maxTs > 0 ? maxTs : Date.now());
+    }
+    if (isLobbyChatOpen()) { // 채팅창이 열려 있으면 보고 있는 것 — 최신까지 읽음 처리하고 레드닷 숨김
+      _chatSaveLastSeen(maxTs);
+      _chatSetUnreadDot(false);
+      return false;
+    }
+    const mine = _chatMyNick();
+    let hasNew = false;
+    if (mine && mine !== "익명") {
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        if (!m) continue;
+        const n = String(m.nick == null ? "" : m.nick).trim();
+        if (n === mine) continue; // 내 메시지는 미읽음에서 제외
+        if ((Number(m.ts) || 0) > _chatLastSeenTs) { hasNew = true; break; }
+      }
+    } else { // 닉네임 없는 게스트 — 내 메시지를 닉으로 가를 수 없으니 모든 새 메시지를 미읽음으로
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        if (m && (Number(m.ts) || 0) > _chatLastSeenTs) { hasNew = true; break; }
+      }
+    }
+    _chatSetUnreadDot(hasNew);
+    return hasNew;
+  }
+  /* v559-chat-unread:end */
   async function syncGlobalChat() {
     try {
       const res = await fetch(FB_CHAT_URL, { cache: "no-store" });
@@ -257,6 +340,7 @@
         : [];
       window._chatMsgs = arr;
       renderChatList();
+      try { updateChatUnreadDot(arr); } catch (e) {}
     } catch (e) {}
   }
   // v459: 글로벌 전체 채팅 전송 코어 — 플로팅 채팅(chatInput)과 대전 로비 내장 채팅(pvpLobbyChatInput)이 같은 엔드포인트·중복방지·캐시를 공유
@@ -286,6 +370,7 @@
         window._chatMsgs = cur.slice(-40);
         renderChatList();
       } catch (e) {}
+      try { _chatSaveLastSeen(nowMs); _chatSetUnreadDot(false); } catch (e) {} // v559: 내가 보낸 메시지로는 레드닷이 뜨지 않게
       syncGlobalChat();
       return true;
     } catch (e) {
@@ -318,6 +403,7 @@
         window._chatMsgs = cur.slice(-40);
         renderChatList();
       } catch (e) {}
+      try { _chatSaveLastSeen(nowMs); _chatSetUnreadDot(false); } catch (e) {} // v559: 내가 보낸 메시지로는 레드닷이 뜨지 않게
       syncGlobalChat();
       return true;
     } catch (e) { return false; }
@@ -344,7 +430,7 @@
     const fl = document.getElementById("lobbyChatFloat");
     if (!fl) return false;
     fl.classList.toggle("open", !!open);
-    try { if (open) { renderChatList(); syncGlobalChat(); updateLobbyChatLive(); } } catch (e) {}
+    try { if (open) { markChatSeen(); renderChatList(); syncGlobalChat(); updateLobbyChatLive(); } else { updateChatUnreadDot(); } } catch (e) {}
     return !!open;
   }
   function toggleLobbyChatFloat() {
@@ -1775,12 +1861,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=558", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=558", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=558", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=558", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=558", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=558", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=559", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=559", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=559", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=559", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=559", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=559", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2526,13 +2612,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=558", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=558", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=558",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=558",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=558",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=558",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=558", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=559", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=559", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=559",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=559",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=559",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=559",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=559", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3806,6 +3892,7 @@
         window._chatMsgs = cur.slice(-40);
         renderChatList();
       } catch (e) {}
+      try { _chatSaveLastSeen(nowMs); _chatSetUnreadDot(false); } catch (e) {} // v559: 내가 보낸 메시지로는 레드닷이 뜨지 않게
       try { syncGlobalChat(); } catch (e) {}
       try { triggerJuice("success", document.getElementById("aqShareBtn")); } catch (e) {}
       showToast(en ? "📣 Shared your aquarium to the world chat!" : "📣 내 수족관을 전체 채팅에 자랑했어요!");
@@ -6755,6 +6842,12 @@
         myTier: getMyRpTier(),
       };
     },
+  };
+  // v559: 💬 전체 채팅 미읽음 레드닷·채팅 버튼 발광 제거 검증 훅 (게임플레이 영향 없음)
+  window.__ws559 = {
+    CHAT_LAST_SEEN_KEY, updateChatUnreadDot, markChatSeen, isLobbyChatOpen,
+    getLastSeen: () => _chatLastSeenTs,
+    setLastSeenForTest: (v) => { _chatLastSeenTs = (v == null ? null : (Number(v) || 0)); return _chatLastSeenTs; },
   };
   // v520: 🪣 꿀밍 '거지 성기사' 스킨·엽서·직소 27단계 + 게스트 8-14 해금 긴급 핫픽스 검증 훅 (게임플레이 영향 없음)
   window.__ws520 = {
