@@ -1376,6 +1376,18 @@
   let nokDashTrailEmit = 0;    // 잔상 방출 간격 타이머
   let nokEvapFlash = 0;        // 5스택 증발 순간 시안-화이트 플래시(연출)
   let nokPoseIdx = 2;          // v585: 🪶 녹 부채춤 3포즈 인덱스 (0=cast1 · 1=cast2 · 2=cast3) — 초기 2 → 첫 발사에 +1 되어 cast1 부터
+  // === v586: 🪶 녹 전용 스킬 8종 상태 (다른 캐릭터에서는 항상 비활성) ===
+  let nokStormFx = [];         // 깃털 폭풍 — 화면 전체를 쏟아지는 시안 깃털 비
+  let nokRecallCd = 0;         // 깃털 거두기 쿨타임 (기본 50초 · 쿨감 적용)
+  let nokRecallFx = [];        // 깃털 거두기 — 몹에게서 녹에게 곱선으로 빨려드는 민트빛 깃털들
+  let nokHealFlash = 0;        // 깃털 거두기 — 녹 주위 민트 힐 링 플래시(연출)
+  let nokSnareCd = 0;          // 날개 올가미 쿨타임 (기본 50초 · 쿨감 적용)
+  let nokSnareWave = null;     // 날개 올가미 — 몸에서 퍼져나가는 깃털 실 파동 {x,y,r,maxR,t,dur,snareDur,hitIds,fade}
+  let nokGaleTimer = 0;        // 바람의 질주 지속 시간 (3초 무적 + 이동 2배)
+  let nokGaleTrail = [];       // 바람의 질주 — 이동 잔상(고스트 실루엣) 배열
+  let nokGaleTrailEmit = 0;    // 바람의 질주 — 잔상 방출 간격 타이머
+  let nokPlumeTimer = 0;       // 시조의 깃 지속 시간 (10초 거대 깃털)
+  let nokPlumeHitFlash = 0;    // 시조의 깃 — 적중 순간 황금-백색 플래시(연출)
   let dyingTimer = 0;
   let clearingTimer = 0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
@@ -1469,7 +1481,7 @@
   };
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
-  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · 꿀밍 받는 데미지 -33%(×0.67) · 일반·랭크·집사는 기존 그대로
+  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · 꿀밍 받는 데미지 -33%(×0.67) · v586: 🪶 녹 받는 데미지 1.5배(×1.5) · 일반·랭크·집사는 기존 그대로
   // v412: 🐾 자녀 모드 접촉 지속 피해 — 접촉한 고양이 1마리당 1.0 HP/s · 고양이보호갑옷(감뎀)·고양이흘리기(무효)는 확률 기대값으로 매끄럽게 경감 (무적·넉백 없음)
   const KIDS_CONTACT_DPS = 1.0;
   const kidsContactDps = () => KIDS_CONTACT_DPS * (1 - dmgReduce()) * (1 - blockChance());
@@ -1478,7 +1490,7 @@
     if (lv <= 0) return 0; // Require learning 체인 턴 (Lv.20+) before tree/equip chain bonuses activate!
     return 0.30 + ((lv - 1) / 49) * 0.40 + pmLv("tu_chain") * 0.01 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100 + blessJLv() * 0.005;
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_CAST_INTERVAL_MUL : 1); // v568: 🛡️ 꿀밍 시전 속도 -35% (공격 간격 ×1.5385) · 마법사 3캐릭·집사 모드 1
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_CAST_INTERVAL_MUL : (!isKidsModeActive() && isNokChar()) ? (1 / NOK_ASPD_MUL) : 1); // v568: 🛡️ 꿀밍 시전 속도 -35% (공격 간격 ×1.5385) · v586: 🪶 녹 기본 공격 속도 +30% (공격 간격 ÷1.30) · 마법사 3캐릭·집사 모드 1
   const GLOBAL_PACE = 0.80;
   const EBOLT_PACE = 0.80;
   const KIDS_PACE = 0.8; // v402: 🐾 자녀 모드 — 플레이어·몹·탄막 모두 일반 대비 0.8× 완만한 속도
@@ -1513,7 +1525,8 @@
     const _kidsReset = isKidsModeActive();
     // v476: 🛡️ 꿀밍(성기사) — 기본 최대 체력 10 (법사 3 + 보너스 7)
     const _palHpBonus = (!_kidsReset && isPaladinChar()) ? PALADIN_BASE_HP_BONUS : 0;
-    elapsed = 0; maxHp = _kidsReset ? (5 + pmLv("sv_hp") + eqVal("helm")) : ((meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))) + _palHpBonus); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
+    const _nokHpBonus = (!_kidsReset && isNokChar()) ? NOK_BASE_HP_BONUS : 0; // v586: 🪶 녹 — 초기 체력 3 → 2 (보너스 -1 · 장비·판금 장화 보너스는 그대로 가산)
+    elapsed = 0; maxHp = _kidsReset ? (5 + pmLv("sv_hp") + eqVal("helm")) : ((meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))) + _palHpBonus + _nokHpBonus); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     runHitsTaken = 0; runMisses = 0; runBlocks = 0; runSlotSpins = 0; runSlotWins = 0; runSlotHits = {}; lastDamageSource = ""; runLogSent = false;
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; bossKills = 0; lastBossTime = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
@@ -1523,6 +1536,7 @@
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     palRepelTickCd = 0; palCrossTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; palRepelTrails = []; // v474: 꿀밍 전용 상태 초기화 (+ v572 반발 궤적 잔상 초기화)
     nokFeathers = []; nokDashT = 0; nokDashDur = NOK_DASH_DUR; nokDashVx = 1; nokDashVy = 0; nokDashInvuln = 0; nokDashTrail = []; nokDashTrailEmit = 0; nokEvapFlash = 0; nokPoseIdx = 2; // v583: 🪶 녹 전용 상태 초기화 · v585: 부채춤 포즈 인덱스 초기화(첫 발사 cast1)
+    nokStormFx = []; nokRecallCd = 0; nokRecallFx = []; nokHealFlash = 0; nokSnareCd = 0; nokSnareWave = null; nokGaleTimer = 0; nokGaleTrail = []; nokGaleTrailEmit = 0; nokPlumeTimer = 0; nokPlumeHitFlash = 0; // v586: 🪶 녹 전용 스킬 8종 상태 초기화
     if (TEST_DEVIL_MODE) {
       lv = 90;
       UPGRADES.forEach(u => { upgLv[u.id] = gMaxLv(u); });
@@ -1697,14 +1711,15 @@
     const t = TU_TIERS[0];
     const _stKids = isKidsModeActive();
     const _stPal = isPaladinChar() && !_stKids; // v472: 🛡️ 꿀밍 — 첫 스킬 '홀리 스피어'
+    const _stNok = isNokChar() && !_stKids; // v586: 🪶 녹 — 첫 스킬 '깃털 부채'
     document.getElementById("lvHeading").textContent = _stKids ? T("시작 기술 습득", "Starter Skill") : T("시작 스킬 습득", "Starter Skill");
     const wrap = document.getElementById("choicesWrap");
     resetChoicesWrap(wrap);
     wrap.innerHTML = `<button class="choice-card skill" type="button" id="starterTuBtn" style="border-color:${t.color};">
-      <div class="c-badge"><span>${T("스킬", "Skill")}</span><span style="font-size:12px;color:${t.color};font-weight:900;">${_stKids ? T("츄르", "Churu") : _stPal ? T("성창", "Spear") : T("턴", "TU")}</span></div>
+      <div class="c-badge"><span>${T("스킬", "Skill")}</span><span style="font-size:12px;color:${t.color};font-weight:900;">${_stKids ? T("츄르", "Churu") : _stPal ? T("성창", "Spear") : _stNok ? T("부채", "Fan") : T("턴", "TU")}</span></div>
       <div class="c-body">
-        <div class="c-title"><span style="color:${t.color};">[${tuTierDisp(0)}] ${_stKids ? T("츄르투척", "Churu Throw") : _stPal ? T("홀리 스피어", "Holy Spear") : T("턴 언데드", "Turn Undead")}</span><span class="c-lv">${T("필수", "Required")}</span></div>
-        <div class="c-desc">${_stKids ? T("고양이들에게 츄르를 던지는 기본 기술!", "Basic skill: toss Churu to the cats!") : _stPal ? T("황금 성창을 내리꽂는 기본 기술", "Basic skill: strike with a golden spear of light") : T("언데드를 성불시키는 기본 주문", "Basic spell that puts the undead to rest")}</div>
+        <div class="c-title"><span style="color:${t.color};">[${tuTierDisp(0)}] ${_stKids ? T("츄르투척", "Churu Throw") : _stPal ? T("홀리 스피어", "Holy Spear") : _stNok ? T("깃털 부채", "Feather Fan") : T("턴 언데드", "Turn Undead")}</span><span class="c-lv">${T("필수", "Required")}</span></div>
+        <div class="c-desc">${_stKids ? T("고양이들에게 츄르를 던지는 기본 기술!", "Basic skill: toss Churu to the cats!") : _stPal ? T("황금 성창을 내리꽂는 기본 기술", "Basic skill: strike with a golden spear of light") : _stNok ? T("부채에서 빛나는 깃털을 날리는 기본 기술", "Basic skill: fling radiant feathers from the fan") : T("언데드를 성불시키는 기본 주문", "Basic spell that puts the undead to rest")}</div>
       </div>
     </button>`;
     document.getElementById("starterTuBtn").addEventListener("click", () => {
@@ -2331,6 +2346,16 @@
       { id: "time_slow",   label: T("간식타임", "Snack"), req: 50, col: "#fde047" },
       { id: "red_sea",     label: T("조금만", "StepBack"), req: 60, col: "#f472b6" },
       { id: "titan",       label: T("급식모드", "Feeding"), req: 70, col: "#2dd4bf" },
+    ] : isNokChar() ? [
+      // v586: 🪶 녹(nok) 전용 스킬 트리 요약 (15종 개편 명칭)
+      { id: "turn_undead", label: T("일반·부채", "Common·Fan"), req: 1,  col: "#f8fafc" },
+      { id: "meditation",  label: T("고급·자세", "Uncommon·Stance"), req: 10, col: "#4ade80" },
+      { id: "chain_turn",  label: T("희귀·흩날", "Rare·Scatter"), req: 20, col: "#38bdf8" },
+      { id: "black_hole",  label: T("영웅·가시", "Epic·Thorn"), req: 30, col: "#f87171" },
+      { id: "angel_wing",  label: T("전설·거두기", "Legend·Recall"), req: 40, col: "#c084fc" },
+      { id: "time_slow",   label: T("신화·올가미", "Mythic·Snare"), req: 50, col: "#fde047" },
+      { id: "red_sea",     label: T("초월·질주", "Transcend·Gale"), req: 60, col: "#f472b6" },
+      { id: "titan",       label: T("유일·시조", "Unique·Plume"), req: 70, col: "#2dd4bf" },
     ] : [
       { id: "turn_undead", label: isPaladinChar() ? T("일반·창", "Common·Spear") : T("일반·턴", "Common·TU"), req: 1,  col: "#f8fafc" },
       { id: "meditation",  label: T("고급·메", "Uncommon·Med"), req: 10, col: "#4ade80" },
@@ -2396,7 +2421,7 @@
         const curT = TU_TIERS[Math.max(0, cur - 1)];
         const nxtT = TU_TIERS[Math.max(0, Math.min(7, next - 1))];
         iconColor = nxtT.color;
-        titleHtml = `<span style="color:${nxtT.color};">${isKidsModeActive() ? T("[츄르]", "[Churu]") : T("[공격]", "[Attack]")} [${tuTierDisp(next - 1)}] ${(isKidsModeActive() || isPaladinChar()) ? upgName(u) : T("턴 언데드", "Turn Undead")}</span>`;
+        titleHtml = `<span style="color:${nxtT.color};">${isKidsModeActive() ? T("[츄르]", "[Churu]") : T("[공격]", "[Attack]")} [${tuTierDisp(next - 1)}] ${(isKidsModeActive() || isPaladinChar() || isNokChar()) ? upgName(u) : T("턴 언데드", "Turn Undead")}</span>`;
         lvLabel = `[${tuTierDisp(cur - 1)}] → [${tuTierDisp(next - 1)}]${next === 8 ? " (MAX)" : ""}`;
         extraStyle = ` style="border-color:${nxtT.color};"`;
       } else {
@@ -2904,7 +2929,14 @@
     document.getElementById("levelScreen").classList.add("open");
   }
 
-  const kingMaxCd = () => { const _palCdMul = (!isKidsModeActive() && isPaladinChar()) ? 2 : 1; return Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * _palCdMul * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10); }; // v479: 🛡️ 꿀밍 전용 '디바인 저지먼트' 쿨 ×2 (Lv.1 110초 → Lv.45 22초 · 기존 쿨감 배수 유지 · 마법사 3캐릭·집사 모드 무변경 · v405 kidsChuruCdr() 자녀 모드 치즈 츄르만 0.65)
+  const kingMaxCd = () => { const _palCdMul = (!isKidsModeActive() && isPaladinChar()) ? 2 : 1; if (!isKidsModeActive() && isNokChar()) return nokStormCdAt(gLv("king_cd") || 1); return Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * _palCdMul * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10); }; // v479: 🛡️ 꿀밍 전용 '디바인 저지먼트' 쿨 ×2 (Lv.1 110초 → Lv.45 22초 · 기존 쿨감 배수 유지 · 마법사 3캐릭·집사 모드 무변경 · v405 kidsChuruCdr() 자녀 모드 치즈 츄르만 0.65) · v586: 🪶 녹 '깃털 폭풍' 30초 → 10초 (레벨당 -1초 · 최소 10초 · 쿨감 적용)
+  // === v586: 🪶 녹 전용 스킬 쿨타임 헬퍼 (전부 쿨감 신발·장비·스킨 적용) ===
+  const nokCdCalc = (base) => Math.round(base * bootCdr() * eqCdr() * skinCdr() * 10) / 10;
+  const nokStormCdAt = (lv) => Math.round(Math.max(NOK_STORM_CD_MIN, NOK_STORM_CD_MAX - (Math.max(1, Math.min(NOK_STORM_MAX_LV, lv)) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10; // 깃털 폭풍: Lv.1 30초 → Lv.21 10초
+  const nokRecallMaxCd = () => nokCdCalc(NOK_RECALL_CD); // 깃털 거두기 50초
+  const nokSnareMaxCd = () => nokCdCalc(NOK_SNARE_CD);   // 날개 올가미 50초
+  const nokGaleMaxCd = () => nokCdCalc(NOK_GALE_CD);     // 바람의 질주 50초
+  const nokPlumeMaxCd = () => nokCdCalc(NOK_PLUME_CD);   // 시조의 깃 60초
   const fmtCd = v => (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, "");
   const sigMaxCd  = () => { const _sid = curChar().id; const _base = _sid === "lib" ? 60 : _sid === "kwon" ? 40 : _sid === "nok" ? NOK_SIG_BASE_CD : 80; return Math.round(_base * bootCdr() * eqCdr() * skinCdr()); }; // v561: 시그니처 기본 쿨 — 도서관(미러 이미지) 60초 · 권진아(스톱) 40초 · 애(앱솔루트 배리어) 80초 (기존 50/50/100) · v583: 녹(깃털 스텝 대쉬) 10초 (아이오니아 ×0.70 → 7.0초)
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
@@ -3318,6 +3350,7 @@
     // v405: 🐾 자녀 모드 — 특수 스킬 없음 → 특수 스킬 줄(#sigRow) 완전 숨김 (일반·랭크는 그대로)
     // v473: 🛡️ 꿀밍(성기사) — #sigRow 유지 · '신성한 결계 (상시 ON)' 황금 활성 버튼 표시 (AUTO 토글 숨김 · 누르면 안내 토스트만)
     const _palUi = !_kidsHud && isPaladinChar();
+    const _nokUi = !_kidsHud && isNokChar(); // v586: 🪶 녹 전용 FAB UI (폭풍 · 거두기 · 올가미 · 질주 · 시조)
     const _sigRow = document.getElementById("sigRow");
     if (_sigRow) _sigRow.style.display = _kidsHud ? "none" : "";
     if (sf) {
@@ -3381,21 +3414,20 @@
     const kf = document.getElementById("kingFab");
     const kt = document.getElementById("kingFabTxt");
     if (kf && kt) {
-      // v402: 자녀 모드 FAB 라벨 — '대왕 츄르' (92px 버튼에 맞게 짧게) · v472: 꿀밍 = '디바인'
-      const _kingName = _kidsHud ? T("대왕 츄르", "King Churu") : _palUi ? T("디바인", "Divine") : T("왕턴", "King Turn");
-      const _kingIco = _kidsHud ? "" : "⚡ ";
+      // v402: 자녀 모드 FAB 라벨 — '대왕 츄르' (92px 버튼에 맞게 짧게) · v472: 꿀밍 = '디바인' · v586: 🪶 녹 = '폭풍'
+      const _kingName = _kidsHud ? T("대왕 츄르", "King Churu") : _palUi ? T("디바인", "Divine") : _nokUi ? T("폭풍", "Storm") : T("왕턴", "King Turn");
       if (gLv("king_cd") <= 0) {
         kf.disabled = true;
         kf.classList.remove("ready");
-        kt.textContent = _kidsHud ? T("🔒 대왕 츄르", "🔒 King Churu") : _palUi ? T("🔒 디바인", "🔒 Divine") : T("🔒 왕턴", "🔒 King Turn");
+        kt.textContent = _kidsHud ? T("🔒 대왕 츄르", "🔒 King Churu") : _palUi ? T("🔒 디바인", "🔒 Divine") : _nokUi ? T("🔒 폭풍", "🔒 Storm") : T("🔒 왕턴", "🔒 King Turn");
       } else if (kingTuCd > 0) {
         kf.disabled = true;
         kf.classList.remove("ready");
-        kt.textContent = _kidsHud ? T(`${_kingName} ${Math.ceil(kingTuCd)}초`, `${_kingName} ${Math.ceil(kingTuCd)}s`) : _palUi ? T(`⚡ 디바인 (${Math.ceil(kingTuCd)}초)`, `⚡ Divine (${Math.ceil(kingTuCd)}s)`) : T(`⚡ 왕턴 (${Math.ceil(kingTuCd)}초)`, `⚡ King Turn (${Math.ceil(kingTuCd)}s)`);
+        kt.textContent = _kidsHud ? T(`${_kingName} ${Math.ceil(kingTuCd)}초`, `${_kingName} ${Math.ceil(kingTuCd)}s`) : _palUi ? T(`⚡ 디바인 (${Math.ceil(kingTuCd)}초)`, `⚡ Divine (${Math.ceil(kingTuCd)}s)`) : _nokUi ? T(`🪶 폭풍 (${Math.ceil(kingTuCd)}초)`, `🪶 Storm (${Math.ceil(kingTuCd)}s)`) : T(`⚡ 왕턴 (${Math.ceil(kingTuCd)}초)`, `⚡ King Turn (${Math.ceil(kingTuCd)}s)`);
       } else {
         kf.disabled = false;
         kf.classList.add("ready");
-        kt.textContent = _kidsHud ? _kingName : _palUi ? T("⚡ 디바인", "⚡ Divine") : T("⚡ 왕턴", "⚡ King Turn");
+        kt.textContent = _kidsHud ? _kingName : _palUi ? T("⚡ 디바인", "⚡ Divine") : _nokUi ? T("🪶 폭풍", "🪶 Storm") : T("⚡ 왕턴", "⚡ King Turn");
       }
     }
     if (kf) {
@@ -3411,10 +3443,11 @@
     if (rsRow) rsRow.style.display = gLv("red_sea") > 0 ? "flex" : "none";
     if (rsA) { rsA.classList.toggle("on", autoRedSea); rsA.textContent = autoRedSea ? "AUTO ON" : "AUTO"; }
     if (rsF && rsT && gLv("red_sea") > 0) {
-      // v402: 자녀 모드 FAB 라벨 — '조금만' · v472: 꿀밍 = '홀리크로스'
-      const _rsName = _kidsHud ? T("조금만", "Step Back") : _palUi ? T("홀리크로스", "Holy Cross") : T("홍해", "Red Sea");
-      if (redSeaCd > 0) { rsF.disabled = true; rsF.classList.remove("ready"); rsT.textContent = _kidsHud || _palUi ? T(`${_rsName} ${Math.ceil(redSeaCd)}초`, `${_rsName} ${Math.ceil(redSeaCd)}s`) : T(`✝️ 홍해 (${Math.ceil(redSeaCd)}초)`, `✝️ Red Sea (${Math.ceil(redSeaCd)}s)`); }
-      else { rsF.disabled = false; rsF.classList.add("ready"); rsT.textContent = _kidsHud ? _rsName : _palUi ? T("✝️ 홀리크로스", "✝️ Holy Cross") : T("✝️ 홍해", "✝️ Red Sea"); }
+      // v402: 자녀 모드 FAB 라벨 — '조금만' · v472: 꿀밍 = '홀리크로스' · v586: 🪶 녹 = '질주'
+      const _rsName = _kidsHud ? T("조금만", "Step Back") : _palUi ? T("홀리크로스", "Holy Cross") : _nokUi ? T("질주", "Gale") : T("홍해", "Red Sea");
+      if (_nokUi && nokGaleTimer > 0) { rsF.disabled = true; rsF.classList.add("ready"); rsT.textContent = T(`💨 질주 중 (${Math.ceil(nokGaleTimer)}초)`, `💨 Gale ${Math.ceil(nokGaleTimer)}s`); }
+      else if (redSeaCd > 0) { rsF.disabled = true; rsF.classList.remove("ready"); rsT.textContent = _nokUi ? T(`💨 질주 (${Math.ceil(redSeaCd)}초)`, `💨 Gale (${Math.ceil(redSeaCd)}s)`) : _kidsHud || _palUi ? T(`${_rsName} ${Math.ceil(redSeaCd)}초`, `${_rsName} ${Math.ceil(redSeaCd)}s`) : T(`✝️ 홍해 (${Math.ceil(redSeaCd)}초)`, `✝️ Red Sea (${Math.ceil(redSeaCd)}s)`); }
+      else { rsF.disabled = false; rsF.classList.add("ready"); rsT.textContent = _nokUi ? T("💨 질주", "💨 Gale") : _kidsHud ? _rsName : _palUi ? T("✝️ 홀리크로스", "✝️ Holy Cross") : T("✝️ 홍해", "✝️ Red Sea"); }
     }
     const tiRow = document.getElementById("titanRow");
     const tiA = document.getElementById("titanAutoBtn");
@@ -3423,12 +3456,33 @@
     if (tiRow) tiRow.style.display = gLv("titan") > 0 ? "flex" : "none";
     if (tiA) { tiA.classList.toggle("on", autoTitan); tiA.textContent = autoTitan ? "AUTO ON" : "AUTO"; }
     if (tiF && tiT && gLv("titan") > 0) {
-      // v402: 자녀 모드 FAB 라벨 — '급식모드' · v474: 꿀밍 = '빛의환영' (Lv.70 빛의 환영)
-      const _tiName = _kidsHud ? T("급식모드", "Feeding") : _palUi ? T("빛의환영", "Phantom") : T("거신", "Titan");
-      const _tiLeft = _palUi ? palPhantomTimer : titanTimer; // v474: 꿀밍은 palPhantomTimer(8초) 기준
-      if (_tiLeft > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = _kidsHud || _palUi ? T(`${_tiName} 중 ${Math.ceil(_tiLeft)}초`, `${_tiName} ${Math.ceil(_tiLeft)}s`) : T(`✨ 거신 중 (${Math.ceil(titanTimer)}초)`, `✨ Titan (${Math.ceil(titanTimer)}s)`); }
-      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = _kidsHud ? T(`${_tiName} ${Math.ceil(titanCd)}초`, `${_tiName} ${Math.ceil(titanCd)}s`) : _palUi ? T(`✨ 빛의환영 (${Math.ceil(titanCd)}초)`, `✨ Phantom (${Math.ceil(titanCd)}s)`) : T(`✨ 거신 (${Math.ceil(titanCd)}초)`, `✨ Titan (${Math.ceil(titanCd)}s)`); }
-      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = _kidsHud ? _tiName : _palUi ? T("✨ 빛의환영", "✨ Phantom") : T("✨ 거신", "✨ Titan"); }
+      // v402: 자녀 모드 FAB 라벨 — '급식모드' · v474: 꿀밍 = '빛의환영' (Lv.70 빛의 환영) · v586: 🪶 녹 = '시조' (시조의 깃)
+      const _tiName = _kidsHud ? T("급식모드", "Feeding") : _palUi ? T("빛의환영", "Phantom") : _nokUi ? T("시조", "Plume") : T("거신", "Titan");
+      const _tiLeft = _palUi ? palPhantomTimer : _nokUi ? nokPlumeTimer : titanTimer; // v474: 꿀밍은 palPhantomTimer(8초) · v586: 녹은 nokPlumeTimer(10초) 기준
+      if (_tiLeft > 0) { tiF.disabled = true; tiF.classList.add("ready"); tiT.textContent = _nokUi ? T(`🪶 시조 중 (${Math.ceil(nokPlumeTimer)}초)`, `🪶 Plume ${Math.ceil(nokPlumeTimer)}s`) : _kidsHud || _palUi ? T(`${_tiName} 중 ${Math.ceil(_tiLeft)}초`, `${_tiName} ${Math.ceil(_tiLeft)}s`) : T(`✨ 거신 중 (${Math.ceil(titanTimer)}초)`, `✨ Titan (${Math.ceil(titanTimer)}s)`); }
+      else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = _nokUi ? T(`🪶 시조 (${Math.ceil(titanCd)}초)`, `🪶 Plume (${Math.ceil(titanCd)}s)`) : _kidsHud ? T(`${_tiName} ${Math.ceil(titanCd)}초`, `${_tiName} ${Math.ceil(titanCd)}s`) : _palUi ? T(`✨ 빛의환영 (${Math.ceil(titanCd)}초)`, `✨ Phantom (${Math.ceil(titanCd)}s)`) : T(`✨ 거신 (${Math.ceil(titanCd)}초)`, `✨ Titan (${Math.ceil(titanCd)}s)`); }
+      else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = _nokUi ? T("🪶 시조", "🪶 Plume") : _kidsHud ? _tiName : _palUi ? T("✨ 빛의환영", "✨ Phantom") : T("✨ 거신", "✨ Titan"); }
+    }
+    // v586: 🪶 녹 전용 액티브 FAB — 깃털 거두기(수동 전용 · AUTO 없음) · 날개 올가미
+    const _nokRecRow = document.getElementById("nokRecallRow");
+    const _nokRecF = document.getElementById("nokRecallFab");
+    const _nokRecT = document.getElementById("nokRecallFabTxt");
+    const _nokRecOn = _nokUi && gLv("angel_wing") > 0;
+    if (_nokRecRow) _nokRecRow.style.display = _nokRecOn ? "flex" : "none";
+    if (_nokRecF && _nokRecT && _nokRecOn) {
+      _nokRecF.title = T("깃털 거두기 · 수동 전용 (AUTO 불가) · 박힌 깃털 전부 회수해 체력 회복 · 쿨 50초", "Feather Recall · manual only · recall all stuck feathers to heal · 50s CD");
+      if (nokRecallCd > 0) { _nokRecF.disabled = true; _nokRecF.classList.remove("ready"); _nokRecT.textContent = T(`🪶 거두기 (${Math.ceil(nokRecallCd)}초)`, `🪶 Recall (${Math.ceil(nokRecallCd)}s)`); }
+      else { _nokRecF.disabled = false; _nokRecF.classList.add("ready"); _nokRecT.textContent = T("🪶 거두기", "🪶 Recall"); }
+    }
+    const _nokSnRow = document.getElementById("nokSnareRow");
+    const _nokSnF = document.getElementById("nokSnareFab");
+    const _nokSnT = document.getElementById("nokSnareFabTxt");
+    const _nokSnOn = _nokUi && gLv("time_slow") > 0;
+    if (_nokSnRow) _nokSnRow.style.display = _nokSnOn ? "flex" : "none";
+    if (_nokSnF && _nokSnT && _nokSnOn) {
+      _nokSnF.title = T("날개 올가미 · 깃털 실이 퍼지며 닿은 적 속박 · 쿨 50초 (HP 소모 없음)", "Wing Snare · feather threads snare touched foes · 50s CD (no HP cost)");
+      if (nokSnareCd > 0) { _nokSnF.disabled = true; _nokSnF.classList.remove("ready"); _nokSnT.textContent = T(`🪶 올가미 (${Math.ceil(nokSnareCd)}초)`, `🪶 Snare (${Math.ceil(nokSnareCd)}s)`); }
+      else { _nokSnF.disabled = false; _nokSnF.classList.add("ready"); _nokSnT.textContent = T("🪶 올가미", "🪶 Snare"); }
     }
     const _spVis = document.getElementById("speedBtn");
     if (_spVis && mode !== "play" && mode !== "pause") _spVis.style.display = "none";

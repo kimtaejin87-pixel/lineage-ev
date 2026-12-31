@@ -347,6 +347,27 @@
   }
   .sig-fab.ward-on { animation: wardPulse 1.3s ease-in-out infinite; opacity: 1 !important; }
   .sig-fab.ward-on:disabled { opacity: 1; }
+  /* v586: 🪶 녹 전용 액티브 FAB — 깃털 거두기(민트) · 날개 올가미(금빛·시안) : 360px에서 92px 버튼 안에 깔끔히 */
+  .nok-recall-fab {
+    border-color: #6ee7b7;
+    background: linear-gradient(180deg, rgba(6, 95, 70, 0.95), rgba(3, 43, 34, 0.97));
+    color: #d1fae5;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+    letter-spacing: -0.2px;
+  }
+  .nok-snare-fab {
+    border-color: #fde68a;
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.95), rgba(8, 36, 58, 0.97));
+    color: #fef9c3;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+    letter-spacing: -0.2px;
+  }
+  @keyframes nokRecallPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(110, 231, 183, 0.55), 0 3px 0 rgba(0,0,0,0.55); border-color: #6ee7b7; }
+    50%      { box-shadow: 0 0 20px rgba(110, 231, 183, 0.95), 0 0 30px rgba(209, 250, 229, 0.65), 0 3px 0 rgba(0,0,0,0.55); border-color: #ecfdf5; filter: brightness(1.18); }
+  }
+  .nok-recall-fab.ready { animation: nokRecallPulse 1.0s ease-in-out infinite; }
+  .nok-snare-fab.ready { animation: kingPulse 1.0s ease-in-out infinite; }
   .spec-bar {
     position: absolute;
     left: 6px;
@@ -1186,7 +1207,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=585') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=586') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
