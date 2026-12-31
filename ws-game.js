@@ -107,7 +107,7 @@
   function castSigSpell() {
     if (isKidsModeActive()) return; // v405: 자녀 모드에는 특수 스킬 없음 (#sigRow 숨김 + 클릭/자동 시전 차단)
     // v473: 🛡️ 꿀밍(성기사) — 특수 버튼은 '신성한 결계 (상시 ON)' 표시 · 눌러도 꺼지지 않고 안내 토스트만
-    if (isPaladinChar()) { showToast("✨ 신성한 결계는 항상 발동 중이에요! (반경 190px · 40% 슬로우)"); return; }
+    if (isPaladinChar()) { showToast("✨ 신성한 결계는 항상 발동 중이에요! (반경 190px · 65% 슬로우)"); return; }
     if (mode !== "play" || sigSpellCd > 0) return;
     const ch = curChar();
     sigSpellCd = sigMaxCd();
@@ -1660,7 +1660,7 @@
     // Update Skeleton Mage purple magic orbs (blocked by obstacles & frozen during Stop!)
     if (stopTimer <= 0) for (let i = ebolts.length - 1; i >= 0; i--) {
       const b = ebolts[i];
-      // v473: 🛡️ 꿀밍 신성한 결계 — 반경 190px 안 적 탄막 속도도 ×0.50
+      // v568: 🛡️ 꿀밍 신성한 결계 — 반경 190px 안 적 탄막 속도 ×PALADIN_WARD_SLOW(×0.35 = 65% 감속 · v473 ×0.50 → v483 ×0.40 → v568 ×0.35)
       const _bSlow = (!isKidsModeActive() && isPaladinChar() && Math.hypot(b.x - player.x, b.y - (player.y - 16)) <= PALADIN_WARD_RADIUS) ? PALADIN_WARD_SLOW : 1;
       b.x += b.vx * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace() * _bSlow;
       b.y += b.vy * sDt * GLOBAL_PACE * EBOLT_PACE * kidsPace() * _bSlow;
@@ -1745,7 +1745,7 @@
       const dx = player.x - m.x;
       const dy = player.y - m.y;
       const d = Math.hypot(dx, dy) || 1;
-      // v473: 🛡️ 꿀밍 신성한 결계 — 반경 190px 안 적 몹 이동속도 ×0.50 (다른 캐릭·자녀 모드 무변경)
+      // v568: 🛡️ 꿀밍 신성한 결계 — 반경 190px 안 적 몹 이동속도 ×PALADIN_WARD_SLOW(×0.35 = 65% 감속 · 다른 캐릭·자녀 모드 무변경)
       const _palWardHit = !isKidsModeActive() && isPaladinChar() && d <= PALADIN_WARD_RADIUS;
       const mSdt = _palWardHit ? sDt * PALADIN_WARD_SLOW : sDt;
       if (m.isGoblin) {
