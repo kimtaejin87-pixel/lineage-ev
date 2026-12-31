@@ -15,10 +15,10 @@
   const DICE_CAT_COST = 10000; // v454: 🐾 고양이 주사위 1개 가격 1만G · v456: 티켓 구매/굴리기 분리
   const DICE_PAW_URL = "./assets/ws/dice/face_paw.png?v=454";
   const DICE_FISH_COST = 10000; // v531: 🐟 물고기 주사위 1개 가격 1만G (고양이 주사위와 1:1 동일)
-  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=577"; // v531: 6 = 🐟 물고기 면
+  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=578"; // v531: 6 = 🐟 물고기 면
   const DICE_FOOD_COST = 10000; // v556: 🍽️ 오늘 뭐 먹지? 주사위 1개 가격 1만G (고양이·물고기 주사위와 1:1 동일한 티켓 UX)
-  const DICE_FOOD_URL = "./assets/ws/dice/face_food.png?v=577"; // v556: 🍽️ 오늘 뭐 먹지? 주사위 엠블램
-  const DICE_DRINK_URL = "./assets/ws/dice/face_drink.png?v=577"; // v556: 🥤 뭐 마시지? 엠블램
+  const DICE_FOOD_URL = "./assets/ws/dice/face_food.png?v=578"; // v556: 🍽️ 오늘 뭐 먹지? 주사위 엠블램
+  const DICE_DRINK_URL = "./assets/ws/dice/face_drink.png?v=578"; // v556: 🥤 뭐 마시지? 엠블램
   const DICE_LEGACY2_REFUND = 140000; // v556: 구버전 "2개 주사위" 티켓 1개당 자동 환불 골드 (상점 판매가 14만G 그대로)
   const DICE_BUY10_MULT = 10; // v463: 🎲 ×10 묶음 구매 (정가 × 10 그대로 · 할인 없음)
   // v463: ×10 묶음 가격 라벨 · v531: "1" → fish(물고기 10만G) (고양이 10만 / 물고기 10만 / 2개 140만 / 3개 500만 / 4개 1,750만 / 5개 5,500만 G)
@@ -504,11 +504,11 @@
       if (s.cat) {
         _setTxt("diceRollTitle", T("🐾 고양이 주사위", "🐾 Cat Dice"));
         _setTxt("diceRollSub", T("🐾×3 고양이 · 🐾×2 츄르", "🐾×3 Cat · 🐾×2 Churu"));
-        _setTxt("diceFoot", T("3개 모두 🐾면 랜덤 고양이 1마리! · 🐾 2개는 츄르 1개", "3 paws = 1 random cat! · 2 paws = 1 Churu"));
+        _setTxt("diceFoot", T("3개 모두 🐾면 랜덤 고양이 1마리! (일반 4.9% · 희귀 0.49%) · 🐾 2개는 츄르 1개", "3 paws = 1 random cat! (Common 4.9% · Rare 0.49%) · 2 paws = 1 Churu"));
       } else if (s.fish) {
         _setTxt("diceRollTitle", T("🐟 물고기 주사위", "🐟 Fish Dice"));
         _setTxt("diceRollSub", T("🐟×3 물고기 · 🐟×2 한 번 더", "🐟×3 Fish · 🐟×2 Free Roll"));
-        _setTxt("diceFoot", T("3개 모두 🐟면 랜덤 물고기 1마리! · 🐟 2개는 한 번 더!", "3 fish = 1 random fish! · 2 fish = 1 free roll!"));
+        _setTxt("diceFoot", T("3개 모두 🐟면 랜덤 물고기 1마리! (일반 4.9% · 희귀 0.49%) · 🐟 2개는 한 번 더!", "3 fish = 1 random fish! (Common 4.9% · Rare 0.49%) · 2 fish = 1 free roll!"));
       } else if (s.food) { // v556: 🍽️ 오늘 뭐 먹지? 주사위
         _setTxt("diceRollTitle", T("🍽️ 오늘 뭐 먹지? 주사위", "🍽️ Food Dice"));
         _setTxt("diceRollSub", T("누구랑 · 뭐 먹지 · 뭐 마시지", "Who · What to eat · What to drink"));
@@ -618,7 +618,7 @@
   }
 
   // v531: 🐟 물고기 주사위 — 고양이 주사위와 1:1 동일(티켓 구매 1만G · ×10 10만G · 굴리기 분리 · 주사위 3개 · 6=🐟)
-  //   🐟×3 랜덤 물고기 1마리(24종 균등 · 수족관 입주) · 🐟×2 한 번 더 기회(티켓 1장 즉시 환급) · 그 외 꽝
+  //   🐟×3 랜덤 물고기 1마리(24종 · v578 21~24번 희귀 4종 10:1 가중치 · 수족관 입주) · 🐟×2 한 번 더 기회(티켓 1장 즉시 환급) · 그 외 꽝
   function onDiceBuyFish(qty) {
     const n = Math.max(1, Math.floor(Number(qty) || 1));
     const totalCost = DICE_FISH_COST * n;
@@ -1055,11 +1055,11 @@
     if (s.cat) {
       _setTxt("diceRollTitle", T("🐾 고양이 주사위", "🐾 Cat Dice"));
       _setTxt("diceRollSub", T("🐾×3 고양이 · 🐾×2 츄르", "🐾×3 Cat · 🐾×2 Churu"));
-      _setTxt("diceFoot", T("3개 모두 🐾면 랜덤 고양이 1마리! · 🐾 2개는 츄르 1개", "3 paws = 1 random cat! · 2 paws = 1 Churu"));
+      _setTxt("diceFoot", T("3개 모두 🐾면 랜덤 고양이 1마리! (일반 4.9% · 희귀 0.49%) · 🐾 2개는 츄르 1개", "3 paws = 1 random cat! (Common 4.9% · Rare 0.49%) · 2 paws = 1 Churu"));
     } else if (s.fish) {
       _setTxt("diceRollTitle", T("🐟 물고기 주사위", "🐟 Fish Dice"));
       _setTxt("diceRollSub", T("🐟×3 물고기 · 🐟×2 한 번 더", "🐟×3 Fish · 🐟×2 Free Roll"));
-      _setTxt("diceFoot", T("3개 모두 🐟면 랜덤 물고기 1마리! · 🐟 2개는 한 번 더!", "3 fish = 1 random fish! · 2 fish = 1 free roll!"));
+      _setTxt("diceFoot", T("3개 모두 🐟면 랜덤 물고기 1마리! (일반 4.9% · 희귀 0.49%) · 🐟 2개는 한 번 더!", "3 fish = 1 random fish! (Common 4.9% · Rare 0.49%) · 2 fish = 1 free roll!"));
     } else if (s.food) { // v556: 🍽️ 오늘 뭐 먹지? 주사위
       _setTxt("diceRollTitle", T("🍽️ 오늘 뭐 먹지? 주사위", "🍽️ Food Dice"));
       _setTxt("diceRollSub", T("누구랑 · 뭐 먹지 · 뭐 마시지", "Who · What to eat · What to drink"));
@@ -1358,7 +1358,7 @@
       for (let d = 0; d < 3; d++) { const v = Math.floor(Math.random() * 6) + 1; rolls[d] = v; if (v === 6) paws++; }
       if (paws > bestPaws) { bestPaws = paws; bestRolls = rolls; }
       if (paws === 3) {
-        const id = Math.floor(Math.random() * 24) + 1;
+        const id = rollWeightedCatId(); // v578: 고양이 21~24번 희귀 4종 10:1 가중치 추첨
         if (before[id] === undefined) before[id] = catCountOf("cat", id);
         addCatOwned("cat", id, 1);
         hits[id] = (hits[id] || 0) + 1;
@@ -1424,7 +1424,7 @@
   }
 
   // v531: 🐟 물고기 주사위 전부 돌리기 — 보유 티켓 전량으로 실제 재굴림 루프 실행
-  //   🐟×3 랜덤 물고기 1마리(24종 균등 · 수족관 입주) · 🐟×2 한 번 더(큐 +1회 → 실제 재굴림) · 그 외 꽝
+  //   🐟×3 랜덤 물고기 1마리(24종 · v578 21~24번 희귀 4종 10:1 가중치 · 수족관 입주) · 🐟×2 한 번 더(큐 +1회 → 실제 재굴림) · 그 외 꽝
   //   무한 루프 방지 안전 캡 = Math.min(500, held×100) — 캡 도달 시 남은 횟수는 티켓으로 복구(손실 0)
   function diceBatchRollFish(s, held) {
     const before = {};
@@ -1444,7 +1444,7 @@
       for (let d = 0; d < 3; d++) { const v = Math.floor(Math.random() * 6) + 1; rolls[d] = v; if (v === 6) fins++; }
       if (fins > bestFins) { bestFins = fins; bestRolls = rolls; }
       if (fins === 3) {
-        const id = Math.floor(Math.random() * 24) + 1; // FISH_LIST 24종 균등 랜덤(등급 없음)
+        const id = rollWeightedFishId(); // v578: 물고기 21~24번 희귀 4종 10:1 가중치 추첨
         if (before[id] === undefined) before[id] = fishCountOf(id);
         addFishOwned(id, 1);
         hits[id] = (hits[id] || 0) + 1;
@@ -1582,14 +1582,14 @@
     }
   }
 
-  // v454: 🐾 고양이 주사위 정산 — 🐾×3 랜덤 고양이 1마리 · 🐾×2 츄르 1개 · 그 외 꽝 (황금 주사위 골드 보상·득템 랭킹 없음)
+  // v454: 🐾 고양이 주사위 정산 — 🐾×3 랜덤 고양이 1마리(v578 21~24번 희귀 4종 10:1 가중치) · 🐾×2 츄르 1개 · 그 외 꽝 (황금 주사위 골드 보상·득템 랭킹 없음)
   function diceFinalizeCat(s) {
     const paws = s.rolls.filter(v => v === 6).length;
     s.done = true;
     s.all6 = paws === 3;
     const card = document.getElementById("diceCard");
     if (paws === 3) {
-      const id = Math.floor(Math.random() * 24) + 1;
+      const id = rollWeightedCatId(); // v578: 고양이 21~24번 희귀 4종 10:1 가중치 추첨
       const def = CAT_BY_ID[id] || CAT_LIST[0];
       addCatOwned("cat", id, 1);
       s.catOutcome = "cat"; s.catId = id; s.catName = def.name;
@@ -1652,14 +1652,14 @@
   }
 
   // v531: 🐟 물고기 주사위 정산 — 고양이 주사위 1:1 동일 룰
-  //   🐟×3 랜덤 물고기 1마리(24종 균등 · 등급 없음 · addFishOwned → 수족관 입주) · 🐟×2 한 번 더 기회(티켓 1장 즉시 환급) · 그 외 꽝
+  //   🐟×3 랜덤 물고기 1마리(24종 · v578 21~24번 희귀 4종 10:1 가중치 · 등급 없음 · addFishOwned → 수족관 입주) · 🐟×2 한 번 더 기회(티켓 1장 즉시 환급) · 그 외 꽝
   function diceFinalizeFish(s) {
     const fins = s.rolls.filter(v => v === 6).length;
     s.done = true;
     s.all6 = fins === 3;
     const card = document.getElementById("diceCard");
     if (fins === 3) {
-      const id = Math.floor(Math.random() * 24) + 1;
+      const id = rollWeightedFishId(); // v578: 물고기 21~24번 희귀 4종 10:1 가중치 추첨
       const def = FISH_BY_ID[id] || FISH_LIST[0];
       addFishOwned(id, 1);
       s.fishOutcome = "fish"; s.fishId = id; s.fishName = fishAqName(def);

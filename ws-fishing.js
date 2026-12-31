@@ -57,7 +57,7 @@
   const FISHING_DROP_GOLD100K_PROB = 1 / 150;   // 💰 10만G 주머니 (0.6667%)
   const FISHING_DROP_DICE3_PROB = 1 / 450;      // 🎲 3개 주사위 1개 (0.2222%)
   const FISHING_DROP_GOLD1M_PROB = 1 / 1350;    // 💎💰 100만G 황금 보물상자 (0.0741%)
-  const FISHING_DROP_FISH_PROB = 1 / 1500;      // 🐟 랜덤 물고기 24종 1마리 (0.0667%)
+  const FISHING_DROP_FISH_PROB = 1 / 1500;      // 🐟 랜덤 물고기 1마리 (0.0667% · v578 어종은 21~24번 희귀 4종 10:1 가중치 추첨)
   const FISHING_DROP_DICE4_PROB = 1 / 2250;     // 🎲 4개 주사위 1개 (0.0444%)
   const FISHING_DROP_DICE5_PROB = 1 / 9000;     // 🌟🎲 5개 주사위 1개 (0.0111%)
   const FISHING_DROP_DECO_PROB = 1 / 15000;     // 🏺 랜덤 수족관 장식 10종 1개 (0.0067% · 물고기의 정확히 1/10)
@@ -637,7 +637,7 @@
       }
       tries++;
     } while (fgDist(x, y, b.x, b.y) < 120 && tries < 15);
-    const id = 1 + Math.floor(Math.random() * AQ_FISH_MAX);
+    const id = rollWeightedFishId(); // v578: 물고기 21~24번 희귀 4종 10:1 가중치 (일반 1~20 가중치 10 · 희귀 21~24 가중치 1 — 해수면 등장 어종도 동일 분포)
     const def = (typeof FISH_BY_ID !== "undefined" && FISH_BY_ID[id]) ? FISH_BY_ID[id] : null;
     const bigMul = (def && def.big) ? FISHING_BIG_FISH_MUL : 1;
     const w = FISHING_FISH_BASE_W * FISHING_FISH_DRAW_SCALE * bigMul * fgRand(0.9, 1.12);
@@ -943,7 +943,7 @@
   // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
   //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
   //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
-  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=577";
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=578";
   const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
   const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
   let fishBgm = null;
@@ -1299,7 +1299,7 @@
   }
   function grantRandomFish() {
     if (typeof FISH_LIST === "undefined" || !FISH_LIST.length) return null;
-    const def = FISH_LIST[Math.floor(Math.random() * FISH_LIST.length)];
+    const def = FISH_BY_ID[rollWeightedFishId()] || FISH_LIST[0]; // v578: 물고기 21~24번 희귀 4종 10:1 가중치 추첨
     try {
       addFishOwned(def.id, 1);
       saveMetaLocal();

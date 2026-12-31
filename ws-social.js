@@ -2169,12 +2169,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=577", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=577", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=577", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=577", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=577", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=577", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=578", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=578", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=578", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=578", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=578", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=578", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2920,13 +2920,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=577", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=577", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=577",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=577",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=577",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=577",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=577", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=578", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=578", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=578",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=578",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=578",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=578",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=578", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3157,7 +3157,7 @@
   }
   function spawnStrayCat(forceId) {
     if (strayCat) return null;
-    const id = forceId || (Math.floor(Math.random() * 24) + 1);
+    const id = forceId || rollWeightedCatId(); // v578: 고양이 21~24번 희귀 4종 10:1 가중치 추첨
     const p = findStraySpawnSpot(260, 420);
     strayCat = { x: p.x, y: p.y, catId: id, bob: Math.random() * 6.28, bornAt: (typeof performance !== "undefined" ? performance.now() : Date.now()) };
     _ensureCatImg(catSpriteUrl(id));
@@ -3466,7 +3466,7 @@
       anc.id = "catRoomAncestor";
       anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
       anc.setAttribute("aria-label", anc.title);
-      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=577" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=578" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
       catsEl.appendChild(anc);
     }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
@@ -3916,7 +3916,7 @@
       ? (en ? `🐟 Fish ${uf}/24 · 🏺 Deco ${ui}/10 · Visiting` : `🐟 물고기 ${uf}/24 · 🏺 장식 ${ui}/10 · 구경 모드`)
       : (en ? `🐠 Damage Reflect +${aqReflectPct()}%` : `🐠 피해반사 +${aqReflectPct()}%`);
     const ffoot = document.getElementById("aqFishDexFoot");
-    if (ffoot) ffoot.textContent = en ? "4×6 collection · Tap an owned fish to see its name and count" : "4×6 컬렉션 · 보유 물고기를 누르면 종류와 수량을 볼 수 있어요";
+    if (ffoot) ffoot.textContent = en ? "4×6 collection · Common 4.9% · Rare 0.49% (21–24 are 10× rarer)" : "4×6 컬렉션 · 일반 4.9% · 희귀 0.49% (21~24번 10배 희귀)";
     const ifoot = document.getElementById("aqItemDexFoot");
     if (ifoot) ifoot.textContent = en ? "2×5 collection · +0.1% Damage Reflect per decoration" : "2×5 컬렉션 · 장식 1종마다 피해반사 +0.1%";
     // 물고기 24종 — 4×6 그리드 (미보유 ??? · 보유 ×N · 누르면 이름/수량 토스트)
@@ -3928,6 +3928,7 @@
         const shownName = owned ? fishAqName(f) : "???";
         return `<button type="button" class="aq-dex-card ${owned ? "owned" : "locked"}" data-aqdex-fish="${f.id}" ${owned ? "" : "disabled"} title="${escHtml(shownName)}${owned ? ` ×${n}` : (en ? " (not yet)" : " (미보유)")}">
           ${owned ? `<span class="aq-dex-cnt">×${n}</span>` : ""}
+          ${isRareSpeciesId(f.id) ? `<span class="aq-dex-rare">${T("희귀", "RARE")}</span>` : ""}
           <span class="aq-dex-pic"><img class="sprite" src="${fishSpriteUrl(f.id)}" alt="" draggable="false" loading="lazy" />${owned ? "" : `<span class="aq-dex-q">?</span>`}</span>
           <span class="aq-dex-name">${escHtml(shownName)}</span>
         </button>`;
@@ -4820,6 +4821,7 @@
       const shownName = owned ? c.name : "???";
       return `<button type="button" class="cs-dex-card ${owned ? "owned" : "locked"}" data-catdex="${c.id}" ${owned ? "" : "disabled"} title="${escHtml(shownName)}${owned ? ` ×${n}` : " (미보유)"}">
         ${owned ? `<span class="cs-dex-cnt">×${n}</span>` : ""}
+        ${isRareSpeciesId(c.id) ? `<span class="cs-dex-rare">${T("희귀", "RARE")}</span>` : ""}
         <span class="cs-dex-pic"><img class="sprite" src="${catSpriteUrl(c.id)}" alt="" draggable="false" loading="lazy" />${owned ? "" : `<span class="cs-dex-q">?</span>`}</span>
         <span class="cs-dex-name">${escHtml(shownName)}</span>
       </button>`;
@@ -4873,7 +4875,7 @@
     if (kind === "fish") return {
       kind: "fish", max: AQ_FISH_MAX, btnMain,
       title: en ? "🐟 Adopt Out (2→1)" : "🐟 입양 보내기",
-      desc: en ? "Send 2 duplicate fish to welcome 1 random fish" : "중복 2마리 보내고 새 물고기 1마리 받아오기",
+      desc: en ? "Send 2 duplicate fish to welcome 1 random fish · Common 4.9% / Rare 0.49%" : "중복 2마리 보내고 새 물고기 1마리 받아오기 · 일반 4.9% / 희귀 0.49%",
       noun: en ? "fish" : "물고기",
       badge: n => en ? `· Dup ${n}` : `· 중복 ${n}마리`,
       hintNo: n => en ? `Need 2 duplicates · currently ${n}` : `중복 2마리 필요 · 현재 ${n}마리`,
@@ -4890,7 +4892,7 @@
     return {
       kind: "cat", max: CAT_LIST.length, btnMain,
       title: en ? "🐾 Adopt Out (2→1)" : "🐾 입양 보내기",
-      desc: en ? "Send 2 duplicate cats to welcome 1 random cat" : "중복 2마리 보내고 새 고양이 1마리 받아오기",
+      desc: en ? "Send 2 duplicate cats to welcome 1 random cat · Common 4.9% / Rare 0.49%" : "중복 2마리 보내고 새 고양이 1마리 받아오기 · 일반 4.9% / 희귀 0.49%",
       noun: en ? "cat" : "고양이",
       badge: n => en ? `· Dup ${n}` : `· 중복 ${n}마리`,
       hintNo: n => en ? `Need 2 duplicates · currently ${n}` : `중복 2마리 필요 · 현재 ${n}마리`,
@@ -5048,7 +5050,7 @@
       anc.style.display = r.ancestorNew ? "flex" : "none";
       if (r.ancestorNew) {
         const ai = document.getElementById("adoptResAncImg");
-        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=577" : "./assets/ws/boss_ancestor_cat.png?v=577"; ai.alt = ui.ancName; }
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=578" : "./assets/ws/boss_ancestor_cat.png?v=578"; ai.alt = ui.ancName; }
         _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
         _adoptSetTxt("adoptResAncTag", ui.ancTag);
       }
@@ -5098,7 +5100,7 @@
     const isFish = k === "fish";
     const img = document.getElementById("ancUnlockImg");
     if (img) {
-      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=577" : "./assets/ws/boss_ancestor_cat.png?v=577";
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=578" : "./assets/ws/boss_ancestor_cat.png?v=578";
       img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
     }
     _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
@@ -5126,7 +5128,7 @@
       const isFish = _ancestorModalKind === "fish";
       const ui = _adoptUi(isFish ? "fish" : "cat");
       const img = document.getElementById("ancUnlockImg");
-      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=577" : "./assets/ws/boss_ancestor_cat.png?v=577"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=578" : "./assets/ws/boss_ancestor_cat.png?v=578"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
       _adoptSetTxt("ancUnlockTitle", ui.ancName);
       _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
       _adoptSetTxt("ancUnlockTag", ui.ancTag);
