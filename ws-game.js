@@ -4815,41 +4815,16 @@
         ctx.restore();
       }
 
-      // v406: 🐾 자녀 모드 — 동접 N명 실시간 플레이어 목록 완전 숨김 (일반·랭크는 기존 그대로)
-      if (!isKidsModeActive()) {
-        // In-game Right: Live Players list directly under minimap
-        const liveArr = (window._lastLiveActive || []).slice(0, 5);
-        if (liveArr.length) {
-          const lx = mmX, ly = mmY + mmSize + 6;
-          const lh = 16 + liveArr.length * 13;
-          ctx.save();
-          ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
-          ctx.strokeStyle = "rgba(74, 222, 128, 0.42)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(lx, ly, mmSize, lh, 7);
-          else ctx.rect(lx, ly, mmSize, lh);
-          ctx.fill(); ctx.stroke();
-          ctx.font = `900 9px "Noto Sans KR", sans-serif`;
-          ctx.textAlign = "left";
-          ctx.fillStyle = "#4ade80";
-          ctx.fillText(`● 동접 ${(window._lastLiveActive || []).length}명`, lx + 6, ly + 11);
-          ctx.font = `800 8.5px "Noto Sans KR", sans-serif`;
-          liveArr.forEach((p, idx) => {
-            const nm = String(p.nick || "익명").slice(0, 5);
-            const tm = `${Math.floor((p.time || 0) / 60)}:${String(Math.floor((p.time || 0) % 60)).padStart(2, "0")}`;
-            ctx.fillStyle = "#e2e8f0";
-            ctx.fillText(`${nm} L${p.lv || 1}`, lx + 5, ly + 23 + idx * 13);
-            ctx.textAlign = "right";
-            ctx.fillStyle = "#94a3b8";
-            ctx.fillText(tm, lx + mmSize - 5, ly + 23 + idx * 13);
-            ctx.textAlign = "left";
-          });
-          ctx.restore();
+      // v577: 👥 인게임 우측 ● 동접 목록 — 일반·하드·랭크·집사 4모드 모두 표시 (v406 자녀 모드 숨김 가드 제거)
+      //   우측 미니맵 바로 아래(mmX, mmY + mmSize + 6 · 폭 mmSize)에 공용 렌더러로 그림 — 집사 모드는 미니맵이 없어도 같은 자리(속도 버튼 아래)
+      //   0명이면 그리지 않음 · 최대 8명 + '외 N명' · [모드] 필 + 닉네임
+      try {
+        if (typeof drawLivePlayersOverlay === "function") {
+          window.__liveOverlayMeta = drawLivePlayersOverlay(ctx, mmX, mmY + mmSize + 6, mmSize);
         }
-      }
+      } catch (e) {}
 
-      // v406: 🐾 자녀 모드 — TOP 3 미니 랭킹 박스 완전 숨김 (일반·랭크는 기존 그대로)
+      // v406: 🐾 자녀 모드 — TOP 3 미니 랭킹 박스 완전 숨김 (일반·랭크는 기존 그대로) · v577 그대로 유지
       if (!isKidsModeActive()) {
         // In-game Left: Overall TOP 3 leaderboard (deduplicated: 1 personal-best per nickname!)
         const rawTop = (window._lastRanks || []).slice().sort(comparePlayRanks);

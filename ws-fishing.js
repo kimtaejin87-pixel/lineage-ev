@@ -37,6 +37,7 @@
   const FISHING_BAIT_TAP_EARLY_SEC = 0.5;     // v535: 떡밥 버튼 직접 탭 즉시 발동 허용 범위(쿨 완료 0.5초 전부터)
   const FISHING_GOAL_BELOW_GAP = 8;           // v536: 목표 배너를 보트 아래로 배치할 때 간격(px)
   const FISHING_GOAL_BOTTOM_SAFE = 122;       // v536: 하단 안전 여유 — 배너 하단 ≤ viewH - 122px (채팅/전광판/떡밥 버튼 위)
+  const FISHING_LIVE_PANEL_GAP = 6;           // v577: 👥 동접 박스 — 타이머/목표 패널(bottom) 바로 아래 6px · x = panel.left · 폭 = panel.w(116) · 하단 안전 여유(H-122)까지 클램프
   const FISHING_BAIT_TIER_COLORS = ["#cbd5e1", "#86efac", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#fde047"]; // 일반·고급·희귀·영웅·전설·신화·유일
   const FISHING_CAST_DUR = 0.28;              // 낚싯줄 연출 지속(초)
   const FISHING_BAIT_BASE_CD = 30;            // v556: 떡밥 뿌리기 기본 쿨타임 30초 (등급마다 -1초 → [유일] 24초 · 전동 낚싯대는 그 위에 ×0.65)
@@ -213,7 +214,7 @@
     joy: { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 },
     keys: {},
     camX: 0, camY: 0, viewW: 360, viewH: 780, dpr: 1,
-    hudBottom: 112, radarInfo: null, goalInfo: null,
+    hudBottom: 112, radarInfo: null, goalInfo: null, liveInfo: null,
     lastNow: 0, raf: 0, hudTick: 0, spawnAcc: 0,
     flashT: 0, nextFlash: 4, oceanPattern: null,
     bannerTimer: 0, testFreeze: false, goalBannerHiddenForTest: false,
@@ -942,7 +943,7 @@
   // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
   //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
   //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
-  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=576";
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=577";
   const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
   const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
   let fishBgm = null;
@@ -1885,6 +1886,16 @@
     drawFishingChatAndTicker(ctx, W, H);
     // 3.6) v536: ⏱ 남은 시간(큰 타이머) + 🎯 '뭐라도 낚아보자 X / Y' 목표 — 보트 '아래쪽'에 수직 배치 (꿀밍/배 가림 0)
     drawFishingGoalAboveBoat(ctx, now);
+    // 3.7) v577: 👥 인게임 ● 동접 목록 — 타이머/목표 패널 바로 아래 우측 고정 (panel.bottom + 6 · x = panel.left · 폭 = panel.w)
+    //      공용 렌더러 drawLivePlayersOverlay · 하단 안전 여유(H - 122) 안에 들어가는 만큼만 표시(초과 인원은 '외 N명')
+    try {
+      if (typeof drawLivePlayersOverlay === "function") {
+        const _lp = fishingGoalPanelRect();
+        const _ly = _lp.bottom + FISHING_LIVE_PANEL_GAP;
+        const _lmaxBottom = g.viewH - FISHING_GOAL_BOTTOM_SAFE;
+        g.liveInfo = drawLivePlayersOverlay(ctx, _lp.left, _ly, _lp.w, { maxBottom: _lmaxBottom });
+      }
+    } catch (e) { g.liveInfo = null; }
     // 4) 가상 조이스틱
     if (g.joy.active && g.state === "play") drawJoystick(ctx);
   }
@@ -2489,6 +2500,14 @@
     setStatsForTest: (patch) => (window.__ws533 ? window.__ws533.setStatsForTest(patch) : null),
     getState: () => (window.__ws533 ? window.__ws533.getState() : null),
   };
+  // v577: 👥 인게임 동접 목록 — 낚시 상수·훅 연결 (공용 렌더러는 ws-core.js 의 drawLivePlayersOverlay · window.__ws577)
+  try {
+    if (window.__ws577) {
+      window.__ws577.FISHING_LIVE_PANEL_GAP = FISHING_LIVE_PANEL_GAP;
+      window.__ws577.FISHING_GOAL_BOTTOM_SAFE = FISHING_GOAL_BOTTOM_SAFE;
+      window.__ws577.fishingLiveDrawForTest = (now) => { drawFishing(typeof now === "number" ? now : fgNow()); return fishGame.liveInfo ? JSON.parse(JSON.stringify(fishGame.liveInfo)) : null; };
+    }
+  } catch (e) {}
   function juiceState() {
     const g = fishGame;
     const boss = g.boss ? { x: Math.round(g.boss.x), y: Math.round(g.boss.y) } : null;
@@ -2545,6 +2564,9 @@
       goalInfo: g.goalInfo ? { goal: Object.assign({}, g.goalInfo.goal), timer: Object.assign({}, g.goalInfo.timer), panel: g.goalInfo.panel ? Object.assign({}, g.goalInfo.panel) : null, placement: g.goalInfo.placement, anchor: g.goalInfo.anchor ? Object.assign({}, g.goalInfo.anchor) : null, boatBox: Object.assign({}, g.goalInfo.boatBox), block: Object.assign({}, g.goalInfo.block), maxBot: g.goalInfo.maxBot, minTop: g.goalInfo.minTop } : null,
       chatBox: fishingChatBox(),
       tickerBox: fishingTickerBox(),
+      // v577: 👥 인게임 동접 목록 박스 메타 (패널 바로 아래 · 공용 렌더러)
+      liveInfo: g.liveInfo ? JSON.parse(JSON.stringify(g.liveInfo)) : null,
+      liveGap: FISHING_LIVE_PANEL_GAP,
       baitBtn: (() => {
         const b = fgEl("fishBaitBtn");
         if (!b) return null;
