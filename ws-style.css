@@ -1186,7 +1186,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=559') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=560') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -2932,6 +2932,9 @@
   .df-val { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; width: 100%; }
   .df-emoji { font-size: 22px; line-height: 1.1; }
   .df-text { font-size: 13px; font-weight: 900; color: #fef3c7; line-height: 1.2; text-shadow: 0 1px 0 rgba(0,0,0,0.6); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.03em; }
+  /* v560: 누구랑? 29종 긴 이름(편의점 알바생 · 일론 머스크 · 쿠팡 사장님 · 젠슨 황 등)이 카드 밖으로 넘치지 않게 글자 크기 단계 */
+  .df-text.df-text-sm { font-size: 11px; letter-spacing: -0.04em; }
+  .df-text.df-text-xs { font-size: 9.5px; letter-spacing: -0.04em; }
   .df-card.landed .df-text { color: #fde047; text-shadow: 0 0 8px rgba(253,224,71,0.5), 0 1px 0 rgba(0,0,0,0.6); }
   .df-card.rolling .df-emoji, .df-card.rolling .df-text { opacity: 0.85; }
   .dice-food-sentence { display: none; box-sizing: border-box; width: 100%; padding: 8px 9px; border-radius: 12px; border: 1.5px solid #e2b96f; background: linear-gradient(180deg, #1c2c50 0%, #111b34 100%); box-shadow: 0 0 16px rgba(251,191,36,0.28), inset 0 1px 0 rgba(255,255,255,0.12); color: #fef3c7; font-size: 13px; font-weight: 900; line-height: 1.4; text-align: center; letter-spacing: -0.02em; word-break: keep-all; }
