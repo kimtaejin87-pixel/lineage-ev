@@ -2140,12 +2140,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=569", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=570", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=570", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=570", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=570", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=570", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=570", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2891,13 +2891,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=569", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=569", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=569",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=569",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=569",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=569",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=569", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=570", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=570", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=570",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=570",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=570",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=570",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=570", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3437,7 +3437,7 @@
       anc.id = "catRoomAncestor";
       anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
       anc.setAttribute("aria-label", anc.title);
-      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=569" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=570" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
       catsEl.appendChild(anc);
     }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
@@ -3650,11 +3650,13 @@
     const a = document.getElementById("aqGoldTxt"); if (a) a.textContent = `${g}G`;
     const b = document.getElementById("aqRoomPickerGold"); if (b) b.textContent = `${g}G`;
   }
+  // v570: 도감은 독립 팝업(#aqFishDexScreen · #aqItemDexScreen)으로 분리 — 버튼 라벨만 언어에 맞게 동기화
   function syncAqDexBtn() {
     const en = (typeof LANG !== "undefined" && LANG === "en");
-    const p = document.getElementById("aqDexPanel");
-    const b = document.getElementById("aqDexBtn");
-    if (b) b.textContent = (p && p.style.display !== "none") ? (en ? "📖 Close Dex" : "📖 도감 닫기") : (en ? "📖 Dex" : "📖 도감");
+    const fb = document.getElementById("aqFishDexBtn");
+    if (fb) fb.textContent = en ? "🐟 My Fish" : "🐟 내 물고기 보기";
+    const ib = document.getElementById("aqItemDexBtn");
+    if (ib) ib.textContent = en ? "🏺 Decor Collection" : "🏺 장식 컬렉션";
   }
   function renderAquarium() {
     const visit = _aqVisit;
@@ -3738,9 +3740,8 @@
       likeBtn.style.opacity = likedNow ? "0.82" : "1";
       likeBtn.style.cursor = likedNow ? "default" : "pointer";
     }
-    // 도감 패널 동기화 (열려 있으면 새 데이터로 재렌더)
-    const dp = document.getElementById("aqDexPanel");
-    if (dp && dp.style.display !== "none") renderAqDex();
+    // v570: 독립 팝업(내 물고기 · 장식 컬렉션)이 열려 있으면 새 데이터로 재렌더
+    if (isAqDexOpen()) renderAqDex();
     syncAqDexBtn();
     // 장식 10종 고정 배치 (하단 모래 바닥)
     const decoEl = document.getElementById("aqDecos");
@@ -3814,7 +3815,7 @@
     const tipEl = document.getElementById("aqTip");
     if (tipEl) tipEl.textContent = visit
       ? (en ? "Visiting mode · Send a ❤️ like once a day" : "구경 모드 · 하루 한 번 ❤️ 좋아요를 전해 보세요")
-      : (en ? "Fish swim gently · Check Damage Reflect in the Dex" : "물고기가 유유히 헤엄쳐요 · 도감에서 피해반사를 확인하세요");
+      : (en ? "Fish swim gently · Check Damage Reflect in My Fish" : "물고기가 유유히 헤엄쳐요 · 내 물고기 보기에서 피해반사를 확인하세요");
     // v567: 👑 시조의 물고기 — 24/24 풀컬렉션 해금 시 수조 안을 위엄 있게 유영 (전시·명예 전용 · 스탯 0)
     const ancEl = document.getElementById("aqAncestor");
     if (ancEl) {
@@ -3857,6 +3858,12 @@
       window.visualViewport.addEventListener("resize", () => { if (_aqOpen) cacheAqStageSize(); });
     }
   } catch (e) {}
+  const AQ_DEX_SCREENS = ["aqFishDexScreen", "aqItemDexScreen"];
+  function isAqDexOpen(which) {
+    if (which === "fish") return !!document.getElementById("aqFishDexScreen")?.classList.contains("open");
+    if (which === "item") return !!document.getElementById("aqItemDexScreen")?.classList.contains("open");
+    return AQ_DEX_SCREENS.some(id => document.getElementById(id)?.classList.contains("open"));
+  }
   function renderAqDex() {
     const visit = _aqVisit;
     const en = LANG === "en";
@@ -3865,60 +3872,88 @@
     let uf = 0, ui = 0;
     for (let i = 1; i <= AQ_FISH_MAX; i++) if (countFish(i) > 0) uf++;
     for (let i = 1; i <= AQ_ITEM_MAX; i++) if (countItem(i) > 0) ui++;
-    const ttl = document.getElementById("aqDexTitle");
-    if (ttl) ttl.textContent = en ? "📖 Aquarium Dex" : "📖 수족관 도감";
-    const refl = document.getElementById("aqDexReflect");
+    // v570: 🐟 내 물고기 팝업 헤더 (구경 중에는 상대 닉네임 표시)
+    const ft = document.getElementById("aqFishDexTitle");
+    if (ft) ft.textContent = visit
+      ? (en ? `🐟 ${visit.nick}'s Fish (${uf}/24)` : `🐟 ${visit.nick}님의 물고기 (${uf}/24)`)
+      : (en ? `🐟 My Fish (${uf}/24)` : `🐟 내 물고기 (${uf}/24)`);
+    // v570: 🏺 장식 컬렉션 팝업 헤더 + 피해반사 보너스 안내
+    const it = document.getElementById("aqItemDexTitle");
+    if (it) it.textContent = visit
+      ? (en ? `🏺 ${visit.nick}'s Decor (${ui}/10)` : `🏺 ${visit.nick}님의 장식 (${ui}/10)`)
+      : (en ? `🏺 Decor Collection (${ui}/10)` : `🏺 장식 컬렉션 (${ui}/10)`);
+    const refl = document.getElementById("aqDexItemReflect");
     if (refl) refl.textContent = visit
-      ? `🐟 ${uf}/24 · 🏺 ${ui}/10`
+      ? (en ? `🐟 Fish ${uf}/24 · 🏺 Deco ${ui}/10 · Visiting` : `🐟 물고기 ${uf}/24 · 🏺 장식 ${ui}/10 · 구경 모드`)
       : (en ? `🐠 Damage Reflect +${aqReflectPct()}%` : `🐠 피해반사 +${aqReflectPct()}%`);
-    const ft = document.getElementById("aqDexFishTitle");
-    if (ft) ft.textContent = en ? `🐟 Fish (${uf}/24)` : `🐟 물고기 (${uf}/24)`;
-    const it = document.getElementById("aqDexItemTitle");
-    if (it) it.textContent = en ? `🏺 Aquarium Deco (${ui}/10)` : `🏺 수족관 장식 (${ui}/10)`;
+    const ffoot = document.getElementById("aqFishDexFoot");
+    if (ffoot) ffoot.textContent = en ? "4×6 collection · Tap an owned fish to see its name and count" : "4×6 컬렉션 · 보유 물고기를 누르면 종류와 수량을 볼 수 있어요";
+    const ifoot = document.getElementById("aqItemDexFoot");
+    if (ifoot) ifoot.textContent = en ? "2×5 collection · +0.1% Damage Reflect per decoration" : "2×5 컬렉션 · 장식 1종마다 피해반사 +0.1%";
+    // 물고기 24종 — 4×6 그리드 (미보유 ??? · 보유 ×N · 누르면 이름/수량 토스트)
     const fg = document.getElementById("aqDexFishGrid");
     if (fg) {
       fg.innerHTML = FISH_LIST.map(f => {
         const n = countFish(f.id);
         const owned = n > 0;
         const shownName = owned ? fishAqName(f) : "???";
-        return `<div class="aq-dex-card ${owned ? "owned" : "locked"}" data-aqdex-fish="${f.id}" title="${escHtml(shownName)}${owned ? ` ×${n}` : (en ? " (not yet)" : " (미보유)")}">
+        return `<button type="button" class="aq-dex-card ${owned ? "owned" : "locked"}" data-aqdex-fish="${f.id}" ${owned ? "" : "disabled"} title="${escHtml(shownName)}${owned ? ` ×${n}` : (en ? " (not yet)" : " (미보유)")}">
           ${owned ? `<span class="aq-dex-cnt">×${n}</span>` : ""}
           <span class="aq-dex-pic"><img class="sprite" src="${fishSpriteUrl(f.id)}" alt="" draggable="false" loading="lazy" />${owned ? "" : `<span class="aq-dex-q">?</span>`}</span>
           <span class="aq-dex-name">${escHtml(shownName)}</span>
-        </div>`;
+        </button>`;
       }).join("");
+      fg.querySelectorAll("[data-aqdex-fish]").forEach(b => {
+        b.addEventListener("click", () => {
+          const id = Number(b.getAttribute("data-aqdex-fish"));
+          const def = FISH_BY_ID[id];
+          if (!def || countFish(id) <= 0) return;
+          try { showToast(`🐟 ${fishAqName(def)} ×${countFish(id)}`); } catch (e) {}
+        });
+      });
     }
+    // 장식 10종 — 2×5 그리드 (미보유 ??? · 보유 ×N + 피해반사 +0.1%)
     const ig = document.getElementById("aqDexItemGrid");
     if (ig) {
       ig.innerHTML = AQ_ITEM_LIST.map(x => {
         const n = countItem(x.id);
         const owned = n > 0;
         const shownName = owned ? fishAqName(x) : "???";
-        return `<div class="aq-dex-card ${owned ? "owned" : "locked"}" data-aqdex-item="${x.id}" title="${escHtml(shownName)}${owned ? ` ×${n}` : (en ? " (not yet)" : " (미보유)")}">
+        return `<button type="button" class="aq-dex-card ${owned ? "owned" : "locked"}" data-aqdex-item="${x.id}" ${owned ? "" : "disabled"} title="${escHtml(shownName)}${owned ? ` ×${n}` : (en ? " (not yet)" : " (미보유)")}">
           ${owned ? `<span class="aq-dex-cnt">×${n}</span>` : ""}
           <span class="aq-dex-pic"><img class="sprite" src="${aqItemSpriteUrl(x.id)}" alt="" draggable="false" loading="lazy" />${owned ? "" : `<span class="aq-dex-q">?</span>`}</span>
           <span class="aq-dex-name">${escHtml(shownName)}</span>
-        </div>`;
+          <span class="aq-dex-sub">${owned ? (en ? "Reflect +0.1%" : "피해반사 +0.1%") : (en ? "Not found" : "미발견")}</span>
+        </button>`;
       }).join("");
+      ig.querySelectorAll("[data-aqdex-item]").forEach(b => {
+        b.addEventListener("click", () => {
+          const id = Number(b.getAttribute("data-aqdex-item"));
+          const def = AQ_ITEM_BY_ID[id];
+          if (!def || countItem(id) <= 0) return;
+          try { showToast(`🏺 ${fishAqName(def)} ×${countItem(id)}`); } catch (e) {}
+        });
+      });
     }
     try { ensureAncestorBaseline(); } catch (e) {}
     try { updateFishAncestorCard(visit ? (uf >= 24) : fishAncestorUnlocked()); } catch (e) {}
     try { updateFishAdoptBar(); } catch (e) {}
   }
-  function openAqDex() {
-    const p = document.getElementById("aqDexPanel");
-    if (p) p.style.display = "block";
+  // v570: 독립 팝업 열기/닫기 — 한 번에 하나만 · ✕/배경 클릭은 팝업만 닫고 수족관은 유지
+  function openAqDex(which) {
+    const id = (which === "item") ? "aqItemDexScreen" : "aqFishDexScreen";
+    closeAqDex();
     renderAqDex();
-    syncAqDexBtn();
+    document.getElementById(id)?.classList.add("open");
+    try { cacheAqStageSize(); } catch (e) {}
+    return true;
   }
   function closeAqDex() {
-    const p = document.getElementById("aqDexPanel");
-    if (p) p.style.display = "none";
-    syncAqDexBtn();
+    for (const id of AQ_DEX_SCREENS) document.getElementById(id)?.classList.remove("open");
   }
-  function toggleAqDex() {
-    const p = document.getElementById("aqDexPanel");
-    if (p && p.style.display !== "none") closeAqDex(); else openAqDex();
+  function toggleAqDex(which) {
+    const id = (which === "item") ? "aqItemDexScreen" : "aqFishDexScreen";
+    if (document.getElementById(id)?.classList.contains("open")) closeAqDex(); else openAqDex(which);
   }
   function openAquarium() {
     _aqVisit = null;
@@ -4303,6 +4338,9 @@
     setT("aqRoomPickerTip", en ? "🔒 Tap the next tank to ⬆️ upgrade · Tap an owned tank to equip it" : "🔒 다음 단계 수조를 누르면 ⬆️ 업그레이드 · 보유한 수조를 누르면 바로 적용돼요");
     setT("aqChangeRoomBtn", en ? "🌊 Tanks" : "🌊 수조 변경");
     setT("aqShareBtn", en ? "📣 Share" : "📣 자랑하기");
+    // v570: 🐟 내 물고기 보기 · 🏺 장식 컬렉션 버튼
+    setT("aqFishDexBtn", en ? "🐟 My Fish" : "🐟 내 물고기 보기");
+    setT("aqItemDexBtn", en ? "🏺 Decor Collection" : "🏺 장식 컬렉션");
     setT("aqMarketBtn", en ? "🏷️ Market" : "🏷️ 거래소"); // v532: 수족관 모달 거래소 버튼
     setT("aqExitBtn", en ? "🚪 Leave" : "🚪 나가기");
     setT("aqGoldLbl", en ? "Gold:" : "보유 골드:");
@@ -4310,8 +4348,7 @@
     setT("aqRoomPickerGoldLbl", en ? "Gold:" : "보유 골드:");
     if (document.getElementById("aqRoomPickerModal")?.classList.contains("open")) renderAqRoomPicker();
     if (document.getElementById("aquariumModal")?.classList.contains("open")) renderAquarium();
-    const dp = document.getElementById("aqDexPanel");
-    if (dp && dp.style.display !== "none") renderAqDex();
+    if (isAqDexOpen()) renderAqDex();
     syncAqDexBtn();
   }
 
@@ -4982,7 +5019,7 @@
       anc.style.display = r.ancestorNew ? "flex" : "none";
       if (r.ancestorNew) {
         const ai = document.getElementById("adoptResAncImg");
-        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=569" : "./assets/ws/boss_ancestor_cat.png?v=569"; ai.alt = ui.ancName; }
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=570" : "./assets/ws/boss_ancestor_cat.png?v=570"; ai.alt = ui.ancName; }
         _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
         _adoptSetTxt("adoptResAncTag", ui.ancTag);
       }
@@ -5032,7 +5069,7 @@
     const isFish = k === "fish";
     const img = document.getElementById("ancUnlockImg");
     if (img) {
-      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=569" : "./assets/ws/boss_ancestor_cat.png?v=569";
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=570" : "./assets/ws/boss_ancestor_cat.png?v=570";
       img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
     }
     _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
@@ -5060,7 +5097,7 @@
       const isFish = _ancestorModalKind === "fish";
       const ui = _adoptUi(isFish ? "fish" : "cat");
       const img = document.getElementById("ancUnlockImg");
-      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=569" : "./assets/ws/boss_ancestor_cat.png?v=569"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=570" : "./assets/ws/boss_ancestor_cat.png?v=570"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
       _adoptSetTxt("ancUnlockTitle", ui.ancName);
       _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
       _adoptSetTxt("ancUnlockTag", ui.ancTag);
@@ -5931,7 +5968,13 @@
   document.getElementById("aqChangeRoomBtn")?.addEventListener("click", () => { openAqRoomPicker(); });
   document.getElementById("aqUpgradeBtn")?.addEventListener("click", () => { aqUpgrade(); });
   document.getElementById("aqShareBtn")?.addEventListener("click", () => { shareMyAquarium(); });
-  document.getElementById("aqDexBtn")?.addEventListener("click", () => { toggleAqDex(); });
+  // v570: 🐟 내 물고기 · 🏺 장식 컬렉션 — 독립 팝업 (배경 클릭 · ✕ 닫기 모두 수족관은 그대로 유지)
+  document.getElementById("aqFishDexBtn")?.addEventListener("click", () => { openAqDex("fish"); });
+  document.getElementById("aqItemDexBtn")?.addEventListener("click", () => { openAqDex("item"); });
+  document.getElementById("closeAqFishDexBtn")?.addEventListener("click", closeAqDex);
+  document.getElementById("closeAqItemDexBtn")?.addEventListener("click", closeAqDex);
+  document.getElementById("aqFishDexScreen")?.addEventListener("click", (e) => { if (e.target === document.getElementById("aqFishDexScreen")) closeAqDex(); });
+  document.getElementById("aqItemDexScreen")?.addEventListener("click", (e) => { if (e.target === document.getElementById("aqItemDexScreen")) closeAqDex(); });
   document.getElementById("aqLikeBtn")?.addEventListener("click", () => { aqSendLike(); });
   document.getElementById("closeAqRoomPickerBtn")?.addEventListener("click", closeAqRoomPicker);
   document.getElementById("aqRoomPickerModal")?.addEventListener("click", (e) => { if (e.target === document.getElementById("aqRoomPickerModal")) closeAqRoomPicker(); });
@@ -7499,17 +7542,22 @@
     getState: () => {
       const modal = document.getElementById("aquariumModal");
       const picker = document.getElementById("aqRoomPickerModal");
-      const dp = document.getElementById("aqDexPanel");
+      const fds = document.getElementById("aqFishDexScreen");
+      const ids = document.getElementById("aqItemDexScreen");
       return {
         appVer: APP_VER,
         open: !!(modal && modal.classList && modal.classList.contains("open")),
         pickerOpen: !!(picker && picker.classList && picker.classList.contains("open")),
         visitNick: _aqVisit ? _aqVisit.nick : null,
-        dexOpen: !!(dp && dp.style.display !== "none"),
+        dexOpen: !!((fds && fds.classList.contains("open")) || (ids && ids.classList.contains("open"))),
+        fishDexOpen: !!(fds && fds.classList.contains("open")),
+        itemDexOpen: !!(ids && ids.classList.contains("open")),
+        fishDexTitle: (document.getElementById("aqFishDexTitle") || {}).textContent || "",
+        itemDexTitle: (document.getElementById("aqItemDexTitle") || {}).textContent || "",
         title: (document.getElementById("aqTitleTxt") || {}).textContent || "",
         badge: (document.getElementById("aqRoomBadge") || {}).textContent || "",
         buff: (document.getElementById("aqBuff") || {}).textContent || "",
-        dexReflect: (document.getElementById("aqDexReflect") || {}).textContent || "",
+        dexReflect: (document.getElementById("aqDexItemReflect") || {}).textContent || "",
         roomImg: (document.getElementById("aqRoomImg") || {}).getAttribute ? document.getElementById("aqRoomImg").getAttribute("src") : "",
         fishDom: document.querySelectorAll("#aqFish .aq-fish").length,
         decoDom: document.querySelectorAll("#aqDecos .aq-deco").length,
@@ -7650,7 +7698,10 @@
         ancUnlockTitle: txt("ancUnlockTitle"), ancUnlockSub: txt("ancUnlockSub"), ancUnlockTag: txt("ancUnlockTag"),
         ancUnlockImg: (document.getElementById("ancUnlockImg") || {}).getAttribute ? document.getElementById("ancUnlockImg").getAttribute("src") : "",
         regenBonus: catRegenBonus(), reflectChance: aqReflectChance(), reflectPct: aqReflectPct(),
-        catDexTitle: txt("catDexTitle"), aqDexFishTitle: txt("aqDexFishTitle"),
+        catDexTitle: txt("catDexTitle"), aqFishDexTitle: txt("aqFishDexTitle"), aqItemDexTitle: txt("aqItemDexTitle"),
+        fishDexOpen: open("aqFishDexScreen"), itemDexOpen: open("aqItemDexScreen"), aqDexItemReflect: txt("aqDexItemReflect"),
+        aqFishDexCards: document.querySelectorAll("#aqDexFishGrid .aq-dex-card").length,
+        aqItemDexCards: document.querySelectorAll("#aqDexItemGrid .aq-dex-card").length,
         adoptedFlag: { cat: isAncestorCelebrated("cat"), fish: isAncestorCelebrated("fish") },
         catDexScroll: catDexEl ? { scrollH: (catDexEl.querySelector(".title-card") || {}).scrollHeight || 0, clientH: (catDexEl.querySelector(".title-card") || {}).clientHeight || 0 } : null,
       };
