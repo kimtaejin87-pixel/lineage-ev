@@ -3665,12 +3665,34 @@
     try { hideNickOwnerNotice(); } catch (e) {}
     return gateSubmit();
   }
+  // v550: ⚠️ 게스트로 바로 시작 클릭 시 — 곧바로 진입하지 않고 미저장 안내 확인 모달을 먼저 띄운다.
+  //       취소 → 모달만 닫고 로그인 화면 유지 · 그래도 시작 → 기존 gateGuestStart() 경로 그대로 진입.
+  function openGuestConfirmModal() {
+    const m = document.getElementById("guestConfirmModal");
+    if (!m) return gateGuestStart(); // 모달 마크업이 없는 경우 기존 동작 폴백
+    m.classList.add("open");
+    return false;
+  }
+  function closeGuestConfirmModal() {
+    const m = document.getElementById("guestConfirmModal");
+    if (m) m.classList.remove("open");
+  }
+  function confirmGuestStart() {
+    closeGuestConfirmModal();
+    return gateGuestStart();
+  }
   (function bindGateV426() {
     if (typeof document === "undefined" || !document.addEventListener) return;
     const gateBtn = document.getElementById("gateStartBtn");
     if (gateBtn) gateBtn.addEventListener("click", () => { gateSubmit(); });
     const guestBtn = document.getElementById("gateGuestBtn");
-    if (guestBtn) guestBtn.addEventListener("click", () => { gateGuestStart(); });
+    if (guestBtn) guestBtn.addEventListener("click", () => { openGuestConfirmModal(); });
+    const guestCancelBtn = document.getElementById("guestConfirmCancelBtn");
+    if (guestCancelBtn) guestCancelBtn.addEventListener("click", () => { closeGuestConfirmModal(); });
+    const guestOkBtn = document.getElementById("guestConfirmOkBtn");
+    if (guestOkBtn) guestOkBtn.addEventListener("click", () => { confirmGuestStart(); });
+    const guestModal = document.getElementById("guestConfirmModal");
+    if (guestModal) guestModal.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeGuestConfirmModal(); });
     ["playerNameInput", "playerPinInput"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("keydown", (e) => { if (e && e.key === "Enter") { e.preventDefault(); gateSubmit(); } });
@@ -3680,12 +3702,14 @@
     // v437: 구 #chatScreen 드로어 제거 — 플로팅 채팅(#lobbyChatFloat)은 #openChatBtn 토글로 직접 열고 닫힌다
   })();
   window.__ws426 = {
-    openLoginGate, enterLobbyFromGate, gateSubmit, gateGuestStart, refreshLobbyTopbar,
+    openLoginGate, enterLobbyFromGate, gateSubmit, gateGuestStart, openGuestConfirmModal, closeGuestConfirmModal, confirmGuestStart, refreshLobbyTopbar,
     getState: () => {
       const gate = document.getElementById("loginGateScreen");
       const ts = document.getElementById("titleScreen");
+      const guestConfirm = document.getElementById("guestConfirmModal");
       return {
         gateOpen: !!(gate && gate.classList.contains("open")),
+        guestConfirmOpen: !!(guestConfirm && guestConfirm.classList.contains("open")),
         gateLeaving: !!(gate && gate.classList.contains("gate-leaving")),
         lobbyOpen: !!(ts && ts.classList.contains("open")),
         lobbyNick: (document.getElementById("lobbyNick") || {}).textContent || "",
