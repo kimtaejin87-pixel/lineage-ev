@@ -2184,12 +2184,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=582", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=582", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=582", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=582", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=582", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=582", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=583", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=583", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=583", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=583", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=583", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=583", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2936,13 +2936,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=582", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=582", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=582",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=582",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=582",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=582",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=582", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배) · 성공률 +${(lv * 0.5).toFixed(1)}% (낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x) · Success +${(lv * 0.5).toFixed(1)}% (Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · v582: 성공률 +0.5%p/Lv 추가)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=583", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=583", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=583",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=583",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=583",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=583",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=583", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배) · 성공률 +${(lv * 0.5).toFixed(1)}% (낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x) · Success +${(lv * 0.5).toFixed(1)}% (Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · v582: 성공률 +0.5%p/Lv 추가)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3482,7 +3482,7 @@
       anc.id = "catRoomAncestor";
       anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
       anc.setAttribute("aria-label", anc.title);
-      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=582" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=583" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
       catsEl.appendChild(anc);
     }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
@@ -5066,7 +5066,7 @@
       anc.style.display = r.ancestorNew ? "flex" : "none";
       if (r.ancestorNew) {
         const ai = document.getElementById("adoptResAncImg");
-        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=582" : "./assets/ws/boss_ancestor_cat.png?v=582"; ai.alt = ui.ancName; }
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=583" : "./assets/ws/boss_ancestor_cat.png?v=583"; ai.alt = ui.ancName; }
         _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
         _adoptSetTxt("adoptResAncTag", ui.ancTag);
       }
@@ -5116,7 +5116,7 @@
     const isFish = k === "fish";
     const img = document.getElementById("ancUnlockImg");
     if (img) {
-      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=582" : "./assets/ws/boss_ancestor_cat.png?v=582";
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=583" : "./assets/ws/boss_ancestor_cat.png?v=583";
       img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
     }
     _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
@@ -5144,7 +5144,7 @@
       const isFish = _ancestorModalKind === "fish";
       const ui = _adoptUi(isFish ? "fish" : "cat");
       const img = document.getElementById("ancUnlockImg");
-      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=582" : "./assets/ws/boss_ancestor_cat.png?v=582"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=583" : "./assets/ws/boss_ancestor_cat.png?v=583"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
       _adoptSetTxt("ancUnlockTitle", ui.ancName);
       _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
       _adoptSetTxt("ancUnlockTag", ui.ancTag);
@@ -7854,6 +7854,63 @@
       if (!m) return null;
       knockbackStep(m, m.radius || 17, dx, dy);
       return { x: m.x, y: m.y };
+    },
+  };
+  // v583: 🪶 신캐 '녹(nok)' 베타 테스트 빌드 검증 훅 (게임플레이 영향 없음 · 실데이터 쓰기 없음)
+  window.__ws583 = {
+    NOK_BETA_ADMIN_ONLY, NOK_BETA_ADMIN_NICKS, NOK_BASE_RANGE, NOK_MOVE_MUL, NOK_MAX_TARGETS,
+    NOK_FEATHER_STACK_MAX, NOK_FEATHER_SPEED, NOK_BOSS_DMG, NOK_SIG_BASE_CD, NOK_DASH_DIST,
+    NOK_DASH_DUR, NOK_DASH_INVULN, NOK_DASH_TRAIL_LIFE, NOK_DASH_TRAIL_MAX, WIZARD_BASE_RANGE,
+    isNokBetaAdmin, isNokSelectable, isNokSoonLock, isCharComingSoon, isNokChar, sigMaxCd,
+    castSigSpell, castNokAttack, castNokDash, nokFeatherHit, nokEvapBurst, nokDefeatMob, drawNokFeatherShape,
+    getState: () => {
+      const saEl = document.getElementById("sigAutoBtn");
+      const sfbEl = document.getElementById("sigFab");
+      const stEl = document.getElementById("sigFabTxt");
+      return {
+        mode, runMode, appVer: APP_VER, selectedCharId, charId: curChar().id,
+        sigSpellCd, sigMaxCd: sigMaxCd(), invuln, autoSig,
+        nokDashT, nokDashDur, nokDashInvuln, nokDashVx, nokDashVy,
+        dashTrail: nokDashTrail.length, nokEvapFlash,
+        autoBtnDisplay: saEl && saEl.style ? saEl.style.display : "",
+        autoBtnDisabled: !!(saEl && saEl.disabled),
+        sigTxt: stEl ? stEl.textContent : "",
+        sigDisabled: !!(sfbEl && sfbEl.disabled),
+        feathers: nokFeathers.map(f => ({ id: f.id, targetId: f.targetId, sx: f.sx, sy: f.sy, tx: f.tx, ty: f.ty, x: f.x, y: f.y, t: f.t, dur: f.dur, trail: f.trail.length, ang: f.ang, curve: f.curve, bend: f.bend })),
+        mobs: mobs.map(m => ({ id: m.id, x: m.x, y: m.y, hp: m.hp, maxHp: m.maxHp, isBoss: !!m.isBoss, isGoblin: !!m.isGoblin, isShield: !!m.isShield, featherStacks: m.featherStacks || 0, radius: m.radius || 17 })),
+        kills, lv, hp, maxHp, player: { x: player.x, y: player.y, facing: player.facing },
+        texts: texts.map(t => ({ txt: t.txt, color: t.color })),
+        pops: pops.length,
+        featherPops: pops.filter(p => p.kind === "feather").length,
+        sigIcon: curChar().sigIcon, sigName: curChar().sigName, perk: curChar().perk,
+      };
+    },
+    setMobsForTest: (list) => {
+      mobs.length = 0;
+      (list || []).forEach(o => mobs.push(Object.assign({ id: nextId++, x: 0, y: 0, speed: 0, radius: 17, hp: 1, maxHp: 1, exp: 1, hitFlash: 0, bobOff: 0, kind: "zombie", species: "zombie", isBoss: false }, o)));
+      return mobs.map(m => m.id);
+    },
+    setPlayerForTest: (x, y, facing) => { player.x = Number(x) || 0; player.y = Number(y) || 0; if (facing) player.facing = facing; return { x: player.x, y: player.y, facing: player.facing }; },
+    setCastCdForTest: (v) => { castCd = Number(v) || 0; return castCd; },
+    setSigCdForTest: (v) => { sigSpellCd = Number(v) || 0; syncHUD(); return sigSpellCd; },
+    setAutoSigForTest: (v) => { autoSig = !!v; try { localStorage.setItem("ws_auto_sig", autoSig ? "1" : "0"); } catch (e) {} syncHUD(); return autoSig; },
+    setInvulnForTest: (v) => { invuln = Number(v) || 0; return invuln; },
+    pauseSpawnsForTest: () => { spawnTimer = 99999; nextPatternAt = 1e9; nextMageAt = 1e9; nextLaserAt = 1e9; nextGoblinCheck = 1e9; return spawnTimer; },
+    resetSpawnsForTest: () => { spawnTimer = 0.5; nextPatternAt = elapsed + 50; nextMageAt = elapsed + 12; nextLaserAt = elapsed + 360; nextGoblinCheck = elapsed + 60; return spawnTimer; },
+    clearFeathersForTest: () => { nokFeathers.length = 0; return 0; },
+    clearMobsForTest: () => { mobs.length = 0; return 0; },
+    clearTextsForTest: () => { texts.length = 0; return 0; },
+    selectCharForTest: (cid) => { if (cid === "nok" && !isNokSelectable()) return false; selectedCharId = cid; try { renderCharGrid(); } catch (e) {} return selectedCharId; },
+    setNickForTest: (nick) => {
+      const inp = document.getElementById("playerNameInput");
+      if (inp) { inp.value = String(nick == null ? "" : nick); inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); inp.dispatchEvent(new Event("blur", { bubbles: true })); }
+      try { refreshNokAccessUI(); } catch (e) {}
+      return getPlayerName();
+    },
+    spawnAtForTest: (x, y, o) => {
+      const m = Object.assign({ id: nextId++, x: player.x + x, y: player.y + y, speed: 0, radius: 17, hp: 1, maxHp: 1, exp: 1, hitFlash: 0, bobOff: 0, kind: "zombie", species: "zombie", isBoss: false }, o || {});
+      mobs.push(m);
+      return m.id;
     },
   };
   // v580: 🏷️ 거래소 '+ 내 매물 등록' 카테고리 탭 6종 · 스킨 표기 캐릭터명 통일 검증 훅 (게임플레이 영향 없음)

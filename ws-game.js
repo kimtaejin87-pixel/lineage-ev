@@ -63,8 +63,8 @@
     const rows = [
       ["캐릭터", `${ch.name} (${ch.perk})`],
       ["체력", `${_spKids ? (Number.isInteger(hp) ? hp : hp.toFixed(1)) : hp} / ${maxHp}`], // v412: 자녀 모드 연속 체력은 소수 첫째 자리까지 깔끔하게 (일반·랭크 표시 그대로)
-      [_spKids ? "츄르투척" : isPaladinChar() ? "홀리 스피어" : "턴 언데드", `[${tuTier.name}]`],
-      [_spKids ? "츄르 성공률" : "즉사 성공률", `${pct(turnChance())}`],
+      isNokChar() ? ["평타", "부채 깃털 · 최대 3타겟"] : [_spKids ? "츄르투척" : isPaladinChar() ? "홀리 스피어" : "턴 언데드", `[${tuTier.name}]`], // v583: 🪶 녹 스펙 표기
+      isNokChar() ? ["깃털 증발", `5스택 · 보스 ${NOK_BOSS_DMG}/발`] : [_spKids ? "츄르 성공률" : "즉사 성공률", `${pct(turnChance())}`],
       ["시전 속도", `${castSpdPct}% (초당 ${(1 / castInterval()).toFixed(2)}회)`],
       ["이동 속도", `${moveSpdPct}%`],
       ["회피 확률", `${pct(evadeChance())}`],
@@ -104,12 +104,285 @@
       fn();
     });
   }
-  function castSigSpell() {
+  // =====================================================================
+  // === v583: 🪶 신캐 '녹(nok)' 전용 전투 — 부채 깃털 3타겟 · 5스택 증발 · '깃털 스텝' 회피 대쉬 ===
+  //   ★ 아래 함수들은 isNokChar() 일 때만 호출된다 — 기존 4캐릭(lib/kwon/ae/paladin) 전투·즉사·이펙트 100% 무변경
+  // =====================================================================
+  function nokFeatherDmgBoss() { return Math.round(NOK_BOSS_DMG * blessDmgMul() * 100) / 100; }
+
+  // 부채 깃털 평타: 사거리 350px 내 가장 가까운 적 최대 3마리 동시 조준 → 빛나는 깃털 3발(존재하는 수만큼)
+  function castNokAttack() {
+    if (!mobs.length) return false;
+    const cands = [];
+    for (const m of mobs) {
+      if (m.isGoblin && m.despawnT <= 0) continue;
+      const d = Math.hypot(m.x - player.x, m.y - player.y);
+      if (d <= NOK_BASE_RANGE) cands.push({ m, d }); // 350px
+    }
+    if (!cands.length) return false;
+    cands.sort((a, b) => a.d - b.d);
+    const targets = cands.slice(0, NOK_MAX_TARGETS).map(c => c.m); // 최대 3마리 (중복 조준 없음)
+    player.facing = targets[0].x >= player.x ? 1 : -1;
+    player.castAnim = 0.22;
+    sfx.whip();
+    const sx0 = player.x + (player.facing || 1) * 10;
+    const sy0 = player.y - 22;
+    targets.forEach((m, i) => {
+      const d = Math.max(24, Math.hypot(m.x - sx0, (m.y - 16) - sy0));
+      const dur = Math.max(0.14, Math.min(0.62, d / NOK_FEATHER_SPEED));
+      nokFeathers.push({
+        id: nextId++,
+        targetId: m.id,
+        tx: m.x, ty: m.y - 16,
+        sx: sx0, sy: sy0 + (i - 1) * 2,
+        t: 0, dur,
+        curve: [1, -1, 0.75][i % 3],   // 살짝 휘어지는 곡선 궤적 (좌우 교차)
+        bend: 22 + (i % 2) * 8,
+        x: sx0, y: sy0 + (i - 1) * 2, px: sx0, py: sy0, ang: 0,
+        trail: [],
+      });
+    });
+    // 부채 펼침 스파클 (시안-화이트 + 골드)
+    for (let i = 0; i < 4; i++) {
+      pops.push({ kind: "feather", x: sx0, y: sy0, vx: (player.facing || 1) * (55 + i * 16) + (Math.random() - 0.5) * 36, vy: -26 - Math.random() * 36, size: 3.2, rot: Math.random() * 6.28, rotV: (Math.random() - 0.5) * 6, color: i % 2 ? "#fde68a" : "#a5f3fc", life: 0.3 + Math.random() * 0.1, maxLife: 0.42 });
+    }
+    return true;
+  }
+
+  // 깃털 비행 업데이트 — 목표로 살짝 휘는 2차 베지어 곡선 추적 · 도착 시 적중
+  function updateNokFeathers(dt) {
+    for (let i = nokFeathers.length - 1; i >= 0; i--) {
+      const f = nokFeathers[i];
+      const tm = mobs.find(m => m.id === f.targetId);
+      if (tm) { f.tx = tm.x; f.ty = tm.y - 16; }
+      f.t += dt;
+      const u = Math.min(1, f.t / f.dur);
+      const dx = f.tx - f.sx, dy = f.ty - f.sy;
+      const len = Math.hypot(dx, dy) || 1;
+      const cx = (f.sx + f.tx) / 2 + (-dy / len) * f.bend * f.curve;
+      const cy = (f.sy + f.ty) / 2 + (dx / len) * f.bend * f.curve;
+      const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+      const nx = a * f.sx + b * cx + c * f.tx;
+      const ny = a * f.sy + b * cy + c * f.ty;
+      f.ang = Math.atan2(ny - f.y, nx - f.x);
+      f.px = f.x; f.py = f.y; f.x = nx; f.y = ny;
+      f.trail.push({ x: nx, y: ny });
+      if (f.trail.length > 7) f.trail.shift();
+      if (u >= 1) {
+        nokFeathers.splice(i, 1);
+        if (tm) nokFeatherHit(tm);
+        else pops.push({ ring: true, x: f.tx, y: f.ty, r: 2, maxR: 12, life: 0.16, maxLife: 0.16, color: "#a5f3fc" });
+      }
+    }
+  }
+
+  // 깃털 적중: 일반·하드 몹 = 스택 +1 (5스택 증발: 스택 0 + HP -1) · 보스 = 스택 없이 0.3 고정 데미지
+  function nokFeatherHit(m) {
+    if (!m) return;
+    if (m.isBoss) {
+      const dmg = nokFeatherDmgBoss();
+      m.hp -= dmg;
+      m.hitFlash = Math.max(m.hitFlash || 0, 0.12);
+      texts.push({ x: m.x + (Math.random() - 0.5) * 18, y: m.y - (m.isFinal ? 58 : 42), txt: `-${dmg}`, color: "#a5f3fc", life: 0.55, maxLife: 0.55, size: 14 });
+      pops.push({ ring: true, x: m.x + (Math.random() - 0.5) * 22, y: m.y - 24 - Math.random() * 14, r: 2, maxR: 16, life: 0.2, maxLife: 0.2, color: "#a5f3fc" });
+      if (m.hp <= 0) nokDefeatMob(m);
+      return;
+    }
+    m.featherStacks = (m.featherStacks || 0) + 1;
+    m.hitFlash = Math.max(m.hitFlash || 0, 0.08);
+    if (m.featherStacks >= NOK_FEATHER_STACK_MAX) {
+      m.featherStacks = 0; // 즉시 스택 0 리셋
+      nokEvapBurst(m);     // 찰나의 시안-화이트 플래시 + 깃털 흩날림 + '샤각!' 사운드
+      if (m.hp > 1) {
+        m.hp -= 1; // 하드 HP>1 몹(·방패·고블린 등)은 HP 1 감소
+        texts.push({ x: m.x, y: m.y - 34, txt: "HP -1", color: "#a5f3fc", life: 0.55, maxLife: 0.55, size: 12 });
+      } else {
+        m.hp = 0;
+        nokDefeatMob(m); // 일반 몹 즉사 증발
+      }
+    } else {
+      pops.push({ ring: true, x: m.x + (Math.random() - 0.5) * 14, y: m.y - 20 - m.featherStacks * 3, r: 1.5, maxR: 9 + m.featherStacks * 2, life: 0.16, maxLife: 0.16, color: "#e0f2fe" });
+    }
+  }
+
+  // 5스택 증발 연출: 시안-화이트 플래시 + 빛나는 깃털 6~8장이 사방으로 회전하며 흩날려 스르르 소멸 + '샤각!'
+  function nokEvapBurst(m) {
+    const cx = m.x, cy = m.y - 18;
+    nokEvapFlash = 0.22;
+    sfxNokEvap();
+    pops.push({ ring: true, x: cx, y: cy, r: 6, maxR: 44, life: 0.2, maxLife: 0.2, color: "#a5f3fc" });
+    pops.push({ ring: true, x: cx, y: cy, r: 3, maxR: 26, life: 0.16, maxLife: 0.16, color: "#ffffff" });
+    const cnt = 6 + Math.floor(Math.random() * 3); // 6~8장
+    for (let i = 0; i < cnt; i++) {
+      const ang = (Math.PI * 2 * i) / cnt + Math.random() * 0.5;
+      const sp = 46 + Math.random() * 62;
+      pops.push({ kind: "feather", x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 18, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp * 0.8 - 16, size: 4.4 + Math.random() * 1.8, rot: Math.random() * 6.28, rotV: (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 3.2), color: i % 3 === 0 ? "#fde68a" : (i % 3 === 1 ? "#a5f3fc" : "#ffffff"), life: 0.52 + Math.random() * 0.22, maxLife: 0.74 });
+    }
+    texts.push({ x: cx, y: cy - 18, txt: "증발!", color: "#a5f3fc", life: 0.6, maxLife: 0.6, size: 13 });
+  }
+
+  // 녹 처치 처리 — 기존 resolveWhip 의 처치 보상(경험치·드랍·보스/고블린)과 동일 규칙 (턴언데드 체인은 없음)
+  function nokDefeatMob(m) {
+    const idx = mobs.findIndex(x => x.id === m.id);
+    if (idx === -1) return;
+    const mx = m.x, my = m.y;
+    mobs.splice(idx, 1);
+    kills++;
+    try { kidsRandomCatCapture(mx, my); } catch (e) {}
+    if (m.isGoblin) {
+      sfx.clear();
+      shake = Math.max(shake, 11);
+      pops.push({ ring: true, x: mx, y: my - 18, r: 10, maxR: 110, life: 0.58, maxLife: 0.58, color: "#fde047" });
+      const totalFrags = 50 + Math.floor(Math.random() * 51);
+      talismanFrags += totalFrags;
+      const books = Math.random() < 0.15 ? 3 : (Math.random() < 0.5 ? 2 : 1);
+      pendingSkillBooks += books;
+      const gotPotion = Math.random() < 0.50;
+      if (gotPotion) {
+        if (potions.length >= 16) potions.shift();
+        potions.push({ x: mx, y: my, bob: Math.random() * 6.28 });
+      }
+      addExp(m.exp);
+      syncHUD();
+      showToast(`🎉 황금 고블린 대박! 조각 +${totalFrags} · 스킬북 +${books}${gotPotion ? " · 물약!" : ""}`);
+      texts.push({ x: mx, y: my - 42, txt: `조각 +${totalFrags}!`, color: "#fde047", life: 1.4, maxLife: 1.4, size: 18 });
+      texts.push({ x: mx, y: my - 64, txt: `스킬북 +${books}!`, color: "#fca5a5", life: 1.4, maxLife: 1.4, size: 16 });
+      if (mode === "play" && pendingSkillBooks > 0) lvDelayTimer = Math.max(lvDelayTimer, 1.1);
+    } else if (m.isBoss) {
+      texts.push({ x: mx, y: my - 34, txt: m.isFinal ? "CLEAR!" : "보스 격파!", color: "#fef08a", life: 1.0, maxLife: 1.0, size: 17 });
+      const bRoll = Math.random();
+      if (!isKidsModeActive() && bRoll < 0.111) {
+        const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+        const tr = bRoll < 0.001 ? 5 : (bRoll < 0.011 ? 4 : 3);
+        const tObj = TU_TIERS[tr] || TU_TIERS[3];
+        if (m.isFinal) {
+          addInv(sl.id, tr, 1);
+          saveMetaLocal();
+          if (typeof pushCloudMeta === "function") pushCloudMeta();
+          if (typeof recordLootRank === "function") recordLootRank(sl.name, tr, "최종보스");
+          texts.push({ x: mx, y: my - 56, txt: `🎁 [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 2.0, maxLife: 2.0, size: 15 });
+        } else {
+          drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, src: "보스드랍", x: mx, y: my + 8, bob: Math.random() * 6.28 });
+          texts.push({ x: mx, y: my - 54, txt: `✨ [${tObj.name}] ${sl.name} 드랍!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
+        }
+      }
+      if (m.isFinal) {
+        mode = "clearing";
+        clearingTimer = 2.0;
+        joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+        shake = 12;
+        sfx.clear();
+        texts.push({ x: player.x, y: player.y - 52, txt: "CLEAR!", color: "#fef08a", life: 2.0, maxLife: 2.0, size: 28 });
+        return;
+      }
+      addExp(m.exp);
+      bossKills = Math.min(6, bossKills + 1);
+      lastBossTime = Math.round(elapsed * 10) / 10;
+      pendingBossRewards++;
+      if (bossDelayTimer <= 0) bossDelayTimer = 1.1;
+      sfx.lvup();
+      texts.push({ x: player.x, y: player.y - 60, txt: "BOSS CLEAR!", color: "#fde047", life: 1.2, maxLife: 1.2, size: 22 });
+      pops.push({ ring: true, x: player.x, y: player.y - 16, r: 10, maxR: 88, life: 0.55, maxLife: 0.55, color: "#fde047" });
+    } else {
+      addExp(m.exp);
+      // 일반 몹 드랍 — 기존 resolveWhip 처치와 동일 확률/규칙
+      const gr = Math.random();
+      if (!isKidsModeActive() && gr < 0.000111) {
+        const tr = gr < 0.000001 ? 5 : (gr < 0.000011 ? 4 : 3);
+        const sl = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+        const tObj = TU_TIERS[tr] || TU_TIERS[3];
+        drops.push({ type: "gear", slotId: sl.id, slotName: sl.name, tier: tr, x: mx, y: my + 6, bob: Math.random() * 6.28 });
+        texts.push({ x: mx, y: my - 48, txt: `✨ [${tObj.name}] ${sl.name}!`, color: tObj.color, life: 1.6, maxLife: 1.6, size: 14 });
+      }
+      if (Math.random() < (isKidsModeActive() ? 0.10 : 0.05)) {
+        const gSt = Math.min(5, curStageIdx());
+        const gRanges = [[140, 280], [252, 420], [350, 560], [448, 700], [560, 910], [700, 1120]];
+        const [glo, ghi] = gRanges[gSt];
+        const gamt = Math.round((glo + Math.random() * (ghi - glo)) * goldMul());
+        if (Math.random() < 0.001) {
+          trimDrops(62);
+          for (let gi = 0; gi < 30; gi++) {
+            const ga = (gi / 30) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+            const gd = 18 + Math.random() * 68;
+            drops.push({ type: "gold", amt: Math.round((glo + Math.random() * (ghi - glo)) * goldMul()), x: mx + Math.cos(ga) * gd, y: my + Math.sin(ga) * gd * 0.78, bob: Math.random() * 6.28 });
+          }
+          pops.push({ ring: true, x: mx, y: my, r: 10, maxR: 86, life: 0.55, maxLife: 0.55, color: "#fde047" });
+          texts.push({ x: mx, y: my - 46, txt: "💰 골드 폭발 ×30!!", color: "#fde047", life: 1.5, maxLife: 1.5, size: 17 });
+          if (sfx.lvup) sfx.lvup();
+        } else {
+          trimDrops(56);
+          drops.push({ type: "gold", amt: gamt, x: mx + (Math.random() - 0.5) * 18, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+        }
+      }
+      if (!isKidsModeActive() && Math.random() < 0.04) {
+        const stIdx = Math.min(5, curStageIdx());
+        const ranges = [[16, 33], [23, 39], [28, 49], [33, 61], [39, 67], [49, 77]];
+        const [lo, hi] = ranges[stIdx];
+        const amt = lo + Math.floor(Math.random() * (hi - lo + 1));
+        trimDrops(45);
+        drops.push({ type: "frag", amt, x: mx + (Math.random() - 0.5) * 14, y: my + (Math.random() - 0.5) * 10, bob: Math.random() * 6.28 });
+      }
+      if (Math.random() < 0.0025) {
+        drops.push({ type: "book", x: mx + (Math.random() - 0.5) * 16, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+        texts.push({ x: mx, y: my - 32, txt: "스킬북 드랍!", color: "#fca5a5", life: 0.9, maxLife: 0.9, size: 13 });
+      }
+      if (Math.random() < 0.002) {
+        if (potions.length >= 14) potions.shift();
+        potions.push({ x: mx, y: my, bob: Math.random() * 6.28 });
+        texts.push({ x: mx, y: my - 46, txt: "하얀 물약!", color: "#f8fafc", life: 0.85, maxLife: 0.85, size: 13 });
+      }
+      if (Math.random() < 0.001) {
+        drops.push({ type: "chest", x: mx + (Math.random() - 0.5) * 16, y: my + (Math.random() - 0.5) * 12, bob: Math.random() * 6.28 });
+        pops.push({ ring: true, x: mx, y: my - 14, r: 8, maxR: 58, life: 0.45, maxLife: 0.45, color: "#fde047" });
+        showToast("📦 보물상자 드랍!!");
+        sfx.lvup();
+      }
+    }
+  }
+
+  // 특수 스킬 '깃털 스텝' — 회피형 대쉬: 180px ease-out 슬라이드(벽/장애물 안전) + 0.6초 무적 + 시안-화이트·골드 깃털 잔상
+  function castNokDash() {
+    let mx = joy.dx, my = joy.dy;
+    if (keys.w || keys.arrowup) my -= 1;
+    if (keys.s || keys.arrowdown) my += 1;
+    if (keys.a || keys.arrowleft) mx -= 1;
+    if (keys.d || keys.arrowright) mx += 1;
+    const len = Math.hypot(mx, my);
+    let dx, dy;
+    if (len > 0.08) { dx = mx / len; dy = my / len; }          // 현재 이동 방향(조이스틱/키보드)
+    else { dx = (player.facing || 1) >= 0 ? 1 : -1; dy = 0; }   // 정지 상태면 마지막 바라본 방향(facing)
+    nokDashVx = dx; nokDashVy = dy;
+    nokDashT = NOK_DASH_DUR; nokDashDur = NOK_DASH_DUR;
+    nokDashInvuln = NOK_DASH_INVULN;
+    if (!isKidsModeActive()) invuln = Math.max(invuln, NOK_DASH_INVULN); // 0.6초 완전 무적 (피격·탄막)
+    nokDashTrailEmit = 0;
+    if (Math.abs(dx) > 0.15) player.facing = dx >= 0 ? 1 : -1;
+    player.castAnim = Math.max(player.castAnim, 0.2);
+    sfxNokDash();
+    pops.push({ ring: true, x: player.x, y: player.y - 16, r: 6, maxR: 40, life: 0.24, maxLife: 0.24, color: "#a5f3fc" });
+    pops.push({ ring: true, x: player.x, y: player.y - 16, r: 4, maxR: 24, life: 0.18, maxLife: 0.18, color: "#ffffff" });
+    for (let i = 0; i < 5; i++) {
+      const a = Math.atan2(-dy, -dx) + (Math.random() - 0.5) * 1.6;
+      const sp = 40 + Math.random() * 50;
+      pops.push({ kind: "feather", x: player.x + (Math.random() - 0.5) * 16, y: player.y - 18 + (Math.random() - 0.5) * 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, size: 3.6 + Math.random() * 1.4, rot: Math.random() * 6.28, rotV: (Math.random() - 0.5) * 8, color: i % 2 ? "#fde68a" : "#a5f3fc", life: 0.34 + Math.random() * 0.14, maxLife: 0.48 });
+    }
+    texts.push({ x: player.x, y: player.y - 52, txt: "깃털 스텝!", color: "#a5f3fc", life: 0.55, maxLife: 0.55, size: 14 });
+  }
+
+  function castSigSpell(fromAuto = false) {
     if (isKidsModeActive()) return; // v405: 자녀 모드에는 특수 스킬 없음 (#sigRow 숨김 + 클릭/자동 시전 차단)
     // v473: 🛡️ 꿀밍(성기사) — 특수 버튼은 '신성한 결계 (상시 ON)' 표시 · 눌러도 꺼지지 않고 안내 토스트만
     if (isPaladinChar()) { showToast("✨ 신성한 결계는 항상 발동 중이에요! (반경 190px · 65% 슬로우)"); return; }
     if (mode !== "play" || sigSpellCd > 0) return;
     const ch = curChar();
+    // v583: 🪶 녹 — 특수 버튼 '깃털 스텝' 회피 대쉬. AUTO(자동 발동)로는 절대 발동하지 않음 (수동 터치 전용)
+    if (ch.id === "nok") {
+      if (fromAuto) return;
+      sigSpellCd = sigMaxCd();
+      castNokDash();
+      syncHUD();
+      return;
+    }
     sigSpellCd = sigMaxCd();
     sfx.lvup();
     if (ch.id === "lib") {
@@ -763,7 +1036,7 @@
       if (hz.type === "lava") {
         if (hz.t >= hz.warnDur) {
           hz.tickCd -= dt;
-          if (hz.tickCd <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r) {
+          if (hz.tickCd <= 0 && nokDashInvuln <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r) {
             hz.tickCd = 0.6;
             const d = hitDmg(1.0);
             hp = Math.max(0, Math.round((hp - d) * 100) / 100);
@@ -782,7 +1055,7 @@
           shake = Math.max(shake, 10);
           sfx.boss();
           pops.push({ ring: true, x: hz.x, y: hz.y, r: 10, maxR: hz.r * 1.3, life: 0.42, maxLife: 0.42, color: "#ffb020" });
-          if (Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r) {
+          if (nokDashInvuln <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r) {
             const d = hitDmg(1.5);
             hp = Math.max(0, Math.round((hp - d) * 100) / 100);
             player.hurtFlash = Math.max(player.hurtFlash, 0.3);
@@ -797,7 +1070,7 @@
         if (hz.exploded && hz.t < hz.warnDur + hz.boom + hz.ember) {
           if (hz.t >= hz.warnDur + hz.boom) {
             hz.tickCd -= dt;
-            if (hz.tickCd <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r * 0.85) {
+            if (hz.tickCd <= 0 && nokDashInvuln <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r * 0.85) {
               hz.tickCd = 0.55;
               const d = hitDmg(0.5);
               hp = Math.max(0, Math.round((hp - d) * 100) / 100);
@@ -916,7 +1189,7 @@
     if (keys.d || keys.arrowright) mx += 1;
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
-    if (len > 0.08) {
+    if (len > 0.08 && !(nokDashT > 0)) {
       const _slLv = gLv("time_slow");
       const _mySlowPct = (window._slowOn && _slLv > 0 && hp > 2) ? (50 + Math.round(((Math.max(1, _slLv) - 1) / 9) * 10)) : 0;
       const sp = moveSpeed() * (1 - _mySlowPct / 100);
@@ -928,6 +1201,28 @@
     }
     // v341: 피격 넉백 임펄스 (짧은 감속 이동 · 벽/장애물 충돌 안전)
     updatePlayerKnockback(dt);
+    // v583: 🪶 녹 '깃털 스텝' 대쉬 — ease-out 180px 슬라이드 (벽/장애물 안전 서브스텝) + 시안-화이트·골드 깃털 잔상
+    if (nokDashInvuln > 0) nokDashInvuln = Math.max(0, nokDashInvuln - dt);
+    if (nokEvapFlash > 0) nokEvapFlash = Math.max(0, nokEvapFlash - dt);
+    if (nokDashT > 0) {
+      const _dStep = Math.min(dt, nokDashT);
+      const _dF = Math.max(0, (nokDashT - _dStep * 0.5) / nokDashDur); // midpoint ease-out → ∫ = 180px
+      const _dV0 = (2 * NOK_DASH_DIST) / nokDashDur;
+      knockbackStep(player, 15, nokDashVx * _dV0 * _dF * _dStep, nokDashVy * _dV0 * _dF * _dStep);
+      nokDashT = Math.max(0, nokDashT - _dStep);
+      nokDashTrailEmit -= dt;
+      if (nokDashTrailEmit <= 0 || nokDashT <= 0) {
+        nokDashTrailEmit = 0.022;
+        nokDashTrail.push({ x: player.x, y: player.y, facing: player.facing, t: NOK_DASH_TRAIL_LIFE, maxT: NOK_DASH_TRAIL_LIFE, rot: (Math.random() - 0.5) * 0.9, gold: Math.random() < 0.4 });
+        while (nokDashTrail.length > NOK_DASH_TRAIL_MAX) nokDashTrail.shift();
+      }
+    }
+    if (nokDashTrail.length) {
+      for (let ti = nokDashTrail.length - 1; ti >= 0; ti--) {
+        nokDashTrail[ti].t -= dt;
+        if (nokDashTrail[ti].t <= 0) nokDashTrail.splice(ti, 1);
+      }
+    }
 
     // v352: 길고양이 (일반 평균 1/40분 = 1/2400초 · 랭크 2배 = 1/1200초) & 희귀 용품 (일반 1/400분 = 1/24000초 · 랭크 2배 = 1/12000초 · 최대 1)
     if (isCatSpawnAllowed()) {
@@ -1334,7 +1629,8 @@
       if (redSeaCross.t >= redSeaCross.dur) { redSeaCross = null; redSeaTimer = 0; }
     }
     if (mobs.length > 0) {
-      if (autoSig && sigSpellCd <= 0 && !isKidsModeActive() && !isPaladinChar()) castSigSpell();
+      // v583: 🪶 녹 대쉬('깃털 스텝')는 AUTO 발동 절대 차단 (수동 터치 전용 · !isNokChar() 가드 + castSigSpell(true) 자동 플래그)
+      if (autoSig && sigSpellCd <= 0 && !isKidsModeActive() && !isPaladinChar() && !isNokChar()) castSigSpell(true);
       if (autoKing && gLv("king_cd") > 0 && kingTuCd <= 0) castKingTurn();
       if (autoRedSea && gLv("red_sea") > 0 && redSeaCd <= 0) castRedSea();
       if (autoTitan && gLv("titan") > 0 && titanCd <= 0 && titanTimer <= 0) castTitan();
@@ -1669,17 +1965,22 @@
     // Auto Turn Undead (base 2.0/s -> max 3.0/s!)
     castCd -= dt;
     if (castCd <= 0 && mobs.length > 0) {
-      const maxT = maxStaffTargets();
-      const baseCasts = maxT <= 1 ? 1 : 1 + Math.floor(Math.random() * maxT);
-      const totalCasts = mirrorTimer > 0 ? baseCasts * 3 : baseCasts;
-      const firstId = castOneTurn(null);
-      if (firstId !== false) {
-        castCd = castInterval();
-        const usedIds = [firstId];
-        for (let k = 1; k < totalCasts; k++) {
-          const nextId = castOneTurn(usedIds[usedIds.length - 1]);
-          if (nextId === false) break;
-          usedIds.push(nextId);
+      if (isNokChar() && !isKidsModeActive()) {
+        // v583: 🪶 녹 — 턴 언데드 대신 부채 깃털 평타 (사거리 350px · 최대 3타겟 동시)
+        if (castNokAttack()) castCd = castInterval();
+      } else {
+        const maxT = maxStaffTargets();
+        const baseCasts = maxT <= 1 ? 1 : 1 + Math.floor(Math.random() * maxT);
+        const totalCasts = mirrorTimer > 0 ? baseCasts * 3 : baseCasts;
+        const firstId = castOneTurn(null);
+        if (firstId !== false) {
+          castCd = castInterval();
+          const usedIds = [firstId];
+          for (let k = 1; k < totalCasts; k++) {
+            const nextId = castOneTurn(usedIds[usedIds.length - 1]);
+            if (nextId === false) break;
+            usedIds.push(nextId);
+          }
         }
       }
     }
@@ -1759,6 +2060,8 @@
       }
     }
     whips = whips.filter(w => w.t < w.dur);
+    // v583: 🪶 녹 부채 깃털 비행·적중 처리 (도착 시 스택 +1 / 5스택 증발 / 보스 0.3)
+    if (nokFeathers.length) updateNokFeathers(dt);
     if (mode !== "play") return;
 
     // Update mobs + light separation + player contact check
@@ -2188,6 +2491,13 @@
       p.life -= dt;
       if (p.spearArc) { /* v487: 🛡️ 꿀밍 홀리 스피어 궤적 — 물리 이동 없음 (life만 감소) */ }
       else if (p.ring) p.r = p.maxR * (1 - p.life / p.maxLife);
+      else if (p.kind === "feather") {
+        // v583: 🪶 녹 깃털 파편 — 사방으로 회전하며 흘날려 스르르 소멸
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const damp = Math.pow(0.08, dt);
+        p.vx *= damp; p.vy = p.vy * damp + 10 * dt;
+        p.rot = (p.rot || 0) + (p.rotV || 0) * dt;
+      }
       else if (p.kind === "heart" || p.kind === "star") {
         // v404: 자녀 모드 하트·반짝이 — 둥실둥실 떠오르며 잔잔히 감속 (기존 사각 파편 물리는 그대로)
         p.x += p.vx * dt; p.y += p.vy * dt;
@@ -2771,6 +3081,62 @@
       const li = L * ((i % 2 === 0) ? 1 : 0.68);
       drawSpearPoly(g, cx + ca * r, cy + sa * r, cx + ca * (r + li), cy + sa * (r + li), bodyW, headW, li * 0.55, (i % 2 === 0) ? fA : fB, a);
     }
+  }
+
+  // === v583: 🪶 녹(nok) 전용 드로잉 헬퍼 ===
+  // +x 방향으로 뻗은 빛나는 깃털 1장 (길이 len) — 깃털 발사체·잔상·스택 마커·증발 파편 공용
+  function drawNokFeatherShape(g, len, fill = "#f0fdff", stroke = "#67e8f9") {
+    if (!g || !(len > 0)) return;
+    const L = len;
+    g.save();
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(-L * 0.5, 0);
+    g.quadraticCurveTo(-L * 0.12, -L * 0.34, L * 0.52, -L * 0.06);
+    g.quadraticCurveTo(L * 0.08, L * 0.34, -L * 0.5, 0);
+    g.closePath();
+    g.fill();
+    if (stroke) {
+      g.strokeStyle = stroke;
+      g.lineWidth = Math.max(0.7, L * 0.085);
+      g.stroke();
+    }
+    // 깃축(quill)
+    g.strokeStyle = stroke || "#fde68a";
+    g.lineWidth = Math.max(0.6, L * 0.07);
+    g.beginPath();
+    g.moveTo(-L * 0.62, L * 0.02);
+    g.lineTo(L * 0.48, -L * 0.02);
+    g.stroke();
+    g.restore();
+  }
+  // 몹 머리 위 박힌 깃털 마커 1~4개 — 4스택이면 미세한 떨림 + 반짝임으로 '다음 한 발에 증발!' 예고
+  function drawNokStackMarkers(g, m, now) {
+    const n = Math.max(0, Math.min(4, m.featherStacks || 0));
+    if (!n) return;
+    const hot = n >= 4;
+    const tremble = hot ? Math.sin(now * 0.06) * 1.3 : 0;
+    const baseY = m.y - (m.isGoblin ? 50 : 46);
+    g.save();
+    for (let i = 0; i < n; i++) {
+      const off = (i - (n - 1) / 2) * 9;
+      const x = m.x + off + tremble;
+      const y = baseY - Math.abs(off) * 0.22 + Math.sin(now * 0.005 + i) * 1.1;
+      g.save();
+      g.translate(x, y);
+      g.rotate(-Math.PI / 2 + off * 0.05 + (hot ? Math.sin(now * 0.05 + i) * 0.12 : 0));
+      g.shadowColor = "#67e8f9";
+      g.shadowBlur = hot ? 8 : 4;
+      drawNokFeatherShape(g, 11, hot ? "#ffffff" : "#e0f2fe", hot ? "#fde68a" : "#67e8f9");
+      g.restore();
+    }
+    if (hot) {
+      const tw = 0.5 + 0.5 * Math.sin(now * 0.02);
+      g.globalAlpha = 0.55 + 0.45 * tw;
+      drawCrossFlare(g, m.x + tremble, baseY - 12, 0, 9 + 4 * tw, 6 + 3 * tw, 1.6, "rgba(224,242,254,0.95)", 1);
+      drawCrossFlare(g, m.x + tremble, baseY - 12, Math.PI / 2, 7 + 3 * tw, 5 + 2 * tw, 1.2, "rgba(253,230,138,0.95)", 1);
+    }
+    g.restore();
   }
 
   function draw(now) {
@@ -3417,6 +3783,49 @@
         const _sk = (typeof getActiveSkin === "function") ? getActiveSkin(ch.id) : null;
         const chKey = casting ? ((_sk && _sk.cast) || ch.cast) : ((_sk && _sk.idle) || ch.idle);
         const im = imgs[chKey];
+        // v583: 🪶 녹 '깃털 스텝' 대쉬 잔상 — 시안-화이트·골드 빛나는 깃털이 촤르르 남는다 + 무적 글로우
+        if (!kidsDraw && isNokChar() && (nokDashTrail.length || nokDashInvuln > 0)) {
+          if (nokDashTrail.length) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            for (const gt of nokDashTrail) {
+              const ga = Math.max(0, gt.t / gt.maxT);
+              const gx = gt.x, gy = gt.y - 20;
+              const gg = ctx.createRadialGradient(gx, gy, 2, gx, gy, 26);
+              gg.addColorStop(0, `rgba(224,242,254,${(0.4 * ga).toFixed(3)})`);
+              gg.addColorStop(0.55, `rgba(103,232,249,${(0.24 * ga).toFixed(3)})`);
+              gg.addColorStop(1, "rgba(103,232,249,0)");
+              ctx.fillStyle = gg;
+              ctx.beginPath(); ctx.arc(gx, gy, 26, 0, Math.PI * 2); ctx.fill();
+              ctx.globalCompositeOperation = "source-over";
+              for (let k = 0; k < 2; k++) {
+                ctx.save();
+                ctx.translate(gx + (k === 0 ? -8 : 7) * (gt.facing || 1), gy - 4 + k * 12 + (1 - ga) * 10);
+                ctx.rotate((gt.rot || 0) + (k === 0 ? -0.5 : 0.6) * (gt.facing || 1) + (1 - ga) * 1.2);
+                ctx.globalAlpha = 0.82 * ga;
+                drawNokFeatherShape(ctx, 12, k === 0 ? "#a5f3fc" : (gt.gold ? "#fde68a" : "#f0fdff"), k === 0 ? "#67e8f9" : "#fef3c7");
+                ctx.restore();
+              }
+              ctx.globalCompositeOperation = "lighter";
+            }
+            ctx.restore();
+          }
+          if (nokDashInvuln > 0) {
+            const _np = 0.55 + 0.45 * Math.sin(now * 0.03);
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            const dg = ctx.createRadialGradient(player.x, player.y - 18, 4, player.x, player.y - 18, 40);
+            dg.addColorStop(0, `rgba(224,242,254,${(0.34 * _np).toFixed(3)})`);
+            dg.addColorStop(0.6, `rgba(103,232,249,${(0.22 * _np).toFixed(3)})`);
+            dg.addColorStop(1, "rgba(103,232,249,0)");
+            ctx.fillStyle = dg;
+            ctx.beginPath(); ctx.arc(player.x, player.y - 18, 40, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = `rgba(165,243,252,${(0.7 * _np).toFixed(3)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(player.x, player.y - 16, 26, 34, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
         // v474: 🛡️ 꿀밍 Lv.70 '빛의 환영' — 반짝이는 황금·순백 잔상(애프터이미지) + 은은한 후광 링
         if (!kidsDraw && isPaladinChar() && (palPhantomTrail.length || palPhantomTimer > 0)) {
           if (palPhantomTrail.length && im && im.complete && im.naturalWidth > 0) {
@@ -3452,7 +3861,7 @@
         }
         if (im && im.complete && im.naturalWidth > 0) {
           ctx.save();
-          if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52;
+          if (invuln > 0 && !(nokDashInvuln > 0) && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52; // v583: 🪶 녹 대쉬 무적 중에는 깜박임 대신 시안 글로우
           let hurtAlpha = player.hurtFlash > 0 ? 1 : 0;
           const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
           const dh = 58;
@@ -3840,6 +4249,8 @@
             ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
           }
         }
+        // v583: 🪶 녹 — 몹 머리 위 박힌 깃털 마커 (1~4스택 시안-화이트 · 4스택 떨림+반짝임 예고)
+        if (!m.isBoss && (m.featherStacks || 0) > 0) drawNokStackMarkers(ctx, m, now);
       }
     }
 
@@ -4309,6 +4720,37 @@
       ctx.restore();
     }
 
+    // v583: 🪶 녹 부채 깃털 투사체 — 빛나는 깃털 본체 + 시안-화이트·골드 잔상 꼬리
+    if (nokFeathers.length) {
+      ctx.save();
+      for (const f of nokFeathers) {
+        if (f.trail.length > 1) {
+          ctx.lineCap = "round";
+          for (let i = 0; i < f.trail.length - 1; i++) {
+            const p0 = f.trail[i], p1 = f.trail[i + 1];
+            const ta = (i + 1) / f.trail.length;
+            ctx.strokeStyle = i % 2 === 0 ? `rgba(253,230,138,${(0.5 * ta).toFixed(3)})` : `rgba(165,243,252,${(0.8 * ta).toFixed(3)})`;
+            ctx.lineWidth = 1 + 3.4 * ta;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+          }
+        }
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.globalCompositeOperation = "lighter";
+        const fg = ctx.createRadialGradient(0, 0, 1, 0, 0, 18);
+        fg.addColorStop(0, "rgba(255,255,255,0.92)");
+        fg.addColorStop(0.5, "rgba(165,243,252,0.5)");
+        fg.addColorStop(1, "rgba(103,232,249,0)");
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.rotate(f.ang || 0);
+        drawNokFeatherShape(ctx, 15, "#f0fdff", "#67e8f9");
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
     // Crisp pixel pop bursts ("팡!") + chain lightning links
     for (const p of pops) {
       const a = Math.max(0, p.life / p.maxLife);
@@ -4397,6 +4839,15 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.stroke();
+      } else if (p.kind === "feather") {
+        // v583: 🪶 녹 깃털 파편/잔상 — 회전하며 흘날려 스르르 소멸
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot || 0);
+        ctx.shadowColor = p.color || "#a5f3fc";
+        ctx.shadowBlur = 6;
+        drawNokFeatherShape(ctx, (p.size || 3.5) * 2.7, p.color || "#a5f3fc", p.color === "#fde68a" ? "#fef3c7" : "#67e8f9");
+        ctx.restore();
       } else if (p.kind === "heart") {
         // v404: 자녀 모드 하트 퐁! (픽셀 하트가 살랑살랑 떠오름)
         drawPixelHeart(ctx, p.x + Math.sin(p.life * 9) * 1.6, p.y, p.size, p.color);
@@ -4424,6 +4875,16 @@
       ctx.restore();
     }
     ctx.restore();
+
+    // v583: 🪶 녹 5스택 증발 — 찰나의 시안-화이트 플래시 (은은한 화면 섬광)
+    if (nokEvapFlash > 0) {
+      const _fa = Math.min(1, nokEvapFlash / 0.22);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = `rgba(207,250,254,${(0.15 * _fa).toFixed(3)})`;
+      ctx.fillRect(0, 0, VW, VH);
+      ctx.restore();
+    }
 
     // Subtle touch joystick overlay
     if (joy.active && mode === "play") {

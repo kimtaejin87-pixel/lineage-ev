@@ -1366,6 +1366,15 @@
   let palPhantomEmit = 0;      // 잔상 스폰 간격 타이머
   let palPhantomTrail = [];    // 빛의 환영 황금 잔상(애프터이미지) 배열
   let palRepelTrails = [];     // v572: 성광의 반발 — 날아간 몹 궤적(금빛·백색 발광 잔상·꼬리) 배열
+  // === v583: 🪶 신캐 '녹(nok)' 전용 상태 — 다른 캐릭터에서는 항상 비활성 ===
+  let nokFeathers = [];        // 부채 깃털 투사체 (최대 3타겟 동시 조준)
+  let nokDashT = 0;            // '깃털 스텝' 대쉬 ease-out 잔여 시간
+  let nokDashDur = NOK_DASH_DUR; // 대쉬 지속(초)
+  let nokDashVx = 1, nokDashVy = 0; // 대쉬 단위 방향
+  let nokDashInvuln = 0;       // 대쉬 무적 잔여 시간 (0.6초)
+  let nokDashTrail = [];       // 대쉬 잔상(시안-화이트·골드 깃털) 배열
+  let nokDashTrailEmit = 0;    // 잔상 방출 간격 타이머
+  let nokEvapFlash = 0;        // 5스택 증발 순간 시안-화이트 플래시(연출)
   let dyingTimer = 0;
   let clearingTimer = 0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
@@ -1473,7 +1482,7 @@
   const EBOLT_PACE = 0.80;
   const KIDS_PACE = 0.8; // v402: 🐾 자녀 모드 — 플레이어·몹·탄막 모두 일반 대비 0.8× 완만한 속도
   const kidsPace = () => isKidsModeActive() ? KIDS_PACE : 1;
-  const moveSpeed = () => 119 * GLOBAL_PACE * kidsPace() * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_MOVE_MUL : 1); // v568: 🛡️ 꿀밍 이동속도 -40%(×0.60) — holy_walk·신발·스킬트리 배수 후 마지막에 곱
+  const moveSpeed = () => 119 * GLOBAL_PACE * kidsPace() * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_MOVE_MUL : (!isKidsModeActive() && isNokChar()) ? NOK_MOVE_MUL : 1); // v568: 🛡️ 꿀밍 이동속도 -40%(×0.60) — holy_walk·신발·스킬트리 배수 후 마지막에 곱 · v583: 🪶 녹 이동속도 +10%(×1.10)
   const expNeed = level => level <= 20
     ? Math.floor(3.5 + (level - 1) * 1.9 + Math.pow(level - 1, 1.12) * 0.40)
     : Math.floor(48 + (level - 20) * 4.5 + Math.pow(level - 20, 1.34) * 0.95);
@@ -1512,6 +1521,7 @@
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; hardHazards = []; hardTitanPillars = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     palRepelTickCd = 0; palCrossTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; palRepelTrails = []; // v474: 꿀밍 전용 상태 초기화 (+ v572 반발 궤적 잔상 초기화)
+    nokFeathers = []; nokDashT = 0; nokDashDur = NOK_DASH_DUR; nokDashVx = 1; nokDashVy = 0; nokDashInvuln = 0; nokDashTrail = []; nokDashTrailEmit = 0; nokEvapFlash = 0; // v583: 🪶 녹 전용 상태 초기화
     if (TEST_DEVIL_MODE) {
       lv = 90;
       UPGRADES.forEach(u => { upgLv[u.id] = gMaxLv(u); });
@@ -1578,7 +1588,7 @@
     if (runMode === "hard" && !isHardModeAllowed()) runMode = "normal";
     // v472: 🛡️ 꿀밍(성기사) — 잠긴 상태로 콘솔/이어하기 우회 선택 방지
     if (selectedCharId === "paladin" && !isPaladinSelectable()) selectedCharId = "lib";
-    if (selectedCharId === "nok") selectedCharId = "lib"; // v500: 출시 예정 캐릭터(녹) 우회 선택 방지
+    if (selectedCharId === "nok" && !isNokSelectable()) selectedCharId = "lib"; // v500→v583: 출시 예정 캐릭터(녹) 우회 선택 방지 (베타 관리자만 통과)
     // v336: apply run-mode ruleset (ranked: 1.5× speed lock · board = 랭크; normal: saved speed · board = 일반; kids: board = 자녀 모드)
     // v581: 랭크 = 1.5× · 2× · 3× 선택 가능(1× 차단) · 그 외 = 저장 배속 그대로 (initRunSpeed)
     rankedRulesActive = isRankedRun();
@@ -2895,7 +2905,7 @@
 
   const kingMaxCd = () => { const _palCdMul = (!isKidsModeActive() && isPaladinChar()) ? 2 : 1; return Math.max(1, Math.round((55 - Math.max(0, Math.min(45, gLv("king_cd")) - 1)) * _palCdMul * bootCdr() * eqCdr() * skinCdr() * kidsChuruCdr() * 10) / 10); }; // v479: 🛡️ 꿀밍 전용 '디바인 저지먼트' 쿨 ×2 (Lv.1 110초 → Lv.45 22초 · 기존 쿨감 배수 유지 · 마법사 3캐릭·집사 모드 무변경 · v405 kidsChuruCdr() 자녀 모드 치즈 츄르만 0.65)
   const fmtCd = v => (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, "");
-  const sigMaxCd  = () => { const _sid = curChar().id; const _base = _sid === "lib" ? 60 : _sid === "kwon" ? 40 : 80; return Math.round(_base * bootCdr() * eqCdr() * skinCdr()); }; // v561: 시그니처 기본 쿨 — 도서관(미러 이미지) 60초 · 권진아(스톱) 40초 · 애(앱솔루트 배리어) 80초 (기존 50/50/100)
+  const sigMaxCd  = () => { const _sid = curChar().id; const _base = _sid === "lib" ? 60 : _sid === "kwon" ? 40 : _sid === "nok" ? NOK_SIG_BASE_CD : 80; return Math.round(_base * bootCdr() * eqCdr() * skinCdr()); }; // v561: 시그니처 기본 쿨 — 도서관(미러 이미지) 60초 · 권진아(스톱) 40초 · 애(앱솔루트 배리어) 80초 (기존 50/50/100) · v583: 녹(깃털 스텝 대쉬) 10초 (아이오니아 ×0.70 → 7.0초)
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
   function addExp(amt) {
     const testExp = (typeof meta === "object" && meta && meta.godExp) ? 1000 : 1;
@@ -2916,8 +2926,8 @@
   // Cast single Turn Undead whip ("휘리릭~ 팡!" golden line)
   function castOneTurn(excludeId = null) {
     if (!mobs.length) return false;
-    // v474: 🛡️ 꿀밍(성기사)은 기본 사거리 120px (v497: 마법사 3캐릭 기본 사거리 340px → 320px)
-    const _castRange = isPaladinChar() ? PALADIN_BASE_RANGE : 320;
+    // v474: 🛡️ 꿀밍(성기사)은 기본 사거리 120px (v497: 마법사 3캐릭 기본 사거리 340px → 320px) · v583: 법사 3인 320 → 310px · 🪶 녹 350px (원거리)
+    const _castRange = isPaladinChar() ? PALADIN_BASE_RANGE : isNokChar() ? NOK_BASE_RANGE : WIZARD_BASE_RANGE;
     // Choose nearest enemy in range (generous so it always feels active!)
     let best = null, bestD = _castRange;
     for (const m of mobs) {
@@ -3341,7 +3351,19 @@
     }
     if (sf && st && !_palUi && !_kidsHud) {
       const ch = curChar();
-      if (sigSpellCd > 0) {
+      if (isNokChar()) {
+        // v583: 🪶 녹 — 특수 버튼 자리에 '깃털 스텝'(회피 대쉬). AUTO 토글은 숨김(수동 터치 전용)
+        sf.title = T("깃털 스텝 · 회피 대쉬 (180px · 무적 0.6초 · 기본 쿨 10초)", "Feather Step · Dodge dash (180px · 0.6s invulnerable · 10s CD)");
+        if (sigSpellCd > 0) {
+          sf.disabled = true;
+          sf.classList.remove("ready");
+          st.textContent = T(`🪶 깃털 스텝 (${Math.ceil(sigSpellCd)}초)`, `🪶 Feather Step (${Math.ceil(sigSpellCd)}s)`);
+        } else {
+          sf.disabled = false;
+          sf.classList.add("ready");
+          st.textContent = T("🪶 깃털 스텝", "🪶 Feather Step");
+        }
+      } else if (sigSpellCd > 0) {
         sf.disabled = true;
         sf.classList.remove("ready");
         st.textContent = T(`${ch.sigIcon} 특수 (${Math.ceil(sigSpellCd)}초)`, `${ch.sigIcon} Special (${Math.ceil(sigSpellCd)}s)`);
@@ -3352,7 +3374,7 @@
       }
     }
     const sa = document.getElementById("sigAutoBtn");
-    if (sa) { sa.style.display = _palUi ? "none" : ""; sa.classList.toggle("on", autoSig); sa.textContent = autoSig ? "AUTO ON" : "AUTO"; }
+    if (sa) { sa.style.display = (_palUi || isNokChar()) ? "none" : ""; sa.disabled = isNokChar(); sa.classList.toggle("on", autoSig); sa.textContent = autoSig ? "AUTO ON" : "AUTO"; } // v583: 🪶 녹은 AUTO 토글 숨김·비활성 (수동 터치 전용)
     const ka = document.getElementById("kingAutoBtn");
     if (ka) { ka.classList.toggle("on", autoKing); ka.textContent = autoKing ? "AUTO ON" : "AUTO"; }
     const kf = document.getElementById("kingFab");
@@ -3537,7 +3559,7 @@
     const s = loadResumeRun();
     if (!s) { refreshResumeBar(); return; }
     try { ensureAudio(); } catch (e) {}
-    if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId && !c.comingSoon) && (s.selectedCharId !== "paladin" || isPaladinSelectable())) selectedCharId = s.selectedCharId;
+    if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId && !isCharComingSoon(c)) && (s.selectedCharId !== "paladin" || isPaladinSelectable())) selectedCharId = s.selectedCharId; // v583: 녹은 베타 관리자만 이어하기 복원
     runMode = s.runMode === "ranked" ? "ranked" : (s.runMode === "kids" && isKidsModeAllowed()) ? "kids" : (s.runMode === "hard" && isHardModeAllowed()) ? "hard" : "normal";
     rankedRulesActive = isRankedRun();
     initRunSpeed(); // v581: 랭크 1.5× · 2× · 3× 선택(1× 차단) · 그 외 저장 배속
@@ -3890,9 +3912,9 @@
     return true;
   }
   document.getElementById("kidsStartBtn")?.addEventListener("click", () => { startKidsGame(); });
-  document.getElementById("playerNameInput")?.addEventListener("input", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
-  document.getElementById("playerNameInput")?.addEventListener("change", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
-  document.getElementById("playerNameInput")?.addEventListener("blur", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); });
+  document.getElementById("playerNameInput")?.addEventListener("input", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); try { refreshNokAccessUI(); } catch (e) {} });
+  document.getElementById("playerNameInput")?.addEventListener("change", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); try { refreshNokAccessUI(); } catch (e) {} });
+  document.getElementById("playerNameInput")?.addEventListener("blur", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); try { refreshNokAccessUI(); } catch (e) {} });
   // === v437: 🏆 로비 단일 로열 골드 '게임 시작' 버튼 → 모드 선택 모달 (#modeSelectModal) ===
   // 기존 6버튼(#startBtn·#rankedStartBtn·#kidsStartBtn·#openJigsawBtn·#openCardFlipBtn·#openZerobackBtn)은 모달 안으로 이동만 함 —
   // 각 버튼의 기존 리스너·가드·스펙 모달·층르 선택·프레즌스 트리거·applyLang 은 전부 그대로 유지된다.
