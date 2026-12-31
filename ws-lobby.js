@@ -1470,10 +1470,10 @@
 
   // Derived stats (EXACT user spec + Boots + Turn Undead tier +3%/+3% + Talisman 1~20단!)
   const gLv = id => upgLv[id] || 0;
-  // v588: 🪶 녹 '깃털 부채'는 시전 속도 증가 없음 (다른 캐릭·자녀 모드는 기존 그대로)
-  const turnTierSpdBonus = () => (!isKidsModeActive() && isNokChar()) ? 0 : Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
+  // v589: 🪶 녹 '깃털 부채'도 다른 캐릭·자녀 모드와 동일하게 시속 +10%/단 (Lv.1=+0%, Lv.8=+70%) 복구
+  const turnTierSpdBonus = () => Math.max(0, gLv("turn_undead") - 1) * 0.10; // Lv.1=+0%, Lv.8 유일=+70% cast speed!
   const nokFanLv = () => Math.max(1, Math.min(8, Number(upgLv.turn_undead) || 1)); // v588: 🪶 깃털 부채 레벨 (1~8)
-  const nokFanShots = () => NOK_MIN_SHOTS + Math.floor(Math.random() * (2 + nokFanLv() - NOK_MIN_SHOTS + 1)); // v588: 🪶 3 ~ (2+Lv)발 균등 랜덤 (Lv.1 3발 · Lv.8 3~10발)
+  const nokFanShots = () => NOK_MIN_SHOTS; // v589: 🪶 깃털 부채 3발 고정 (Lv.1~8 랜덤 없음)
   const turnChance = () => Math.min(1.0, 0.30 + ((!isKidsModeActive() && isPaladinChar()) ? 0.15 : 0) + gLv("blood_ring") * 0.05 + gLv("enchant_acc") * 0.03 + tLv("acc") * 0.01 + bootAcc() + pmLv("tu_acc") * 0.02 + eqVal("staff") / 100 + blessJLv() * 0.01); // v525: 꿀밍 기본 명중률 내부 보너스 (내부 수치만 조정 · UI/패치노트 미표기)
   const maxStaffTargets = () => 1 + gLv("angel_staff"); // Lv.0=1, Lv.1=1~2, ..., Lv.5=1~6
   const evadeChance = () => {

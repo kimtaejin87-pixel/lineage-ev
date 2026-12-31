@@ -60,11 +60,10 @@
     const castSpdPct = Math.round((0.50 / castInterval()) * 100);
     const moveSpdPct = Math.round((moveSpeed() / 132) * 100);
     const _spKids = isKidsModeActive();
-    const _nokSpecShots = isNokChar() ? (() => { const lv = nokFanLv(); return lv <= 1 ? T("3발", "3 shots") : T(`3~${2 + lv}발 랜덤`, `3~${2 + lv} shots random`); })() : ""; // v588: 🪶 깃털 부채 3~(2+Lv)발 랜덤 표기
     const rows = [
       ["캐릭터", `${ch.name} (${ch.perk})`],
       ["체력", `${_spKids ? (Number.isInteger(hp) ? hp : hp.toFixed(1)) : hp} / ${maxHp}`], // v412: 자녀 모드 연속 체력은 소수 첫째 자리까지 깔끔하게 (일반·랭크 표시 그대로)
-      isNokChar() ? ["평타", T(`부채 깃털 · ${_nokSpecShots}`, `Feather Fan · ${_nokSpecShots}`)] : [_spKids ? "츄르투척" : isPaladinChar() ? "홀리 스피어" : "턴 언데드", `[${tuTier.name}]`], // v583: 🪶 녹 스펙 표기 · v588: 3~(2+Lv)발 랜덤
+      isNokChar() ? ["평타", T("부채 깃털 · 3발 고정", "Fan feathers · 3 shots")] : [_spKids ? "츄르투척" : isPaladinChar() ? "홀리 스피어" : "턴 언데드", `[${tuTier.name}]`], // v583: 🪶 녹 스펙 표기 · v589: 3발 고정
       isNokChar() ? ["깃털 증발", `5스택 · 보스 ${nokFeatherDmgBoss()}/발`] : [_spKids ? "츄르 성공률" : "즉사 성공률", `${pct(turnChance())}`], // v588: 보스딜 레벨 반영 현재값 표시
       ...(isNokChar() ? [["즉사율(=명중률)", `${pct(turnChance())}`]] : []), // v585: 🪶 녹 — 깃털 적중 판정에 쓰는 즉사율(=명중률) 스탯 표시
       ["시전 속도", `${castSpdPct}% (초당 ${(1 / castInterval()).toFixed(2)}회)`],
@@ -124,7 +123,7 @@
     }
     if (!cands.length) return false;
     cands.sort((a, b) => a.d - b.d);
-    const shotCount = Math.min(NOK_MAX_TARGETS, nokFanShots()); // v588: 3 ~ (2+Lv)발 · Lv.8 3~10발
+    const shotCount = Math.min(NOK_MAX_TARGETS, nokFanShots()); // v589: 🪶 3발 고정 (Lv.1~8)
     const pool = cands.slice(0, shotCount).map(c => c.m); // 가까운 적부터 최대 shotCount마리 (중복 없음)
     const targets = [];
     for (let i = 0; i < shotCount; i++) targets.push(pool[i % pool.length]); // 적이 발사 수보다 적으면 가까운 적에게 여러 발 (무한루프 없음)
