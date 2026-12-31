@@ -1861,12 +1861,12 @@
   // 제작일지 만화 1부 — 6장 고정 순서(ep1_01 → ep1_06) · width:100% 세로 스크롤 웹툰 · { src, title } 항목을 추가하면 이어서 표시됨
   const DEVLOG_COMIC_EPISODE = { id: "ep1", titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)" };
   const DEVLOG_COMICS = [
-    { src: "./assets/ws/comics/ep1_01.jpg?v=566", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-    { src: "./assets/ws/comics/ep1_02.jpg?v=566", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-    { src: "./assets/ws/comics/ep1_03.jpg?v=566", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-    { src: "./assets/ws/comics/ep1_04.jpg?v=566", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-    { src: "./assets/ws/comics/ep1_05.jpg?v=566", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-    { src: "./assets/ws/comics/ep1_06.jpg?v=566", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+    { src: "./assets/ws/comics/ep1_01.jpg?v=567", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+    { src: "./assets/ws/comics/ep1_02.jpg?v=567", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+    { src: "./assets/ws/comics/ep1_03.jpg?v=567", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+    { src: "./assets/ws/comics/ep1_04.jpg?v=567", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+    { src: "./assets/ws/comics/ep1_05.jpg?v=567", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+    { src: "./assets/ws/comics/ep1_06.jpg?v=567", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
   ];
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2612,13 +2612,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=566", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=566", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=566",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=566",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=566",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=566",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=566", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=567", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=567", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=567",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=567",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=567",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=567",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=567", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배 · 낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x · Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · 낚시 모드 전용 물고기 드랍률)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3151,6 +3151,16 @@
       catsEl.appendChild(btn);
       _catRoomWalkers.push(st);
     });
+    // v567: 👑 시조의 고양이 — 24/24 풀컬렉션 해금 시 방 중앙 뒤편에 금빛 왕관 전시 (전시·명예 전용 · 스탯 0)
+    if (uc >= 24) {
+      const anc = document.createElement("div");
+      anc.className = "cs-ancestor";
+      anc.id = "catRoomAncestor";
+      anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
+      anc.setAttribute("aria-label", anc.title);
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=567" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      catsEl.appendChild(anc);
+    }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
     itemsEl.querySelectorAll("[data-room-item]").forEach(b => {
       b.addEventListener("click", (ev) => {
@@ -3526,6 +3536,13 @@
     if (tipEl) tipEl.textContent = visit
       ? (en ? "Visiting mode · Send a ❤️ like once a day" : "구경 모드 · 하루 한 번 ❤️ 좋아요를 전해 보세요")
       : (en ? "Fish swim gently · Check Damage Reflect in the Dex" : "물고기가 유유히 헤엄쳐요 · 도감에서 피해반사를 확인하세요");
+    // v567: 👑 시조의 물고기 — 24/24 풀컬렉션 해금 시 수조 안을 위엄 있게 유영 (전시·명예 전용 · 스탯 0)
+    const ancEl = document.getElementById("aqAncestor");
+    if (ancEl) {
+      ancEl.style.display = (uf >= 24) ? "block" : "none";
+      const ancImg = document.getElementById("aqAncestorImg");
+      if (ancImg) ancImg.alt = en ? "Ancestor Fish" : "시조의 물고기";
+    }
   }
   function aqFishTick(now) {
     if (!_aqOpen) { _aqRaf = 0; return; }
@@ -3605,6 +3622,9 @@
         </div>`;
       }).join("");
     }
+    try { ensureAncestorBaseline(); } catch (e) {}
+    try { updateFishAncestorCard(visit ? (uf >= 24) : fishAncestorUnlocked()); } catch (e) {}
+    try { updateFishAdoptBar(); } catch (e) {}
   }
   function openAqDex() {
     const p = document.getElementById("aqDexPanel");
@@ -4444,6 +4464,9 @@
     const grid = document.getElementById("catDexGrid");
     const ttl = document.getElementById("catDexTitle");
     if (ttl) ttl.textContent = `🐾 내 고양이 (${uniqueCatCount()}/24)`;
+    try { ensureAncestorBaseline(); } catch (e) {}
+    try { updateCatAncestorCard(); } catch (e) {}
+    try { updateCatAdoptBar(); } catch (e) {}
     if (!grid) return;
     grid.innerHTML = CAT_LIST.map(c => {
       const n = catCountOf("cat", c.id);
@@ -4488,6 +4511,282 @@
         openCatPostcard("item", id);
       });
     });
+  }
+
+  // =====================================================================
+  // v567: 🐾 입양 보내기 (중복 2 → 새 1 · 무료 0G) · 👑 시조의 고양이 / 시조의 물고기 (24/24 명예 전용 · 스탯 0)
+  // =====================================================================
+  let _adoptKind = "cat";
+  let _adoptSel = {};
+  let _adoptResult = null;
+  let _adoptPhase = "select";
+  let _ancestorModalKind = null;
+  function _adoptIsEn() { return (typeof LANG !== "undefined" && LANG === "en"); }
+  function _adoptUi(kind) {
+    const en = _adoptIsEn();
+    const btnMain = en ? "Adopt Out (2→1)" : "입양 보내기";
+    if (kind === "fish") return {
+      kind: "fish", max: AQ_FISH_MAX, btnMain,
+      title: en ? "🐟 Adopt Out (2→1)" : "🐟 입양 보내기",
+      desc: en ? "Send 2 duplicate fish to welcome 1 random fish" : "중복 2마리 보내고 새 물고기 1마리 받아오기",
+      noun: en ? "fish" : "물고기",
+      badge: n => en ? `· Dup ${n}` : `· 중복 ${n}마리`,
+      hintNo: n => en ? `Need 2 duplicates · currently ${n}` : `중복 2마리 필요 · 현재 ${n}마리`,
+      hintOk: en ? "Free · 1 of each species is always protected" : "무료 · 종당 1마리는 항상 보호돼요",
+      count: (id) => fishCountOf(id),
+      dup: (id) => fishDuplicateOf(id),
+      name: (id) => { const d = FISH_BY_ID[id]; return d ? fishAqName(d) : "?"; },
+      sprite: (id) => fishSpriteUrl(id),
+      ancName: en ? "👑 Ancestor Fish" : "👑 시조의 물고기",
+      ancSubOpen: en ? "Full collection complete · 24/24" : "24종 컬렉션 완성 · 24/24",
+      ancSubLock: en ? "Collect all 24 to unlock!" : "24종 모두 모으면 해금!",
+      ancTag: en ? "Display only (no bonus stat)" : "전시·명예 전용 (추가 효과 없음)",
+    };
+    return {
+      kind: "cat", max: CAT_LIST.length, btnMain,
+      title: en ? "🐾 Adopt Out (2→1)" : "🐾 입양 보내기",
+      desc: en ? "Send 2 duplicate cats to welcome 1 random cat" : "중복 2마리 보내고 새 고양이 1마리 받아오기",
+      noun: en ? "cat" : "고양이",
+      badge: n => en ? `· Dup ${n}` : `· 중복 ${n}마리`,
+      hintNo: n => en ? `Need 2 duplicates · currently ${n}` : `중복 2마리 필요 · 현재 ${n}마리`,
+      hintOk: en ? "Free · 1 of each species is always protected" : "무료 · 종당 1마리는 항상 보호돼요",
+      count: (id) => catCountOf("cat", id),
+      dup: (id) => catDuplicateOf(id),
+      name: (id) => { const d = CAT_BY_ID[id]; return d ? d.name : "?"; },
+      sprite: (id) => catSpriteUrl(id),
+      ancName: en ? "👑 Ancestor Cat" : "👑 시조의 고양이",
+      ancSubOpen: en ? "Full collection complete · 24/24" : "24종 컬렉션 완성 · 24/24",
+      ancSubLock: en ? "Collect all 24 to unlock!" : "24종 모두 모으면 해금!",
+      ancTag: en ? "Display only (no bonus stat)" : "전시·명예 전용 (추가 효과 없음)",
+    };
+  }
+  function _adoptSetTxt(id, txt) { const el = document.getElementById(id); if (el && el.textContent !== txt) el.textContent = txt; }
+  function _adoptBarSync(prefix, ui, total, forceOff) {
+    const box = document.getElementById(prefix + "AdoptBox");
+    if (box && forceOff) box.style.display = "none";
+    else if (box && box.style.display === "none") box.style.display = "";
+    const btn = document.getElementById(prefix + "AdoptBtn");
+    if (!btn) return;
+    const can = !forceOff && total >= 2;
+    btn.disabled = !can;
+    btn.classList.toggle("is-disabled", !can);
+    btn.setAttribute("aria-disabled", can ? "false" : "true");
+    _adoptSetTxt(prefix + "AdoptMain", ui.btnMain);
+    _adoptSetTxt(prefix + "AdoptBadge", ui.badge(total));
+    _adoptSetTxt(prefix + "AdoptDesc", ui.desc);
+    _adoptSetTxt(prefix + "AdoptHint", can ? ui.hintOk : ui.hintNo(total));
+    const hint = document.getElementById(prefix + "AdoptHint");
+    if (hint) hint.classList.toggle("ok", can);
+  }
+  function updateCatAdoptBar() {
+    try { ensureAncestorBaseline(); } catch (e) {}
+    _adoptBarSync("cat", _adoptUi("cat"), catTotalDuplicates(), false);
+  }
+  function updateFishAdoptBar() {
+    try { ensureAncestorBaseline(); } catch (e) {}
+    _adoptBarSync("fish", _adoptUi("fish"), fishTotalDuplicates(), !!_aqVisit);
+  }
+  function _adoptAncCardSync(cardId, imgId, nameId, subId, tagId, lockId, unlocked, ui) {
+    const card = document.getElementById(cardId);
+    if (card) { card.classList.toggle("unlocked", !!unlocked); card.classList.toggle("locked", !unlocked); }
+    _adoptSetTxt(nameId, ui.ancName);
+    _adoptSetTxt(subId, unlocked ? ui.ancSubOpen : ui.ancSubLock);
+    _adoptSetTxt(tagId, ui.ancTag);
+    const lock = document.getElementById(lockId); if (lock) lock.style.display = unlocked ? "none" : "flex";
+    const img = document.getElementById(imgId); if (img) img.alt = ui.ancName.replace(/^👑\s*/, "");
+  }
+  function updateCatAncestorCard() {
+    _adoptAncCardSync("catAncestorCard", "catAncestorImg", "catAncestorName", "catAncestorSub", "catAncestorTag", "catAncestorLock", catAncestorUnlocked(), _adoptUi("cat"));
+  }
+  function updateFishAncestorCard(visitUnlocked) {
+    const unlocked = (typeof visitUnlocked === "boolean") ? visitUnlocked : fishAncestorUnlocked();
+    _adoptAncCardSync("fishAncestorCard", "fishAncestorImg", "fishAncestorName", "fishAncestorSub", "fishAncestorTag", "fishAncestorLock", unlocked, _adoptUi("fish"));
+  }
+  function _adoptSelTotal() {
+    let n = 0;
+    const sel = _adoptSel || {};
+    for (const k of Object.keys(sel)) n += Math.max(0, Math.floor(Number(sel[k]) || 0));
+    return n;
+  }
+  function openAdoptOut(kind) {
+    const k = kind === "fish" ? "fish" : "cat";
+    if (k === "fish" && _aqVisit) return false; // 남의 수족관에서는 입양 보내기 불가
+    const ui = _adoptUi(k);
+    const total = k === "fish" ? fishTotalDuplicates() : catTotalDuplicates();
+    if (total < 2) { try { showToast(ui.hintNo(total)); } catch (e) {} return false; }
+    _adoptKind = k;
+    _adoptSel = (k === "fish" ? fishAdoptDefaultSelection() : catAdoptDefaultSelection()) || {};
+    _adoptResult = null;
+    _adoptPhase = "select";
+    renderAdoptOutModal();
+    document.getElementById("adoptOutModal")?.classList.add("open");
+    return true;
+  }
+  function closeAdoptOut() {
+    document.getElementById("adoptOutModal")?.classList.remove("open");
+    _adoptResult = null;
+    _adoptPhase = "select";
+  }
+  function adjustAdoptSel(id, delta) {
+    if (_adoptPhase !== "select") return false;
+    const ui = _adoptUi(_adoptKind);
+    id = Math.floor(Number(id) || 0);
+    if (id < 1 || id > ui.max) return false;
+    const dup = ui.dup(id);
+    const cur = Math.max(0, Math.floor(Number(_adoptSel[id]) || 0));
+    const next = Math.max(0, Math.min(dup, cur + (delta > 0 ? 1 : -1)));
+    if (next === cur) return false;
+    if (next > cur && _adoptSelTotal() >= 2) return false; // 총 2마리 초과 선택 금지
+    if (next > 0) _adoptSel[id] = next; else delete _adoptSel[id];
+    renderAdoptOutModal();
+    return true;
+  }
+  function renderAdoptOutModal() {
+    const k = _adoptKind;
+    const ui = _adoptUi(k);
+    const en = _adoptIsEn();
+    _adoptSetTxt("adoptTitle", ui.title);
+    _adoptSetTxt("adoptDesc", ui.desc);
+    const selPane = document.getElementById("adoptSelectPane");
+    const resPane = document.getElementById("adoptResultPane");
+    if (selPane) selPane.style.display = _adoptPhase === "select" ? "flex" : "none";
+    if (resPane) resPane.style.display = _adoptPhase === "result" ? "flex" : "none";
+    if (_adoptPhase !== "select") { renderAdoptResult(); return; }
+    const total = k === "fish" ? fishTotalDuplicates() : catTotalDuplicates();
+    const ids = [];
+    for (let i = 1; i <= ui.max; i++) if (ui.dup(i) > 0) ids.push(i);
+    ids.sort((a, b) => ui.dup(b) - ui.dup(a) || a - b);
+    const rows = ids.map(id => {
+      const dup = ui.dup(id);
+      const own = ui.count(id);
+      const sel = Math.max(0, Math.floor(Number(_adoptSel[id]) || 0));
+      return `<div class="adopt-row${sel > 0 ? " picked" : ""}" data-adopt-row="${id}">
+        <span class="adopt-row-pic"><img src="${ui.sprite(id)}" alt="" draggable="false" loading="lazy" /></span>
+        <span class="adopt-row-info">
+          <span class="adopt-row-name">${escHtml(ui.name(id))}</span>
+          <span class="adopt-row-sub">${en ? `Owned ×${own} · can send ${dup}` : `보유 ×${own} · 보낼 수 있음 ${dup}`}</span>
+        </span>
+        <span class="adopt-stepper">
+          <button type="button" class="adopt-step dec" data-adopt-dec="${id}" ${sel <= 0 ? "disabled" : ""} aria-label="${en ? "less" : "빼기"}">−</button>
+          <span class="adopt-step-num">${sel}</span>
+          <button type="button" class="adopt-step inc" data-adopt-inc="${id}" ${sel >= dup ? "disabled" : ""} aria-label="${en ? "more" : "더하기"}">+</button>
+        </span>
+      </div>`;
+    });
+    const listEl = document.getElementById("adoptList");
+    if (listEl) listEl.innerHTML = rows.join("");
+    const totalSel = _adoptSelTotal();
+    _adoptSetTxt("adoptSelCount", en ? `Sending ${totalSel} / 2` : `보낼 중복 ${totalSel} / 2`);
+    _adoptSetTxt("adoptTotalDup", en ? `Total duplicates ${total}` : `전체 중복 ${total}마리`);
+    const okBtn = document.getElementById("adoptConfirmBtn");
+    if (okBtn) { okBtn.disabled = totalSel !== 2; okBtn.textContent = ui.btnMain; }
+    _adoptSetTxt("adoptTip", en ? "The 2 most-duplicated pets are preselected · 1 of each species is always protected · Free" : "중복이 가장 많은 2마리를 자동으로 골랐어요 · 종당 1마리는 항상 보호 · 무료");
+  }
+  function renderAdoptResult() {
+    const r = _adoptResult;
+    const ui = _adoptUi(_adoptKind);
+    const en = _adoptIsEn();
+    if (!r) return;
+    const img = document.getElementById("adoptResImg");
+    if (img) { img.src = r.sprite; img.alt = r.gotName; }
+    const nw = document.getElementById("adoptResNew");
+    if (nw) nw.style.display = r.isNew ? "flex" : "none";
+    _adoptSetTxt("adoptResName", r.gotName);
+    _adoptSetTxt("adoptResSub", en
+      ? (r.isNew ? "A brand-new companion joined your collection!" : "Welcome back, a duplicate companion arrived.")
+      : (r.isNew ? "새 식구가 컬렉션에 합류했어요!" : "이미 있던 친구가 한 마리 더 왔어요!"));
+    const sentNames = (r.sent || []).map(s => `${ui.name(s.id)} ×${s.take}`).join(", ");
+    _adoptSetTxt("adoptResSent", en ? `Sent out: ${sentNames}` : `보낸 중복: ${sentNames}`);
+    _adoptSetTxt("adoptResCount", en ? `Collection ${r.unique}/24` : `컬렉션 ${r.unique}/24`);
+    const anc = document.getElementById("adoptResAnc");
+    if (anc) {
+      anc.style.display = r.ancestorNew ? "flex" : "none";
+      if (r.ancestorNew) {
+        const ai = document.getElementById("adoptResAncImg");
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=567" : "./assets/ws/boss_ancestor_cat.png?v=567"; ai.alt = ui.ancName; }
+        _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
+        _adoptSetTxt("adoptResAncTag", ui.ancTag);
+      }
+    }
+    const again = document.getElementById("adoptAgainBtn");
+    if (again) { again.style.display = r.totalDup >= 2 ? "" : "none"; again.textContent = en ? "One more" : "한 번 더"; }
+    _adoptSetTxt("adoptDoneBtn", en ? "Close" : "닫기");
+  }
+  function confirmAdoptOut() {
+    if (_adoptPhase !== "select") return false;
+    const k = _adoptKind;
+    const ui = _adoptUi(k);
+    const res = k === "fish" ? fishAdoptOut(_adoptSel) : catAdoptOut(_adoptSel);
+    if (!res || !res.ok) {
+      const total = k === "fish" ? fishTotalDuplicates() : catTotalDuplicates();
+      try { showToast(ui.hintNo(total)); } catch (e) {}
+      renderAdoptOutModal();
+      return false;
+    }
+    _adoptResult = res;
+    _adoptPhase = "result";
+    renderAdoptOutModal();
+    // 뒤에 열려 있는 도감·방·수조 화면 즉시 갱신
+    try {
+      if (k === "cat") { renderCatDex(); if (_catRoomOpen) renderCatShelter(); }
+      else { renderAqDex(); if (_aqOpen) renderAquarium(); }
+    } catch (e) {}
+    try { sfxCatSuccess(); } catch (e) {}
+    try { triggerJuice(res.isNew || res.ancestorNew ? "bigwin" : "success"); } catch (e) {}
+    return true;
+  }
+  function adoptAgain() {
+    const k = _adoptKind;
+    const total = k === "fish" ? fishTotalDuplicates() : catTotalDuplicates();
+    if (total < 2) { closeAdoptOut(); return false; }
+    _adoptSel = (k === "fish" ? fishAdoptDefaultSelection() : catAdoptDefaultSelection()) || {};
+    _adoptResult = null;
+    _adoptPhase = "select";
+    renderAdoptOutModal();
+    return true;
+  }
+  // 24/24 풀컬렉션 신규 해금 1회 축하 모달 (드랍·구조·구매 등 낚시/게임 중 획득 포함 — ws-core.js 가 호출)
+  function showAncestorUnlockModal(kind) {
+    const k = kind === "fish" ? "fish" : "cat";
+    _ancestorModalKind = k;
+    const en = _adoptIsEn();
+    const isFish = k === "fish";
+    const img = document.getElementById("ancUnlockImg");
+    if (img) {
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=567" : "./assets/ws/boss_ancestor_cat.png?v=567";
+      img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
+    }
+    _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
+    _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
+    _adoptSetTxt("ancUnlockTag", en ? "Display only (no bonus stat)" : "전시·명예 전용 (추가 효과 없음)");
+    _adoptSetTxt("ancUnlockOkBtn", en ? "OK" : "확인");
+    document.getElementById("ancestorUnlockModal")?.classList.add("open");
+    try { sfxCatSuccess(); } catch (e) {}
+    try { triggerJuice("bigwin"); } catch (e) {}
+    return true;
+  }
+  function closeAncestorUnlockModal() {
+    document.getElementById("ancestorUnlockModal")?.classList.remove("open");
+  }
+  function updateAdoptOutLang() {
+    try { updateCatAdoptBar(); } catch (e) {}
+    try { updateFishAdoptBar(); } catch (e) {}
+    try { updateCatAncestorCard(); } catch (e) {}
+    try { if (_aqVisit) { let uf = 0; for (let i = 1; i <= AQ_FISH_MAX; i++) if (_aqVisit.fish && Number(_aqVisit.fish[i]) > 0) uf++; updateFishAncestorCard(uf >= 24); } else updateFishAncestorCard(); } catch (e) {}
+    const m = document.getElementById("adoptOutModal");
+    if (m && m.classList.contains("open")) renderAdoptOutModal();
+    const am = document.getElementById("ancestorUnlockModal");
+    if (am && am.classList.contains("open")) {
+      const en = _adoptIsEn();
+      const isFish = _ancestorModalKind === "fish";
+      const ui = _adoptUi(isFish ? "fish" : "cat");
+      const img = document.getElementById("ancUnlockImg");
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=567" : "./assets/ws/boss_ancestor_cat.png?v=567"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      _adoptSetTxt("ancUnlockTitle", ui.ancName);
+      _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
+      _adoptSetTxt("ancUnlockTag", ui.ancTag);
+      _adoptSetTxt("ancUnlockOkBtn", en ? "OK" : "확인");
+    }
   }
 
   // --- 거래소 (Firebase RTDB Exchange with ETag concurrency safety) ---
@@ -5367,6 +5666,25 @@
   });
   document.getElementById("closeCatDexBtn")?.addEventListener("click", () => document.getElementById("catDexScreen")?.classList.remove("open"));
   document.getElementById("closeCatItemDexBtn")?.addEventListener("click", () => document.getElementById("catItemDexScreen")?.classList.remove("open"));
+  // --- v567: 🐾 입양 보내기 · 👑 시조의 고양이/물고기 이벤트 배선 ---
+  document.getElementById("catAdoptBtn")?.addEventListener("click", () => { openAdoptOut("cat"); });
+  document.getElementById("fishAdoptBtn")?.addEventListener("click", () => { openAdoptOut("fish"); });
+  document.getElementById("adoptCloseXBtn")?.addEventListener("click", closeAdoptOut);
+  document.getElementById("adoptCancelBtn")?.addEventListener("click", closeAdoptOut);
+  document.getElementById("adoptDoneBtn")?.addEventListener("click", closeAdoptOut);
+  document.getElementById("adoptConfirmBtn")?.addEventListener("click", () => { confirmAdoptOut(); });
+  document.getElementById("adoptAgainBtn")?.addEventListener("click", () => { adoptAgain(); });
+  document.getElementById("adoptOutModal")?.addEventListener("click", (e) => { if (e.target === document.getElementById("adoptOutModal")) closeAdoptOut(); });
+  document.getElementById("adoptList")?.addEventListener("click", (e) => {
+    const t = (e.target instanceof Element) ? e.target.closest("[data-adopt-dec],[data-adopt-inc]") : null;
+    if (!t) return;
+    const dec = t.getAttribute("data-adopt-dec");
+    const inc = t.getAttribute("data-adopt-inc");
+    if (dec != null) adjustAdoptSel(Number(dec), -1);
+    else if (inc != null) adjustAdoptSel(Number(inc), 1);
+  });
+  document.getElementById("ancUnlockOkBtn")?.addEventListener("click", closeAncestorUnlockModal);
+  document.getElementById("ancestorUnlockModal")?.addEventListener("click", (e) => { if (e.target === document.getElementById("ancestorUnlockModal")) closeAncestorUnlockModal(); });
   document.getElementById("closeMarketBtn")?.addEventListener("click", closeMarket);
   document.querySelectorAll("[data-mfilter]").forEach(b => {
     b.addEventListener("click", () => {
@@ -6980,4 +7298,82 @@
       cats: Object.assign({}, meta.cats || {}),
       toast: (document.getElementById("toast") || {}).textContent || "",
     }),
+  };
+  // v567: 🐾 입양 보내기 · 👑 시조의 고양이/시조의 물고기 검증 훅 (게임플레이 영향 없음)
+  window.__ws567 = {
+    catDuplicateOf, fishDuplicateOf, catTotalDuplicates, fishTotalDuplicates, catAdoptDefaultSelection, fishAdoptDefaultSelection, catAdoptOut, fishAdoptOut,
+    catAncestorUnlocked, fishAncestorUnlocked, isAncestorCelebrated, markAncestorCelebrated, ensureAncestorBaseline, catRegenBonus, aqReflectChance, aqReflectPct,
+    openAdoptOut, closeAdoptOut, adjustAdoptSel, confirmAdoptOut, adoptAgain, renderAdoptOutModal, renderAdoptResult,
+    updateCatAdoptBar, updateFishAdoptBar, updateCatAncestorCard, updateFishAncestorCard, updateAdoptOutLang,
+    showAncestorUnlockModal, closeAncestorUnlockModal,
+    renderCatDex, renderCatShelter, renderAqDex, renderAquarium, openCatShelter, openAquarium,
+    setMetaForTest: (patch) => { Object.assign(meta, patch || {}); return meta; },
+    setCat: (id, n) => { addCatOwned("cat", id, Math.max(0, Math.floor(Number(n) || 0)) - catCountOf("cat", id)); saveMetaLocal(); },
+    setFish: (id, n) => { addFishOwned(id, Math.max(0, Math.floor(Number(n) || 0)) - fishCountOf(id)); saveMetaLocal(); },
+    setAdoptSelForTest: (sel) => { _adoptSel = Object.assign({}, sel || {}); return _adoptSel; },
+    resetAncestorBaselineForTest: () => { for (const k of Object.keys(_ancestorBaselineNicks)) delete _ancestorBaselineNicks[k]; return true; },
+    resetAncestorAckForTest: () => {
+      for (const k of Object.keys(_ancestorAckMem)) delete _ancestorAckMem[k];
+      delete _ancestorBaselineNicks[_ancestorAckNick()];
+      if (typeof localStorage !== "undefined") {
+        try {
+          const all = JSON.parse(localStorage.getItem(ANCESTOR_ACK_KEY) || "null");
+          if (all && typeof all === "object") { delete all[_ancestorAckNick()]; localStorage.setItem(ANCESTOR_ACK_KEY, JSON.stringify(all)); }
+        } catch (e) {}
+      }
+      return true;
+    },
+    getAdoptSel: () => Object.assign({}, _adoptSel),
+    getState: () => {
+      const open = (id) => { const el = document.getElementById(id); return !!(el && el.classList && el.classList.contains("open")); };
+      const txt = (id) => { const el = document.getElementById(id); return el ? (el.textContent || "") : ""; };
+      const disp = (id) => { const el = document.getElementById(id); return el ? el.style.display : ""; };
+      const catDexEl = document.getElementById("catDexScreen");
+      const catAnc = document.getElementById("catAncestorCard");
+      const fishAnc = document.getElementById("fishAncestorCard");
+      return {
+        appVer: APP_VER,
+        gold: meta.gold,
+        cats: Object.assign({}, meta.cats || {}), fish: Object.assign({}, meta.fish || {}),
+        catUnique: uniqueCatCount(), fishUnique: uniqueFishCount(),
+        catDup: catTotalDuplicates(), fishDup: fishTotalDuplicates(),
+        catDexOpen: open("catDexScreen"), adoptOpen: open("adoptOutModal"), ancModalOpen: open("ancestorUnlockModal"),
+        catAdoptBtnText: (txt("catAdoptMain") + " " + txt("catAdoptBadge")).trim(),
+        catAdoptBtnDisabled: !!(document.getElementById("catAdoptBtn") || {}).disabled,
+        catAdoptDesc: txt("catAdoptDesc"), catAdoptHint: txt("catAdoptHint"),
+        fishAdoptBtnText: (txt("fishAdoptMain") + " " + txt("fishAdoptBadge")).trim(),
+        fishAdoptBtnDisabled: !!(document.getElementById("fishAdoptBtn") || {}).disabled,
+        fishAdoptDesc: txt("fishAdoptDesc"), fishAdoptHint: txt("fishAdoptHint"),
+        fishAdoptBoxShown: disp("fishAdoptBox") !== "none",
+        catAncClass: catAnc ? catAnc.className : "", catAncName: txt("catAncestorName"), catAncSub: txt("catAncestorSub"), catAncTag: txt("catAncestorTag"),
+        catAncLockShown: disp("catAncestorLock") !== "none",
+        fishAncClass: fishAnc ? fishAnc.className : "", fishAncName: txt("fishAncestorName"), fishAncSub: txt("fishAncestorSub"), fishAncTag: txt("fishAncestorTag"),
+        fishAncLockShown: disp("fishAncestorLock") !== "none",
+        catRoomAncestor: !!document.getElementById("catRoomAncestor"),
+        aqAncestorShown: disp("aqAncestor") !== "none",
+        adoptTitle: txt("adoptTitle"), adoptDesc: txt("adoptDesc"),
+        adoptPhase: _adoptPhase, adoptKind: _adoptKind, adoptSel: Object.assign({}, _adoptSel), adoptSelTotal: _adoptSelTotal(),
+        adoptSelCount: txt("adoptSelCount"), adoptTotalDup: txt("adoptTotalDup"),
+        adoptRowIds: Array.from(document.querySelectorAll("#adoptList .adopt-row") || []).map(r => Number(r.getAttribute("data-adopt-row"))),
+        adoptConfirmDisabled: !!(document.getElementById("adoptConfirmBtn") || {}).disabled,
+        adoptRows: Array.from(document.querySelectorAll("#adoptList .adopt-row") || []).map(r => ({
+          id: Number(r.getAttribute("data-adopt-row")),
+          picked: r.classList.contains("picked"),
+          num: (r.querySelector(".adopt-step-num") || {}).textContent || "",
+          incDisabled: !!(r.querySelector(".adopt-step.inc") || {}).disabled,
+          decDisabled: !!(r.querySelector(".adopt-step.dec") || {}).disabled,
+        })),
+        adoptResName: txt("adoptResName"), adoptResSub: txt("adoptResSub"), adoptResSent: txt("adoptResSent"), adoptResCount: txt("adoptResCount"),
+        adoptResNewShown: disp("adoptResNew") !== "none",
+        adoptResImg: (document.getElementById("adoptResImg") || {}).getAttribute ? document.getElementById("adoptResImg").getAttribute("src") : "",
+        adoptResAncShown: disp("adoptResAnc") !== "none", adoptResAncTitle: txt("adoptResAncTitle"),
+        adoptAgainShown: disp("adoptAgainBtn") !== "none",
+        ancUnlockTitle: txt("ancUnlockTitle"), ancUnlockSub: txt("ancUnlockSub"), ancUnlockTag: txt("ancUnlockTag"),
+        ancUnlockImg: (document.getElementById("ancUnlockImg") || {}).getAttribute ? document.getElementById("ancUnlockImg").getAttribute("src") : "",
+        regenBonus: catRegenBonus(), reflectChance: aqReflectChance(), reflectPct: aqReflectPct(),
+        catDexTitle: txt("catDexTitle"), aqDexFishTitle: txt("aqDexFishTitle"),
+        adoptedFlag: { cat: isAncestorCelebrated("cat"), fish: isAncestorCelebrated("fish") },
+        catDexScroll: catDexEl ? { scrollH: (catDexEl.querySelector(".title-card") || {}).scrollHeight || 0, clientH: (catDexEl.querySelector(".title-card") || {}).clientHeight || 0 } : null,
+      };
+    },
   };
