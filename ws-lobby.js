@@ -1740,6 +1740,39 @@
       eq,
     };
   }
+  // === v563: 🔍 랭킹 그 판 정보 구경하기 — 새 랭킹 기록에만 붙는 경량 스냅샷 (기존 랭킹 필드는 100% 그대로 · 약 300~600바이트) ===
+  //   upg: 0이 아닌 스킬만 { id: lv } · tali: 0이 아닌 탈리스만만 { id: lv } · bless: 0이 아닌 가호만 (랭크는 자동 0)
+  //   stats: 최종 스탯 % (buildRunLog 와 같은 헬퍼 · 소수 1자리 반올림) · gold · hits/blk: 피격·무효 횟수
+  function buildRankSnap() {
+    try {
+      const r1 = v => Math.round(v * 10) / 10;
+      const upg = {};
+      for (const k in upgLv) if (upgLv[k] > 0) upg[k] = upgLv[k];
+      const tali = {};
+      for (const k in taliLv) if (taliLv[k] > 0) tali[k] = taliLv[k];
+      const bl = { d: blessLv(), j: blessJLv(), i: blessILv(), v: blessVLv(), c: blessCLv(), g: blessGLv() };
+      const bless = {};
+      for (const k in bl) if (bl[k] > 0) bless[k] = bl[k];
+      return {
+        v: 1,
+        upg,
+        tali,
+        stats: {
+          maxHp: r1(maxHp),
+          ohko: r1(turnChance() * 100),
+          cast: r1((0.50 / castInterval()) * 100),
+          move: r1((moveSpeed() / (119 * GLOBAL_PACE)) * 100),
+          evade: r1(evadeChance() * 100),
+          block: r1(blockChance() * 100),
+          dr: r1(dmgReduce() * 100),
+        },
+        gold: Math.max(0, Math.round(Number(runGold) || 0)),
+        bless,
+        hits: Math.max(0, Math.floor(Number(runHitsTaken) || 0)),
+        blk: Math.max(0, Math.floor(Number(runBlocks) || 0)),
+      };
+    } catch (e) { return null; }
+  }
   function sendRunLog(isClear) {
     try {
       if (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_CHEST_MODE || TEST_DEVIL_MODE) return; // test modes: keep telemetry clean
@@ -1772,7 +1805,10 @@
     }
     const _kChuruObj = isKidsModeActive() ? kidsChuruDef(selectedChuru) : null; // v405: 자녀 모드 랭킹에는 고른 츄르를 표시
     const _kChuruDisp = _kChuruObj ? churuDisp(_kChuruObj) : null;
-    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks(runBoard) : saveRank({ time: elapsed, kills, lv, clear: isClear ? 1 : 0, bossKills, lastBossTime, charName: curChar().sigName, charId: selectedCharId || "lib", skinId: (typeof getEquippedSkinId === "function" ? getEquippedSkinId(selectedCharId || "lib") : "default"), playerName: getPlayerName(), bootId: selectedBoot || (_kChuruObj ? _kChuruObj.id : ""), bootName: bObj ? bObj.name : (_kChuruDisp ? _kChuruDisp.name : ""), runMode: runBoard });
+    const _rankEntry = { time: elapsed, kills, lv, clear: isClear ? 1 : 0, bossKills, lastBossTime, charName: curChar().sigName, charId: selectedCharId || "lib", skinId: (typeof getEquippedSkinId === "function" ? getEquippedSkinId(selectedCharId || "lib") : "default"), playerName: getPlayerName(), bootId: selectedBoot || (_kChuruObj ? _kChuruObj.id : ""), bootName: bObj ? bObj.name : (_kChuruDisp ? _kChuruDisp.name : ""), runMode: runBoard };
+    const _rankSnap = buildRankSnap(); // v563: 🔍 그 판 정보 구경하기용 스냅샷 (신규 기록에만 첨부 · 실패해도 기존 기록은 그대로 저장)
+    if (_rankSnap) _rankEntry.snap = _rankSnap;
+    const top = (TEST_SKILL_MODE || TEST_VID_MODE || TEST_END_MODE || TEST_DEVIL_MODE) ? loadRanks(runBoard) : saveRank(_rankEntry);
     const rt = document.getElementById("resTitle");
     rt.textContent = isClear ? "CLEAR!" : "GAME OVER";
     rt.className = `res-title ${isClear ? "win" : "lose"}`;

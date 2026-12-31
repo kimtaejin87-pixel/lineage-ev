@@ -929,7 +929,7 @@
   // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
   //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
   //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
-  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=562";
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=563";
   const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
   const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
   let fishBgm = null;
@@ -1468,6 +1468,21 @@
     }
     // v533: 🎣 주간 낚시 랭킹 저장 (/weekly_ranks_fishing · ① clear=시조의 물고기 처치 ② stage ③ totalCatches · 관리자/요로시쿠 자동 제외)
     try {
+      // v563: 🔍 그 판 정보 구경하기용 낚시 스냅샷 (기존 필드는 그대로 · 낚싯대·비영 낚시 스킬·떡밥 등급·골드·드랍 수·플레이 시간)
+      const _rodDef = FISHING_RODS.find(r => r.id === g.rodId) || FISHING_RODS[0];
+      const _fskills = {};
+      if (g.accLv > 0) _fskills.acc = g.accLv;
+      if (g.spdLv > 0) _fskills.spd = g.spdLv;
+      if (g.moveLv > 0) _fskills.move = g.moveLv;
+      const _fSnap = {
+        v: 1,
+        rod: _rodDef.id,
+        skills: _fskills,
+        bait: Math.max(0, Math.floor(Number(g.baitTier) || 0)),
+        gold: Math.max(0, Math.round((Number(g.goldFound) || 0) + (Number(g.bonusGold) || 0))),
+        drops: { fish: g.dropFish.length, deco: g.dropDeco.length, dice: g.dropDice.length },
+        time: Math.max(0, Math.round(Number(g.elapsed) || 0)),
+      };
       const rankArr = (typeof saveFishingRank === "function") ? saveFishingRank({
         playerName: (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "익명",
         clear: g.bossDefeated ? 1 : 0,
@@ -1477,6 +1492,7 @@
         golden: g.goldenFound,
         bossDefeated: !!g.bossDefeated,
         ts: Date.now(),
+        snap: _fSnap,
       }) : [];
       if (body && rankArr && rankArr.length) {
         body.insertAdjacentHTML("beforeend", `<div style="margin-top:4px;color:#7dd3fc;">🏆 ${T("주간 낚시 랭킹에 기록됐어요!", "Recorded on the weekly fishing ranking!")}</div>`);
