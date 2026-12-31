@@ -40,6 +40,9 @@
       const legacy1 = (obj["1"] != null) ? obj["1"] : obj[1];
       const fish = Math.max(0, Math.min(9999, Math.floor((Number(obj.fish) || 0) + (Number(legacy1) || 0))));
       if (fish > 0) out.fish = fish;
+      // v557: 🍽️ 오늘 뭐 먹지? 주사위(food)
+      const food = Math.max(0, Math.min(9999, Math.floor(Number(obj.food) || 0)));
+      if (food > 0) out.food = food;
     }
     return out;
   }
@@ -163,6 +166,8 @@
     });
     const fq = (m.diceTickets && m.diceTickets.fish) || 0; // v531: 🐟 물고기 주사위
     if (fq > 0) chips.push(`<span class="mail-chip mail-chip-dice">${T("물고기 주사위", "Fish Dice")} ×${fq}</span>`);
+    const foodq = (m.diceTickets && m.diceTickets.food) || 0; // v557: 🍽️ 오늘 뭐 먹지? 주사위
+    if (foodq > 0) chips.push(`<span class="mail-chip mail-chip-dice">${T("오늘 뭐 먹지? 주사위", "Food Dice")} ×${foodq}</span>`);
     return chips.join("");
   }
   function mailTsShort(ts) {
@@ -280,6 +285,8 @@
     });
     const fq = (sum.dice && sum.dice.fish) || 0; // v531: 🐟 물고기 주사위
     if (fq > 0) parts.push(T(`물고기 주사위 +${fq}개`, `Fish Dice +${fq}`));
+    const foodq = (sum.dice && sum.dice.food) || 0; // v557: 🍽️ 오늘 뭐 먹지? 주사위
+    if (foodq > 0) parts.push(T(`오늘 뭐 먹지? 주사위 +${foodq}개`, `Food Dice +${foodq}`));
     return parts.join(" · ");
   }
   function mailCreditRewards(sum) {
