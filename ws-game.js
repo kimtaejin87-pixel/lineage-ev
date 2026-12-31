@@ -4907,22 +4907,12 @@
 
   let lastT = performance.now();
   let gameSpeed = 1;
-  let speedLocked = false; // v336: ranked runs lock speed at 1.5×
+  let rankedSpeedOnly = false; // v581: 랭크(공정 모드)는 1.5× · 2× · 3×만 선택 가능(1× 차단) — v336의 '1.5× 고정'을 대체
   try { const sp = Number(localStorage.getItem("ws_speed_v1")); if (sp === 1.5 || sp === 2 || sp === 3) gameSpeed = sp; } catch (e) {}
   const speedBtnEl = document.getElementById("speedBtn");
   const syncSpeedBtn = () => {
     if (!speedBtnEl) return;
-    if (speedLocked) {
-      speedBtnEl.textContent = "🔒 1.5× 고정";
-      speedBtnEl.style.background = "rgba(30,41,59,0.95)";
-      speedBtnEl.style.borderColor = "#94a3b8";
-      speedBtnEl.style.color = "#cbd5e1";
-      speedBtnEl.style.boxShadow = "none";
-      speedBtnEl.style.cursor = "not-allowed";
-      speedBtnEl.style.opacity = "0.85";
-      speedBtnEl.setAttribute("aria-disabled", "true");
-      return;
-    }
+    if (rankedSpeedOnly && !(gameSpeed === 1.5 || gameSpeed === 2 || gameSpeed === 3)) gameSpeed = 1.5; // v581: 랭크에서 1×·미설정은 1.5×로 보정
     speedBtnEl.removeAttribute("aria-disabled");
     speedBtnEl.style.cursor = "pointer";
     speedBtnEl.style.opacity = "1";
@@ -4936,8 +4926,9 @@
   if (speedBtnEl) {
     speedBtnEl.addEventListener("pointerdown", e => {
       e.preventDefault(); e.stopPropagation();
-      if (speedLocked) { showToast("🔒 랭크 게임은 1.5× 고정이에요!"); return; }
-      gameSpeed = gameSpeed === 1 ? 1.5 : gameSpeed === 1.5 ? 2 : gameSpeed === 2 ? 3 : 1;
+      // v581: 랭크는 1.5 → 2 → 3 → 1.5 순환 (1× 불가) · 일반/하드/자녀는 1 → 1.5 → 2 → 3 → 1
+      if (rankedSpeedOnly) gameSpeed = gameSpeed === 1.5 ? 2 : gameSpeed === 2 ? 3 : 1.5;
+      else gameSpeed = gameSpeed === 1 ? 1.5 : gameSpeed === 1.5 ? 2 : gameSpeed === 2 ? 3 : 1;
       try { localStorage.setItem("ws_speed_v1", String(gameSpeed)); } catch (er) {}
       syncSpeedBtn();
     });
