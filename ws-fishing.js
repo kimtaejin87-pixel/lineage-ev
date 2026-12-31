@@ -561,6 +561,7 @@
     const g = fishGame;
     g.state = "closed";
     g.open = false;
+    resetFishingBgm(); // v553: 🎵 낚시 BGM 정지 + 0초 리셋
     if (g.raf) { try { cancelAnimationFrame(g.raf); } catch (e) {} g.raf = 0; }
     ["fishSkillScreen", "fishPauseModal", "fishStageModal", "fishResultModal"].forEach(id => fgEl(id)?.classList.remove("open"));
     fgEl("fishingScreen")?.classList.remove("open");
@@ -695,6 +696,8 @@
     openFishingScreen();
     enterStage(0, true);
     g.state = "play";
+    resetFishingBgm(); // v553: 🎵 매 판 0초부터 새로 시작
+    try { syncFishingBgm(); } catch (e) {} // v553: 낚싯대 클릭 제스처 안에서 바로 재생 (iOS Safari 언락)
     g.lastNow = fgNow();
     showFishBanner(T("🎣 낚시 시작! S1", "🎣 Fishing Start! S1"), "", 1300);
     updateHud();
@@ -918,6 +921,67 @@
     darkTone(1318.5, 0.20, "sine", 0.065, null, 5000, 0.24);       // E6
     darkTone(523.25, 0.28, "sine", 0.045, null, 3200, 0.24);       // C5 받침
     return true;
+  }
+  // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
+  //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
+  //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=553";
+  const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
+  const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
+  let fishBgm = null;
+  let fishBgmTick = 0;
+  function getFishBgm() {
+    if (fishBgm) return fishBgm;
+    try {
+      const a = new Audio(FISHING_BGM_SRC);
+      a.loop = true;
+      a.preload = "none";
+      a.volume = FISHING_BGM_VOL;
+      fishBgm = a;
+    } catch (e) { fishBgm = null; }
+    return fishBgm;
+  }
+  function fishBgmShouldPlay() {
+    const g = fishGame;
+    if (!g.open) return false;
+    if (typeof soundOn !== "undefined" && !soundOn) return false;
+    if (typeof document !== "undefined" && document.hidden) return false;
+    return g.state === "play" || g.state === "skill";
+  }
+  function fishBgmSafePlay(a) {
+    try {
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+  function syncFishingBgm() {
+    const a = getFishBgm();
+    if (!a) return false;
+    const want = fishBgmShouldPlay();
+    const vol = (fishGame.state === "skill") ? FISHING_BGM_SKILL_VOL : FISHING_BGM_VOL;
+    try { a.volume = vol; } catch (e) {}
+    if (want) {
+      if (a.paused) fishBgmSafePlay(a);
+    } else if (!a.paused) {
+      try { a.pause(); } catch (e) {}
+    }
+    return want;
+  }
+  function resetFishingBgm() { // 새 판 시작 · 로비 복귀 시 처음(0초)부터
+    const a = fishBgm;
+    if (!a) return;
+    try { a.pause(); } catch (e) {}
+    try { a.currentTime = 0; } catch (e) {}
+  }
+  function fishingBgmDebug() {
+    const a = fishBgm;
+    return {
+      bgmSrc: FISHING_BGM_SRC,
+      bgmPlaying: a ? (!a.paused && !a.ended) : false,
+      bgmPaused: a ? !!a.paused : true,
+      bgmVolume: a ? Math.round(a.volume * 1000) / 1000 : null,
+      bgmLoop: a ? !!a.loop : null,
+    };
   }
   function updateCast(dt) {
     const g = fishGame;
@@ -1149,6 +1213,7 @@
       g.cardBatch = null;
       closeSkillModal();
       g.state = "play";
+      try { syncFishingBgm(); } catch (e) {} // v553: 🎵 스킬 선택 종료 → 플레이 볼륨 복귀
       g.lastNow = fgNow();
       updateHud();
       pulseFishingLive();
@@ -1161,6 +1226,7 @@
       g.cardBatch = { golden, total, done: 0 };
     }
     g.state = "skill";
+    try { syncFishingBgm(); } catch (e) {} // v553: 🎵 스킬 카드 선택 중 살짝 낮춘 볼륨(0.22)으로 계속 재생
     renderSkillCard();
     fgEl("fishSkillScreen")?.classList.add("open");
     g.joy.active = false; g.joy.dx = 0; g.joy.dy = 0;
@@ -1178,6 +1244,7 @@
       g.cardBatch = null;
       closeSkillModal();
       g.state = "play";
+      try { syncFishingBgm(); } catch (e) {} // v553: 🎵 스킬 선택 종료 → 플레이 볼륨 복귀
       g.lastNow = fgNow();
       updateHud();
       pulseFishingLive();
@@ -1339,6 +1406,7 @@
     if (g.stageCaught < target) { endFishing(false); return false; }
     if (g.stageIdx >= FISHING_STAGE_COUNT - 1) { endFishing(true); return true; }
     g.state = "stage";
+    try { syncFishingBgm(); } catch (e) {} // v553: 🎵 스테이지 정산 모달 — BGM 일시정지
     const nextIdx = g.stageIdx + 1;
     const nw = FISHING_WEATHER_DEF[FISHING_STAGE_WEATHER[nextIdx]] || FISHING_WEATHER_DEF.clear;
     const title = fgEl("fishStageTitle");
@@ -1361,6 +1429,7 @@
     fgEl("fishStageModal")?.classList.remove("open");
     enterStage(g.stageIdx + 1, false);
     g.state = "play";
+    try { syncFishingBgm(); } catch (e) {} // v553: 🎵 다음 스테이지 시작 — BGM 재개
     g.lastNow = fgNow();
     showFishBanner(T(`🌊 S${g.stageIdx + 1} 시작!`, `🌊 Stage ${g.stageIdx + 1} start!`), "", 1300);
     updateHud();
@@ -1370,6 +1439,7 @@
   function endFishing(cleared) {
     const g = fishGame;
     g.state = "result";
+    try { syncFishingBgm(); } catch (e) {} // v553: 🎵 결과 모달 — BGM 일시정지
     const totalTarget = FISHING_STAGE_TARGETS.reduce((a, b) => a + b, 0);
     const title = fgEl("fishResultTitle");
     const body = fgEl("fishResultBody");
@@ -1415,6 +1485,7 @@
     const g = fishGame;
     if (g.state !== "play") return false;
     g.state = "pause";
+    try { syncFishingBgm(); } catch (e) {} // v553: 🎵 일시정지 — BGM 정지
     g.joy.active = false; g.joy.dx = 0; g.joy.dy = 0;
     fgEl("fishPauseModal")?.classList.add("open");
     pulseFishingLive();
@@ -1425,6 +1496,7 @@
     if (g.state !== "pause") return false;
     fgEl("fishPauseModal")?.classList.remove("open");
     g.state = "play";
+    try { syncFishingBgm(); } catch (e) {} // v553: 🎵 계속하기 — BGM 재개
     g.lastNow = fgNow();
     pulseFishingLive();
     return true;
@@ -2104,6 +2176,8 @@
     const dt = Math.min(0.05, Math.max(0, (now - g.lastNow) / 1000));
     g.lastNow = now;
     try {
+      fishBgmTick += dt; // v553: 🎵 BGM 상태 안전망 — 0.25초마다 상태·음소거에 맞춰 동기화
+      if (fishBgmTick >= 0.25) { fishBgmTick = 0; try { syncFishingBgm(); } catch (e) {} }
       try { if (typeof tickerTick === "function") tickerTick(); } catch (e) {} // v534: 낚시 중 전광판 스크롤 진행
       if (g.state === "play" && !g.testFreeze) {
         stepFishing(dt);
@@ -2167,7 +2241,10 @@
       fishGame.keys[k] = false;
     });
     window.addEventListener("resize", () => { if (fishGame.open) resizeFishingCanvas(); });
-    document.addEventListener("visibilitychange", () => { if (document.hidden && fishGame.state === "play") pauseFishing(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && fishGame.state === "play") pauseFishing();
+      try { syncFishingBgm(); } catch (e) {} // v553: 🎵 탭 백그라운드 → BGM 정지 · 복귀 시 상태에 맞춰 재개
+    });
 
     // 낚싯대 선택
     fgEl("fishRodCloseBtn")?.addEventListener("click", () => { closeRodSelect(); });
@@ -2218,6 +2295,8 @@
     fishingFishCapForStage, fishingSpawnRateForStage, fishingDespawnDist, fishingDropTableSum, fishingRollDropKind,
     isFishingAllowed, isFishingBetaAdmin, isFishingButtonLive, refreshFishingAccessUI, isFishingLiveActive, fishingLiveInfo,
     openFishingEntry, openRodSelect, closeRodSelect,
+    // v553: 🎵 낚시 모드 전용 BGM
+    FISHING_BGM_SRC, FISHING_BGM_VOL, FISHING_BGM_SKILL_VOL, getFishBgm, syncFishingBgm, resetFishingBgm, fishingBgmDebug,
     startFishingRun, closeFishingRun, returnToLobbyAfterFishing, fishCoupangRod, updateFishingLang, updateHud,
     enterStage, spawnBoss: spawnFishingBoss, defeatBoss, settleStage, proceedNextStage, endFishing, pauseFishing, resumeFishing,
     castRate, successRate, boatSpeed, baitCooldown, baitDuration, fishSkillOptions, applySkillUpgrade,
@@ -2273,6 +2352,7 @@
       fishGame.cardQueue = []; fishGame.cardBatch = null;
       enterStage(Math.max(0, Math.min(FISHING_STAGE_COUNT - 1, Math.floor(Number(idx) || 0))), false);
       fishGame.state = "play";
+      try { syncFishingBgm(); } catch (e) {} // v553: 🎵 테스트 점프 후에도 BGM 상태 동기화
       fishGame.lastNow = fgNow();
       updateHud();
       return juiceState();
@@ -2283,6 +2363,13 @@
     freezeForTest: (on) => { fishGame.testFreeze = !!on; return fishGame.testFreeze; },
     getState: juiceState,
   };
+  // v553: 🎵 낚시 모드 전용 BGM — 디버그 조회 필드(bgmSrc · bgmPlaying · bgmPaused · bgmVolume · bgmLoop) + 음소거 토글 연동 훅
+  try {
+    ["bgmSrc", "bgmPlaying", "bgmPaused", "bgmVolume", "bgmLoop"].forEach((k) => {
+      Object.defineProperty(window.__ws533, k, { get: () => fishingBgmDebug()[k], enumerable: true, configurable: true });
+    });
+  } catch (e) {}
+  window.__wsFishingBgmSync = syncFishingBgm;
   // v535 검증 훅 — 레이더 미니맵 · 머리 위 큰 타이머/목표 · 사거리 230 · 우하단 큰 떡밥 버튼
   window.__ws535 = {
     FISHING_CAST_RANGE, FISHING_RADAR_D, FISHING_RADAR_RANGE, FISHING_BAIT_TAP_EARLY_SEC, FISHING_BAIT_TIER_COLORS,

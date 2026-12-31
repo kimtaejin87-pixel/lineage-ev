@@ -3912,6 +3912,7 @@
     if (soundOn) ensureAudio();
     else { bgm.pause(); kidsBgm.pause(); }
     try { syncBgm(); } catch (e) {}
+    try { if (typeof syncFishingBgm === "function") syncFishingBgm(); } catch (e) {} // v553: 🎵 낚시 전용 BGM도 즉시 음소거/해제
     syncHUD();
   });
   document.getElementById("pauseBtn").addEventListener("click", () => {
