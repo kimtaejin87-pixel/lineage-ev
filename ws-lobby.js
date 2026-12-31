@@ -1365,6 +1365,7 @@
   let palPhantomTimer = 0;     // Lv.70 '빛의 환영' 지속 시간 (8.0 → 0)
   let palPhantomEmit = 0;      // 잔상 스폰 간격 타이머
   let palPhantomTrail = [];    // 빛의 환영 황금 잔상(애프터이미지) 배열
+  let palRepelTrails = [];     // v572: 성광의 반발 — 날아간 몹 궤적(금빛·백색 발광 잔상·꼬리) 배열
   let dyingTimer = 0;
   let clearingTimer = 0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
@@ -1510,7 +1511,7 @@
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0; playerKbVx = 0; playerKbVy = 0; playerKbT = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; hardHazards = []; hardTitanPillars = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
-    palRepelTickCd = 0; palCrossTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; // v474: 꿀밍 전용 상태 초기화
+    palRepelTickCd = 0; palCrossTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; palRepelTrails = []; // v474: 꿀밍 전용 상태 초기화 (+ v572 반발 궤적 잔상 초기화)
     if (TEST_DEVIL_MODE) {
       lv = 90;
       UPGRADES.forEach(u => { upgLv[u.id] = gMaxLv(u); });

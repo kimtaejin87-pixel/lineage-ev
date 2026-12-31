@@ -1120,6 +1120,13 @@
         if (palPhantomTrail[ti].t <= 0) palPhantomTrail.splice(ti, 1);
       }
     }
+    // v572: 성광의 반발 궤적 잔상 페이드아웃 (0.32초)
+    if (palRepelTrails.length) {
+      for (let ti = palRepelTrails.length - 1; ti >= 0; ti--) {
+        palRepelTrails[ti].life -= dt;
+        if (palRepelTrails[ti].life <= 0) palRepelTrails.splice(ti, 1);
+      }
+    }
     // v478: Lv.40 전설 '성광의 반발' — 0.5초마다 결계(190px) 안 일반 몹 11~30% 확률 넉백(160px · 재넉백 쿨 3초) + 보스 고정 성광 피해
     if (!isKidsModeActive() && isPaladinChar() && gLv("angel_wing") > 0) {
       palRepelTickCd -= dt;
@@ -1129,6 +1136,8 @@
         const _rLv = gLv("angel_wing");
         const _rProb = (10 + _rLv) * 0.01;                            // v478: Lv.1 11% → Lv.20 30%
         const _rBossDmg = +((_rLv * PALADIN_REPEL_BOSS_PER_LV) * (1 + blessLv() * 0.1)).toFixed(2); // Lv.1 0.4 → Lv.20 8.0 (× 파괴의 가호)
+        let _repelPlayedInTick = false;   // v572: 0.5초 틱당 성광 반발 효과음 최대 1회
+        let _repelTxtCount = 0;           // v572: 틱당 금빛 '반발!' 텍스트 최대 2개
         for (let ri = mobs.length - 1; ri >= 0; ri--) {
           const m = mobs[ri];
           if (m.isGoblin) continue;
@@ -1170,11 +1179,29 @@
           if (Math.random() < _rProb) {
             const ox = m.x, oy = m.y;
             const nx = rdx / rd, ny = rdy / rd;
-            knockbackStep(m, m.radius || 17, nx * PALADIN_REPEL_RADIUS, ny * PALADIN_REPEL_RADIUS); // 벽/장애물 안전 클램프(≤4px 서브스텝)
+            // v572: 순간이동 제거 → 0.28초 ease-out 물리 넉백 (∫ speed·(1−t/T) dt = 160px · 실제 이동은 몹 루프에서 벽 안전 서브스텝으로 처리)
+            m.kbDur = PALADIN_REPEL_KB_DUR;
+            m.kbT = PALADIN_REPEL_KB_DUR;
+            const _rSpd = (2 * PALADIN_REPEL_RADIUS) / PALADIN_REPEL_KB_DUR;
+            m.kbVx = nx * _rSpd;
+            m.kbVy = ny * _rSpd;
+            m.kbOriginX = ox; m.kbOriginY = oy;
+            m.kbPrevX = ox; m.kbPrevY = oy;
+            m.kbTrailEmit = 0;
             m.kbCd = PALADIN_REPEL_KBCD;
             pops.push({ ring: true, x: ox, y: oy - 14, r: 6, maxR: 48, life: 0.28, maxLife: 0.28, color: "#fde047" });
             pops.push({ ring: true, x: ox, y: oy - 14, r: 3, maxR: 26, life: 0.2, maxLife: 0.2, color: "#fffbeb" });
             palRepelFlash = PALADIN_REPEL_FLASH;
+            // v572: 날아간 궤적 — 출발점 금빛 발광 잔상 (상한 120개)
+            palRepelTrails.push({ x: ox, y: oy - 14, px: ox, py: oy - 14, life: PALADIN_REPEL_TRAIL_LIFE, maxLife: PALADIN_REPEL_TRAIL_LIFE });
+            while (palRepelTrails.length > PALADIN_REPEL_TRAIL_MAX) palRepelTrails.shift();
+            // v572: 성광 충격파 효과음 — 0.5초 틱당 최대 1회만 재생
+            if (!_repelPlayedInTick) { _repelPlayedInTick = true; sfxPalRepel(); }
+            // v572: 금빛 '반발!' 플로팅 텍스트 — 틱당 최대 2개 (KO/EN)
+            if (_repelTxtCount < PALADIN_REPEL_TXT_MAX) {
+              _repelTxtCount++;
+              texts.push({ x: ox, y: oy - 42, txt: T("반발!", "REPEL!"), color: "#fde047", life: 0.62, maxLife: 0.62, size: 15 });
+            }
           }
         }
       }
@@ -1742,6 +1769,36 @@
       if (m.churuBump > 0) m.churuBump = Math.max(0, m.churuBump - dt); // v405: 만족도 바 통통 점프 감쇠
       if (m.kbCd > 0) m.kbCd -= dt; // v474: 🛡️ 꿀밍 '성광의 반발' 재넉백 쿨 3초 카운트다운
       if (stopTimer > 0) continue;
+      // v572: 🛡️ '성광의 반발' 물리 넉백 — 0.28초 ease-out 이동 (순간이동 제거 · 매 프레임 kbT 감소 · 벽/장애물 안전 서브스텝 · 넉백 중 추적 억제)
+      if (m.kbT > 0) {
+        const _kbStep = Math.min(dt, m.kbT);
+        const _kbF = Math.max(0, (m.kbT - _kbStep * 0.5) / (m.kbDur || PALADIN_REPEL_KB_DUR)); // midpoint 샘플 → fps 무관 정확히 160px
+        m.kbT = Math.max(0, m.kbT - _kbStep);
+        knockbackStep(m, m.radius || 17, m.kbVx * _kbF * _kbStep, m.kbVy * _kbF * _kbStep);
+        // v572: 날아간 궤적 — ~0.03초마다 얇은 금빛 꼬리 세그먼트 + 발광 잔상 점 (상한 120개)
+        m.kbTrailEmit = (m.kbTrailEmit || 0) - dt;
+        if (m.kbTrailEmit <= 0) {
+          m.kbTrailEmit = PALADIN_REPEL_TRAIL_STEP;
+          const _tlx = (m.kbPrevX != null) ? m.kbPrevX : (m.kbOriginX != null ? m.kbOriginX : m.x);
+          const _tly = (m.kbPrevY != null) ? m.kbPrevY : (m.kbOriginY != null ? m.kbOriginY : m.y);
+          if (Math.hypot(m.x - _tlx, m.y - _tly) > 0.5) {
+            palRepelTrails.push({ x: m.x, y: m.y - 14, px: _tlx, py: _tly - 14, life: PALADIN_REPEL_TRAIL_LIFE, maxLife: PALADIN_REPEL_TRAIL_LIFE });
+          }
+          m.kbPrevX = m.x; m.kbPrevY = m.y;
+          while (palRepelTrails.length > PALADIN_REPEL_TRAIL_MAX) palRepelTrails.shift();
+        }
+        if (m.kbT <= 0) {
+          // 마지막 지점까지 꼬리 마무리 후 속도 정리 (무한 고정 방지)
+          const _elx = (m.kbPrevX != null) ? m.kbPrevX : m.kbOriginX;
+          const _ely = (m.kbPrevY != null) ? m.kbPrevY : m.kbOriginY;
+          if (_elx != null && Math.hypot(m.x - _elx, m.y - _ely) > 1) {
+            palRepelTrails.push({ x: m.x, y: m.y - 14, px: _elx, py: _ely - 14, life: PALADIN_REPEL_TRAIL_LIFE, maxLife: PALADIN_REPEL_TRAIL_LIFE });
+            while (palRepelTrails.length > PALADIN_REPEL_TRAIL_MAX) palRepelTrails.shift();
+          }
+          m.kbVx = 0; m.kbVy = 0; m.kbTrailEmit = 0;
+        }
+        continue; // 넉백 비행 중에는 몹 추적 이동·접촉 판정을 잠시 억제 → 개활지 총 이동거리 ≈ 160px
+      }
       const dx = player.x - m.x;
       const dy = player.y - m.y;
       const d = Math.hypot(dx, dy) || 1;
@@ -3186,6 +3243,33 @@
       ctx.strokeText("맑은 하얀 물약", pt.x, pt.y - 25 + by);
       ctx.fillStyle = "#f8fafc";
       ctx.fillText("맑은 하얀 물약", pt.x, pt.y - 25 + by);
+      ctx.restore();
+    }
+
+    // v572: 🛡️ '성광의 반발' 날아간 궤적 — 얇은 금빛·백색 꼬리 선 + 발광 잔상 점 (몹 뒤에 그려 짐 · 0.32초 페이드아웃)
+    if (palRepelTrails.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      for (const tr of palRepelTrails) {
+        const ta = Math.max(0, Math.min(1, tr.life / tr.maxLife));
+        // 바깥 금빛 꼬리 선
+        ctx.strokeStyle = `rgba(250, 204, 21, ${(0.5 * ta).toFixed(3)})`;
+        ctx.lineWidth = 1.2 + 2.8 * ta;
+        ctx.beginPath(); ctx.moveTo(tr.px, tr.py); ctx.lineTo(tr.x, tr.y); ctx.stroke();
+        // 안쪽 백금빛 코어 선
+        ctx.strokeStyle = `rgba(255, 251, 235, ${(0.85 * ta * ta).toFixed(3)})`;
+        ctx.lineWidth = 0.7 + 1.2 * ta;
+        ctx.beginPath(); ctx.moveTo(tr.px, tr.py); ctx.lineTo(tr.x, tr.y); ctx.stroke();
+        // 짧은 금빛·백색 발광 잔상 점
+        const trr = 5 + 7 * ta;
+        const trg = ctx.createRadialGradient(tr.x, tr.y, 0, tr.x, tr.y, trr);
+        trg.addColorStop(0, `rgba(255, 251, 235, ${(0.8 * ta).toFixed(3)})`);
+        trg.addColorStop(0.45, `rgba(253, 224, 71, ${(0.5 * ta).toFixed(3)})`);
+        trg.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = trg;
+        ctx.beginPath(); ctx.arc(tr.x, tr.y, trr, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
