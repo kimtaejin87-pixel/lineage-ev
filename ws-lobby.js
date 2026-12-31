@@ -1375,6 +1375,7 @@
   let nokDashTrail = [];       // 대쉬 잔상(시안-화이트·골드 깃털) 배열
   let nokDashTrailEmit = 0;    // 잔상 방출 간격 타이머
   let nokEvapFlash = 0;        // 5스택 증발 순간 시안-화이트 플래시(연출)
+  let nokPoseIdx = 2;          // v585: 🪶 녹 부채춤 3포즈 인덱스 (0=cast1 · 1=cast2 · 2=cast3) — 초기 2 → 첫 발사에 +1 되어 cast1 부터
   let dyingTimer = 0;
   let clearingTimer = 0;
   const TEST_SKILL_MODE = new URLSearchParams(location.search).get("testskill") === "1";
@@ -1521,7 +1522,7 @@
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; hardHazards = []; hardTitanPillars = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     palRepelTickCd = 0; palCrossTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; palRepelTrails = []; // v474: 꿀밍 전용 상태 초기화 (+ v572 반발 궤적 잔상 초기화)
-    nokFeathers = []; nokDashT = 0; nokDashDur = NOK_DASH_DUR; nokDashVx = 1; nokDashVy = 0; nokDashInvuln = 0; nokDashTrail = []; nokDashTrailEmit = 0; nokEvapFlash = 0; // v583: 🪶 녹 전용 상태 초기화
+    nokFeathers = []; nokDashT = 0; nokDashDur = NOK_DASH_DUR; nokDashVx = 1; nokDashVy = 0; nokDashInvuln = 0; nokDashTrail = []; nokDashTrailEmit = 0; nokEvapFlash = 0; nokPoseIdx = 2; // v583: 🪶 녹 전용 상태 초기화 · v585: 부채춤 포즈 인덱스 초기화(첫 발사 cast1)
     if (TEST_DEVIL_MODE) {
       lv = 90;
       UPGRADES.forEach(u => { upgLv[u.id] = gMaxLv(u); });
@@ -3265,7 +3266,7 @@
     const bHtml = bObj
       ? `<span style="display:inline-flex;align-items:center;gap:3px;color:${bObj.col};font-weight:900;margin-right:3px;"><img src="${bObj.img}" alt="" style="width:16px;height:16px;border-radius:4px;object-fit:cover;image-rendering:pixelated;display:inline-block;" />${bootNameDisp(bObj)}</span>`
       : "";
-    return `${bHtml}<span>${T("즉사율", "OHKO")} <b>${pct(turnChance())}</b></span><span>${T("시속", "Cast")} <b>${castSpdPct}%</b></span><span>${T("이속", "Move")} <b>${moveSpdPct}%</b></span><span>${T("회피", "Evade")} <b>${pct(evadeChance())}</b></span><span>${T("무효", "Block")} <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">${T("감뎀", "DR")} <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>` : ""}`;
+    return `${bHtml}<span>${isNokChar() ? T("명중률", "Accuracy") : T("즉사율", "OHKO")} <b>${pct(turnChance())}</b></span><span>${T("시속", "Cast")} <b>${castSpdPct}%</b></span><span>${T("이속", "Move")} <b>${moveSpdPct}%</b></span><span>${T("회피", "Evade")} <b>${pct(evadeChance())}</b></span><span>${T("무효", "Block")} <b>${pct(blockChance())}</b></span>${dmgReduce() > 0 ? `<span style="color:#c084fc;">${T("감뎀", "DR")} <b>-${Math.round(dmgReduce() * 1000) / 10}%</b></span>` : ""}`;
   }
   function killCountLabel(k) {
     // v405: 자녀 모드는 "N마리" (EN: N fed), 일반·랭크는 "N킬"

@@ -65,6 +65,7 @@
       ["체력", `${_spKids ? (Number.isInteger(hp) ? hp : hp.toFixed(1)) : hp} / ${maxHp}`], // v412: 자녀 모드 연속 체력은 소수 첫째 자리까지 깔끔하게 (일반·랭크 표시 그대로)
       isNokChar() ? ["평타", "부채 깃털 · 최대 3타겟"] : [_spKids ? "츄르투척" : isPaladinChar() ? "홀리 스피어" : "턴 언데드", `[${tuTier.name}]`], // v583: 🪶 녹 스펙 표기
       isNokChar() ? ["깃털 증발", `5스택 · 보스 ${NOK_BOSS_DMG}/발`] : [_spKids ? "츄르 성공률" : "즉사 성공률", `${pct(turnChance())}`],
+      ...(isNokChar() ? [["즉사율(=명중률)", `${pct(turnChance())}`]] : []), // v585: 🪶 녹 — 깃털 적중 판정에 쓰는 즉사율(=명중률) 스탯 표시
       ["시전 속도", `${castSpdPct}% (초당 ${(1 / castInterval()).toFixed(2)}회)`],
       ["이동 속도", `${moveSpdPct}%`],
       ["회피 확률", `${pct(evadeChance())}`],
@@ -124,6 +125,7 @@
     const targets = cands.slice(0, NOK_MAX_TARGETS).map(c => c.m); // 최대 3마리 (중복 조준 없음)
     player.facing = targets[0].x >= player.x ? 1 : -1;
     player.castAnim = 0.22;
+    nokPoseIdx = (nokPoseIdx + 1) % 3; // v585: 🪶 부채춤 3포즈 순환 — cast1(0) → cast2(1) → cast3(2) → cast1 … (초기 2 = idle, 첫 발사에 cast1)
     sfx.whip();
     const sx0 = player.x + (player.facing || 1) * 10;
     const sy0 = player.y - 22;
@@ -176,9 +178,23 @@
     }
   }
 
+  // v585: 🪶 깃털 빗나감 — 즉사율(=명중률) 판정 실패. 스택·데미지 없음 + 회색 '빗나감'(KO) / 'MISS'(EN) 짧은 팝업 + 작은 회색 연기·반짝임
+  function nokFeatherMiss(m) {
+    if (!m) return;
+    texts.push({ x: m.x + (Math.random() - 0.5) * 12, y: m.y - (m.isBoss ? 46 : 34), txt: T("빗나감", "MISS"), color: "#94a3b8", life: 0.5, maxLife: 0.5, size: 13 });
+    for (let i = 0; i < 4; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 16 + Math.random() * 20;
+      pops.push({ x: m.x + (Math.random() - 0.5) * 12, y: m.y - 18 + (Math.random() - 0.5) * 12, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7 - 14, size: 2.2 + Math.random() * 1.6, color: i % 2 ? "#94a3b8" : "#cbd5e1", life: 0.26 + Math.random() * 0.1, maxLife: 0.36 });
+    }
+    pops.push({ ring: true, x: m.x, y: m.y - 18, r: 2, maxR: 13, life: 0.18, maxLife: 0.18, color: "#94a3b8" });
+  }
+
   // 깃털 적중: 일반·하드 몹 = 스택 +1 (5스택 증발: 스택 0 + HP -1) · 보스 = 스택 없이 0.3 고정 데미지
+  // v585: 🪶 즉사율(=명중률) 스탯 연동 — 기존 공용 turnChance() 를 그대로 재사용 (인챈트 어큐러시·장비 명중·버프·가호 전부 포함 · 보스도 동일 판정)
   function nokFeatherHit(m) {
     if (!m) return;
+    if (!(Math.random() < turnChance())) { nokFeatherMiss(m); return; }
     if (m.isBoss) {
       const dmg = nokFeatherDmgBoss();
       m.hp -= dmg;
@@ -3781,7 +3797,16 @@
         }
         const casting = player.castAnim > 0;
         const _sk = (typeof getActiveSkin === "function") ? getActiveSkin(ch.id) : null;
-        const chKey = casting ? ((_sk && _sk.cast) || ch.cast) : ((_sk && _sk.idle) || ch.idle);
+        let chKey = casting ? ((_sk && _sk.cast) || ch.cast) : ((_sk && _sk.idle) || ch.idle);
+        // v585: 🪶 녹 — 발사마다 부채춤 3포즈 순환(cast1 → cast2 → cast3). 로딩 전 폴백: 해당 포즈 → nok_cast.png(cast1) → nok_idle.png
+        if (isNokChar() && casting) {
+          const _poseKey = NOK_POSE_KEYS[nokPoseIdx] || "nokCast";
+          const _poseIm = imgs[_poseKey];
+          const _castIm = imgs.nokCast;
+          if (_poseIm && _poseIm.complete && _poseIm.naturalWidth > 0) chKey = _poseKey;
+          else if (_castIm && _castIm.complete && _castIm.naturalWidth > 0) chKey = "nokCast";
+          else chKey = ((_sk && _sk.idle) || ch.idle);
+        }
         const im = imgs[chKey];
         // v583: 🪶 녹 '깃털 스텝' 대쉬 잔상 — 시안-화이트·골드 빛나는 깃털이 촤르르 남는다 + 무적 글로우
         if (!kidsDraw && isNokChar() && (nokDashTrail.length || nokDashInvuln > 0)) {
@@ -3864,7 +3889,9 @@
           if (invuln > 0 && !(nokDashInvuln > 0) && Math.floor(invuln * 14) % 2 === 0) ctx.globalAlpha = 0.52; // v583: 🪶 녹 대쉬 무적 중에는 깜박임 대신 시안 글로우
           let hurtAlpha = player.hurtFlash > 0 ? 1 : 0;
           const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
-          const dh = 58;
+          // v585: 🪶 녹 3포즈 — cast3 는 부채가 머리 위로 올라가 캔버스가 높으므로 224px 기준 균일 스케일 적용 (몸통 크기·바닥선 동일)
+          const _nokPoseMul = (isNokChar() && im.naturalHeight > 0) ? (im.naturalHeight / NOK_POSE_REF_H) : 1;
+          const dh = Math.round(58 * _nokPoseMul * 100) / 100;
           const _natRatio = (im.naturalHeight > 0) ? (im.naturalWidth / im.naturalHeight) : (46 / 58);
           const dw = Math.max(24, Math.round(dh * _natRatio));
           // Mirror Image: 2 glowing translucent flanking clones!
@@ -3916,6 +3943,12 @@
             ctx.globalAlpha = 0.88;
           }
           ctx.scale(player.facing * _titanScale, _titanScale);
+          // v585: 🪶 녹 부채춤 — cast 애니메이션 동안 아주 미세한 스윙 기울기 + 살짝 반동 (피벗 = 발밑 · 과하지 않게)
+          if (isNokChar() && casting) {
+            const _sw = Math.sin((1 - Math.max(0, Math.min(1, player.castAnim / 0.22))) * Math.PI);
+            ctx.rotate(_sw * (nokPoseIdx === 2 ? -0.05 : 0.06));
+            ctx.translate(0, -_sw * 1.2);
+          }
           // Archangel Wings (2x larger, multi-feathered radiant wings!)
           // v474: 🛡️ 꿀밍(성기사)은 angel_wing이 '성광의 반발' → 등 뒤 천사 날개를 그리지 않음
           if (gLv("angel_wing") > 0 && !(isPaladinChar() && !isKidsModeActive())) {
