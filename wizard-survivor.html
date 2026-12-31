@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./ws-style.css?v=555" />
+<link rel="stylesheet" href="./ws-style.css?v=556" />
 </head>
 <body>
 <div class="app" id="app">
@@ -477,7 +477,7 @@
       <div id="aqGoldRow"><div id="aqGoldPill">💰 <span id="aqGoldLbl">보유 골드:</span> <b id="aqGoldTxt">0G</b></div></div>
       <div id="aqBuff">🐠 피해반사 +0.0% (물고기 0/24 · 장식 0/10 · 랭크 제외)</div>
       <div class="aq-stage" id="aqStage">
-        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=555" alt="나의 수족관" draggable="false" />
+        <img class="aq-stage-img" id="aqRoomImg" src="./assets/ws/aquarium/aq_lv1.jpg?v=556" alt="나의 수족관" draggable="false" />
         <div id="aqDecos"></div>
         <div id="aqFish"></div>
         <div id="aqEmptyHint">아직 헤엄치는 물고기가 없어요 · 낚시 모드 준비 중!</div>
@@ -648,13 +648,23 @@
     </div>
   </div>
 
-  <!-- v447: 🎲 주사위 모드/상점 모달 (고양이 · 물고기 · 2 / 3 / 4 / 5개 — 보유 · 구매 · 굴리기) · v531: 1개 주사위 → 물고기 주사위 -->
+  <!-- v447: 🎲 주사위 모드/상점 모달 (오늘 뭐 먹지? · 고양이 · 물고기 · 3 / 4 / 5개 — 보유 · 구매 · 굴리기) · v531: 1개 주사위 → 물고기 주사위 -->
   <div class="overlay" id="diceSelectModal" style="z-index:97;">
     <div class="dice-sel-card" role="dialog" aria-modal="true" aria-labelledby="diceSelectTitle">
       <button id="diceSelectCloseBtn" type="button" aria-label="닫기" class="dice-x">✕</button>
       <div id="diceSelectTitle" class="dice-title">🎲 황금 주사위</div>
       <div id="diceSelectSub" class="dice-sub">주사위를 사서 하나씩 굴려 보세요</div>
       <div class="dice-balance"><span id="diceSelectBalLbl">보유 골드</span> <b id="diceSelectBal">0</b> G</div>
+      <!-- v556: 🍽️ 오늘 뭐 먹지? 주사위 — 상점 1번째 행 (누구랑 · 뭐 먹지 · 뭐 마시지 · 1만G) -->
+      <div class="dice-shop-row cat-row" id="diceShopRowFood">
+        <img class="dice-shop-ico" id="diceShopIcoFood" src="./assets/ws/dice/face_food.png?v=556" alt="" draggable="false" />
+        <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameFood">🍽️ 오늘 뭐 먹지? 주사위</span><span class="dice-shop-held" id="diceShopHeldFood">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubFood">누구랑 · 뭐 먹지 · 뭐 마시지</span></span>
+        <span class="dice-shop-btns">
+          <button class="dice-buy-btn" id="diceBuyFoodBtn" type="button"><span class="db-main" id="diceBuyFoodTxt">구매</span><span class="db-price" id="diceBuyFoodPrice">1만G</span></button>
+          <button class="dice-buy-btn dice-buy10-btn" id="diceBuy10FoodBtn" type="button"><span class="db-main" id="diceBuy10FoodTxt">×10</span><span class="db-price" id="diceBuy10FoodPrice">10만G</span></button>
+          <button class="dice-go-btn" id="diceFoodGoBtn" type="button">굴리기</button>
+        </span>
+      </div>
       <div class="dice-shop-row cat-row" id="diceShopRowCat">
         <img class="dice-shop-ico" id="diceShopIcoCat" src="./assets/ws/dice/face_paw.png?v=454" alt="" draggable="false" />
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameCat">고양이 주사위</span><span class="dice-shop-held" id="diceShopHeldCat">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubCat">🐾×3 고양이 · 🐾×2 츄르</span></span>
@@ -666,21 +676,12 @@
       </div>
       <!-- v531: 🐟 물고기 주사위 — 기존 "1개 주사위" 자리 교체 (모든 룰 고양이 주사위 1:1 · 🐟×3 랜덤 물고기 1마리 · 🐟×2 한 번 더) -->
       <div class="dice-shop-row cat-row" id="diceShopRowFish">
-        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=555" alt="" draggable="false" />
+        <img class="dice-shop-ico" id="diceShopIcoFish" src="./assets/ws/dice/face_fish.png?v=556" alt="" draggable="false" />
         <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopNameFish">물고기 주사위</span><span class="dice-shop-held" id="diceShopHeldFish">보유 0개</span><span class="dice-shop-held dice-cat-tag" id="diceShopSubFish">🐟×3 물고기 · 🐟×2 한 번 더</span></span>
         <span class="dice-shop-btns">
           <button class="dice-buy-btn" id="diceBuyFishBtn" type="button"><span class="db-main" id="diceBuyFishTxt">구매</span><span class="db-price" id="diceBuyFishPrice">1만G</span></button>
           <button class="dice-buy-btn dice-buy10-btn" id="diceBuy10FishBtn" type="button"><span class="db-main" id="diceBuy10FishTxt">×10</span><span class="db-price" id="diceBuy10FishPrice">10만G</span></button>
           <button class="dice-go-btn" id="diceFishGoBtn" type="button">굴리기</button>
-        </span>
-      </div>
-      <div class="dice-shop-row" id="diceShopRow2">
-        <img class="dice-shop-ico" id="diceShopIco2" src="./assets/ws/dice/face_2.png?v=445" alt="" draggable="false" />
-        <span class="dice-shop-info"><span class="dice-shop-name" id="diceShopName2">2개 주사위</span><span class="dice-shop-held" id="diceHeld2">보유 0개</span></span>
-        <span class="dice-shop-btns">
-          <button class="dice-buy-btn" id="diceBuy2Btn" type="button"><span class="db-main" id="diceBuy2Txt">구매</span><span class="db-price" id="diceBuy2Price">14만G</span></button>
-          <button class="dice-buy-btn dice-buy10-btn" id="diceBuy102Btn" type="button"><span class="db-main" id="diceBuy102Txt">×10</span><span class="db-price" id="diceBuy102Price">140만G</span></button>
-          <button class="dice-go-btn" id="diceGo2Btn" type="button">굴리기</button>
         </span>
       </div>
       <div class="dice-shop-row" id="diceShopRow3">
@@ -712,7 +713,7 @@
         </span>
       </div>
       <div class="dice-sel-note" id="diceSelectNote">보상 = 주사위 눈의 곱 × 10,000 G
-최대 2개 36만 / 3개 216만 / 4개 1,296만 / 5개 7,776만 G</div>
+최대 3개 216만 / 4개 1,296만 / 5개 7,776만 G</div>
     </div>
   </div>
 
@@ -726,6 +727,21 @@
       <div class="dice-stage" id="diceStage">
         <div class="dice-grid layout-3" id="diceGrid"></div>
       </div>
+      <!-- v556: 🍽️ 오늘 뭐 먹지? 주사위 — 3개 결과 카드 (누구랑 · 뭐 먹지 · 뭐 마시지) -->
+      <div class="dice-food-stage" id="diceFoodStage" aria-live="polite">
+        <div class="df-card" id="diceFoodCard0">
+          <div class="df-head"><span class="df-emblem df-emblem-who" aria-hidden="true">🎲</span><span class="df-label" id="diceFoodLbl0">누구랑?</span></div>
+          <div class="df-val"><span class="df-emoji" id="diceFoodEmoji0">❓</span><span class="df-text" id="diceFoodText0">???</span></div>
+        </div>
+        <div class="df-card" id="diceFoodCard1">
+          <div class="df-head"><img class="df-emblem" src="./assets/ws/dice/face_food.png?v=556" alt="" draggable="false" /><span class="df-label" id="diceFoodLbl1">뭐 먹지?</span></div>
+          <div class="df-val"><span class="df-emoji" id="diceFoodEmoji1">❓</span><span class="df-text" id="diceFoodText1">???</span></div>
+        </div>
+        <div class="df-card" id="diceFoodCard2">
+          <div class="df-head"><img class="df-emblem" src="./assets/ws/dice/face_drink.png?v=556" alt="" draggable="false" /><span class="df-label" id="diceFoodLbl2">뭐 마시지?</span></div>
+          <div class="df-val"><span class="df-emoji" id="diceFoodEmoji2">❓</span><span class="df-text" id="diceFoodText2">???</span></div>
+        </div>
+      </div>
       <div class="dice-eq" id="diceEqPanel">
         <div class="dice-eq-top" id="diceEqTop">? x ? x ? x 10,000</div>
         <div class="dice-eq-div"></div>
@@ -736,6 +752,11 @@
         <div class="dcr-text"><div class="dcr-name" id="diceCatName"></div><div class="dcr-sub" id="diceCatSub"></div></div>
       </div>
       <div class="dice-credit" id="diceCreditMsg"></div>
+      <!-- v556: 🍽️ 오늘 뭐 먹지? 주사위 결과 문장 → 채팅에 올리기 → 쿠팡 링크 + 광고 문구 -->
+      <div class="dice-food-sentence" id="diceFoodSentence" aria-live="polite"></div>
+      <button id="diceFoodChatBtn" class="dice-food-chat-btn" type="button" disabled>💬 채팅에 올리기</button>
+      <a id="diceFoodCoupangBtn" class="dice-food-coupang-btn" href="https://link.coupang.com/a/jMItV0qNxY" target="_blank" rel="noopener noreferrer">🛒 쿠팡으로 주문하러 가기</a>
+      <div class="dice-food-adnote" id="diceFoodAdNote">[광고] 이 게임은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
       <!-- v463: ⚡ 전부 돌리기(보유 티켓 일괄 굴림) 결과 요약 -->
       <div class="dice-batch" id="diceBatchSummary" aria-live="polite">
         <div class="dice-batch-head"><span class="dbh-title" id="diceBatchTitle">⚡ 전부 돌리기 결과</span><span class="dbh-count" id="diceBatchCount"></span></div>
@@ -780,7 +801,7 @@
     <div class="char-picker-card pal-unlock-card" role="dialog" aria-modal="true" aria-labelledby="palUnlockTitle">
       <button id="palUnlockCloseBtn" type="button" aria-label="닫기" class="char-picker-x">✕</button>
       <div id="palUnlockTitle" class="char-picker-title">🛡️ 꿀밍 (성기사)</div>
-      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=555" alt="꿀밍" draggable="false" /></div>
+      <div class="pal-unlock-art"><img id="palUnlockImg" src="./assets/ws/paladin_idle.png?v=556" alt="꿀밍" draggable="false" /></div>
       <div id="palUnlockEff" class="pal-unlock-eff"></div>
       <div id="palUnlockPrice" class="pal-unlock-price"></div>
       <div class="pal-unlock-btns">
@@ -1157,32 +1178,32 @@
       <div id="blessTabs">
         <div id="blessGlow" aria-hidden="true" data-bless="destroy"></div>
         <button type="button" class="bless-stone-btn" data-bless="judgment" aria-label="심판의 가호" title="심판의 가호">
-          <img src="./assets/ws/blessing_judgment.jpg?v=555" alt="" draggable="false" />
+          <img src="./assets/ws/blessing_judgment.jpg?v=556" alt="" draggable="false" />
         </button>
         <button type="button" class="bless-stone-btn" data-bless="illusion" aria-label="환영의 가호" title="환영의 가호">
-          <img src="./assets/ws/blessing_illusion.jpg?v=555" alt="" draggable="false" />
+          <img src="./assets/ws/blessing_illusion.jpg?v=556" alt="" draggable="false" />
         </button>
         <button type="button" class="bless-stone-btn" data-bless="destroy" aria-label="파괴의 가호" title="파괴의 가호">
-          <img src="./assets/ws/blessing_pendant.jpg?v=555" alt="" draggable="false" />
+          <img src="./assets/ws/blessing_pendant.jpg?v=556" alt="" draggable="false" />
         </button>
         <button type="button" class="bless-stone-btn" data-bless="void" aria-label="공허의 가호" title="공허의 가호">
-          <img src="./assets/ws/blessing_void.jpg?v=555" alt="" draggable="false" />
+          <img src="./assets/ws/blessing_void.jpg?v=556" alt="" draggable="false" />
         </button>
         <button type="button" class="bless-stone-btn" data-bless="cat" aria-label="고양이의 가호" title="고양이의 가호">
-          <img src="./assets/ws/blessing_cat.jpg?v=555" alt="" draggable="false" />
+          <img src="./assets/ws/blessing_cat.jpg?v=556" alt="" draggable="false" />
         </button>
         <button type="button" class="bless-stone-btn" data-bless="gold" aria-label="황금의 가호" title="황금의 가호">
-          <img src="./assets/ws/blessing_gold.jpg?v=555" alt="" draggable="false" />
+          <img src="./assets/ws/blessing_gold.jpg?v=556" alt="" draggable="false" />
         </button>
         <button type="button" class="bless-stone-btn" data-bless="fish" aria-label="낚시꾼의 가호" title="낚시꾼의 가호">
-          <img src="./assets/ws/blessing_fish.jpg?v=555" alt="" draggable="false" />
+          <img src="./assets/ws/blessing_fish.jpg?v=556" alt="" draggable="false" />
         </button>
       </div>
       <div id="blessStageWrap" class="bless-stage bless-t0" style="width:118px;height:118px;margin:2px auto;">
         <div class="bless-ring"></div>
         <div class="bless-orb-track"><div class="bless-orb"></div></div>
         <div class="bless-sparkle">✦</div>
-        <img id="blessDetailImg" src="./assets/ws/blessing_pendant.jpg?v=555" alt="가호 스톤" class="bless-pendant-img" style="width:102px;height:102px;" />
+        <img id="blessDetailImg" src="./assets/ws/blessing_pendant.jpg?v=556" alt="가호 스톤" class="bless-pendant-img" style="width:102px;height:102px;" />
       </div>
       <div style="padding:9px 11px;border-radius:10px;border:1px solid rgba(226,185,111,0.38);background:rgba(15,23,42,0.88);text-align:center;display:flex;flex-direction:column;gap:3px;">
         <div id="blessNameTxt" style="font-size:14.5px;font-weight:900;color:#7dd3fc;">파괴의 가호</div>
@@ -1510,11 +1531,11 @@
 <!-- v430: 🎵 타이틀 화면 BGM (달빛 루프) — 첫 사용자 제스처에 재생 · 게임 진입 시 페이드아웃 · 타이틀 복귀 시 페이드인 -->
 <audio id="titleBgmAudio" src="assets/ws/title_bgm_moonlight.mp3?v=430" loop preload="auto"></audio>
 
-<script src="./ws-core.js?v=555"></script>
-<script src="./ws-lobby.js?v=555"></script>
-<script src="./ws-game.js?v=555"></script>
-<script src="./ws-social.js?v=555"></script>
-<script src="./ws-pvp.js?v=555"></script>
-<script src="./ws-fishing.js?v=555"></script>
+<script src="./ws-core.js?v=556"></script>
+<script src="./ws-lobby.js?v=556"></script>
+<script src="./ws-game.js?v=556"></script>
+<script src="./ws-social.js?v=556"></script>
+<script src="./ws-pvp.js?v=556"></script>
+<script src="./ws-fishing.js?v=556"></script>
 </body>
 </html>

@@ -15,11 +15,15 @@
   const DICE_CAT_COST = 10000; // v454: 🐾 고양이 주사위 1개 가격 1만G · v456: 티켓 구매/굴리기 분리
   const DICE_PAW_URL = "./assets/ws/dice/face_paw.png?v=454";
   const DICE_FISH_COST = 10000; // v531: 🐟 물고기 주사위 1개 가격 1만G (고양이 주사위와 1:1 동일)
-  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=555"; // v531: 6 = 🐟 물고기 면
+  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=556"; // v531: 6 = 🐟 물고기 면
+  const DICE_FOOD_COST = 10000; // v556: 🍽️ 오늘 뭐 먹지? 주사위 1개 가격 1만G (고양이·물고기 주사위와 1:1 동일한 티켓 UX)
+  const DICE_FOOD_URL = "./assets/ws/dice/face_food.png?v=556"; // v556: 🍽️ 오늘 뭐 먹지? 주사위 엠블램
+  const DICE_DRINK_URL = "./assets/ws/dice/face_drink.png?v=556"; // v556: 🥤 뭐 마시지? 엠블램
+  const DICE_LEGACY2_REFUND = 140000; // v556: 구버전 "2개 주사위" 티켓 1개당 자동 환불 골드 (상점 판매가 14만G 그대로)
   const DICE_BUY10_MULT = 10; // v463: 🎲 ×10 묶음 구매 (정가 × 10 그대로 · 할인 없음)
   // v463: ×10 묶음 가격 라벨 · v531: "1" → fish(물고기 10만G) (고양이 10만 / 물고기 10만 / 2개 140만 / 3개 500만 / 4개 1,750만 / 5개 5,500만 G)
-  const DICE_X10_LABEL_KO = { cat: "10만G", fish: "10만G", "2": "140만G", "3": "500만G", "4": "1,750만G", "5": "5,500만G" };
-  const DICE_X10_LABEL_EN = { cat: "100K G", fish: "100K G", "2": "1.4M G", "3": "5M G", "4": "17.5M G", "5": "55M G" };
+  const DICE_X10_LABEL_KO = { cat: "10만G", fish: "10만G", food: "10만G", "2": "140만G", "3": "500만G", "4": "1,750만G", "5": "5,500만G" };
+  const DICE_X10_LABEL_EN = { cat: "100K G", fish: "100K G", food: "100K G", "2": "1.4M G", "3": "5M G", "4": "17.5M G", "5": "55M G" };
   // v531: "1"(1개 주사위)은 🐟 물고기 주사위(fish)로 전환 — 고양이 주사위와 1:1 동일한 룰(주사위 3개 · 6=🐟 · 티켓 모델)
   const DICE_MODES = {
     2: { count: 2, cost: 140000, badgeCost: "14만G", enBadgeCost: "140K G", all6Name: "", all6Tier: 0, lootRank: false, foot: "최소 1만 · 최대 36만 G (6-6)", enFoot: "Min 10K · Max 360K G (6-6)" },
@@ -27,7 +31,7 @@
     4: { count: 4, cost: 1750000, badgeCost: "175만G", enBadgeCost: "1.75M G", all6Name: "🎲 주사위 6 6 6 6", all6Tier: 5, lootRank: true, foot: "최소 1만 · 최대 1,296만 G (6-6-6-6)", enFoot: "Min 10K · Max 12.96M G (6-6-6-6)" },
     5: { count: 5, cost: 5500000, badgeCost: "550만G", enBadgeCost: "5.5M G", all6Name: "🎲 주사위 6 6 6 6 6", all6Tier: 5, lootRank: true, foot: "최소 1만 · 최대 7,776만 G (6-6-6-6-6)", enFoot: "Min 10K · Max 77.76M G (6-6-6-6-6)" },
   };
-  const DICE_COUNTS = [2, 3, 4, 5]; // v531: "1" → fish(물고기 주사위) 전환
+  const DICE_COUNTS = [3, 4, 5]; // v531: "1" → fish(물고기 주사위) 전환 · v556: "2" 제거 (2개 주사위 상점 삭제 · 기존 보유 티켓은 자동 환불)
   let _diceNoticeShownDate = ""; // 매일 첫접속 알림 1회 제한 (세션 내 KST 날짜)
   let _diceSpinTimer = 0;
   let _diceSpinTimers = []; // v457: 한번에 굴리기 다중 스핀 타이머
@@ -64,11 +68,192 @@
   const diceFmt = (n) => Math.floor(Number(n) || 0).toLocaleString();
   function diceDailyPending() { return (meta.diceDate || "") !== kstDateKey(); }
 
+  // ============================================================
+  // v556: 🍽️ 오늘 뭐 먹지? 주사위 (누구랑 · 뭐 먹지 · 뭐 마시지 — 3개 주사위 추천)
+  //  - 주사위 1 (누구랑?): 6면 균등 ["혼자","친구","가족","애인","고양이","혼자"] (혼자 2/6 = 33.3%)
+  //  - 주사위 2 (뭐 먹지?): "굶기" 정확히 10% · 나머지 90%는 46종 가중치(3/2/1) 비례
+  //  - 주사위 3 (뭐 마시지?): 24종 가중치(물·소주 6 / 3 / 2 / 1) 비례
+  //  - 한국어 문장은 받침에 맞춰 을/를 · 이랑/랑 조사 자동 선택 · EN 문장 동봉
+  //  - 채팅에 올리기 (굴림당 1회) · 쿠팡 링크(trackBtnClick("coupang_food_dice")) + 광고 문구
+  //  - 집계: logDiceRoll("food", 1) → /metrics/dice_rolls/{KST}/{food}.json (관리자·요로시쿠 제외)
+  // ============================================================
+  const FOOD_DICE_WHO_KO = ["혼자", "친구", "가족", "애인", "고양이", "혼자"];
+  const FOOD_DICE_WHO = [
+    { ko: "혼자", en: "alone", emoji: "🧍" },
+    { ko: "친구", en: "with a friend", emoji: "👯" },
+    { ko: "가족", en: "with family", emoji: "👨‍👩‍👧‍👦" },
+    { ko: "애인", en: "with my love", emoji: "💕" },
+    { ko: "고양이", en: "with my cat", emoji: "🐱" },
+    { ko: "혼자", en: "alone", emoji: "🧍" },
+  ];
+  const FOOD_DICE_STARVE_PROB = 0.10; // "굶기" 정확히 10%
+  const FOOD_DICE_STARVE = { ko: "굶기", en: "Starve", emoji: "💀", starve: true, w: 0 };
+  const FOOD_DICE_FOODS = [
+    // 가중치 3 (14종)
+    { ko: "김치볶음밥", en: "Kimchi fried rice", emoji: "🍳", w: 3 },
+    { ko: "삼겹살", en: "Grilled pork belly", emoji: "🥓", w: 3 },
+    { ko: "치킨", en: "Fried chicken", emoji: "🍗", w: 3 },
+    { ko: "국밥", en: "Rice soup", emoji: "🍲", w: 3 },
+    { ko: "짜장면", en: "Jajangmyeon", emoji: "🍜", w: 3 },
+    { ko: "짬뽕", en: "Jjamppong", emoji: "🔥", w: 3 },
+    { ko: "제육볶음", en: "Spicy pork", emoji: "🥘", w: 3 },
+    { ko: "라면", en: "Instant ramen", emoji: "🍜", w: 3 },
+    { ko: "떡볶이", en: "Tteokbokki", emoji: "🌶️", w: 3 },
+    { ko: "김밥", en: "Gimbap", emoji: "🍙", w: 3 },
+    { ko: "피자", en: "Pizza", emoji: "🍕", w: 3 },
+    { ko: "햄버거", en: "Burger", emoji: "🍔", w: 3 },
+    { ko: "돈까스", en: "Pork cutlet", emoji: "🍱", w: 3 },
+    { ko: "초밥", en: "Sushi", emoji: "🍣", w: 3 },
+    // 가중치 2 (14종)
+    { ko: "된장찌개", en: "Soybean stew", emoji: "🥣", w: 2 },
+    { ko: "비빔밥", en: "Bibimbap", emoji: "🍚", w: 2 },
+    { ko: "부대찌개", en: "Army stew", emoji: "🍲", w: 2 },
+    { ko: "마라탕", en: "Malatang", emoji: "🥘", w: 2 },
+    { ko: "파스타", en: "Pasta", emoji: "🍝", w: 2 },
+    { ko: "우동", en: "Udon", emoji: "🍜", w: 2 },
+    { ko: "라멘", en: "Ramen", emoji: "🍜", w: 2 },
+    { ko: "보쌈", en: "Bossam", emoji: "🥬", w: 2 },
+    { ko: "족발", en: "Jokbal", emoji: "🍖", w: 2 },
+    { ko: "감자탕", en: "Pork back-bone stew", emoji: "🍲", w: 2 },
+    { ko: "갈비탕", en: "Short rib soup", emoji: "🍲", w: 2 },
+    { ko: "덮밥", en: "Rice bowl", emoji: "🍚", w: 2 },
+    { ko: "탕수육", en: "Sweet and sour pork", emoji: "🥡", w: 2 },
+    { ko: "카레", en: "Curry", emoji: "🍛", w: 2 },
+    // 가중치 1 — 특식 (8종)
+    { ko: "스테이크", en: "Steak", emoji: "🥩", w: 1 },
+    { ko: "타코", en: "Taco", emoji: "🌮", w: 1 },
+    { ko: "삼계탕", en: "Ginseng chicken soup", emoji: "🍲", w: 1 },
+    { ko: "쌀국수", en: "Pho", emoji: "🍜", w: 1 },
+    { ko: "소바", en: "Soba", emoji: "🍜", w: 1 },
+    { ko: "샌드위치", en: "Sandwich", emoji: "🥪", w: 1 },
+    { ko: "샐러드", en: "Salad", emoji: "🥗", w: 1 },
+    { ko: "편의점 도시락", en: "Convenience store lunchbox", emoji: "🍱", w: 1 },
+    // 가중치 1 — 간식류 (10종)
+    { ko: "붕어빵", en: "Fish-shaped bread", emoji: "🥮", w: 1 },
+    { ko: "호떡", en: "Hotteok", emoji: "🥞", w: 1 },
+    { ko: "아이스크림", en: "Ice cream", emoji: "🍦", w: 1 },
+    { ko: "와플", en: "Waffle", emoji: "🧇", w: 1 },
+    { ko: "타코야끼", en: "Takoyaki", emoji: "🐙", w: 1 },
+    { ko: "순대", en: "Sundae", emoji: "🍢", w: 1 },
+    { ko: "어묵", en: "Fish cake", emoji: "🍥", w: 1 },
+    { ko: "과자", en: "Snack", emoji: "🍪", w: 1 },
+    { ko: "빵", en: "Bread", emoji: "🍞", w: 1 },
+    { ko: "빙수", en: "Shaved ice", emoji: "🍧", w: 1 },
+  ];
+  const FOOD_DICE_DRINKS = [
+    // 가중치 6 (특별 부스트 2종)
+    { ko: "물", en: "Water", emoji: "💧", w: 6 },
+    { ko: "소주", en: "Soju", emoji: "🍶", w: 6 },
+    // 가중치 3 (5종)
+    { ko: "아아", en: "Iced americano", emoji: "☕", w: 3 },
+    { ko: "콜라", en: "Cola", emoji: "🥤", w: 3 },
+    { ko: "사이다", en: "Cider", emoji: "🧊", w: 3 },
+    { ko: "맥주", en: "Beer", emoji: "🍺", w: 3 },
+    { ko: "소맥", en: "Somaek", emoji: "🍻", w: 3 },
+    // 가중치 2 (8종)
+    { ko: "뜨아", en: "Hot americano", emoji: "☕", w: 2 },
+    { ko: "카페라떼", en: "Cafe latte", emoji: "🥛", w: 2 },
+    { ko: "제로콜라", en: "Zero cola", emoji: "🥤", w: 2 },
+    { ko: "하이볼", en: "Highball", emoji: "🍹", w: 2 },
+    { ko: "막걸리", en: "Makgeolli", emoji: "🥛", w: 2 },
+    { ko: "오렌지주스", en: "Orange juice", emoji: "🍊", w: 2 },
+    { ko: "초코우유", en: "Chocolate milk", emoji: "🍫", w: 2 },
+    { ko: "이온음료", en: "Sports drink", emoji: "🧃", w: 2 },
+    // 가중치 1 (9종)
+    { ko: "밀크티", en: "Milk tea", emoji: "🧋", w: 1 },
+    { ko: "레몬에이드", en: "Lemonade", emoji: "🍋", w: 1 },
+    { ko: "말차라떼", en: "Matcha latte", emoji: "🍵", w: 1 },
+    { ko: "와인", en: "Wine", emoji: "🍷", w: 1 },
+    { ko: "위스키", en: "Whiskey", emoji: "🥃", w: 1 },
+    { ko: "사케", en: "Sake", emoji: "🍶", w: 1 },
+    { ko: "유자차", en: "Citron tea", emoji: "🍯", w: 1 },
+    { ko: "식혜", en: "Sikhye", emoji: "🥛", w: 1 },
+    { ko: "에너지드링크", en: "Energy drink", emoji: "⚡", w: 1 },
+  ];
+  const FOOD_DICE_AD_KO = "[광고] 이 게임은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+  const FOOD_DICE_AD_EN = "[Ad] As a Coupang Partners associate, we earn a commission from qualifying purchases.";
+  const FOOD_DICE_SPIN_MS = 560, FOOD_DICE_GAP_MS = 110, FOOD_DICE_TICK_MS = 55;
+
+  function foodDiceHasBatchim(word) { // 마지막 한글 음절의 받침 유무 (가~힣: (code-0xAC00)%28 !== 0)
+    const s = String(word == null ? "" : word).trim();
+    if (!s) return false;
+    const ch = s.charCodeAt(s.length - 1);
+    if (ch < 0xAC00 || ch > 0xD7A3) return false;
+    return ((ch - 0xAC00) % 28) !== 0;
+  }
+  function foodDiceEulReul(word) { return String(word) + (foodDiceHasBatchim(word) ? "을" : "를"); }
+  function foodDiceWithRang(word) { return String(word) + (foodDiceHasBatchim(word) ? "이랑" : "랑"); }
+  function foodDicePickWeighted(list, r) {
+    const arr = Array.isArray(list) ? list : [];
+    if (!arr.length) return null;
+    let total = 0;
+    for (let i = 0; i < arr.length; i++) total += Math.max(0, Number(arr[i].w) || 0);
+    if (total <= 0) return arr[0];
+    const rr = Math.max(0, Math.min(0.999999999, Number(r) || 0));
+    let x = rr * total;
+    for (let i = 0; i < arr.length; i++) {
+      x -= Math.max(0, Number(arr[i].w) || 0);
+      if (x < 0) return arr[i];
+    }
+    return arr[arr.length - 1];
+  }
+  function foodDiceRollWho() { return FOOD_DICE_WHO[Math.floor(Math.random() * 6)]; }
+  function foodDiceRollFood() {
+    if (Math.random() < FOOD_DICE_STARVE_PROB) return FOOD_DICE_STARVE; // 정확히 10%
+    return foodDicePickWeighted(FOOD_DICE_FOODS, Math.random());
+  }
+  function foodDiceRollDrink() { return foodDicePickWeighted(FOOD_DICE_DRINKS, Math.random()); }
+  function foodDiceRollAll() { return { who: foodDiceRollWho(), food: foodDiceRollFood(), drink: foodDiceRollDrink() }; }
+  function foodDiceSentenceKo(whoKo, foodKo, drinkKo) {
+    const who = (whoKo === "혼자") ? "혼자" : foodDiceWithRang(whoKo); // "혼자"는 조사 없이 그대로
+    if (foodKo === "굶기") return `오늘은 ${who} 굶고 ${drinkKo}만 마셔야겠다...`;
+    return `오늘은 ${who} ${foodDiceEulReul(foodKo)} 먹으며 ${foodDiceEulReul(drinkKo)} 마셔야겠다!`;
+  }
+  function foodDiceSentenceEn(whoEn, foodEn, drinkEn) {
+    if (foodEn === "Starve") return `Today I'll skip meals ${whoEn} and only drink ${drinkEn}...`;
+    return `Today I'll eat ${foodEn} ${whoEn} and drink ${drinkEn}!`;
+  }
+  function foodDiceSentence(res, lang) {
+    if (!res) return "";
+    const who = res.who || {}, food = res.food || {}, drink = res.drink || {};
+    const useEn = (lang != null) ? (lang === "en") : (typeof LANG !== "undefined" && LANG === "en");
+    if (useEn) return foodDiceSentenceEn(who.en || who.ko || "", food.en || food.ko || "", drink.en || drink.ko || "");
+    return foodDiceSentenceKo(who.ko || "", food.ko || "", drink.ko || "");
+  }
+
+  // v556: 구버전 "2개 주사위" 티켓 자동 환불 — 14만G × 보유 수량 · "2"를 0으로 만들어 중복 환불 불가 (idempotent)
+  function refundLegacyDice2(opts) {
+    try {
+      if (!meta) return 0;
+      const raw = (meta.diceTickets && typeof meta.diceTickets === "object") ? meta.diceTickets : null;
+      if (!raw) return 0;
+      const rawQty = (raw["2"] != null) ? raw["2"] : raw[2];
+      const qty = Math.max(0, Math.min(9999, Math.floor(Number(rawQty) || 0)));
+      if (qty <= 0) {
+        if (raw["2"]) { meta.diceTickets = normDiceTickets(raw); meta.diceTickets["2"] = 0; try { saveMetaLocal(); } catch (e) {} }
+        return 0;
+      }
+      const refund = DICE_LEGACY2_REFUND * qty;
+      meta.gold = Math.max(0, Math.floor(Number(meta.gold) || 0)) + refund;
+      meta.diceTickets = normDiceTickets(meta.diceTickets);
+      meta.diceTickets["2"] = 0; // 환불 완료 — 다음 검사에서 qty 0 → 중복 환불 없음
+      try { saveMetaLocal(); } catch (e) {}
+      try { pushMetaToCloud(); } catch (e) {}
+      try { syncMetaUI(); } catch (e) {}
+      try { updateDiceSelectUI(); } catch (e) {}
+      try { updateDiceFreeBadge(); } catch (e) {}
+      const quiet = !!(opts && opts.quiet);
+      if (!quiet) {
+        try { showToast(T(`기존 2개 주사위 ${qty}개 → 골드 ${refund.toLocaleString()}G 자동 환불되었어요!`, `Legacy 2-Dice ×${qty} → ${refund.toLocaleString()} G refunded automatically!`)); } catch (e) {}
+      }
+      return refund;
+    } catch (e) { return 0; }
+  }
 
   function updateDiceSelectUI() {
     const bal = document.getElementById("diceSelectBal");
     if (bal) bal.textContent = diceFmt(meta.gold);
-    [2, 3, 4, 5].forEach((count) => {
+    DICE_COUNTS.forEach((count) => {
       const conf = DICE_MODES[count];
       const held = diceHeldOf(count);
       const heldEl = document.getElementById("diceHeld" + count);
@@ -137,6 +322,31 @@
     }
     const fishBtn = document.getElementById("diceFishGoBtn");
     if (fishBtn) { fishBtn.disabled = fishHeld <= 0; fishBtn.classList.toggle("ready", fishHeld > 0); }
+    // v556: 🍽️ 오늘 뭐 먹지? 주사위 — 보유 N개 · 구매(1만G) · ×10(10만G) · 굴리기 (고양이·물고기 주사위와 1:1 동일한 티켓 UX)
+    const foodHeld = diceFoodHeld();
+    const foodHeldEl = document.getElementById("diceShopHeldFood");
+    if (foodHeldEl) { foodHeldEl.textContent = T(`보유 ${foodHeld}개`, `Owned: ${foodHeld}`); foodHeldEl.classList.toggle("has", foodHeld > 0); }
+    const foodBuyBtn = document.getElementById("diceBuyFoodBtn");
+    const foodBuyPrice = document.getElementById("diceBuyFoodPrice");
+    if (foodBuyPrice) foodBuyPrice.textContent = LANG === "en" ? "10K G" : "1만G";
+    if (foodBuyBtn) { const locked = meta.gold < DICE_FOOD_COST; foodBuyBtn.classList.toggle("locked", locked); foodBuyBtn.setAttribute("aria-disabled", locked ? "true" : "false"); }
+    const foodBuy10Btn = document.getElementById("diceBuy10FoodBtn");
+    const foodBuy10Price = document.getElementById("diceBuy10FoodPrice");
+    if (foodBuy10Price) foodBuy10Price.textContent = LANG === "en" ? DICE_X10_LABEL_EN.food : DICE_X10_LABEL_KO.food;
+    if (foodBuy10Btn) {
+      const c10 = DICE_FOOD_COST * DICE_BUY10_MULT;
+      const locked10 = meta.gold < c10;
+      foodBuy10Btn.classList.toggle("locked", locked10);
+      foodBuy10Btn.setAttribute("aria-disabled", locked10 ? "true" : "false");
+      foodBuy10Btn.title = T(`오늘 뭐 먹지? 주사위 10개 구매 (${diceFmt(c10)} G)`, `Buy 10× Food Dice (${diceFmt(c10)} G)`);
+    }
+    const foodBtn = document.getElementById("diceFoodGoBtn");
+    if (foodBtn) { foodBtn.disabled = foodHeld <= 0; foodBtn.classList.toggle("ready", foodHeld > 0); }
+  }
+
+  function diceFoodHeld() { // v556: 🍽️ 오늘 뭐 먹지? 주사위 보유 티켓
+    const t = normDiceTickets(meta.diceTickets);
+    return Math.max(0, Math.floor(Number(t.food) || 0));
   }
 
   function diceUpdateMainButton() {
@@ -147,8 +357,11 @@
       else {
         main.style.display = "";
         main.disabled = !!s.rolling;
-        const rolled = s.rolls.filter(v => v != null).length;
-        main.textContent = LANG === "en" ? `🎲 Roll Dice (${rolled}/${s.count})` : `🎲 주사위 굴리기 (${rolled}/${s.count})`;
+        if (s.food) { main.textContent = T("🎲 주사위 굴리기", "🎲 Roll Dice"); } // v556: 🍽️ 오늘 뭐 먹지? 주사위 — 3개 한 번에 룰렛
+        else {
+          const rolled = s.rolls.filter(v => v != null).length;
+          main.textContent = LANG === "en" ? `🎲 Roll Dice (${rolled}/${s.count})` : `🎲 주사위 굴리기 (${rolled}/${s.count})`;
+        }
       }
     }
     diceUpdateRollAllButton();
@@ -161,7 +374,7 @@
     const btn = document.getElementById("diceRollAllBtn");
     if (!btn) return;
     const remains = s ? s.rolls.filter(v => v == null).length : 0;
-    const show = !!s && !s.done && !s.rolling && s.count >= 2 && remains >= 1;
+    const show = !!s && !s.done && !s.rolling && s.count >= 2 && remains >= 1 && !s.food; // v556: 오늘 뭐 먹지? 주사위는 한번에 굴리기 없음
     btn.style.display = show ? "" : "none";
     btn.disabled = !show || !!s.rolling;
     btn.textContent = T("한번에 굴리기", "Roll All");
@@ -173,8 +386,8 @@
     const held = diceHeldOf(s.count);
     const btn = document.getElementById("diceRerollBtn");
     const after = document.getElementById("diceAfterRow");
-    if (s.cat || s.fish) { // v456: 🐾 고양이 주사위 · v531: 🐟 물고기 주사위 — 보유 티켓이 있으면 바로 다시 굴리기, 0개면 상점으로
-      const held = s.fish ? diceFishHeld() : diceCatHeld();
+    if (s.cat || s.fish || s.food) { // v456: 🐾 고양이 주사위 · v531: 🐟 물고기 주사위 · v556: 🍽️ 오늘 뭐 먹지? 주사위 — 보유 티켓이 있으면 바로 다시 굴리기, 0개면 상점으로
+      const held = s.food ? diceFoodHeld() : (s.fish ? diceFishHeld() : diceCatHeld());
       if (btn) { btn.style.display = ""; btn.classList.toggle("locked", held < 1); }
       if (after) after.classList.remove("single");
       _setTxt("diceRerollTxt", held >= 1 ? T(`다시 굴리기 (보유 ${held}개)`, `Roll Again (${held} left)`) : T("티켓 없음 · 상점으로", "No tickets · Shop"));
@@ -196,7 +409,7 @@
     _setTxt("diceSelectTitle", T("🎲 황금 주사위", "🎲 Golden Dice"));
     _setTxt("diceSelectSub", T("주사위를 사서 하나씩 굴려 보세요", "Buy dice and roll them one by one"));
     _setTxt("diceSelectBalLbl", T("보유 골드", "Gold"));
-    [2, 3, 4, 5].forEach(c => {
+    DICE_COUNTS.forEach(c => {
       _setTxt("diceShopName" + c, T(`${c}개 주사위`, `${c} Dice`));
       if (c === 5) { // v516: 🎲 5개 주사위 구매 버튼 → '이벤트로만 획득 가능' (비활성 · 보유 티켓 굴리기는 그대로)
         _setTxt("diceBuy" + c + "Txt", T("이벤트로만 획득 가능", "Event Only"));
@@ -208,7 +421,13 @@
       _setTxt("diceBuy10" + c + "Txt", T("×10", "×10"));
       _setTxt("diceGo" + c + "Btn", T("굴리기", "Roll"));
     });
-    _setTxt("diceSelectNote", T("보상 = 주사위 눈의 곱 × 10,000 G\n최대 2개 36만 / 3개 216만 / 4개 1,296만 / 5개 7,776만 G", "Reward = dice product × 10,000 G\nMax 360K / 2.16M / 12.96M / 77.76M G (2–5 dice)"));
+    _setTxt("diceSelectNote", T("보상 = 주사위 눈의 곱 × 10,000 G\n최대 3개 216만 / 4개 1,296만 / 5개 7,776만 G", "Reward = dice product × 10,000 G\nMax 2.16M / 12.96M / 77.76M G (3–5 dice)"));
+    // v556: 🍽️ 오늘 뭐 먹지? 주사위 — 상점 1번째 행
+    _setTxt("diceShopNameFood", T("🍽️ 오늘 뭐 먹지? 주사위", "🍽️ Food Dice"));
+    _setTxt("diceShopSubFood", T("누구랑 · 뭐 먹지 · 뭐 마시지", "Who · Eat · Drink"));
+    _setTxt("diceBuyFoodTxt", T("구매", "Buy"));
+    _setTxt("diceBuy10FoodTxt", T("×10", "×10"));
+    _setTxt("diceFoodGoBtn", T("굴리기", "Roll"));
     _setTxt("diceShopNameCat", T("고양이 주사위", "Cat Dice"));
     _setTxt("diceShopSubCat", T("🐾×3 고양이 · 🐾×2 츄르", "🐾×3 Cat · 🐾×2 Churu"));
     _setTxt("diceBuyCatTxt", T("구매", "Buy"));
@@ -234,6 +453,11 @@
         _setTxt("diceRollTitle", T("🐟 물고기 주사위", "🐟 Fish Dice"));
         _setTxt("diceRollSub", T("🐟×3 물고기 · 🐟×2 한 번 더", "🐟×3 Fish · 🐟×2 Free Roll"));
         _setTxt("diceFoot", T("3개 모두 🐟면 랜덤 물고기 1마리! · 🐟 2개는 한 번 더!", "3 fish = 1 random fish! · 2 fish = 1 free roll!"));
+      } else if (s.food) { // v556: 🍽️ 오늘 뭐 먹지? 주사위
+        _setTxt("diceRollTitle", T("🍽️ 오늘 뭐 먹지? 주사위", "🍽️ Food Dice"));
+        _setTxt("diceRollSub", T("누구랑 · 뭐 먹지 · 뭐 마시지", "Who · What to eat · What to drink"));
+        _setTxt("diceFoot", T("🎲 세 개의 주사위가 오늘의 한 끼를 정해 줘요!", "🎲 Three dice decide today's meal!"));
+        diceFoodApplyLang(s);
       } else {
         _setTxt("diceRollTitle", T(`황금 주사위 (${s.count}개)`, `Golden Dice (${s.count})`));
         _setTxt("diceRollSub", T("하나씩 굴려서 전부 곱하기!", "Roll one at a time and multiply!"));
@@ -258,6 +482,7 @@
   }
 
   function openDiceSelectModal() {
+    try { refundLegacyDice2(); } catch (e) {} // v556: 상점 열 때마다 구버전 "2개 주사위" 티켓 자동 환불 (14만G×N · 중복 환불 없음)
     applyDiceLang();
     const m = document.getElementById("diceSelectModal");
     if (m) m.classList.add("open");
@@ -374,6 +599,181 @@
     return diceStartFishSession();
   }
 
+  // ============================================================
+  // v556: 🍽️ 오늘 뭐 먹지? 주사위 — 티켓 구매(1만G) / ×10(10만G) / 굴리기 (고양이·물고기 주사위 1:1 동일 UX)
+  // ============================================================
+  function onDiceBuyFood(qty) {
+    const n = Math.max(1, Math.floor(Number(qty) || 1));
+    const totalCost = DICE_FOOD_COST * n;
+    if (meta.gold < totalCost) {
+      showToast(T(`골드가 부족해요! (${diceFmt(totalCost)} G 필요)`, `Not enough gold! (need ${diceFmt(totalCost)} G)`));
+      updateDiceSelectUI();
+      return false;
+    }
+    meta.gold -= totalCost;
+    meta.diceTickets = normDiceTickets(meta.diceTickets);
+    meta.diceTickets.food = Math.min(9999, meta.diceTickets.food + n);
+    saveMetaLocal();
+    try { pushMetaToCloud(); } catch (e) {}
+    updateDiceSelectUI();
+    updateDiceFreeBadge();
+    try { triggerJuice("success", document.getElementById(n > 1 ? "diceBuy10FoodBtn" : "diceBuyFoodBtn")); } catch (e) {}
+    return true;
+  }
+  function onDiceBuy10Food() { return onDiceBuyFood(DICE_BUY10_MULT); }
+  function diceToastFoodNoTicket() {
+    showToast(T("오늘 뭐 먹지? 주사위 티켓이 없어요! 먼저 구매해 주세요.", "No Food Dice tickets! Buy one first."));
+    updateDiceSelectUI();
+    return false;
+  }
+  function diceStartFoodSession() {
+    if (diceSession) diceSession = null;
+    diceSession = { count: 3, rolls: [null, null, null], done: false, reward: 0, all6: false, rolling: false, ticketUsed: false, cat: false, fish: false, food: true, foodResult: null, foodSentence: "", foodChatSent: false, batch: null };
+    renderDiceModal();
+    return true;
+  }
+  function onDiceFoodGo() {
+    if (diceFoodHeld() <= 0) return diceToastFoodNoTicket();
+    closeDiceSelectModal();
+    return diceStartFoodSession();
+  }
+  // 3개 결과 카드(누구랑 · 뭐 먹지 · 뭐 마시지) 슬롯 갱신 — state: "" | "rolling" | "landed"
+  function diceFoodSetSlot(idx, item, state) {
+    const emojiEl = document.getElementById("diceFoodEmoji" + idx);
+    const textEl = document.getElementById("diceFoodText" + idx);
+    const cardEl = document.getElementById("diceFoodCard" + idx);
+    if (emojiEl) emojiEl.textContent = item && item.emoji ? item.emoji : "❓";
+    if (textEl) textEl.textContent = item ? ((LANG === "en") ? (item.en || item.ko) : (item.ko || item.en)) : "???";
+    if (cardEl) { cardEl.classList.toggle("rolling", state === "rolling"); cardEl.classList.toggle("landed", state === "landed"); }
+  }
+  function diceFoodResetStage() {
+    for (let i = 0; i < 3; i++) diceFoodSetSlot(i, null, "");
+    ["diceFoodSentence", "diceFoodChatBtn", "diceFoodCoupangBtn", "diceFoodAdNote"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("show"); });
+    const sb = document.getElementById("diceFoodSentence"); if (sb) sb.textContent = "";
+    const cb = document.getElementById("diceFoodChatBtn"); if (cb) { cb.disabled = false; cb.classList.remove("sent"); }
+    diceFoodApplyLang(null);
+  }
+  function diceFoodApplyLang(s) {
+    _setTxt("diceFoodLbl0", T("누구랑?", "With whom?"));
+    _setTxt("diceFoodLbl1", T("뭐 먹지?", "What to eat?"));
+    _setTxt("diceFoodLbl2", T("뭐 마시지?", "What to drink?"));
+    _setTxt("diceFoodAdNote", T(FOOD_DICE_AD_KO, FOOD_DICE_AD_EN));
+    _setTxt("diceFoodCoupangBtn", T("🛒 쿠팡으로 주문하러 가기", "🛒 Order on Coupang"));
+    const cb = document.getElementById("diceFoodChatBtn");
+    if (cb) cb.textContent = (s && s.done && s.foodChatSent) ? T("✅ 채팅에 올렸어요!", "✅ Posted to Chat!") : T("💬 채팅에 올리기", "💬 Post to Chat");
+    if (s && s.done && s.foodResult) diceRenderFoodResult(s);
+  }
+  function diceRenderFoodResult(s) {
+    if (!s || !s.foodResult) return;
+    const r = s.foodResult;
+    diceFoodSetSlot(0, r.who, "landed");
+    diceFoodSetSlot(1, r.food, "landed");
+    diceFoodSetSlot(2, r.drink, "landed");
+    const sent = document.getElementById("diceFoodSentence");
+    if (sent) { sent.textContent = foodDiceSentence(r, LANG); sent.classList.add("show"); }
+    const cb = document.getElementById("diceFoodChatBtn");
+    if (cb) {
+      cb.textContent = s.foodChatSent ? T("✅ 채팅에 올렸어요!", "✅ Posted to Chat!") : T("💬 채팅에 올리기", "💬 Post to Chat");
+      cb.disabled = !!s.foodChatSent;
+      cb.classList.toggle("sent", !!s.foodChatSent);
+      cb.classList.add("show");
+    }
+    const cp = document.getElementById("diceFoodCoupangBtn"); if (cp) cp.classList.add("show");
+    const an = document.getElementById("diceFoodAdNote"); if (an) an.classList.add("show");
+  }
+  function diceFinalizeFood(s) {
+    if (!s || !s.food) return false;
+    s.done = true;
+    s.rolling = false;
+    s.foodSentence = foodDiceSentence(s.foodResult, LANG);
+    s.foodChatSent = false;
+    const card = document.getElementById("diceCard");
+    diceRenderFoodResult(s);
+    diceUpdateMainButton();
+    const main = document.getElementById("diceMainBtn"); if (main) main.style.display = "none";
+    const after = document.getElementById("diceAfterRow"); if (after) after.classList.add("show");
+    updateDiceRerollButton();
+    updateDiceSelectUI();
+    updateDiceFreeBadge();
+    try { casinoSfx.win(); } catch (e) {}
+    try { triggerJuice("success", card); } catch (e) {}
+    try { publishMinigameLive(); } catch (e) {}
+    return true;
+  }
+  // 룰렛처럼 1 → 2 → 3 순서로 텍스트가 빠르게 돌다가 차례로 멈춤 (애니메이션 중 Math.random 소비 없음 — 결정적 순환)
+  function diceFoodRunRoulette(s) {
+    const res = s.foodResult;
+    const seq = [res.who, res.food, res.drink];
+    const pools = [FOOD_DICE_WHO, FOOD_DICE_FOODS.concat([FOOD_DICE_STARVE]), FOOD_DICE_DRINKS];
+    let idx = 0;
+    const startNext = () => {
+      if (diceSession !== s) return;
+      if (idx >= 3) {
+        s.rolling = false;
+        const closeX = document.getElementById("diceRollCloseBtn"); if (closeX) closeX.disabled = false;
+        diceFinalizeFood(s);
+        return;
+      }
+      const myIdx = idx;
+      const pool = pools[myIdx] || [];
+      const startAt = Date.now();
+      let tick = 0;
+      const step = () => {
+        if (diceSession !== s) return;
+        if (Date.now() - startAt >= FOOD_DICE_SPIN_MS) {
+          diceFoodSetSlot(myIdx, seq[myIdx], "landed");
+          try { casinoSfx.stop(myIdx); } catch (e) {}
+          idx++;
+          _diceSpinTimers.push(setTimeout(startNext, FOOD_DICE_GAP_MS));
+          return;
+        }
+        if (pool.length) diceFoodSetSlot(myIdx, pool[(myIdx * 5 + tick) % pool.length], "rolling");
+        if (tick % 2 === 0) { try { casinoSfx.spinStep(tick >> 1); } catch (e) {} }
+        tick++;
+        _diceSpinTimers.push(setTimeout(step, FOOD_DICE_TICK_MS));
+      };
+      step();
+    };
+    startNext();
+  }
+  function diceFoodRoll() {
+    const s = diceSession;
+    if (!s || !s.food || s.done || s.rolling) return false;
+    if (!diceConsumeTicket(s)) return false; // 티켓 1장 차감 + logDiceRoll("food", 1)
+    s.rolling = true;
+    const closeX = document.getElementById("diceRollCloseBtn"); if (closeX) closeX.disabled = true;
+    diceUpdateMainButton();
+    try { publishMinigameLive(); } catch (e) {}
+    s.foodResult = foodDiceRollAll();
+    s.foodSentence = "";
+    s.foodChatSent = false;
+    ["diceFoodSentence", "diceFoodChatBtn", "diceFoodCoupangBtn", "diceFoodAdNote"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("show"); });
+    for (let i = 0; i < 3; i++) diceFoodSetSlot(i, null, "rolling");
+    diceFoodRunRoulette(s);
+    return true;
+  }
+  async function onDiceFoodChat() {
+    const s = diceSession;
+    if (!s || !s.food || !s.done) return false;
+    if (s.foodChatSent) {
+      showToast(T("이미 채팅에 올렸어요!", "Already posted to chat!"));
+      return false;
+    }
+    const sentence = foodDiceSentence(s.foodResult, LANG);
+    s.foodSentence = sentence;
+    const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
+    const guest = (typeof isGuestOrAnonNick === "function") ? isGuestOrAnonNick(nick) : (!nick || nick === "익명");
+    if (guest) { try { showToast(T("게스트는 채팅에 Guest로 올라가요!", "Guests post to chat as Guest!")); } catch (e) {} }
+    if (typeof sendGlobalChatText !== "function") return false;
+    const ok = await sendGlobalChatText("🍽️ " + sentence);
+    if (ok) {
+      s.foodChatSent = true;
+      const b = document.getElementById("diceFoodChatBtn");
+      if (b) { b.disabled = true; b.classList.add("sent"); b.textContent = T("✅ 채팅에 올렸어요!", "✅ Posted to Chat!"); }
+    }
+    return ok;
+  }
+
   function diceBuildGrid(count) {
     const grid = document.getElementById("diceGrid");
     if (!grid) return;
@@ -437,6 +837,7 @@
   function diceUpdateEquation() {
     const s = diceSession;
     if (!s) return;
+    if (s.food) return; // v556: 🍽️ 오늘 뭐 먹지? 주사위 — 문장/카드는 diceRenderFoodResult가 담당
     const top = document.getElementById("diceEqTop");
     const res = document.getElementById("diceEqRes");
     if (s.cat) { // v454: 곱셈 공식 대신 실시간 🐾 카운터 + 결과 문구
@@ -515,8 +916,8 @@
     const s = diceSession;
     if (!s) return;
     const card = document.getElementById("diceCard");
-    if (card) { card.dataset.count = String(s.count); card.classList.remove("jackpot"); card.classList.toggle("cat-mode", !!(s.cat || s.fish)); } // v531: 물고기 주사위도 고양이와 동일 네이비+골드 테마(cat-mode)
-    const eq = document.getElementById("diceEqPanel"); if (eq) { eq.classList.remove("jack", "pop"); eq.classList.toggle("cat", !!(s.cat || s.fish)); }
+    if (card) { card.dataset.count = String(s.count); card.classList.remove("jackpot"); card.classList.toggle("cat-mode", !!(s.cat || s.fish || s.food)); card.classList.toggle("food-mode", !!s.food); } // v531: 물고기 주사위도 고양이와 동일 네이비+골드 테마(cat-mode) · v556: 오늘 뭐 먹지? 주사위(food-mode)
+    const eq = document.getElementById("diceEqPanel"); if (eq) { eq.classList.remove("jack", "pop"); eq.classList.toggle("cat", !!(s.cat || s.fish || s.food)); }
     const catRes = document.getElementById("diceCatResult"); if (catRes) catRes.classList.remove("show");
     if (s.cat || s.fish) {
       const cimg = document.getElementById("diceCatImg"); if (cimg) { cimg.removeAttribute("src"); cimg.alt = ""; }
@@ -528,8 +929,11 @@
     const main = document.getElementById("diceMainBtn"); if (main) main.style.display = "";
     const closeX = document.getElementById("diceRollCloseBtn"); if (closeX) closeX.disabled = false;
     const burst = document.getElementById("diceBurst"); if (burst) burst.innerHTML = "";
-    diceBuildGrid(s.count);
-    diceUpdateSlots();
+    diceFoodResetStage(); // v556: 🍽️ 오늘 뭐 먹지? 주사위 무대·문장·버튼 초기화 (비-food 모드에서도 잔상 제거)
+    if (!s.food) {
+      diceBuildGrid(s.count);
+      diceUpdateSlots();
+    }
     diceUpdateEquation();
     diceClearSpinTimers();
     if (s.cat) {
@@ -540,6 +944,11 @@
       _setTxt("diceRollTitle", T("🐟 물고기 주사위", "🐟 Fish Dice"));
       _setTxt("diceRollSub", T("🐟×3 물고기 · 🐟×2 한 번 더", "🐟×3 Fish · 🐟×2 Free Roll"));
       _setTxt("diceFoot", T("3개 모두 🐟면 랜덤 물고기 1마리! · 🐟 2개는 한 번 더!", "3 fish = 1 random fish! · 2 fish = 1 free roll!"));
+    } else if (s.food) { // v556: 🍽️ 오늘 뭐 먹지? 주사위
+      _setTxt("diceRollTitle", T("🍽️ 오늘 뭐 먹지? 주사위", "🍽️ Food Dice"));
+      _setTxt("diceRollSub", T("누구랑 · 뭐 먹지 · 뭐 마시지", "Who · What to eat · What to drink"));
+      _setTxt("diceFoot", T("🎲 세 개의 주사위가 오늘의 한 끼를 정해 줘요!", "🎲 Three dice decide today's meal!"));
+      diceFoodApplyLang(s);
     } else {
       _setTxt("diceRollTitle", T(`황금 주사위 (${s.count}개)`, `Golden Dice (${s.count})`));
       _setTxt("diceRollSub", T("하나씩 굴려서 전부 곱하기!", "Roll one at a time and multiply!"));
@@ -565,9 +974,10 @@
     if (s.ticketUsed) return true;
     if (s.cat && diceCatHeld() <= 0) { updateDiceRerollButton(); diceToastCatNoTicket(); return false; } // v456: 🐾 고양이 주사위 티켓 없음
     if (s.fish && diceFishHeld() <= 0) { updateDiceRerollButton(); diceToastFishNoTicket(); return false; } // v531: 🐟 물고기 주사위 티켓 없음
+    if (s.food && diceFoodHeld() <= 0) { updateDiceRerollButton(); diceToastFoodNoTicket(); return false; } // v556: 🍽️ 오늘 뭐 먹지? 주사위 티켓 없음
     s.ticketUsed = true;
     meta.diceTickets = normDiceTickets(meta.diceTickets);
-    const tkKey = s.cat ? "cat" : (s.fish ? "fish" : String(s.count)); // v456: 고양이 주사위도 티켓 1개 차감 (골드 직접 차감 없음) · v531: fish
+    const tkKey = s.cat ? "cat" : (s.fish ? "fish" : (s.food ? "food" : String(s.count))); // v456: 고양이 주사위도 티켓 1개 차감 (골드 직접 차감 없음) · v531: fish · v556: food
     meta.diceTickets[tkKey] = Math.max(0, meta.diceTickets[tkKey] - 1);
     saveMetaLocal();
     try { pushMetaToCloud(); } catch (e) {}
@@ -581,6 +991,7 @@
   function diceRollNext() {
     const s = diceSession;
     if (!s || s.done || s.rolling) return false;
+    if (s.food) return false; // v556: 🍽️ 오늘 뭐 먹지? 주사위는 diceFoodRoll() 전용
     const idx = s.rolls.findIndex(v => v == null);
     if (idx < 0) return false;
     // 보유 티켓은 첫 주사위가 굴러가기 시작하는 순간 차감 (중간 새로고침/닫기로 재굽림 방지)
@@ -619,6 +1030,7 @@
   function diceRollAll() {
     const s = diceSession;
     if (!s || s.done || s.rolling) return false;
+    if (s.food) return false; // v556: 🍽️ 오늘 뭐 먹지? 주사위는 한번에 굴리기 없음
     if (s.count < 2) return false;
     const idxs = [];
     for (let i = 0; i < s.count; i++) if (s.rolls[i] == null) idxs.push(i);
@@ -686,10 +1098,10 @@
   // ============================================================
   function diceBatchHeld(s) {
     if (!s) return 0;
-    return s.cat ? diceCatHeld() : (s.fish ? diceFishHeld() : diceHeldOf(s.count));
+    return s.food ? diceFoodHeld() : (s.cat ? diceCatHeld() : (s.fish ? diceFishHeld() : diceHeldOf(s.count)));
   }
   function diceBatchEligible(s) {
-    return !!s && !s.done && !s.rolling && !s.ticketUsed && !s.batch && s.rolls.every(v => v == null);
+    return !!s && !s.done && !s.rolling && !s.ticketUsed && !s.batch && !s.food && s.rolls.every(v => v == null); // v556: 오늘 뭐 먹지? 주사위는 전부 돌리기 제외
   }
   function diceUpdateBatchBtn() {
     const btn = document.getElementById("diceRollHeldAllBtn");
@@ -1183,6 +1595,7 @@
     if (!s || s.done) return;
     if (s.cat) { diceFinalizeCat(s); return; }
     if (s.fish) { diceFinalizeFish(s); return; } // v531: 🐟 물고기 주사위 정산
+    if (s.food) { diceFinalizeFood(s); return; } // v556: 🍽️ 오늘 뭐 먹지? 주사위 정산
     s.done = true;
     const prod = s.rolls.reduce((a, b) => a * b, 1);
     s.reward = prod * 10000;
@@ -1253,8 +1666,8 @@
   function onDiceReroll() {
     const s = diceSession;
     if (!s || !s.done || s.rolling) return false;
-    if (s.cat || s.fish) { // v456: 🐾 고양이 주사위 · v531: 🐟 물고기 주사위 — 보유 티켓으로 바로 다시 굴리기 · 0개면 상점으로
-      const heldNow = s.fish ? diceFishHeld() : diceCatHeld();
+    if (s.cat || s.fish || s.food) { // v456: 🐾 고양이 주사위 · v531: 🐟 물고기 주사위 · v556: 🍽️ 오늘 뭐 먹지? 주사위 — 보유 티켓으로 바로 다시 굴리기 · 0개면 상점으로
+      const heldNow = s.food ? diceFoodHeld() : (s.fish ? diceFishHeld() : diceCatHeld());
       if (heldNow <= 0) {
         diceSession = null;
         const modal = document.getElementById("diceRollModal");
@@ -1263,9 +1676,9 @@
         openDiceSelectModal();
         return false;
       }
-      const wasFish = !!s.fish;
+      const wasFood = !!s.food, wasFish = !!s.fish;
       diceSession = null;
-      return wasFish ? diceStartFishSession() : diceStartCatSession();
+      return wasFood ? diceStartFoodSession() : (wasFish ? diceStartFishSession() : diceStartCatSession());
     }
     const count = s.count;
     if (diceHeldOf(count) <= 0) { updateDiceRerollButton(); return false; }
@@ -1319,7 +1732,7 @@
     on("diceSelectCloseBtn", "click", closeDiceSelectModal);
     on("diceRollCloseBtn", "click", closeDiceRollModal);
     on("diceCloseBtn", "click", closeDiceRollModal);
-    on("diceMainBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollNext(); });
+    on("diceMainBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) { if (diceSession.food) diceFoodRoll(); else diceRollNext(); } }); // v556: food는 룰렛 굴리기
     on("diceRollAllBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollAll(); }); // v457
     on("diceRerollBtn", "click", onDiceReroll);
     on("diceBuyCatBtn", "click", () => onDiceBuyCat(1));
@@ -1328,8 +1741,13 @@
     on("diceBuyFishBtn", "click", () => onDiceBuyFish(1)); // v531: 🐟 물고기 주사위
     on("diceBuy10FishBtn", "click", onDiceBuy10Fish);
     on("diceFishGoBtn", "click", onDiceFishGo);
+    on("diceBuyFoodBtn", "click", () => onDiceBuyFood(1)); // v556: 🍽️ 오늘 뭐 먹지? 주사위
+    on("diceBuy10FoodBtn", "click", onDiceBuy10Food);
+    on("diceFoodGoBtn", "click", onDiceFoodGo);
+    on("diceFoodChatBtn", "click", () => { onDiceFoodChat(); }); // v556: 결과 문장 채팅에 올리기 (굴림당 1회)
+    on("diceFoodCoupangBtn", "click", () => { try { if (typeof trackBtnClick === "function") trackBtnClick("coupang_food_dice"); } catch (e) {} }); // v556: 쿠팡 링크 클릭 집계 (별도 키)
     on("diceRollHeldAllBtn", "click", () => { if (diceSession && !diceSession.done && !diceSession.rolling) diceRollHeldAll(); }); // v463: ⚡ 전부 돌리기
-    [2, 3, 4, 5].forEach(c => {
+    DICE_COUNTS.forEach(c => {
       on("diceBuy" + c + "Btn", "click", () => onDiceBuy(c));
       on("diceBuy10" + c + "Btn", "click", () => onDiceBuy10(c)); // v463: ×10 구매
       on("diceGo" + c + "Btn", "click", () => onDiceGo(c));
@@ -2874,6 +3292,92 @@
         batchCount: (g("diceBatchCount") || {}).textContent || "",
         toast: (g("toast") || {}).textContent || "",
         docSW: document.documentElement.scrollWidth, vw: window.innerWidth, vh: window.innerHeight,
+      };
+    },
+  };
+  // v556: 🍽️ 오늘 뭐 먹지? 주사위 + 구버전 "2개 주사위" 자동 환불 검증 훅 (게임플레이 영향 없음)
+  window.__ws556 = {
+    DICE_FOOD_COST, DICE_FOOD_URL, DICE_DRINK_URL, DICE_LEGACY2_REFUND, DICE_COUNTS,
+    FOOD_DICE_WHO_KO, FOOD_DICE_WHO, FOOD_DICE_FOODS, FOOD_DICE_DRINKS, FOOD_DICE_STARVE, FOOD_DICE_STARVE_PROB,
+    FOOD_DICE_AD_KO, FOOD_DICE_AD_EN,
+    foodDiceHasBatchim, foodDiceEulReul, foodDiceWithRang, foodDicePickWeighted,
+    foodDiceRollWho, foodDiceRollFood, foodDiceRollDrink, foodDiceRollAll,
+    foodDiceSentenceKo, foodDiceSentenceEn, foodDiceSentence,
+    diceFoodHeld, onDiceBuyFood, onDiceBuy10Food, onDiceFoodGo, diceStartFoodSession, diceFoodRoll, diceFinalizeFood, onDiceFoodChat, refundLegacyDice2, onDiceReroll,
+    setGold: (g) => { meta.gold = Math.max(0, Math.floor(Number(g) || 0)); saveMetaLocal(); updateDiceSelectUI(); return meta.gold; },
+    setTickets: (t) => { meta.diceTickets = normDiceTickets(t); saveMetaLocal(); updateDiceSelectUI(); updateDiceFreeBadge(); return normDiceTickets(meta.diceTickets); },
+    getRawTickets: () => JSON.parse(JSON.stringify(meta.diceTickets || {})),
+    openFoodSession: () => { if (diceSession) diceSession = null; return diceStartFoodSession(); },
+    getState: () => {
+      const s = diceSession;
+      const g = id => document.getElementById(id);
+      const box = el => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+      const vis = el => { if (!el) return false; const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0; };
+      const rows = Array.from(document.querySelectorAll("#diceSelectModal .dice-shop-row")).map(r => ({ id: r.id, name: ((r.querySelector(".dice-shop-name") || {}).textContent || "") }));
+      const ico = g("diceShopIcoFood");
+      const chatBtn = g("diceFoodChatBtn");
+      const coupBtn = g("diceFoodCoupangBtn");
+      const adNote = g("diceFoodAdNote");
+      const sentEl = g("diceFoodSentence");
+      const card = g("diceCard");
+      return {
+        appVer: APP_VER, gold: meta.gold,
+        tickets: normDiceTickets(meta.diceTickets), foodHeld: diceFoodHeld(), ticketTotal: diceTicketTotal(),
+        badge: (g("diceTicketBadge") || {}).textContent || "",
+        selectOpen: !!(g("diceSelectModal") && g("diceSelectModal").classList.contains("open")),
+        rollOpen: !!(g("diceRollModal") && g("diceRollModal").classList.contains("open")),
+        shopRowCount: rows.length, shopRows: rows, shopRow2Exists: !!g("diceShopRow2"),
+        foodRow: box(g("diceShopRowFood")), catRow: box(g("diceShopRowCat")), fishRow: box(g("diceShopRowFish")),
+        foodName: (g("diceShopNameFood") || {}).textContent || "",
+        foodSub: (g("diceShopSubFood") || {}).textContent || "",
+        foodHeldTxt: (g("diceShopHeldFood") || {}).textContent || "",
+        foodPrice: (g("diceBuyFoodPrice") || {}).textContent || "",
+        foodPrice10: (g("diceBuy10FoodPrice") || {}).textContent || "",
+        foodBuyTxt: (g("diceBuyFoodTxt") || {}).textContent || "",
+        foodBuy10Txt: (g("diceBuy10FoodTxt") || {}).textContent || "",
+        foodGoTxt: (g("diceFoodGoBtn") || {}).textContent || "",
+        foodGoDisabled: !!(g("diceFoodGoBtn") && g("diceFoodGoBtn").disabled),
+        foodGoReady: !!(g("diceFoodGoBtn") && g("diceFoodGoBtn").classList.contains("ready")),
+        foodIco: ico ? { src: ico.getAttribute("src"), loaded: ico.complete && ico.naturalWidth > 0, w: Math.round(ico.getBoundingClientRect().width), h: Math.round(ico.getBoundingClientRect().height) } : null,
+        session: s ? { count: s.count, done: s.done, rolling: s.rolling, ticketUsed: s.ticketUsed, cat: !!s.cat, fish: !!s.fish, food: !!s.food, foodResult: s.foodResult ? { who: s.foodResult.who, food: s.foodResult.food, drink: s.foodResult.drink } : null, foodSentence: s.foodSentence || "", foodChatSent: !!s.foodChatSent } : null,
+        rollTitle: (g("diceRollTitle") || {}).textContent || "",
+        rollSub: (g("diceRollSub") || {}).textContent || "",
+        foot: (g("diceFoot") || {}).textContent || "",
+        cardClass: card ? card.className : "",
+        labels: [0, 1, 2].map(i => (g("diceFoodLbl" + i) || {}).textContent || ""),
+        emojis: [0, 1, 2].map(i => (g("diceFoodEmoji" + i) || {}).textContent || ""),
+        texts: [0, 1, 2].map(i => (g("diceFoodText" + i) || {}).textContent || ""),
+        slotStates: [0, 1, 2].map(i => { const c = g("diceFoodCard" + i); return c ? c.className : ""; }),
+        slotEmblems: [1, 2].map(i => { const im = document.querySelector("#diceFoodCard" + i + " img.df-emblem"); return im ? { src: im.getAttribute("src"), loaded: im.complete && im.naturalWidth > 0 } : null; }),
+        foodStageShown: vis(g("diceFoodStage")),
+        diceStageShown: vis(g("diceStage")),
+        sentence: sentEl ? sentEl.textContent : "",
+        sentenceShown: !!(sentEl && sentEl.classList.contains("show") && vis(sentEl)),
+        sentenceBox: box(sentEl),
+        chatBtnShown: !!(chatBtn && chatBtn.classList.contains("show") && vis(chatBtn)),
+        chatBtnTxt: chatBtn ? chatBtn.textContent : "",
+        chatBtnDisabled: !!(chatBtn && chatBtn.disabled),
+        chatBox: box(chatBtn),
+        coupangBtnShown: !!(coupBtn && coupBtn.classList.contains("show") && vis(coupBtn)),
+        coupangBtnTxt: coupBtn ? coupBtn.textContent : "",
+        coupangHref: coupBtn ? (coupBtn.getAttribute("href") || "") : "",
+        coupangTarget: coupBtn ? (coupBtn.getAttribute("target") || "") : "",
+        coupangRel: coupBtn ? (coupBtn.getAttribute("rel") || "") : "",
+        coupangBox: box(coupBtn),
+        adNoteShown: !!(adNote && adNote.classList.contains("show") && vis(adNote)),
+        adNoteTxt: adNote ? adNote.textContent : "",
+        adNoteBox: box(adNote),
+        mainShown: (() => { const m = g("diceMainBtn"); return !!(m && m.style.display !== "none"); })(),
+        mainTxt: (g("diceMainBtn") || {}).textContent || "",
+        rollAllShown: (() => { const b = g("diceRollAllBtn"); return !!(b && b.style.display !== "none"); })(),
+        batchBtnShown: vis(g("diceRollHeldAllBtn")),
+        afterShown: !!(g("diceAfterRow") && g("diceAfterRow").classList.contains("show")),
+        rerollShown: (() => { const b = g("diceRerollBtn"); return !!(b && b.style.display !== "none"); })(),
+        rerollTxt: (g("diceRerollTxt") || {}).textContent || "",
+        rerollLocked: !!(g("diceRerollBtn") && g("diceRerollBtn").classList.contains("locked")),
+        cardBox: card ? box(card) : null,
+        docSW: document.documentElement.scrollWidth, vw: window.innerWidth, vh: window.innerHeight,
+        toast: (g("toast") || {}).textContent || "",
       };
     },
   };

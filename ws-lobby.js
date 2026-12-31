@@ -818,6 +818,7 @@
       try { localStorage.setItem(META_OWNER_KEY, nick); } catch (e) {}
       _cloudLoadedKey = key; _cloudLoadedPinHash = pinHash; // v525 ①: 기존 계정 불러오기(PIN 일치·meta 채움) 완료
       saveMetaLocal();
+      try { if (typeof refundLegacyDice2 === "function") refundLegacyDice2(); } catch (e) {} // v556: 구버전 "2개 주사위" 티켓 자동 환불 (14만G×N · 1회)
       updateShareRecordBtnLabel();
       if (typeof checkWeeklyRankingRewards === "function") checkWeeklyRankingRewards();
       if (typeof renderCharGrid === "function") renderCharGrid();
@@ -3587,6 +3588,7 @@
     try { refreshJigsawBtn(); } catch (e) {}
     try { refreshResumeBar(); } catch (e) {}
     try { renderMyWeeklyBar(); } catch (e) {} // v426: also refreshes lobby topbar (nick + tier)
+    try { if (typeof refundLegacyDice2 === "function") refundLegacyDice2(); } catch (e) {} // v556: 로비 진입 시 구버전 "2개 주사위" 티켓 자동 환불 (14만G×N · 중복 환불 없음)
     try { renderLivePlayersBox(); } catch (e) {}
     try { refreshKidsModeAccessUI(); } catch (e) {}
     try { refreshZerobackAccessUI(); } catch (e) {}
