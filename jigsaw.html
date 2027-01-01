@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=602";
+  const MAIN_URL = "./wizard-survivor.html?v=603";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -390,7 +390,7 @@
     if (nxt > STAGES.length) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=602&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=603&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -731,7 +731,7 @@
       layoutBoard();
       syncStats();
     };
-    loaded.src = `./assets/ws/postcards/${curCard.file}?v=602`;
+    loaded.src = `./assets/ws/postcards/${curCard.file}?v=603`;
   }
 
   function syncStats() {
@@ -835,7 +835,7 @@
     });
     setTimeout(() => {
       clearTitle.textContent = stageNum === STAGES.length ? `🏆 전 ${STAGES.length}단계 올클리어!` : `🎉 ${stageNum}단계 클리어!`;
-      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=602`;
+      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=603`;
       clearReward.textContent = isFirstClear
         ? `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`
         : `이미 수령 완료한 단계예요 (보상 최초 1회 · 보유 ${latestMeta.skinTickets}장)`;
