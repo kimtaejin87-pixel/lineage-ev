@@ -703,11 +703,11 @@
   // v598: ⚔️ 난이도 오름차순 정렬 — 꿀밍(paladin) → 권진아(kwon) → 애(ae) → 분주한도서관(lib) → 녹(nok)
   //   (저장된 selectedCharId · 스킨 · 통계 · unlocks · RANK_EXCLUDED_NICKS 는 전부 id 키 기준 그대로)
   const CHARS = [
-    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=606" },
-    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=606" },
-    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=606" },
-    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=606" },
-    { id: "nok", job: "ranger", name: "녹", idle: "nokIdle", cast: "nokCast", perk: "깃털 스텝", sigName: "깃털 스텝", sigIcon: "🪶", aura: false, comingSoon: false, trait: "원거리 · 다중공격", traitEn: "Ranged · Multi-hit", img: "./assets/ws/nok_idle.png?v=606" }, // v597: 🪶 신캐 녹 정식 무료 출시 (comingSoon: false · v583 특수 스킬명 '깃털 스텝')
+    { id: "paladin", job: "paladin", name: "꿀밍",     idle: "paladinIdle", cast: "paladinCast", perk: "신성한 결계", sigName: "신성한 결계", sigIcon: "✨", aura: false, trait: "근거리 · 슬로우",   traitEn: "Melee · Slow",    img: "./assets/ws/paladin_idle.png?v=607" },
+    { id: "kwon", job: "wizard", name: "권진아",       idle: "kwonIdle", cast: "kwonCast", perk: "스톱",          sigName: "스톱",          sigIcon: "⏱️", aura: true,  trait: "중거리 · 시간정지", traitEn: "Mid-range · Time Stop",  img: "./assets/ws/kwon_idle.png?v=607" },
+    { id: "ae",   job: "wizard", name: "애",           idle: "aeIdle",   cast: "aeCast",   perk: "앱솔루트 배리어", sigName: "앱솔루트 배리어", sigIcon: "🛡️", aura: false, trait: "중거리 · 보호막",   traitEn: "Mid-range · Barrier",    img: "./assets/ws/ae_idle.png?v=607" },
+    { id: "lib",  job: "wizard", name: "분주한도서관", idle: "wizIdle",  cast: "wizCast",  perk: "미러 이미지",    sigName: "미러 이미지",    sigIcon: "👥", aura: false, trait: "중거리 · 분신",     traitEn: "Mid-range · Clone",      img: "./assets/ws/wiz_idle.png?v=607" },
+    { id: "nok", job: "ranger", name: "녹", idle: "nokIdle", cast: "nokCast", perk: "깃털 스텝", sigName: "깃털 스텝", sigIcon: "🪶", aura: false, comingSoon: false, trait: "원거리 · 다중공격", traitEn: "Ranged · Multi-hit", img: "./assets/ws/nok_idle.png?v=607" }, // v597: 🪶 신캐 녹 정식 무료 출시 (comingSoon: false · v583 특수 스킬명 '깃털 스텝')
   ];
   // === v598: ⚔️ 캐릭터 난이도 표시 — ◆ 다이아 5칸(채움 = 단계) + 한 단어 라벨 (KO/EN) ===
   //   ※ 설명·괄호·부가 문구 절대 없음! 스킨 선택 버튼 바로 위(#heroShowcase)에만 표시
@@ -733,52 +733,52 @@
   }
   const SKINS = {
     lib: [
-      { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=606" },
-      { id: "santa",   name: "산타 복장",   price: 10,  idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=606" },
-      { id: "beggar",  name: "거지 마법사", price: 5,  idle: "wizBeggarIdle", cast: "wizBeggarCast", img: "./assets/ws/wiz_beggar_idle.png?v=606" },
-      { id: "pajama",  name: "별빛 파자마", price: 10, idle: "wizPajamaIdle",cast: "wizPajamaCast",img: "./assets/ws/wiz_pajama_idle.png?v=606" },
-      { id: "school",  name: "블레이저 교복", price: 10, idle: "wizSchoolIdle", cast: "wizSchoolCast", img: "./assets/ws/wiz_school_idle.png?v=606" },
-      { id: "hanbok",  name: "갓 선비 도포",  price: 10, idle: "wizHanbokIdle",  cast: "wizHanbokCast",  img: "./assets/ws/wiz_hanbok_idle.png?v=606" },
-      { id: "swim",    name: "블랙 수영복",   price: 15, idle: "wizSwimIdle",   cast: "wizSwimCast",   img: "./assets/ws/wiz_swim_idle.png?v=606" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "wizCatbutlerIdle", cast: "wizCatbutlerCast", img: "./assets/ws/wiz_catbutler_idle.png?v=606" },
-      { id: "phantom", name: "괴도 턱시도", nameEn: "Phantom Tuxedo", price: 20, idle: "wizPhantomIdle", cast: "wizPhantomCast", img: "./assets/ws/wiz_phantom_idle.png?v=606" }, // v546: 🎩 도서관 '괴도·턱시도' 프리미엄 스킨 (20장 · 정식 상시)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "wizQuokkaIdle", cast: "wizQuokkaCast", img: "./assets/ws/wiz_quokka_idle.png?v=606" },
+      { id: "default", name: "기본 스킨",   price: 0,  idle: "wizIdle",      cast: "wizCast",      img: "./assets/ws/wiz_idle.png?v=607" },
+      { id: "santa",   name: "산타 복장",   price: 10,  idle: "wizSantaIdle", cast: "wizSantaCast", img: "./assets/ws/wiz_santa_idle.png?v=607" },
+      { id: "beggar",  name: "거지 마법사", price: 5,  idle: "wizBeggarIdle", cast: "wizBeggarCast", img: "./assets/ws/wiz_beggar_idle.png?v=607" },
+      { id: "pajama",  name: "별빛 파자마", price: 10, idle: "wizPajamaIdle",cast: "wizPajamaCast",img: "./assets/ws/wiz_pajama_idle.png?v=607" },
+      { id: "school",  name: "블레이저 교복", price: 10, idle: "wizSchoolIdle", cast: "wizSchoolCast", img: "./assets/ws/wiz_school_idle.png?v=607" },
+      { id: "hanbok",  name: "갓 선비 도포",  price: 10, idle: "wizHanbokIdle",  cast: "wizHanbokCast",  img: "./assets/ws/wiz_hanbok_idle.png?v=607" },
+      { id: "swim",    name: "블랙 수영복",   price: 15, idle: "wizSwimIdle",   cast: "wizSwimCast",   img: "./assets/ws/wiz_swim_idle.png?v=607" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "wizCatbutlerIdle", cast: "wizCatbutlerCast", img: "./assets/ws/wiz_catbutler_idle.png?v=607" },
+      { id: "phantom", name: "괴도 턱시도", nameEn: "Phantom Tuxedo", price: 20, idle: "wizPhantomIdle", cast: "wizPhantomCast", img: "./assets/ws/wiz_phantom_idle.png?v=607" }, // v546: 🎩 도서관 '괴도·턱시도' 프리미엄 스킨 (20장 · 정식 상시)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "wizQuokkaIdle", cast: "wizQuokkaCast", img: "./assets/ws/wiz_quokka_idle.png?v=607" },
     ],
     kwon: [
-      { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=606" },
-      { id: "santa",   name: "산타 복장",   price: 10,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=606" },
-      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=606" },
-      { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=606" },
-      { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=606" },
-      { id: "hanbok",  name: "궁중 아씨 한복", price: 10, idle: "kwonHanbokIdle", cast: "kwonHanbokCast", img: "./assets/ws/kwon_hanbok_idle.png?v=606" },
-      { id: "swim",    name: "버건디 수영복", price: 15, idle: "kwonSwimIdle",  cast: "kwonSwimCast",   img: "./assets/ws/kwon_swim_idle.png?v=606" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "kwonCatbutlerIdle", cast: "kwonCatbutlerCast", img: "./assets/ws/kwon_catbutler_idle.png?v=606" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=606" },
+      { id: "default", name: "기본 스킨",   price: 0,  idle: "kwonIdle",      cast: "kwonCast",      img: "./assets/ws/kwon_idle.png?v=607" },
+      { id: "santa",   name: "산타 복장",   price: 10,  idle: "kwonSantaIdle", cast: "kwonSantaCast", img: "./assets/ws/kwon_santa_idle.png?v=607" },
+      { id: "beggar",  name: "각설이 사제", price: 5,  idle: "kwonBeggarIdle", cast: "kwonBeggarCast", img: "./assets/ws/kwon_beggar_idle.png?v=607" },
+      { id: "pajama",  name: "토끼 파자마", price: 10, idle: "kwonPajamaIdle",cast: "kwonPajamaCast",img: "./assets/ws/kwon_pajama_idle.png?v=607" },
+      { id: "school",  name: "세일러 교복", price: 10, idle: "kwonSchoolIdle", cast: "kwonSchoolCast", img: "./assets/ws/kwon_school_idle.png?v=607" },
+      { id: "hanbok",  name: "궁중 아씨 한복", price: 10, idle: "kwonHanbokIdle", cast: "kwonHanbokCast", img: "./assets/ws/kwon_hanbok_idle.png?v=607" },
+      { id: "swim",    name: "버건디 수영복", price: 15, idle: "kwonSwimIdle",  cast: "kwonSwimCast",   img: "./assets/ws/kwon_swim_idle.png?v=607" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "kwonCatbutlerIdle", cast: "kwonCatbutlerCast", img: "./assets/ws/kwon_catbutler_idle.png?v=607" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "kwonQuokkaIdle", cast: "kwonQuokkaCast", img: "./assets/ws/kwon_quokka_idle.png?v=607" },
     ],
     paladin: [
-      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=606" },
-      { id: "santa",   name: "산타 복장", nameEn: "Santa Outfit", price: 10, idle: "paladinSantaIdle", cast: "paladinSantaCast", img: "./assets/ws/paladin_santa_idle.png?v=606" }, // v527: 🎅 산타 성기사 스킨 (10장 · 산타 시리즈 · 기본 다음 순서)
-      { id: "beggar",  name: "거지 성기사", nameEn: "Beggar Paladin", price: 5, idle: "paladinBeggarIdle", cast: "paladinBeggarCast", img: "./assets/ws/paladin_beggar_idle.png?v=606" }, // v520: 🪣 거지 성기사 스킨 (5장 · 거지 시리즈)
-      { id: "pajama",  name: "파자마", nameEn: "Pajamas", price: 10, idle: "paladinPajamaIdle", cast: "paladinPajamaCast", img: "./assets/ws/paladin_pajama_idle.png?v=606" }, // v545: 🛌 파자마 스킨 (10장 · 파자마 시리즈)
-      { id: "school",  name: "교복", nameEn: "School Uniform", price: 10, idle: "paladinSchoolIdle", cast: "paladinSchoolCast", img: "./assets/ws/paladin_school_idle.png?v=606" }, // v550: 🎓 교복 스킨 (10장 · 교복 시리즈)
-      { id: "hanbok",  name: "한복", nameEn: "Hanbok", price: 10, idle: "paladinHanbokIdle", cast: "paladinHanbokCast", img: "./assets/ws/paladin_hanbok_idle.png?v=606" }, // v574: 👘 한복 스킨 (10장 · 한복 시리즈)
-      { id: "fishing", name: "낚시꾼", nameEn: "Angler", price: 15, idle: "paladinFishingIdle", cast: "paladinFishingCast", img: "./assets/ws/paladin_fishing_idle.png?v=606" }, // v528: 🎣 낚시꾼 스킨 (15장 · 고양이 집사 카운터파트)
-      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=606" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=606" },
+      { id: "default", name: "기본 스킨", price: 0, idle: "paladinIdle", cast: "paladinCast", img: "./assets/ws/paladin_idle.png?v=607" },
+      { id: "santa",   name: "산타 복장", nameEn: "Santa Outfit", price: 10, idle: "paladinSantaIdle", cast: "paladinSantaCast", img: "./assets/ws/paladin_santa_idle.png?v=607" }, // v527: 🎅 산타 성기사 스킨 (10장 · 산타 시리즈 · 기본 다음 순서)
+      { id: "beggar",  name: "거지 성기사", nameEn: "Beggar Paladin", price: 5, idle: "paladinBeggarIdle", cast: "paladinBeggarCast", img: "./assets/ws/paladin_beggar_idle.png?v=607" }, // v520: 🪣 거지 성기사 스킨 (5장 · 거지 시리즈)
+      { id: "pajama",  name: "파자마", nameEn: "Pajamas", price: 10, idle: "paladinPajamaIdle", cast: "paladinPajamaCast", img: "./assets/ws/paladin_pajama_idle.png?v=607" }, // v545: 🛌 파자마 스킨 (10장 · 파자마 시리즈)
+      { id: "school",  name: "교복", nameEn: "School Uniform", price: 10, idle: "paladinSchoolIdle", cast: "paladinSchoolCast", img: "./assets/ws/paladin_school_idle.png?v=607" }, // v550: 🎓 교복 스킨 (10장 · 교복 시리즈)
+      { id: "hanbok",  name: "한복", nameEn: "Hanbok", price: 10, idle: "paladinHanbokIdle", cast: "paladinHanbokCast", img: "./assets/ws/paladin_hanbok_idle.png?v=607" }, // v574: 👘 한복 스킨 (10장 · 한복 시리즈)
+      { id: "fishing", name: "낚시꾼", nameEn: "Angler", price: 15, idle: "paladinFishingIdle", cast: "paladinFishingCast", img: "./assets/ws/paladin_fishing_idle.png?v=607" }, // v528: 🎣 낚시꾼 스킨 (15장 · 고양이 집사 카운터파트)
+      { id: "catbutler", name: "고양이 집사", price: 15, hidden: true, idle: "paladinCatbutlerIdle", cast: "paladinCatbutlerCast", img: "./assets/ws/paladin_catbutler_idle.png?v=607" }, // v482: 상점 숨김 (엽서·직소 26단계는 유지)
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "paladinQuokkaIdle", cast: "paladinQuokkaCast", img: "./assets/ws/paladin_quokka_idle.png?v=607" },
     ],
     ae: [
-      { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=606" },
-      { id: "santa",   name: "산타 복장",     price: 10,  idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=606" },
-      { id: "beggar",  name: "꼬마 각설이",   price: 5,  idle: "aeBeggarIdle", cast: "aeBeggarCast", img: "./assets/ws/ae_beggar_idle.png?v=606" },
-      { id: "pajama",  name: "곰돌이 파자마", price: 10, idle: "aePajamaIdle",cast: "aePajamaCast",img: "./assets/ws/ae_pajama_idle.png?v=606" },
-      { id: "school",  name: "꼬마 학생복",   price: 10, idle: "aeSchoolIdle", cast: "aeSchoolCast", img: "./assets/ws/ae_school_idle.png?v=606" },
-      { id: "hanbok",  name: "색동 한복",     price: 10, idle: "aeHanbokIdle",  cast: "aeHanbokCast",  img: "./assets/ws/ae_hanbok_idle.png?v=606" },
-      { id: "swim",    name: "오리튜브 바캉스", price: 15, idle: "aeSwimIdle",  cast: "aeSwimCast",   img: "./assets/ws/ae_swim_idle.png?v=606" },
-      { id: "catbutler", name: "고양이 집사", price: 15, idle: "aeCatbutlerIdle", cast: "aeCatbutlerCast", img: "./assets/ws/ae_catbutler_idle.png?v=606" },
-      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "aeQuokkaIdle", cast: "aeQuokkaCast", img: "./assets/ws/ae_quokka_idle.png?v=606" },
+      { id: "default", name: "기본 스킨",     price: 0,  idle: "aeIdle",      cast: "aeCast",      img: "./assets/ws/ae_idle.png?v=607" },
+      { id: "santa",   name: "산타 복장",     price: 10,  idle: "aeSantaIdle", cast: "aeSantaCast", img: "./assets/ws/ae_santa_idle.png?v=607" },
+      { id: "beggar",  name: "꼬마 각설이",   price: 5,  idle: "aeBeggarIdle", cast: "aeBeggarCast", img: "./assets/ws/ae_beggar_idle.png?v=607" },
+      { id: "pajama",  name: "곰돌이 파자마", price: 10, idle: "aePajamaIdle",cast: "aePajamaCast",img: "./assets/ws/ae_pajama_idle.png?v=607" },
+      { id: "school",  name: "꼬마 학생복",   price: 10, idle: "aeSchoolIdle", cast: "aeSchoolCast", img: "./assets/ws/ae_school_idle.png?v=607" },
+      { id: "hanbok",  name: "색동 한복",     price: 10, idle: "aeHanbokIdle",  cast: "aeHanbokCast",  img: "./assets/ws/ae_hanbok_idle.png?v=607" },
+      { id: "swim",    name: "오리튜브 바캉스", price: 15, idle: "aeSwimIdle",  cast: "aeSwimCast",   img: "./assets/ws/ae_swim_idle.png?v=607" },
+      { id: "catbutler", name: "고양이 집사", price: 15, idle: "aeCatbutlerIdle", cast: "aeCatbutlerCast", img: "./assets/ws/ae_catbutler_idle.png?v=607" },
+      { id: "quokka", name: "막구 쿼카 인형탈", price: 20, collab: true, idle: "aeQuokkaIdle", cast: "aeQuokkaCast", img: "./assets/ws/ae_quokka_idle.png?v=607" },
     ],
     nok: [
-      { id: "default", name: "기본 스킨", nameEn: "Default", cost: 0, free: true, img: "./assets/ws/nok_idle.png?v=606", idle: "nokIdle", cast: "nokCast" },
+      { id: "default", name: "기본 스킨", nameEn: "Default", cost: 0, free: true, img: "./assets/ws/nok_idle.png?v=607", idle: "nokIdle", cast: "nokCast" },
     ],
   };
   let selectedCharId = "paladin"; // v599: 기본 첫 표시 캐릭터 = 꿀밍(성기사) — 저장된 선택이 없는 신규·게스트용 ("lib" → "paladin" · 기존 저장값/이어하기는 그대로)
@@ -962,7 +962,7 @@
         const ttl = document.getElementById("postcardTitle");
         const img = document.getElementById("postcardImg");
         if (ttl) ttl.textContent = `🖼️ ${c.sigName} · ${sk.name}`;
-        if (img) img.src = `./assets/ws/postcards/${c.id}_${sk.id}.jpg?v=606`;
+        if (img) img.src = `./assets/ws/postcards/${c.id}_${sk.id}.jpg?v=607`;
         if (scr) scr.classList.add("open");
       });
     });
@@ -1497,7 +1497,7 @@
     const okB = document.getElementById("palUnlockOkBtn");
     const noB = document.getElementById("palUnlockCancelBtn");
     if (ttl) ttl.textContent = T("🛡️ 꿀밍 (성기사)", "🛡️ Kkulming (Paladin)");
-    if (img) img.src = "./assets/ws/paladin_idle.png?v=606";
+    if (img) img.src = "./assets/ws/paladin_idle.png?v=607";
     if (eff) eff.innerHTML = escHtml(paladinUnlockDescDisp()).replace(/\n/g, "<br>"); // v495: 콘셉트 문구 2줄 안내
     const g = Math.max(0, Math.floor(Number(meta && meta.gold) || 0));
     if (pr) pr.textContent = T(`해금 가격 ${PALADIN_PRICE.toLocaleString()}G · 보유 골드 ${g.toLocaleString()}G`, `Unlock ${PALADIN_PRICE.toLocaleString()}G · Your gold ${g.toLocaleString()}G`);
@@ -1568,62 +1568,62 @@
   const imgs = {};
   const srcs = {
     floor: "./assets/ws/floor.jpg",
-    wizIdle: "./assets/ws/wiz_idle.png?v=606",
-    wizCast: "./assets/ws/wiz_cast.png?v=606",
-    wizSantaIdle: "./assets/ws/wiz_santa_idle.png?v=606",
-    wizSantaCast: "./assets/ws/wiz_santa_cast.png?v=606",
-    wizPajamaIdle: "./assets/ws/wiz_pajama_idle.png?v=606",
-    wizPajamaCast: "./assets/ws/wiz_pajama_cast.png?v=606",
-    wizSchoolIdle: "./assets/ws/wiz_school_idle.png?v=606",
-    wizSchoolCast: "./assets/ws/wiz_school_cast.png?v=606",
-    wizBeggarIdle: "./assets/ws/wiz_beggar_idle.png?v=606",
-    wizBeggarCast: "./assets/ws/wiz_beggar_cast.png?v=606",
-    wizSwimIdle: "./assets/ws/wiz_swim_idle.png?v=606",
-    wizSwimCast: "./assets/ws/wiz_swim_cast.png?v=606",
-    wizHanbokIdle: "./assets/ws/wiz_hanbok_idle.png?v=606",
-    wizHanbokCast: "./assets/ws/wiz_hanbok_cast.png?v=606",
-    wizCatbutlerIdle: "./assets/ws/wiz_catbutler_idle.png?v=606",
-    wizCatbutlerCast: "./assets/ws/wiz_catbutler_cast.png?v=606",
-    wizQuokkaIdle: "./assets/ws/wiz_quokka_idle.png?v=606",
-    wizQuokkaCast: "./assets/ws/wiz_quokka_cast.png?v=606",
-    wizPhantomIdle: "./assets/ws/wiz_phantom_idle.png?v=606",
-    wizPhantomCast: "./assets/ws/wiz_phantom_cast.png?v=606",
-    kwonIdle: "./assets/ws/kwon_idle.png?v=606",
-    kwonCast: "./assets/ws/kwon_cast.png?v=606",
-    kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=606",
-    kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=606",
-    kwonPajamaIdle: "./assets/ws/kwon_pajama_idle.png?v=606",
-    kwonPajamaCast: "./assets/ws/kwon_pajama_cast.png?v=606",
-    kwonSchoolIdle: "./assets/ws/kwon_school_idle.png?v=606",
-    kwonSchoolCast: "./assets/ws/kwon_school_cast.png?v=606",
-    kwonBeggarIdle: "./assets/ws/kwon_beggar_idle.png?v=606",
-    kwonBeggarCast: "./assets/ws/kwon_beggar_cast.png?v=606",
-    kwonSwimIdle: "./assets/ws/kwon_swim_idle.png?v=606",
-    kwonSwimCast: "./assets/ws/kwon_swim_cast.png?v=606",
-    kwonHanbokIdle: "./assets/ws/kwon_hanbok_idle.png?v=606",
-    kwonHanbokCast: "./assets/ws/kwon_hanbok_cast.png?v=606",
-    kwonCatbutlerIdle: "./assets/ws/kwon_catbutler_idle.png?v=606",
-    kwonCatbutlerCast: "./assets/ws/kwon_catbutler_cast.png?v=606",
-    kwonQuokkaIdle: "./assets/ws/kwon_quokka_idle.png?v=606",
-    kwonQuokkaCast: "./assets/ws/kwon_quokka_cast.png?v=606",
-    aeIdle: "./assets/ws/ae_idle.png?v=606",
-    aeCast: "./assets/ws/ae_cast.png?v=606",
-    aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=606",
-    aeSantaCast: "./assets/ws/ae_santa_cast.png?v=606",
-    aePajamaIdle: "./assets/ws/ae_pajama_idle.png?v=606",
-    aePajamaCast: "./assets/ws/ae_pajama_cast.png?v=606",
-    aeSchoolIdle: "./assets/ws/ae_school_idle.png?v=606",
-    aeSchoolCast: "./assets/ws/ae_school_cast.png?v=606",
-    aeBeggarIdle: "./assets/ws/ae_beggar_idle.png?v=606",
-    aeBeggarCast: "./assets/ws/ae_beggar_cast.png?v=606",
-    aeSwimIdle: "./assets/ws/ae_swim_idle.png?v=606",
-    aeSwimCast: "./assets/ws/ae_swim_cast.png?v=606",
-    aeHanbokIdle: "./assets/ws/ae_hanbok_idle.png?v=606",
-    aeHanbokCast: "./assets/ws/ae_hanbok_cast.png?v=606",
-    aeCatbutlerIdle: "./assets/ws/ae_catbutler_idle.png?v=606",
-    aeCatbutlerCast: "./assets/ws/ae_catbutler_cast.png?v=606",
-    aeQuokkaIdle: "./assets/ws/ae_quokka_idle.png?v=606",
-    aeQuokkaCast: "./assets/ws/ae_quokka_cast.png?v=606",
+    wizIdle: "./assets/ws/wiz_idle.png?v=607",
+    wizCast: "./assets/ws/wiz_cast.png?v=607",
+    wizSantaIdle: "./assets/ws/wiz_santa_idle.png?v=607",
+    wizSantaCast: "./assets/ws/wiz_santa_cast.png?v=607",
+    wizPajamaIdle: "./assets/ws/wiz_pajama_idle.png?v=607",
+    wizPajamaCast: "./assets/ws/wiz_pajama_cast.png?v=607",
+    wizSchoolIdle: "./assets/ws/wiz_school_idle.png?v=607",
+    wizSchoolCast: "./assets/ws/wiz_school_cast.png?v=607",
+    wizBeggarIdle: "./assets/ws/wiz_beggar_idle.png?v=607",
+    wizBeggarCast: "./assets/ws/wiz_beggar_cast.png?v=607",
+    wizSwimIdle: "./assets/ws/wiz_swim_idle.png?v=607",
+    wizSwimCast: "./assets/ws/wiz_swim_cast.png?v=607",
+    wizHanbokIdle: "./assets/ws/wiz_hanbok_idle.png?v=607",
+    wizHanbokCast: "./assets/ws/wiz_hanbok_cast.png?v=607",
+    wizCatbutlerIdle: "./assets/ws/wiz_catbutler_idle.png?v=607",
+    wizCatbutlerCast: "./assets/ws/wiz_catbutler_cast.png?v=607",
+    wizQuokkaIdle: "./assets/ws/wiz_quokka_idle.png?v=607",
+    wizQuokkaCast: "./assets/ws/wiz_quokka_cast.png?v=607",
+    wizPhantomIdle: "./assets/ws/wiz_phantom_idle.png?v=607",
+    wizPhantomCast: "./assets/ws/wiz_phantom_cast.png?v=607",
+    kwonIdle: "./assets/ws/kwon_idle.png?v=607",
+    kwonCast: "./assets/ws/kwon_cast.png?v=607",
+    kwonSantaIdle: "./assets/ws/kwon_santa_idle.png?v=607",
+    kwonSantaCast: "./assets/ws/kwon_santa_cast.png?v=607",
+    kwonPajamaIdle: "./assets/ws/kwon_pajama_idle.png?v=607",
+    kwonPajamaCast: "./assets/ws/kwon_pajama_cast.png?v=607",
+    kwonSchoolIdle: "./assets/ws/kwon_school_idle.png?v=607",
+    kwonSchoolCast: "./assets/ws/kwon_school_cast.png?v=607",
+    kwonBeggarIdle: "./assets/ws/kwon_beggar_idle.png?v=607",
+    kwonBeggarCast: "./assets/ws/kwon_beggar_cast.png?v=607",
+    kwonSwimIdle: "./assets/ws/kwon_swim_idle.png?v=607",
+    kwonSwimCast: "./assets/ws/kwon_swim_cast.png?v=607",
+    kwonHanbokIdle: "./assets/ws/kwon_hanbok_idle.png?v=607",
+    kwonHanbokCast: "./assets/ws/kwon_hanbok_cast.png?v=607",
+    kwonCatbutlerIdle: "./assets/ws/kwon_catbutler_idle.png?v=607",
+    kwonCatbutlerCast: "./assets/ws/kwon_catbutler_cast.png?v=607",
+    kwonQuokkaIdle: "./assets/ws/kwon_quokka_idle.png?v=607",
+    kwonQuokkaCast: "./assets/ws/kwon_quokka_cast.png?v=607",
+    aeIdle: "./assets/ws/ae_idle.png?v=607",
+    aeCast: "./assets/ws/ae_cast.png?v=607",
+    aeSantaIdle: "./assets/ws/ae_santa_idle.png?v=607",
+    aeSantaCast: "./assets/ws/ae_santa_cast.png?v=607",
+    aePajamaIdle: "./assets/ws/ae_pajama_idle.png?v=607",
+    aePajamaCast: "./assets/ws/ae_pajama_cast.png?v=607",
+    aeSchoolIdle: "./assets/ws/ae_school_idle.png?v=607",
+    aeSchoolCast: "./assets/ws/ae_school_cast.png?v=607",
+    aeBeggarIdle: "./assets/ws/ae_beggar_idle.png?v=607",
+    aeBeggarCast: "./assets/ws/ae_beggar_cast.png?v=607",
+    aeSwimIdle: "./assets/ws/ae_swim_idle.png?v=607",
+    aeSwimCast: "./assets/ws/ae_swim_cast.png?v=607",
+    aeHanbokIdle: "./assets/ws/ae_hanbok_idle.png?v=607",
+    aeHanbokCast: "./assets/ws/ae_hanbok_cast.png?v=607",
+    aeCatbutlerIdle: "./assets/ws/ae_catbutler_idle.png?v=607",
+    aeCatbutlerCast: "./assets/ws/ae_catbutler_cast.png?v=607",
+    aeQuokkaIdle: "./assets/ws/ae_quokka_idle.png?v=607",
+    aeQuokkaCast: "./assets/ws/ae_quokka_cast.png?v=607",
     skel: "./assets/ws/skel.png",
     zombie: "./assets/ws/zombie.png",
     ghost: "./assets/ws/ghost.png",
@@ -1644,45 +1644,45 @@
     kidsBg: "./assets/ws/cat_hill_bg.jpg?v=402",
     bossAncestorCat: "./assets/ws/boss_ancestor_cat.png?v=402",
     // === v472: 🛡️ 4번 신캐릭 꿀밍(성기사) 스프라이트 + 🔥 하드(불지옥) 바닥·지옥 몹 7종 ===
-    paladinIdle: "./assets/ws/paladin_idle.png?v=606",
-    paladinCast: "./assets/ws/paladin_cast.png?v=606",
+    paladinIdle: "./assets/ws/paladin_idle.png?v=607",
+    paladinCast: "./assets/ws/paladin_cast.png?v=607",
     // === v473: 🛡️ 꿀밍(성기사) 신규 스킨 2종 스프라이트 4종 ===
-    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=606",
-    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=606",
-    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=606",
-    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=606",
+    paladinCatbutlerIdle: "./assets/ws/paladin_catbutler_idle.png?v=607",
+    paladinCatbutlerCast: "./assets/ws/paladin_catbutler_cast.png?v=607",
+    paladinQuokkaIdle: "./assets/ws/paladin_quokka_idle.png?v=607",
+    paladinQuokkaCast: "./assets/ws/paladin_quokka_cast.png?v=607",
     // === v520: 🪣 꿀밍(성기사) '거지 성기사' 스킨 스프라이트 2종 ===
-    paladinBeggarIdle: "./assets/ws/paladin_beggar_idle.png?v=606",
-    paladinBeggarCast: "./assets/ws/paladin_beggar_cast.png?v=606",
+    paladinBeggarIdle: "./assets/ws/paladin_beggar_idle.png?v=607",
+    paladinBeggarCast: "./assets/ws/paladin_beggar_cast.png?v=607",
     // === v527: 🎅 꿀밍(성기사) '산타 성기사' 스킨 스프라이트 2종 ===
-    paladinSantaIdle: "./assets/ws/paladin_santa_idle.png?v=606",
-    paladinSantaCast: "./assets/ws/paladin_santa_cast.png?v=606",
+    paladinSantaIdle: "./assets/ws/paladin_santa_idle.png?v=607",
+    paladinSantaCast: "./assets/ws/paladin_santa_cast.png?v=607",
     // === v528: 🎣 꿀밍(성기사) '낚시꾼' 스킨 스프라이트 2종 ===
-    paladinFishingIdle: "./assets/ws/paladin_fishing_idle.png?v=606",
-    paladinFishingCast: "./assets/ws/paladin_fishing_cast.png?v=606",
+    paladinFishingIdle: "./assets/ws/paladin_fishing_idle.png?v=607",
+    paladinFishingCast: "./assets/ws/paladin_fishing_cast.png?v=607",
     // === v545: 🛌 꿀밍(성기사) '파자마' 스킨 스프라이트 2종 ===
-    paladinPajamaIdle: "./assets/ws/paladin_pajama_idle.png?v=606",
-    paladinPajamaCast: "./assets/ws/paladin_pajama_cast.png?v=606",
+    paladinPajamaIdle: "./assets/ws/paladin_pajama_idle.png?v=607",
+    paladinPajamaCast: "./assets/ws/paladin_pajama_cast.png?v=607",
     // === v550: 🎓 꿀밍(성기사) '교복' 스킨 스프라이트 2종 ===
-    paladinSchoolIdle: "./assets/ws/paladin_school_idle.png?v=606",
-    paladinSchoolCast: "./assets/ws/paladin_school_cast.png?v=606",
+    paladinSchoolIdle: "./assets/ws/paladin_school_idle.png?v=607",
+    paladinSchoolCast: "./assets/ws/paladin_school_cast.png?v=607",
     // === v574: 👘 꿀밍(성기사) '한복' 스킨 스프라이트 2종 ===
-    paladinHanbokIdle: "./assets/ws/paladin_hanbok_idle.png?v=606",
-    paladinHanbokCast: "./assets/ws/paladin_hanbok_cast.png?v=606",
+    paladinHanbokIdle: "./assets/ws/paladin_hanbok_idle.png?v=607",
+    paladinHanbokCast: "./assets/ws/paladin_hanbok_cast.png?v=607",
     // === v500: 🪶 신캐 녹(원거리 · 출시 예정) 스프라이트 ===
-    nokIdle: "./assets/ws/nok_idle.png?v=606",
-    nokCast: "./assets/ws/nok_cast.png?v=606",
+    nokIdle: "./assets/ws/nok_idle.png?v=607",
+    nokCast: "./assets/ws/nok_cast.png?v=607",
     // === v585: 🪶 녹 부채춤 3포즈 — cast2(내려베기) · cast3(머리 위 크게 휘두르기) ===
-    nokCast2: "./assets/ws/nok_cast2.png?v=606",
-    nokCast3: "./assets/ws/nok_cast3.png?v=606",
-    hellFloor: "./assets/ws/hell_floor.jpg?v=606",
-    hell_imp: "./assets/ws/hell/hell_imp.png?v=606",
-    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=606",
-    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=606",
-    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=606",
-    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=606",
-    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=606",
-    hell_lord: "./assets/ws/hell/hell_lord.png?v=606",
+    nokCast2: "./assets/ws/nok_cast2.png?v=607",
+    nokCast3: "./assets/ws/nok_cast3.png?v=607",
+    hellFloor: "./assets/ws/hell_floor.jpg?v=607",
+    hell_imp: "./assets/ws/hell/hell_imp.png?v=607",
+    hell_lava_skel: "./assets/ws/hell/hell_lava_skel.png?v=607",
+    hell_flame_knight: "./assets/ws/hell/hell_flame_knight.png?v=607",
+    hell_ash_wraith: "./assets/ws/hell/hell_ash_wraith.png?v=607",
+    hell_blood_fiend: "./assets/ws/hell/hell_blood_fiend.png?v=607",
+    hell_red_dragon: "./assets/ws/hell/hell_red_dragon.png?v=607",
+    hell_lord: "./assets/ws/hell/hell_lord.png?v=607",
   };
   let floorPattern = null;
   let hellFloorPattern = null; // v472: 🔥 하드(불지옥) 바닥 패턴 (hell_floor.jpg)
@@ -1697,7 +1697,7 @@
   });
 
   // Global Leaderboard Top 5 (Firebase Realtime DB + localStorage fallback!)
-  const APP_VER = 606; // v606: ❤️ 컬렉션 랭킹 좋아요 = 고양이방 + 수족관 합산 (패치노트 v602 유지)
+  const APP_VER = 607; // v607: 🔊 iOS Safari 효과음 전체 HTMLAudio 전환 + 관리자 오디오 디버그 알약 제거 (패치노트 v602 유지)
   const FB_VER_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/version.json";
   // v424: 🛡️ 자동 강제 새로고침 무한 루프 차단 — ?v=latest 로 이미 열려 있거나, 이 세션에서 같은 버전으로 이미 이동했거나,
   // 직전 이동 뒤 60초가 안 지났으면 절대 다시 옮기지 않는다 (최대 1회 자동 이동 보장)
@@ -2887,7 +2887,7 @@
   document.getElementById("enterJigsawBtn")?.addEventListener("click", async () => {
     const { nextStage } = getJigsawState();
     if (!nextStage) return;
-    location.href = `./jigsaw.html?v=606&stage=${nextStage}`;
+    location.href = `./jigsaw.html?v=607&stage=${nextStage}`;
   });
   setTimeout(() => { refreshJigsawBtn(); syncPuzzleRanks(); }, 150);
 
@@ -4874,12 +4874,6 @@
   let _actxRecreateAt = 0;                // 마지막 AudioContext 재생성 시각(ms) — 컨텍스트 남발 방지 디바운스
   let _sfxUnlockAt = 0;                   // 마지막 unlockSfxAudio 실행 시각(ms)
   let _sfxUnlockReset = false;            // 인터럽트/복귀 리셋으로 재언락이 필요한 상태(연속 제스처 스로틀 면제)
-  // === v603: 🩺 관리자 전용 iOS 오디오 디버그 카운터 (읽기 전용 · 일반 유저 동작 변화 0) ===
-  let _sfxDecodeFail = 0;                 // _decodeSfxBuffer fail() 횟수
-  let _sfxDecodeErr = "";                 // 마지막 디코딩 오류 짧은 문자열 (최대 20자)
-  let _sfxPlayCalls = 0;                  // playSfxBuffer 가 src.start(0) 까지 실행한 횟수
-  let _sfxDropState = 0;                  // AudioContext 없음/state !== "running" 이라 버린 횟수
-  let _sfxDropBuf = 0;                    // 디코딩된 AudioBuffer 가 없어 버린 횟수
   // Eerie Gothic Dungeon BGM (MP3 loop, unlocked on first user gesture)
   const bgm = new Audio("assets/ws/bgm_eerie.mp3?v=2");
   bgm.loop = true;
@@ -5265,6 +5259,58 @@
   const sfxDecodeLoading = {}; // v596: 현재 actx 기준 디코딩 진행 중
   function _sfxCfg(name) { return SFX_DEF[name] || KIDS_SFX_DEF[name] || null; }
   function _sfxUrl(name) { return SFX_DEF[name] ? `assets/ws/sfx/${name}.wav?v=1` : (KIDS_SFX_FILES[name] || ""); }
+  // === v607: 🔊 iOS Safari HTMLAudio SFX 경로 — iOS(사설 브라우징 포함)에서는 Web Audio 가 무음이어도 BGM 과 같은 <audio>.play() 는 정상 재생 ===
+  //   - iOS 감지(UA iPhone/iPad/iPod + iPadOS MacIntel 터치)일 때만 playSfxBuffer 가 HTMLAudio 로 분기 · 그 외는 기존 Web Audio 그대로
+  //   - 사운드 이름당 최대 2개 · 전체 최대 20개 <audio> 를 재생 시점에만 지연 생성 (제스처에서 27개 일괄 .play() 폭격 없음)
+  //   - 멈췄거나 끝난 요소 재사용(currentTime = 0) · volume = cfg.vol(0..1 clamp) · .play().catch(() => {}) · soundOn·cfg.gap 스로틀 동일
+  const _isIosAudio = (() => { try { const ua = navigator.userAgent || ""; return /iP(hone|ad|od)/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); } catch (e) { return false; } })();
+  const IOS_SFX_POOL_MAX_PER_NAME = 2; // 사운드 이름당 최대 <audio> 슬롯
+  const IOS_SFX_POOL_MAX_TOTAL = 20;   // 전체 <audio> 요소 상한 (13종 × 2 = 26 을 넘지 않게 완만히 제한)
+  const _iosSfxPool = {};              // name -> [HTMLAudioElement] (재생할 때만 지연 생성)
+  let _iosSfxPoolTotal = 0;            // 생성된 iOS SFX <audio> 요소 총수
+  let _iosSfxPlayCalls = 0;            // v607: iOS HTMLAudio .play() 호출 횟수 (검증용)
+  function _iosSfxPickEl(name) {
+    let arr = _iosSfxPool[name];
+    if (!arr) arr = _iosSfxPool[name] = [];
+    // 1) 이미 만들어 둔 요소 중 멈췄거나 끝난 것 재사용
+    for (let i = 0; i < arr.length; i++) {
+      const el = arr[i];
+      try { if (el && (el.paused || el.ended)) return el; } catch (e) {}
+    }
+    // 2) 이름당 슬롯 여유 → 재생 시점에 지연 생성 (전체 상한에 닿으면 새로 만들지 않고 기존 요소 재사용)
+    if (arr.length < IOS_SFX_POOL_MAX_PER_NAME) {
+      if (_iosSfxPoolTotal >= IOS_SFX_POOL_MAX_TOTAL) return arr[0] || null;
+      const url = _sfxUrl(name);
+      if (!url || typeof Audio === "undefined") return null;
+      try {
+        const el = new Audio(url);
+        el.preload = "auto";
+        arr.push(el);
+        _iosSfxPoolTotal++;
+        return el;
+      } catch (e) { return null; }
+    }
+    // 3) 이름당 2개 모두 재생 중 → 가장 오래된 요소를 처음부터 다시 재생
+    return arr[0] || null;
+  }
+  function _playIosHtmlSfx(name, cfg) {
+    try {
+      if (typeof navigator !== "undefined" && navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback"; // iOS: BGM 과 같은 재생 세션 유지
+      }
+    } catch (e) {}
+    const el = _iosSfxPickEl(name);
+    if (!el) return;
+    try { if (!el.paused && typeof el.pause === "function") el.pause(); } catch (e) {}
+    try { el.currentTime = 0; } catch (e) {}
+    try { el.volume = Math.max(0, Math.min(1, Number(cfg.vol) || 0)); } catch (e) {}
+    try {
+      _iosSfxPlayCalls++;
+      const p = el.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+      else if (p && typeof p.then === "function") p.then(() => {}, () => {});
+    } catch (e) {}
+  }
   function _resetSfxDecoded() {
     // v596: AudioContext 가 새로 만들어질 때만 호출 — 이전 컨텍스트에서 디코딩한 버퍼는 폐기(raw 캐시는 유지)
     for (const k of Object.keys(sfxBuffers)) delete sfxBuffers[k];
@@ -5291,6 +5337,7 @@
     }
   }
   function _prefetchSfxRawAll() {
+    if (_isIosAudio) return; // v607: iOS Safari 는 HTMLAudio 경로 — Web Audio 용 raw WAV 프리페치 안 함
     for (const name of Object.keys(SFX_DEF)) _fetchSfxRaw(name);
     for (const kname of Object.keys(KIDS_SFX_DEF)) _fetchSfxRaw(kname);
   }
@@ -5300,7 +5347,7 @@
     if (!ctx || !raw || sfxBuffers[name] || sfxDecodeLoading[name]) return;
     if (typeof ctx.decodeAudioData !== "function") return;
     sfxDecodeLoading[name] = true;
-    let settled = false; // v603: 콜백+프로미스 양쪽에서 같은 결과가 두 번 들어와도 한 번만 집계
+    let settled = false; // 콜백+프로미스 양쪽에서 같은 결과가 두 번 들어와도 한 번만 집계
     const done = (buf) => {
       if (settled) return;
       settled = true;
@@ -5308,17 +5355,11 @@
       sfxDecodeLoading[name] = false;
       if (buf) sfxBuffers[name] = buf;
     };
-    const fail = (err) => {
+    const fail = () => {
       if (settled) return;
       settled = true;
       if (ctx !== actx) return;
       sfxDecodeLoading[name] = false;
-      _sfxDecodeFail++; // v603: 🩺 디코딩 실패 횟수
-      try {
-        const msg = (err && err.message) ? String(err.message) : (typeof err === "string" ? err : ((err && err.name) ? String(err.name) : ""));
-        if (msg) _sfxDecodeErr = msg.replace(/\s+/g, " ").trim().slice(0, 20); // v603: 🩺 마지막 오류 짧게
-        else if (!_sfxDecodeErr) _sfxDecodeErr = "fail";
-      } catch (e2) { if (!_sfxDecodeErr) _sfxDecodeErr = "fail"; }
     };
     try {
       // decodeAudioData 는 넘긴 ArrayBuffer 를 detach 하므로 반드시 복사본 전달 — raw 캐시는 재디코딩용으로 보존
@@ -5328,6 +5369,7 @@
     } catch (e) { fail(e); }
   }
   function _preloadSfxBuffers() {
+    if (_isIosAudio) return; // v607: iOS Safari 는 HTMLAudio 경로 — AudioBuffer 디코딩 안 함
     // v596: 일괄 raw 프리페치 + 보유 raw 즉시 디코딩 (actx 없으면 프리페치만)
     _prefetchSfxRawAll();
     if (!actx) return;
@@ -5336,6 +5378,7 @@
   }
   // v596: 🔊 첫 사용자 제스처 언락 — HTMLAudio 풀 폭격 제거 · 단일 무음 AudioBufferSourceNode 1회 + resume (0.3초 디바운스)
   function unlockSfxAudio() {
+    if (_isIosAudio) return; // v607: iOS Safari — 제스처에서 HTMLAudio 일괄 .play() 없음 · audioSession.type="playback" 은 ensureAudio() 가 담당
     try { _preloadSfxBuffers(); } catch (e) {}
     const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     if (!_sfxUnlockReset && now - _sfxUnlockAt < 300) return;
@@ -5354,6 +5397,7 @@
     } catch (e) {}
   }
   // v596: 🔊 단일 재생 경로 — AudioBufferSourceNode → GainNode(cfg.vol) → destination (SFX_DEF 11종 + KIDS 2종 공용)
+  // v607: iOS Safari(_isIosAudio)는 BGM 과 같은 HTMLAudio 마이크로 풀로 분기 · PC Chrome·Android 는 기존 Web Audio 경로 그대로
   function playSfxBuffer(name) {
     if (!soundOn) return;
     const cfg = _sfxCfg(name);
@@ -5361,23 +5405,23 @@
     const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     if (now - (lastSfx[name] || 0) < (cfg.gap || 0)) return; // 가벼운 스로틀 — 연속 처치에도 찢어지지 않게
     lastSfx[name] = now;
+    if (_isIosAudio) { _playIosHtmlSfx(name, cfg); return; } // v607: iOS Safari — HTMLAudio(<audio>.play) 경로
     try {
       if (!actx || actx.state !== "running") ensureAudio(); // v492: suspended/interrupted 면 재개 시도 (제스처 밖이면 조용히 실패)
     } catch (e) {}
-    if (!actx) { _sfxDropState++; return; } // v596: AudioContext 미지원 브라우저 → 조용히 무음 (throw 0) · v603: 상태 드롭 집계
-    if (actx.state !== "running") { _sfxDropState++; return; } // 아직 재개 전 → 다음 제스처부터 재생 · v603: 상태 드롭 집계
+    if (!actx) return; // v596: AudioContext 미지원 브라우저 → 조용히 무음 (throw 0)
+    if (actx.state !== "running") return; // 아직 재개 전 → 다음 제스처부터 재생
     const buf = sfxBuffers[name];
-    if (!buf) { _sfxDropBuf++; _fetchSfxRaw(name); _decodeSfxBuffer(name); return; } // 처음 한 번은 버퍼 준비로 대체 (다음 재생부터 즉시) · v603: 버퍼 없음 드롭 집계
+    if (!buf) { _fetchSfxRaw(name); _decodeSfxBuffer(name); return; } // 처음 한 번은 버퍼 준비로 대체 (다음 재생부터 즉시)
     try {
       const ctx = actx;
       const src = ctx.createBufferSource();
       const g = ctx.createGain();
       src.buffer = buf;
-      g.gain.value = cfg.vol; // v596: 정확한 볼륨 (iOS Safari HTMLAudio volume 무시 문제 없음)
+      g.gain.value = cfg.vol; // v596: 정확한 볼륨
       src.connect(g);
       g.connect(ctx.destination);
       src.start(0);
-      _sfxPlayCalls++; // v603: 🩺 실제 재생(src.start) 횟수
     } catch (e) {}
   }
   function playSfxWav(name) { playSfxBuffer(name); }
@@ -5412,262 +5456,15 @@
       decodeLoading: Object.keys(sfxDecodeLoading).filter((k) => !!sfxDecodeLoading[k]),
       lastSfx: Object.assign({}, lastSfx),
       audioTags: (typeof document !== "undefined" && document.getElementsByTagName) ? document.getElementsByTagName("audio").length : -1,
+      isIosAudio: !!_isIosAudio, // v607: iOS HTMLAudio SFX 경로 사용 여부
+      iosSfxNames: Object.keys(_iosSfxPool), // v607: 지연 생성된 iOS <audio> 사운드 이름
+      iosSfxEls: _iosSfxPoolTotal, // v607: iOS SFX <audio> 요소 수 (≤ 20)
+      iosSfxPlayCalls: _iosSfxPlayCalls, // v607: iOS HTMLAudio .play() 호출 횟수
     }),
     playForTest: (name) => { try { playSfxBuffer(name); return true; } catch (e) { return String(e); } },
     unlockForTest: () => { try { unlockSfxAudio(); return true; } catch (e) { return String(e); } },
     resetThrottleForTest: () => { for (const k of Object.keys(lastSfx)) lastSfx[k] = -1e9; return true; },
     getVol: (name) => { const c = _sfxCfg(name); return c ? c.vol : null; },
-  };
-
-  // === v603: 🩺 관리자 전용 iOS Safari 오디오 디버그 알약 (읽기 전용 · 일반 유저 100% 비노출) ===
-  //   대상: NOK_BETA_ADMIN_NICKS (관리자 · 요로시쿠 · 개빡고수) 로그인 닉만. 로비·인게임 공통(body 부착 fixed).
-  //   500ms 마다 실시간 값 갱신 · 알약 탭하면 unlockAudioGesture() + playSfxBuffer("pop") + 440Hz 0.12s 오실레이터 + 400ms 초록 테두리.
-  //   일반 유저는 tick 이 즉시 return → DOM 요소 자체를 만들지 않는다 (화면·동작 변화 0).
-  // === v605: 🧪 알약 줄바꿈(말줄임 제거) + 관리자 전용 테스트 버튼 2개 (① 재시작 · ② HTML음) ===
-  //   #iosAudioDebugWrap(fixed 좌하단) 안에 알약 + 버튼 2개. 버튼도 관리자 닉일 때만 생성 · 일반 유저 0.
-  //   ① 재시작: _recreateAudioContext() + 440Hz 0.15s 오실레이터 + playSfxBuffer("pop") → R:ok / R:err
-  //   ② HTML음: new Audio("assets/ws/sfx/pop.wav?v=1") volume 0.85 .play() (BGM 과 같은 HTMLAudio 경로 · Web Audio 우회) → H:ok / H:{shortErr}
-  const IOS_AUDIO_DBG_NICKS = NOK_BETA_ADMIN_NICKS; // ["관리자", "요로시쿠", "개빡고수"]
-  const IOS_AUDIO_DBG_MS = 500;
-  const IOS_AUDIO_BTN_BORDER = "rgba(125,211,252,0.5)";
-  const IOS_AUDIO_BTN_BORDER_FLASH = "#4ade80";
-  let _iosAudioDbgWrap = null;
-  let _iosAudioDbgPill = null;
-  let _iosAudioDbgTextEl = null;
-  let _iosAudioDbgStatusEl = null;
-  let _iosAudioDbgBtnRestart = null;
-  let _iosAudioDbgBtnHtml = null;
-  let _iosAudioDbgTimer = 0;
-  let _iosAudioDbgFlashUntil = 0;
-  let _iosAudioDbgFlashTimer = 0;
-  let _iosAudioDbgR = "-";
-  let _iosAudioDbgH = "-";
-  let _iosAudioDbgBtnTimers = {};
-  function isIosAudioDbgAdmin() {
-    try {
-      const nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : "";
-      return !!nick && IOS_AUDIO_DBG_NICKS.indexOf(nick) !== -1;
-    } catch (e) { return false; }
-  }
-  function iosAudioDbgText() {
-    try {
-      const total = Object.keys(SFX_DEF).length + Object.keys(KIDS_SFX_DEF).length;
-      const rawCount = Object.keys(sfxRaw).filter((k) => !!sfxRaw[k]).length;
-      const decCount = Object.keys(sfxBuffers).filter((k) => !!sfxBuffers[k]).length;
-      const ctxState = (actx && actx.state) ? String(actx.state) : "none";
-      const sr = actx ? (Number(actx.sampleRate) || 0) : 0;
-      let sess = "na";
-      try { if (typeof navigator !== "undefined" && navigator.audioSession && navigator.audioSession.type) sess = String(navigator.audioSession.type); } catch (e) {}
-      let bgmOn = 0;
-      try { bgmOn = (bgm && !bgm.paused) ? 1 : 0; } catch (e) {}
-      let s = "snd:" + (soundOn ? 1 : 0)
-        + " ctx:" + ctxState
-        + " sr:" + sr
-        + " raw:" + rawCount + "/" + total
-        + " dec:" + decCount
-        + " err:" + _sfxDecodeFail
-        + " play:" + _sfxPlayCalls
-        + " drop:" + (_sfxDropState + _sfxDropBuf)
-        + " sess:" + sess
-        + " bgm:" + bgmOn;
-      if (_sfxDecodeFail > 0) s += " e:" + (_sfxDecodeErr || "fail"); // v603: 오류가 있을 때만 마지막 오류 짧게 표시
-      return s;
-    } catch (e) { return "dbg-err"; }
-  }
-  function _iosAudioDbgStatusText() { return "R:" + _iosAudioDbgR + " H:" + _iosAudioDbgH; }
-  function _iosAudioDbgSyncStatus() {
-    if (!_iosAudioDbgStatusEl) return;
-    try {
-      const t = _iosAudioDbgStatusText();
-      if (_iosAudioDbgStatusEl.textContent !== t) _iosAudioDbgStatusEl.textContent = t;
-    } catch (e) {}
-  }
-  function _iosAudioShortErr(e) {
-    try {
-      let s = "";
-      if (e && (e.name || e.message)) s = String(e.name || e.message);
-      else if (e) s = String(e);
-      else s = "err";
-      s = s.replace(/\s+/g, " ").trim();
-      if (!s) s = "err";
-      return s.slice(0, 12);
-    } catch (e2) { return "err"; }
-  }
-  function _iosAudioBtnFlash(btn) {
-    try {
-      if (!btn || !btn.style) return;
-      btn.style.borderColor = IOS_AUDIO_BTN_BORDER_FLASH;
-      const id = btn.id || "btn";
-      if (_iosAudioDbgBtnTimers[id]) clearTimeout(_iosAudioDbgBtnTimers[id]);
-      _iosAudioDbgBtnTimers[id] = setTimeout(() => {
-        _iosAudioDbgBtnTimers[id] = 0;
-        try { if (btn.style) btn.style.borderColor = IOS_AUDIO_BTN_BORDER; } catch (e) {}
-      }, 400);
-    } catch (e) {}
-  }
-  function _iosAudioDbgTap(ev) {
-    try { if (ev && typeof ev.preventDefault === "function") ev.preventDefault(); } catch (e) {}
-    try { if (typeof unlockAudioGesture === "function") unlockAudioGesture(); } catch (e) {}
-    try { playSfxBuffer("pop"); } catch (e) {}
-    try {
-      if (actx) { // 440Hz 0.12s 오실레이터 테스트음 — WAV 버퍼 디코딩과 별개로 Web Audio 자체가 소리를 내는지 즉시 확인
-        const t = actx.currentTime || 0;
-        const o = actx.createOscillator();
-        const g = actx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(440, t);
-        g.gain.setValueAtTime(0.25, t);
-        o.connect(g); g.connect(actx.destination);
-        o.start(t); o.stop(t + 0.12);
-      }
-    } catch (e) {}
-    _iosAudioDbgFlashUntil = Date.now() + 400;
-    if (_iosAudioDbgPill && _iosAudioDbgPill.style) _iosAudioDbgPill.style.borderColor = "#4ade80";
-    try {
-      if (_iosAudioDbgFlashTimer) clearTimeout(_iosAudioDbgFlashTimer);
-      _iosAudioDbgFlashTimer = setTimeout(() => {
-        _iosAudioDbgFlashTimer = 0;
-        if (_iosAudioDbgPill && _iosAudioDbgPill.style && Date.now() >= _iosAudioDbgFlashUntil) _iosAudioDbgPill.style.borderColor = "rgba(125,211,252,0.35)";
-      }, 400);
-    } catch (e) {}
-  }
-  // v605: ① 재시작 — 컨텍스트 재생성 + 440Hz 0.15s 오실레이터 + playSfxBuffer("pop") → R:ok / R:err
-  function _iosAudioDbgRestart(ev) {
-    try { if (ev && typeof ev.preventDefault === "function") ev.preventDefault(); } catch (e) {}
-    try { if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation(); } catch (e) {}
-    _iosAudioBtnFlash(_iosAudioDbgBtnRestart);
-    let ok = true;
-    try { _recreateAudioContext(); } catch (e) { ok = false; }
-    try {
-      if (actx) { // 440Hz 0.15s 오실레이터 테스트음 — 새 컨텍스트가 실제로 소리를 내는지 확인
-        const t = actx.currentTime || 0;
-        const o = actx.createOscillator();
-        const g = actx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(440, t);
-        g.gain.setValueAtTime(0.25, t);
-        o.connect(g); g.connect(actx.destination);
-        o.start(t); o.stop(t + 0.15);
-      } else { ok = false; }
-    } catch (e) { ok = false; }
-    try { playSfxBuffer("pop"); } catch (e) { ok = false; }
-    _iosAudioDbgR = ok ? "ok" : "err";
-    _iosAudioDbgSyncStatus();
-  }
-  // v605: ② HTML음 — BGM 과 같은 HTMLAudio 경로 (Web Audio actx 를 전혀 거치지 않음)
-  function _iosAudioDbgHtmlTap(ev) {
-    try { if (ev && typeof ev.preventDefault === "function") ev.preventDefault(); } catch (e) {}
-    try { if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation(); } catch (e) {}
-    _iosAudioBtnFlash(_iosAudioDbgBtnHtml);
-    let done = false;
-    try {
-      const a = new Audio("assets/ws/sfx/pop.wav?v=1");
-      a.volume = 0.85;
-      const p = a.play(); // 클릭 핸들러 안에서 동기 호출 (iOS 자동재생 정책 · 사용자 제스처)
-      if (p && typeof p.then === "function") {
-        p.then(() => { _iosAudioDbgH = "ok"; _iosAudioDbgSyncStatus(); }, (e) => { _iosAudioDbgH = _iosAudioShortErr(e); _iosAudioDbgSyncStatus(); });
-        done = true;
-      } else { _iosAudioDbgH = "ok"; _iosAudioDbgSyncStatus(); done = true; }
-    } catch (e) {
-      _iosAudioDbgH = _iosAudioShortErr(e);
-    }
-    if (!done) _iosAudioDbgSyncStatus();
-  }
-  function _iosAudioDbgMakeButton(id, label, handler) {
-    const b = document.createElement("button");
-    b.id = id;
-    b.type = "button";
-    b.textContent = label;
-    b.style.cssText = "font-size:9px;font-family:monospace;padding:2px 6px;border-radius:4px;border:1px solid rgba(125,211,252,0.5);background:rgba(15,23,42,0.9);color:#fde68a;line-height:1.2;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;";
-    b.addEventListener("click", handler);
-    return b;
-  }
-  function _iosAudioDbgEnsurePill() {
-    if (_iosAudioDbgPill && _iosAudioDbgWrap) return _iosAudioDbgPill;
-    if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function") return null;
-    const wrap = document.createElement("div");
-    wrap.id = "iosAudioDebugWrap";
-    wrap.setAttribute("aria-hidden", "true");
-    wrap.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:99999;max-width:92vw;display:flex;flex-direction:column;align-items:flex-start;gap:3px;box-sizing:border-box;";
-    const el = document.createElement("div");
-    el.id = "iosAudioDebugPill";
-    el.setAttribute("aria-hidden", "true");
-    el.style.cssText = "font-size:9px;font-family:monospace;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,0.72);color:#7dd3fc;border:1px solid rgba(125,211,252,0.35);max-width:92vw;box-sizing:border-box;white-space:normal;word-break:break-all;line-height:1.3;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;";
-    el.addEventListener("click", _iosAudioDbgTap);
-    const txt = document.createElement("span");
-    txt.id = "iosAudioDebugText";
-    const st = document.createElement("span");
-    st.id = "iosAudioDebugStatus";
-    st.style.cssText = "margin-left:5px;color:#fde68a;";
-    st.textContent = _iosAudioDbgStatusText();
-    try { el.appendChild(txt); el.appendChild(st); } catch (e) {}
-    const row = document.createElement("div");
-    row.id = "iosAudioDebugBtnRow";
-    row.style.cssText = "display:flex;gap:4px;align-items:center;";
-    const btnR = _iosAudioDbgMakeButton("iosAudioBtnRestart", "① 재시작", _iosAudioDbgRestart);
-    const btnH = _iosAudioDbgMakeButton("iosAudioBtnHtml", "② HTML음", _iosAudioDbgHtmlTap);
-    try { row.appendChild(btnR); row.appendChild(btnH); } catch (e) {}
-    try { wrap.appendChild(el); wrap.appendChild(row); } catch (e) {}
-    try { document.body.appendChild(wrap); } catch (e) { return null; }
-    _iosAudioDbgWrap = wrap;
-    _iosAudioDbgPill = el;
-    _iosAudioDbgTextEl = txt;
-    _iosAudioDbgStatusEl = st;
-    _iosAudioDbgBtnRestart = btnR;
-    _iosAudioDbgBtnHtml = btnH;
-    return el;
-  }
-  function _iosAudioDbgTick() {
-    let admin = false;
-    try { admin = isIosAudioDbgAdmin(); } catch (e) { admin = false; }
-    if (!admin) { // 일반 유저: 알약/버튼이 있으면 제거하고 끝 (요소 생성 안 함)
-      if (_iosAudioDbgWrap) {
-        try { const par = _iosAudioDbgWrap.parentNode; if (par && typeof par.removeChild === "function") par.removeChild(_iosAudioDbgWrap); } catch (e) {}
-      }
-      _iosAudioDbgWrap = null; _iosAudioDbgPill = null; _iosAudioDbgTextEl = null; _iosAudioDbgStatusEl = null;
-      _iosAudioDbgBtnRestart = null; _iosAudioDbgBtnHtml = null;
-      _iosAudioDbgR = "-"; _iosAudioDbgH = "-";
-      return;
-    }
-    const pill = _iosAudioDbgEnsurePill();
-    if (!pill) return;
-    try {
-      const txt = iosAudioDbgText();
-      if (_iosAudioDbgTextEl) { if (_iosAudioDbgTextEl.textContent !== txt) _iosAudioDbgTextEl.textContent = txt; }
-      else if (pill.textContent !== txt) pill.textContent = txt;
-      _iosAudioDbgSyncStatus();
-      if (Date.now() < _iosAudioDbgFlashUntil) { if (pill.style) pill.style.borderColor = "#4ade80"; }
-    } catch (e) {}
-  }
-  try { _iosAudioDbgTimer = setInterval(_iosAudioDbgTick, IOS_AUDIO_DBG_MS); } catch (e) { _iosAudioDbgTimer = 0; }
-  try { _iosAudioDbgTick(); } catch (e) {}
-  // v603: 🩺 검증 훅 (읽기 전용 · 실데이터 쓰기 없음)
-  window.__ws603 = {
-    MS: IOS_AUDIO_DBG_MS,
-    ADMIN_NICKS: IOS_AUDIO_DBG_NICKS,
-    isAdmin: isIosAudioDbgAdmin,
-    text: iosAudioDbgText,
-    tick: () => { try { _iosAudioDbgTick(); return true; } catch (e) { return String(e); } },
-    getPill: () => _iosAudioDbgPill,
-    tapForTest: () => { try { _iosAudioDbgTap(null); return true; } catch (e) { return String(e); } },
-    getState: () => ({
-      decodeFail: _sfxDecodeFail, decodeErr: _sfxDecodeErr,
-      playCalls: _sfxPlayCalls, dropState: _sfxDropState, dropBuf: _sfxDropBuf,
-      rawCount: Object.keys(sfxRaw).filter((k) => !!sfxRaw[k]).length,
-      decCount: Object.keys(sfxBuffers).filter((k) => !!sfxBuffers[k]).length,
-      total: Object.keys(SFX_DEF).length + Object.keys(KIDS_SFX_DEF).length,
-      pillExists: !!_iosAudioDbgPill,
-      text: iosAudioDbgText(),
-    }),
-  };
-  // v605: 🧪 알약 테스트 버튼 2개 검증 훅 (관리자 전용 알약과 동일 · 일반 유저 영향 0)
-  window.__ws605 = {
-    getWrap: () => _iosAudioDbgWrap,
-    getPill: () => _iosAudioDbgPill,
-    getButtons: () => ({ restart: _iosAudioDbgBtnRestart, html: _iosAudioDbgBtnHtml }),
-    status: () => _iosAudioDbgStatusText(),
-    restartForTest: () => { try { _iosAudioDbgRestart(null); return true; } catch (e) { return String(e); } },
-    htmlForTest: () => { try { _iosAudioDbgHtmlTap(null); return true; } catch (e) { return String(e); } },
   };
 
   // === v443: 턴언데드 킬 — 펜타토닉 크리스탈음 제거, 기본 pop 효과음 복구 ===
