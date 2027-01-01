@@ -1493,12 +1493,12 @@
     if (lv <= 0) return 0; // Require learning 체인 턴 (Lv.20+) before tree/equip chain bonuses activate!
     return 0.30 + ((lv - 1) / 49) * 0.40 + pmLv("tu_chain") * 0.01 + (pmLv("ks_magic") > 0 ? 0.10 : 0) + eqVal("book") / 100 + blessJLv() * 0.005;
   };
-  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_CAST_INTERVAL_MUL : (!isKidsModeActive() && isNokChar()) ? (1 / NOK_ASPD_MUL) : 1); // v568: 🛡️ 꿀밍 시전 속도 -35% (공격 간격 ×1.5385) · v586: 🪶 녹 기본 공격 속도 +30% (공격 간격 ÷1.30) · 마법사 3캐릭·집사 모드 1
+  const castInterval = () => 0.50 / (1 + gLv("adv_spirit") * 0.10 + tLv("spd") * 0.01 + turnTierSpdBonus() + bossSpdBonus + bootSpd() + pmLv("tu_spd") * 0.03 + eqVal("gloves") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_CAST_INTERVAL_MUL : (!isKidsModeActive() && isNokChar()) ? (1 / NOK_ASPD_MUL) : 1); // v568: 🛡️ 꿀밍 시전 속도 -35% (공격 간격 ×1.5385) · v593: 🪶 녹 기본 공격 속도 +60% (공격 간격 ÷1.60) · 마법사 3캐릭·집사 모드 1
   const GLOBAL_PACE = 0.80;
   const EBOLT_PACE = 0.80;
   const KIDS_PACE = 0.8; // v402: 🐾 자녀 모드 — 플레이어·몹·탄막 모두 일반 대비 0.8× 완만한 속도
   const kidsPace = () => isKidsModeActive() ? KIDS_PACE : 1;
-  const moveSpeed = () => 119 * GLOBAL_PACE * kidsPace() * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_MOVE_MUL : (!isKidsModeActive() && isNokChar()) ? NOK_MOVE_MUL : 1); // v568: 🛡️ 꿀밍 이동속도 -40%(×0.60) — holy_walk·신발·스킬트리 배수 후 마지막에 곱 · v583: 🪶 녹 이동속도 +10%(×1.10)
+  const moveSpeed = () => 119 * GLOBAL_PACE * kidsPace() * (1 + gLv("holy_walk") * 0.10 + tLv("move") * 0.01 + bossMoveBonus + bootMove() + pmLv("wl_move") * 0.03 + eqVal("boots") / 100) * ((!isKidsModeActive() && isPaladinChar()) ? PALADIN_MOVE_MUL : (!isKidsModeActive() && isNokChar()) ? NOK_MOVE_MUL : 1); // v568: 🛡️ 꿀밍 이동속도 -40%(×0.60) — holy_walk·신발·스킬트리 배수 후 마지막에 곱 · v593: 🪶 녹 이동속도 +20% → 0%(×1.00 · 기본과 동일)
   const expNeed = level => level <= 20
     ? Math.floor(3.5 + (level - 1) * 1.9 + Math.pow(level - 1, 1.12) * 0.40)
     : Math.floor(48 + (level - 20) * 4.5 + Math.pow(level - 20, 1.34) * 0.95);
@@ -1528,7 +1528,7 @@
     const _kidsReset = isKidsModeActive();
     // v476: 🛡️ 꿀밍(성기사) — 기본 최대 체력 10 (법사 3 + 보너스 7)
     const _palHpBonus = (!_kidsReset && isPaladinChar()) ? PALADIN_BASE_HP_BONUS : 0;
-    const _nokHpBonus = (!_kidsReset && isNokChar()) ? NOK_BASE_HP_BONUS : 0; // v586: 🪶 녹 — 초기 체력 3 → 2 (보너스 -1 · 장비·판금 장화 보너스는 그대로 가산)
+    const _nokHpBonus = (!_kidsReset && isNokChar()) ? NOK_BASE_HP_BONUS : 0; // v593: 🪶 녹 — 초기 체력 2 → 3 (보너스 0 · 장비·판금 장화 보너스는 그대로 가산)
     elapsed = 0; maxHp = _kidsReset ? (5 + pmLv("sv_hp") + eqVal("helm")) : ((meta.godHp ? 999999 : (3 + pmLv("sv_hp") + eqVal("helm"))) + _palHpBonus + _nokHpBonus); hp = maxHp; selectedBoot = null; bossSpdBonus = 0; bossMoveBonus = 0; lv = 1; exp = 0; kills = 0; talismanFrags = pmLv("ks_frag") > 0 ? 1000 : 0; runGold = 0; revivedUsed = false;
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     runHitsTaken = 0; runMisses = 0; runBlocks = 0; runSlotSpins = 0; runSlotWins = 0; runSlotHits = {}; lastDamageSource = ""; runLogSent = false;

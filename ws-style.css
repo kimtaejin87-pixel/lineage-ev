@@ -1207,7 +1207,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=592') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=593') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -2572,36 +2572,34 @@
   /* v437: 전광판 티커 탭 → 전광판 등록 모달 */
   #titleScreen #tickerBar { transition: filter 0.12s ease; }
   #titleScreen #tickerBar:active { filter: brightness(1.18); }
-  /* === v591: 🎲 주사위 버튼 — 로비 6버튼 행 첫 칸 (골드 강조 유지 · 티켓 배지 N 그대로) === */
+  /* === v591: 🎲 주사위 버튼 — 로비 6버튼 행 첫 칸 (v593: 티켓 보유 시에만 골드 강조 · 배지 N) === */
   #titleScreen .lobby-wallet { grid-template-columns: 1.45fr 0.95fr 0.95fr 0.95fr; }
   #titleGoldCard { display: flex; align-items: center; gap: 3px; padding: 5px 3px; text-align: center; }
   #titleGoldCard .w-gold-body { flex: 1 1 auto; min-width: 0; }
   #titleGoldCard .w-val { font-size: 11px; letter-spacing: -0.01em; }
-  #titleScreen #titleQuickRow #openDiceBtn {
-    border: 1.5px solid #f6d365 !important;
-    background: linear-gradient(180deg, #3b2f14 0%, #1a1408 100%) !important;
+  /* v593: 🎲 주사위 버튼 — 보유 티켓이 있을 때만(.has-ticket) 골드 발광·별 반짝임 (없으면 다른 5버튼과 동일한 기본 스타일) */
+  #titleScreen #titleQuickRow #openDiceBtn .dice-btn-ico { display: block; line-height: 1.1; font-size: 15px; }
+  #titleScreen #titleQuickRow #openDiceBtn .dice-ticket-badge { display: none; }
+  #titleScreen #titleQuickRow #openDiceBtn.has-ticket {
+    border: 1.5px solid #fde047 !important;
+    background: linear-gradient(180deg, #6b4d10 0%, #2a1d05 100%) !important;
     color: #fff7cc !important;
-    animation: diceBtnGlow 1.15s ease-in-out infinite;
+    animation: diceBtnGlowHot 0.72s ease-in-out infinite;
   }
-  #titleScreen #titleQuickRow #openDiceBtn .dice-btn-ico { display: block; line-height: 1.1; font-size: 15px; transform-origin: 50% 55%; animation: diceBtnTwinkle 1.15s ease-in-out infinite; filter: drop-shadow(0 0 2px rgba(253,224,71,0.9)); }
-  #titleScreen #titleQuickRow #openDiceBtn::before, #titleScreen #titleQuickRow #openDiceBtn::after {
+  #titleScreen #titleQuickRow #openDiceBtn.has-ticket .dice-btn-ico { transform-origin: 50% 55%; animation: diceBtnTwinkleHot 0.72s ease-in-out infinite; filter: drop-shadow(0 0 2px rgba(253,224,71,0.9)); }
+  #titleScreen #titleQuickRow #openDiceBtn.has-ticket::before, #titleScreen #titleQuickRow #openDiceBtn.has-ticket::after {
     content: "\2726"; position: absolute; pointer-events: none; color: #fff7b0; line-height: 1;
     text-shadow: 0 0 5px #fbbf24, 0 0 2px #fff;
   }
-  #titleScreen #titleQuickRow #openDiceBtn::before { top: 2px; right: 4px; font-size: 9px; animation: diceGlint 1.15s ease-in-out infinite; }
-  #titleScreen #titleQuickRow #openDiceBtn::after { bottom: 2px; left: 4px; font-size: 7px; animation: diceGlint 1.15s ease-in-out infinite; animation-delay: 0.48s; }
-  #titleScreen #titleQuickRow #openDiceBtn .dice-ticket-badge {
-    display: none; position: absolute; top: -5px; right: -2px; z-index: 3; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px;
+  #titleScreen #titleQuickRow #openDiceBtn.has-ticket::before { top: 2px; right: 4px; font-size: 10px; animation: diceGlint 0.72s ease-in-out infinite; }
+  #titleScreen #titleQuickRow #openDiceBtn.has-ticket::after { bottom: 2px; left: 4px; font-size: 7px; animation: diceGlint 0.72s ease-in-out infinite; animation-delay: 0.3s; }
+  #titleScreen #titleQuickRow #openDiceBtn.has-ticket .dice-ticket-badge {
+    display: flex; position: absolute; top: -5px; right: -2px; z-index: 3; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px;
     align-items: center; justify-content: center; box-sizing: border-box;
     background: radial-gradient(circle at 35% 30%, #fff9c4 0%, #fde047 45%, #f59e0b 100%);
     border: 1.5px solid #1a1408; color: #1a1408; font-size: 9px; font-weight: 900; line-height: 1; pointer-events: none;
-    text-shadow: none; letter-spacing: 0;
+    text-shadow: none; letter-spacing: 0; animation: diceDotPulse 0.8s ease-in-out infinite;
   }
-  #titleScreen #titleQuickRow #openDiceBtn.has-ticket { border-color: #fde047 !important; background: linear-gradient(180deg, #6b4d10 0%, #2a1d05 100%) !important; animation: diceBtnGlowHot 0.72s ease-in-out infinite; }
-  #titleScreen #titleQuickRow #openDiceBtn.has-ticket .dice-btn-ico { animation: diceBtnTwinkleHot 0.72s ease-in-out infinite; }
-  #titleScreen #titleQuickRow #openDiceBtn.has-ticket::before { animation: diceGlint 0.72s ease-in-out infinite; font-size: 10px; }
-  #titleScreen #titleQuickRow #openDiceBtn.has-ticket::after { animation: diceGlint 0.72s ease-in-out infinite; animation-delay: 0.3s; }
-  #titleScreen #titleQuickRow #openDiceBtn.has-ticket .dice-ticket-badge { display: flex; animation: diceDotPulse 0.8s ease-in-out infinite; }
   @keyframes diceBtnGlow {
     0%, 100% { box-shadow: 0 0 4px rgba(251,191,36,0.5), 0 0 0 rgba(251,191,36,0), inset 0 1px 0 rgba(255,247,204,0.3); filter: brightness(1); }
     50% { box-shadow: 0 0 10px rgba(253,224,71,0.95), 0 0 16px rgba(251,191,36,0.5), inset 0 1px 0 rgba(255,247,204,0.6); filter: brightness(1.3); }
