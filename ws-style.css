@@ -1225,7 +1225,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=597') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=598') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -3254,6 +3254,16 @@
   }
   #titleScreen .hero-show-lock:active { transform: translateY(1px); filter: brightness(1.12); }
   #titleScreen .hero-skin-solo { display: block; margin: 4px auto 0; min-width: 132px; max-width: 200px; padding: 8px 18px; }
+  /* === v598: ⚔️ 캐릭터 난이도 표시 — ◆ 다이아 5칸 + 한 단어 라벨 (스킨 선택 버튼 바로 위 · 다크골드 로비 톤) === */
+  #titleScreen .hero-show-diff { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 3px 0 0; padding: 0 8px; max-width: 100%; box-sizing: border-box; line-height: 1; white-space: nowrap; }
+  #titleScreen .hero-show-diff .hero-diff-pips { display: inline-flex; align-items: center; gap: 2px; line-height: 1; }
+  #titleScreen .hero-show-diff .hero-diff-pip { font-size: 12px; line-height: 1; }
+  #titleScreen .hero-show-diff .hero-diff-pip.on { color: var(--diff-col, #f5c451); text-shadow: 0 0 6px var(--diff-glow, rgba(245,196,81,0.55)), 0 1px 1px rgba(0,0,0,0.55); }
+  #titleScreen .hero-show-diff .hero-diff-pip.off { color: rgba(255,255,255,0.22); }
+  #titleScreen .hero-show-diff .hero-diff-label { font-size: 11.5px; font-weight: 900; line-height: 1; letter-spacing: 0.02em; color: #f6e7bd; text-shadow: 0 1px 2px rgba(0,0,0,0.65); }
+  #titleScreen .hero-show-diff.diff-easy { --diff-col: #34d399; --diff-glow: rgba(52,211,153,0.55); }
+  #titleScreen .hero-show-diff.diff-normal { --diff-col: #f5c451; --diff-glow: rgba(245,196,81,0.55); }
+  #titleScreen .hero-show-diff.diff-hard { --diff-col: #fb7185; --diff-glow: rgba(251,113,133,0.60); }
   .hero-btn { position: relative; overflow: hidden; min-width: 0; padding: 7px 4px; border-radius: 9px; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer; line-height: 1.2; white-space: nowrap; letter-spacing: 0.01em; }
   .hero-btn::after { content: ""; position: absolute; left: 3px; right: 3px; top: 2px; height: 42%; border-radius: 6px; background: linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.05) 100%); pointer-events: none; }
   .hero-btn-skin { border: 1px solid #f0d089; background: linear-gradient(180deg, rgba(128,92,36,0.96) 0%, rgba(86,58,20,0.97) 55%, rgba(56,37,12,0.98) 100%); color: #ffe9ad; text-shadow: 0 1px 1px rgba(0,0,0,0.55); box-shadow: inset 0 1px 0 rgba(255,240,200,0.30), 0 3px 8px rgba(0,0,0,0.42), 0 0 10px rgba(251,191,36,0.16); }
