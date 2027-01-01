@@ -5,6 +5,7 @@
  *  - 모든 외부 컬렉션/스펙 미적용 (스킨 쿨감 1 · 고양이방 회복 0 · 수족관 피해반사 0 · 장비/가호/영구 스킬트리 미적용)
  *  - v548 예외: 🎣 낚시꾼의 가호(blessFLv)만 낚시 모드 전용으로 물고기(24종) 드랍률 ×(1 + 0.10 × Lv) 적용 · 장식/다른 드랍 확률은 고정
  *  - v582: 🎣 낚시꾼의 가호(blessFLv)가 낚시 성공률도 +0.5%p/Lv 추가 (Lv.10 +5.0%p · FISHING_BLESS_ACC_PER_LV = 0.005)
+ *  - v590: ⏩ 낚시 모드 배속(1× · 1.5× · 2×) 오픈 — #speedBtn 표시 · fishingSimStep 이 스테이지 타이머·물고기·보트·시전/떡밥 쿨·이펙트를 전부 균일하게 배속(3× 없음 · 3× 저장값은 2× 보정)
  *  - 조작: 가상 조이스틱 / WASD / 방향키로 보트 이동 · 자동 시전(낚아채기 1.5회/초 · 떡밥 뿌리기 30초)
  *  - 시작 낚싯대 4종: 전동(-35%) · 섬세한(섬세한 낚시 Lv.10) · 가벼운(재빠른 낚시 Lv.10) · 쿠팡(실제 낚시 링크)
  *  - 낚시 성공 시 단일 상호배타 드랍 롤 (스킬북 30% · 황금 스킬북 5% · 10만G · 주사위 3·4·5 · 100만G · 물고기 · 장식 · 빈 깡통)
@@ -39,6 +40,10 @@
   const FISHING_GOAL_BELOW_GAP = 8;           // v536: 목표 배너를 보트 아래로 배치할 때 간격(px)
   const FISHING_GOAL_BOTTOM_SAFE = 122;       // v536: 하단 안전 여유 — 배너 하단 ≤ viewH - 122px (채팅/전광판/떡밥 버튼 위)
   const FISHING_LIVE_PANEL_GAP = 6;           // v577: 👥 동접 박스 — 타이머/목표 패널(bottom) 바로 아래 6px · x = panel.left · 폭 = panel.w(116) · 하단 안전 여유(H-122)까지 클램프
+  // === v590: ⏩ 낚시 모드 배속(#speedBtn) — 1× · 1.5× · 2× 선택 (3× 제거) · 버튼은 상단 HUD 아래 좌측 상단(레이더와 같은 높이) ===
+  const FISHING_SPEED_CYCLE = [1, 1.5, 2];   // 순환: 1× → 1.5× → 2× → 1×
+  const FISHING_SPEED_BTN_LEFT = 10;          // 좌측 여백(px) — 레이더(우측 12px · 116px)와 정반대편
+  const FISHING_SPEED_BTN_W = 86;             // 폭(px) — 360px 화면 미니맵 폭과 동일 · 레이더/목표 패널과 겹침 0
   const FISHING_BAIT_TIER_COLORS = ["#cbd5e1", "#86efac", "#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#fde047"]; // 일반·고급·희귀·영웅·전설·신화·유일
   const FISHING_CAST_DUR = 0.28;              // 낚싯줄 연출 지속(초)
   const FISHING_BAIT_BASE_CD = 30;            // v556: 떡밥 뿌리기 기본 쿨타임 30초 (등급마다 -1초 → [유일] 24초 · 전동 낚싯대는 그 위에 ×0.65)
@@ -223,6 +228,7 @@
     lastNow: 0, raf: 0, hudTick: 0, spawnAcc: 0,
     flashT: 0, nextFlash: 4, oceanPattern: null,
     bannerTimer: 0, testFreeze: false, goalBannerHiddenForTest: false,
+    speedBtnShown: false, speedBtnTop: -1, // v590: ⏩ 배속 버튼 표시 상태 · 마지막 top(px)
   };
   const FISHING_ASSET_V = 533;
   const fishAssets = {
@@ -244,7 +250,26 @@
   //   ★ v538: 이 한 줄을 false 로 바꿔 전 유저 정식 오픈! (꿀밍 + 낚시꾼 스킨 조건은 그대로 유지 · '출시예정' 배지 숨김 · 버튼 이름 '🎣 낚시')
   const FISHING_BETA_ADMIN_ONLY = false;
   const FISHING_BETA_ADMIN_NICKS = ["관리자"];
-  const FISHING_GAME_SPEED = 1.0; // 낚시 모드 진행 중 배속 불가 — 항상 1.0× 고정
+  // v590: ⏩ 낚시 배속 — 공용 gameSpeed(ws-game.js · 1 / 1.5 / 2)를 그대로 사용하고 3× 이상은 2×로 클램프
+  //   (v533~589: FISHING_GAME_SPEED = 1.0 고정 · #speedBtn 숨김 → 해제)
+  function fishingGameSpeed() {
+    let sp = 1;
+    try { sp = (typeof gameSpeed === "number") ? gameSpeed : 1; } catch (e) { sp = 1; }
+    if (!isFinite(sp) || sp < 1.5) return 1;
+    if (sp >= 2) return 2;
+    return 1.5;
+  }
+  // 낚시 진입 시 배속 보정 — 랭크 전용 순환 해제 · 저장된 3×는 2×로 클램프(저장값도 2×로 정리) · 1×/1.5×/2×만 사용
+  function initFishingSpeed() {
+    rankedSpeedOnly = false;
+    let saved = NaN;
+    try { const raw = localStorage.getItem("ws_speed_v1"); if (raw !== null) saved = Number(raw); } catch (e) {}
+    const src = isFinite(saved) ? saved : gameSpeed;
+    gameSpeed = normalizeGameSpeed(src, false); // 1 / 1.5 / 2 · 2× 초과(3× 등)는 2×
+    if (isFinite(saved) && saved !== gameSpeed) { try { localStorage.setItem("ws_speed_v1", String(gameSpeed)); } catch (e) {} }
+    try { syncSpeedBtn(); } catch (e) {}
+    return gameSpeed;
+  }
   const FISHING_BETA_SOON_TOAST = "🎣 낚시 모드는 곧 출시될 예정이에요! (관리자 베타 테스트 중)";
   const FISHING_UNLOCK_TOAST = "낚시 모드는 꿀밍 + 낚시꾼 스킨 착용 시 입장할 수 있어요!";
   function isFishingBetaAdmin() {
@@ -571,8 +596,9 @@
     const scr = fgEl("fishingScreen");
     if (scr) scr.classList.add("open");
     fishGame.open = true;
-    // 낚시 모드 진행 중에는 배속 버튼 숨김 — 항상 1.0× 고정 (다른 모드 배속 설정은 그대로 유지)
-    try { const sb = document.getElementById("speedBtn"); if (sb) sb.style.display = "none"; } catch (e) {}
+    // v590: ⏩ 낚시 모드도 배속 선택(1× · 1.5× · 2×) — 랭크 순환 해제 · 저장된 3×는 2×로 보정 · 버튼은 플레이 중에만 표시
+    try { initFishingSpeed(); } catch (e) {}
+    fishGame.speedBtnShown = false; fishGame.speedBtnTop = -1;
     resizeFishingCanvas();
     loadFishingAssets();
     fishGame.lastNow = fgNow();
@@ -584,6 +610,12 @@
     const g = fishGame;
     g.state = "closed";
     g.open = false;
+    // v590: ⏩ 배속 버튼 원상 복구(타이틀·게임 모드로 넘김 — 게임 모드 draw()가 다시 위치·표시를 잡음)
+    g.speedBtnShown = false; g.speedBtnTop = -1;
+    try {
+      const sb = document.getElementById("speedBtn");
+      if (sb && sb.style) { sb.style.display = "none"; sb.style.zIndex = "22"; sb.style.left = ""; sb.style.top = ""; sb.style.right = ""; sb.style.width = ""; }
+    } catch (e) {}
     resetFishingBgm(); // v553: 🎵 낚시 BGM 정지 + 0초 리셋
     if (g.raf) { try { cancelAnimationFrame(g.raf); } catch (e) {} g.raf = 0; }
     ["fishSkillScreen", "fishPauseModal", "fishStageModal", "fishResultModal"].forEach(id => fgEl(id)?.classList.remove("open"));
@@ -719,6 +751,7 @@
     openFishingScreen();
     enterStage(0, true);
     g.state = "play";
+    try { syncFishingSpeedBtn(); } catch (e) {} // v590: ⏩ 배속 버튼 즉시 표시(첫 프레임 대기 없이)
     resetFishingBgm(); // v553: 🎵 매 판 0초부터 새로 시작
     try { syncFishingBgm(); } catch (e) {} // v553: 낚싯대 클릭 제스처 안에서 바로 재생 (iOS Safari 언락)
     g.lastNow = fgNow();
@@ -948,7 +981,7 @@
   // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
   //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
   //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
-  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=589";
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=590";
   const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
   const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
   let fishBgm = null;
@@ -1099,6 +1132,45 @@
       g.stageTime = FISHING_STAGE_SEC;
       settleStage();
     }
+  }
+  // v590: ⏩ 낚시 배속 시뮬레이션 — 실제 프레임 dt(실시간)에 gameSpeed(1 / 1.5 / 2)를 곱해 서브스텝으로 나눠 넣는다
+  //   1× = 1스텝(dt) · 1.5× = 2스텝(0.75dt) · 2× = 2스텝(dt → 1× 두 프레임과 수학적으로 동일)
+  //   → 스테이지 타이머 · 물고기/보트 이동 · 시전 쿨 · 떡밥 쿨/지속 · 이펙트가 전부 같은 비율로 진행 (타이머-쿨 드리프트 0)
+  function fishingSimStep(realDt) {
+    const g = fishGame;
+    const sp = fishingGameSpeed();
+    const steps = sp === 1 ? 1 : 2;
+    const subDt = (realDt * sp) / steps;
+    for (let i = 0; i < steps; i++) {
+      if (g.state !== "play") break;
+      stepFishing(subDt);
+    }
+    return steps;
+  }
+  // v590: ⏩ 배속 버튼(#speedBtn) — 낚시 플레이 중에만 표시 · 상단 HUD 아래 좌측 상단(우측 레이더/타이머·목표 패널과 같은 높이) · 모달 중엔 숨김
+  function syncFishingSpeedBtn() {
+    const g = fishGame;
+    const sb = fgEl("speedBtn");
+    if (!sb || !sb.style) return false;
+    if (!g.open || g.state !== "play") {
+      if (g.speedBtnShown) { sb.style.display = "none"; g.speedBtnShown = false; }
+      return false;
+    }
+    const top = Math.round(fishingRadarRect().top);
+    if (!g.speedBtnShown) {
+      sb.style.display = "block";
+      sb.style.zIndex = "111"; // 낚시 화면(fishingScreen z-index 110) 위 · 플레이 중에만 보이므로 하위 모달 가림 없음
+      sb.style.left = FISHING_SPEED_BTN_LEFT + "px";
+      sb.style.right = "auto";
+      sb.style.width = FISHING_SPEED_BTN_W + "px";
+      sb.style.top = top + "px";
+      g.speedBtnShown = true;
+      g.speedBtnTop = top;
+    } else if (g.speedBtnTop !== top) {
+      sb.style.top = top + "px";
+      g.speedBtnTop = top;
+    }
+    return true;
   }
 
   // ===== 스킬 카드 · 드랍 =====
@@ -2276,10 +2348,11 @@
       if (fishBgmTick >= 0.25) { fishBgmTick = 0; try { syncFishingBgm(); } catch (e) {} }
       try { if (typeof tickerTick === "function") tickerTick(); } catch (e) {} // v534: 낚시 중 전광판 스크롤 진행
       if (g.state === "play" && !g.testFreeze) {
-        stepFishing(dt);
+        fishingSimStep(dt); // v590: ⏩ 배속(1 / 1.5 / 2)을 시뮬레이션 전체에 균일 적용
         g.hudTick += dt;
         if (g.hudTick >= 0.08) { g.hudTick = 0; updateHud(); }
       }
+      try { syncFishingSpeedBtn(); } catch (e) {}
       drawFishing(now);
     } catch (err) {
       try { console.error("fishing loop error:", err); } catch (e) {}
@@ -2384,7 +2457,8 @@
     FISHING_FISH_CAP_BY_STAGE, FISHING_SPAWN_RATE_BY_STAGE, FISHING_DESPAWN_DIST_MUL, FISHING_FISH_DRAW_SCALE,
     FISHING_WORLD_W, FISHING_WORLD_H, FISHING_BOSS_TIME, FISHING_BOSS_MAX_HP, FISHING_BOSS_WIDTH,
     FISHING_FISH_SUBMERGED_RATIO, FISHING_STAGE_WEATHER, FISHING_WEATHER_DEF, FISHING_RODS, FISHING_ASSET_V,
-    FISHING_BETA_ADMIN_ONLY, FISHING_BETA_ADMIN_NICKS, FISHING_GAME_SPEED,
+    FISHING_BETA_ADMIN_ONLY, FISHING_BETA_ADMIN_NICKS, FISHING_SPEED_CYCLE, FISHING_SPEED_BTN_LEFT, FISHING_SPEED_BTN_W,
+    fishingGameSpeed, initFishingSpeed, fishingSimStep, syncFishingSpeedBtn,
     COUPANG_FISHING_URL: (typeof COUPANG_FISHING_URL !== "undefined" ? COUPANG_FISHING_URL : ""),
     COUPANG_URL: (typeof COUPANG_URL !== "undefined" ? COUPANG_URL : ""),
     fishingStatsOf, fishingBaitCooldownFor, fishingBaitDurationFor, fishingFishSpeedForStage, fishingStageTarget,
@@ -2538,7 +2612,8 @@
       btnBadge: (fgEl("fishSoonBadge") || fgEl("fishingSoonBadge") || {}).textContent || "",
       btnLiveClass: !!(fgEl("fishingSoonBtn") && fgEl("fishingSoonBtn").classList.contains("fish-live-btn")),
       speedBtnShown: !!(fgEl("speedBtn") && fgEl("speedBtn").style.display !== "none"),
-      gameSpeedLocked: FISHING_GAME_SPEED === 1.0,
+      speedBtnText: (fgEl("speedBtn") || {}).textContent || "",
+      gameSpeedLocked: false, gameSpeed: fishingGameSpeed(), fishingSpeedCycle: FISHING_SPEED_CYCLE.slice(),
       boat: { x: Math.round(g.boat.x), y: Math.round(g.boat.y) },
       viewW: g.viewW, viewH: g.viewH, lines: g.lines.length, rings: g.rings.length, drops: g.drops.length, texts: g.texts.length,
       weather: FISHING_STAGE_WEATHER[g.stageIdx],
@@ -2588,6 +2663,49 @@
       })(),
     };
   }
+
+  // v590: ⚡ 전 모드 3× 제거 · 낚시 배속(1× · 1.5× · 2×) 검증 훅 — 순환/보정/균일 배속 시뮬레이션
+  window.__ws590 = {
+    SPEED_CYCLE_NORMAL: SPEED_CYCLE_NORMAL, SPEED_CYCLE_RANKED: SPEED_CYCLE_RANKED, FISHING_SPEED_CYCLE,
+    normalizeGameSpeed, nextGameSpeed, fishingGameSpeed, initFishingSpeed, fishingSimStep, syncFishingSpeedBtn,
+    getSpeedState: () => {
+      const sb = fgEl("speedBtn");
+      return {
+        gameSpeed, rankedSpeedOnly, fishingSpeed: fishingGameSpeed(), runMode,
+        btnText: (sb || {}).textContent || "", btnDisplay: (sb && sb.style) ? sb.style.display : "",
+        speedBtnShown: !!(sb && sb.style && sb.style.display !== "none"),
+      };
+    },
+    setGameSpeedForTest: (sp) => { gameSpeed = normalizeGameSpeed(sp, rankedSpeedOnly); try { syncSpeedBtn(); } catch (e) {} return gameSpeed; },
+    toggleSpeedForTest: () => cycleGameSpeed(),
+    setRankedForTest: (on) => { rankedSpeedOnly = !!on; try { syncSpeedBtn(); } catch (e) {} return gameSpeed; },
+    // 시뮬레이션 스냅샷 — 1×(2T) · 2×(T) 동일성 / 배속 진행률 검증용
+    simSnapshot: () => {
+      const g = fishGame;
+      let sx = 0, sy = 0, fx = 0, fy = 0;
+      for (let i = 0; i < g.fish.length; i++) { const f = g.fish[i]; sx += f.x; sy += f.y; fx += f.x * (i + 1); fy += f.y * (i + 1); }
+      return {
+        state: g.state, stageTime: g.stageTime, elapsed: g.elapsed, stageCaught: g.stageCaught, runCaught: g.runCaught,
+        boatX: g.boat.x, boatY: g.boat.y, baitCd: g.baitCd, baitLeft: g.baitLeft, castCd: g.castCd, castTimer: g.castTimer,
+        fishCount: g.fish.length, sumX: sx, sumY: sy, weightedX: fx, weightedY: fy,
+        lines: g.lines.length, rings: g.rings.length, drops: g.drops.length, texts: g.texts.length, spawnAcc: g.spawnAcc,
+      };
+    },
+    // 실제 프레임 dt로 realSec만큼 프레임을 돌려 배속 시뮬레이션을 그대로 재현(테스트용)
+    framesForTest: (realSec, frameDt) => {
+      const dt = (typeof frameDt === "number" && frameDt > 0) ? frameDt : 0.05;
+      const n = Math.max(1, Math.round((Number(realSec) || 0) / dt));
+      for (let i = 0; i < n; i++) { if (fishGame.state !== "play") break; fishingSimStep(dt); }
+      try { updateHud(); } catch (e) {}
+      return juiceState();
+    },
+    // 배속을 거치지 않은 순수 stepFishing(dt) n회(비교 기준 · 결정적 동등성 검증용)
+    rawStepsForTest: (dt, n) => {
+      for (let i = 0; i < (n | 0); i++) { if (fishGame.state !== "play") break; stepFishing(dt); }
+      return juiceState();
+    },
+    getState: () => (window.__ws533 ? window.__ws533.getState() : null),
+  };
 
   // ★ 최초 언어 반영 (ws-core.js applyLang 이 updateFishingLang 을 호출)
   updateFishingLang();

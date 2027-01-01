@@ -6051,30 +6051,50 @@
 
   let lastT = performance.now();
   let gameSpeed = 1;
-  let rankedSpeedOnly = false; // v581: 랭크(공정 모드)는 1.5× · 2× · 3×만 선택 가능(1× 차단) — v336의 '1.5× 고정'을 대체
-  try { const sp = Number(localStorage.getItem("ws_speed_v1")); if (sp === 1.5 || sp === 2 || sp === 3) gameSpeed = sp; } catch (e) {}
+  let rankedSpeedOnly = false; // v590: 랭크(공정 모드)는 1.5× · 2×만 선택 가능(1×·3× 차단) — v581(1.5·2·3×)을 대체
+  // v590: ⚡ 전 모드 3× 제거 — 일반/하드/집사/낚시 = 1× → 1.5× → 2× → 1× · 랭크 = 1.5× → 2× → 1.5×
+  //   저장값 보정: 2× 초과(3× 등)는 2×로 클램프 · 랭크에서 1.5× 미만(1× 등)은 1.5×로 클램프
+  const SPEED_CYCLE_NORMAL = [1, 1.5, 2];
+  const SPEED_CYCLE_RANKED = [1.5, 2];
+  function normalizeGameSpeed(sp, rankedOnly) {
+    const n = Number(sp);
+    if (!isFinite(n)) return rankedOnly ? 1.5 : 1;
+    if (rankedOnly) return n < 1.5 ? 1.5 : (n > 2 ? 2 : (n === 1.5 ? 1.5 : 2));
+    if (n <= 1) return 1;
+    if (n === 1.5) return 1.5;
+    return 2;
+  }
+  function nextGameSpeed(cur, rankedOnly) {
+    const cyc = rankedOnly ? SPEED_CYCLE_RANKED : SPEED_CYCLE_NORMAL;
+    const c = normalizeGameSpeed(cur, rankedOnly);
+    return cyc[(cyc.indexOf(c) + 1) % cyc.length];
+  }
+  try { gameSpeed = normalizeGameSpeed(Number(localStorage.getItem("ws_speed_v1")), false); } catch (e) {}
   const speedBtnEl = document.getElementById("speedBtn");
   const syncSpeedBtn = () => {
     if (!speedBtnEl) return;
-    if (rankedSpeedOnly && !(gameSpeed === 1.5 || gameSpeed === 2 || gameSpeed === 3)) gameSpeed = 1.5; // v581: 랭크에서 1×·미설정은 1.5×로 보정
+    gameSpeed = normalizeGameSpeed(gameSpeed, rankedSpeedOnly); // v590: 랭크 외 3×→2× · 랭크 1×→1.5× / 3×→2× 보정
     speedBtnEl.removeAttribute("aria-disabled");
     speedBtnEl.style.cursor = "pointer";
     speedBtnEl.style.opacity = "1";
     speedBtnEl.style.color = "#fef08a";
-    speedBtnEl.textContent = gameSpeed === 3 ? "⚡ 3×" : gameSpeed === 2 ? "🔥 2×" : gameSpeed === 1.5 ? "⏩ 1.5×" : "⏩ 1×";
-    speedBtnEl.style.background = gameSpeed === 3 ? "rgba(109,40,217,0.95)" : gameSpeed === 2 ? "rgba(185,28,28,0.95)" : gameSpeed === 1.5 ? "rgba(180,83,9,0.95)" : "rgba(15,23,42,0.92)";
-    speedBtnEl.style.borderColor = gameSpeed === 3 ? "#d8b4fe" : gameSpeed === 2 ? "#fca5a5" : gameSpeed === 1.5 ? "#fde047" : "rgba(250,204,21,0.88)";
-    speedBtnEl.style.boxShadow = gameSpeed === 3 ? "0 0 15px rgba(192,132,252,0.85)" : gameSpeed === 2 ? "0 0 14px rgba(239,68,68,0.75)" : gameSpeed === 1.5 ? "0 0 12px rgba(250,204,21,0.6)" : "0 4px 12px rgba(0,0,0,0.55)";
+    speedBtnEl.textContent = gameSpeed === 2 ? "🔥 2×" : gameSpeed === 1.5 ? "⏩ 1.5×" : "⏩ 1×";
+    speedBtnEl.style.background = gameSpeed === 2 ? "rgba(185,28,28,0.95)" : gameSpeed === 1.5 ? "rgba(180,83,9,0.95)" : "rgba(15,23,42,0.92)";
+    speedBtnEl.style.borderColor = gameSpeed === 2 ? "#fca5a5" : gameSpeed === 1.5 ? "#fde047" : "rgba(250,204,21,0.88)";
+    speedBtnEl.style.boxShadow = gameSpeed === 2 ? "0 0 14px rgba(239,68,68,0.75)" : gameSpeed === 1.5 ? "0 0 12px rgba(250,204,21,0.6)" : "0 4px 12px rgba(0,0,0,0.55)";
   };
+  function cycleGameSpeed() {
+    gameSpeed = nextGameSpeed(gameSpeed, rankedSpeedOnly);
+    try { localStorage.setItem("ws_speed_v1", String(gameSpeed)); } catch (er) {}
+    syncSpeedBtn();
+    return gameSpeed;
+  }
   syncSpeedBtn();
   if (speedBtnEl) {
     speedBtnEl.addEventListener("pointerdown", e => {
       e.preventDefault(); e.stopPropagation();
-      // v581: 랭크는 1.5 → 2 → 3 → 1.5 순환 (1× 불가) · 일반/하드/자녀는 1 → 1.5 → 2 → 3 → 1
-      if (rankedSpeedOnly) gameSpeed = gameSpeed === 1.5 ? 2 : gameSpeed === 2 ? 3 : 1.5;
-      else gameSpeed = gameSpeed === 1 ? 1.5 : gameSpeed === 1.5 ? 2 : gameSpeed === 2 ? 3 : 1;
-      try { localStorage.setItem("ws_speed_v1", String(gameSpeed)); } catch (er) {}
-      syncSpeedBtn();
+      // v590: 랭크는 1.5 → 2 → 1.5 · 일반/하드/집사/낚시는 1 → 1.5 → 2 → 1 (3× 없음)
+      cycleGameSpeed();
     });
   }
   let hudClock = 0;
@@ -6099,7 +6119,7 @@
           finishGame(true);
         }
       } else if (mode === "play") {
-        const subSteps = gameSpeed === 3 ? 3 : gameSpeed === 1 ? 1 : 2;
+        const subSteps = gameSpeed === 1 ? 1 : 2; // v590: 1×=1 · 1.5×=2(0.75dt) · 2×=2(1dt) — 3× 없음
         const subDt = (dt * gameSpeed) / subSteps;
         for (let step = 0; step < subSteps; step++) {
           if (mode !== "play") break;

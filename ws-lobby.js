@@ -1589,14 +1589,13 @@
     syncHUD();
   }
 
-  // v581: 게임 배속 초기화 — 랭크(공정 모드)는 1.5× · 2× · 3×만 선택 가능(1× 차단) · 일반/하드/자녀는 저장 배속(1× 포함)
-  //   랭크: 저장값이 1.5 / 2 / 3이면 그대로 유지, 1× 또는 미설정이면 1.5×로 보정
+  // v590: 게임 배속 초기화 — 전 모드 3× 제거 · 랭크(공정 모드)는 1.5× · 2×만 선택 가능(1× 차단) · 일반/하드/집사·낚시는 1× · 1.5× · 2×
+  //   저장값 보정(normalizeGameSpeed): 2× 초과(3× 등)는 2×로 · 랭크에서 1×·미설정은 1.5×로 클램프 (이어하기 · 시작 시 동일)
   function initRunSpeed() {
     rankedSpeedOnly = isRankedRun();
     let sp = 0;
     try { sp = Number(localStorage.getItem("ws_speed_v1")); } catch (e) { sp = 0; }
-    if (rankedSpeedOnly) gameSpeed = (sp === 1.5 || sp === 2 || sp === 3) ? sp : 1.5;
-    else gameSpeed = (sp === 1.5 || sp === 2 || sp === 3) ? sp : 1;
+    gameSpeed = normalizeGameSpeed(sp, rankedSpeedOnly);
     return gameSpeed;
   }
   function startGame() {
@@ -1607,8 +1606,8 @@
     // v472: 🛡️ 꿀밍(성기사) — 잠긴 상태로 콘솔/이어하기 우회 선택 방지
     if (selectedCharId === "paladin" && !isPaladinSelectable()) selectedCharId = "lib";
     if (selectedCharId === "nok" && !isNokSelectable()) selectedCharId = "lib"; // v500→v583: 출시 예정 캐릭터(녹) 우회 선택 방지 (베타 관리자만 통과)
-    // v336: apply run-mode ruleset (ranked: 1.5× speed lock · board = 랭크; normal: saved speed · board = 일반; kids: board = 자녀 모드)
-    // v581: 랭크 = 1.5× · 2× · 3× 선택 가능(1× 차단) · 그 외 = 저장 배속 그대로 (initRunSpeed)
+    // v336: apply run-mode ruleset (ranked: speed lock · board = 랭크; normal: saved speed · board = 일반; kids: board = 자녀 모드)
+    // v590: 랭크 = 1.5× · 2× 선택(1×·3× 차단) · 일반/하드/집사 = 1× · 1.5× · 2× (3× 제거 · 3× 저장값은 2×로 보정 · initRunSpeed)
     rankedRulesActive = isRankedRun();
     initRunSpeed();
     syncSpeedBtn();
@@ -3620,7 +3619,7 @@
     if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId && !isCharComingSoon(c)) && (s.selectedCharId !== "paladin" || isPaladinSelectable())) selectedCharId = s.selectedCharId; // v583: 녹은 베타 관리자만 이어하기 복원
     runMode = s.runMode === "ranked" ? "ranked" : (s.runMode === "kids" && isKidsModeAllowed()) ? "kids" : (s.runMode === "hard" && isHardModeAllowed()) ? "hard" : "normal";
     rankedRulesActive = isRankedRun();
-    initRunSpeed(); // v581: 랭크 1.5× · 2× · 3× 선택(1× 차단) · 그 외 저장 배속
+    initRunSpeed(); // v590: 랭크 1.5× · 2× 선택(1×·3× 차단) · 그 외 1× · 1.5× · 2× (3× 저장값은 2× 보정)
     syncSpeedBtn();
     updateRunModeBadge();
     window._rankBoard = normRankBoard(isRankedRun() ? "ranked" : isKidsModeActive() ? "kids" : isHardModeActive() ? "hard" : "normal");
@@ -3875,10 +3874,10 @@
     },
   };
 
-  // v581: ⏩ 랭크 배속 선택(1.5× · 2× · 3×, 1× 차단) 검증 훅 (게임플레이 영향 없음)
+  // v590: ⏩ 배속 선택(일반/하드/집사 1× · 1.5× · 2× · 랭크 1.5× · 2× — 3× 제거) 검증 훅 (게임플레이 영향 없음 · v581 훅 이름 유지)
   window.__ws581 = {
     initRunSpeed,
-    getSpeedState: () => ({ gameSpeed, rankedSpeedOnly, runMode }),
+    getSpeedState: () => ({ gameSpeed, rankedSpeedOnly, runMode, btn: speedBtnEl ? speedBtnEl.textContent : "" }),
     setRunModeForTest: (m) => { runMode = m; rankedRulesActive = m === "ranked"; initRunSpeed(); syncSpeedBtn(); return { gameSpeed, rankedSpeedOnly, runMode, btn: speedBtnEl ? speedBtnEl.textContent : "" }; },
   };
 
