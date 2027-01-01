@@ -293,6 +293,30 @@
   }
   .fab-btn:active:not(:disabled) { transform: translateY(1px); }
   .fab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  /* === v602: ⏳ 액티브 스킬 버튼 왼쪽→오른쪽 쿨타임 게이지 (--cd-pct 0%→100% · ::before · 크기/글자/레이아웃 변화 0) === */
+  .fab-btn.cd-active { position: relative; overflow: hidden; }
+  .fab-btn.cd-active:not(.kids-churu-stick)::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: var(--cd-pct, 0%);
+    background: linear-gradient(90deg, rgba(255,255,255,0.14), rgba(255,255,255,0.26));
+    pointer-events: none;
+    z-index: 0;
+    transition: width 0.12s linear;
+  }
+  .fab-btn.cd-active:not(.kids-churu-stick) > * { position: relative; z-index: 1; }
+  .fab-btn.cd-active:disabled { opacity: 0.72; cursor: not-allowed; } /* v602: 0.45 → 0.72 — 어두운 배경 위에서도 글자·게이지가 읽히게 */
+  /* 낚시 떡밥 뿌리기 버튼 — 같은 왼쪽→오른쪽 게이지 (기존 부채꼴·남은 초는 그대로, 그 아래 배경으로 깔림) */
+  .fish-bait-btn.cd-active::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: var(--cd-pct, 0%);
+    background: rgba(125, 211, 252, 0.20);
+    pointer-events: none;
+    z-index: 0;
+  }
   .king-fab {
     border: 2px solid #fef08a;
     background: linear-gradient(180deg, rgba(202, 138, 4, 0.96), rgba(113, 63, 18, 0.98));
@@ -1225,7 +1249,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=601') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=602') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {

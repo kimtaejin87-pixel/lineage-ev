@@ -1540,6 +1540,7 @@
     palRepelTickCd = 0; palCrossTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; palRepelTrails = []; // v474: 꿀밍 전용 상태 초기화 (+ v572 반발 궤적 잔상 초기화)
     nokFeathers = []; nokDashT = 0; nokDashDur = NOK_DASH_DUR; nokDashVx = 1; nokDashVy = 0; nokDashInvuln = 0; nokDashTrail = []; nokDashTrailEmit = 0; nokEvapFlash = 0; nokPoseIdx = 2; // v583: 🪶 녹 전용 상태 초기화 · v585: 부채춤 포즈 인덱스 초기화(첫 발사 cast1)
     nokStormFx = []; nokRecallCd = 0; nokRecallFx = []; nokHealFlash = 0; nokSnareCd = 0; nokSnareWave = null; nokGaleTimer = 0; nokGaleTrail = []; nokGaleTrailEmit = 0; nokPlumeTimer = 0; nokPlumeHitFlash = 0; // v586: 🪶 녹 전용 스킬 8종 상태 초기화
+    resetFabCdBars(); // v602: ⏳ 스킬 버튼 쿨타임 게이지 초기화 (새 판)
     if (TEST_DEVIL_MODE) {
       lv = 90;
       UPGRADES.forEach(u => { upgLv[u.id] = gMaxLv(u); });
@@ -3306,6 +3307,39 @@
     // v405: 자녀 모드는 "N마리" (EN: N fed), 일반·랭크는 "N킬"
     return isKidsModeActive() ? T(`${k}마리`, `${k} fed`) : T(`${k}킬`, `${k} kills`);
   }
+  // === v602: ⏳ 액티브 스킬 버튼 왼쪽→오른쪽 쿨타임 게이지 ===
+  //   --cd-pct(0% → 100%) 를 버튼에 세팅하면 ::before 가 왼쪽부터 차오른다 (크기·글자·레이아웃 변화 0).
+  //   rem(남은 초)이 0 이 되면 cd-active 제거 + --cd-pct 삭제 → 준비 상태 외형·ready 펄스 그대로.
+  //   total(최대 쿨)은 쿨감 신발(아이오니아)·장비·스킬 레벨을 반영한 실제 최대값을 넘기고,
+  //   도중에 최대값이 줄어도 게이지가 뒤로 가지 않도록 버튼별 직전 최대값을 기억한다.
+  const _fabCdMax = {};
+  function setFabCdBar(btn, rem, total) {
+    if (!btn) return 0;
+    const r = Math.max(0, Number(rem) || 0);
+    if (r <= 0) {
+      delete _fabCdMax[btn.id];
+      btn.classList.remove("cd-active");
+      if (btn.style && btn.style.removeProperty) btn.style.removeProperty("--cd-pct");
+      return 0;
+    }
+    let t = Math.max(r, Number(total) || 0);
+    const prev = Number(_fabCdMax[btn.id]) || 0;
+    if (prev > t) t = prev; // 최대 쿨이 도중에 줄어도 게이지 후퇴 없음
+    _fabCdMax[btn.id] = t;
+    const pct = Math.max(0, Math.min(100, (1 - r / t) * 100)); // rem=total → 0% · rem→0 → 100%
+    btn.classList.add("cd-active");
+    if (btn.style && btn.style.setProperty) btn.style.setProperty("--cd-pct", pct.toFixed(1) + "%");
+    return pct;
+  }
+  function resetFabCdBars() {
+    Object.keys(_fabCdMax).forEach(k => { delete _fabCdMax[k]; });
+    ["slowToggleBtn", "kingFab", "redSeaFab", "titanFab", "sigFab", "nokRecallFab", "nokSnareFab"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("cd-active");
+      if (el.style && el.style.removeProperty) el.style.removeProperty("--cd-pct");
+    });
+  }
   function syncHUD() {
     const need = expNeed(lv);
     const pct = Math.min(100, Math.floor((exp / need) * 100));
@@ -3409,6 +3443,7 @@
         st.textContent = T(`${ch.sigIcon} 특수`, `${ch.sigIcon} Special`);
       }
     }
+    if (sf) setFabCdBar(sf, (_palUi || _kidsHud || sigSpellCd <= 0) ? 0 : sigSpellCd, sigMaxCd()); // v602: ⏳ 특수 스킬 버튼 쿨타임 게이지 (상시 결계·자녀 모드·준비 상태는 게이지 없음)
     const sa = document.getElementById("sigAutoBtn");
     if (sa) { sa.style.display = (_palUi || isNokChar()) ? "none" : ""; sa.disabled = isNokChar(); sa.classList.toggle("on", autoSig); sa.textContent = autoSig ? "AUTO ON" : "AUTO"; } // v583: 🪶 녹은 AUTO 토글 숨김·비활성 (수동 터치 전용)
     const ka = document.getElementById("kingAutoBtn");
@@ -3438,6 +3473,7 @@
       kf.classList.toggle("cooling", _kidsHud && gLv("king_cd") > 0 && kingTuCd > 0);
       kf.classList.toggle("locked", _kidsHud && gLv("king_cd") <= 0);
     }
+    if (kf) setFabCdBar(kf, (_kidsHud || gLv("king_cd") <= 0 || kingTuCd <= 0) ? 0 : kingTuCd, kingMaxCd()); // v602: ⏳ 왕턴/디바인/폭풍 버튼 쿨타임 게이지 (자녀 모드 츄르 스틱·잠금은 기존 외형 유지)
     const rsRow = document.getElementById("redSeaRow");
     const rsA = document.getElementById("redSeaAutoBtn");
     const rsF = document.getElementById("redSeaFab");
@@ -3451,6 +3487,7 @@
       else if (redSeaCd > 0) { rsF.disabled = true; rsF.classList.remove("ready"); rsT.textContent = _nokUi ? T(`💨 질주 (${Math.ceil(redSeaCd)}초)`, `💨 Gale (${Math.ceil(redSeaCd)}s)`) : _kidsHud || _palUi ? T(`${_rsName} ${Math.ceil(redSeaCd)}초`, `${_rsName} ${Math.ceil(redSeaCd)}s`) : T(`✝️ 홍해 (${Math.ceil(redSeaCd)}초)`, `✝️ Red Sea (${Math.ceil(redSeaCd)}s)`); }
       else { rsF.disabled = false; rsF.classList.add("ready"); rsT.textContent = _nokUi ? T("💨 질주", "💨 Gale") : _kidsHud ? _rsName : _palUi ? T("✝️ 홀리크로스", "✝️ Holy Cross") : T("✝️ 홍해", "✝️ Red Sea"); }
     }
+    if (rsF) setFabCdBar(rsF, (gLv("red_sea") > 0 && redSeaCd > 0) ? redSeaCd : 0, _nokUi ? nokGaleMaxCd() : redSeaMaxCd()); // v602: ⏳ 홍해/홀리크로스/질주 버튼 쿨타임 게이지
     const tiRow = document.getElementById("titanRow");
     const tiA = document.getElementById("titanAutoBtn");
     const tiF = document.getElementById("titanFab");
@@ -3465,6 +3502,7 @@
       else if (titanCd > 0) { tiF.disabled = true; tiF.classList.remove("ready"); tiT.textContent = _nokUi ? T(`🪶 시조 (${Math.ceil(titanCd)}초)`, `🪶 Plume (${Math.ceil(titanCd)}s)`) : _kidsHud ? T(`${_tiName} ${Math.ceil(titanCd)}초`, `${_tiName} ${Math.ceil(titanCd)}s`) : _palUi ? T(`✨ 빛의환영 (${Math.ceil(titanCd)}초)`, `✨ Phantom (${Math.ceil(titanCd)}s)`) : T(`✨ 거신 (${Math.ceil(titanCd)}초)`, `✨ Titan (${Math.ceil(titanCd)}s)`); }
       else { tiF.disabled = false; tiF.classList.add("ready"); tiT.textContent = _nokUi ? T("🪶 시조", "🪶 Plume") : _kidsHud ? _tiName : _palUi ? T("✨ 빛의환영", "✨ Phantom") : T("✨ 거신", "✨ Titan"); }
     }
+    if (tiF) setFabCdBar(tiF, (gLv("titan") > 0 && titanCd > 0) ? titanCd : 0, _nokUi ? nokPlumeMaxCd() : titanMaxCd()); // v602: ⏳ 거신/빛의환영/시조 버튼 쿨타임 게이지
     // v586: 🪶 녹 전용 액티브 FAB — 깃털 거두기(수동 전용 · AUTO 없음) · 날개 올가미
     const _nokRecRow = document.getElementById("nokRecallRow");
     const _nokRecF = document.getElementById("nokRecallFab");
@@ -3476,6 +3514,7 @@
       if (nokRecallCd > 0) { _nokRecF.disabled = true; _nokRecF.classList.remove("ready"); _nokRecT.textContent = T(`🪶 거두기 (${Math.ceil(nokRecallCd)}초)`, `🪶 Recall (${Math.ceil(nokRecallCd)}s)`); }
       else { _nokRecF.disabled = false; _nokRecF.classList.add("ready"); _nokRecT.textContent = T("🪶 거두기", "🪶 Recall"); }
     }
+    if (_nokRecF) setFabCdBar(_nokRecF, (_nokRecOn && nokRecallCd > 0) ? nokRecallCd : 0, nokRecallMaxCd()); // v602: ⏳ 깃털 거두기 버튼 쿨타임 게이지
     const _nokSnRow = document.getElementById("nokSnareRow");
     const _nokSnF = document.getElementById("nokSnareFab");
     const _nokSnT = document.getElementById("nokSnareFabTxt");
@@ -3486,6 +3525,7 @@
       if (nokSnareCd > 0) { _nokSnF.disabled = true; _nokSnF.classList.remove("ready"); _nokSnT.textContent = T(`🪶 올가미 (${Math.ceil(nokSnareCd)}초)`, `🪶 Snare (${Math.ceil(nokSnareCd)}s)`); }
       else { _nokSnF.disabled = false; _nokSnF.classList.add("ready"); _nokSnT.textContent = T("🪶 올가미", "🪶 Snare"); }
     }
+    if (_nokSnF) setFabCdBar(_nokSnF, (_nokSnOn && nokSnareCd > 0) ? nokSnareCd : 0, nokSnareMaxCd()); // v602: ⏳ 날개 올가미 버튼 쿨타임 게이지
     const _spVis = document.getElementById("speedBtn");
     if (_spVis && mode !== "play" && mode !== "pause") _spVis.style.display = "none";
     const sb = document.getElementById("specBar");

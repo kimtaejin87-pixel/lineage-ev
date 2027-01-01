@@ -1568,6 +1568,7 @@
           slowBtn.style.borderColor = "#fef08a";
           slowBtn.style.opacity = "1";
           slowBtn.style.boxShadow = "0 0 16px rgba(253,224,71,0.92)";
+          setFabCdBar(slowBtn, 0); // v602: ⏳ 발동 중(활성 하이라이트)에는 쿨타임 게이지 없음
         } else if (cd > 0) {
           slowBtn.innerHTML = `<span>⏳ ${cd.toFixed(1)}s</span>`;
           slowBtn.style.background = "linear-gradient(180deg,#1e293b,#0f172a)";
@@ -1575,6 +1576,7 @@
           slowBtn.style.borderColor = "#475569";
           slowBtn.style.opacity = "0.78";
           slowBtn.style.boxShadow = "0 2px 6px rgba(0,0,0,0.45)";
+          setFabCdBar(slowBtn, cd, 5.0); // v602: ⏳ 슬로우 버튼 왼쪽→오른쪽 쿨타임 게이지 (고정 5초 쿨 · 남은 초 → 0%에서 100%로)
         } else {
           slowBtn.innerHTML = isKidsModeActive() ? `<span>⏳ 간식타임</span>` : `<span>⏳ 슬로우</span>`;
           slowBtn.style.background = "linear-gradient(180deg,#422006,#1c1004)";
@@ -1582,7 +1584,10 @@
           slowBtn.style.borderColor = "#eab308";
           slowBtn.style.opacity = hp > 2 ? "1" : "0.55";
           slowBtn.style.boxShadow = "0 4px 12px rgba(0,0,0,0.55)";
+          setFabCdBar(slowBtn, 0);
         }
+      } else {
+        setFabCdBar(slowBtn, 0);
       }
     }
     if ((window._slowCd || 0) > 0) window._slowCd = Math.max(0, window._slowCd - dt);
@@ -2087,8 +2092,9 @@
         // Scales with cast speed (faster castInterval => shorter black hole cooldown, floor 2.6s!)
         blackHoleCd = Math.max(2.6, baseBhCd * (castInterval() / 0.50));
         blackHoleMaxCd = blackHoleCd;
+        const bhBaseAng = Math.random() * Math.PI * 2; // v602: 🕳️ 기준각 360° 무작위 — k=0 이 3시 방향(0°)에 고정되던 버그 수정 (여러 개는 균등 간격 유지)
         for (let k = 0; k < bhCnt; k++) {
-          const ang = (Math.PI * 2 * k) / bhCnt + (Math.random() - 0.5) * 0.7;
+          const ang = bhBaseAng + (Math.PI * 2 * k) / bhCnt + (Math.random() - 0.5) * 0.7;
           const dist = 95 + Math.random() * 190;
           const sc = 1 + Math.floor(Math.random() * maxScale);     // 1 ~ maxScale (random!)
           blackHoles.push({
