@@ -281,6 +281,7 @@
     font-weight: 900;
     padding: 5px 6px;
     width: 92px;
+    height: 27px; /* v596: 기준 높이 고정 — 시그니처 버튼 2배(54px)가 폰트·언어와 무관하게 정확히 2× */
     white-space: nowrap;
     border-radius: 8px;
     display: inline-flex;
@@ -328,6 +329,23 @@
     background: linear-gradient(180deg, rgba(124, 58, 237, 0.95), rgba(76, 29, 149, 0.96));
     border-color: #c4b5fd;
     color: #f5f3ff;
+  }
+  /* v596: ✨ 5인 공용 시그니처 특수스킬 버튼 — 탈리스만 바로 위 고정 · 기존 세로 높이(27px)의 2배(54px) · 폭은 탈리스만과 동일 92px 유지 */
+  .fab-btn.sig-fab {
+    height: 54px;
+    padding: 4px 5px;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+    font-size: 11px;
+  }
+  .fab-btn.sig-fab > span {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: keep-all;
   }
   @keyframes sigPulse {
     0%, 100% { box-shadow: 0 0 6px rgba(167, 139, 250, 0.55), 0 3px 0 rgba(0,0,0,0.55); border-color: #c4b5fd; }
@@ -1207,7 +1225,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=595') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=596') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
