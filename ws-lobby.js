@@ -1484,7 +1484,7 @@
   };
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
-  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · 꿀밍 받는 데미지 -33%(×0.67) · v586→v598: 🪶 녹 받는 데미지 1.5배→1.2배(×1.2) · 일반·랭크·집사는 기존 그대로
+  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isLibChar()) ? LIB_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · 꿀밍 0.67 · 도서관 1.2 · 녹 1.5 (v599: 녹 1.5 복원 · 도서관 1.2 추가 · 자녀 모드 제외) · 일반·랭크·집사는 기존 그대로
   // v412: 🐾 자녀 모드 접촉 지속 피해 — 접촉한 고양이 1마리당 1.0 HP/s · 고양이보호갑옷(감뎀)·고양이흘리기(무효)는 확률 기대값으로 매끄럽게 경감 (무적·넉백 없음)
   const KIDS_CONTACT_DPS = 1.0;
   const kidsContactDps = () => KIDS_CONTACT_DPS * (1 - dmgReduce()) * (1 - blockChance());
@@ -1605,7 +1605,7 @@
     if (runMode === "hard" && !isHardModeAllowed()) runMode = "normal";
     // v472: 🛡️ 꿀밍(성기사) — 잠긴 상태로 콘솔/이어하기 우회 선택 방지
     if (selectedCharId === "paladin" && !isPaladinSelectable()) selectedCharId = "lib";
-    if (selectedCharId === "nok" && !isNokSelectable()) selectedCharId = "lib"; // v500→v583: 출시 예정 캐릭터(녹) 우회 선택 방지 (베타 관리자만 통과)
+    if (selectedCharId === "nok" && !isNokSelectable()) selectedCharId = "paladin"; // v500→v583: 출시 예정 캐릭터(녹) 우회 선택 방지 (베타 관리자만 통과) · v599: 폴백 기본 캐릭터 꿀밍
     // v336: apply run-mode ruleset (ranked: speed lock · board = 랭크; normal: saved speed · board = 일반; kids: board = 자녀 모드)
     // v590: 랭크 = 1.5× · 2× 선택(1×·3× 차단) · 일반/하드/집사 = 1× · 1.5× · 2× (3× 제거 · 3× 저장값은 2×로 보정 · initRunSpeed)
     rankedRulesActive = isRankedRun();
