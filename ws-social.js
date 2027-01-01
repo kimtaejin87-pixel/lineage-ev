@@ -2097,7 +2097,7 @@
   /* v571-patch-unread:start */
   // v571: 🔴 패치노트 미확인 레드닷 — 마지막 확인 버전과 최신 패치노트(PATCH_NOTES_VER)를 비교해 로비 패치노트 버튼 우상단에 표시
   //   · #chatUnreadDot(v559)과 동일한 톤 · 열면 즉시 읽음 처리 후 숨김 · 레이아웃 영향 없음(position:absolute)
-  const PATCH_NOTES_VER = 608; // v608: 최신 패치노트 버전 (v571→576→582→597→599→602→608)
+  const PATCH_NOTES_VER = 614; // v614: 최신 패치노트 버전 (v571→576→582→597→599→602→608→614)
   const PATCH_LAST_SEEN_KEY = "ws_patch_last_seen_ver_v1";
   function patchSeenVer() {
     try {
@@ -2192,24 +2192,24 @@
       id: "ep1", tabKo: "1부", tabEn: "Part 1",
       titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)",
       pages: [
-        { src: "./assets/ws/comics/ep1_01.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-        { src: "./assets/ws/comics/ep1_02.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-        { src: "./assets/ws/comics/ep1_03.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-        { src: "./assets/ws/comics/ep1_04.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-        { src: "./assets/ws/comics/ep1_05.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-        { src: "./assets/ws/comics/ep1_06.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+        { src: "./assets/ws/comics/ep1_01.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+        { src: "./assets/ws/comics/ep1_02.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+        { src: "./assets/ws/comics/ep1_03.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+        { src: "./assets/ws/comics/ep1_04.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+        { src: "./assets/ws/comics/ep1_05.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+        { src: "./assets/ws/comics/ep1_06.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
       ],
     },
     {
       id: "ep2", tabKo: "2부", tabEn: "Part 2",
       titleKo: "주방 아재의 첫 게임 제작기 (2부)", titleEn: "Kitchen Guy's First Game (Part 2)",
       pages: [
-        { src: "./assets/ws/comics/ep2_01.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (2부) · 1" },
-        { src: "./assets/ws/comics/ep2_02.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (2부) · 2" },
-        { src: "./assets/ws/comics/ep2_03.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (2부) · 3" },
-        { src: "./assets/ws/comics/ep2_04.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (2부) · 4" },
-        { src: "./assets/ws/comics/ep2_05.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (2부) · 5" },
-        { src: "./assets/ws/comics/ep2_06.jpg?v=613", title: "주방 아재의 첫 게임 제작기 (2부) · 6" },
+        { src: "./assets/ws/comics/ep2_01.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (2부) · 1" },
+        { src: "./assets/ws/comics/ep2_02.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (2부) · 2" },
+        { src: "./assets/ws/comics/ep2_03.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (2부) · 3" },
+        { src: "./assets/ws/comics/ep2_04.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (2부) · 4" },
+        { src: "./assets/ws/comics/ep2_05.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (2부) · 5" },
+        { src: "./assets/ws/comics/ep2_06.jpg?v=614", title: "주방 아재의 첫 게임 제작기 (2부) · 6" },
       ],
     },
   ];
@@ -3090,13 +3090,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=613", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=613", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=613",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=613",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=613",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=613",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=613", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배) · 성공률 +${(lv * 0.5).toFixed(1)}% (낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x) · Success +${(lv * 0.5).toFixed(1)}% (Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · v582: 성공률 +0.5%p/Lv 추가)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=614", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=614", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=614",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=614",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=614",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=614",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=614", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배) · 성공률 +${(lv * 0.5).toFixed(1)}% (낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x) · Success +${(lv * 0.5).toFixed(1)}% (Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · v582: 성공률 +0.5%p/Lv 추가)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3653,7 +3653,7 @@
       anc.id = "catRoomAncestor";
       anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
       anc.setAttribute("aria-label", anc.title);
-      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=613" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=614" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
       catsEl.appendChild(anc);
     }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
@@ -5238,7 +5238,7 @@
       anc.style.display = r.ancestorNew ? "flex" : "none";
       if (r.ancestorNew) {
         const ai = document.getElementById("adoptResAncImg");
-        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=613" : "./assets/ws/boss_ancestor_cat.png?v=613"; ai.alt = ui.ancName; }
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=614" : "./assets/ws/boss_ancestor_cat.png?v=614"; ai.alt = ui.ancName; }
         _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
         _adoptSetTxt("adoptResAncTag", ui.ancTag);
       }
@@ -5288,7 +5288,7 @@
     const isFish = k === "fish";
     const img = document.getElementById("ancUnlockImg");
     if (img) {
-      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=613" : "./assets/ws/boss_ancestor_cat.png?v=613";
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=614" : "./assets/ws/boss_ancestor_cat.png?v=614";
       img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
     }
     _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
@@ -5316,7 +5316,7 @@
       const isFish = _ancestorModalKind === "fish";
       const ui = _adoptUi(isFish ? "fish" : "cat");
       const img = document.getElementById("ancUnlockImg");
-      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=613" : "./assets/ws/boss_ancestor_cat.png?v=613"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=614" : "./assets/ws/boss_ancestor_cat.png?v=614"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
       _adoptSetTxt("ancUnlockTitle", ui.ancName);
       _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
       _adoptSetTxt("ancUnlockTag", ui.ancTag);
@@ -8121,7 +8121,7 @@
   // v586: 🪶 녹 15종 스킬 개편 + 전용 8종 + 기본 스펙 검증 훅 (게임플레이 영향 없음 · 실데이터 쓰기 없음)
   window.__ws586 = {
     APP_VER,
-    NOK: { NOK_BASE_HP_BONUS, NOK_DMG_TAKEN_MUL, NOK_MOVE_MUL, NOK_ASPD_MUL, NOK_MIN_SHOTS, NOK_MAX_TARGETS, NOK_BASE_RANGE, NOK_FEATHER_STACK_MAX, NOK_BOSS_DMG, NOK_STORM_CD_MAX, NOK_STORM_CD_MIN, NOK_STORM_MAX_LV, NOK_CHAIN_MIN, NOK_CHAIN_MAX, NOK_CHAIN_RANGE, NOK_THORN_TICK, NOK_RECALL_CD, NOK_RECALL_HEAL_PER_LV, NOK_SNARE_CD, NOK_SNARE_DUR_MIN, NOK_SNARE_DUR_MAX, NOK_SNARE_RADIUS, NOK_SNARE_EXPAND, NOK_SNARE_FADE, NOK_GALE_CD, NOK_GALE_DUR, NOK_GALE_SPEED_MUL, NOK_PLUME_CD, NOK_PLUME_DUR, NOK_PLUME_STACKS, NOK_PLUME_BOSS_MUL },
+    NOK: { NOK_BASE_HP_BONUS, NOK_DMG_TAKEN_MUL, NOK_MOVE_MUL, NOK_ASPD_MUL, NOK_MIN_SHOTS, NOK_MAX_TARGETS, NOK_BASE_RANGE, NOK_FEATHER_STACK_MAX, NOK_BOSS_DMG, NOK_STORM_CD_MAX, NOK_STORM_CD_MIN, NOK_STORM_MAX_LV, NOK_CHAIN_MIN, NOK_CHAIN_MAX, NOK_CHAIN_RANGE, NOK_THORN_TICK, NOK_RECALL_CD, NOK_RECALL_HEAL_BASE, NOK_RECALL_HEAL_PER_LV, NOK_SNARE_CD, NOK_SNARE_DUR_MIN, NOK_SNARE_DUR_MAX, NOK_SNARE_RADIUS, NOK_SNARE_EXPAND, NOK_SNARE_FADE, NOK_GALE_CD, NOK_GALE_DUR, NOK_GALE_SPEED_MUL, NOK_PLUME_CD, NOK_PLUME_DUR, NOK_PLUME_STACKS, NOK_PLUME_BOSS_MUL },
     NOK_SKILL_META, NOK_SKILL_DESC, PALADIN_SKILL_META, KIDS_SKILL_META, UPGRADES,
     upgName, upgShortName, upgDesc, gMaxLv, rankDetailSkillName,
     maxHpGet: () => maxHp, hitDmg, castInterval, moveSpeed, turnChance, chainChance,

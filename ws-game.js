@@ -202,7 +202,7 @@
   // 깃털 적중: 일반·하드 몹 = 스택 +1 (5스택 증발: 스택 0 + HP -1) · 보스 = 스택 없이 0.3 고정 데미지
   // v585: 🪶 즉사율(=명중률) 스탯 연동 — 기존 공용 turnChance() 를 그대로 재사용 (인챈트 어큐러시·장비 명중·버프·가호 전부 포함 · 보스도 동일 판정)
   // v586: opts.guaranteed(깃털 폭풍 = 100% 적중 · 명중 판정 없음) · opts.plume(시조의 깃 = 5스택/보스 1.5딜) · opts.allowChain(평타 적중 시 흩날리는 깃털 연쇄)
-  // v597: opts.stacks(깃털 폭풍 일반/하드 몹 = 적마다 랜덤 1~3스택 · 미지정 시 +1 · 보스 분기는 stacks 무관 1회 고정 타격)
+  // v597: opts.stacks(깃털 폭풍 일반/하드 몹 = 적마다 랜덤 스택 · 미지정 시 +1 · 보스 분기는 stacks 무관 1회 고정 타격) · v614: 랜덤 1~3 → 1~5
   function nokFeatherHit(m, opts) {
     if (!m) return;
     const o = opts || {};
@@ -220,7 +220,7 @@
       if (o.allowChain && Math.random() < chainChance()) nokTriggerChain(m.x, m.y, m.id);
       return;
     }
-    const _addStacks = _plume ? NOK_PLUME_STACKS : (o.stacks != null ? Math.max(1, Math.floor(o.stacks)) : 1); // v597: 🪶 깃털 폭풍 = 랜덤 1~3스택
+    const _addStacks = _plume ? NOK_PLUME_STACKS : (o.stacks != null ? Math.max(1, Math.floor(o.stacks)) : 1); // v597: 🪶 깃털 폭풍 = 랜덤 스택 · v614: 1~5스택
     m.featherStacks = (m.featherStacks || 0) + _addStacks;
     m.hitFlash = Math.max(m.hitFlash || 0, _plume ? 0.16 : 0.08);
     const _afterEvapChain = o.allowChain && Math.random() < chainChance(); // 적중 시 확률 판정(처치·생존 무관 — 엿날 턴언데드 체인과 동일하게 적중 자체에 발동)
@@ -292,7 +292,7 @@
   }
 
   // v586: 🪶 깃털 폭풍 (king_cd) — 맵 전체 적에게 시안 깃털 1발씩 100% 적중 (명중 판정 없음!)
-  // v597: 🪶 일반/하드 몹은 적마다 랜덤 1~3스택 (5스택 도달 시 즉시 증발 · HP -1 / 즉사) · 보스는 랜덤 없이 0.3 × Lv × 파괴의 가호 1회 고정
+  // v597: 🪶 일반/하드 몹은 적마다 랜덤 스택 (5스택 도달 시 즉시 증발 · HP -1 / 즉사) · 보스는 랜덤 없이 0.3 × Lv × 파괴의 가호 1회 고정 · v614: 랜덤 1~3 → 1~5
   function castNokStorm() {
     kingFlash = 0.42;
     shake = 14;
@@ -330,15 +330,15 @@
         const fs = 50 + Math.random() * 70;
         pops.push({ kind: "feather", x: m.x + (Math.random() - 0.5) * 12, y: m.y - 16, vx: Math.cos(fa) * fs, vy: Math.sin(fa) * fs, size: 4 + Math.random() * 1.6, rot: Math.random() * 6.28, rotV: (Math.random() - 0.5) * 9, color: k === 0 ? "#ffffff" : "#a5f3fc", life: 0.36 + Math.random() * 0.16, maxLife: 0.52 });
       }
-      // v597: 🪶 일반/하드 몹 = 적마다 랜덤 1~3스택 (5스택 도달 시 즉시 증발) · 보스 = 스택 없이 고정 1회 타격
-      nokFeatherHit(m, { guaranteed: true, storm: true, stacks: m.isBoss ? 1 : (Math.floor(Math.random() * 3) + 1) });
+      // v597: 🪶 일반/하드 몹 = 적마다 랜덤 스택 (5스택 도달 시 즉시 증발) · 보스 = 스택 없이 고정 1회 타격 · v614: 랜덤 1~3 → 1~5
+      nokFeatherHit(m, { guaranteed: true, storm: true, stacks: m.isBoss ? 1 : (Math.floor(Math.random() * 5) + 1) }); // v614: 🪶 깃털 폭풍 랜덤 스택 1~5
       if (mode !== "play") break;
     }
     texts.push({ x: player.x, y: player.y - 56, txt: T("깃털 폭풍!", "FEATHER STORM!"), color: "#a5f3fc", life: 0.7, maxLife: 0.7, size: 15 });
     return hitCount;
   }
 
-  // v586: 🪶 깃털 거두기 (angel_wing) — 수동 전용 액티브 · 현재 맵 몹들의 박힌 깃털 전부 회수(스택 0) → 회수 개수 × 0.001 × Lv 만큼 체력 회복 (maxHp 상한)
+  // v586: 🪶 깃털 거두기 (angel_wing) — 수동 전용 액티브 · 현재 맵 몹들의 박힌 깃털 전부 회수(스택 0) → 회수 개수 × (0.004 + 0.001 × Lv) 만큼 체력 회복 (maxHp 상한 · v614 초기 회복량 추가)
   function castNokRecall() {
     if (mode !== "play" || isKidsModeActive() || !isNokChar() || gLv("angel_wing") <= 0 || nokRecallCd > 0) return;
     let total = 0;
@@ -356,7 +356,7 @@
       }
     }
     const lv = Math.max(1, gLv("angel_wing"));
-    const healRaw = total * NOK_RECALL_HEAL_PER_LV * lv;
+    const healRaw = total * (NOK_RECALL_HEAL_BASE + NOK_RECALL_HEAL_PER_LV * lv); // v614: 🪶 깃털 1개당 0.004 + 0.001 × Lv (Lv.1 0.005 · Lv.10 0.014 · Lv.20 0.024)
     const before = hp;
     hp = Math.max(0, Math.min(maxHp, Math.round((hp + healRaw) * 10000) / 10000));
     const healed = hp - before;
