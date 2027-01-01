@@ -927,9 +927,14 @@
       } else if (ly === 1) {
         addH(x0 + 60, y0 + WALL_CELL / 2 - thick / 2, 320);
       } else {
+        // v613: 🏰 재의 성 모서리 방 — 4면 밀폐(270×270) 제거 → 각 변 90/문 90/90 (두께 32 · 사방 90px 중앙 출입구) · 오른쪽·아래 벽은 상자 안쪽에 맞춰 모서리 맞물림
         const ox = lx === 0 ? x0 + 24 : x0 + WALL_CELL - 24 - 270;
         const oy = ly === 0 ? y0 + 24 : y0 + WALL_CELL - 24 - 270;
-        addH(ox, oy, 270); addV(ox, oy, 270); addH(ox, oy + 270, 270); addV(ox + 270, oy, 270);
+        const inner = 270 - thick;
+        addH(ox, oy, 90); addH(ox + 180, oy, 90);
+        addH(ox, oy + inner, 90); addH(ox + 180, oy + inner, 90);
+        addV(ox, oy, 90); addV(ox, oy + 180, 90);
+        addV(ox + inner, oy, 90); addV(ox + inner, oy + 180, 90);
       }
       return out;
     }
@@ -1192,6 +1197,29 @@
       }
     }
     return hit;
+  }
+  // === v613: 🏰 하드 맵 전환 탈출 안전장치 — 지형이 바뀐 직후 새로 생긴 벽·장애물과 겹친 플레이어를 빈 곳으로 밀어냄 ===
+  let _v613HardStage = -1; // v613: 마지막으로 확인한 하드 단계 (curStageIdx)
+  const V613_PLAYER_R = 15; // resolveObstacles(player, 15) 와 동일한 플레이어 반지름
+  function v613WallFreeAt(x, y) {
+    return !resolveObstacles({ x: x, y: y }, V613_PLAYER_R);
+  }
+  function pushPlayerOutOfWalls() {
+    for (let pass = 0; pass < 12; pass++) {
+      if (!resolveObstacles(player, V613_PLAYER_R)) return true;
+    }
+    // 벽 두께 안쪽 깊이 겹친 경우 resolveObstacles 는 위로만 밀어냄 → 가까운 빈 자리를 원형으로 탐색해 이동
+    const sx = player.x, sy = player.y;
+    for (let ring = 1; ring <= 24; ring++) {
+      const rr = ring * 12;
+      const steps = 8 + ring * 2;
+      for (let k = 0; k < steps; k++) {
+        const ang = (k / steps) * Math.PI * 2;
+        const tx = sx + Math.cos(ang) * rr, ty = sy + Math.sin(ang) * rr;
+        if (v613WallFreeAt(tx, ty)) { player.x = tx; player.y = ty; return true; }
+      }
+    }
+    return false;
   }
   // === v341: wall-safe knockback (sub-stepped ≤ 4px so nothing tunnels or lands inside a wall rect) ===
   function knockbackStep(ent, entR, dx, dy) {
@@ -1471,6 +1499,13 @@
     return true;
   }
   function update(dt) {
+    // v613: 🏰 하드 맵 전환(보스 처치로 지형 변경) 감지 → 새로 생긴 벽과 겹친 플레이어를 안전한 곳으로 밀어냄 (모든 보스 처치 경로 공통 1곳)
+    if (isHardModeActive()) {
+      const _hStage = curStageIdx();
+      if (_hStage !== _v613HardStage) { _v613HardStage = _hStage; pushPlayerOutOfWalls(); }
+    } else if (_v613HardStage !== -1) {
+      _v613HardStage = -1;
+    }
     elapsed += dt;
     // Boss spawn check (3, 6, 9, 12, 15 min) — v402: 자녀 모드는 아기 맹수 4종 + 시조의 고양이 스케줄 · v472: 하드는 지옥 보스 7종
     const _bossSch = curBossSchedule();
