@@ -1207,7 +1207,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=594') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=595') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -3842,6 +3842,9 @@
   #resRankList .rank-row.rank-row-extra { display: none !important; }
   #titleScreen #rankList .rank-row.rank-row-extra.rank-row-extra-open,
   #resRankList .rank-row.rank-row-extra.rank-row-extra-open { display: grid !important; }
+  /* v595: 펼침 상한 30위 — 31위 이상(.rank-row-over)은 펼쳐도 항상 숨김 */
+  #titleScreen #rankList .rank-row.rank-row-extra.rank-row-over,
+  #resRankList .rank-row.rank-row-extra.rank-row-over { display: none !important; }
   #titleScreen .rank-more-toggle,
   #resRankList .rank-more-toggle {
     display: flex; align-items: center; justify-content: center; gap: 3px;
