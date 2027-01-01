@@ -2950,6 +2950,7 @@
   }
   function sfxThunder() {
     if (!soundOn) return;
+    if (typeof _isIosAudio !== "undefined" && _isIosAudio && typeof _playIosHtmlSfx === "function") { _playIosHtmlSfx("thunder", UI_SFX_DEF.thunder); return; } // v610: iOS Safari — HTMLAudio 경로
     // gentle low rolling thunder — soft volume, never harsh
     darkNoise(1.1, 0.055, "lowpass", 190, 60, 0);
     darkNoise(1.8, 0.032, "lowpass", 110, 45, 0.12);
