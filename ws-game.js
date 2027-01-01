@@ -5553,6 +5553,20 @@
     }
     ctx.restore();
 
+    // v611: 🛡️ 복귀 1.0초 그레이스 — 플레이어 중심 얇은 황금 링(남은 시간만큼 줄어듦) · 텍스트/박스/딤 없음 (월드 좌표 · 카메라 변환 안)
+    if (_resumeGraceT > 0 && mode === "play") {
+      ctx.save();
+      const _gRem = Math.max(0, Math.min(1, _resumeGraceT));
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(player.x, player.y, 34, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(245,196,81,0.85)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(player.x, player.y, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * _gRem); ctx.stroke();
+      ctx.restore();
+    }
+
     // v583: 🪶 녹 5스택 증발 — 찰나의 시안-화이트 플래시 (은은한 화면 섬광)
     if (nokEvapFlash > 0) {
       const _fa = Math.min(1, nokEvapFlash / 0.22);
@@ -6114,6 +6128,18 @@
     try {
       try { tickerTick(); } catch (e) {}
       try { syncBgm(); } catch (e) {} // v402: 자녀 모드 BGM은 play 상태에서만 재생 · pause/result/title/모드전환 시 즉시 정지
+      // v611: 🛡️ 복귀 1.0초 그레이스 — 모달/일시정지 → play 전이 감지 (중앙 1곳 · 개별 모달 핸들러 무수정)
+      if (_prevPlayMode !== mode) {
+        if (mode === "play" && _prevPlayMode !== "title" && _prevPlayMode !== "result" && _prevPlayMode !== "gameover" && _prevPlayMode !== "dying" && _prevPlayMode !== "clearing" && _prevPlayMode !== "" && elapsed > 0.2) {
+          const _pauseResume = _prevPlayMode === "pause";
+          // pause(수동 일시정지) 는 5초에 1번만 · level/tali/기타 오버레이는 항상 1.0초
+          if (!_pauseResume || (now - _lastPauseGraceAt) >= 5000) {
+            _resumeGraceT = 1.0;
+            if (_pauseResume) _lastPauseGraceAt = now;
+          }
+        }
+        _prevPlayMode = mode;
+      }
       if (mode === "dying") {
         dyingTimer -= dt;
         if (shake > 0) shake = Math.max(0, shake - dt * 16);
@@ -6129,6 +6155,10 @@
           finishGame(true);
         }
       } else if (mode === "play") {
+        if (_resumeGraceT > 0) {
+          // v611: 🛡️ 복귀 1.0초 그레이스 — 실시간 dt 로만 감소 (gameSpeed 미적용) · update() 생략으로 몹·탄·스폰·피해·쿨·게임시계(elapsed) 완전 정지 · draw() 는 계속
+          _resumeGraceT = Math.max(0, _resumeGraceT - dt);
+        } else {
         const subSteps = gameSpeed === 1 ? 1 : 2; // v590: 1×=1 · 1.5×=2(0.75dt) · 2×=2(1dt) — 3× 없음
         const subDt = (dt * gameSpeed) / subSteps;
         for (let step = 0; step < subSteps; step++) {
@@ -6137,6 +6167,7 @@
         }
         hudClock += dt;
         if (hudClock >= 0.09) { hudClock = 0; syncHUD(); }
+        }
       }
       draw(now);
     } catch (err) {

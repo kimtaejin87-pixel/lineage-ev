@@ -1301,6 +1301,9 @@
   });
   loadMetaLocal();
   let invuln = 0;
+  let _prevPlayMode = "title"; // v611: 🛡️ 직전 프레임 mode — 모달/일시정지 → play 복귀 감지 (loop 중앙 1곳)
+  let _resumeGraceT = 0; // v611: 🛡️ 복귀 1.0초 화면 정지 그레이스 (실시간 dt 감소 · gameSpeed 미적용)
+  let _lastPauseGraceAt = -1e9; // v611: 🛡️ 일시정지 복귀 그레이스 마지막 지급 시각 (now ms · 5초 연타 방지)
   let castCd = 0;
   let spawnTimer = 0.2;
   let nextPatternAt = 75;
@@ -1533,6 +1536,7 @@
     TALISMANS.forEach(t => { taliLv[t.id] = 0; taliFail[t.id] = 0; });
     runHitsTaken = 0; runMisses = 0; runBlocks = 0; runSlotSpins = 0; runSlotWins = 0; runSlotHits = {}; lastDamageSource = ""; runLogSent = false;
     invuln = 0; castCd = 0.15; spawnTimer = 0.1; nextPatternAt = 75; bossIdx = 0; bossKills = 0; lastBossTime = 0; pendingLevelUps = 0; pendingSkillBooks = 0;
+    _prevPlayMode = "title"; _resumeGraceT = 0; _lastPauseGraceAt = -1e9; // v611: 🛡️ 복귀 그레이스 상태 초기화 (새 판 시작은 그레이스 없음)
     UPGRADES.forEach(u => { upgLv[u.id] = 0; });
     player.x = 0; player.y = 0; player.facing = 1; player.castAnim = 0; player.hurtFlash = 0; player.blockGlow = 0; playerKbVx = 0; playerKbVy = 0; playerKbT = 0;
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; hardHazards = []; hardTitanPillars = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
