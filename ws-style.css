@@ -1249,7 +1249,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=611') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=612') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -1689,8 +1689,10 @@
   #resultScreen::after { content: ""; display: block; flex: 0 0 auto; height: max(4px, env(safe-area-inset-bottom)); }
   #resultScreen .res-card { flex: 0 0 auto; overflow: visible; max-height: none; margin: auto 0; }
   /* === v391: ⚔️ 일반 게임 시작 전 스펙 요약 모달 === */
-  #preRunSpecModal .title-card { border-color: var(--ng-gold-soft) !important; background: linear-gradient(180deg, rgba(20,29,46,0.98) 0%, rgba(12,18,30,0.99) 100%); box-shadow: 0 18px 46px rgba(0,0,0,0.7), inset 0 1px 0 rgba(248,243,230,0.08); }
-  #preRunSpecBody { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
+  /* v612: 📱 iOS Safari 하단 주소창·홈 인디케이터 대응 — 카드는 안전영역 안에서만 커지고 가운데 스펙만 스크롤 · 하단 버튼 2개는 항상 고정 */
+  #preRunSpecModal { padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)) 12px; box-sizing: border-box; }
+  #preRunSpecModal .title-card { max-height: 76vh; max-height: min(82dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px)); box-sizing: border-box; border-color: var(--ng-gold-soft) !important; background: linear-gradient(180deg, rgba(20,29,46,0.98) 0%, rgba(12,18,30,0.99) 100%); box-shadow: 0 18px 46px rgba(0,0,0,0.7), inset 0 1px 0 rgba(248,243,230,0.08); }
+  #preRunSpecBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
   .prs-chip { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.45); font-size: 9.5px; font-weight: 900; line-height: 1.5; white-space: nowrap; }
   #preRunSpecModal .sec-btn { background: rgba(255,255,255,0.08); box-shadow: 0 4px 0 rgba(0,0,0,0.45); }
   /* === v357: 🃏 엽서 짝맞추기 (4×5 Memory Card Flip) + 🐟 츄르 === */
