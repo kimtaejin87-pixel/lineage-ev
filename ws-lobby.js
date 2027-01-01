@@ -2941,7 +2941,7 @@
   const nokGaleMaxCd = () => nokCdCalc(NOK_GALE_CD);     // 바람의 질주 50초
   const nokPlumeMaxCd = () => nokCdCalc(NOK_PLUME_CD);   // 시조의 깃 60초
   const fmtCd = v => (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, "");
-  const sigMaxCd  = () => { const _sid = curChar().id; const _base = _sid === "lib" ? 60 : _sid === "kwon" ? 40 : _sid === "nok" ? NOK_SIG_BASE_CD : 80; return Math.round(_base * bootCdr() * eqCdr() * skinCdr()); }; // v561: 시그니처 기본 쿨 — 도서관(미러 이미지) 60초 · 권진아(스톱) 40초 · 애(앱솔루트 배리어) 80초 (기존 50/50/100) · v583: 녹(깃털 스텝 대쉬) 10초 (아이오니아 ×0.70 → 7.0초)
+  const sigMaxCd  = () => { const _sid = curChar().id; const _base = _sid === "lib" ? 60 : _sid === "kwon" ? 40 : _sid === "nok" ? NOK_SIG_BASE_CD : 80; return Math.round(_base * bootCdr() * eqCdr() * skinCdr()); }; // v561: 시그니처 기본 쿨 — 도서관(미러 이미지) 60초 · 권진아(스톱) 40초 · 애(앱솔루트 배리어) 80초 (기존 50/50/100) · v583: 녹(깃털 스텝 대쉬) · v604: 8초 (아이오니아 ×0.70 → 5.6 → 반올림 6초)
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
   function addExp(amt) {
     const testExp = (typeof meta === "object" && meta && meta.godExp) ? 1000 : 1;
@@ -3423,7 +3423,7 @@
       const ch = curChar();
       if (isNokChar()) {
         // v583: 🪶 녹 — 특수 버튼 자리에 '깃털 스텝'(회피 대쉬). AUTO 토글은 숨김(수동 터치 전용)
-        sf.title = T("깃털 스텝 · 회피 대쉬 (180px · 무적 0.6초 · 기본 쿨 10초)", "Feather Step · Dodge dash (180px · 0.6s invulnerable · 10s CD)");
+        sf.title = T("깃털 스텝 · 회피 대쉬 (180px · 무적 0.6초 · 기본 쿨 8초)", "Feather Step · Dodge dash (180px · 0.6s invulnerable · 8s CD)");
         if (sigSpellCd > 0) {
           sf.disabled = true;
           sf.classList.remove("ready");
