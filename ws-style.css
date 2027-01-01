@@ -772,7 +772,7 @@
   }
   .nick-input::placeholder { color: #94a3b8; font-weight: 700; }
   .nick-input:focus { border-color: #fde047; box-shadow: 0 0 12px rgba(253, 224, 71, 0.35); }
-  #rankList, #resRankList { max-height: 158px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 4px; }
+  #rankList, #resRankList { max-height: none; overflow: visible; padding-right: 4px; } /* v594: 랭킹 내부 스크롤 제거 */
   .pin-row {
     width: 100%; max-width: 240px; display: flex; gap: 6px; margin-bottom: 8px;
   }
@@ -1207,7 +1207,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=593') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=594') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -2477,8 +2477,8 @@
   #titleScreen .rank-mini-tabs button { font-family: inherit; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.3); background: #172033; color: #cbd5e1; cursor: pointer; line-height: 1.35; white-space: nowrap; }
   #titleScreen [data-open-past-week="1"] { font-family: inherit; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(251,191,36,0.35); background: rgba(5,9,20,0.85); color: #cbd5e1; cursor: pointer; line-height: 1.35; white-space: nowrap; }
   #titleScreen [data-rank-rule-hint="1"], #titleScreen [data-weekly-reward-banner="1"], #titleScreen [data-weekly-title="1"] { display: none !important; }
-  /* v427: 로비 랭킹은 카드 높이를 제한해 페이지가 길어지지 않고 카드 안에서 부드럽게 스크롤(10위 이상 전체) · 행이 적은 보드는 내용만큼만 차지 */
-  #titleScreen #rankList { flex: 1 1 auto; min-height: 0; max-height: clamp(150px, calc(100dvh - 562px), 290px) !important; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 3px 0 0; margin: 0; text-align: left; }
+  /* v594: 로비 랭킹 내부 스크롤 제거 — 기본 3위 + 더 보기 토글 · 펼치면 카드가 자연스럽게 늘어남 (max-height/overflow-y 없음) */
+  #titleScreen #rankList { flex: 0 0 auto; min-height: 0; max-height: none !important; overflow: visible; padding: 0 3px 0 0; margin: 0; text-align: left; }
   #titleScreen #rankList .rank-row {
     display: grid; grid-template-columns: 22px minmax(0,1fr) 42px 50px 36px; align-items: center; gap: 4px; /* v446: 주사위 보상 아이콘 자리 확보를 위해 시간·킬·레벨 열 소폭 축소 */
     font-size: 11px; padding: 6px 8px; margin-bottom: 5px; border-radius: 8px;
@@ -3327,7 +3327,7 @@
   }
   /* v513: 상단 배너 높이만큼 로비 한 화면(360×780) 높이 계산 보정 */
   #titleScreen .lobby-main { min-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(14px, env(safe-area-inset-bottom)) - 30px); }
-  #titleScreen #rankList { max-height: clamp(150px, calc(100dvh - 592px), 290px) !important; }
+  #titleScreen #rankList { max-height: none !important; } /* v594: 내부 스크롤 제거 */
 
   /* === v515: ✨ 대문 로그인창 하단 미니멀 골드 무료·무광고 안내 (B안) === */
   /* v515: 상단 쿠팡 배너와 KR/EN 토글(.gate-top) 사이 최소 여백 확보 (겹침 방지) */
@@ -3836,3 +3836,37 @@
       font-size: max(16px, 1em) !important;
     }
   }
+
+  /* === v594: 🏆 로비 랭킹 상위 3위 기본 표시 + 더 보기 ▾ / 접기 ▴ 토글 (내부 스크롤 제거 · 전 탭 공통) === */
+  #titleScreen #rankList .rank-row.rank-row-extra,
+  #resRankList .rank-row.rank-row-extra { display: none !important; }
+  #titleScreen #rankList .rank-row.rank-row-extra.rank-row-extra-open,
+  #resRankList .rank-row.rank-row-extra.rank-row-extra-open { display: grid !important; }
+  #titleScreen .rank-more-toggle,
+  #resRankList .rank-more-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 3px;
+    width: 100%; margin: 1px 0 0; padding: 5px 8px; box-sizing: border-box;
+    font-family: inherit; font-size: 10.5px; font-weight: 900; line-height: 1.25; letter-spacing: -0.01em;
+    color: #fde68a; background: linear-gradient(180deg, rgba(45,33,12,0.94), rgba(24,17,6,0.96));
+    border: 1px solid rgba(251,191,36,0.5); border-radius: 8px; cursor: pointer; white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(254,243,199,0.14), 0 2px 5px rgba(0,0,0,0.35);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  #titleScreen .rank-more-toggle:active,
+  #resRankList .rank-more-toggle:active {
+    transform: scale(0.985);
+    background: linear-gradient(180deg, rgba(64,48,20,0.96), rgba(36,26,10,0.98));
+  }
+  /* === v594: 상단 바 본인 주간 순위(X위 [티어딱지] 닉네임) === */
+  #lobbyRank { flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #fde68a; white-space: nowrap; line-height: 1.25; letter-spacing: -0.02em; text-shadow: 0 1px 2px rgba(0,0,0,0.55); }
+  #lobbyNick { flex: 0 1 auto; min-width: 0; }
+  /* v594: 상단바 본인 순위 자리 확보 — 우측 버튼 간격·패딩 소폭 압축 (360px 한 줄 유지 · 버튼 5종 그대로) */
+  #titleScreen .lobby-topbar { gap: 2px; padding-left: 6px; padding-right: 6px; }
+  #titleScreen .lobby-topbar .lobby-topbtns { gap: 2px; }
+  #titleScreen .lobby-topbar .lobby-chip { font-size: 9.5px; padding: 3px 4px; }
+  #titleScreen .lobby-topbar .lobby-mail-chip { padding: 3px 3px; }
+  #titleScreen .lobby-topbar .lobby-yt { padding: 3px 4px; }
+  #titleScreen .lobby-topbar #changeAccountBtn { padding: 3px 4px; }
+  #titleScreen #langToggle.lobby-lang { padding: 0; }
+  #titleScreen #langToggle.lobby-lang button { padding: 3px 3px !important; }
+  #titleScreen .lobby-topbar .lobby-tier { padding: 2px 4px; }
