@@ -5588,17 +5588,38 @@
     }
     ctx.restore();
 
-    // v611: 🛡️ 복귀 1.0초 그레이스 — 플레이어 중심 얇은 황금 링(남은 시간만큼 줄어듦) · 텍스트/박스/딤 없음 (월드 좌표 · 카메라 변환 안)
+    // v616: 🔦 복귀 1.0초 그레이스 — 화면 강한 어둠(0.72) + 플레이어 스포트라이트 컷아웃 + 크리스프 황금 링 게이지 (화면 좌표 · 텍스트/박스 없음)
     if (_resumeGraceT > 0 && mode === "play") {
       ctx.save();
       const _gRem = Math.max(0, Math.min(1, _resumeGraceT));
+      // 마지막 0.18초 동안만 부드럽게 걷힘 — 그 전까지는 0.72 로 진하게 유지
+      const _gLin = Math.min(1, _resumeGraceT / 0.18);
+      const _gFade = _gLin * _gLin * (3 - 2 * _gLin);
+      const _psx = (player.x - camX) * camZoom; // 플레이어 실제 렌더 화면 좌표 (카메라 중심 = 화면 한가운데)
+      const _psy = (player.y - camY) * camZoom;
+      const _gRingR = 34 * camZoom;
+      // 1) 강한 어둠 오버레이 — 플레이어 원 안은 투명, 바깥 가장자리로 부드럽게 페더링해 최대 0.72
+      const _gDim = ctx.createRadialGradient(_psx, _psy, _gRingR, _psx, _psy, _gRingR * 4.4);
+      _gDim.addColorStop(0, "rgba(0,0,0,0)");
+      _gDim.addColorStop(0.26, `rgba(0,0,0,${(0.10 * _gFade).toFixed(3)})`);
+      _gDim.addColorStop(0.62, `rgba(0,0,0,${(0.46 * _gFade).toFixed(3)})`);
+      _gDim.addColorStop(1, `rgba(0,0,0,${(0.72 * _gFade).toFixed(3)})`);
+      ctx.fillStyle = _gDim;
+      ctx.fillRect(0, 0, VW, VH);
+      // 2) 스포트라이트 가장자리의 황금 링 — 남은 시간만큼 12시부터 시계방향으로 줄어듦 (살짝 두껍게 + 은은한 바깥 광채)
       ctx.lineCap = "round";
-      ctx.strokeStyle = "rgba(255,255,255,0.18)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(player.x, player.y, 34, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "rgba(245,196,81,0.85)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(player.x, player.y, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * _gRem); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${(0.20 * _gFade).toFixed(3)})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(_psx, _psy, _gRingR, 0, Math.PI * 2); ctx.stroke();
+      ctx.shadowColor = "rgba(245,196,81,0.9)";
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = `rgba(245,196,81,${(0.98 * _gFade).toFixed(3)})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(_psx, _psy, _gRingR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * _gRem); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = `rgba(255,241,196,${(0.85 * _gFade).toFixed(3)})`;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(_psx, _psy, _gRingR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * _gRem); ctx.stroke();
       ctx.restore();
     }
 
