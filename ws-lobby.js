@@ -3525,6 +3525,8 @@
   function startGameWithLoading() {
     if (_enterLoadingActive) return;
     leaveLobbyPresence();
+    // v592: 🔊 게임 시작 클릭 핸들러 안에서 오디오 동기 재언락 (iOS Safari 는 제스처 안에서만 풀림)
+    try { unlockAudioGesture(); } catch (e) {}
     try { ensureAudio(); } catch (e) {}
     try { _setTxt("enterLoadingTitle", isKidsModeActive() ? T("고양이동산으로 출발!", "Heading to Cat Hill!") : T("던전에 진입 중...", "Entering dungeon...")); } catch (e) {}
     const scr = document.getElementById("enterLoadingScreen");
