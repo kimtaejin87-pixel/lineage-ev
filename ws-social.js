@@ -2186,37 +2186,37 @@
   ];
   // v525: 📓 제작일지 → '제작일지 만화' · 기존 텍스트 일지(DEVLOG_ENTRIES)는 삭제하지 않고 보존(나중 참고용 · 화면에는 노출하지 않음)
   // v600: 제작일지 만화 멀티 에피소드(1부 + 2부) — 화마다 6장 고정 순서(epN_01 → epN_06) · width:100% 세로 스크롤 웹툰 · pages 에 { src, title } 항목을 추가하면 이어서 표시됨
-  //   기본 열람 화 = 최신 화(ep2) · 모달 안 1부/2부 탭으로 전환 · 좋아요·댓글은 화별 경로(/comic_likes/{epId} · /comic_comments/{epId})
+  //   v601: 기본 열람 화 = 1부(ep1) · 모달 안 1부/2부 탭으로 전환 · 좋아요·댓글·조회수는 화별 경로(/comic_likes · /comic_comments · /comic_views/{epId})
   const DEVLOG_COMIC_EPISODES = [
     {
       id: "ep1", tabKo: "1부", tabEn: "Part 1",
       titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)",
       pages: [
-        { src: "./assets/ws/comics/ep1_01.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-        { src: "./assets/ws/comics/ep1_02.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-        { src: "./assets/ws/comics/ep1_03.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-        { src: "./assets/ws/comics/ep1_04.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-        { src: "./assets/ws/comics/ep1_05.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-        { src: "./assets/ws/comics/ep1_06.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+        { src: "./assets/ws/comics/ep1_01.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+        { src: "./assets/ws/comics/ep1_02.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+        { src: "./assets/ws/comics/ep1_03.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+        { src: "./assets/ws/comics/ep1_04.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+        { src: "./assets/ws/comics/ep1_05.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+        { src: "./assets/ws/comics/ep1_06.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
       ],
     },
     {
       id: "ep2", tabKo: "2부", tabEn: "Part 2",
       titleKo: "주방 아재의 첫 게임 제작기 (2부)", titleEn: "Kitchen Guy's First Game (Part 2)",
       pages: [
-        { src: "./assets/ws/comics/ep2_01.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (2부) · 1" },
-        { src: "./assets/ws/comics/ep2_02.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (2부) · 2" },
-        { src: "./assets/ws/comics/ep2_03.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (2부) · 3" },
-        { src: "./assets/ws/comics/ep2_04.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (2부) · 4" },
-        { src: "./assets/ws/comics/ep2_05.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (2부) · 5" },
-        { src: "./assets/ws/comics/ep2_06.jpg?v=600", title: "주방 아재의 첫 게임 제작기 (2부) · 6" },
+        { src: "./assets/ws/comics/ep2_01.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (2부) · 1" },
+        { src: "./assets/ws/comics/ep2_02.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (2부) · 2" },
+        { src: "./assets/ws/comics/ep2_03.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (2부) · 3" },
+        { src: "./assets/ws/comics/ep2_04.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (2부) · 4" },
+        { src: "./assets/ws/comics/ep2_05.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (2부) · 5" },
+        { src: "./assets/ws/comics/ep2_06.jpg?v=601", title: "주방 아재의 첫 게임 제작기 (2부) · 6" },
       ],
     },
   ];
-  const DEVLOG_COMIC_DEFAULT_EP = "ep2"; // v600: 기본 열람 화 = 최신 화(2부)
+  const DEVLOG_COMIC_DEFAULT_EP = "ep1"; // v601: 기본 열람 화 = 1부(ep1)
   let _devlogEpisodeId = DEVLOG_COMIC_DEFAULT_EP; // 현재 보고 있는 화 id (switchDevlogEpisode 가 갱신)
   // (하위 호환) 기본 화 참조 — 현재 화는 항상 devlogCurrentEpisode() 로 읽는다
-  const DEVLOG_COMIC_EPISODE = DEVLOG_COMIC_EPISODES[DEVLOG_COMIC_EPISODES.length - 1];
+  const DEVLOG_COMIC_EPISODE = DEVLOG_COMIC_EPISODES.find((e) => e && String(e.id) === DEVLOG_COMIC_DEFAULT_EP) || DEVLOG_COMIC_EPISODES[0];
   const DEVLOG_COMICS = DEVLOG_COMIC_EPISODE.pages;
   const DEVLOG_DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
   const DEVLOG_DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -2227,8 +2227,8 @@
     { border: "rgba(52,211,153,0.6)", bg: "rgba(10,26,24,0.95)", title: "#6ee7b7" },
     { border: "rgba(226,185,111,0.7)", bg: "rgba(24,20,12,0.95)", title: "#fde68a" },
   ];
-  // === v526: 📓 제작일지 만화 에피소드별 ❤️ 좋아요 + 최대 10자 한줄 댓글 ===
-  //   좋아요: /comic_likes/{epId}.json · 댓글: /comic_comments/{epId}.json (epId = 화 id "ep1" | "ep2" · v600: 화별 전환 · 기존 ep1 경로/데이터 그대로)
+  // === v526: 📓 제작일지 만화 에피소드별 ❤️ 좋아요 + 최대 10자 한줄 댓글 · v601: 👁 화별 조회수 ===
+  //   좋아요: /comic_likes/{epId}.json · 댓글: /comic_comments/{epId}.json · 조회수: /comic_views/{epId}.json (epId = 화 id "ep1" | "ep2" · v600: 화별 전환 · 기존 ep1 경로/데이터 그대로)
   const FB_COMIC_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app";
   const COMIC_MAX_LEN = 10;
   const COMIC_COOLDOWN_MS = 10000;
@@ -2241,6 +2241,8 @@
   let _comicPostBusy = false;
   let _comicLoadSeq = 0;
   let _comicStateEp = "";
+  let _comicViewsCount = 0; // v601: 현재 화 조회수 표시값
+  let _comicViewCountedEp = ""; // v601: 이미 +1 한 화 id (재렌더·언어 전환 중복 집계 방지 · fresh openDevlog/화 전환에서 리셋)
   const _comicLastPostAt = {};
   function devlogEpisodeList() {
     return Array.isArray(DEVLOG_COMIC_EPISODES) ? DEVLOG_COMIC_EPISODES.filter((e) => e && e.id) : [];
@@ -2252,19 +2254,21 @@
     for (let i = 0; i < list.length; i++) { if (String(list[i].id) === DEVLOG_COMIC_DEFAULT_EP) return list[i]; }
     return list.length ? list[list.length - 1] : { id: "ep1", tabKo: "1부", tabEn: "Part 1", titleKo: "", titleEn: "", pages: [] };
   }
-  function devlogCurrentEpisode() { return devlogEpisodeById(_devlogEpisodeId); } // v600: 현재 화(기본 ep2)
+  function devlogCurrentEpisode() { return devlogEpisodeById(_devlogEpisodeId); } // v600: 현재 화(v601 기본 ep1)
   function devlogEpisodeId() {
     const id = String((devlogCurrentEpisode() || {}).id || "").trim();
     return id || "ep1";
   }
   // v600: 1부/2부 탭 전환 — 현재 화 id · 만화/제목 · 스크롤 맨 위 · 화별 좋아요/댓글(Firebase 경로 /comic_likes/{epId} · /comic_comments/{epId})
+  // v601: 실제 화 전환이 있을 때만 새 화 조회수 +1 (재렌더·언어 전환에서는 집계하지 않음)
   function switchDevlogEpisode(epId) {
     const ep = devlogEpisodeById(epId);
     const id = String((ep && ep.id) || "").trim();
     if (!id) return devlogEpisodeId();
     if (id === devlogEpisodeId()) return id;
     _devlogEpisodeId = id;
-    ensureComicStateForEpisode(id); // 화별 상태 초기화(좋아요 수·댓글 목록) — ep1 기존 데이터/로컬키는 그대로
+    ensureComicStateForEpisode(id); // 화별 상태 초기화(좋아요 수·댓글 목록·조회수) — ep1 기존 데이터/로컬키는 그대로
+    _comicViewCountedEp = "";       // v601: 화 전환 → 새 화 조회수 +1 허용
     _comicLoadSeq++;                // 이전 화의 늦은 응답은 무시됨
     renderDevlog();
     const inp = document.getElementById("comicCommentInput");
@@ -2275,6 +2279,7 @@
     const scr = document.getElementById("devlogScreen");
     if (scr) scr.scrollTop = 0;
     try { loadComicActivity(id); } catch (e) {}
+    try { countComicView(id); } catch (e) {}
     return id;
   }
   function ensureComicStateForEpisode(epId) {
@@ -2283,9 +2288,11 @@
     _comicStateEp = id;
     _comicLikesCount = 0;
     _comicComments = [];
+    _comicViewsCount = 0; // v601: 화별 조회수 표시값 초기화
   }
   function comicLikesUrl(epId) { return `${FB_COMIC_BASE}/comic_likes/${encodeURIComponent(epId || devlogEpisodeId())}.json`; }
   function comicCommentsUrl(epId) { return `${FB_COMIC_BASE}/comic_comments/${encodeURIComponent(epId || devlogEpisodeId())}.json`; }
+  function comicViewsUrl(epId) { return `${FB_COMIC_BASE}/comic_views/${encodeURIComponent(epId || devlogEpisodeId())}.json`; }
   function comicCommentLen(raw) { return Array.from(String(raw == null ? "" : raw)).length; }
   function clampComicComment(raw) {
     // 이모지·한글 글자 수 기준 10자 클램프 (앞뒤 공백 제거 후)
@@ -2384,9 +2391,13 @@
       ? (lg === "en" ? "Max 10 chars" : "최대 10자 댓글 (예: 2부빨리요)")
       : (lg === "en" ? "Log in to comment!" : "로그인(닉네임) 후 작성할 수 있어요!");
     const likeStyle = buildComicLikeBtnStyle(liked);
+    const views = Math.max(0, Math.floor(Number(_comicViewsCount) || 0));
     return `<div class="devlog-comic-social" id="devlogComicSocial" style="margin-top:10px;padding:10px;border-radius:10px;border:1px solid #334155;background:rgba(15,23,42,0.92);display:flex;flex-direction:column;gap:8px;box-sizing:border-box;width:100%;">`
-      + `<button id="comicLikeBtn" type="button" aria-pressed="${liked ? "true" : "false"}" style="font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:900;cursor:pointer;${likeStyle}">`
+      + `<div class="devlog-comic-likerow" style="display:flex;align-items:center;gap:8px;width:100%;">`
+      + `<button id="comicLikeBtn" type="button" aria-pressed="${liked ? "true" : "false"}" style="font:inherit;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:900;cursor:pointer;${likeStyle}">`
       + `<span style="font-size:14px;line-height:1;">❤️</span><span>${escHtml(lg === "en" ? "Like" : "좋아요")}</span><span id="comicLikeCount" style="font-variant-numeric:tabular-nums;">${count}</span></button>`
+      + `<span id="comicViewCount" class="devlog-comic-views" aria-label="${escHtml(lg === "en" ? "Views" : "조회수")}" style="flex:none;font-size:11px;font-weight:700;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1;">👁 ${views}</span>`
+      + `</div>`
       + `<div style="display:flex;align-items:center;gap:5px;">`
       + `<input id="comicCommentInput" type="text" maxlength="${COMIC_MAX_LEN}" autocomplete="off" placeholder="${escHtml(ph)}" style="flex:1;min-width:0;padding:8px 9px;border-radius:8px;border:1.5px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;font-weight:700;" />`
       + `<span id="comicCommentCount" style="flex:none;min-width:30px;text-align:right;font-size:10px;font-weight:700;color:#64748b;font-variant-numeric:tabular-nums;">0/${COMIC_MAX_LEN}</span>`
@@ -2416,6 +2427,11 @@
       if (btn.setAttribute) btn.setAttribute("aria-pressed", liked ? "true" : "false");
       if (btn.style) Object.assign(btn.style, comicLikeBtnStyleObj(liked));
     }
+  }
+  function renderComicViewCount() { // v601: 👁 N 최소 표시
+    const el = document.getElementById("comicViewCount");
+    if (!el) return;
+    el.textContent = `👁 ${Math.max(0, Math.floor(Number(_comicViewsCount) || 0))}`;
   }
   function renderComicCommentList() {
     const el = document.getElementById("comicCommentList");
@@ -2465,6 +2481,47 @@
       return Math.max(0, Math.floor(Number(v) || nextN));
     }
     return null;
+  }
+  // v601: 화별 조회수 +1 — bumpComicLikeCount 와 동일한 안전 패턴 (X-Firebase-ETag GET → If-Match PUT · 412 재시도 · ETag 없으면 .sv.increment)
+  async function bumpComicViewCount(epId) {
+    const url = comicViewsUrl(epId);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const g = await fetch(url, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+      if (!g || !g.ok) return null;
+      const etag = g.headers && g.headers.get ? g.headers.get("ETag") : null;
+      let cur = null;
+      try { cur = await g.json(); } catch (e) {}
+      const nextN = Math.max(0, Math.floor(Number(cur) || 0)) + 1;
+      if (etag) {
+        const p = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json", "If-Match": etag }, body: JSON.stringify(nextN) });
+        if (p && (p.ok || p.status === 200)) return nextN;
+        if (p && p.status === 412) continue; // 동시에 다른 사람이 열람 → 최신 카운트로 재시도
+        return null;
+      }
+      // ETag 헤더가 없는 환경: RTDB 원자적 increment
+      const inc = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ".sv": { increment: 1 } }) });
+      if (!inc || !inc.ok) return null;
+      const after = await fetch(url, { cache: "no-store" });
+      let v = nextN;
+      try { if (after && after.ok) v = await after.json(); } catch (e) {}
+      return Math.max(0, Math.floor(Number(v) || nextN));
+    }
+    return null;
+  }
+  // v601: 열람 1회당 +1 — 같은 화 재렌더·언어 전환에서는 _comicViewCountedEp 가드로 중복 집계 없음
+  async function countComicView(epId) {
+    const id = String(epId || devlogEpisodeId());
+    if (_comicViewCountedEp === id) return false;
+    _comicViewCountedEp = id; // 요청 전에 선점 — 응답 전 재진입/중복 호출도 1회만
+    try {
+      const nextN = await bumpComicViewCount(id);
+      if (nextN == null) return false; // 실패 시에도 플래그 유지(재시도로 인한 이중 집계 방지)
+      if (devlogEpisodeId() === id && _comicStateEp === id) {
+        _comicViewsCount = nextN;
+        renderComicViewCount();
+      }
+      return true;
+    } catch (e) { return false; }
   }
   async function sendComicLike() {
     if (_comicLikeBusy) return false;
@@ -2674,10 +2731,12 @@
   function openDevlog() {
     const epId = devlogEpisodeId();
     ensureComicStateForEpisode(epId);
+    _comicViewCountedEp = ""; // v601: 새로 열 때마다 열린 화 조회수 +1
     renderDevlog();
     const scr = document.getElementById("devlogScreen");
     if (scr && scr.classList) scr.classList.add("open");
     try { loadComicActivity(epId); } catch (e) {}
+    try { countComicView(epId); } catch (e) {}
   }
   function closeDevlog() {
     const scr = document.getElementById("devlogScreen");
@@ -2697,11 +2756,11 @@
   };
   window.__ws526 = {
     FB_COMIC_BASE, COMIC_MAX_LEN, COMIC_COOLDOWN_MS, COMIC_COMMENT_SHOW_MAX, COMIC_LIKED_KEY_PREFIX, COMIC_LAST_TS_KEY_PREFIX,
-    devlogEpisodeId, ensureComicStateForEpisode, comicLikesUrl, comicCommentsUrl, comicCommentLen, clampComicComment,
+    devlogEpisodeId, ensureComicStateForEpisode, comicLikesUrl, comicCommentsUrl, comicViewsUrl, comicCommentLen, clampComicComment,
     isComicGuestNick, comicNick, isComicLiked, markComicLiked, getComicLastPostAt, setComicLastPostAt, validateComicComment,
     fmtComicTime, buildComicCommentRowHtml, buildComicCommentListHtml, buildComicLikeBtnStyle, buildDevlogComicSocialHtml,
-    updateComicCommentCount, renderComicLikeButton, renderComicCommentList, bindDevlogComicEvents,
-    bumpComicLikeCount, sendComicLike, submitComicComment, loadComicActivity,
+    updateComicCommentCount, renderComicLikeButton, renderComicViewCount, renderComicCommentList, bindDevlogComicEvents,
+    bumpComicLikeCount, bumpComicViewCount, countComicView, sendComicLike, submitComicComment, loadComicActivity,
     buildDevlogComicsHtml, renderDevlog, openDevlog, applyDevlogLang,
   };
   /* v388-devlog:end */
@@ -3031,13 +3090,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=600", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=600", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=600",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=600",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=600",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=600",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=600", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배) · 성공률 +${(lv * 0.5).toFixed(1)}% (낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x) · Success +${(lv * 0.5).toFixed(1)}% (Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · v582: 성공률 +0.5%p/Lv 추가)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=601", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=601", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=601",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=601",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=601",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=601",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=601", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배) · 성공률 +${(lv * 0.5).toFixed(1)}% (낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x) · Success +${(lv * 0.5).toFixed(1)}% (Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · v582: 성공률 +0.5%p/Lv 추가)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3577,7 +3636,7 @@
       anc.id = "catRoomAncestor";
       anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
       anc.setAttribute("aria-label", anc.title);
-      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=600" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=601" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
       catsEl.appendChild(anc);
     }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
@@ -5161,7 +5220,7 @@
       anc.style.display = r.ancestorNew ? "flex" : "none";
       if (r.ancestorNew) {
         const ai = document.getElementById("adoptResAncImg");
-        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=600" : "./assets/ws/boss_ancestor_cat.png?v=600"; ai.alt = ui.ancName; }
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=601" : "./assets/ws/boss_ancestor_cat.png?v=601"; ai.alt = ui.ancName; }
         _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
         _adoptSetTxt("adoptResAncTag", ui.ancTag);
       }
@@ -5211,7 +5270,7 @@
     const isFish = k === "fish";
     const img = document.getElementById("ancUnlockImg");
     if (img) {
-      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=600" : "./assets/ws/boss_ancestor_cat.png?v=600";
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=601" : "./assets/ws/boss_ancestor_cat.png?v=601";
       img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
     }
     _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
@@ -5239,7 +5298,7 @@
       const isFish = _ancestorModalKind === "fish";
       const ui = _adoptUi(isFish ? "fish" : "cat");
       const img = document.getElementById("ancUnlockImg");
-      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=600" : "./assets/ws/boss_ancestor_cat.png?v=600"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=601" : "./assets/ws/boss_ancestor_cat.png?v=601"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
       _adoptSetTxt("ancUnlockTitle", ui.ancName);
       _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
       _adoptSetTxt("ancUnlockTag", ui.ancTag);
