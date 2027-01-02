@@ -2999,7 +2999,7 @@
     player.castAnim = 0.22;
     if (excludeId === null) charPoseIdx = (charPoseIdx + 1) % 3; // v632: ⚔️ 기본 캐릭터 4인 3포즈 공격 모션 순환 — 자동 공격 1회마다 +1 (cast1 → cast2 → cast3 … · 초기 2 = idle, 첫 공격 cast1 · 분신·다중 타깃 추가 시전은 같은 포즈 유지)
     const hit = Math.random() < turnChance();
-    sfx.whip();
+    sfx.basicAttack(curChar().id); // v639: 🎆 캐릭터별 기본 공격 사운드 (꿀밍 금속 성광 · 권진아 황금 시계 · 애 크리스탈 · 도서관 비전 · 녹 바람; 집사 모드는 기존 츄르 투척 유지)
 
     // v518: 🛡️ 꿀밍 홀리 스피어 레벨별(Lv.1~8) 성광 이펙트 — 현재 턴 언데드(=홀리 스피어) 레벨을 함께 전달
     const palLv = Math.max(1, Math.min(8, Number(upgLv.turn_undead) || 1));
@@ -3025,6 +3025,20 @@
     if (!isKidsModeActive() && isPaladinChar()) {
       const _sx = player.x, _sy = player.y - 12;
       pops.push({ spearArc: true, x: _sx, y: _sy, ang: Math.atan2((best.y - 14) - _sy, best.x - _sx), r: PALADIN_BASE_RANGE, palLv, life: 0.25, maxLife: 0.25 });
+    }
+    // v639: 🎆 캐릭터별 기본 공격 궤적 업그레이드 — 꿀밍 금빛+백색 코어 스파크 · 권진아 황금 시간 투사체 · 애 청록 크리스탈 · 도서관 오렌지 비전 불꽃 (판정·밸런스 무변경 · 연출 팝만 추가)
+    if (!isKidsModeActive()) {
+      const _fxCid = curChar().id;
+      const _fsx = player.x + (player.facing || 1) * 10, _fsy = player.y - 22;
+      if (_fxCid === "paladin") {
+        const _ang = Math.atan2((best.y - 14) - _fsy, best.x - _fsx);
+        for (let i = 0; i < 3; i++) {
+          pops.push({ kind: "starDust", x: _fsx + Math.cos(_ang) * (8 + i * 10) + (Math.random() - 0.5) * 6, y: _fsy + Math.sin(_ang) * (8 + i * 10) + (Math.random() - 0.5) * 6, vx: Math.cos(_ang + (Math.random() - 0.5) * 1.2) * (110 + i * 30), vy: Math.sin(_ang + (Math.random() - 0.5) * 1.2) * (110 + i * 30), size: 2.6 + i * 0.5, color: i === 0 ? "#fffbeb" : "#fde68a", life: 0.22 + i * 0.03, maxLife: 0.3 });
+        }
+        pops.push({ kind: "crossSpark", x: _fsx + Math.cos(_ang) * 24, y: _fsy + Math.sin(_ang) * 24, size: 11, color: "#fffbeb", glow: "holyWhite32", rot: _ang, spin: 3, life: 0.2, maxLife: 0.2 });
+      } else {
+        emitCharCastProjectile(_fxCid, _fsx, _fsy, best.x, best.y - 14);
+      }
     }
     return best.id;
   }
@@ -3123,6 +3137,8 @@
         });
       }
       pops.push({ ring: true, x: m.x, y: m.y - 16, r: 8 * sc, maxR: (m.isBoss ? 48 : 34) * sc, life: 0.22, maxLife: 0.22, color: _palFx ? "#fde047" : tier.color });
+      // v639: 🎆 캐릭터별 기본 공격 적중 임팩트 (꿀밍 십자 성광 히트 팝 · 권진아 시계 눈금 · 애 크리스탈 파편 · 도서관 별가루) — 연출 팝만 추가
+      emitCharHitImpact(curChar().id, m.x, m.y - 16);
       }
       }
 
