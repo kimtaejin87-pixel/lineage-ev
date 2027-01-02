@@ -1604,6 +1604,7 @@
     return gameSpeed;
   }
   function startGame() {
+    try { markFirstVisitDone(); } catch (e) {} // v618: 첫 방문자 스포트라이트 — 게임 진입 즉시 영구 해제
     // v402: 자녀 모드는 관리자(요로시쿠)만 진입 가능 — 콘솔/이어하기 우회 차단
     if (runMode === "kids" && !isKidsModeAllowed()) runMode = "normal";
     // v472: 🔥 하드(불지옥) — 스위치/해금 조건 미충족 시 우회 차단 (일반으로 안전 폴백)
@@ -3677,6 +3678,7 @@
   function applyResumeRun() {
     const s = loadResumeRun();
     if (!s) { refreshResumeBar(); return; }
+    try { markFirstVisitDone(); } catch (e) {} // v618: 이어하기(플레이 복귀) 즉시 첫 방문자 스포트라이트 영구 해제
     try { ensureAudio(); } catch (e) {}
     if (s.selectedCharId && CHARS.some(c => c.id === s.selectedCharId && !isCharComingSoon(c)) && (s.selectedCharId !== "paladin" || isPaladinSelectable())) selectedCharId = s.selectedCharId; // v583: 녹은 베타 관리자만 이어하기 복원
     runMode = s.runMode === "ranked" ? "ranked" : (s.runMode === "kids" && isKidsModeAllowed()) ? "kids" : (s.runMode === "hard" && isHardModeAllowed()) ? "hard" : "normal";
@@ -3778,6 +3780,7 @@
     const ts = document.getElementById("titleScreen");
     if (ts) ts.classList.add("open");
     mode = "title";
+    try { refreshFirstVisitGuide(); } catch (e) {} // v618: ✨ 첫 방문자(게스트·전적 0)에게만 '게임 시작' 황금 펄스 안내
     try { renderCharGrid(); } catch (e) {}
     try { refreshJigsawBtn(); } catch (e) {}
     try { refreshResumeBar(); } catch (e) {}
@@ -3833,6 +3836,8 @@
     if (prevAccountNick !== nickKey) {
       resetMetaToDefault();
     }
+    // v618: 닉네임·PIN 계정은 첫 방문자 스포트라이트 대상 아님 — 닉네임 저장 시점에 영구 해제
+    if (!isGuestOrAnonNick(nick) || pin.length === 4) { try { markFirstVisitDone(); } catch (e) {} }
     try { localStorage.setItem(NICK_KEY, nick); } catch (e) {}
     setMsg("");
     try { hideNickOwnerNotice(); } catch (e) {}
@@ -4034,6 +4039,60 @@
   document.getElementById("playerNameInput")?.addEventListener("input", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); try { refreshNokAccessUI(); } catch (e) {} });
   document.getElementById("playerNameInput")?.addEventListener("change", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); try { refreshNokAccessUI(); } catch (e) {} });
   document.getElementById("playerNameInput")?.addEventListener("blur", () => { refreshKidsModeAccessUI(); refreshZerobackAccessUI(); try { refreshNokAccessUI(); } catch (e) {} });
+  // === v618: ✨ 첫 방문자 스포트라이트 — '게임 시작' 버튼만 빛남 (텍스트/팝업 0 · 전적 0 게스트에게만 · 1회성 영구 해제) ===
+  const FIRST_VISIT_DONE_KEY = "ws_first_visit_done";
+  function firstVisitDone() {
+    try { return localStorage.getItem(FIRST_VISIT_DONE_KEY) === "1"; } catch (e) { return false; }
+  }
+  function isGuestVisitor() {
+    let nick = "";
+    try { nick = (typeof getPlayerName === "function" && getPlayerName()) ? String(getPlayerName()).trim() : ""; } catch (e) {}
+    if (typeof isGuestOrAnonNick === "function" ? !isGuestOrAnonNick(nick) : !!(nick && nick.toLowerCase() !== "guest")) return false; // 닉네임 있는 유저 제외
+    try { if (typeof getPlayerPin === "function" && String(getPlayerPin()).length === 4) return false; } catch (e) {} // PIN 로그인 계정 제외
+    return true;
+  }
+  function firstVisitMetaHasProgress(m) {
+    if (!m || typeof m !== "object") return false;
+    if (Math.max(0, Number(m.gold) || 0) > 0) return true;
+    if (Math.max(0, Number(m.skinTickets) || 0) > 0) return true;
+    if (Math.max(0, Number(m.churu) || 0) > 0) return true;
+    if (Math.max(0, Number(m.zerobackBestMs) || 0) > 0) return true;
+    if (m.normalCleared === true || m.hardCleared === true) return true;
+    for (const k of ["nodes", "inv", "equipped", "ownedSkins", "puzzleCleared", "cats", "catItems", "fish", "aqItems", "unlockedChars"]) {
+      const o = m[k];
+      if (!o || typeof o !== "object") continue;
+      for (const kk of Object.keys(o)) {
+        const v = o[kk];
+        if (typeof v === "boolean") { if (v) return true; }
+        else if (k === "equipped") { if (v !== null && v !== undefined && isFinite(Number(v)) && Number(v) >= 0) return true; }
+        else if (Number(v) > 0) return true;
+      }
+    }
+    if (Array.isArray(m.jigsawCleared) && m.jigsawCleared.length > 0) return true;
+    return false;
+  }
+  function firstVisitHasPlayed() {
+    try { if (localStorage.getItem(RESUME_KEY)) return true; } catch (e) {} // 이어하기 저장 = 이미 판 진행
+    try { if (localStorage.getItem("ws_speed_v1") !== null) return true; } catch (e) {} // 인게임 속도 조절 흔적
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (raw && raw !== "null") { if (firstVisitMetaHasProgress(JSON.parse(raw))) return true; }
+    } catch (e) {}
+    try { if (typeof meta !== "undefined" && firstVisitMetaHasProgress(meta)) return true; } catch (e) {}
+    return false;
+  }
+  function refreshFirstVisitGuide() {
+    const ts = document.getElementById("titleScreen");
+    if (!ts || !ts.classList) return false;
+    let show = false;
+    try { show = ts.classList.contains("open") && !firstVisitDone() && isGuestVisitor() && !firstVisitHasPlayed(); } catch (e) { show = false; }
+    try { ts.classList.toggle("first-visit-guide", !!show); } catch (e) {}
+    return !!show;
+  }
+  function markFirstVisitDone() {
+    try { localStorage.setItem(FIRST_VISIT_DONE_KEY, "1"); } catch (e) {}
+    try { const ts = document.getElementById("titleScreen"); if (ts && ts.classList) ts.classList.remove("first-visit-guide"); } catch (e) {}
+  }
   // === v437: 🏆 로비 단일 로열 골드 '게임 시작' 버튼 → 모드 선택 모달 (#modeSelectModal) ===
   // 기존 6버튼(#startBtn·#rankedStartBtn·#kidsStartBtn·#openJigsawBtn·#openCardFlipBtn·#openZerobackBtn)은 모달 안으로 이동만 함 —
   // 각 버튼의 기존 리스너·가드·스펙 모달·층르 선택·프레즌스 트리거·applyLang 은 전부 그대로 유지된다.
@@ -4048,14 +4107,14 @@
     if (m && m.classList) m.classList.remove("open");
     try { stopPvpModalRefreshIfIdle(); } catch (e) {}
   }
-  document.getElementById("lobbyStartOpenBtn")?.addEventListener("click", () => { openModeSelectModal(); });
+  document.getElementById("lobbyStartOpenBtn")?.addEventListener("click", () => { try { markFirstVisitDone(); } catch (e) {} openModeSelectModal(); }); // v618: '게임 시작' 탭 즉시 첫 방문자 스포트라이트 영구 해제
   document.getElementById("modeSelectCloseBtn")?.addEventListener("click", () => { closeModeSelectModal(); });
   document.getElementById("modeSelectModal")?.addEventListener("click", (e) => {
     if (e && e.target === document.getElementById("modeSelectModal")) closeModeSelectModal();
   });
   // 6개 모드 버튼 중 하나를 탭하면 모달 즉시 닫힘 (기존 리스너는 그대로 실행됨)
   ["startBtn", "rankedStartBtn", "kidsStartBtn", "openJigsawBtn", "openCardFlipBtn", "openZerobackBtn"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("click", () => { closeModeSelectModal(); });
+    document.getElementById(id)?.addEventListener("click", () => { try { markFirstVisitDone(); } catch (e) {} closeModeSelectModal(); }); // v618: 모드 진입 즉시 첫 방문자 스포트라이트 영구 해제
   });
   // === v451: ⚔️ 1:1 실시간 대전 3종 (오목 · 파이브 다이스 · 1~5 카드) — 출시예정 버튼 ===
   // 탭하면 토스트 안내만 표시: 모드 선택 모달은 그대로 열려 있고 게임은 시작하지 않는다.
@@ -4075,6 +4134,7 @@
     if (e && e.preventDefault) e.preventDefault();
     if (e && e.stopPropagation) e.stopPropagation();
     if (typeof openFishingEntry === "function") {
+      try { markFirstVisitDone(); } catch (err) {} // v618: 낚시 진입 즉시 첫 방문자 스포트라이트 영구 해제
       closeModeSelectModal();
       openFishingEntry();
       return;
@@ -4091,6 +4151,7 @@
   document.getElementById("pvpFiveDiceBtn")?.addEventListener("click", (e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (e && e.stopPropagation) e.stopPropagation();
+    try { markFirstVisitDone(); } catch (err) {} // v618: 대전 진입 즉시 첫 방문자 스포트라이트 영구 해제
     closeModeSelectModal();
     openPvpLobby();
   });

@@ -1249,7 +1249,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=617') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=618') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -2094,6 +2094,43 @@
   @keyframes modeBtnShimmer {
     0%, 46% { transform: translateX(-260%) skewX(-22deg); }
     84%, 100% { transform: translateX(430%) skewX(-22deg); }
+  }
+  /* === v618: ✨ 첫 방문자 스포트라이트 — '게임 시작' 버튼만 황금 펄스 발광 + 주변 로비 요소 은은한 톤다운 (텍스트/팝업 0 · 클릭 100% 유지 · pointer-events 건드리지 않음) === */
+  #titleScreen.first-visit-guide #lobbyStartOpenBtn {
+    opacity: 1;
+    z-index: 4;
+    animation: fvStartGoldPulse 1.5s ease-in-out infinite;
+    will-change: transform, box-shadow;
+  }
+  @keyframes fvStartGoldPulse {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 1px rgba(255,224,130,0.9), 0 4px 0 #8a5710, 0 0 16px 2px rgba(250,204,21,0.55), 0 0 36px 8px rgba(250,204,21,0.22), 0 8px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -3px 0 rgba(150,90,10,0.38);
+    }
+    50% {
+      transform: scale(1.035);
+      box-shadow: 0 0 0 1.5px rgba(255,247,205,1), 0 4px 0 #8a5710, 0 0 26px 6px rgba(255,214,64,0.95), 0 0 64px 18px rgba(250,204,21,0.55), 0 10px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,1), inset 0 -3px 0 rgba(150,90,10,0.38);
+    }
+  }
+  #titleScreen.first-visit-guide #heroShowcase,
+  #titleScreen.first-visit-guide #resumeBar { opacity: 1; }
+  #titleScreen.first-visit-guide #titleCoupangBanner,
+  #titleScreen.first-visit-guide #tickerRow,
+  #titleScreen.first-visit-guide .lobby-status,
+  #titleScreen.first-visit-guide .lobby-topbar,
+  #titleScreen.first-visit-guide #titleQuickRow,
+  #titleScreen.first-visit-guide .rank-box,
+  #titleScreen.first-visit-guide .lobby-foot,
+  #titleScreen.first-visit-guide #lobbyAux {
+    opacity: 0.5;
+    transition: opacity 0.35s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #titleScreen.first-visit-guide #lobbyStartOpenBtn {
+      animation: none;
+      transform: scale(1.02);
+      box-shadow: 0 0 0 1.5px rgba(255,247,205,1), 0 4px 0 #8a5710, 0 0 26px 6px rgba(255,214,64,0.95), 0 0 64px 18px rgba(250,204,21,0.55), 0 10px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,1), inset 0 -3px 0 rgba(150,90,10,0.38);
+    }
   }
   /* === v437: 모드 선택 모달 (로열 네이비 + 골드 프레임 · 6색 메탈릭 주얼 버튼) === */
   #modeSelectModal { background: rgba(4,8,18,0.8); z-index: 96; }
