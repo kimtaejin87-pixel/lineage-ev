@@ -4323,7 +4323,8 @@
         const _sk = (typeof getActiveSkin === "function") ? getActiveSkin(ch.id) : null;
         let chKey = casting ? ((_sk && _sk.cast) || ch.cast) : ((_sk && _sk.idle) || ch.idle);
         // v585: 🪶 녹 — 발사마다 부채춤 3포즈 순환(cast1 → cast2 → cast3). 로딩 전 폴백: 해당 포즈 → nok_cast.png(cast1) → nok_idle.png
-        if (isNokChar() && casting) {
+        // v631: 기본 스킨일 때만 3포즈 순환 — 한복·수영복 등 스킨 착용 시 공격 중에도 자기 스킨 cast 유지
+        if (isNokChar() && casting && (!_sk || _sk.id === "default")) {
           const _poseKey = NOK_POSE_KEYS[nokPoseIdx] || "nokCast";
           const _poseIm = imgs[_poseKey];
           const _castIm = imgs.nokCast;
@@ -4965,44 +4966,41 @@
     for (const bh of blackHoles) {
       if (bh.nok) {
         // v586: 🪶 깃털 가시 — 바닥 시안-골드 장판 링 + 솟아오른 깃털 가시 고리
+        // v631: 시야 개선 — 반투명(0.35)·장판 은은하게·깔끔한 링 1겹+내곽 1겹·가시 최대 12개 컴팩트·가시별 글로우 제거·시각 반지름 0.65 (물리 판정 bh.r 무변경)
         const nfade = Math.min(1, bh.life / 0.45, (bh.maxLife - bh.life + 0.08) / 0.28);
-        const Rz = bh.r;
+        const Rz = bh.r * 0.65;
         ctx.save();
         ctx.translate(bh.x, bh.y);
-        ctx.globalAlpha = nfade;
-        // 바닥 시안-골드 장판
+        ctx.globalAlpha = nfade * 0.35;
+        // 바닥 시안-골드 장판 (은은하게)
         const ng = ctx.createRadialGradient(0, 0, Rz * 0.08, 0, 0, Rz);
-        ng.addColorStop(0, "rgba(253, 230, 138, 0.20)");
-        ng.addColorStop(0.55, "rgba(103, 232, 249, 0.20)");
-        ng.addColorStop(0.86, "rgba(253, 224, 71, 0.30)");
+        ng.addColorStop(0, "rgba(253, 230, 138, 0.07)");
+        ng.addColorStop(0.55, "rgba(103, 232, 249, 0.07)");
+        ng.addColorStop(0.86, "rgba(253, 224, 71, 0.11)");
         ng.addColorStop(1, "rgba(103, 232, 249, 0)");
         ctx.fillStyle = ng;
         ctx.beginPath(); ctx.arc(0, 0, Rz, 0, Math.PI * 2); ctx.fill();
-        // 장판 링 (골드 외곽 대시 + 시안 내곽)
-        ctx.strokeStyle = "rgba(253, 224, 71, 0.92)";
-        ctx.lineWidth = 2 + bh.scale * 0.18;
+        // v631: 장판 링 — 깔끔한 바깥 점선 링 1겹(골드) + 아주 옅은 내곽 시안 링 1겹
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.72)";
+        ctx.lineWidth = 1.5 + bh.scale * 0.1;
         ctx.setLineDash([10 + bh.scale * 1.6, 7]);
         ctx.lineDashOffset = -bh.rot * 14;
         ctx.beginPath(); ctx.arc(0, 0, Rz * 0.96, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.strokeStyle = "rgba(165, 243, 252, 0.78)";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(165, 243, 252, 0.30)";
+        ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(0, 0, Rz * 0.72, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "rgba(103, 232, 249, 0.4)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(0, 0, Rz * 0.45, 0, Math.PI * 2); ctx.stroke();
-        // 솟아오른 깃털 가시 고리 — 장판 테두리 둘레에 위로 뻗은 시안·골드 깃털 가시
-        const nSpikes = Math.max(8, Math.round(8 + bh.scale * 1.6));
+        // 솟아오른 깃털 가시 고리 — 장판 테두리 둘레에 위로 뻗은 시안·골드 깃털 가시 (v631: 최대 12개 · 컴팩트한 길이 · 가시별 글로우 제거)
+        const nSpikes = Math.max(6, Math.min(12, Math.round(6 + bh.scale * 0.8)));
         for (let k = 0; k < nSpikes; k++) {
           const a = (k / nSpikes) * Math.PI * 2 + bh.rot * 0.35;
           const px2 = Math.cos(a) * Rz * 0.9, py2 = Math.sin(a) * Rz * 0.9 * 0.78; // 살짝 눕힌 원근
           const wob = 0.5 + 0.5 * Math.sin(now * 0.006 + k * 1.7);
-          const len = (Rz * 0.34 + 10 + bh.scale * 2.2) * (0.85 + 0.25 * wob);
+          const len = (Rz * 0.18 + 8 + bh.scale * 1.2) * (0.85 + 0.20 * wob);
           ctx.save();
           ctx.translate(px2, py2);
           ctx.rotate(-Math.PI / 2 + Math.sin(a) * 0.5 + (k % 2 ? 0.12 : -0.12));
-          // v627: shadowBlur 6 제거 → 캐시된 글로우 스프라이트 (골드/시안 교대 · 블러 0)
-          drawNokGlowSprite(ctx, k % 2 ? "gold24" : "cyan24", 0, 0, len * 0.5 + 6);
+          // v631: 가시별 drawNokGlowSprite 글로우 제거 (반투명 상태에서 뭉개짐 방지 + 성능 개선)
           drawNokFeatherShape(ctx, len, k % 2 ? "#fef3c7" : "#cffafe", k % 2 ? "#f59e0b" : "#22d3ee");
           ctx.restore();
         }
