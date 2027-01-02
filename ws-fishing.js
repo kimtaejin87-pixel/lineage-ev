@@ -11,6 +11,11 @@
  *  - 낚시 성공 시 단일 상호배타 드랍 롤 (스킬북 30% · 황금 스킬북 5% · 10만G · 주사위 3·4·5 · 100만G · 물고기 · 장식 · 빈 깡통)
  */
 
+  // === v626: 👑 낚시 랭킹 저장 성공 직후(ws-core saveFishingRank .then) → 해당 보드 1위 교체 확인 → 채팅 금색 알림 ===
+  function afterFishingRankSaved() {
+    try { if (typeof queueRankLeaderCheck === "function") queueRankLeaderCheck("fishing"); } catch (e) {}
+  }
+
   // ===== v533 확정 상수 (튜닝은 이 블록만 수정) =====
   const FISHING_STAGE_COUNT = 7;
   const FISHING_STAGE_SEC = 60;
@@ -998,7 +1003,7 @@
   // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
   //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
   //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
-  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=625";
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=626";
   const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
   const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
   let fishBgm = null;

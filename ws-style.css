@@ -1249,7 +1249,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=625') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=626') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -2640,6 +2640,9 @@
   #lobbyChatFloat .lc-nick { flex: 0 0 auto; font-weight: 900; white-space: nowrap; max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
   #lobbyChatFloat .lc-msg { flex: 1 1 auto; min-width: 0; color: #f1f5f9; font-weight: 600; word-break: break-word; overflow-wrap: anywhere; }
   #lobbyChatFloat .lc-empty { color: #64748b; text-align: center; margin: auto 0; font-size: 10px; line-height: 1.4; }
+  /* v626: 👑 랭킹 1위 교체 시스템 알림 — 얇은 금색 1줄 (일반 채팅과 구분 · 팝업 없음) */
+  #lobbyChatFloat .lc-row.lc-sys { padding: 2px 7px; background: linear-gradient(90deg, rgba(245,158,11,0.16), rgba(245,158,11,0.05)); border-left: 2px solid #fbbf24; }
+  #lobbyChatFloat .lc-sys-msg { flex: 1 1 auto; min-width: 0; color: #fcd34d; font-weight: 800; font-size: 10px; line-height: 1.3; letter-spacing: -0.01em; text-shadow: 0 0 6px rgba(245,158,11,0.35); word-break: break-word; overflow-wrap: anywhere; }
   #lobbyChatFloat #chatState { font-size: 8.5px; color: #fca5a5; text-align: center; line-height: 1.2; }
   #lobbyChatFloat #chatState:empty { display: none; }
   #lobbyChatFloat .lc-input-row { display: flex; gap: 5px; width: 100%; align-items: stretch; }
@@ -2661,6 +2664,9 @@
   #pvpLobbyChat .lc-nick { flex: 0 0 auto; font-weight: 900; white-space: nowrap; max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
   #pvpLobbyChat .lc-msg { flex: 1 1 auto; min-width: 0; color: #f1f5f9; font-weight: 600; word-break: break-word; overflow-wrap: anywhere; }
   #pvpLobbyChat .lc-empty { color: #64748b; text-align: center; margin: auto 0; font-size: 10px; line-height: 1.4; }
+  /* v626: 👑 랭킹 1위 교체 시스템 알림 — 얇은 금색 1줄 (일반 채팅과 구분 · 팝업 없음) */
+  #pvpLobbyChat .lc-row.lc-sys { padding: 2px 7px; background: linear-gradient(90deg, rgba(245,158,11,0.16), rgba(245,158,11,0.05)); border-left: 2px solid #fbbf24; }
+  #pvpLobbyChat .lc-sys-msg { flex: 1 1 auto; min-width: 0; color: #fcd34d; font-weight: 800; font-size: 10px; line-height: 1.3; letter-spacing: -0.01em; text-shadow: 0 0 6px rgba(245,158,11,0.35); word-break: break-word; overflow-wrap: anywhere; }
   #pvpLobbyChat .pvc-state { font-size: 8.5px; color: #fca5a5; text-align: center; line-height: 1.2; }
   #pvpLobbyChat .pvc-state:empty { display: none; }
   #pvpLobbyChat .lc-input-row { display: flex; gap: 5px; width: 100%; align-items: stretch; }

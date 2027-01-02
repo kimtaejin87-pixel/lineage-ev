@@ -148,7 +148,7 @@
   const FB_SAVES_BASE = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/saves";
   const FB_PUZZLE_RANKS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks.json";
   const ENTRY_COST = 0; // 엽서 직소 퍼즐 입장료 무료 (0G)
-  const MAIN_URL = "./wizard-survivor.html?v=625";
+  const MAIN_URL = "./wizard-survivor.html?v=626";
 
   const POSTCARDS = [
     { file: "lib_default.jpg", name: "미러 기본" },
@@ -320,6 +320,57 @@
       }).catch(() => {});
     } catch (e) {}
   }
+  // ============================================================
+  // v626: 👑 퍼즐 랭킹 1위 교체 → 실시간 채팅 금색 시스템 알림 (본게임 ws-core.js checkAndAnnounceRankLeader 와 동일 규칙)
+  //   · /meta/rank_leaders/puzzle { nick, ts } · ETag(if-match) 원자 갱신 · 기록 없음 = 조용히 시드 · 같은 1위 = 알림 0
+  // ============================================================
+  const FB_RANK_LEADERS_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/meta/rank_leaders";
+  const FB_CHAT_POST_URL = "https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/chat.json";
+  const PUZZLE_RANK_EXCLUDED_NICKS = ["관리자", "요로시쿠"];
+  function jigsawEligibleLeaderNick(nick) {
+    const n = String(nick == null ? "" : nick).trim();
+    const low = n.toLowerCase();
+    if (!low || low === "익명" || low === "guest" || low === "게스트") return "";
+    if (PUZZLE_RANK_EXCLUDED_NICKS.some(x => x.toLowerCase() === low)) return "";
+    return n;
+  }
+  async function checkAndAnnouncePuzzleRankLeader() {
+    try {
+      const res = await fetch(FB_PUZZLE_RANKS_URL, { cache: "no-store" });
+      if (!res || !res.ok) return false;
+      const data = await res.json().catch(() => null);
+      if (!data || typeof data !== "object") return false;
+      const sorted = Object.values(data).filter(r => r && typeof r === "object").sort((a, b) => ((Number(b.stage) || 0) - (Number(a.stage) || 0)) || ((Number(a.time) || 99999) - (Number(b.time) || 99999)));
+      let nick = "";
+      for (let i = 0; i < sorted.length; i++) { const n = jigsawEligibleLeaderNick(sorted[i].playerName); if (n) { nick = n; break; } }
+      if (!nick) return false;
+      const url = `${FB_RANK_LEADERS_URL}/puzzle.json`;
+      let prev = null, etag = "";
+      try {
+        const prevRes = await fetch(url, { cache: "no-store", headers: { "X-Firebase-ETag": "true" } });
+        if (prevRes && prevRes.ok) {
+          prev = await prevRes.json().catch(() => null);
+          etag = (prevRes.headers && typeof prevRes.headers.get === "function") ? (prevRes.headers.get("ETag") || "") : "";
+        }
+      } catch (e) {}
+      const hasPrev = !!(prev && typeof prev === "object" && String(prev.nick || "").trim());
+      const prevNick = hasPrev ? String(prev.nick).trim() : "";
+      if (hasPrev && prevNick === nick) return false; // 같은 1위 — 알림 X
+      const headers = { "Content-Type": "application/json" };
+      if (etag) headers["if-match"] = etag;
+      let putRes = null;
+      try { putRes = await fetch(url, { method: "PUT", headers, body: JSON.stringify({ nick, ts: Date.now() }) }); } catch (e) { return false; }
+      if (!putRes || !putRes.ok) return false;
+      if (!hasPrev) return true; // 최초 시드 — 조용히 저장
+      const msg = `👑 [퍼즐] 새 1위 탄생! ${nick}님이 왕좌를 차지했습니다!`;
+      await fetch(FB_CHAT_POST_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick: "랭킹", msg, ts: Date.now(), sys: true, rankLeader: true, board: "puzzle" }),
+      });
+      return true;
+    } catch (e) { return false; }
+  }
   async function syncMetaAndPuzzleRank(m, clearedStage, totalSec) {
     const nick = (localStorage.getItem(NICK_KEY) || "").trim() || "익명";
     // 1) Push global Puzzle Rank (cleared count DESC, last clear time ASC)
@@ -329,7 +380,7 @@
       if (_rankExcluded) throw new Error("excluded");
       const key = legacyPuzzleRankKey(nick);
       const count = Array.isArray(m.jigsawCleared) ? m.jigsawCleared.length : 0;
-      await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks/${key}.json`, {
+      const _pzRes = await fetch(`https://wizard-survivor-4ad0b-default-rtdb.asia-southeast1.firebasedatabase.app/puzzle_ranks/${key}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -339,6 +390,8 @@
           updatedAt: Date.now(),
         }),
       });
+      // v626: 👑 퍼즐 랭킹 저장 성공 직후 1위 교체 확인 → 채팅 금색 알림 (실패해도 랭킹 저장 유지)
+      try { if (_pzRes && _pzRes.ok) checkAndAnnouncePuzzleRankLeader(); } catch (e) {}
     } catch (e) {}
     // 2) Also push updated skinTickets & jigsawCleared to cloud save if PIN exists
     // v466: 전체 PUT(옛 스키마 덮어쓰기 → diceTickets·bless*·cats·churu 등 신규 필드 전부 소실)을 금지하고,
@@ -398,7 +451,7 @@
     if (nxt > STAGES.length) { location.href = MAIN_URL; return; }
     const m = ensureJigsawOrder(loadMeta());
     await syncMetaAndPuzzleRank(m, stageNum, elapsed);
-    location.href = `./jigsaw.html?v=625&stage=${nxt}`;
+    location.href = `./jigsaw.html?v=626&stage=${nxt}`;
   });
   document.getElementById("backBtn").addEventListener("click", () => {
     if (!solved && stageNum >= 1) {
@@ -739,7 +792,7 @@
       layoutBoard();
       syncStats();
     };
-    loaded.src = `./assets/ws/postcards/${curCard.file}?v=625`;
+    loaded.src = `./assets/ws/postcards/${curCard.file}?v=626`;
   }
 
   function syncStats() {
@@ -843,7 +896,7 @@
     });
     setTimeout(() => {
       clearTitle.textContent = stageNum === STAGES.length ? `🏆 전 ${STAGES.length}단계 올클리어!` : `🎉 ${stageNum}단계 클리어!`;
-      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=625`;
+      clearImg.src = `./assets/ws/postcards/${curCard.file}?v=626`;
       clearReward.textContent = isFirstClear
         ? `🎟️ 스킨권 +${REWARD_TICKETS}장 획득! (보유 ${latestMeta.skinTickets}장)`
         : `이미 수령 완료한 단계예요 (보상 최초 1회 · 보유 ${latestMeta.skinTickets}장)`;
