@@ -1379,6 +1379,7 @@
   let nokDashTrailEmit = 0;    // 잔상 방출 간격 타이머
   let nokEvapFlash = 0;        // 5스택 증발 순간 시안-화이트 플래시(연출)
   let nokPoseIdx = 2;          // v585: 🪶 녹 부채춤 3포즈 인덱스 (0=cast1 · 1=cast2 · 2=cast3) — 초기 2 → 첫 발사에 +1 되어 cast1 부터
+  let charPoseIdx = 2;         // v632: ⚔️ 기본 캐릭터 4인 3포즈 인덱스 (0=cast1 · 1=cast2 · 2=cast3) — 초기 2 → 첫 공격에 +1 되어 cast1 부터 (녹은 기존 nokPoseIdx 그대로)
   // === v586: 🪶 녹 전용 스킬 8종 상태 (다른 캐릭터에서는 항상 비활성) ===
   let nokStormFx = [];         // 깃털 폭풍 — 화면 전체를 쏟아지는 시안 깃털 비
   let nokRecallCd = 0;         // 깃털 거두기 쿨타임 (기본 50초 · 쿨감 적용)
@@ -1542,7 +1543,7 @@
     mobs = []; whips = []; pops = []; texts = []; potions = []; drops = []; strayCat = null; rareItem = null; ebolts = []; lasers = []; blackHoles = []; hardHazards = []; hardTitanPillars = []; nextMageAt = 12; nextLaserAt = 360; blackHoleCd = 0.6; blackHoleMaxCd = 0.6; nextGoblinCheck = 60; kingTuCd = 0; sigSpellCd = 0; stopTimer = 0; barrierTimer = 0; mirrorTimer = 0; kingFlash = 0; finalBannerTimer = 0; window._slowOn = false; window._slowCd = 0; lvDelayTimer = 0; pendingChests = 0; pendingBossRewards = 0; chestDelayTimer = 0; bossDelayTimer = 0; gearDelayQueue = []; lastStageIdx = -1;
     redSeaCd = 0; redSeaTimer = 0; redSeaCross = null; titanCd = 0; titanTimer = 0; dyingTimer = 0; clearingTimer = 0;
     palRepelTickCd = 0; palCrossTickCd = 0; palRepelFlash = 0; palBarrierTimers = []; palBarrierFlash = 0; palPhantomTimer = 0; palPhantomEmit = 0; palPhantomTrail = []; palRepelTrails = []; // v474: 꿀밍 전용 상태 초기화 (+ v572 반발 궤적 잔상 초기화)
-    nokFeathers = []; nokDashT = 0; nokDashDur = NOK_DASH_DUR; nokDashVx = 1; nokDashVy = 0; nokDashInvuln = 0; nokDashTrail = []; nokDashTrailEmit = 0; nokEvapFlash = 0; nokPoseIdx = 2; // v583: 🪶 녹 전용 상태 초기화 · v585: 부채춤 포즈 인덱스 초기화(첫 발사 cast1)
+    nokFeathers = []; nokDashT = 0; nokDashDur = NOK_DASH_DUR; nokDashVx = 1; nokDashVy = 0; nokDashInvuln = 0; nokDashTrail = []; nokDashTrailEmit = 0; nokEvapFlash = 0; nokPoseIdx = 2; charPoseIdx = 2; // v583: 🪶 녹 전용 상태 초기화 · v585: 부채춤 포즈 인덱스 초기화(첫 발사 cast1) · v632: 기본 캐릭터 4인 공격 포즈 인덱스 초기화(첫 공격 cast1)
     nokStormFx = []; nokRecallCd = 0; nokRecallFx = []; nokHealFlash = 0; nokSnareCd = 0; nokSnareWave = null; nokGaleTimer = 0; nokGaleTrail = []; nokGaleTrailEmit = 0; nokPlumeTimer = 0; nokPlumeHitFlash = 0; // v586: 🪶 녹 전용 스킬 8종 상태 초기화
     resetFabCdBars(); // v602: ⏳ 스킬 버튼 쿨타임 게이지 초기화 (새 판)
     if (TEST_DEVIL_MODE) {
@@ -2996,6 +2997,7 @@
 
     player.facing = best.x >= player.x ? 1 : -1;
     player.castAnim = 0.22;
+    if (excludeId === null) charPoseIdx = (charPoseIdx + 1) % 3; // v632: ⚔️ 기본 캐릭터 4인 3포즈 공격 모션 순환 — 자동 공격 1회마다 +1 (cast1 → cast2 → cast3 … · 초기 2 = idle, 첫 공격 cast1 · 분신·다중 타깃 추가 시전은 같은 포즈 유지)
     const hit = Math.random() < turnChance();
     sfx.whip();
 

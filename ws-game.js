@@ -4324,13 +4324,18 @@
         let chKey = casting ? ((_sk && _sk.cast) || ch.cast) : ((_sk && _sk.idle) || ch.idle);
         // v585: 🪶 녹 — 발사마다 부채춤 3포즈 순환(cast1 → cast2 → cast3). 로딩 전 폴백: 해당 포즈 → nok_cast.png(cast1) → nok_idle.png
         // v631: 기본 스킨일 때만 3포즈 순환 — 한복·수영복 등 스킨 착용 시 공격 중에도 자기 스킨 cast 유지
-        if (isNokChar() && casting && (!_sk || _sk.id === "default")) {
-          const _poseKey = NOK_POSE_KEYS[nokPoseIdx] || "nokCast";
+        // v632: ⚔️ 기본 캐릭터 4인(꿀밍·권진아·애·도서관)도 기본 스킨일 때만 3포즈 순환 — CHAR_POSE_KEYS[ch.id][poseIdx] · 로딩 전 폴백: 해당 포즈 → cast1 → idle (녹은 기존 nokPoseIdx 그대로)
+        const _poseKeys = CHAR_POSE_KEYS[ch.id] || null;
+        const _poseIdx = isNokChar() ? nokPoseIdx : charPoseIdx;
+        let _basePoseCast = false;
+        if (_poseKeys && casting && (!_sk || _sk.id === "default")) {
+          const _poseKey = _poseKeys[_poseIdx] || _poseKeys[0];
           const _poseIm = imgs[_poseKey];
-          const _castIm = imgs.nokCast;
+          const _castIm = imgs[_poseKeys[0]];
           if (_poseIm && _poseIm.complete && _poseIm.naturalWidth > 0) chKey = _poseKey;
-          else if (_castIm && _castIm.complete && _castIm.naturalWidth > 0) chKey = "nokCast";
+          else if (_castIm && _castIm.complete && _castIm.naturalWidth > 0) chKey = _poseKeys[0];
           else chKey = ((_sk && _sk.idle) || ch.idle);
+          _basePoseCast = !isNokChar();
         }
         const im = imgs[chKey];
         // v583: 🪶 녹 '깃털 스텝' 대쉬 잔상 — 시안-화이트·골드 빛나는 깃털이 촤르르 남는다 + 무적 글로우
@@ -4478,8 +4483,11 @@
           let hurtAlpha = player.hurtFlash > 0 ? 1 : 0;
           const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
           // v585: 🪶 녹 3포즈 — cast3 는 부채가 머리 위로 올라가 캔버스가 높으므로 224px 기준 균일 스케일 적용 (몸통 크기·바닥선 동일)
-          const _nokPoseMul = (isNokChar() && im.naturalHeight > 0) ? (im.naturalHeight / NOK_POSE_REF_H) : 1;
-          const dh = Math.round(58 * _nokPoseMul * 100) / 100;
+          // v632: ⚔️ 기본 캐릭터 4인 3포즈도 같은 규칙 — 포즈 스프라이트(CHAR_POSE_KEYS)는 캔버스 높이가 224를 넘어도 natH/224 균일 스케일 (몸통 크기·바닥선 동일 · 스킨·idle 은 기존 그대로 1)
+          const _poseKeysScale = CHAR_POSE_KEYS[ch.id] || NOK_POSE_KEYS;
+          const _isPoseSprite = (isNokChar() || _poseKeysScale.indexOf(chKey) !== -1) && im.naturalHeight > 0;
+          const _poseMul = _isPoseSprite ? (im.naturalHeight / CHAR_POSE_REF_H) : 1;
+          const dh = Math.round(58 * _poseMul * 100) / 100;
           const _natRatio = (im.naturalHeight > 0) ? (im.naturalWidth / im.naturalHeight) : (46 / 58);
           const dw = Math.max(24, Math.round(dh * _natRatio));
           // Mirror Image: 2 glowing translucent flanking clones!
@@ -4535,6 +4543,11 @@
           if (isNokChar() && casting) {
             const _sw = Math.sin((1 - Math.max(0, Math.min(1, player.castAnim / 0.22))) * Math.PI);
             ctx.rotate(_sw * (nokPoseIdx === 2 ? -0.05 : 0.06));
+            ctx.translate(0, -_sw * 1.2);
+          } else if (_basePoseCast && casting) {
+            // v632: ⚔️ 기본 캐릭터 4인 — 기본 스킨 3포즈 시전 동안만 같은 미세 스윙 (포즈별 기울기만 다르게 · 피벗 = 발밑)
+            const _sw = Math.sin((1 - Math.max(0, Math.min(1, player.castAnim / 0.22))) * Math.PI);
+            ctx.rotate(_sw * ([0.05, -0.045, 0.06][charPoseIdx] || 0));
             ctx.translate(0, -_sw * 1.2);
           }
           // Archangel Wings (2x larger, multi-feathered radiant wings!)
