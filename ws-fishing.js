@@ -49,7 +49,7 @@
   const FISHING_BAIT_BASE_CD = 30;            // v556: 떡밥 뿌리기 기본 쿨타임 30초 (등급마다 -1초 → [유일] 24초 · 전동 낚싯대는 그 위에 ×0.65)
   const FISHING_BAIT_CD_STEP = 1;             // v556: 떡밥 등급업 1단계당 쿨타임 -1초 (일반 30 → 고급 29 → 희귀 28 → 영웅 27 → 전설 26 → 신화 25 → 유일 24)
   const FISHING_MOTOR_ROD_CD_MUL = 0.65;      // 전동 낚싯대: 쿨타임 -35% → 일반 19.5초 (등급별 19.5 → 18.85 → … → 15.6초)
-  const FISHING_BAIT_TIER_DUR = [4, 5, 6, 7, 8, 10, 12]; // v579: 일반·고급·희귀·영웅·전설·신화·유일 지속(초) — 전체 +2초 상향 (4~12초)
+  const FISHING_BAIT_TIER_DUR = [6, 7, 8, 9, 10, 12, 14]; // v622: 일반·고급·희귀·영웅·전설·신화·유일 지속(초) — 전체 +2초 상향 (6~14초)
   const FISHING_BAIT_TIER_KO = ["일반", "고급", "희귀", "영웅", "전설", "신화", "유일"];
   const FISHING_BAIT_TIER_EN = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Unique"];
   const FISHING_ACC_PER_LV = 0.01, FISHING_ACC_MAX_LV = 15;   // v551: 섬세한 낚시: 성공률 +1%/Lv (최대 +15% · 10 → 15)
@@ -98,7 +98,7 @@
   const FISHING_FLEE_RADIUS = 140;            // 보트와 이 거리 안이면 물고기가 반대 방향으로 도망 (좁은 화면에서도 보트 주변에 물고기가 머물도록)
   const FISHING_DESPAWN_DIST_MUL = 1.35;      // 화면 대각 × 1.35 이상 멀어진 물고기는 자연 소멸 후 랜덤 재스폰
   const FISHING_BOSS_TIME = 360;              // S7(360~420초) 진입 시 시조의 물고기 등장
-  const FISHING_BOSS_MAX_HP = 90;             // 시조의 물고기 타격 횟수 HP (낚시 성공 1회당 -1 · 약 55~60초 소요)
+  const FISHING_BOSS_MAX_HP = 30;             // v622: 시조의 물고기 타격 횟수 HP (낚시 성공 1회당 -1 · 30타 처치 · 약 20초 소요)
   const FISHING_BOSS_WIDTH = 230;             // 시조의 물고기 — 압도감 유지
   const FISHING_FISH_BASE_W = 58;
   const FISHING_FISH_DRAW_SCALE = 0.7;        // 일반 물고기 스프라이트 ~70% 로 아담하게
@@ -998,7 +998,7 @@
   // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
   //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
   //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
-  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=621";
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=622";
   const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
   const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
   let fishBgm = null;
@@ -1084,7 +1084,7 @@
       g.texts.push({ x: target.x, y: ty - 14, txt: "+1", color: "#fef08a", life: 0.7, maxLife: 0.7, size: isBoss ? 24 : 15 });
       try { playFishingCatchSfx(); } catch (e) {} // v534: 낚시 성공 — 물첨벙 + 밝은 상승 차임
       if (isBoss) {
-        bossTakeHit(1); // 시조의 물고기 — 타격(낚시 성공) 횟수 HP (-1 / 타 · 90타 처치) · 실패 시 튕김만
+        bossTakeHit(1); // 시조의 물고기 — 타격(낚시 성공) 횟수 HP (-1 / 타 · 30타 처치) · 실패 시 튕김만
       } else {
         removeFish(target);
       }
@@ -1199,7 +1199,7 @@
     if (g.accLv < FISHING_ACC_MAX_LV) out.push("acc");
     if (g.spdLv < FISHING_SPD_MAX_LV) out.push("spd");
     if (g.moveLv < FISHING_MOVE_MAX_LV) out.push("move");
-    if (g.baitTier < FISHING_BAIT_TIER_DUR.length - 1) out.push("bait"); // v534: [일반]→[고급]→…→[유일] · v579: 지속 5/6/7/8/10/12초 (전체 +2초)
+    if (g.baitTier < FISHING_BAIT_TIER_DUR.length - 1) out.push("bait"); // v534: [일반]→[고급]→…→[유일] · v622: 지속 6/7/8/9/10/12/14초 (전체 +2초)
     return out;
   }
   function fishSkillCardHtml(id, golden) {
