@@ -109,6 +109,31 @@
   // === v583: 🪶 신캐 '녹(nok)' 전용 전투 — 부채 깃털 3타겟 · 5스택 증발 · '깃털 스텝' 회피 대쉬 ===
   //   ★ 아래 함수들은 isNokChar() 일 때만 호출된다 — 기존 4캐릭(lib/kwon/ae/paladin) 전투·즉사·이펙트 100% 무변경
   // =====================================================================
+  // === v627: ⚡ 녹 깃털 렌더 최적화 — shadowBlur·매 프레임 그라데이션 제거 + 파티클 상한 ===
+  //   · 렌더/파티클 상한만 제한 — 데미지·스택·회복량 판정 로직은 일절 변경 없음
+  // =====================================================================
+  const NOK_FEATHER_CAP = 120;   // v627: 깃털 발사체 최대 개수 (초과 시 오래된 일반/연쇄부터 정리 · plume 우선 유지)
+  const NOK_POPS_CAP = 220;      // v627: 파편/링 팝 최대 개수 (초과 시 가장 오래된 앞부분 정리)
+  const NOK_STORM_FX_CAP = 90;   // v627: 깃털 폭풍 낙하 깃털 최대 개수
+  const NOK_RECALL_FX_CAP = 120; // v627: 깃털 거두기 회수 깃털 최대 개수
+  // v627: 깃털 발사체 상한 — 120개 초과 시 가장 오래된 일반/연쇄 깃털부터 제거 (plume 은 마지막까지 유지 · 전체가 plume 이면 가장 오래된 plume 제거)
+  function pushNokFeather(f) {
+    nokFeathers.push(f);
+    while (nokFeathers.length > NOK_FEATHER_CAP) {
+      let idx = -1;
+      for (let i = 0; i < nokFeathers.length; i++) {
+        if (!nokFeathers[i].plume) { idx = i; break; }
+      }
+      if (idx < 0) idx = 0;
+      nokFeathers.splice(idx, 1);
+    }
+    return nokFeathers.length;
+  }
+  // v627: 파편/링 팝 상한 — 220개 초과 시 가장 오래된 앞부분부터 정리 (렌더 전용 · 판정 로직 무변경)
+  function capNokPops() {
+    if (pops.length > NOK_POPS_CAP) pops.splice(0, pops.length - NOK_POPS_CAP);
+    return pops.length;
+  }
   // v588: 🪶 턴 언데드 보스딜(등급 lv = 1~8배)과 동일한 레벨 비율 반영 — 0.3 × Lv × 파괴의 가호 (Lv.1 0.3 → Lv.8 2.4)
   function nokFeatherDmgBoss() { return Math.round(NOK_BOSS_DMG * nokFanLv() * blessDmgMul() * 100) / 100; }
 
@@ -139,7 +164,7 @@
       const d = Math.max(24, Math.hypot(m.x - sx0, (m.y - 16) - sy0));
       const dur = Math.max(0.14, Math.min(0.62, (d / (_plume ? NOK_FEATHER_SPEED * 1.25 : NOK_FEATHER_SPEED)) * (1 + rep * 0.07)));
       const syI = sy0 + ((i % 3) - 1) * 2;
-      nokFeathers.push({
+      pushNokFeather({ // v627: 상한 120개 (plume 우선 유지)
         id: nextId++,
         targetId: m.id,
         tx: m.x, ty: m.y - 16,
@@ -275,7 +300,7 @@
       const sx = ox, sy = oy - 16;
       const d = Math.max(18, Math.hypot(m.x - sx, (m.y - 16) - sy));
       const dur = Math.max(0.07, Math.min(0.30, d / 900));
-      nokFeathers.push({
+      pushNokFeather({ // v627: 상한 120개 (연쇄 폭주 방어 · plume 우선 유지)
         id: nextId++,
         targetId: m.id,
         tx: m.x, ty: m.y - 16,
@@ -316,6 +341,8 @@
         life: 0.72 + Math.random() * 0.42,
       });
     }
+    // v627: 상한 90개 — 초과 시 오래된 앞부분 정리 (연속 시전 누적 방어)
+    if (nokStormFx.length > NOK_STORM_FX_CAP) nokStormFx.splice(0, nokStormFx.length - NOK_STORM_FX_CAP);
     // 맵 전체 적에게 깃털 1발씩 100% 적중
     const _snapshot = mobs.slice();
     let hitCount = 0;
@@ -334,6 +361,7 @@
       nokFeatherHit(m, { guaranteed: true, storm: true, stacks: m.isBoss ? 1 : (Math.floor(Math.random() * 5) + 1) }); // v614: 🪶 깃털 폭풍 랜덤 스택 1~5
       if (mode !== "play") break;
     }
+    capNokPops(); // v627: 폭풍이 몰아친 한 프레임에도 pops 상한 220개 유지
     texts.push({ x: player.x, y: player.y - 56, txt: T("깃털 폭풍!", "FEATHER STORM!"), color: "#a5f3fc", life: 0.7, maxLife: 0.7, size: 15 });
     return hitCount;
   }
@@ -355,6 +383,8 @@
         nokRecallFx.push({ sx: m.x + (Math.random() - 0.5) * 14, sy: m.y - 14 + (Math.random() - 0.5) * 14, t: -i * 0.035, dur: 0.42 + Math.random() * 0.16, curve: (Math.random() - 0.5) * 100, rot: Math.random() * 6.28 });
       }
     }
+    // v627: 상한 120개 — 초과 시 오래된 앞부분 정리 (회복량 계산 total 은 그대로 · 판정 로직 무변경)
+    if (nokRecallFx.length > NOK_RECALL_FX_CAP) nokRecallFx.splice(0, nokRecallFx.length - NOK_RECALL_FX_CAP);
     const lv = Math.max(1, gLv("angel_wing"));
     const healRaw = total * (NOK_RECALL_HEAL_BASE + NOK_RECALL_HEAL_PER_LV * lv); // v614: 🪶 깃털 1개당 0.004 + 0.001 × Lv (Lv.1 0.005 · Lv.10 0.014 · Lv.20 0.024)
     const before = hp;
@@ -2880,6 +2910,7 @@
       else { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
     });
     pops = pops.filter(p => p.life > 0);
+    capNokPops(); // v627: 🪶 파티클 폭주 방어 — pops 상한 220개 (초과 시 오래된 앞부분 정리 · 렌더 전용)
     texts.forEach(t => { t.life -= dt; t.y -= 28 * dt; });
     texts = texts.filter(t => t.life > 0);
   }
@@ -3499,8 +3530,8 @@
       g.save();
       g.translate(x, y);
       g.rotate(-Math.PI / 2 + off * 0.05 + (hot ? Math.sin(now * 0.05 + i) * 0.12 : 0));
-      g.shadowColor = "#67e8f9";
-      g.shadowBlur = hot ? 8 : 4;
+      // v627: shadowBlur 제거 → 캐시된 시안 글로우 스프라이트 (4스택은 더 크게 · 블러 0)
+      drawNokGlowSprite(g, "cyan24", 0, 0, hot ? 13 : 9);
       drawNokFeatherShape(g, 11, hot ? "#ffffff" : "#e0f2fe", hot ? "#fde68a" : "#67e8f9");
       g.restore();
     }
@@ -3560,6 +3591,70 @@
     // 깃대 끝 백색 섬광
     g.fillStyle = "rgba(255,255,255,0.95)";
     g.beginPath(); g.arc(L * 0.5, -L * 0.02, Math.max(1.2, L * 0.045), 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  // === v627: 🪶 녹 깃털 글로우 스프라이트 캐시 ===
+  //   기존: 깃털/파편 1개마다 createRadialGradient(...) + shadowBlur(소프트웨어 블러) → 모바일·iPad Safari 렉
+  //   변경: 방사형 글로우를 오프스크린 캔버스에 1회만 굽고 drawImage 로 고속 복사 (비주얼 동일 · shadowBlur 0)
+  const NOK_GLOW_SPECS = {
+    // key: [반지름, 안쪽 반지름, [[offset, color], ...]]
+    plume54: [54, 2, [[0, "rgba(255,255,255,0.95)"], [0.45, "rgba(253,224,71,0.62)"], [1, "rgba(245,158,11,0)"]]],
+    feather18: [18, 1, [[0, "rgba(255,255,255,0.92)"], [0.5, "rgba(165,243,252,0.5)"], [1, "rgba(103,232,249,0)"]]],
+    chain14: [14, 1, [[0, "rgba(255,255,255,0.92)"], [0.5, "rgba(165,243,252,0.5)"], [1, "rgba(103,232,249,0)"]]],
+    cyan24: [24, 0, [[0, "rgba(207,250,254,0.78)"], [0.45, "rgba(103,232,249,0.42)"], [1, "rgba(34,211,238,0)"]]],
+    gold24: [24, 0, [[0, "rgba(254,243,199,0.82)"], [0.45, "rgba(253,224,71,0.48)"], [1, "rgba(245,158,11,0)"]]],
+    mint24: [24, 0, [[0, "rgba(209,250,229,0.8)"], [0.45, "rgba(52,211,153,0.45)"], [1, "rgba(52,211,153,0)"]]],
+    dash26: [26, 2, [[0, "rgba(224,242,254,0.4)"], [0.55, "rgba(103,232,249,0.24)"], [1, "rgba(103,232,249,0)"]]],
+    gale26: [26, 2, [[0, "rgba(255,251,235,0.42)"], [0.55, "rgba(253,224,71,0.26)"], [1, "rgba(103,232,249,0)"]]],
+  };
+  const nokGlowCache = {};
+  function getNokGlowSprite(key) {
+    if (nokGlowCache[key]) return nokGlowCache[key];
+    const spec = NOK_GLOW_SPECS[key];
+    if (!spec) return null;
+    const radius = spec[0], innerR = spec[1], stops = spec[2];
+    const half = Math.ceil(radius) + 1;
+    const c = document.createElement("canvas");
+    c.width = half * 2; c.height = half * 2;
+    const g = c.getContext("2d");
+    if (g) {
+      const rg = g.createRadialGradient(half, half, innerR, half, half, radius);
+      for (let i = 0; i < stops.length; i++) rg.addColorStop(stops[i][0], stops[i][1]);
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(half, half, radius, 0, Math.PI * 2); g.fill();
+    }
+    const spr = { canvas: c, half: half, radius: radius };
+    nokGlowCache[key] = spr;
+    return spr;
+  }
+  // (x, y) 중심으로 캐시된 글로우 스프라이트를 drawImage — radius 미지정 시 스프라이트 원래 반지름
+  function drawNokGlowSprite(g, key, x, y, radius) {
+    const s = getNokGlowSprite(key);
+    if (!s) return false;
+    const r = radius > 0 ? radius : s.radius;
+    const half = s.half * (r / s.radius);
+    g.drawImage(s.canvas, x - half, y - half, half * 2, half * 2);
+    return true;
+  }
+  // v627: shadowBlur 대체 — 시조의 깃 가벼운 반투명 2겹 알파 헤일로 (블러 0 · 같은 톤의 황금빛 후광)
+  function drawNokPlumeHalo(g, len) {
+    if (!g || !(len > 0)) return;
+    const L = len;
+    g.save();
+    g.fillStyle = "rgba(253, 224, 71, 0.20)";
+    g.beginPath();
+    g.moveTo(-L * 0.72, 0);
+    g.quadraticCurveTo(-L * 0.12, -L * 0.56, L * 0.74, -L * 0.09);
+    g.quadraticCurveTo(L * 0.10, L * 0.56, -L * 0.72, 0);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "rgba(253, 224, 71, 0.34)";
+    g.beginPath();
+    g.moveTo(-L * 0.64, 0);
+    g.quadraticCurveTo(-L * 0.12, -L * 0.48, L * 0.66, -L * 0.08);
+    g.quadraticCurveTo(L * 0.09, L * 0.48, -L * 0.64, 0);
+    g.closePath();
+    g.fill();
     g.restore();
   }
   // 날개 올가미 — 속박된 적 발목의 금빛·시안 족쇄 링
@@ -4245,12 +4340,11 @@
             for (const gt of nokDashTrail) {
               const ga = Math.max(0, gt.t / gt.maxT);
               const gx = gt.x, gy = gt.y - 20;
-              const gg = ctx.createRadialGradient(gx, gy, 2, gx, gy, 26);
-              gg.addColorStop(0, `rgba(224,242,254,${(0.4 * ga).toFixed(3)})`);
-              gg.addColorStop(0.55, `rgba(103,232,249,${(0.24 * ga).toFixed(3)})`);
-              gg.addColorStop(1, "rgba(103,232,249,0)");
-              ctx.fillStyle = gg;
-              ctx.beginPath(); ctx.arc(gx, gy, 26, 0, Math.PI * 2); ctx.fill();
+              // v627: 잔상마다 createRadialGradient 제거 → 캐시 스프라이트 (globalAlpha × ga 로 동일 감쇠)
+              const _dga = ctx.globalAlpha;
+              ctx.globalAlpha = _dga * ga;
+              drawNokGlowSprite(ctx, "dash26", gx, gy);
+              ctx.globalAlpha = _dga;
               ctx.globalCompositeOperation = "source-over";
               for (let k = 0; k < 2; k++) {
                 ctx.save();
@@ -4288,12 +4382,8 @@
               ctx.save();
               ctx.globalCompositeOperation = "lighter";
               ctx.globalAlpha = Math.min(0.6, 0.42 * ga + 0.06);
-              const gg = ctx.createRadialGradient(gt.x, gt.y - 18, 2, gt.x, gt.y - 18, 26);
-              gg.addColorStop(0, "rgba(255,251,235,0.42)");
-              gg.addColorStop(0.55, "rgba(253,224,71,0.26)");
-              gg.addColorStop(1, "rgba(103,232,249,0)");
-              ctx.fillStyle = gg;
-              ctx.beginPath(); ctx.arc(gt.x, gt.y - 18, 26, 0, Math.PI * 2); ctx.fill();
+              // v627: 잔상마다 createRadialGradient 제거 → 캐시 스프라이트
+              drawNokGlowSprite(ctx, "gale26", gt.x, gt.y - 18);
               ctx.translate(gt.x, gt.y);
               ctx.scale(gt.facing || 1, 1);
               const _gh = 58, _gw = (im.naturalHeight > 0) ? Math.max(24, Math.round(_gh * im.naturalWidth / im.naturalHeight)) : 46;
@@ -4340,8 +4430,9 @@
             ctx.translate(player.x + Math.cos(a) * 34, player.y - 26 + Math.sin(a) * 12);
             ctx.rotate(a + Math.PI / 2);
             ctx.globalAlpha = 0.75;
-            ctx.shadowColor = "#fde68a";
-            ctx.shadowBlur = 8;
+            // v627: shadowBlur 8 제거 → 캐시된 골드 글로우 스프라이트 + 알파 헤일로 (블러 0)
+            drawNokGlowSprite(ctx, "gold24", 0, 0, 18);
+            drawNokPlumeHalo(ctx, 16);
             drawNokPlumeShape(ctx, 16);
             ctx.restore();
           }
@@ -4910,8 +5001,8 @@
           ctx.save();
           ctx.translate(px2, py2);
           ctx.rotate(-Math.PI / 2 + Math.sin(a) * 0.5 + (k % 2 ? 0.12 : -0.12));
-          ctx.shadowColor = k % 2 ? "#fde68a" : "#67e8f9";
-          ctx.shadowBlur = 6;
+          // v627: shadowBlur 6 제거 → 캐시된 글로우 스프라이트 (골드/시안 교대 · 블러 0)
+          drawNokGlowSprite(ctx, k % 2 ? "gold24" : "cyan24", 0, 0, len * 0.5 + 6);
           drawNokFeatherShape(ctx, len, k % 2 ? "#fef3c7" : "#cffafe", k % 2 ? "#f59e0b" : "#22d3ee");
           ctx.restore();
         }
@@ -5326,28 +5417,19 @@
           // 시조의 깃 — 초대형 황금·백색 깃발 본체 + 황금 글로우
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
-          const pg2 = ctx.createRadialGradient(0, 0, 2, 0, 0, 54);
-          pg2.addColorStop(0, "rgba(255,255,255,0.95)");
-          pg2.addColorStop(0.45, "rgba(253,224,71,0.62)");
-          pg2.addColorStop(1, "rgba(245,158,11,0)");
-          ctx.fillStyle = pg2;
-          ctx.beginPath(); ctx.arc(0, 0, 54, 0, Math.PI * 2); ctx.fill();
+          // v627: 매 프레임 createRadialGradient 제거 → 캐시된 글로우 스프라이트 drawImage (비주얼 동일)
+          drawNokGlowSprite(ctx, "plume54", 0, 0);
           ctx.restore();
           ctx.rotate(f.ang || 0);
-          ctx.shadowColor = "#fde68a";
-          ctx.shadowBlur = 14;
+          // v627: shadowBlur 14 제거 → 가벼운 반투명 2겹 알파 헤일로 (블러 0)
+          drawNokPlumeHalo(ctx, 66);
           drawNokPlumeShape(ctx, 66);
           ctx.restore();
           continue;
         }
         ctx.globalCompositeOperation = "lighter";
-        const _gr = f.chain ? 14 : 18;
-        const fg = ctx.createRadialGradient(0, 0, 1, 0, 0, _gr);
-        fg.addColorStop(0, "rgba(255,255,255,0.92)");
-        fg.addColorStop(0.5, "rgba(165,243,252,0.5)");
-        fg.addColorStop(1, "rgba(103,232,249,0)");
-        ctx.fillStyle = fg;
-        ctx.beginPath(); ctx.arc(0, 0, _gr, 0, Math.PI * 2); ctx.fill();
+        // v627: 매 발 createRadialGradient 제거 → 캐시된 글로우 스프라이트 drawImage (시안 18 · 연쇄 14, 비주얼 동일)
+        drawNokGlowSprite(ctx, f.chain ? "chain14" : "feather18", 0, 0);
         ctx.globalCompositeOperation = "source-over";
         ctx.rotate(f.ang || 0);
         if (f.chain) drawNokFeatherShape(ctx, 14, "#cffafe", "#22d3ee");
@@ -5367,8 +5449,8 @@
         ctx.translate(f.x, f.y);
         ctx.rotate(f.rot);
         ctx.globalAlpha = Math.max(0, fa);
-        ctx.shadowColor = f.gold ? "#fde68a" : "#67e8f9";
-        ctx.shadowBlur = 8;
+        // v627: shadowBlur 8 제거 → 캐시된 글로우 스프라이트 1회 drawImage + 선명한 깃털 (비주얼 동일)
+        drawNokGlowSprite(ctx, f.gold ? "gold24" : "cyan24", 0, 0, (f.size || 24) * 0.5 + 9);
         drawNokFeatherShape(ctx, f.size, f.gold ? "#fef3c7" : "#cffafe", f.gold ? "#f59e0b" : "#22d3ee");
         ctx.restore();
       }
@@ -5425,9 +5507,10 @@
         ctx.translate(fx2, fy2);
         ctx.rotate(Math.atan2(ey, ex));
         ctx.globalAlpha = Math.min(1, (1 - u) * 2.2 + 0.25);
-        ctx.shadowColor = "#6ee7b7";
-        ctx.shadowBlur = 7;
-        drawNokFeatherShape(ctx, 11 + 5 * (1 - u), "#d1fae5", "#34d399");
+        // v627: shadowBlur 7 제거 → 캐시된 민트 글로우 스프라이트 + 선명한 깃털 (비주얼 동일)
+        const _rlen = 11 + 5 * (1 - u);
+        drawNokGlowSprite(ctx, "mint24", 0, 0, _rlen * 0.5 + 8);
+        drawNokFeatherShape(ctx, _rlen, "#d1fae5", "#34d399");
         ctx.restore();
       }
       ctx.restore();
@@ -5449,6 +5532,8 @@
     }
 
     // Crisp pixel pop bursts ("팡!") + chain lightning links
+    // v627: 렌더 직전 상한 보정 — 한 프레임에 폭주한 pops 도 220개까지만 그림 (앞부분 = 오래된 팝 정리)
+    capNokPops();
     for (const p of pops) {
       const a = Math.max(0, p.life / p.maxLife);
       ctx.save();
@@ -5556,9 +5641,11 @@
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot || 0);
-        ctx.shadowColor = p.color || "#a5f3fc";
-        ctx.shadowBlur = 6;
-        drawNokFeatherShape(ctx, (p.size || 3.5) * 2.7, p.color || "#a5f3fc", p.color === "#fde68a" ? "#fef3c7" : "#67e8f9");
+        // v627: shadowBlur 6 제거 → 작은 캐시 글로우 1회 drawImage + 선명한 깃털 도형 (초고속)
+        const _plen = (p.size || 3.5) * 2.7;
+        const _pgold = (p.color === "#fde68a" || p.color === "#fffbeb");
+        drawNokGlowSprite(ctx, _pgold ? "gold24" : "cyan24", 0, 0, _plen * 0.5 + 5);
+        drawNokFeatherShape(ctx, _plen, p.color || "#a5f3fc", p.color === "#fde68a" ? "#fef3c7" : "#67e8f9");
         ctx.restore();
       } else if (p.kind === "heart") {
         // v404: 자녀 모드 하트 퐁! (픽셀 하트가 살랑살랑 떠오름)
