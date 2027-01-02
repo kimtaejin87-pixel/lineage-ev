@@ -4328,6 +4328,7 @@
         const _poseKeys = CHAR_POSE_KEYS[ch.id] || null;
         const _poseIdx = isNokChar() ? nokPoseIdx : charPoseIdx;
         let _basePoseCast = false;
+        let _activePoseKeys = null; // v633: 이번 프레임에 고른 3포즈 키 배열 (기본 스킨 = CHAR_POSE_KEYS · 스킨 = SKIN_POSE_KEYS) — 균일 스케일 판정에도 사용
         if (_poseKeys && casting && (!_sk || _sk.id === "default")) {
           const _poseKey = _poseKeys[_poseIdx] || _poseKeys[0];
           const _poseIm = imgs[_poseKey];
@@ -4336,6 +4337,19 @@
           else if (_castIm && _castIm.complete && _castIm.naturalWidth > 0) chKey = _poseKeys[0];
           else chKey = ((_sk && _sk.idle) || ch.idle);
           _basePoseCast = !isNokChar();
+          _activePoseKeys = _poseKeys;
+        }
+        // v633: 🪶 녹 '청옥 한복' · '에메랄드 수영복' — 기본 녹과 똑같이 부채춤 3포즈 순환 (스킨별 키 = SKIN_POSE_KEYS[ch.id + "_" + _sk.id] · nokPoseIdx 공유)
+        // 로딩 전 폴백: 해당 포즈 → 스킨 cast1 → 스킨 cast(단일) · 스킨에 등록된 3포즈가 없으면 기존처럼 _sk.cast 단일 유지
+        const _skinPoseKeys = (_sk && _sk.id !== "default") ? (SKIN_POSE_KEYS[ch.id + "_" + _sk.id] || null) : null;
+        if (_skinPoseKeys && casting) {
+          const _spKey = _skinPoseKeys[_poseIdx] || _skinPoseKeys[0];
+          const _spIm = imgs[_spKey];
+          const _spCast = imgs[_skinPoseKeys[0]];
+          if (_spIm && _spIm.complete && _spIm.naturalWidth > 0) chKey = _spKey;
+          else if (_spCast && _spCast.complete && _spCast.naturalWidth > 0) chKey = _skinPoseKeys[0];
+          else chKey = ((_sk && _sk.cast) || ch.cast);
+          _activePoseKeys = _skinPoseKeys;
         }
         const im = imgs[chKey];
         // v583: 🪶 녹 '깃털 스텝' 대쉬 잔상 — 시안-화이트·골드 빛나는 깃털이 촤르르 남는다 + 무적 글로우
@@ -4484,8 +4498,8 @@
           const bob = Math.sin(player.walkBob) * (casting ? 1 : 2.5);
           // v585: 🪶 녹 3포즈 — cast3 는 부채가 머리 위로 올라가 캔버스가 높으므로 224px 기준 균일 스케일 적용 (몸통 크기·바닥선 동일)
           // v632: ⚔️ 기본 캐릭터 4인 3포즈도 같은 규칙 — 포즈 스프라이트(CHAR_POSE_KEYS)는 캔버스 높이가 224를 넘어도 natH/224 균일 스케일 (몸통 크기·바닥선 동일 · 스킨·idle 은 기존 그대로 1)
-          const _poseKeysScale = CHAR_POSE_KEYS[ch.id] || NOK_POSE_KEYS;
-          const _isPoseSprite = (isNokChar() || _poseKeysScale.indexOf(chKey) !== -1) && im.naturalHeight > 0;
+          // v633: 🪶 스킨별 3포즈(SKIN_POSE_KEYS)도 같은 균일 스케일 — _activePoseKeys(기본 CHAR_POSE_KEYS 또는 스킨 키 배열)에 든 키면 적용 (녹은 기존처럼 항상)
+          const _isPoseSprite = (isNokChar() || !!(_activePoseKeys && _activePoseKeys.indexOf(chKey) !== -1)) && im.naturalHeight > 0;
           const _poseMul = _isPoseSprite ? (im.naturalHeight / CHAR_POSE_REF_H) : 1;
           const dh = Math.round(58 * _poseMul * 100) / 100;
           const _natRatio = (im.naturalHeight > 0) ? (im.naturalWidth / im.naturalHeight) : (46 / 58);
@@ -4540,6 +4554,7 @@
           }
           ctx.scale(player.facing * _titanScale, _titanScale);
           // v585: 🪶 녹 부채춤 — cast 애니메이션 동안 아주 미세한 스윙 기울기 + 살짝 반동 (피벗 = 발밑 · 과하지 않게)
+          // v633: 스킨(청옥 한복 · 에메랄드 수영복) 3포즈도 같은 nokPoseIdx 를 쓰므로 이 스윙이 그대로 적용됨 (기본 녹과 동일한 찰랑거림)
           if (isNokChar() && casting) {
             const _sw = Math.sin((1 - Math.max(0, Math.min(1, player.castAnim / 0.22))) * Math.PI);
             ctx.rotate(_sw * (nokPoseIdx === 2 ? -0.05 : 0.06));
