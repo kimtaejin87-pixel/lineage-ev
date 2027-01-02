@@ -4180,8 +4180,8 @@
     try { if (typeof syncFishingBgm === "function") syncFishingBgm(); } catch (e) {} // v553: 🎵 낚시 전용 BGM도 즉시 음소거/해제
     syncHUD();
   });
-  // v619: 🛡️ 복귀 1초 멈춤 ON/OFF 토글 — 일시정지 모달 · 로비 양쪽 버튼 동기화 (기본 OFF)
-  ["pauseGraceToggleBtn", "lobbyGraceToggleBtn"].forEach((_graceId) => {
+  // v621: 🎚️ 복귀 1초 멈춤 ON/OFF 토글 — 일시정지 모달 · 레벨업/스킬 선택창(#levelScreen) 양쪽 버튼 동기화 (기본 OFF)
+  ["pauseGraceToggleBtn", "levelGraceToggleBtn"].forEach((_graceId) => {
     const _graceBtn = document.getElementById(_graceId);
     if (_graceBtn) _graceBtn.addEventListener("click", () => { try { toggleResumeGrace(); } catch (e) {} });
   });

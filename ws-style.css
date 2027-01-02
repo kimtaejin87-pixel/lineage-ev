@@ -1249,7 +1249,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=620') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=621') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -2132,7 +2132,7 @@
       box-shadow: 0 0 0 1.5px rgba(255,247,205,1), 0 4px 0 #8a5710, 0 0 26px 6px rgba(255,214,64,0.95), 0 0 64px 18px rgba(250,204,21,0.55), 0 10px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,1), inset 0 -3px 0 rgba(150,90,10,0.38);
     }
   }
-  /* === v619: 🛡️ 복귀 1초 멈춤 ON/OFF 토글 (일시정지 모달 · 로비 공용 · 기본 OFF · 심플 알약) === */
+  /* === v619/v621: 🛡️ 복귀 1초 멈춤 ON/OFF 토글 (일시정지 모달 · 레벨업/스킬 선택창 공용 · 기본 OFF · 심플 알약) === */
   .grace-toggle-btn {
     display: inline-flex; align-items: center; justify-content: center;
     align-self: center;
@@ -2151,7 +2151,7 @@
     box-shadow: 0 0 10px rgba(245,196,81,0.32);
   }
   .grace-toggle-btn:active { transform: scale(0.97); }
-  #titleScreen .lobby-grace-toggle { flex-shrink: 0; }
+  #levelScreen .lv-grace-toggle { flex-shrink: 0; margin-top: 2px; }
   /* === v437: 모드 선택 모달 (로열 네이비 + 골드 프레임 · 6색 메탈릭 주얼 버튼) === */
   #modeSelectModal { background: rgba(4,8,18,0.8); z-index: 96; }
   #modeSelectModal .mode-select-card {
