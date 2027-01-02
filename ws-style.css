@@ -1224,7 +1224,7 @@
   .bless-win-pop .bless-sparkle { animation: blessSparklePop 0.75s ease-out forwards; }
   .bless-fail-pop .bless-pendant-img { animation: blessFailDeflate 0.65s ease-out !important; }
   .bless-fail-pop .bless-ring { animation: blessFailRing 0.65s ease-out !important; }
-  /* === v549: 🏛️ 가호의 제단 — 신전 유리 진열장 (7종 도트 보석 · 4+3 받침대 실측 앵커 · 선택 보석 발광) === */
+  /* === v549: 🏛️ 가호의 제단 — 신전 유리 진열장 (v645: 8종 도트 보석 · 4+4 받침대 실측 앵커 · 선택 보석 발광) === */
   #blessTabs {
     position: relative !important;
     display: block !important;
@@ -1234,7 +1234,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=644') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=645') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -1273,14 +1273,15 @@
     pointer-events: none !important;
     -webkit-user-drag: none;
   }
-  /* 받침대 상판 중심 실측 앵커 (뒷줄 4: judgment·illusion·destroy·void / 앞줄 3: cat·gold·fish) */
+  /* 받침대 상판 중심 실측 앵커 (뒷줄 4: judgment·illusion·destroy·void / v645 앞줄 4: cat·gold·fish·lightning) */
   #blessTabs .bless-stone-btn[data-bless="judgment"] { left: 22.15% !important; top: 53.77% !important; --bless-glow: #c084fc; --bless-glow-soft: rgba(192,132,252,0.50); }
   #blessTabs .bless-stone-btn[data-bless="illusion"] { left: 40.40% !important; top: 53.77% !important; --bless-glow: #4ade80; --bless-glow-soft: rgba(74,222,128,0.50); }
   #blessTabs .bless-stone-btn[data-bless="destroy"]  { left: 59.52% !important; top: 53.77% !important; --bless-glow: #38bdf8; --bless-glow-soft: rgba(56,189,248,0.50); }
   #blessTabs .bless-stone-btn[data-bless="void"]     { left: 77.85% !important; top: 53.77% !important; --bless-glow: #a855f7; --bless-glow-soft: rgba(168,85,247,0.52); }
-  #blessTabs .bless-stone-btn[data-bless="cat"]      { left: 29.37% !important; top: 77.03% !important; --bless-glow: #f472b6; --bless-glow-soft: rgba(244,114,182,0.50); z-index: 2; }
-  #blessTabs .bless-stone-btn[data-bless="gold"]     { left: 49.87% !important; top: 77.03% !important; --bless-glow: #facc15; --bless-glow-soft: rgba(250,204,21,0.50); z-index: 2; }
-  #blessTabs .bless-stone-btn[data-bless="fish"]     { left: 70.54% !important; top: 77.03% !important; --bless-glow: #06b6d4; --bless-glow-soft: rgba(34,211,238,0.52); z-index: 2; }
+  #blessTabs .bless-stone-btn[data-bless="cat"]      { left: 19.03% !important; top: 77.03% !important; --bless-glow: #f472b6; --bless-glow-soft: rgba(244,114,182,0.50); z-index: 2; } /* v645: 앞줄 4열 재배치 (8받침대 4+4) */
+  #blessTabs .bless-stone-btn[data-bless="gold"]     { left: 39.66% !important; top: 77.03% !important; --bless-glow: #facc15; --bless-glow-soft: rgba(250,204,21,0.50); z-index: 2; }
+  #blessTabs .bless-stone-btn[data-bless="fish"]     { left: 60.29% !important; top: 77.03% !important; --bless-glow: #06b6d4; --bless-glow-soft: rgba(34,211,238,0.52); z-index: 2; }
+  #blessTabs .bless-stone-btn[data-bless="lightning"] { left: 80.93% !important; top: 77.03% !important; --bless-glow: #38bdf8; --bless-glow-soft: rgba(250,204,21,0.50); z-index: 2; } /* v645: ⚡ 번개의 가호 — 앞줄 4번째 받침대 */
   #blessTabs .bless-stone-btn.active {
     opacity: 1;
     z-index: 5;
@@ -1307,9 +1308,10 @@
   #blessGlow[data-bless="illusion"] { left: 40.40%; top: 37.92%; --bless-glow: #4ade80; --bless-glow-soft: rgba(74,222,128,0.55); }
   #blessGlow[data-bless="destroy"]  { left: 59.52%; top: 37.92%; --bless-glow: #38bdf8; --bless-glow-soft: rgba(56,189,248,0.55); }
   #blessGlow[data-bless="void"]     { left: 77.85%; top: 37.92%; --bless-glow: #a855f7; --bless-glow-soft: rgba(168,85,247,0.58); }
-  #blessGlow[data-bless="cat"]      { left: 29.37%; top: 61.18%; --bless-glow: #f472b6; --bless-glow-soft: rgba(244,114,182,0.55); }
-  #blessGlow[data-bless="gold"]     { left: 49.87%; top: 61.18%; --bless-glow: #facc15; --bless-glow-soft: rgba(250,204,21,0.55); }
-  #blessGlow[data-bless="fish"]     { left: 70.54%; top: 61.18%; --bless-glow: #06b6d4; --bless-glow-soft: rgba(34,211,238,0.58); }
+  #blessGlow[data-bless="cat"]      { left: 19.03%; top: 61.18%; --bless-glow: #f472b6; --bless-glow-soft: rgba(244,114,182,0.55); }
+  #blessGlow[data-bless="gold"]     { left: 39.66%; top: 61.18%; --bless-glow: #facc15; --bless-glow-soft: rgba(250,204,21,0.55); }
+  #blessGlow[data-bless="fish"]     { left: 60.29%; top: 61.18%; --bless-glow: #06b6d4; --bless-glow-soft: rgba(34,211,238,0.58); }
+  #blessGlow[data-bless="lightning"] { left: 80.93%; top: 61.18%; --bless-glow: #38bdf8; --bless-glow-soft: rgba(250,204,21,0.50); } /* v645: ⚡ 번개의 가호 */
   @keyframes blessGlowPulse {
     from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.72; }
     to   { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }

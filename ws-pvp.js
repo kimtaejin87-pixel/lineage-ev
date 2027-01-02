@@ -15,10 +15,10 @@
   const DICE_CAT_COST = 10000; // v454: 🐾 고양이 주사위 1개 가격 1만G · v456: 티켓 구매/굴리기 분리
   const DICE_PAW_URL = "./assets/ws/dice/face_paw.png?v=454";
   const DICE_FISH_COST = 10000; // v531: 🐟 물고기 주사위 1개 가격 1만G (고양이 주사위와 1:1 동일)
-  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=644"; // v531: 6 = 🐟 물고기 면
+  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=645"; // v531: 6 = 🐟 물고기 면
   const DICE_FOOD_COST = 10000; // v556: 🍽️ 오늘 뭐 먹지? 주사위 1개 가격 1만G (고양이·물고기 주사위와 1:1 동일한 티켓 UX)
-  const DICE_FOOD_URL = "./assets/ws/dice/face_food.png?v=644"; // v556: 🍽️ 오늘 뭐 먹지? 주사위 엠블램
-  const DICE_DRINK_URL = "./assets/ws/dice/face_drink.png?v=644"; // v556: 🥤 뭐 마시지? 엠블램
+  const DICE_FOOD_URL = "./assets/ws/dice/face_food.png?v=645"; // v556: 🍽️ 오늘 뭐 먹지? 주사위 엠블램
+  const DICE_DRINK_URL = "./assets/ws/dice/face_drink.png?v=645"; // v556: 🥤 뭐 마시지? 엠블램
   const DICE_LEGACY2_REFUND = 140000; // v556: 구버전 "2개 주사위" 티켓 1개당 자동 환불 골드 (상점 판매가 14만G 그대로)
   const DICE_BUY10_MULT = 10; // v463: 🎲 ×10 묶음 구매 (정가 × 10 그대로 · 할인 없음)
   // v463: ×10 묶음 가격 라벨 · v531: "1" → fish(물고기 10만G) (고양이 10만 / 물고기 10만 / 2개 140만 / 3개 500만 / 4개 1,750만 / 5개 5,500만 G)
