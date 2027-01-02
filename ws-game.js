@@ -4845,7 +4845,7 @@
             ctx.font = m.isFinal ? '900 10.5px "Noto Sans KR", sans-serif' : '900 9px "Noto Sans KR", sans-serif';
             ctx.textAlign = "center";
             ctx.fillStyle = m.isFinal ? "#fef08a" : "#f8fafc";
-            ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
+            // v628: ⚡ 보스 HP바 이름 텍스트 shadowBlur 4 제거 (매 프레임 소프트웨어 블러 → 0 · 흰 글자 대비로 충분)
             ctx.fillText(m.name || "보스", m.x, by - 5);
             ctx.restore();
           } else if (m.isShield && m.maxHp > 1) {
@@ -5698,12 +5698,13 @@
       ctx.strokeStyle = `rgba(255,255,255,${(0.20 * _gFade).toFixed(3)})`;
       ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(_psx, _psy, _gRingR, 0, Math.PI * 2); ctx.stroke();
-      ctx.shadowColor = "rgba(245,196,81,0.9)";
-      ctx.shadowBlur = 12;
+      // v628: ⚡ shadowBlur 12 제거 → 넓은 반투명 골드 스트로크(9px·0.30)로 은은한 광채 대체 (블러 0 · 호는 그대로)
+      ctx.strokeStyle = `rgba(245,196,81,${(0.30 * _gFade).toFixed(3)})`;
+      ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.arc(_psx, _psy, _gRingR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * _gRem); ctx.stroke();
       ctx.strokeStyle = `rgba(245,196,81,${(0.98 * _gFade).toFixed(3)})`;
       ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(_psx, _psy, _gRingR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * _gRem); ctx.stroke();
-      ctx.shadowBlur = 0;
       ctx.strokeStyle = `rgba(255,241,196,${(0.85 * _gFade).toFixed(3)})`;
       ctx.lineWidth = 1.3;
       ctx.beginPath(); ctx.arc(_psx, _psy, _gRingR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * _gRem); ctx.stroke();
@@ -5950,7 +5951,7 @@
         ctx.fillRect(0, VH * 0.60 - 3, VW, 3);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.shadowColor = _bk ? "#fff7ed" : "#000"; ctx.shadowBlur = 16;
+        // v628: ⚡ 최종보스 배너 텍스트 shadowBlur 16 제거 (외곽선 strokeText 가 이미 있어 선명함 유지)
         ctx.font = '900 13px "Noto Sans KR", sans-serif';
         ctx.fillStyle = _bk ? "#be185d" : "#fca5a5";
         ctx.fillText(_bk ? "고 양 이   동 산" : "악 마 의   사 원", VW / 2, VH * 0.435);
@@ -5969,15 +5970,21 @@
       // v406: ⏩ 속도 버튼 — 미니맵 출력 여부와 무관하게 항상 표시 (자녀 모드는 HUD 바로 아래 · 일반·랭크는 기존 미니맵 위 그대로)
       const _spBtn = document.getElementById("speedBtn");
       if (_spBtn) {
-        _spBtn.style.display = "block";
-        _spBtn.style.right = "10px";
-        _spBtn.style.width = mmSize + "px";
-        if (isKidsModeActive()) {
+        // v628: ⚡ 매 프레임 같은 style 쓰기/레이아웃 읽기 방지 — 값이 바뀔 때만 반영
+        const _spKid = isKidsModeActive();
+        let _spTop = (mmY - 27) + "px";
+        if (_spKid) {
           const _hudEl = document.getElementById("hud");
           const _hudBottom = _hudEl ? ((_hudEl.offsetTop || 0) + (_hudEl.offsetHeight || 0)) : 86;
-          _spBtn.style.top = (_hudBottom + 6) + "px";
-        } else {
-          _spBtn.style.top = (mmY - 27) + "px";
+          _spTop = (_hudBottom + 6) + "px";
+        }
+        const _spSig = mmSize + "|" + _spTop;
+        if (_wsSpdBtnSig !== _spSig) {
+          _wsSpdBtnSig = _spSig;
+          _spBtn.style.display = "block";
+          _spBtn.style.right = "10px";
+          _spBtn.style.width = mmSize + "px";
+          _spBtn.style.top = _spTop;
         }
       }
       // v405: 🐾 자녀 모드 — 미니맵 완전 숨김 (일반·랭크는 기존 그대로)
@@ -6265,6 +6272,10 @@
     });
   }
   let hudClock = 0;
+  // v628: ⚡ 렌더 경량화 상태 — 비플레이(로비·모달) 중 캔버스 재그리기 생략 · speedBtn 스타일 캐시
+  let _wsSpdBtnSig = "";
+  let _wsSkipDrawMode = null;
+  let _wsDrawCount = 0;
   function loop(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
@@ -6283,6 +6294,7 @@
           }
         }
         _prevPlayMode = mode;
+        try { syncPerfBodyClasses(); } catch (e) {} // v628: ⚡ mode 전이 → body.ws-in-game 갱신 (로비 숨김 시 로비 애니메이션 일시정지)
       }
       if (mode === "dying") {
         dyingTimer -= dt;
@@ -6313,7 +6325,18 @@
         if (hudClock >= 0.09) { hudClock = 0; syncHUD(); }
         }
       }
-      draw(now);
+      // v628: ⚡ 비(非)플레이 상태(로비·레벨업·일시정지·결과 등)는 정지 화면이므로 캔버스 재그리기 생략 — 전이/리사이즈 때 1회만
+      if (mode === "play" || mode === "dying" || mode === "clearing") {
+        _wsSkipDrawMode = null;
+        _wsCanvasDirty = false;
+        draw(now);
+        _wsDrawCount++;
+      } else if (_wsCanvasDirty || _wsSkipDrawMode !== mode) {
+        _wsSkipDrawMode = mode;
+        _wsCanvasDirty = false;
+        draw(now);
+        _wsDrawCount++;
+      }
     } catch (err) {
       console.error("loop error:", err);
       try { ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0); } catch (e) {}

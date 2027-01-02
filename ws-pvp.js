@@ -15,10 +15,10 @@
   const DICE_CAT_COST = 10000; // v454: 🐾 고양이 주사위 1개 가격 1만G · v456: 티켓 구매/굴리기 분리
   const DICE_PAW_URL = "./assets/ws/dice/face_paw.png?v=454";
   const DICE_FISH_COST = 10000; // v531: 🐟 물고기 주사위 1개 가격 1만G (고양이 주사위와 1:1 동일)
-  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=627"; // v531: 6 = 🐟 물고기 면
+  const DICE_FISH_URL = "./assets/ws/dice/face_fish.png?v=628"; // v531: 6 = 🐟 물고기 면
   const DICE_FOOD_COST = 10000; // v556: 🍽️ 오늘 뭐 먹지? 주사위 1개 가격 1만G (고양이·물고기 주사위와 1:1 동일한 티켓 UX)
-  const DICE_FOOD_URL = "./assets/ws/dice/face_food.png?v=627"; // v556: 🍽️ 오늘 뭐 먹지? 주사위 엠블램
-  const DICE_DRINK_URL = "./assets/ws/dice/face_drink.png?v=627"; // v556: 🥤 뭐 마시지? 엠블램
+  const DICE_FOOD_URL = "./assets/ws/dice/face_food.png?v=628"; // v556: 🍽️ 오늘 뭐 먹지? 주사위 엠블램
+  const DICE_DRINK_URL = "./assets/ws/dice/face_drink.png?v=628"; // v556: 🥤 뭐 마시지? 엠블램
   const DICE_LEGACY2_REFUND = 140000; // v556: 구버전 "2개 주사위" 티켓 1개당 자동 환불 골드 (상점 판매가 14만G 그대로)
   const DICE_BUY10_MULT = 10; // v463: 🎲 ×10 묶음 구매 (정가 × 10 그대로 · 할인 없음)
   // v463: ×10 묶음 가격 라벨 · v531: "1" → fish(물고기 10만G) (고양이 10만 / 물고기 10만 / 2개 140만 / 3개 500만 / 4개 1,750만 / 5개 5,500만 G)
@@ -737,10 +737,12 @@
     const emojiEl = document.getElementById("diceFoodEmoji" + idx);
     const textEl = document.getElementById("diceFoodText" + idx);
     const cardEl = document.getElementById("diceFoodCard" + idx);
-    if (emojiEl) emojiEl.textContent = item && item.emoji ? item.emoji : "❓";
+    // v628: ⚡ 룰렛 틱(55ms)마다 같은 값을 다시 쓰지 않음 — textContent 변경 감지로 불필요한 레이아웃/페인트 제거
+    const em = item && item.emoji ? item.emoji : "❓";
+    if (emojiEl && emojiEl.textContent !== em) emojiEl.textContent = em;
     if (textEl) {
       const txt = item ? ((LANG === "en") ? (item.en || item.ko) : (item.ko || item.en)) : "???";
-      textEl.textContent = txt;
+      if (textEl.textContent !== txt) textEl.textContent = txt;
       // v560: 긴 이름(편의점 알바생 · 일론 머스크 · 쿠팡 사장님 등)이 카드 밖으로 넘치지 않게 길이에 따라 글자 크기 조절
       textEl.classList.toggle("df-text-sm", txt.length >= 6 && txt.length < 9);
       textEl.classList.toggle("df-text-xs", txt.length >= 9);
