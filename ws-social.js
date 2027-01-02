@@ -2097,7 +2097,7 @@
   /* v571-patch-unread:start */
   // v571: 🔴 패치노트 미확인 레드닷 — 마지막 확인 버전과 최신 패치노트(PATCH_NOTES_VER)를 비교해 로비 패치노트 버튼 우상단에 표시
   //   · #chatUnreadDot(v559)과 동일한 톤 · 열면 즉시 읽음 처리 후 숨김 · 레이아웃 영향 없음(position:absolute)
-  const PATCH_NOTES_VER = 643; // v643: 최신 패치노트 버전 (v571→576→582→597→599→602→608→614→620→622→624→625→626→627→628→630→631→632→633→634→635→636→637→638→639→640→641→642→643)
+  const PATCH_NOTES_VER = 644; // v644: 최신 패치노트 버전 (v571→576→582→597→599→602→608→614→620→622→624→625→626→627→628→630→631→632→633→634→635→636→637→638→639→640→641→642→643→644)
   const PATCH_LAST_SEEN_KEY = "ws_patch_last_seen_ver_v1";
   function patchSeenVer() {
     try {
@@ -2192,24 +2192,24 @@
       id: "ep1", tabKo: "1부", tabEn: "Part 1",
       titleKo: "주방 아재의 첫 게임 제작기 (1부)", titleEn: "Kitchen Guy's First Game (Part 1)",
       pages: [
-        { src: "./assets/ws/comics/ep1_01.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
-        { src: "./assets/ws/comics/ep1_02.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
-        { src: "./assets/ws/comics/ep1_03.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
-        { src: "./assets/ws/comics/ep1_04.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
-        { src: "./assets/ws/comics/ep1_05.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
-        { src: "./assets/ws/comics/ep1_06.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
+        { src: "./assets/ws/comics/ep1_01.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (1부) · 1" },
+        { src: "./assets/ws/comics/ep1_02.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (1부) · 2" },
+        { src: "./assets/ws/comics/ep1_03.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (1부) · 3" },
+        { src: "./assets/ws/comics/ep1_04.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (1부) · 4" },
+        { src: "./assets/ws/comics/ep1_05.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (1부) · 5" },
+        { src: "./assets/ws/comics/ep1_06.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (1부) · 6" },
       ],
     },
     {
       id: "ep2", tabKo: "2부", tabEn: "Part 2",
       titleKo: "주방 아재의 첫 게임 제작기 (2부)", titleEn: "Kitchen Guy's First Game (Part 2)",
       pages: [
-        { src: "./assets/ws/comics/ep2_01.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (2부) · 1" },
-        { src: "./assets/ws/comics/ep2_02.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (2부) · 2" },
-        { src: "./assets/ws/comics/ep2_03.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (2부) · 3" },
-        { src: "./assets/ws/comics/ep2_04.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (2부) · 4" },
-        { src: "./assets/ws/comics/ep2_05.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (2부) · 5" },
-        { src: "./assets/ws/comics/ep2_06.jpg?v=643", title: "주방 아재의 첫 게임 제작기 (2부) · 6" },
+        { src: "./assets/ws/comics/ep2_01.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (2부) · 1" },
+        { src: "./assets/ws/comics/ep2_02.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (2부) · 2" },
+        { src: "./assets/ws/comics/ep2_03.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (2부) · 3" },
+        { src: "./assets/ws/comics/ep2_04.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (2부) · 4" },
+        { src: "./assets/ws/comics/ep2_05.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (2부) · 5" },
+        { src: "./assets/ws/comics/ep2_06.jpg?v=644", title: "주방 아재의 첫 게임 제작기 (2부) · 6" },
       ],
     },
   ];
@@ -3090,13 +3090,13 @@
   /* v391-prerun:end */
 
   const BLESS_DEFS = {
-    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=643", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
-    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=643", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
-    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=643",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
-    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=643",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
-    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=643",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
-    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=643",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
-    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=643", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배) · 성공률 +${(lv * 0.5).toFixed(1)}% (낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x) · Success +${(lv * 0.5).toFixed(1)}% (Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · v582: 성공률 +0.5%p/Lv 추가)
+    judgment: { name: "심판의 가호", img: "./assets/ws/blessing_judgment.jpg?v=644", col: "#e9d5ff", border: "#c084fc", lvKey: "blessJLv", failKey: "blessJFail", eff: lv => `즉사 성공률 +${lv}% · 체인 즉사 +${(lv * 0.5).toFixed(1).replace(/\.0$/, "")}%` },
+    illusion: { name: "환영의 가호", img: "./assets/ws/blessing_illusion.jpg?v=644", col: "#86efac", border: "#4ade80", lvKey: "blessILv", failKey: "blessIFail", eff: lv => `회피 +${lv}% · 피해 감소 -${lv}% (상한 유지)` },
+    destroy:  { name: "파괴의 가호", img: "./assets/ws/blessing_pendant.jpg?v=644",  col: "#7dd3fc", border: "#38bdf8", lvKey: "blessLv",  failKey: "blessFail",  eff: lv => `보스 데미지 ${(1 + lv * 0.1).toFixed(1)}배 적용` },
+    void:     { name: "공허의 가호", img: "./assets/ws/blessing_void.jpg?v=644",     col: "#d8b4fe", border: "#a855f7", lvKey: "blessVLv", failKey: "blessVFail", eff: lv => `블랙홀/볼텍스 크기 +${(lv * 1.5).toFixed(1).replace(/\.0$/, "")}%` },
+    cat:      { name: "고양이의 가호", img: "./assets/ws/blessing_cat.jpg?v=644",    col: "#f9a8d4", border: "#f472b6", lvKey: "blessCLv", failKey: "blessCFail", eff: lv => `길고양이·희귀 용품 등장률 +${lv * 10}%` },
+    gold:     { name: "황금의 가호", img: "./assets/ws/blessing_gold.jpg?v=644",    col: "#fde047", border: "#facc15", lvKey: "blessGLv", failKey: "blessGFail", eff: lv => `골드 획득 +${lv * 5}% (${(1 + lv * 0.05).toFixed(2)}배 적용)` },
+    fish:     { name: "낚시꾼의 가호", nameEn: "Blessing of the Fisher", img: "./assets/ws/blessing_fish.jpg?v=644", col: "#67e8f9", border: "#06b6d4", lvKey: "blessFLv", failKey: "blessFFail", eff: lv => `물고기 드랍률 +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}배) · 성공률 +${(lv * 0.5).toFixed(1)}% (낚시 모드 전용)`, effEn: lv => `Fish drop rate +${lv * 10}% (${(1 + lv * 0.1).toFixed(1)}x) · Success +${(lv * 0.5).toFixed(1)}% (Fishing Mode only)` }, // v548: 🎣 낚시꾼의 가호 (7번째 · v582: 성공률 +0.5%p/Lv 추가)
   };
   let selectedBlessKey = "destroy";
   function getBlessLv(k) { const d = BLESS_DEFS[k]; return Math.max(0, Math.min(10, Math.floor(Number(meta[d.lvKey]) || 0))); }
@@ -3492,6 +3492,8 @@
   let _catRoomRaf = 0;
   let _catRoomLastT = 0;
   let _catRoomOpen = false;
+  const CAT_ANCESTOR_W = 25; // v644: 👑 시조의 고양이 몸집(% · 방 폭 기준) — 기존 17% → 25% (일반 고양이 13.5%의 1.85배 · CSS .cs-ancestor width와 동일)
+  const CAT_ANCESTOR_SPEED_MIN = 2.9, CAT_ANCESTOR_SPEED_VAR = 1.0; // v644: 🐾 일반 고양이(4.6~7.0)보다 느린 위엄 있는 걸음 (%/초)
   let _shelterVisit = null; // null = 내 방 | { nick, key, lv, cats, catItems, likes, likedToday, likedDate }
   let _shelterLikeBusy = false;
   function isVisitLikedToday(visit) {
@@ -3629,15 +3631,31 @@
       catsEl.appendChild(btn);
       _catRoomWalkers.push(st);
     });
-    // v567: 👑 시조의 고양이 — 24/24 풀컬렉션 해금 시 방 중앙 뒤편에 금빛 왕관 전시 (전시·명예 전용 · 스탯 0)
+    // v567: 👑 시조의 고양이 — 24/24 풀컬렉션 해금 시 금빛 왕관 전시 (전시·명예 전용 · 스탯 0)
+    // v644: 🐾 일반 고양이와 같은 워커(_catRoomWalkers · catWalkerTick)로 방 안을 자유 이동 · 몸집 17% → 25% 확대 (왕관·후광 유지)
     if (uc >= 24) {
       const anc = document.createElement("div");
       anc.className = "cs-ancestor";
       anc.id = "catRoomAncestor";
       anc.title = (LANG === "en") ? "👑 Ancestor Cat · Display only (no bonus stat)" : "👑 시조의 고양이 · 전시·명예 전용 (추가 효과 없음)";
       anc.setAttribute("aria-label", anc.title);
-      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=643" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
+      anc.innerHTML = `<span class="cs-ancestor-halo"></span><span class="cs-ancestor-crown">👑</span><img src="./assets/ws/boss_ancestor_cat.png?v=644" alt="${LANG === "en" ? "Ancestor Cat" : "시조의 고양이"}" draggable="false" />`;
       catsEl.appendChild(anc);
+      const st = {
+        el: anc, body: null, img: anc.querySelector("img"), id: "ancestor", ancestor: true,
+        x: 50, y: 70, dir: 1, tx: 50, ty: 70, phase: Math.random() * 6.28,
+        speed: CAT_ANCESTOR_SPEED_MIN + Math.random() * CAT_ANCESTOR_SPEED_VAR,
+        wait: 0.5 + Math.random() * 1.0, nap: false,
+        halfW: CAT_ANCESTOR_W / 2, boxH: CAT_ANCESTOR_W * 16 / 9,
+        xMin: 16, xMax: 84, yMin: 56, yMax: 88,
+        hopAmp: 4.6, rotAmp: 2.2,
+      };
+      st.tx = st.xMin + 2 + Math.random() * (st.xMax - st.xMin - 4);
+      st.ty = st.yMin + 3 + Math.random() * (st.yMax - st.yMin - 5);
+      anc.style.left = (st.x - st.halfW).toFixed(2) + "%";
+      anc.style.top = (st.y - st.boxH).toFixed(2) + "%";
+      st.img.style.transform = `scaleX(${st.dir})`;
+      _catRoomWalkers.push(st);
     }
     if (hintEl) hintEl.style.display = (ownedCats.length === 0 && ui === 0) ? "block" : "none";
     itemsEl.querySelectorAll("[data-room-item]").forEach(b => {
@@ -3653,6 +3671,11 @@
     _catRoomLastT = now;
     for (const w of _catRoomWalkers) {
       const im = w.img;
+      // v644: 👑 시조의 고양이는 몸집(25% · halfW 12.5 · boxH 44.44)이 커서 좌표·경계를 워커별 값으로 보정 (일반 고양이는 기존 값 그대로)
+      const halfW = (w.halfW != null) ? w.halfW : 6.75;
+      const boxH = (w.boxH != null) ? w.boxH : 24;
+      const xMin = (w.xMin != null) ? w.xMin : 12, xMax = (w.xMax != null) ? w.xMax : 88;
+      const yMin = (w.yMin != null) ? w.yMin : 52, yMax = (w.yMax != null) ? w.yMax : 88;
       if (w.wait > 0) {
         w.wait -= dt;
         if (w.nap) {
@@ -3663,8 +3686,8 @@
         }
         if (w.wait <= 0) {
           w.nap = false;
-          w.tx = 14 + Math.random() * 72;
-          w.ty = 55 + Math.random() * 31;
+          w.tx = xMin + 2 + Math.random() * (xMax - xMin - 4);
+          w.ty = yMin + 3 + Math.random() * (yMax - yMin - 5);
         }
         continue;
       }
@@ -3680,14 +3703,14 @@
       const vx = dx / dist, vy = dy / dist;
       w.x += vx * w.speed * dt;
       w.y += vy * w.speed * 0.62 * dt;
-      w.x = Math.max(12, Math.min(88, w.x));
-      w.y = Math.max(52, Math.min(88, w.y));
+      w.x = Math.max(xMin, Math.min(xMax, w.x));
+      w.y = Math.max(yMin, Math.min(yMax, w.y));
       if (Math.abs(vx) > 0.12) w.dir = vx >= 0 ? 1 : -1;
       w.phase += dt * 9.5;
-      const hop = Math.abs(Math.sin(w.phase)) * 3.2;
-      const rot = Math.sin(w.phase) * 4;
-      w.el.style.left = (w.x - 6.75).toFixed(2) + "%";
-      w.el.style.top = (w.y - 24).toFixed(2) + "%";
+      const hop = Math.abs(Math.sin(w.phase)) * ((w.hopAmp != null) ? w.hopAmp : 3.2);
+      const rot = Math.sin(w.phase) * ((w.rotAmp != null) ? w.rotAmp : 4);
+      w.el.style.left = (w.x - halfW).toFixed(2) + "%";
+      w.el.style.top = (w.y - boxH).toFixed(2) + "%";
       im.style.transform = `scaleX(${w.dir}) rotate(${rot.toFixed(2)}deg) translateY(${(-hop).toFixed(2)}px)`;
     }
     _catRoomRaf = requestAnimationFrame(catWalkerTick);
@@ -3770,6 +3793,8 @@
     9:  { left: 92.5, bottom: 2,    w: 7.2 },   // 진주 조개
     10: { left: 45.0, bottom: 19.5, w: 10.0 },  // 유리 다리 (뒤쪽 다리)
   };
+  const AQ_ANCESTOR_W = 30; // v644: 👑 시조의 물고기 몸집(% · 수조 폭 기준) — 기존 21% → 30% (대물 15.5%의 약 2배 · CSS .aq-ancestor width와 동일)
+  const AQ_ANCESTOR_SPEED = 2.8; // v644: 🐟 일반 물고기(4.6~7.3)보다 느린 위엄 있는 유영 (%/초 · 경계 반전은 일반 물고기와 동일)
   // 대물 4종(고래상어·만타가오리·해룡·황금 비단잉어)은 일반보다 1.4배 크게 · 갈치(7)는 길어서 1.3배
   function aqFishWidthPct(id) {
     if (id >= 21 && id <= 24) return 15.5;
@@ -4016,11 +4041,30 @@
       ? (en ? "Visiting mode · Send a ❤️ like once a day" : "구경 모드 · 하루 한 번 ❤️ 좋아요를 전해 보세요")
       : (en ? "Fish swim gently · Check Damage Reflect in My Fish" : "물고기가 유유히 헤엄쳐요 · 내 물고기 보기에서 피해반사를 확인하세요");
     // v567: 👑 시조의 물고기 — 24/24 풀컬렉션 해금 시 수조 안을 위엄 있게 유영 (전시·명예 전용 · 스탯 0)
+    // v644: 🐟 일반 물고기와 같은 스위머(_aqSwimmers · aqFishTick)로 자유 유영 · 몸집 21% → 30% 확대 (왕관·후광 유지)
     const ancEl = document.getElementById("aqAncestor");
     if (ancEl) {
       ancEl.style.display = (uf >= 24) ? "block" : "none";
       const ancImg = document.getElementById("aqAncestorImg");
       if (ancImg) ancImg.alt = en ? "Ancestor Fish" : "시조의 물고기";
+      if (uf >= 24) {
+        // v644: y 34~46 — 30% 몸집(53.3% 높이)이 수조 위·아래로 잘리지 않고 왕관(top -12%)까지 늘 수조 안에 보이는 밴드
+        const aw = AQ_ANCESTOR_W;
+        const st = {
+          el: ancEl, id: 0, ancestor: true,
+          x: 30, y: 36, dir: 1,
+          speed: AQ_ANCESTOR_SPEED,
+          phase: 0, bobAmp: 1.2, bobSpeed: 0.85, yv: 0.45,
+          minY: 34, maxY: 46, xMin: 17, xMax: 83,
+          halfW: aw / 2, boxH: aw * 16 / 9,
+        };
+        ancEl.style.width = aw + "%";
+        ancEl.style.left = "0";
+        ancEl.style.top = "0";
+        const initTf = aqFishTransform(st);
+        if (initTf) ancEl.style.transform = initTf;
+        _aqSwimmers.push(st);
+      }
     }
   }
   function aqFishTick(now) {
@@ -4031,9 +4075,10 @@
     const dt = Math.min(0.05, Math.max(0.001, (now - _aqLastT) / 1000 || 0.016));
     _aqLastT = now;
     for (const f of _aqSwimmers) {
+      const xMin = (f.xMin != null) ? f.xMin : 4, xMax = (f.xMax != null) ? f.xMax : 96; // v644: 시조의 물고기는 큰 몸집(30%)만큼 안쪽 경계에서 반전 (일반 물고기 4~96 그대로)
       f.x += f.dir * f.speed * dt;
-      if (f.x < 4) { f.x = 4; f.dir = 1; }
-      else if (f.x > 96) { f.x = 96; f.dir = -1; }
+      if (f.x < xMin) { f.x = xMin; f.dir = 1; }
+      else if (f.x > xMax) { f.x = xMax; f.dir = -1; }
       // 부드러운 상하 유영: 개체별 고도 밴드 안에서 천천히 표류 + 사인 bob
       f.y += f.yv * dt;
       if (f.y < f.minY) { f.y = f.minY; f.yv = Math.abs(f.yv || 0.6); }
@@ -5221,7 +5266,7 @@
       anc.style.display = r.ancestorNew ? "flex" : "none";
       if (r.ancestorNew) {
         const ai = document.getElementById("adoptResAncImg");
-        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=643" : "./assets/ws/boss_ancestor_cat.png?v=643"; ai.alt = ui.ancName; }
+        if (ai) { ai.src = r.kind === "fish" ? "./assets/ws/boss_ancestor_fish.png?v=644" : "./assets/ws/boss_ancestor_cat.png?v=644"; ai.alt = ui.ancName; }
         _adoptSetTxt("adoptResAncTitle", en ? `${ui.ancName} unlocked!` : `${ui.ancName} 해금!`);
         _adoptSetTxt("adoptResAncTag", ui.ancTag);
       }
@@ -5271,7 +5316,7 @@
     const isFish = k === "fish";
     const img = document.getElementById("ancUnlockImg");
     if (img) {
-      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=643" : "./assets/ws/boss_ancestor_cat.png?v=643";
+      img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=644" : "./assets/ws/boss_ancestor_cat.png?v=644";
       img.alt = en ? (isFish ? "Ancestor Fish" : "Ancestor Cat") : (isFish ? "시조의 물고기" : "시조의 고양이");
     }
     _adoptSetTxt("ancUnlockTitle", en ? (isFish ? "👑 Ancestor Fish" : "👑 Ancestor Cat") : (isFish ? "👑 시조의 물고기" : "👑 시조의 고양이"));
@@ -5299,7 +5344,7 @@
       const isFish = _ancestorModalKind === "fish";
       const ui = _adoptUi(isFish ? "fish" : "cat");
       const img = document.getElementById("ancUnlockImg");
-      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=643" : "./assets/ws/boss_ancestor_cat.png?v=643"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
+      if (img) { img.src = isFish ? "./assets/ws/boss_ancestor_fish.png?v=644" : "./assets/ws/boss_ancestor_cat.png?v=644"; img.alt = ui.ancName.replace(/^👑\s*/, ""); }
       _adoptSetTxt("ancUnlockTitle", ui.ancName);
       _adoptSetTxt("ancUnlockSub", en ? "Full collection complete · 24/24!" : "24종 풀컬렉션 달성 · 24/24!");
       _adoptSetTxt("ancUnlockTag", ui.ancTag);
@@ -8538,4 +8583,39 @@
         toast: (document.getElementById("toast") || {}).textContent || "",
       };
     },
+  };
+  // v644: ⚖️ 중간보스 보상 시전 속도 조정 · 👑 시조의 고양이/물고기 자유 이동·크기 확대 검증 훅 (게임플레이 영향 없음 · 실데이터 쓰기 없음)
+  window.__ws644 = {
+    APP_VER, CAT_ANCESTOR_W, CAT_ANCESTOR_SPEED_MIN, CAT_ANCESTOR_SPEED_VAR, AQ_ANCESTOR_W, AQ_ANCESTOR_SPEED,
+    getState: () => {
+      const cw = _catRoomWalkers.find(w => w && w.ancestor) || null;
+      const af = _aqSwimmers.find(f => f && f.ancestor) || null;
+      const aqEl = document.getElementById("aqAncestor");
+      return {
+        appVer: APP_VER,
+        bossSpdBonus,
+        catRoom: {
+          open: !!_catRoomOpen, walkers: _catRoomWalkers.length, cats: _catRoomWalkers.length - (cw ? 1 : 0),
+          ancestor: cw ? {
+            x: cw.x, y: cw.y, tx: cw.tx, ty: cw.ty, dir: cw.dir, speed: cw.speed,
+            halfW: cw.halfW, boxH: cw.boxH, xMin: cw.xMin, xMax: cw.xMax, yMin: cw.yMin, yMax: cw.yMax,
+            left: cw.el.style.left, top: cw.el.style.top, transform: cw.img ? cw.img.style.transform : "",
+            hasCrown: !!(cw.el.querySelector && cw.el.querySelector(".cs-ancestor-crown")),
+            hasHalo: !!(cw.el.querySelector && cw.el.querySelector(".cs-ancestor-halo")),
+          } : null,
+        },
+        aq: {
+          open: !!_aqOpen, swimmers: _aqSwimmers.length, fish: _aqSwimmers.length - (af ? 1 : 0),
+          ancestor: af ? {
+            x: af.x, y: af.y, dir: af.dir, speed: af.speed,
+            width: (aqEl && aqEl.style) ? aqEl.style.width : "", shown: !!(aqEl && aqEl.style && aqEl.style.display !== "none"),
+            halfW: af.halfW, boxH: af.boxH, xMin: af.xMin, xMax: af.xMax, minY: af.minY, maxY: af.maxY,
+            transform: af.el.style.transform,
+            hasCrown: !!(af.el.querySelector && af.el.querySelector(".aq-ancestor-crown")),
+          } : null,
+        },
+      };
+    },
+    catWalkers: () => _catRoomWalkers.map(w => ({ id: w.id, ancestor: !!w.ancestor, x: w.x, y: w.y, tx: w.tx, ty: w.ty, dir: w.dir, speed: w.speed, halfW: (w.halfW != null) ? w.halfW : 6.75, boxH: (w.boxH != null) ? w.boxH : 24 })),
+    aqSwimmers: () => _aqSwimmers.map(f => ({ id: f.id, ancestor: !!f.ancestor, x: f.x, y: f.y, dir: f.dir, speed: f.speed })),
   };

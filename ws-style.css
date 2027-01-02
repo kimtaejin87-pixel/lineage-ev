@@ -1234,7 +1234,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=643') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=644') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -3803,24 +3803,17 @@
   .aq-adopt-btn.is-disabled, .aq-adopt-btn:disabled { opacity: 0.55; filter: saturate(0.45); cursor: not-allowed; box-shadow: none; }
   .aq-adopt-box { margin-bottom: 4px; }
   /* --- 고양이방 장면: 👑 시조의 고양이 전시 --- */
-  .cs-ancestor { position: absolute; left: 41%; top: 26%; width: 17%; pointer-events: none; z-index: 3; animation: csAncestorFloat 3.6s ease-in-out infinite; }
-  .cs-ancestor img { position: relative; width: 100%; height: auto; display: block; image-rendering: pixelated; } /* v628: ⚡ 애니메이션(부유) 요소의 3중 drop-shadow 필터 제거 → .cs-ancestor-halo 후광으로 대체 */
+  .cs-ancestor { position: absolute; left: 37.5%; top: 25.56%; width: 25%; pointer-events: none; z-index: 3; } /* v644: 👑 시조의 고양이 — 일반 고양이와 같은 워커(catWalkerTick)가 left/top을 움직임 · 고정 부유(csAncestorFloat) 제거 · 몸집 17% → 25% (초기 위치 = x 50% · y 70% − 44.44%) */
+  .cs-ancestor img { position: relative; width: 100%; height: auto; display: block; image-rendering: pixelated; transform-origin: 50% 88%; will-change: transform; } /* v628: ⚡ drop-shadow 필터 제거 → .cs-ancestor-halo 후광 · v644: 걷기(반전·회전·홉)는 img 자체 transform */
   .cs-ancestor-halo { position: absolute; left: 50%; top: 52%; width: 128%; height: 128%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(253,224,71,0.42) 0%, rgba(253,224,71,0.14) 45%, rgba(253,224,71,0) 72%); z-index: -1; }
-  .cs-ancestor-crown { position: absolute; left: 50%; top: -26%; transform: translateX(-50%); font-size: 13px; line-height: 1; text-shadow: 0 0 6px rgba(253,224,71,0.95), 0 0 2px rgba(253,224,71,0.9); z-index: 2; } /* v628: ⚡ drop-shadow 필터 → text-shadow */
+  .cs-ancestor-crown { position: absolute; left: 50%; top: -26%; transform: translateX(-50%); font-size: 18px; line-height: 1; text-shadow: 0 0 6px rgba(253,224,71,0.95), 0 0 2px rgba(253,224,71,0.9); z-index: 2; } /* v628: ⚡ drop-shadow 필터 → text-shadow · v644: 몸집 확대(25%)에 맞춰 왕관 13px → 18px */
   @keyframes csAncestorFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
   /* --- 수족관 장면: 👑 시조의 물고기 유영 --- */
   /* v628: ⚡ 유영(x 이동)을 left 레이아웃 애니메이션 → transform translateX(합성)로 · 이중 drop-shadow 필터 제거 → 정적 방사형 후광(::before) */
-  .aq-ancestor { position: absolute; left: 6%; top: 24%; width: 21%; pointer-events: none; z-index: 2; animation: aqAncestorGlide 22s linear infinite; will-change: transform; }
+  .aq-ancestor { position: absolute; left: 0; top: 0; width: 30%; pointer-events: none; z-index: 2; will-change: transform; } /* v644: 👑 시조의 물고기 — 일반 물고기와 같은 스위머(_aqSwimmers·aqFishTick)가 translate3d로 자유 유영 · 고정 22초 왕복 애니메이션 제거 · 몸집 21% → 30% */
   .aq-ancestor::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; height: 150%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(253,224,71,0.46) 0%, rgba(250,204,21,0.20) 42%, rgba(250,204,21,0) 72%); pointer-events: none; z-index: 0; }
   .aq-ancestor img { position: relative; z-index: 1; width: 100%; height: auto; display: block; animation: aqAncestorBob 3.2s ease-in-out infinite; }
-  .aq-ancestor-crown { position: absolute; left: 50%; top: -24%; transform: translateX(-50%); font-size: 13px; line-height: 1; text-shadow: 0 0 6px rgba(253,224,71,0.95), 0 0 2px rgba(253,224,71,0.9); z-index: 2; }
-  @keyframes aqAncestorGlide {
-    0%   { transform: translateX(0) translateY(-2px) scaleX(1); }
-    49%  { transform: translateX(309.52%) translateY(3px) scaleX(1); }
-    50%  { transform: translateX(309.52%) translateY(3px) scaleX(-1); }
-    99%  { transform: translateX(0) translateY(-2px) scaleX(-1); }
-    100% { transform: translateX(0) translateY(-2px) scaleX(1); }
-  }
+  .aq-ancestor-crown { position: absolute; left: 50%; top: -12%; transform: translateX(-50%); font-size: 18px; line-height: 1; text-shadow: 0 0 6px rgba(253,224,71,0.95), 0 0 2px rgba(253,224,71,0.9); z-index: 2; } /* v644: 몸집 확대(30%)에 맞춰 왕관 13px → 18px · 유영 밴드(y 34~46)에서도 수조 위로 잘리지 않게 top -24% → -12% */
   @keyframes aqAncestorBob { 0%, 100% { transform: translateY(-3px) rotate(-2deg); } 50% { transform: translateY(4px) rotate(2deg); } }
   /* --- 입양 보내기 공용 모달 --- */
   #adoptOutModal .adopt-card { position: relative; width: 100%; max-width: 420px; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; gap: 7px; padding: 14px 12px 12px; border-radius: 16px; border: 1.5px solid rgba(253,224,71,0.72); background: linear-gradient(180deg, #241b10 0%, #121826 60%, #0b101c 100%); box-shadow: 0 20px 60px rgba(0,0,0,0.85); box-sizing: border-box; overflow: hidden; }

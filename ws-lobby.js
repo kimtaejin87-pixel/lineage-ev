@@ -2897,7 +2897,7 @@
     document.getElementById("lvHeading").textContent = _bossKids ? T("아기 맹수 배불리기 완료! 선물 고르기", "Baby Wildcat Full! Pick a Gift") : T("보스 격파! 확정 스펙업", "Boss Defeated! Guaranteed Upgrade");
     const rewards = [
       { id: "hp",     name: _bossKids ? T("하트 +1 & 가득 충전", "Heart +1 & Full Refill") : T("최대 체력 +1 & 전체 회복", "Max HP +1 & Full Heal"), desc: _bossKids ? T("최대 하트가 늘어나고 전부 채워져요!", "Increase max hearts and fill them all!") : T("최대 하트 증가 및 모든 체력 회복", "Increase max hearts and heal to full"), icon: "♥", col: "#f87171" },
-      { id: "spd",    name: _bossKids ? T("츄르투척 더 빠르게!", "Faster Churu Throws!") : T("시전 속도 대폭 상승", "Cast Speed Up (Large)"),      desc: _bossKids ? T("이번 판 동안 츄르를 더 빠르게 팡팡!", "Throw Churu much faster this run!") : isPaladinChar() ? T("홀리 스피어 시전 속도 영구 대폭 상승", "Permanently boosts Holy Spear cast speed") : T("턴 언데드 시전 속도 영구 대폭 상승", "Permanently boosts Turn Undead cast speed"), icon: "⚡", col: "#fde047" },
+      { id: "spd",    name: _bossKids ? T("츄르투척 더 빠르게!", "Faster Churu Throws!") : T("시전 속도 상승", "Cast Speed Up"),      desc: _bossKids ? T("이번 판 동안 츄르를 더 빠르게 팡팡!", "Throw Churu much faster this run!") : isPaladinChar() ? T("홀리 스피어 시전 속도 영구 상승", "Permanently boosts Holy Spear cast speed") : isNokChar() ? T("깃털 부채 시전 속도 영구 상승", "Permanently boosts Feather Fan cast speed") : T("턴 언데드 시전 속도 영구 상승", "Permanently boosts Turn Undead cast speed"), icon: "⚡", col: "#fde047" }, // v644: ⚖️ 시전 속도 보상 1회당 +20% → +10% · 녹 툴팁 '깃털 부채' 교정 · 대폭 문구 정리
       { id: "move",   name: _bossKids ? T("발걸음 더 가볍게!", "Lighter Footsteps!") : T("이동 속도 대폭 상승", "Move Speed Up (Large)"),      desc: _bossKids ? T("이번 판 동안 더 빠르게 총총!", "Move much faster this run!") : T("캐릭터 이동 속도 영구 대폭 상승", "Permanently boosts character move speed"), icon: "👟", col: "#4ade80" },
       { id: "books3", name: _bossKids ? T("간식 선물상자 3개!", "3 Treat Gift Boxes!") : T("스킬북 3개 획득", "Gain 3 Skill Books"),          desc: _bossKids ? T("스킬 고르기 창이 연속 3번 열려요!", "3 skill picks in a row!") : T("스킬 선택창 연속 3회 획득", "3 skill selections in a row"), icon: "📘", col: "#60a5fa" },
     ];
@@ -2916,7 +2916,7 @@
       btn.addEventListener("click", () => {
         const rid = btn.dataset.rid;
         if (rid === "hp") { maxHp++; hp = maxHp; }
-        else if (rid === "spd") { bossSpdBonus += 0.20; }
+        else if (rid === "spd") { bossSpdBonus += 0.10; } // v644: ⚖️ 시전 속도 보상 1회당 +20% → +10%
         else if (rid === "move") { bossMoveBonus += 0.20; }
         else if (rid === "books3") {
           pendingSkillBooks += 3;
