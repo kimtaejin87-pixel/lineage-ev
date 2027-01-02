@@ -4,6 +4,24 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>마법사 서바이버</title>
+<script>
+/* v617: 카카오톡 인앱 브라우저 → 외부 브라우저(Safari/Chrome) 자동 이동 (그 외 UA 무변경 · _ext=1 로 루프 방지 · 해시 보존) */
+(function(){
+  try{
+    var ua = navigator.userAgent || "";
+    if(/kakaotalk/i.test(ua)){
+      var u = location.href;
+      if(!/[?&]_ext=1(&|#|$)/.test(u)){
+        var hi = u.indexOf("#");
+        var base = hi === -1 ? u : u.slice(0, hi);
+        var hash = hi === -1 ? "" : u.slice(hi);
+        var target = base + (base.indexOf("?") === -1 ? "?" : "&") + "_ext=1" + hash;
+        location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(target);
+      }
+    }
+  }catch(e){}
+})();
+</script>
 <meta name="description" content="마법사 서바이버 — 브라우저에서 바로 즐기는 로그라이트 서바이벌" />
 <link rel="canonical" href="https://wizard-survivor.com/wizard-survivor.html" />
 <meta property="og:type" content="website" />
