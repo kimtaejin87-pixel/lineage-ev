@@ -958,11 +958,6 @@
   }
   function playFishingCatchSfx() {
     if (typeof soundOn !== "undefined" && !soundOn) return false;
-    if (typeof _isIosAudio !== "undefined" && _isIosAudio && typeof _playIosHtmlSfx === "function") { // v609: iOS Safari — HTMLAudio 경로
-      if (!fishingSfxGate("ok", 55)) return false;
-      _playIosHtmlSfx("fishCatch", UI_SFX_DEF.fishCatch);
-      return true;
-    }
     if (typeof darkTone !== "function" || typeof darkNoise !== "function") return false;
     if (!fishingSfxGate("ok", 55)) return false;
     darkNoise(0.085, 0.05, "bandpass", 950, 2600);                 // 물첨벙 (짧은 버블)
@@ -973,11 +968,6 @@
   }
   function playFishingFailSfx() {
     if (typeof soundOn !== "undefined" && !soundOn) return false;
-    if (typeof _isIosAudio !== "undefined" && _isIosAudio && typeof _playIosHtmlSfx === "function") { // v609: iOS Safari — HTMLAudio 경로
-      if (!fishingSfxGate("fail", 110)) return false;
-      _playIosHtmlSfx("fishFail", UI_SFX_DEF.fishFail);
-      return true;
-    }
     if (typeof darkTone !== "function" || typeof darkNoise !== "function") return false;
     if (!fishingSfxGate("fail", 110)) return false;
     darkTone(440, 0.075, "triangle", 0.04, 220, 1400);             // 톡 → 뚝 (부드러운 하강)
@@ -986,11 +976,6 @@
   }
   function playFishingRareSfx() {
     if (typeof soundOn !== "undefined" && !soundOn) return false;
-    if (typeof _isIosAudio !== "undefined" && _isIosAudio && typeof _playIosHtmlSfx === "function") { // v609: iOS Safari — HTMLAudio 경로
-      if (!fishingSfxGate("rare", 180)) return false;
-      _playIosHtmlSfx("fishRare", UI_SFX_DEF.fishRare);
-      return true;
-    }
     if (typeof darkTone !== "function") return false;
     if (!fishingSfxGate("rare", 180)) return false;
     darkTone(659.25, 0.10, "triangle", 0.06, null, 3600);          // E5
@@ -1003,7 +988,7 @@
   // === v553: 🎵 낚시 모드 전용 BGM (assets/ws/bgm/fishing_bgm.mp3 · 84초 루프 · 잔잔한 16비트 바다 낚시) ===
   //   · soundOn(🔇 음소거 토글) 자동 존중 · 낚시 play/skill 상태에서만 재생 (일시정지 · 스테이지 정산 · 결과 · 로비 복귀 · 탭 백그라운드 시 정지)
   //   · iOS Safari: 낚싯대 선택 클릭(사용자 제스처) 안에서 바로 play() 호출해 언락 · 모든 play() 에러는 조용히 무시
-  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=642";
+  const FISHING_BGM_SRC = "./assets/ws/bgm/fishing_bgm.mp3?v=643";
   const FISHING_BGM_VOL = 0.34;         // 플레이 중 기본 볼륨
   const FISHING_BGM_SKILL_VOL = 0.22;   // 스킬 카드 선택 중 살짝 낮춤 (cozy duck)
   let fishBgm = null;

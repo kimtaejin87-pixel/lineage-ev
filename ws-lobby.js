@@ -2505,18 +2505,8 @@
     osc.connect(lp); lp.connect(g); g.connect(ac.destination);
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
-  // === v610: 🔊 카지노 합성음(_tone) iOS HTMLAudio 경로 — iOS(_isIosAudio) 에서만 정적 WAV 재생 · 비 iOS 는 기존 _tone 합성 그대로 ===
-  function _casinoIosPlay(name) {
-    if (typeof _isIosAudio === "undefined" || !_isIosAudio || typeof _playIosHtmlSfx !== "function") return false;
-    if (!soundOn) return true; // 음소거 — 원래 _tone 처럼 무음
-    const cfg = (typeof UI_SFX_DEF !== "undefined" && UI_SFX_DEF[name]) || { vol: 1.0, gap: 0 };
-    _playIosHtmlSfx(name, cfg);
-    return true;
-  }
   const casinoSfx = {
     spinStep(i) {
-      const _spinKey = [0, 1, 2, 3, 2, 1][((i % 6) + 6) % 6]; // notes 와 동일한 피치 순환 (C5·E5·G5·C6·G5·E5)
-      if (_casinoIosPlay("casinoSpin" + _spinKey)) return; // v610: iOS Safari — HTMLAudio 경로
       // Bright classic "띠로롱!" casino arpeggio bell notes (never harsh whip noise!)
       const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25];
       const f = notes[i % notes.length];
@@ -2524,7 +2514,6 @@
       _tone(f * 2, 0.08, "sine", 0.025, 0.01);
     },
     stop(idx) {
-      if (_casinoIosPlay("casinoStop" + ((idx === 1 || idx === 2) ? idx : 0))) return; // v610: iOS Safari — HTMLAudio 경로 (392·493.88·587.33Hz)
       // Crisp weighted mechanical reel lock chime
       const base = [392.0, 493.88, 587.33][idx] || 440;
       _tone(base, 0.14, "triangle", 0.09, 0);
@@ -2532,30 +2521,25 @@
       _tone(120, 0.06, "square", 0.04, 0, 70);
     },
     reach() {
-      if (_casinoIosPlay("casinoReach")) return; // v610: iOS Safari — HTMLAudio 경로
       // Exciting ascending casino "띠리링~!" tension bell
       [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => _tone(f, 0.18, "triangle", 0.075, k * 0.065));
     },
     miss() {
-      if (_casinoIosPlay("casinoMiss")) return; // v610: iOS Safari — HTMLAudio 경로
       _tone(330, 0.18, "triangle", 0.07, 0, 196);
       _tone(246.9, 0.24, "sine", 0.055, 0.10, 146.8);
     },
     win() {
-      if (_casinoIosPlay("casinoWin")) return; // v610: iOS Safari — HTMLAudio 경로
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, k) => {
         _tone(f, 0.24, "triangle", 0.085, k * 0.06);
         _tone(f * 1.5, 0.16, "sine", 0.03, k * 0.06 + 0.02);
       });
     },
     fakeRev() {
-      if (_casinoIosPlay("casinoRev")) return; // v610: iOS Safari — HTMLAudio 경로
       // Dramatic reversal riser "띠로롱~ 팡!!"
       _tone(293.66, 0.45, "sawtooth", 0.045, 0, 880);
       [587.33, 739.99, 880, 1174.66].forEach((f, k) => _tone(f, 0.15, "triangle", 0.06, 0.08 + k * 0.07));
     },
     jackpot() {
-      if (_casinoIosPlay("casinoJackpot")) return; // v610: iOS Safari — HTMLAudio 경로
       // Huge glittering casino coin-shower fanfare!
       const seq = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5, 1567.98];
       seq.forEach((f, k) => {
