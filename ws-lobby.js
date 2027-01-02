@@ -1488,7 +1488,7 @@
   };
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
-  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isLibChar()) ? LIB_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isAeChar()) ? AE_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isKwonChar()) ? KWON_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · v624: 꿀밍 0.70 · 권진아 0.90 · 애 0.90 · 도서관 1.2 · 녹 1.4 (권진아·녹·도서관·애는 자녀 모드 제외) · 일반·랭크·집사는 기존 그대로
+  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isLibChar()) ? LIB_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isAeChar()) ? AE_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isKwonChar()) ? KWON_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · v624: 꿀밍 0.70 · 권진아 0.90 · 애 0.90 · 도서관 1.2 · 녹 1.5 (권진아·녹·도서관·애는 자녀 모드 제외) · 일반·랭크·집사는 기존 그대로
   // v412: 🐾 자녀 모드 접촉 지속 피해 — 접촉한 고양이 1마리당 1.0 HP/s · 고양이보호갑옷(감뎀)·고양이흘리기(무효)는 확률 기대값으로 매끄럽게 경감 (무적·넉백 없음)
   const KIDS_CONTACT_DPS = 1.0;
   const kidsContactDps = () => KIDS_CONTACT_DPS * (1 - dmgReduce()) * (1 - blockChance());
@@ -2960,10 +2960,10 @@
   const nokStormCdAt = (lv) => Math.round(Math.max(NOK_STORM_CD_MIN, NOK_STORM_CD_MAX - (Math.max(1, Math.min(NOK_STORM_MAX_LV, lv)) - 1)) * bootCdr() * eqCdr() * skinCdr() * 10) / 10; // 깃털 폭풍: Lv.1 30초 → Lv.21 10초
   const nokRecallMaxCd = () => nokCdCalc(NOK_RECALL_CD); // 깃털 거두기 50초
   const nokSnareMaxCd = () => nokCdCalc(NOK_SNARE_CD);   // 날개 올가미 50초
-  const nokGaleMaxCd = () => nokCdCalc(NOK_GALE_CD);     // 바람의 질주 50초
-  const nokPlumeMaxCd = () => nokCdCalc(NOK_PLUME_CD);   // 시조의 깃 60초
+  const nokGaleMaxCd = () => nokCdCalc(NOK_GALE_CD);     // 바람의 질주 60초 (v636: 50 → 60)
+  const nokPlumeMaxCd = () => nokCdCalc(NOK_PLUME_CD);   // 시조의 깃 80초 (v636: 60 → 80)
   const fmtCd = v => (Math.round(Number(v) * 10) / 10).toFixed(1).replace(/\.0$/, "");
-  const sigMaxCd  = () => { const _sid = curChar().id; const _base = _sid === "lib" ? 60 : _sid === "kwon" ? 40 : _sid === "nok" ? NOK_SIG_BASE_CD : 80; return Math.round(_base * bootCdr() * eqCdr() * skinCdr()); }; // v561: 시그니처 기본 쿨 — 도서관(미러 이미지) 60초 · 권진아(스톱) 40초 · 애(앱솔루트 배리어) 80초 (기존 50/50/100) · v583: 녹(깃털 스텝 대쉬) · v604: 8초 (아이오니아 ×0.70 → 5.6 → 반올림 6초)
+  const sigMaxCd  = () => { const _sid = curChar().id; const _base = _sid === "lib" ? 60 : _sid === "kwon" ? 40 : _sid === "nok" ? NOK_SIG_BASE_CD : 80; return Math.round(_base * bootCdr() * eqCdr() * skinCdr()); }; // v561: 시그니처 기본 쿨 — 도서관(미러 이미지) 60초 · 권진아(스톱) 40초 · 애(앱솔루트 배리어) 80초 (기존 50/50/100) · v583: 녹(깃털 스텝 대쉬) · v604: 8초 (아이오니아 ×0.70 → 5.6 → 반올림 6초) · v636: 10초 (아이오니아 ×0.70 → 7초)
   const pickupRadius = () => 44 + gLv("telekinesis") * 42; // Lv.0=44 -> Lv.10=464px!
   function addExp(amt) {
     const testExp = (typeof meta === "object" && meta && meta.godExp) ? 1000 : 1;
@@ -3446,7 +3446,7 @@
       const ch = curChar();
       if (isNokChar()) {
         // v583: 🪶 녹 — 특수 버튼 자리에 '깃털 스텝'(회피 대쉬). AUTO 토글은 숨김(수동 터치 전용)
-        sf.title = T("깃털 스텝 · 회피 대쉬 (180px · 무적 0.6초 · 기본 쿨 8초)", "Feather Step · Dodge dash (180px · 0.6s invulnerable · 8s CD)");
+        sf.title = T("깃털 스텝 · 회피 대쉬 (180px · 무적 0.6초 · 기본 쿨 10초)", "Feather Step · Dodge dash (180px · 0.6s invulnerable · 10s CD)"); // v636: 기본 쿨 8초 → 10초
         if (sigSpellCd > 0) {
           sf.disabled = true;
           sf.classList.remove("ready");

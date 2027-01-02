@@ -779,7 +779,7 @@
   }
   function castRedSea() {
     if (mode !== "play" || gLv("red_sea") <= 0 || redSeaCd > 0) return;
-    if (isNokChar() && !isKidsModeActive()) { castNokGale(); return; } // v586: 🪶 녹 — '바람의 질주' (3초 무적 + 이동 2배 · 쿨 50초)
+    if (isNokChar() && !isKidsModeActive()) { castNokGale(); return; } // v586: 🪶 녹 — '바람의 질주' (3초 무적 + 이동 2배 · 쿨 60초 · v636 50→60)
     redSeaCd = redSeaMaxCd();
     redSeaTimer = 3.0;
     if (!isKidsModeActive() && isPaladinChar()) palCrossTickCd = 0; // v480: 꿀밍 홀리 크로스 — 첫 프레임 즉시 1틱 후 0.5초 간격 총 6회
@@ -800,7 +800,7 @@
   }
   function castTitan() {
     if (mode !== "play" || gLv("titan") <= 0 || titanCd > 0 || titanTimer > 0) return;
-    if (isNokChar() && !isKidsModeActive()) { castNokPlume(); return; } // v586: 🪶 녹 — '시조의 깃' (10초 거대 깃털 · 1발 5스택 · 보스 1.5딜 · 쿨 60초)
+    if (isNokChar() && !isKidsModeActive()) { castNokPlume(); return; } // v586: 🪶 녹 — '시조의 깃' (10초 거대 깃털 · 1발 5스택 · 보스 1.5딜 · 쿨 80초 · v636 60→80)
     // v474: 🛡️ 꿀밍 Lv.70 유일 '빛의 환영' — 8초간 회피율 +50%(최대 85%) · 황금 잔상 · 거대화/밀치기/회복 없음
     if (!isKidsModeActive() && isPaladinChar()) {
       titanCd = titanMaxCd();
