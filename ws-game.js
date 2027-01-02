@@ -5979,9 +5979,12 @@
           _spTop = (_hudBottom + 6) + "px";
         }
         const _spSig = mmSize + "|" + _spTop;
-        if (_wsSpdBtnSig !== _spSig) {
+        // v629: ⚡ display가 none(로비 복귀·게임오버·낚시 퇴장 등)으로 바뀐 뒤 같은 크기로 재진입해도 반드시 다시 표시
+        if (_wsSpdBtnSig !== _spSig || _spBtn.style.display !== "block") {
           _wsSpdBtnSig = _spSig;
           _spBtn.style.display = "block";
+          _spBtn.style.left = ""; // v629: 낚시 모드(left/zIndex 111)에서 돌아온 뒤 일반 배치로 원복
+          _spBtn.style.zIndex = "22";
           _spBtn.style.right = "10px";
           _spBtn.style.width = mmSize + "px";
           _spBtn.style.top = _spTop;
@@ -6158,7 +6161,13 @@
           if (top3.length >= 3) break;
         }
         if (top3.length) {
-          const tx = 10, ty = 108, tw = 114;
+          // v629: 🏆 HUD가 두 줄로 접히는 기기에서 '일반 TOP 3' 제목이 골드 줄과 겹치지 않게 HUD 실제 하단 아래로 배치 (0.4초 스로틀 측정 캐시)
+          if (now - _wsTop3HudAt > 400) {
+            _wsTop3HudAt = now;
+            const _hudM = document.getElementById("hud");
+            _wsTop3HudBottom = _hudM ? ((_hudM.offsetTop || 0) + (_hudM.offsetHeight || 0)) : 0;
+          }
+          const tx = 10, ty = Math.max(108, Math.round(_wsTop3HudBottom) + 6), tw = 114;
           const th = 16 + top3.length * 14;
           ctx.save();
           ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
@@ -6274,6 +6283,7 @@
   let hudClock = 0;
   // v628: ⚡ 렌더 경량화 상태 — 비플레이(로비·모달) 중 캔버스 재그리기 생략 · speedBtn 스타일 캐시
   let _wsSpdBtnSig = "";
+  let _wsTop3HudBottom = 0, _wsTop3HudAt = -1e9; // v629: 🏆 TOP 3 박스 y 계산용 HUD 하단 캐시
   let _wsSkipDrawMode = null;
   let _wsDrawCount = 0;
   function loop(now) {
