@@ -2916,8 +2916,9 @@
       p.life -= dt;
       if (p.spearArc) { /* v487: 🛡️ 꿀밍 홀리 스피어 궤적 — 물리 이동 없음 (life만 감소) */ }
       else if (p.ring) p.r = p.maxR * (1 - p.life / p.maxLife);
-      else if (p.kind === "proj") p.t += dt; // v639: 🎆 기본 공격 발광 투사체 궤적 (위치는 진행도로 계산)
+      else if (p.kind === "proj") p.t += dt; // v639: 🎆 기본 공격 발광 투사체 궤적 (위치는 진행도로 계산 · v640 권진아·애만)
       else if (p.kind === "clockRing") p.r = p.maxR * (1 - Math.pow(1 - Math.max(0, p.life / p.maxLife), 2)); // v639: ⏱ 스톱 시계 눈금 파동 링 (ease-out 확장)
+      else if (p.kind === "crossSpark" || p.kind === "clockSpoke" || p.kind === "libBurst") { /* v640: ⚡ 고정 좌표 즉발 팝 — 이동 없음 (v639 crossSpark/clockSpoke NaN 방지) */ }
       else if (p.kind === "feather" || p.kind === "shard" || p.kind === "starDust") {
         // v583: 🪶 녹 깃털 파편 — 사방으로 회전하며 흘날려 스르르 소멸 · v639: 애 크리스탈 파편(shard) · 도서관 별가루(starDust) 동일 물리
         p.x += p.vx * dt; p.y += p.vy * dt;
@@ -3085,14 +3086,11 @@
           const py = cy + q.dy * VH;
           const r = q.r * VW;
           if (!(r > 0.5) || px + r < 0 || px - r > VW || py + r < 0 || py - r > VH) continue; // alpha is 0 at radius r → no pop
-          const grd = ctx.createRadialGradient(px, py, 0, px, py, r);
-          grd.addColorStop(0, `rgba(${p.rgb},${q.a.toFixed(3)})`);
-          grd.addColorStop(0.55, `rgba(${p.rgb},${(q.a * 0.5).toFixed(3)})`);
-          grd.addColorStop(1, `rgba(${p.rgb},0)`);
-          ctx.fillStyle = grd;
-          ctx.beginPath();
-          ctx.arc(px, py, r, 0, Math.PI * 2);
-          ctx.fill();
+          // v640: ⚡ 매 프레임 createRadialGradient 제거 → 안개 퍼프 1회 베이크 스프라이트 drawImage (알파 0.01 단위 캐시)
+          const _aq = Math.round(q.a * 100) / 100;
+          const _ck = "cloud_" + p.rgb + "_" + _aq.toFixed(2);
+          ensureGlowSpec(_ck, 64, 0, [[0, `rgba(${p.rgb},${_aq})`], [0.55, `rgba(${p.rgb},${(_aq * 0.5).toFixed(3)})`], [1, `rgba(${p.rgb},0)`]]);
+          drawNokGlowSprite(ctx, _ck, px, py, r);
         }
       }
     } else if (w === "drizzle" || w === "storm") {
@@ -3647,7 +3645,70 @@
     arcaneGold28: [28, 1, [[0, "rgba(255,251,235,0.9)"], [0.45, "rgba(253,224,71,0.48)"], [1, "rgba(245,158,11,0)"]]],
     mintGold28: [28, 1, [[0, "rgba(236,254,255,0.88)"], [0.42, "rgba(110,231,183,0.45)"], [1, "rgba(52,211,153,0)"]]],
     mirrorViolet32: [32, 1, [[0, "rgba(250,245,255,0.85)"], [0.45, "rgba(192,132,252,0.45)"], [1, "rgba(126,34,206,0)"]]],
+    // === v640: ⚡ 전 기기·iOS 렉 근본 제거 — 프레임 루프의 createRadialGradient 37곳을 전부 1회 베이크 스프라이트로 치환 ===
+    catPink34: [34, 2, [[0, "rgba(249,168,212,0.42)"], [1, "rgba(249,168,212,0)"]]],
+    itemMint34: [34, 2, [[0, "rgba(110,231,183,0.66)"], [1, "rgba(110,231,183,0)"]]],
+    dropGold11: [11, 1, [[0, "rgba(253,224,71,0.55)"], [1, "rgba(250,204,21,0)"]]],
+    dropGreen14: [14, 1, [[0, "rgba(74,222,128,0.55)"], [1, "rgba(34,197,94,0)"]]],
+    dropGold28: [28, 2, [[0, "rgba(253,224,71,0.78)"], [1, "rgba(250,204,21,0)"]]],
+    dropRed20: [20, 2, [[0, "rgba(248,113,113,0.65)"], [1, "rgba(220,38,38,0)"]]],
+    dropPotion22: [22, 2, [[0, "rgba(224,242,254,0.55)"], [1, "rgba(186,230,253,0)"]]],
+    repelGold12: [12, 0, [[0, "rgba(255,251,235,0.8)"], [0.45, "rgba(253,224,71,0.5)"], [1, "rgba(253,224,71,0)"]]],
+    lavaGlow64: [64, 2, [[0, "rgba(255,110,30,0.34)"], [1, "rgba(255,60,10,0)"]]],
+    brazier58: [58, 4, [[0, "rgba(255,196,86,0.30)"], [1, "rgba(255,110,20,0)"]]],
+    playerGold38: [38, 6, [[0, "rgba(253,224,71,0.36)"], [1, "rgba(253,224,71,0)"]]],
+    dashCyan40: [40, 4, [[0, "rgba(224,242,254,0.34)"], [0.6, "rgba(103,232,249,0.22)"], [1, "rgba(103,232,249,0)"]]],
+    galeGold44: [44, 4, [[0, "rgba(255,251,235,0.36)"], [0.55, "rgba(253,224,71,0.24)"], [1, "rgba(103,232,249,0)"]]],
+    plumeGold48: [48, 4, [[0, "rgba(255,251,235,0.44)"], [0.6, "rgba(253,224,71,0.28)"], [1, "rgba(253,224,71,0)"]]],
+    phantomGold32: [32, 2, [[0, "rgba(255,251,235,0.55)"], [0.55, "rgba(253,224,71,0.32)"], [1, "rgba(253,224,71,0)"]]],
+    titanGold86: [86, 6, [[0, "rgba(253,224,71,0.62)"], [0.65, "rgba(254,240,138,0.26)"], [1, "rgba(253,224,71,0)"]]],
+    titanTeal86: [86, 6, [[0, "rgba(45,212,191,0.55)"], [0.65, "rgba(94,234,212,0.22)"], [1, "rgba(45,212,191,0)"]]],
+    wingViolet56: [56, 4, [[0, "rgba(250,245,255,0.95)"], [0.42, "rgba(192,132,252,0.58)"], [1, "rgba(168,85,247,0)"]]],
+    slowGold62: [62, 8, [[0, "rgba(253,224,71,0.42)"], [1, "rgba(234,179,8,0)"]]],
+    kidsGoldAura64: [64, 6, [[0, "rgba(253,224,71,0.36)"], [1, "rgba(253,224,71,0)"]]],
+    kidsRainbowAura64: [64, 6, [[0, "rgba(255,241,180,0.36)"], [0.45, "rgba(244,114,182,0.22)"], [1, "rgba(125,211,252,0)"]]],
+    mobLaser34: [34, 4, [[0, "rgba(255,65,95,0.52)"], [1, "rgba(220,38,38,0)"]]],
+    mobMage30: [30, 4, [[0, "rgba(192,132,252,0.42)"], [1, "rgba(147,51,234,0)"]]],
+    bossHard: [78, 8, [[0, "rgba(239,68,68,0.62)"], [1, "rgba(0,0,0,0)"]]],
+    bossSky: [78, 8, [[0, "rgba(56,189,248,0.42)"], [1, "rgba(0,0,0,0)"]]],
+    bossOrange: [78, 8, [[0, "rgba(249,115,22,0.42)"], [1, "rgba(0,0,0,0)"]]],
+    bossGreen: [78, 8, [[0, "rgba(74,222,128,0.42)"], [1, "rgba(0,0,0,0)"]]],
+    bossIce: [78, 8, [[0, "rgba(125,211,252,0.58)"], [1, "rgba(0,0,0,0)"]]],
+    bossMint: [78, 8, [[0, "rgba(134,239,172,0.55)"], [1, "rgba(0,0,0,0)"]]],
+    bossRed: [78, 8, [[0, "rgba(239,68,68,0.82)"], [1, "rgba(0,0,0,0)"]]],
+    bossRose: [78, 8, [[0, "rgba(248,113,113,0.42)"], [1, "rgba(0,0,0,0)"]]],
+    bhNok64: [64, 5, [[0, "rgba(253,230,138,0.07)"], [0.55, "rgba(103,232,249,0.07)"], [0.86, "rgba(253,224,71,0.11)"], [1, "rgba(103,232,249,0)"]]],
+    bhPal64: [64, 12, [[0, "rgba(255,251,235,0.96)"], [0.34, "rgba(253,224,71,0.62)"], [0.72, "rgba(254,240,138,0.24)"], [1, "rgba(253,224,71,0)"]]],
+    bhVoid64: [64, 12, [[0, "rgba(0,0,0,0.96)"], [0.32, "rgba(88,28,135,0.68)"], [0.7, "rgba(168,85,247,0.24)"], [1, "rgba(76,29,149,0)"]]],
+    hazardLava64: [64, 4, [[0, "rgba(255,240,150,0.85)"], [0.45, "rgba(255,120,30,0.72)"], [1, "rgba(180,30,10,0.25)"]]],
+    meteorBoom64: [64, 4, [[0, "rgba(255,250,200,0.95)"], [0.5, "rgba(255,140,30,0.8)"], [1, "rgba(200,40,10,0)"]]],
+    spearCore64: [64, 0, [[0, "rgba(255,255,255,0.95)"], [0.45, "rgba(254,240,138,0.55)"], [1, "rgba(253,224,71,0)"]]],
+    healMint56: [56, 4, [[0, "rgba(209,250,229,0.42)"], [0.6, "rgba(52,211,153,0.24)"], [1, "rgba(52,211,153,0)"]]],
+    arrowGold26: [26, 2, [[0, "rgba(253,224,71,0.5)"], [1, "rgba(250,204,21,0)"]]],
+    arrowPink26: [26, 2, [[0, "rgba(249,168,212,0.55)"], [1, "rgba(249,168,212,0)"]]],
+    arrowMint26: [26, 2, [[0, "rgba(110,231,183,0.55)"], [1, "rgba(110,231,183,0)"]]],
   };
+  // v640: ⚡ 동적(색·알파) 방사형 글로우 스프라이트도 1회만 베이크해 캐시 — 매 프레임 createRadialGradient 0
+  function ensureGlowSpec(key, radius, innerR, stops) {
+    if (!NOK_GLOW_SPECS[key]) NOK_GLOW_SPECS[key] = [radius, innerR, stops];
+    return key;
+  }
+  // v640: ⚡ 정사각 방사형 마스크 스프라이트(화면 비네트·그레이스 어둠) — 1회 베이크 후 drawImage (프레임당 createRadialGradient 0)
+  const radialMaskCache = {};
+  function getRadialMaskSprite(key, innerRatio, stops) {
+    if (radialMaskCache[key]) return radialMaskCache[key];
+    const c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    const g = c.getContext("2d");
+    if (g) {
+      const rg = g.createRadialGradient(64, 64, Math.max(0.01, 64 * innerRatio), 64, 64, 64);
+      for (let i = 0; i < stops.length; i++) rg.addColorStop(stops[i][0], stops[i][1]);
+      g.fillStyle = rg;
+      g.fillRect(0, 0, 128, 128); // 정사각 전체 채움 — 원 밖(모서리)은 마지막 스톱 색으로 이어짐
+    }
+    radialMaskCache[key] = c;
+    return c;
+  }
   // v639: 캐릭터별 대표 글로우 스프라이트 키 (검증용 매핑 · 렌더는 drawNokGlowSprite 재사용)
   const VFX639_CHAR_SPRITES = {
     paladin: ["holyGold48", "holyWhite32"],
@@ -3685,12 +3746,101 @@
     g.drawImage(s.canvas, x - half, y - half, half * 2, half * 2);
     return true;
   }
+  // === v640: ⚡ 권진아 '스톱' 초경량화 — 시계 원판(12눈금·외곽링) 1회 베이크 + 멈춘 몹 잔광 1회 베이크 ===
+  let _clockFaceSprite = null;
+  function getClockFaceSprite() {
+    if (_clockFaceSprite) return _clockFaceSprite;
+    const R = 118, half = 124;
+    const c = document.createElement("canvas");
+    c.width = half * 2; c.height = half * 2;
+    const g = c.getContext("2d");
+    if (g) {
+      g.translate(half, half);
+      g.strokeStyle = "rgba(253, 224, 71, 0.85)";
+      g.lineWidth = 1.6;
+      g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(255, 251, 235, 0.6)";
+      g.lineWidth = 0.9;
+      g.beginPath(); g.arc(0, 0, R * 0.86, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(254, 240, 138, 0.92)";
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2;
+        const big = k % 3 === 0;
+        const r0 = R * (big ? 0.66 : 0.78), r1 = R * 0.9;
+        g.lineWidth = big ? Math.max(1.6, R * 0.035) : Math.max(1, R * 0.02);
+        g.beginPath();
+        g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+        g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+        g.stroke();
+      }
+      g.fillStyle = "#fffbeb";
+      g.beginPath(); g.arc(0, 0, Math.max(1.4, R * 0.04), 0, Math.PI * 2); g.fill();
+    }
+    _clockFaceSprite = { canvas: c, half: half, radius: R };
+    return _clockFaceSprite;
+  }
+  let _stopMobSprite = null;
+  const STOP_MOB_DRAW_CAP = 16; // v640: 🛑 스톱 중 몹 머리 위 잔광 최대 드로우 수 (몹이 수십 마리 몰려도 비용 고정)
+  function getStopMobSprite() {
+    if (_stopMobSprite) return _stopMobSprite;
+    const half = 18;
+    const c = document.createElement("canvas");
+    c.width = half * 2; c.height = half * 2;
+    const g = c.getContext("2d");
+    if (g) {
+      drawNokGlowSprite(g, "timeGold32", half, half, 15);
+      g.strokeStyle = "rgba(255,251,235,0.95)";
+      g.lineWidth = 1.4;
+      g.lineCap = "round";
+      g.beginPath(); g.moveTo(half - 4, half - 3); g.lineTo(half + 4, half - 3); g.lineTo(half - 4, half + 3); g.lineTo(half + 4, half + 3); g.lineTo(half - 4, half - 3); g.stroke(); // 모래시계 표식
+    }
+    _stopMobSprite = { canvas: c, half: half };
+    return _stopMobSprite;
+  }
+  // === v640: 📚 분주한도서관 즉발 타격 스프라이트 — 금빛·백금 4각 십자 성광 + 다이아몬드 코어 (1회 베이크 · source-over · drawImage 1회) ===
+  let _tuBurstSprite = null;
+  function getTuBurstSprite() {
+    if (_tuBurstSprite) return _tuBurstSprite;
+    const half = 48;
+    const c = document.createElement("canvas");
+    c.width = half * 2; c.height = half * 2;
+    const g = c.getContext("2d");
+    if (g) {
+      g.translate(half, half);
+      // 은은한 황금 후광 — 기존 캐시 글로우 스프라이트를 작고 은은하게(alpha 0.62)만 사용 (추가 그라데이션 0)
+      g.globalAlpha = 0.62;
+      drawNokGlowSprite(g, "arcaneGold28", 0, 0, 22);
+      g.globalAlpha = 1;
+      // 가늘고 선명한 4각 십자 성광 + 대각 보조광 (금빛 광살 + 백금 코어 살) — 후광 밖까지 뻗어 또렷한 별 모양
+      const ray = (ang, len, w, col) => {
+        g.save(); g.rotate(ang);
+        g.fillStyle = col;
+        g.beginPath(); g.moveTo(0, -len); g.lineTo(w, 0); g.lineTo(0, len); g.lineTo(-w, 0); g.closePath(); g.fill();
+        g.restore();
+      };
+      ray(0, 46, 2.6, "rgba(253,224,71,0.95)");
+      ray(Math.PI / 2, 46, 2.6, "rgba(253,224,71,0.95)");
+      ray(Math.PI / 4, 21, 1.5, "rgba(251,191,36,0.75)");
+      ray(-Math.PI / 4, 21, 1.5, "rgba(251,191,36,0.75)");
+      ray(0, 36, 1.6, "rgba(255,251,235,0.98)");
+      ray(Math.PI / 2, 36, 1.6, "rgba(255,251,235,0.98)");
+      // 중앙 성스러운 다이아몬드 코어 (금테 + 백금 심)
+      g.fillStyle = "rgba(245,158,11,0.95)";
+      g.beginPath(); g.moveTo(0, -12); g.lineTo(8.5, 0); g.lineTo(0, 12); g.lineTo(-8.5, 0); g.closePath(); g.fill();
+      g.fillStyle = "rgba(253,224,71,0.98)";
+      g.beginPath(); g.moveTo(0, -9.5); g.lineTo(6.4, 0); g.lineTo(0, 9.5); g.lineTo(-6.4, 0); g.closePath(); g.fill();
+      g.fillStyle = "#fffbeb";
+      g.beginPath(); g.moveTo(0, -5.8); g.lineTo(3.6, 0); g.lineTo(0, 5.8); g.lineTo(-3.6, 0); g.closePath(); g.fill();
+    }
+    _tuBurstSprite = { canvas: c, half: half };
+    return _tuBurstSprite;
+  }
   // === v639: 🎆 공용 이펙트 헬퍼 — 전부 캐시 스프라이트/도형만 사용 (shadowBlur 0 · 매 프레임 그라데이션 0) ===
   // 사방 십자 반짝임 — 캐시 글로우 1회 + 가는 십자 빛살 + 백색 코어
   function drawVfxCrossFlare(g, x, y, size, color, alpha, rot, glowKey) {
     if (!(size > 0) || !(alpha > 0)) return;
     g.save();
-    g.globalCompositeOperation = "lighter";
+    // v640: ⚡ lighter 제거 → source-over + 적정 globalAlpha (WebKit 블렌드 플러시 방지)
     if (glowKey) { g.globalAlpha *= alpha; drawNokGlowSprite(g, glowKey, x, y, size * 0.95); }
     g.globalAlpha *= alpha;
     g.translate(x, y);
@@ -3703,38 +3853,24 @@
     g.beginPath(); g.arc(0, 0, Math.max(1.2, size * 0.22), 0, Math.PI * 2); g.fill();
     g.restore();
   }
-  // 반투명 황금 시계 눈금 링 — 12눈금 + 시·분침 (권진아 스톱 발동·지속 잔광)
+  // 반투명 황금 시계 파동 링 — v640: ⚡ 12눈금 루프 제거 · 단순 얇은 금색 원 2개 + 직선 바늘 2개 (source-over · 초경량)
   function drawVfxClockRing(g, x, y, r, alpha, rot, lineW) {
     if (!(r > 2) || !(alpha > 0)) return;
     g.save();
     g.translate(x, y);
     g.rotate(rot || 0);
-    g.globalCompositeOperation = "lighter";
     g.globalAlpha *= alpha;
-    g.strokeStyle = "rgba(253, 224, 71, 0.85)";
+    g.strokeStyle = "rgba(253, 224, 71, 0.8)";
     g.lineWidth = lineW || 2;
     g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = "rgba(255, 251, 235, 0.6)";
-    g.lineWidth = Math.max(1, (lineW || 2) * 0.55);
+    g.strokeStyle = "rgba(255, 251, 235, 0.45)";
+    g.lineWidth = Math.max(0.9, (lineW || 2) * 0.5);
     g.beginPath(); g.arc(0, 0, r * 0.86, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = "rgba(254, 240, 138, 0.92)";
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      const big = k % 3 === 0;
-      const r0 = r * (big ? 0.66 : 0.78), r1 = r * 0.9;
-      g.lineWidth = big ? Math.max(1.6, r * 0.035) : Math.max(1, r * 0.02);
-      g.beginPath();
-      g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
-      g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
-      g.stroke();
-    }
-    g.strokeStyle = "rgba(255, 251, 235, 0.9)";
-    g.lineWidth = Math.max(1.2, r * 0.028);
+    g.strokeStyle = "rgba(255, 251, 235, 0.8)";
+    g.lineWidth = Math.max(1.1, r * 0.022);
     g.lineCap = "round";
     g.beginPath(); g.moveTo(0, 0); g.lineTo(r * 0.42, -r * 0.12); g.stroke();
     g.beginPath(); g.moveTo(0, 0); g.lineTo(-r * 0.16, -r * 0.6); g.stroke();
-    g.fillStyle = "#fffbeb";
-    g.beginPath(); g.arc(0, 0, Math.max(1.4, r * 0.04), 0, Math.PI * 2); g.fill();
     g.restore();
   }
   // 육각/원형 반투명 에너지 돔 + 회전 룬 링 (애 앱솔루트 배리어)
@@ -3742,7 +3878,7 @@
     if (!(r > 2) || !(alpha > 0)) return;
     g.save();
     g.translate(x, y);
-    g.globalCompositeOperation = "lighter";
+    // v640: ⚡ lighter 제거 → source-over + 적정 globalAlpha
     g.globalAlpha *= alpha;
     drawNokGlowSprite(g, "barrierEmerald44", 0, 0, r * 1.05);
     drawNokGlowSprite(g, "barrierSky36", 0, 0, r * 0.78);
@@ -3776,7 +3912,8 @@
   }
   // v639: 기본 공격 투사체 잔상색 — 캐릭터별 발광 투사체 (권진아 황금 시계 · 애 청록 크리스탈 · 도서관 오렌지 비전 불꽃)
   function emitCharCastProjectile(cid, sx, sy, tx, ty) {
-    if (cid !== "kwon" && cid !== "ae" && cid !== "lib") return false;
+    // v640: 📚 분주한도서관(lib)은 날아가는 투사체 제거 — 몹 위치 즉발 타격(libBurst)만 (판정·밸런스 무변경)
+    if (cid !== "kwon" && cid !== "ae") return false;
     pops.push({ kind: "proj", ch: cid, sx: sx, sy: sy, tx: tx, ty: ty - 14, t: 0, dur: cid === "ae" ? 0.12 : 0.15, life: cid === "ae" ? 0.2 : 0.22, maxLife: cid === "ae" ? 0.2 : 0.22 });
     return true;
   }
@@ -3798,11 +3935,14 @@
       return 4;
     }
     if (cid === "lib") {
-      for (let i = 0; i < 4; i++) {
-        const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 55;
-        pops.push({ kind: "starDust", x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8 - 18, size: 3 + Math.random() * 1.8, color: i % 2 ? "#fdba74" : "#fde68a", life: 0.26 + Math.random() * 0.12, maxLife: 0.38 });
+      // v640: 📚 분주한도서관 — 즉발 타격: 1회 베이크 4각 십자 성광(libBurst) + 얇은 황금 링 1개 + 금빛 별가루 2개 (0.22초 · source-over · drawImage 1회)
+      pops.push({ kind: "libBurst", x: x, y: y, size: 27, life: 0.22, maxLife: 0.22 });
+      pops.push({ ring: true, x: x, y: y, r: 8, maxR: 42, lw: 2, life: 0.22, maxLife: 0.22, color: "rgba(253,224,71,0.72)" });
+      for (let i = 0; i < 2; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 44 + Math.random() * 42;
+        pops.push({ kind: "starDust", x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8 - 16, size: 2.8 + Math.random() * 1.4, color: i % 2 ? "#fdba74" : "#fde68a", life: 0.2 + Math.random() * 0.04, maxLife: 0.24 });
       }
-      return 4;
+      return 3;
     }
     return 0;
   }
@@ -3833,7 +3973,6 @@
     const rx = (m.radius || 16) + 7, ry = rx * 0.42;
     g.save();
     g.translate(m.x, m.y + 2);
-    g.globalCompositeOperation = "lighter";
     g.strokeStyle = `rgba(253, 224, 71, ${(0.9 * p).toFixed(3)})`;
     g.lineWidth = 2.4;
     g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.stroke();
@@ -4050,11 +4189,10 @@
       const sby = Math.sin(now * 0.005 + strayCat.bob) * 2.5;
       const spul = 0.72 + 0.28 * Math.sin(now * 0.006 + strayCat.bob);
       ctx.save();
-      const srg = ctx.createRadialGradient(strayCat.x, strayCat.y + 2, 2, strayCat.x, strayCat.y + 2, 34);
-      srg.addColorStop(0, `rgba(249, 168, 212, ${(0.42 * spul).toFixed(3)})`);
-      srg.addColorStop(1, "rgba(249, 168, 212, 0)");
-      ctx.fillStyle = srg;
-      ctx.beginPath(); ctx.arc(strayCat.x, strayCat.y + 2, 34, 0, Math.PI * 2); ctx.fill();
+      // v640: ⚡ 캐시 스프라이트 drawImage (스톱·전투 프레임 최적화)
+      ctx.globalAlpha = spul;
+      drawNokGlowSprite(ctx, "catPink34", strayCat.x, strayCat.y + 2, 34);
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = `rgba(253, 230, 138, ${(0.62 + 0.3 * spul).toFixed(3)})`;
       ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.ellipse(strayCat.x, strayCat.y + 4, 22 + Math.sin(now * 0.006 + strayCat.bob) * 3, 8, 0, 0, Math.PI * 2); ctx.stroke();
@@ -4107,11 +4245,7 @@
         ctx.fillRect(Math.round(px - psz / 2), Math.round(py - psz / 2), psz, psz);
       }
       ctx.restore();
-      const rgl = ctx.createRadialGradient(rareItem.x, rareItem.y - 12 + rby, 2, rareItem.x, rareItem.y - 12 + rby, 34);
-      rgl.addColorStop(0, "rgba(110, 231, 183, 0.66)");
-      rgl.addColorStop(1, "rgba(110, 231, 183, 0)");
-      ctx.fillStyle = rgl;
-      ctx.beginPath(); ctx.arc(rareItem.x, rareItem.y - 12 + rby, 34, 0, Math.PI * 2); ctx.fill();
+      drawNokGlowSprite(ctx, "itemMint34", rareItem.x, rareItem.y - 12 + rby, 34);
       const itImg = _ensureCatImg(catItemSpriteUrl(rareItem.itemId));
       if (itImg && itImg.complete && itImg.naturalWidth > 0) {
         ctx.save();
@@ -4172,11 +4306,7 @@
         ctx.fillText(gearLbl, dr.x, dr.y - 20 + by);
         ctx.restore();
       } else if (dr.type === "gold") {
-        const g = ctx.createRadialGradient(dr.x, dr.y - 6 + by, 1, dr.x, dr.y - 6 + by, 11);
-        g.addColorStop(0, "rgba(253, 224, 71, 0.55)");
-        g.addColorStop(1, "rgba(250, 204, 21, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(dr.x, dr.y - 6 + by, 11, 0, Math.PI * 2); ctx.fill();
+        drawNokGlowSprite(ctx, "dropGold11", dr.x, dr.y - 6 + by, 11);
         ctx.fillStyle = "#ca8a04"; ctx.fillRect(dr.x - 4, dr.y - 9 + by, 8, 8);
         ctx.fillStyle = "#facc15"; ctx.fillRect(dr.x - 3, dr.y - 8 + by, 6, 6);
         ctx.fillStyle = "#fef9c3"; ctx.fillRect(dr.x - 2, dr.y - 7 + by, 2, 2);
@@ -4190,11 +4320,7 @@
         ctx.fillText(gLabel, dr.x, dr.y - 13 + by);
         ctx.restore();
       } else if (dr.type === "frag") {
-        const g = ctx.createRadialGradient(dr.x, dr.y - 6 + by, 1, dr.x, dr.y - 6 + by, 14);
-        g.addColorStop(0, "rgba(74, 222, 128, 0.55)");
-        g.addColorStop(1, "rgba(34, 197, 94, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(dr.x, dr.y - 6 + by, 14, 0, Math.PI * 2); ctx.fill();
+        drawNokGlowSprite(ctx, "dropGreen14", dr.x, dr.y - 6 + by, 14);
         ctx.fillStyle = "#14532d"; ctx.fillRect(dr.x - 5, dr.y - 10 + by, 10, 10);
         ctx.fillStyle = "#22c55e"; ctx.fillRect(dr.x - 4, dr.y - 9 + by, 8, 8);
         ctx.fillStyle = "#86efac"; ctx.fillRect(dr.x - 3, dr.y - 8 + by, 3, 3);
@@ -4253,11 +4379,7 @@
           ctx.fillRect(Math.round(px - psz / 2), Math.round(py - psz / 2), psz, psz);
         }
         ctx.restore();
-        const g = ctx.createRadialGradient(dr.x, dr.y - 12 + by, 2, dr.x, dr.y - 12 + by, 28);
-        g.addColorStop(0, "rgba(253, 224, 71, 0.78)");
-        g.addColorStop(1, "rgba(250, 204, 21, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(dr.x, dr.y - 12 + by, 28, 0, Math.PI * 2); ctx.fill();
+        drawNokGlowSprite(ctx, "dropGold28", dr.x, dr.y - 12 + by, 28);
         const cim = imgs.chest;
         if (cim && cim.complete && cim.naturalWidth > 0) {
           ctx.drawImage(cim, dr.x - 16, dr.y - 30 + by, 32, 35);
@@ -4273,11 +4395,7 @@
         ctx.fillText("보물상자", dr.x, dr.y - 34 + by);
         ctx.restore();
       } else {
-        const g = ctx.createRadialGradient(dr.x, dr.y - 7 + by, 2, dr.x, dr.y - 7 + by, 20);
-        g.addColorStop(0, "rgba(248, 113, 113, 0.65)");
-        g.addColorStop(1, "rgba(220, 38, 38, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(dr.x, dr.y - 7 + by, 20, 0, Math.PI * 2); ctx.fill();
+        drawNokGlowSprite(ctx, "dropRed20", dr.x, dr.y - 7 + by, 20);
         ctx.fillStyle = "#7f1d1d"; ctx.fillRect(dr.x - 7, dr.y - 14 + by, 14, 16);
         ctx.fillStyle = "#ef4444"; ctx.fillRect(dr.x - 5, dr.y - 12 + by, 10, 11);
         ctx.fillStyle = "#fca5a5"; ctx.fillRect(dr.x - 5, dr.y - 12 + by, 3, 11);
@@ -4298,11 +4416,7 @@
     // Draw dropped Clear White Potions on ground (glowing white-silver bottle)
     for (const pt of potions) {
       const by = Math.sin(now * 0.006 + pt.bob) * 3;
-      const g = ctx.createRadialGradient(pt.x, pt.y - 8 + by, 2, pt.x, pt.y - 8 + by, 22);
-      g.addColorStop(0, "rgba(224, 242, 254, 0.55)");
-      g.addColorStop(1, "rgba(186, 230, 253, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y - 8 + by, 22, 0, Math.PI * 2); ctx.fill();
+      drawNokGlowSprite(ctx, "dropPotion22", pt.x, pt.y - 8 + by, 22);
       // Cork
       ctx.fillStyle = "#92400e"; ctx.fillRect(pt.x - 3, pt.y - 19 + by, 6, 4);
       // Neck & glass outline
@@ -4325,7 +4439,6 @@
     // v572: 🛡️ '성광의 반발' 날아간 궤적 — 얇은 금빛·백색 꼬리 선 + 발광 잔상 점 (몹 뒤에 그려 짐 · 0.32초 페이드아웃)
     if (palRepelTrails.length) {
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
       for (const tr of palRepelTrails) {
         const ta = Math.max(0, Math.min(1, tr.life / tr.maxLife));
@@ -4339,12 +4452,10 @@
         ctx.beginPath(); ctx.moveTo(tr.px, tr.py); ctx.lineTo(tr.x, tr.y); ctx.stroke();
         // 짧은 금빛·백색 발광 잔상 점
         const trr = 5 + 7 * ta;
-        const trg = ctx.createRadialGradient(tr.x, tr.y, 0, tr.x, tr.y, trr);
-        trg.addColorStop(0, `rgba(255, 251, 235, ${(0.8 * ta).toFixed(3)})`);
-        trg.addColorStop(0.45, `rgba(253, 224, 71, ${(0.5 * ta).toFixed(3)})`);
-        trg.addColorStop(1, "rgba(253, 224, 71, 0)");
-        ctx.fillStyle = trg;
-        ctx.beginPath(); ctx.arc(tr.x, tr.y, trr, 0, Math.PI * 2); ctx.fill();
+        const _rga = ctx.globalAlpha;
+        ctx.globalAlpha = _rga * ta;
+        drawNokGlowSprite(ctx, "repelGold12", tr.x, tr.y, trr);
+        ctx.globalAlpha = _rga;
       }
       ctx.restore();
     }
@@ -4364,11 +4475,10 @@
         if (isHardModeActive()) {
           // v472: 🔥 하드 장애물 — 검붉은 흑요석 기둥 + 밑동 용암 발광
           const fl = 0.75 + Math.sin(now * 0.009 + ob.seed) * 0.25;
-          const gl = ctx.createRadialGradient(ob.x, ob.y - 4, 2, ob.x, ob.y - 4, ob.r * 2.0);
-          gl.addColorStop(0, `rgba(255,110,30,${(0.34 * fl).toFixed(3)})`);
-          gl.addColorStop(1, "rgba(255,60,10,0)");
-          ctx.fillStyle = gl;
-          ctx.beginPath(); ctx.arc(ob.x, ob.y - 4, ob.r * 2.0, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          ctx.globalAlpha = fl;
+          drawNokGlowSprite(ctx, "lavaGlow64", ob.x, ob.y - 4, ob.r * 2.0);
+          ctx.restore();
           ctx.fillStyle = "#1b0b0d"; ctx.fillRect(ob.x - ob.r, ob.y - ob.r * 2.3, ob.r * 2, ob.r * 2.4);
           ctx.fillStyle = curStage().wallTop; ctx.fillRect(ob.x - ob.r + 4, ob.y - ob.r * 2.2, ob.r * 1.2, ob.r * 2.2);
           ctx.fillStyle = curStage().lava; ctx.fillRect(ob.x - ob.r + 2, ob.y - 7, ob.r * 2 - 4, 5);
@@ -4390,11 +4500,7 @@
         } else {
           // Blocking iron brazier with flickering firelight
           const fl = 0.8 + Math.sin(now * 0.011 + ob.seed) * 0.2;
-          const g = ctx.createRadialGradient(ob.x, ob.y - 16, 4, ob.x, ob.y - 16, 58 * fl);
-          g.addColorStop(0, "rgba(255, 196, 86, 0.30)");
-          g.addColorStop(1, "rgba(255, 110, 20, 0)");
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(ob.x, ob.y - 16, 58 * fl, 0, Math.PI * 2); ctx.fill();
+          drawNokGlowSprite(ctx, "brazier58", ob.x, ob.y - 16, 58 * fl);
           ctx.fillStyle = "#292524"; ctx.fillRect(ob.x - 13, ob.y - 12, 26, 16);
           ctx.fillStyle = "#57534e"; ctx.fillRect(ob.x - 15, ob.y - 16, 30, 6);
           ctx.fillStyle = "#f97316"; ctx.fillRect(ob.x - 9, ob.y - 26, 18, 11);
@@ -4411,7 +4517,6 @@
           const pulse = 0.85 + 0.15 * Math.sin(now * 0.004);
           // v639: 🎆 매 프레임 createRadialGradient 제거 → 오프스크린 캐시 성광 글로우 스프라이트 (블러 0 · 고속 drawImage · 반투명)
           ctx.save();
-          ctx.globalCompositeOperation = "lighter";
           ctx.globalAlpha = 0.16 * pulse;
           drawNokGlowSprite(ctx, "holyGold48", player.x, player.y - 4, wr * 1.02);
           ctx.restore();
@@ -4477,13 +4582,11 @@
         if (gLv("telekinesis") > 0) {
           const pr = pickupRadius();
           ctx.save();
-          ctx.strokeStyle = "rgba(103, 232, 249, 0.24)";
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([7, 7]);
+          ctx.strokeStyle = "rgba(103, 232, 249, 0.20)";
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.arc(player.x, player.y - 4, pr, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.setLineDash([]);
           ctx.fillStyle = "rgba(103, 232, 249, 0.045)";
           ctx.fill();
           ctx.restore();
@@ -4491,11 +4594,8 @@
         const ch = curChar();
         // Mythic yellow aura sparkles for 권진아
         if (ch.aura) {
-          const g = ctx.createRadialGradient(player.x, player.y - 22, 6, player.x, player.y - 22, 38);
-          g.addColorStop(0, "rgba(253, 224, 71, 0.36)");
-          g.addColorStop(1, "rgba(253, 224, 71, 0)");
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(player.x, player.y - 22, 38, 0, Math.PI * 2); ctx.fill();
+          // v640: ⚡ 캐시 스프라이트 drawImage
+          drawNokGlowSprite(ctx, "playerGold38", player.x, player.y - 22, 38);
         }
         // Recovery Barrier cyan glow
         if (player.blockGlow > 0) {
@@ -4542,7 +4642,6 @@
         if (!kidsDraw && isNokChar() && (nokDashTrail.length || nokDashInvuln > 0)) {
           if (nokDashTrail.length) {
             ctx.save();
-            ctx.globalCompositeOperation = "lighter";
             for (const gt of nokDashTrail) {
               const ga = Math.max(0, gt.t / gt.maxT);
               const gx = gt.x, gy = gt.y - 20;
@@ -4551,7 +4650,6 @@
               ctx.globalAlpha = _dga * ga;
               drawNokGlowSprite(ctx, "dash26", gx, gy);
               ctx.globalAlpha = _dga;
-              ctx.globalCompositeOperation = "source-over";
               for (let k = 0; k < 2; k++) {
                 ctx.save();
                 ctx.translate(gx + (k === 0 ? -8 : 7) * (gt.facing || 1), gy - 4 + k * 12 + (1 - ga) * 10);
@@ -4560,20 +4658,15 @@
                 drawNokFeatherShape(ctx, 12, k === 0 ? "#a5f3fc" : (gt.gold ? "#fde68a" : "#f0fdff"), k === 0 ? "#67e8f9" : "#fef3c7");
                 ctx.restore();
               }
-              ctx.globalCompositeOperation = "lighter";
             }
             ctx.restore();
           }
           if (nokDashInvuln > 0) {
             const _np = 0.55 + 0.45 * Math.sin(now * 0.03);
             ctx.save();
-            ctx.globalCompositeOperation = "lighter";
-            const dg = ctx.createRadialGradient(player.x, player.y - 18, 4, player.x, player.y - 18, 40);
-            dg.addColorStop(0, `rgba(224,242,254,${(0.34 * _np).toFixed(3)})`);
-            dg.addColorStop(0.6, `rgba(103,232,249,${(0.22 * _np).toFixed(3)})`);
-            dg.addColorStop(1, "rgba(103,232,249,0)");
-            ctx.fillStyle = dg;
-            ctx.beginPath(); ctx.arc(player.x, player.y - 18, 40, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = _np;
+            drawNokGlowSprite(ctx, "dashCyan40", player.x, player.y - 18, 40);
+            ctx.globalAlpha = 1;
             ctx.strokeStyle = `rgba(165,243,252,${(0.7 * _np).toFixed(3)})`;
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.ellipse(player.x, player.y - 16, 26, 34, 0, 0, Math.PI * 2); ctx.stroke();
@@ -4586,7 +4679,6 @@
             for (const gt of nokGaleTrail) {
               const ga = Math.max(0, gt.t / gt.maxT);
               ctx.save();
-              ctx.globalCompositeOperation = "lighter";
               ctx.globalAlpha = Math.min(0.6, 0.42 * ga + 0.06);
               // v627: 잔상마다 createRadialGradient 제거 → 캐시 스프라이트
               drawNokGlowSprite(ctx, "gale26", gt.x, gt.y - 18);
@@ -4600,22 +4692,15 @@
           if (nokGaleTimer > 0) {
             const _gp = 0.55 + 0.45 * Math.sin(now * 0.03);
             ctx.save();
-            ctx.globalCompositeOperation = "lighter";
-            const og = ctx.createRadialGradient(player.x, player.y - 18, 4, player.x, player.y - 18, 44);
-            og.addColorStop(0, `rgba(255,251,235,${(0.36 * _gp).toFixed(3)})`);
-            og.addColorStop(0.55, `rgba(253,224,71,${(0.24 * _gp).toFixed(3)})`);
-            og.addColorStop(1, "rgba(103,232,249,0)");
-            ctx.fillStyle = og;
-            ctx.beginPath(); ctx.arc(player.x, player.y - 18, 44, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = _gp;
+            drawNokGlowSprite(ctx, "galeGold44", player.x, player.y - 18, 44);
+            ctx.globalAlpha = 1;
             ctx.strokeStyle = `rgba(253,224,71,${(0.8 * _gp).toFixed(3)})`;
             ctx.lineWidth = 2.6;
             ctx.beginPath(); ctx.ellipse(player.x, player.y - 16, 28, 38, 0, 0, Math.PI * 2); ctx.stroke();
             ctx.strokeStyle = `rgba(165,243,252,${(0.65 * _gp).toFixed(3)})`;
             ctx.lineWidth = 1.6;
-            ctx.setLineDash([7, 6]);
-            ctx.lineDashOffset = -now * 0.05;
             ctx.beginPath(); ctx.ellipse(player.x, player.y - 16, 34, 44, 0, 0, Math.PI * 2); ctx.stroke();
-            ctx.setLineDash([]);
             ctx.restore();
           }
         }
@@ -4623,13 +4708,9 @@
         if (!kidsDraw && isNokChar() && nokPlumeTimer > 0) {
           const _pp = 0.5 + 0.5 * Math.sin(now * 0.02);
           ctx.save();
-          ctx.globalCompositeOperation = "lighter";
-          const pg = ctx.createRadialGradient(player.x, player.y - 20, 4, player.x, player.y - 20, 48);
-          pg.addColorStop(0, `rgba(255,251,235,${(0.34 * _pp + 0.1).toFixed(3)})`);
-          pg.addColorStop(0.6, `rgba(253,224,71,${(0.22 * _pp + 0.06).toFixed(3)})`);
-          pg.addColorStop(1, "rgba(253,224,71,0)");
-          ctx.fillStyle = pg;
-          ctx.beginPath(); ctx.arc(player.x, player.y - 20, 48, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 0.25 + 0.75 * _pp;
+          drawNokGlowSprite(ctx, "plumeGold48", player.x, player.y - 20, 48);
+          ctx.globalAlpha = 1;
           for (let k = 0; k < 3; k++) {
             const a = now * 0.0016 + (k / 3) * Math.PI * 2;
             ctx.save();
@@ -4650,14 +4731,8 @@
             for (const gt of palPhantomTrail) {
               const ga = Math.max(0, gt.t / gt.maxT);
               ctx.save();
-              ctx.globalCompositeOperation = "lighter";
               ctx.globalAlpha = Math.min(0.9, 0.7 * ga + 0.12);
-              const gg = ctx.createRadialGradient(gt.x, gt.y - 18, 2, gt.x, gt.y - 18, 32);
-              gg.addColorStop(0, "rgba(255,251,235,0.55)");
-              gg.addColorStop(0.55, "rgba(253,224,71,0.32)");
-              gg.addColorStop(1, "rgba(253,224,71,0)");
-              ctx.fillStyle = gg;
-              ctx.beginPath(); ctx.arc(gt.x, gt.y - 18, 32, 0, Math.PI * 2); ctx.fill();
+              drawNokGlowSprite(ctx, "phantomGold32", gt.x, gt.y - 18, 32);
               ctx.translate(gt.x, gt.y);
               ctx.scale(gt.facing || 1, 1);
               const _gdh = 58, _gdw = (im.naturalHeight > 0) ? Math.max(24, Math.round(_gdh * im.naturalWidth / im.naturalHeight)) : 46;
@@ -4697,16 +4772,12 @@
               const _ma = 0.5 + 0.5 * Math.sin(now * 0.006 + ox * 0.02);
               const _mFade = Math.min(1, mirrorTimer / 0.5);
               ctx.save();
-              ctx.globalCompositeOperation = "lighter";
               ctx.globalAlpha = (0.42 + 0.2 * _ma) * _mFade;
               drawNokGlowSprite(ctx, "mirrorViolet32", player.x + ox, player.y + bob - 26, 34 + 3 * _ma);
               ctx.globalAlpha = 0.55 * _mFade;
               ctx.strokeStyle = "rgba(232,121,249,0.8)";
               ctx.lineWidth = 1.4;
-              ctx.setLineDash([5, 5]);
-              ctx.lineDashOffset = now * 0.02 * (ox < 0 ? 1 : -1);
               ctx.beginPath(); ctx.ellipse(player.x + ox, player.y + bob - 2, 20, 7, 0, 0, Math.PI * 2); ctx.stroke();
-              ctx.setLineDash([]);
               ctx.restore();
               ctx.save();
               ctx.globalAlpha = 0.62 + Math.sin(now * 0.015 + ox) * 0.12;
@@ -4726,25 +4797,15 @@
             _titanScale = _kidsSpriteMul * (1 + 2.6 * _ease);
             ctx.save();
             ctx.globalAlpha = 0.72 * _ease;
-            const _tg = ctx.createRadialGradient(0, 2, 6, 0, 2, 86 * _ease);
-            if (isPaladinChar()) {
-              // v472: 🛡️ 꿀밍 홀리 아바타 — 황금빛 수호신·천사 오라
-              _tg.addColorStop(0, "rgba(253,224,71,0.62)");
-              _tg.addColorStop(0.65, "rgba(254,240,138,0.26)");
-              _tg.addColorStop(1, "rgba(253,224,71,0)");
-            } else {
-              _tg.addColorStop(0, "rgba(45,212,191,0.55)");
-              _tg.addColorStop(0.65, "rgba(94,234,212,0.22)");
-              _tg.addColorStop(1, "rgba(45,212,191,0)");
-            }
-            ctx.fillStyle = _tg;
-            ctx.beginPath(); ctx.ellipse(0, 4, 86 * _ease, 42 * _ease, 0, 0, Math.PI * 2); ctx.fill();
+            // v640: ⚡ 캐시 스프라이트(원형)를 타원(86×42)으로 스케일 드로잉 · 점선 → 실선
+            ctx.save();
+            ctx.translate(0, 2);
+            ctx.scale(1, 42 / 86);
+            drawNokGlowSprite(ctx, isPaladinChar() ? "titanGold86" : "titanTeal86", 0, 0, 86 * _ease);
+            ctx.restore();
             ctx.strokeStyle = isPaladinChar() ? "#fde047" : "#5eead4";
             ctx.lineWidth = 3;
-            ctx.setLineDash([12, 8]);
-            ctx.lineDashOffset = -now * 0.06;
             ctx.beginPath(); ctx.ellipse(0, 4, 68 * _ease, 32 * _ease, 0, 0, Math.PI * 2); ctx.stroke();
-            ctx.setLineDash([]);
             ctx.restore();
           }
           if (mode === "dying") {
@@ -4773,12 +4834,7 @@
             const flap = Math.sin(now * 0.01) * 9;
             ctx.save();
             ctx.globalAlpha = 0.94;
-            const wg = ctx.createRadialGradient(-2, -26, 4, -2, -26, 56);
-            wg.addColorStop(0, "rgba(250, 245, 255, 0.95)");
-            wg.addColorStop(0.42, "rgba(192, 132, 252, 0.58)");
-            wg.addColorStop(1, "rgba(168, 85, 247, 0)");
-            ctx.fillStyle = wg;
-            ctx.beginPath(); ctx.arc(-2, -26, 56, 0, Math.PI * 2); ctx.fill();
+            drawNokGlowSprite(ctx, "wingViolet56", -2, -26, 56);
             for (const dir of [-1, 1]) {
               // Outer primary feathered sweep
               ctx.fillStyle = "#faf5ff";
@@ -4827,12 +4883,8 @@
           ctx.translate(hx, hy);
           ctx.rotate(hSway);
           ctx.globalAlpha = 0.42 + hPulse * 0.14;
-          // Soft outer glow
-          const hg = ctx.createRadialGradient(0, 0, 8, 0, 0, 62);
-          hg.addColorStop(0, "rgba(253, 224, 71, 0.42)");
-          hg.addColorStop(1, "rgba(234, 179, 8, 0)");
-          ctx.fillStyle = hg;
-          ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill();
+          // v640: ⚡ 캐시 스프라이트 drawImage (매 프레임 createRadialGradient 제거)
+          drawNokGlowSprite(ctx, "slowGold62", 0, 0, 62);
           // Glass bulbs
           ctx.strokeStyle = "#fde047";
           ctx.lineWidth = 3.2;
@@ -4871,9 +4923,7 @@
           // Falling sand stream
           ctx.strokeStyle = "rgba(254, 240, 138, 0.9)";
           ctx.lineWidth = 2;
-          ctx.setLineDash([3, 3]);
           ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, 34); ctx.stroke();
-          ctx.setLineDash([]);
           ctx.restore();
         }
         // Overhead mini red HP bar + player's own nickname (black outline + deep sky blue!)
@@ -4912,20 +4962,13 @@
           const kfacing = player.x < m.x ? -1 : 1; // 고양이 스프라이트는 오른쪽을 바라봄 → 플레이어를 향하도록 좌우 반전
           const kbob = Math.sin(now * 0.008 + m.bobOff) * (isKB ? (kFinal ? 5 : 3.5) : 2.2);
           if (isKB) {
-            // 부드러운 무지개 오라 펄스 (보스)
+            // 부드러운 무지개 오라 펄스 (보스) — v640: ⚡ 캐시 스프라이트 drawImage + 알파 펄스
             const ap = 0.5 + 0.5 * Math.sin(now * 0.004);
             const auraR = kSize * (kFinal ? 0.72 : 0.62);
-            const aGrad = ctx.createRadialGradient(m.x, m.y - kSize * 0.45, 6, m.x, m.y - kSize * 0.45, auraR);
-            if (kFinal) {
-              aGrad.addColorStop(0, `rgba(255, 241, 180, ${(0.30 + ap * 0.12).toFixed(3)})`);
-              aGrad.addColorStop(0.45, `rgba(244, 114, 182, ${(0.18 + ap * 0.08).toFixed(3)})`);
-              aGrad.addColorStop(1, "rgba(125, 211, 252, 0)");
-            } else {
-              aGrad.addColorStop(0, `rgba(253, 224, 71, ${(0.26 + ap * 0.10).toFixed(3)})`);
-              aGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
-            }
-            ctx.fillStyle = aGrad;
-            ctx.beginPath(); ctx.arc(m.x, m.y - kSize * 0.45, auraR, 0, Math.PI * 2); ctx.fill();
+            ctx.save();
+            ctx.globalAlpha = kFinal ? (0.83 + 0.17 * ap) : (0.72 + 0.28 * ap);
+            drawNokGlowSprite(ctx, kFinal ? "kidsRainbowAura64" : "kidsGoldAura64", m.x, m.y - kSize * 0.45, auraR);
+            ctx.restore();
           }
           ctx.fillStyle = "rgba(31, 61, 28, 0.28)";
           ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, kSize * (isKB ? 0.30 : 0.26), kSize * (isKB ? 0.10 : 0.07), 0, 0, Math.PI * 2); ctx.fill();
@@ -5011,37 +5054,25 @@
             drawIm = im; // Native crisp dark-fantasy custom boss art!
           }
           if (m.isLaser) {
-            const lg = ctx.createRadialGradient(m.x, m.y - 20, 4, m.x, m.y - 20, 34);
-            lg.addColorStop(0, "rgba(255, 65, 95, 0.52)");
-            lg.addColorStop(1, "rgba(220, 38, 38, 0)");
-            ctx.fillStyle = lg;
-            ctx.beginPath(); ctx.arc(m.x, m.y - 20, 34, 0, Math.PI * 2); ctx.fill();
+            drawNokGlowSprite(ctx, "mobLaser34", m.x, m.y - 20, 34);
           } else if (m.isMage) {
-            const mg = ctx.createRadialGradient(m.x, m.y - 20, 4, m.x, m.y - 20, 30);
-            mg.addColorStop(0, "rgba(192, 132, 252, 0.42)");
-            mg.addColorStop(1, "rgba(147, 51, 234, 0)");
-            ctx.fillStyle = mg;
-            ctx.beginPath(); ctx.arc(m.x, m.y - 20, 30, 0, Math.PI * 2); ctx.fill();
+            drawNokGlowSprite(ctx, "mobMage30", m.x, m.y - 20, 30);
           } else if (m.isBoss) {
-            const bCol = m.hardBoss ? "rgba(239,68,68,0.62)" : m.stageTheme === 0 ? "rgba(56,189,248,0.42)"
-              : m.stageTheme === 2 ? "rgba(249,115,22,0.42)"
-              : m.stageTheme === 3 ? "rgba(74,222,128,0.42)"
-              : m.stageTheme === 4 ? "rgba(125,211,252,0.58)"
-              : m.stageTheme === 5 ? "rgba(134,239,172,0.55)"
-              : m.stageTheme === 6 ? "rgba(239,68,68,0.82)"
-              : "rgba(248,113,113,0.42)";
+            // v640: ⚡ 보스 오라 — 테마별 캐시 스프라이트 drawImage (매 프레임 createRadialGradient 제거)
+            const _bk = m.hardBoss ? "bossHard" : m.stageTheme === 0 ? "bossSky"
+              : m.stageTheme === 2 ? "bossOrange"
+              : m.stageTheme === 3 ? "bossGreen"
+              : m.stageTheme === 4 ? "bossIce"
+              : m.stageTheme === 5 ? "bossMint"
+              : m.stageTheme === 6 ? "bossRed"
+              : "bossRose";
             const auraR = m.isFinal ? 78 : 54;
-            const bg = ctx.createRadialGradient(m.x, m.y - (m.isFinal ? 52 : 34), 8, m.x, m.y - (m.isFinal ? 52 : 34), auraR);
-            bg.addColorStop(0, bCol);
-            bg.addColorStop(1, "rgba(0,0,0,0)");
-            ctx.fillStyle = bg;
-            ctx.beginPath(); ctx.arc(m.x, m.y - (m.isFinal ? 52 : 34), auraR, 0, Math.PI * 2); ctx.fill();
+            drawNokGlowSprite(ctx, _bk, m.x, m.y - (m.isFinal ? 52 : 34), auraR);
           }
           if ((m.isCharger || m.isFinal || m.hardBoss) && m.chargeState === "tele") {
             ctx.save();
-            ctx.strokeStyle = "rgba(248, 113, 113, 0.85)";
-            ctx.lineWidth = 3;
-            ctx.setLineDash([8, 6]);
+            ctx.strokeStyle = "rgba(248, 113, 113, 0.7)";
+            ctx.lineWidth = 2.4;
             ctx.beginPath();
             ctx.moveTo(m.x, m.y - 12);
             ctx.lineTo(m.x + m.chargeDx * 350, m.y - 12 + m.chargeDy * 350);
@@ -5137,17 +5168,14 @@
       ctx.fillStyle = gV;
       ctx.fillRect(rsc.x - hw, rsc.y - reach, hw * 2, reach * 2);
 
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 2.6;
-      ctx.setLineDash([14, 10]);
-      ctx.lineDashOffset = -rsc.t * 95;
+      ctx.strokeStyle = "rgba(253,224,71,0.82)";
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(rsc.x - reach, rsc.y - hw + 2); ctx.lineTo(rsc.x + reach, rsc.y - hw + 2);
       ctx.moveTo(rsc.x - reach, rsc.y + hw - 2); ctx.lineTo(rsc.x + reach, rsc.y + hw - 2);
       ctx.moveTo(rsc.x - hw + 2, rsc.y - reach); ctx.lineTo(rsc.x - hw + 2, rsc.y + reach);
       ctx.moveTo(rsc.x + hw - 2, rsc.y - reach); ctx.lineTo(rsc.x + hw - 2, rsc.y + reach);
       ctx.stroke();
-      ctx.setLineDash([]);
 
       ctx.fillStyle = "rgba(255,255,255,0.9)";
       ctx.fillRect(rsc.x - reach, rsc.y - 4, reach * 2, 8);
@@ -5202,21 +5230,12 @@
         ctx.save();
         ctx.translate(bh.x, bh.y);
         ctx.globalAlpha = nfade * 0.35;
-        // 바닥 시안-골드 장판 (은은하게)
-        const ng = ctx.createRadialGradient(0, 0, Rz * 0.08, 0, 0, Rz);
-        ng.addColorStop(0, "rgba(253, 230, 138, 0.07)");
-        ng.addColorStop(0.55, "rgba(103, 232, 249, 0.07)");
-        ng.addColorStop(0.86, "rgba(253, 224, 71, 0.11)");
-        ng.addColorStop(1, "rgba(103, 232, 249, 0)");
-        ctx.fillStyle = ng;
-        ctx.beginPath(); ctx.arc(0, 0, Rz, 0, Math.PI * 2); ctx.fill();
-        // v631: 장판 링 — 깔끔한 바깥 점선 링 1겹(골드) + 아주 옅은 내곽 시안 링 1겹
-        ctx.strokeStyle = "rgba(253, 224, 71, 0.72)";
+        // v640: ⚡ 바닥 시안-골드 장판 — 캐시 스프라이트 drawImage (매 프레임 createRadialGradient 0)
+        drawNokGlowSprite(ctx, "bhNok64", 0, 0, Rz);
+        // v640: 장판 링 — 점선 → 실선 얇은 골드 링 1겹 + 내곽 시안 링 1겹 (setLineDash 0)
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.62)";
         ctx.lineWidth = 1.5 + bh.scale * 0.1;
-        ctx.setLineDash([10 + bh.scale * 1.6, 7]);
-        ctx.lineDashOffset = -bh.rot * 14;
         ctx.beginPath(); ctx.arc(0, 0, Rz * 0.96, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
         ctx.strokeStyle = "rgba(165, 243, 252, 0.30)";
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(0, 0, Rz * 0.72, 0, Math.PI * 2); ctx.stroke();
@@ -5242,21 +5261,8 @@
       ctx.save();
       ctx.translate(bh.x, bh.y);
       ctx.globalAlpha = fade * 0.85;
-      // Outer gravity field
-      const gg = ctx.createRadialGradient(0, 0, vr * 0.18, 0, 0, vr);
-      if (bh.pal) {
-        gg.addColorStop(0, "rgba(255, 251, 235, 0.96)");
-        gg.addColorStop(0.34, "rgba(253, 224, 71, 0.62)");
-        gg.addColorStop(0.72, "rgba(254, 240, 138, 0.24)");
-        gg.addColorStop(1, "rgba(253, 224, 71, 0)");
-      } else {
-        gg.addColorStop(0, "rgba(0, 0, 0, 0.96)");
-        gg.addColorStop(0.32, "rgba(88, 28, 135, 0.68)");
-        gg.addColorStop(0.7, "rgba(168, 85, 247, 0.24)");
-        gg.addColorStop(1, "rgba(76, 29, 149, 0)");
-      }
-      ctx.fillStyle = gg;
-      ctx.beginPath(); ctx.arc(0, 0, vr, 0, Math.PI * 2); ctx.fill();
+      // v640: ⚡ Outer gravity field — 캐시 스프라이트 drawImage
+      drawNokGlowSprite(ctx, bh.pal ? "bhPal64" : "bhVoid64", 0, 0, vr);
       // Swirling accretion arcs
       ctx.rotate(bh.rot);
       for (let a = 0; a < 3; a++) {
@@ -5322,10 +5328,8 @@
           const pr = Math.min(1, hz.t / hz.warnDur);
           ctx.save();
           ctx.strokeStyle = `rgba(255,80,40,${(0.5 + 0.5 * pr).toFixed(3)})`;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
           ctx.fillStyle = `rgba(255,60,20,${(0.12 + 0.16 * pr).toFixed(3)})`;
           ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r * pr, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
@@ -5333,12 +5337,9 @@
           const left = Math.max(0, (hz.warnDur + hz.dur - hz.t) / hz.dur);
           const rr = hz.r * (0.9 + 0.1 * pulse);
           ctx.save();
-          const g = ctx.createRadialGradient(hz.x, hz.y, 4, hz.x, hz.y, rr);
-          g.addColorStop(0, `rgba(255,240,150,${(0.85 * pulse).toFixed(3)})`);
-          g.addColorStop(0.45, `rgba(255,120,30,${(0.72 * pulse).toFixed(3)})`);
-          g.addColorStop(1, `rgba(180,30,10,${(0.25 * Math.min(1, left + 0.3)).toFixed(3)})`);
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(hz.x, hz.y, rr, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = pulse;
+          drawNokGlowSprite(ctx, "hazardLava64", hz.x, hz.y, rr);
+          ctx.globalAlpha = 1;
           ctx.strokeStyle = `rgba(255,170,60,${(0.8 * pulse).toFixed(3)})`;
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.arc(hz.x, hz.y, rr, 0, Math.PI * 2); ctx.stroke();
@@ -5355,10 +5356,8 @@
           const pr = Math.min(1, hz.t / hz.warnDur);
           ctx.save();
           ctx.strokeStyle = `rgba(255,150,40,${(0.55 + 0.45 * Math.abs(Math.sin(pr * Math.PI * 6))).toFixed(3)})`;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([10, 6]);
+          ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
           ctx.fillStyle = `rgba(255,120,20,${(0.10 + 0.2 * pr).toFixed(3)})`;
           ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r * (0.3 + 0.7 * pr), 0, Math.PI * 2); ctx.fill();
           const my2 = hz.y - (1 - pr) * 220;
@@ -5374,12 +5373,7 @@
             const p = bt / hz.boom;
             ctx.save();
             ctx.globalAlpha = 1 - p;
-            const g = ctx.createRadialGradient(hz.x, hz.y, 4, hz.x, hz.y, hz.r * (1.3 + p * 0.4));
-            g.addColorStop(0, "rgba(255,250,200,0.95)");
-            g.addColorStop(0.5, "rgba(255,140,30,0.8)");
-            g.addColorStop(1, "rgba(200,40,10,0)");
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r * (1.3 + p * 0.4), 0, Math.PI * 2); ctx.fill();
+            drawNokGlowSprite(ctx, "meteorBoom64", hz.x, hz.y, hz.r * (1.3 + p * 0.4));
             ctx.restore();
           } else {
             const et = Math.max(0, Math.min(1, (bt - hz.boom) / hz.ember));
@@ -5399,12 +5393,10 @@
     // Draw stage-themed ranged magic orbs
     for (const b of ebolts) {
       const bc = b.col || "#c084fc";
-      const g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, 13);
-      g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.45, bc);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(b.x, b.y, 13, 0, Math.PI * 2); ctx.fill();
+      // v640: ⚡ 색별 1회 베이크 스프라이트 drawImage (매 프레임 createRadialGradient 0)
+      const _ek = "ebolt_" + bc;
+      ensureGlowSpec(_ek, 16, 1, [[0, "#ffffff"], [0.45, bc], [1, "rgba(0,0,0,0)"]]);
+      drawNokGlowSprite(ctx, _ek, b.x, b.y, 13);
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2); ctx.fill();
     }
@@ -5419,9 +5411,7 @@
         const blink = 0.45 + 0.55 * Math.abs(Math.sin(prog * Math.PI * 8));
         ctx.strokeStyle = `rgba(255, 55, 85, ${(0.35 + prog * 0.55) * blink})`;
         ctx.lineWidth = 2 + prog * 4;
-        ctx.setLineDash([12, 8]);
         ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.setLineDash([]);
         ctx.fillStyle = `rgba(255, 110, 130, ${0.5 + prog * 0.5})`;
         ctx.beginPath(); ctx.arc(lz.x, lz.y, 6 + prog * 6, 0, Math.PI * 2); ctx.fill();
       } else {
@@ -5454,7 +5444,6 @@
         const land = Math.max(0, Math.min(1, (w.t - w.holdEnd) / Math.max(0.01, w.dur - w.holdEnd)));
         const landed = prog >= 1 && w.hit;
         ctx.save();
-        ctx.globalCompositeOperation = "lighter";
         // 낙하 성창 궤적: 위쪽 꼬리는 0px로 뾰족하게 사라지고 ↓ 아래 창촉은 날카로운 다이아몬드(마름모)
         const topY = cy0 - (jd ? 320 : 230);
         const tipY = jd ? cy0 : topY + (cy0 - topY) * prog;
@@ -5534,12 +5523,8 @@
           // 강한 백금 코어 섬광 (착탄 직후)
           if (out > 0.02) {
             const cr = (st === 1 ? 16 : st === 2 ? 24 : 34) * sz;
-            const cg = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, cr);
-            cg.addColorStop(0, "rgba(255,255,255,0.95)");
-            cg.addColorStop(0.45, "rgba(254,240,138,0.55)");
-            cg.addColorStop(1, "rgba(253,224,71,0)");
-            ctx.globalAlpha = Math.min(1, out * 1.2); ctx.fillStyle = cg;
-            ctx.beginPath(); ctx.arc(cx0, cy0, cr, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = Math.min(1, out * 1.2);
+            drawNokGlowSprite(ctx, "spearCore64", cx0, cy0, cr);
           }
         }
         ctx.restore();
@@ -5643,11 +5628,8 @@
         ctx.translate(f.x, f.y);
         if (f.plume) {
           // 시조의 깃 — 초대형 황금·백색 깃발 본체 + 황금 글로우
-          ctx.save();
-          ctx.globalCompositeOperation = "lighter";
           // v627: 매 프레임 createRadialGradient 제거 → 캐시된 글로우 스프라이트 drawImage (비주얼 동일)
           drawNokGlowSprite(ctx, "plume54", 0, 0);
-          ctx.restore();
           ctx.rotate(f.ang || 0);
           // v627: shadowBlur 14 제거 → 가벼운 반투명 2겹 알파 헤일로 (블러 0)
           drawNokPlumeHalo(ctx, 66);
@@ -5655,10 +5637,8 @@
           ctx.restore();
           continue;
         }
-        ctx.globalCompositeOperation = "lighter";
         // v627: 매 발 createRadialGradient 제거 → 캐시된 글로우 스프라이트 drawImage (시안 18 · 연쇄 14, 비주얼 동일)
         drawNokGlowSprite(ctx, f.chain ? "chain14" : "feather18", 0, 0);
-        ctx.globalCompositeOperation = "source-over";
         ctx.rotate(f.ang || 0);
         if (f.chain) drawNokFeatherShape(ctx, 14, "#cffafe", "#22d3ee");
         else drawNokFeatherShape(ctx, 15, "#f0fdff", "#67e8f9");
@@ -5692,7 +5672,6 @@
       ctx.save();
       ctx.translate(w.x, w.y);
       ctx.globalAlpha = Math.max(0, wFade) * (w.t >= w.dur ? 0.6 : 1);
-      ctx.globalCompositeOperation = "lighter";
       // 동심원 파동 링 3겹
       ctx.strokeStyle = "rgba(253, 230, 138, 0.85)";
       ctx.lineWidth = 2.6;
@@ -5746,38 +5725,44 @@
     if (nokHealFlash > 0) {
       const ha = Math.min(1, nokHealFlash / 0.5);
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const rg = ctx.createRadialGradient(player.x, player.y - 20, 4, player.x, player.y - 20, 56);
-      rg.addColorStop(0, `rgba(209,250,229,${(0.42 * ha).toFixed(3)})`);
-      rg.addColorStop(0.6, `rgba(52,211,153,${(0.24 * ha).toFixed(3)})`);
-      rg.addColorStop(1, "rgba(52,211,153,0)");
-      ctx.fillStyle = rg;
-      ctx.beginPath(); ctx.arc(player.x, player.y - 20, 56, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = ha;
+      drawNokGlowSprite(ctx, "healMint56", player.x, player.y - 20, 56);
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = `rgba(110,231,183,${(0.85 * ha).toFixed(3)})`;
       ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(player.x, player.y - 18, 30 + (1 - ha) * 28, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
 
-    // v639: ⏱ 권진아 '스톱' 지속 연출 — 반투명 황금 시계 원판(플레이어 중심) + 몹 머리 위 정지 잔광 (시야 안전 · 캐시 스프라이트만)
+    // v639: ⏱ 권진아 '스톱' 지속 연출 — v640: ⚡ 초경량화 (clockFaceSprite 1회 베이크 drawImage + 직선 바늘 2개 · 멈춘 몹 잔광 최대 16마리 상한 · source-over)
     if (!kidsDraw && stopTimer > 0) {
       const _sa = Math.min(1, stopTimer / 0.4);
-      // 1) 바닥의 반투명 황금 시계 눈금 원판 (반경 118px)
-      drawVfxClockRing(ctx, player.x, player.y - 10, 118, 0.45 * _sa, -now * 0.0004, 1.6);
-      // 2) 멈춘 적 머리 위 정지 잔광 — 황금 글로우 + 작은 모래시계 표식
+      // 1) 바닥의 반투명 황금 시계 원판 (반경 118px) — 1회 베이크한 clockFaceSprite drawImage 1회 + 단순 직선 바늘 2개
+      const _cfs = getClockFaceSprite();
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.45 * _sa;
+      ctx.translate(player.x, player.y - 10);
+      ctx.rotate(-now * 0.0004);
+      if (_cfs) ctx.drawImage(_cfs.canvas, -_cfs.half, -_cfs.half, _cfs.half * 2, _cfs.half * 2);
+      ctx.strokeStyle = "rgba(255,251,235,0.9)";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(118 * 0.42, -118 * 0.12); ctx.stroke();
+      ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-118 * 0.16, -118 * 0.6); ctx.stroke();
+      ctx.restore();
+      // 2) 멈춘 적 머리 위 정지 잔광 — 1회 베이크 stopMobSprite drawImage · 최대 16마리 상한 (봇 다수 몰려도 비용 고정)
+      ctx.save();
+      const _sms = getStopMobSprite();
+      let _smN = 0;
       for (const m of mobs) {
+        if (_smN >= STOP_MOB_DRAW_CAP) break;
         if (m.x < camX - 40 || m.x > camX + viewW + 40 || m.y < camY - 60 || m.y > camY + viewH + 60) continue;
         const hy = m.y - (m.isBoss ? 56 : (m.isFinal ? 66 : 38));
         const hg = 0.55 + 0.35 * Math.sin(now * 0.01 + (m.id || 0));
-        ctx.globalAlpha = 0.68 * _sa * hg;
-        drawNokGlowSprite(ctx, "timeGold32", m.x, hy, 15);
-        ctx.globalAlpha = 0.78 * _sa;
-        ctx.strokeStyle = "rgba(255,251,235,0.9)";
-        ctx.lineWidth = 1.4;
-        ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(m.x - 4, hy - 3); ctx.lineTo(m.x + 4, hy - 3); ctx.lineTo(m.x - 4, hy + 3); ctx.lineTo(m.x + 4, hy + 3); ctx.lineTo(m.x - 4, hy - 3); ctx.stroke(); // 모래시계 표식
+        ctx.globalAlpha = 0.72 * _sa * hg;
+        if (_sms) ctx.drawImage(_sms.canvas, m.x - _sms.half, hy - _sms.half, _sms.half * 2, _sms.half * 2);
+        _smN++;
       }
       ctx.restore();
     }
@@ -5804,7 +5789,6 @@
         const ox = p.x, oy = p.y, ang = p.ang, R = p.r;
         const st = PAL_LV_STAGE(PAL_LV_OF(p));
         const ca = Math.cos(ang), sa = Math.sin(ang);
-        ctx.globalCompositeOperation = "lighter";
         // --- 1) 초승달 창기(테이퍼 아크) — 반경 R(120px)이 실제 사거리와 정확히 일치 ---
         const half = (st === 1 ? 0.46 : st === 2 ? 0.54 : 0.62) * grow;
         if (st === 3) {
@@ -5874,15 +5858,15 @@
         ctx.stroke();
       } else if (p.ring) {
         ctx.strokeStyle = p.color;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = p.lw || 3;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.stroke();
       } else if (p.kind === "proj") {
-        // v639: 🎆 캐릭터별 기본 공격 발광 투사체 — 황금 시계(권진아) · 청록 크리스탈(애) · 오렌지 비전 불꽃(도서관)
+        // v640: 🎆 기본 공격 투사체 — 권진아 황금 시계 · 애 청록 크리스탈만 (📚 분주한도서관은 즉발 타격 libBurst — 날아가는 투사체 없음)
         const u = Math.max(0, Math.min(1, (p.t || 0) / p.dur));
         const hx = p.sx + (p.tx - p.sx) * u, hy = p.sy + (p.ty - p.sy) * u;
-        ctx.globalCompositeOperation = "lighter";
+        // v640: ⚡ lighter 제거 → source-over
         // 꼬리 잔상 3점 (뒤 → 앞, 점점 작고 흐리게)
         for (let k = 3; k >= 1; k--) {
           const uu = Math.max(0, u - k * 0.11);
@@ -5890,7 +5874,6 @@
           ctx.globalAlpha = a * (1 - k * 0.22);
           if (p.ch === "kwon") drawNokGlowSprite(ctx, "timeGold32", tx2, ty2, 9 - k);
           else if (p.ch === "ae") drawNokGlowSprite(ctx, "timeCyan32", tx2, ty2, 8 - k);
-          else drawNokGlowSprite(ctx, "arcaneOrange36", tx2, ty2, 9 - k);
         }
         ctx.globalAlpha = a;
         if (p.ch === "kwon") {
@@ -5908,23 +5891,24 @@
           ctx.fillStyle = "rgba(207,250,254,0.95)"; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(5, 0); ctx.lineTo(0, 8); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
-        } else {
-          drawNokGlowSprite(ctx, "arcaneOrange36", hx, hy, 17);
-          ctx.fillStyle = "rgba(255,237,213,0.95)";
-          ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "rgba(253,186,116,0.9)";
-          ctx.beginPath(); ctx.arc(hx - 5, hy + 3, 2.4, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(hx - 9, hy + 5, 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (p.kind === "libBurst") {
+        // v640: 📚 분주한도서관 즉발 타격 — 1회 베이크 4각 십자 성광 스프라이트 drawImage 1회 (source-over · 0.22초 번쩍 후 소멸)
+        const _tb = getTuBurstSprite();
+        if (_tb) {
+          const _prog = 1 - a;
+          const _sz = (p.size || 30) * (0.72 + 0.42 * Math.min(1, _prog * 2.2));
+          ctx.globalAlpha = Math.min(1, a * 1.2);
+          ctx.drawImage(_tb.canvas, p.x - _sz, p.y - _sz, _sz * 2, _sz * 2);
         }
       } else if (p.kind === "crossSpark") {
         // v639: ✨ 가벼운 십자 반짝임 — 녹 깃털 적중(민트-골드) · 꿀밍 성광 히트 팝(금색+백색)
         const spin = (p.rot || 0) + (p.spin || 0) * (1 - a);
         drawVfxCrossFlare(ctx, p.x, p.y, (p.size || 10) * (0.55 + 0.45 * a), p.color || "#fde68a", Math.min(1, a * 1.15), spin, p.glow || null);
       } else if (p.kind === "clockSpoke") {
-        // v639: ⏱ 권진아 기본 공격 히트 — 작은 시계 발광 팝 (황금 글로우 + 4방향 눈금)
+        // v639: ⏱ 권진아 기본 공격 히트 — 작은 시계 발광 팝 (황금 글로우 + 4방향 눈금) · v640: ⚡ source-over
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.globalCompositeOperation = "lighter";
         drawNokGlowSprite(ctx, "timeGold32", 0, 0, p.size * (0.7 + 0.5 * (1 - a)));
         ctx.rotate(p.rot || 0);
         ctx.strokeStyle = "rgba(255,251,235,0.9)";
@@ -5938,10 +5922,9 @@
         ctx.fillStyle = "#fffbeb"; ctx.beginPath(); ctx.arc(0, 0, 2, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (p.kind === "shard") {
-        // v639: 💠 애 기본 공격 히트 — 청록·하늘 크리스탈 파편
+        // v639: 💠 애 기본 공격 히트 — 청록·하늘 크리스탈 파편 · v640: ⚡ source-over
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.globalCompositeOperation = "lighter";
         drawNokGlowSprite(ctx, "barrierSky36", 0, 0, p.size * 1.7);
         ctx.rotate(p.rot || 0);
         ctx.fillStyle = p.color || "#7dd3fc";
@@ -5950,10 +5933,9 @@
         ctx.beginPath(); ctx.moveTo(0, -p.size * 1.5); ctx.lineTo(p.size * 0.3, 0); ctx.lineTo(0, p.size * 0.35); ctx.lineTo(-p.size * 0.3, 0); ctx.closePath(); ctx.fill();
         ctx.restore();
       } else if (p.kind === "starDust") {
-        // v639: ✦ 도서관 기본 공격 히트 — 오렌지·골드 별가루
+        // v639: ✦ 도서관 기본 공격 히트 — 오렌지·골드 별가루 · v640: ⚡ source-over
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.globalCompositeOperation = "lighter";
         drawNokGlowSprite(ctx, "arcaneGold28", 0, 0, p.size * 2.1);
         ctx.rotate((p.rot || 0) + 0.78);
         ctx.fillStyle = p.color || "#fde68a";
@@ -6030,14 +6012,23 @@
       const _psx = (player.x - camX) * camZoom; // 플레이어 실제 렌더 화면 좌표 (카메라 중심 = 화면 한가운데)
       const _psy = (player.y - camY) * camZoom;
       const _gRingR = 34 * camZoom;
-      // 1) 강한 어둠 오버레이 — 플레이어 원 안은 투명, 바깥 가장자리로 부드럽게 페더링해 최대 0.72
-      const _gDim = ctx.createRadialGradient(_psx, _psy, _gRingR, _psx, _psy, _gRingR * 4.4);
-      _gDim.addColorStop(0, "rgba(0,0,0,0)");
-      _gDim.addColorStop(0.26, `rgba(0,0,0,${(0.10 * _gFade).toFixed(3)})`);
-      _gDim.addColorStop(0.62, `rgba(0,0,0,${(0.46 * _gFade).toFixed(3)})`);
-      _gDim.addColorStop(1, `rgba(0,0,0,${(0.72 * _gFade).toFixed(3)})`);
-      ctx.fillStyle = _gDim;
-      ctx.fillRect(0, 0, VW, VH);
+      // 1) v640: ⚡ 강한 어둠 오버레이 — 1회 베이크한 마스크 스프라이트 drawImage + 바깥 영역 단색 채움 (매 프레임 createRadialGradient 0)
+      const _gOuter = _gRingR * 4.4;
+      const _gMask = getRadialMaskSprite("graceDim", _gRingR / _gOuter, [[0, "rgba(0,0,0,0)"], [0.26, "rgba(0,0,0,0.10)"], [0.62, "rgba(0,0,0,0.46)"], [1, "rgba(0,0,0,0.72)"]]);
+      ctx.save();
+      ctx.globalAlpha = _gFade;
+      ctx.drawImage(_gMask, _psx - _gOuter, _psy - _gOuter, _gOuter * 2, _gOuter * 2);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgba(0,0,0,${(0.72 * _gFade).toFixed(3)})`;
+      const _gx0 = _psx - _gOuter, _gx1 = _psx + _gOuter, _gy0 = _psy - _gOuter, _gy1 = _psy + _gOuter;
+      if (_gy0 > 0) ctx.fillRect(0, 0, VW, Math.min(VH, _gy0));
+      if (_gy1 < VH) ctx.fillRect(0, Math.max(0, _gy1), VW, VH - Math.max(0, _gy1));
+      const _gry0 = Math.max(0, _gy0), _gry1 = Math.min(VH, _gy1);
+      if (_gry1 > _gry0) {
+        if (_gx0 > 0) ctx.fillRect(0, _gry0, Math.min(VW, _gx0), _gry1 - _gry0);
+        if (_gx1 < VW) { const _rx = Math.max(0, _gx1); ctx.fillRect(_rx, _gry0, VW - _rx, _gry1 - _gry0); }
+      }
+      ctx.restore();
       // 2) 스포트라이트 가장자리의 황금 링 — 남은 시간만큼 12시부터 시계방향으로 줄어듦 (살짝 두껍게 + 은은한 바깥 광채)
       ctx.lineCap = "round";
       ctx.strokeStyle = `rgba(255,255,255,${(0.20 * _gFade).toFixed(3)})`;
@@ -6060,7 +6051,6 @@
     if (nokEvapFlash > 0) {
       const _fa = Math.min(1, nokEvapFlash / 0.22);
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
       ctx.fillStyle = `rgba(207,250,254,${(0.15 * _fa).toFixed(3)})`;
       ctx.fillRect(0, 0, VW, VH);
       ctx.restore();
@@ -6069,7 +6059,6 @@
     if (nokPlumeHitFlash > 0) {
       const _pfa = Math.min(1, nokPlumeHitFlash / 0.22);
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
       ctx.fillStyle = `rgba(254,240,138,${(0.11 * _pfa).toFixed(3)})`;
       ctx.fillRect(0, 0, VW, VH);
       ctx.restore();
@@ -6183,11 +6172,9 @@
       const ap = 0.78 + 0.22 * Math.sin(now * 0.009 + dr.bob);
       ctx.save();
       ctx.translate(ax, ay);
-      const pg = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
-      pg.addColorStop(0, `rgba(253, 224, 71, ${(0.5 * ap).toFixed(3)})`);
-      pg.addColorStop(1, "rgba(250, 204, 21, 0)");
-      ctx.fillStyle = pg;
-      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = ap;
+      drawNokGlowSprite(ctx, "arrowGold26", 0, 0, 26);
+      ctx.globalAlpha = 1;
       ctx.rotate(ang);
       const asc = 0.92 + 0.1 * ap;
       ctx.scale(asc, asc);
@@ -6209,8 +6196,8 @@
     }
     // v343: Off-screen directional arrows — stray cat (soft pink #f9a8d4) & rare cat item (mint #6ee7b7)
     const _v343Arrows = [];
-    if (strayCat) _v343Arrows.push({ x: strayCat.x, y: strayCat.y, bob: strayCat.bob, col: "#f9a8d4", col2: "#fdf2f8", edge: "#4a1029", glow: "rgba(249, 168, 212," });
-    if (rareItem) _v343Arrows.push({ x: rareItem.x, y: rareItem.y, bob: rareItem.bob, col: "#6ee7b7", col2: "#ecfdf5", edge: "#064e3b", glow: "rgba(110, 231, 183," });
+    if (strayCat) _v343Arrows.push({ x: strayCat.x, y: strayCat.y, bob: strayCat.bob, col: "#f9a8d4", col2: "#fdf2f8", edge: "#4a1029", glow: "rgba(249, 168, 212,", glowKey: "arrowPink26" });
+    if (rareItem) _v343Arrows.push({ x: rareItem.x, y: rareItem.y, bob: rareItem.bob, col: "#6ee7b7", col2: "#ecfdf5", edge: "#064e3b", glow: "rgba(110, 231, 183,", glowKey: "arrowMint26" });
     for (const tg of _v343Arrows) {
       const sx = (tg.x - camX) * camZoom;
       const sy = (tg.y - camY) * camZoom;
@@ -6224,11 +6211,9 @@
       const ap = 0.78 + 0.22 * Math.sin(now * 0.009 + tg.bob);
       ctx.save();
       ctx.translate(ax, ay);
-      const pg = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
-      pg.addColorStop(0, `${tg.glow} ${(0.55 * ap).toFixed(3)})`);
-      pg.addColorStop(1, `${tg.glow} 0)`);
-      ctx.fillStyle = pg;
-      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = ap;
+      drawNokGlowSprite(ctx, tg.glowKey, 0, 0, 26);
+      ctx.globalAlpha = 1;
       ctx.rotate(ang);
       const asc = 0.92 + 0.1 * ap;
       ctx.scale(asc, asc);
@@ -6248,23 +6233,24 @@
     }
     // v639: 🛡 애 앱솔루트 배리어 — 화면 고정 원형 링을 삭제하고 월드 공간의 육각 돔(drawVfxHexDome · 플레이어 중심)으로 이동
     ctx.restore();
-    // Dramatic crimson vignette while fallen hero lies on floor (2.0s before Game Over artwork!)
+    // Dramatic crimson vignette while fallen hero lies on floor (2.0s before Game Over artwork!) — v640: ⚡ 0.05 단위 베이크 마스크 drawImage
     if (mode === "dying") {
       const _dp = Math.min(1, (2.0 - Math.max(0, dyingTimer)) / 0.8);
-      const _dg = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.16, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.68);
-      _dg.addColorStop(0, "rgba(0,0,0,0)");
-      _dg.addColorStop(1, isKidsModeActive() ? `rgba(244, 114, 182, ${0.14 + _dp * 0.12})` : `rgba(127, 29, 29, ${0.42 + _dp * 0.36})`);
-      ctx.fillStyle = _dg;
-      ctx.fillRect(0, 0, VW, VH);
+      const _dQ = Math.round(_dp * 20) / 20;
+      const _dInner = Math.min(VW, VH) * 0.16, _dOuter = Math.max(VW, VH) * 0.68;
+      const _dKey = "dying_" + (isKidsModeActive() ? "k" : "n") + "_" + _dQ.toFixed(2) + "_" + Math.round(_dInner / _dOuter * 1000);
+      const _dCol = isKidsModeActive() ? `rgba(244,114,182,${(0.14 + _dQ * 0.12).toFixed(3)})` : `rgba(127,29,29,${(0.42 + _dQ * 0.36).toFixed(3)})`;
+      const _dm = getRadialMaskSprite(_dKey, _dInner / _dOuter, [[0, "rgba(0,0,0,0)"], [1, _dCol]]);
+      ctx.drawImage(_dm, VW * 0.5 - _dOuter, VH * 0.5 - _dOuter, _dOuter * 2, _dOuter * 2);
     }
-    // Radiant golden victory aura while celebrating CLEAR (2.0s before CLEAR artwork!)
+    // Radiant golden victory aura while celebrating CLEAR (2.0s before CLEAR artwork!) — v640: ⚡ 베이크 마스크 drawImage
     if (mode === "clearing") {
       const _cp = Math.min(1, (2.0 - Math.max(0, clearingTimer)) / 0.9);
-      const _cg = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.08, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.72);
-      _cg.addColorStop(0, `rgba(254, 240, 138, ${0.18 + _cp * 0.22})`);
-      _cg.addColorStop(1, `rgba(202, 138, 4, ${0.12 + _cp * 0.34})`);
-      ctx.fillStyle = _cg;
-      ctx.fillRect(0, 0, VW, VH);
+      const _cQ = Math.round(_cp * 20) / 20;
+      const _cInner = Math.min(VW, VH) * 0.08, _cOuter = Math.max(VW, VH) * 0.72;
+      const _cKey = "clearing_" + _cQ.toFixed(2) + "_" + Math.round(_cInner / _cOuter * 1000);
+      const _cm = getRadialMaskSprite(_cKey, _cInner / _cOuter, [[0, `rgba(254,240,138,${(0.18 + _cQ * 0.22).toFixed(3)})`], [1, `rgba(202,138,4,${(0.12 + _cQ * 0.34).toFixed(3)})`]]);
+      ctx.drawImage(_cm, VW * 0.5 - _cOuter, VH * 0.5 - _cOuter, _cOuter * 2, _cOuter * 2);
     }
     // v340: Visual-only weather overlay (drawn beneath canvas HUD so minimap/TOP3/banners stay crisp)
     try { drawWeather(now, camX, camY); } catch (e) {}
@@ -6430,14 +6416,13 @@
         const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
         const sPct = 70 + Math.round(((Math.max(1, gLv("time_slow")) - 1) / 9) * 20);
         ctx.save();
-        // 1) Golden-amber edge vignette
+        // 1) v640: ⚡ Golden-amber edge vignette — 0.05 단위 베이크 마스크 스프라이트 drawImage (매 프레임 createRadialGradient 0)
         const vigR = Math.hypot(VW, VH) * 0.56;
-        const vg = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.24, VW * 0.5, VH * 0.5, vigR);
-        vg.addColorStop(0, "rgba(253, 224, 71, 0)");
-        vg.addColorStop(0.7, `rgba(234, 179, 8, ${(0.08 + pulse * 0.06).toFixed(3)})`);
-        vg.addColorStop(1, `rgba(180, 83, 9, ${(0.32 + pulse * 0.14).toFixed(3)})`);
-        ctx.fillStyle = vg;
-        ctx.fillRect(0, 0, VW, VH);
+        const _pq = Math.round(pulse * 20) / 20;
+        const _vInner = Math.min(VW, VH) * 0.24;
+        const _vKey = "slowVig_" + _pq.toFixed(2) + "_" + Math.round(_vInner / vigR * 1000);
+        const _vm = getRadialMaskSprite(_vKey, _vInner / vigR, [[0, "rgba(253,224,71,0)"], [0.7, `rgba(234,179,8,${(0.08 + _pq * 0.06).toFixed(3)})`], [1, `rgba(180,83,9,${(0.32 + _pq * 0.14).toFixed(3)})`]]);
+        ctx.drawImage(_vm, VW * 0.5 - vigR, VH * 0.5 - vigR, vigR * 2, vigR * 2);
         // 2) Crisp pulsing Mythic gold frame border
         ctx.strokeStyle = `rgba(253, 224, 71, ${(0.58 + pulse * 0.30).toFixed(2)})`;
         ctx.lineWidth = 10;
@@ -6449,10 +6434,9 @@
         ctx.strokeStyle = `rgba(254, 240, 138, ${(0.14 + pulse * 0.08).toFixed(3)})`;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.stroke();
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 10]);
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(0.08 + pulse * 0.05).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(0, 0, cr - 8, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
         for (let k = 0; k < 12; k++) {
           const ang = (k / 12) * Math.PI * 2;
           ctx.beginPath();
