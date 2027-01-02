@@ -1347,7 +1347,7 @@
   let kingTuCd = 0; // map-wide ultimate Turn Undead
   let sigSpellCd = 0; // character signature spell cooldown (base per character: v561 lib 60s / kwon 40s / ae 80s)
   let stopTimer = 0;  // 권진아: 7s time stop
-  let barrierTimer = 0; // 애: 5s absolute barrier invulnerability
+  let barrierTimer = 0; // v619: 애: 7s absolute barrier invulnerability (5→7초)
   let mirrorTimer = 0;  // 분주한도서관: 7s 3-clone mirror image
   let autoSig = localStorage.getItem("ws_auto_sig") === "1";
   let autoKing = localStorage.getItem("ws_auto_king") === "1";
@@ -1487,7 +1487,7 @@
   };
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
-  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isLibChar()) ? LIB_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · 꿀밍 0.67 · 도서관 1.2 · 녹 1.5 (v599: 녹 1.5 복원 · 도서관 1.2 추가 · 자녀 모드 제외) · 일반·랭크·집사는 기존 그대로
+  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isLibChar()) ? LIB_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isAeChar()) ? AE_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · 꿀밍 0.67 · 도서관 1.2 · 녹 1.5 (v599: 녹 1.5 복원 · 도서관 1.2 추가 · 자녀 모드 제외) · 일반·랭크·집사는 기존 그대로 · v619: 애 0.90 (-10%)
   // v412: 🐾 자녀 모드 접촉 지속 피해 — 접촉한 고양이 1마리당 1.0 HP/s · 고양이보호갑옷(감뎀)·고양이흘리기(무효)는 확률 기대값으로 매끄럽게 경감 (무적·넉백 없음)
   const KIDS_CONTACT_DPS = 1.0;
   const kidsContactDps = () => KIDS_CONTACT_DPS * (1 - dmgReduce()) * (1 - blockChance());
@@ -4179,6 +4179,11 @@
     try { syncBgm(); } catch (e) {}
     try { if (typeof syncFishingBgm === "function") syncFishingBgm(); } catch (e) {} // v553: 🎵 낚시 전용 BGM도 즉시 음소거/해제
     syncHUD();
+  });
+  // v619: 🛡️ 복귀 1초 멈춤 ON/OFF 토글 — 일시정지 모달 · 로비 양쪽 버튼 동기화 (기본 OFF)
+  ["pauseGraceToggleBtn", "lobbyGraceToggleBtn"].forEach((_graceId) => {
+    const _graceBtn = document.getElementById(_graceId);
+    if (_graceBtn) _graceBtn.addEventListener("click", () => { try { toggleResumeGrace(); } catch (e) {} });
   });
   document.getElementById("pauseBtn").addEventListener("click", () => {
     if (mode !== "play") return;

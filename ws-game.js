@@ -691,11 +691,11 @@
       pops.push({ ring: true, x: player.x, y: player.y - 16, r: 16, maxR: 260, life: 0.45, maxLife: 0.45, color: "#a78bfa" });
       showToast("스톱!! (7초 정지)");
     } else {
-      // 애: 앱솔루트 배리어 (5초간 완전 무적!)
-      barrierTimer = 5.0;
-      if (!isKidsModeActive()) invuln = Math.max(invuln, 5.0); // v412: 자녀 모드는 무적 판정 없음
+      // v619: 애: 앱솔루트 배리어 (7초간 완전 무적! · 5→7초)
+      barrierTimer = 7.0;
+      if (!isKidsModeActive()) invuln = Math.max(invuln, 7.0); // v412: 자녀 모드는 무적 판정 없음
       pops.push({ ring: true, x: player.x, y: player.y - 16, r: 12, maxR: 88, life: 0.42, maxLife: 0.42, color: "#e9d5ff" });
-      showToast("앱솔루트 배리어!! (5초 무적)");
+      showToast(T("앱솔루트 배리어!! (7초 무적)", "Absolute Barrier!! (7s invuln)"));
     }
     syncHUD();
   }
@@ -6189,7 +6189,8 @@
         if (mode === "play" && _prevPlayMode !== "title" && _prevPlayMode !== "result" && _prevPlayMode !== "gameover" && _prevPlayMode !== "dying" && _prevPlayMode !== "clearing" && _prevPlayMode !== "" && elapsed > 0.2) {
           const _pauseResume = _prevPlayMode === "pause";
           // pause(수동 일시정지) 는 5초에 1번만 · level/tali/기타 오버레이는 항상 1.0초
-          if (!_pauseResume || (now - _lastPauseGraceAt) >= 5000) {
+          // v619: 🛡️ 복귀 1초 멈춤 토글 — OFF(기본)면 그레이스 미지급(즉시 부드럽게 복귀) · ON 일 때만 기존 v616 연출
+          if (isResumeGraceOn() && (!_pauseResume || (now - _lastPauseGraceAt) >= 5000)) {
             _resumeGraceT = 1.0;
             if (_pauseResume) _lastPauseGraceAt = now;
           }

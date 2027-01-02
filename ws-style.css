@@ -1249,7 +1249,7 @@
     margin: 0 auto !important;
     padding: 0 !important;
     border-radius: 10px;
-    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=618') center / 100% 100% no-repeat !important;
+    background: #141c2e url('./assets/ws/blessing_showcase.jpg?v=619') center / 100% 100% no-repeat !important;
     box-shadow: 0 2px 12px rgba(0,0,0,0.5);
   }
   #blessTabs .bless-stone-btn {
@@ -2132,6 +2132,26 @@
       box-shadow: 0 0 0 1.5px rgba(255,247,205,1), 0 4px 0 #8a5710, 0 0 26px 6px rgba(255,214,64,0.95), 0 0 64px 18px rgba(250,204,21,0.55), 0 10px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,1), inset 0 -3px 0 rgba(150,90,10,0.38);
     }
   }
+  /* === v619: 🛡️ 복귀 1초 멈춤 ON/OFF 토글 (일시정지 모달 · 로비 공용 · 기본 OFF · 심플 알약) === */
+  .grace-toggle-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    align-self: center;
+    padding: 5px 12px; border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.42);
+    background: rgba(15,23,42,0.78);
+    color: #cbd5e1;
+    font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: -0.01em;
+    line-height: 1.25; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .grace-toggle-btn.on {
+    border-color: #f5c451;
+    background: linear-gradient(180deg, rgba(120,70,10,0.88), rgba(40,24,4,0.92));
+    color: #fef3c7;
+    box-shadow: 0 0 10px rgba(245,196,81,0.32);
+  }
+  .grace-toggle-btn:active { transform: scale(0.97); }
+  #titleScreen .lobby-grace-toggle { flex-shrink: 0; }
   /* === v437: 모드 선택 모달 (로열 네이비 + 골드 프레임 · 6색 메탈릭 주얼 버튼) === */
   #modeSelectModal { background: rgba(4,8,18,0.8); z-index: 96; }
   #modeSelectModal .mode-select-card {
