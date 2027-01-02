@@ -1487,7 +1487,7 @@
   };
   const blockChance = () => Math.min(0.40, gLv("rec_barrier") * 0.02 + pmLv("sv_block") * 0.02 + eqVal("armor") / 100);
   const dmgReduce = () => Math.min(0.30, gLv("immune_harm") * 0.02 + blessILv() * 0.01);
-  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isLibChar()) ? LIB_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isAeChar()) ? AE_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · 꿀밍 0.67 · 도서관 1.2 · 녹 1.5 (v599: 녹 1.5 복원 · 도서관 1.2 추가 · 자녀 모드 제외) · 일반·랭크·집사는 기존 그대로 · v619: 애 0.90 (-10%)
+  const hitDmg = (base = 1) => Math.max(0.05, Math.round(base * (isHardModeActive() ? (curStage().dmgMul || 1) : 1) * (isPaladinChar() ? PALADIN_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isNokChar()) ? NOK_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isLibChar()) ? LIB_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isAeChar()) ? AE_DMG_TAKEN_MUL : 1) * ((!isKidsModeActive() && isKwonChar()) ? KWON_DMG_TAKEN_MUL : 1) * (1 - dmgReduce()) * 100) / 100); // v568: 하드 단계별 데미지 배수 · v624: 꿀밍 0.70 · 권진아 0.90 · 애 0.90 · 도서관 1.2 · 녹 1.4 (권진아·녹·도서관·애는 자녀 모드 제외) · 일반·랭크·집사는 기존 그대로
   // v412: 🐾 자녀 모드 접촉 지속 피해 — 접촉한 고양이 1마리당 1.0 HP/s · 고양이보호갑옷(감뎀)·고양이흘리기(무효)는 확률 기대값으로 매끄럽게 경감 (무적·넉백 없음)
   const KIDS_CONTACT_DPS = 1.0;
   const kidsContactDps = () => KIDS_CONTACT_DPS * (1 - dmgReduce()) * (1 - blockChance());
