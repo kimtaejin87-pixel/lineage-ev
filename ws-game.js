@@ -4329,6 +4329,7 @@
         const _poseIdx = isNokChar() ? nokPoseIdx : charPoseIdx;
         let _basePoseCast = false;
         let _activePoseKeys = null; // v633: 이번 프레임에 고른 3포즈 키 배열 (기본 스킨 = CHAR_POSE_KEYS · 스킨 = SKIN_POSE_KEYS) — 균일 스케일 판정에도 사용
+        let _skinPoseCast = false; // v634: 🛡️ 스킨 3포즈(SKIN_POSE_KEYS) 시전 중 — 기본 캐릭터 4인과 같은 미세 스윙 적용용 (녹 스킨은 isNokChar() 분기가 처리)
         if (_poseKeys && casting && (!_sk || _sk.id === "default")) {
           const _poseKey = _poseKeys[_poseIdx] || _poseKeys[0];
           const _poseIm = imgs[_poseKey];
@@ -4350,6 +4351,7 @@
           else if (_spCast && _spCast.complete && _spCast.naturalWidth > 0) chKey = _skinPoseKeys[0];
           else chKey = ((_sk && _sk.cast) || ch.cast);
           _activePoseKeys = _skinPoseKeys;
+          _skinPoseCast = !isNokChar(); // v634: 🛡️ 꿀밍 스킨 8종 — 기본 꿀밍과 같은 3포즈 미세 스윙 (녹 스킨은 위 isNokChar() 스윙 그대로)
         }
         const im = imgs[chKey];
         // v583: 🪶 녹 '깃털 스텝' 대쉬 잔상 — 시안-화이트·골드 빛나는 깃털이 촤르르 남는다 + 무적 글로우
@@ -4559,8 +4561,9 @@
             const _sw = Math.sin((1 - Math.max(0, Math.min(1, player.castAnim / 0.22))) * Math.PI);
             ctx.rotate(_sw * (nokPoseIdx === 2 ? -0.05 : 0.06));
             ctx.translate(0, -_sw * 1.2);
-          } else if (_basePoseCast && casting) {
+          } else if ((_basePoseCast || _skinPoseCast) && casting) {
             // v632: ⚔️ 기본 캐릭터 4인 — 기본 스킨 3포즈 시전 동안만 같은 미세 스윙 (포즈별 기울기만 다르게 · 피벗 = 발밑)
+            // v634: 🛡️ 꿀밍 스킨 8종(_skinPoseCast)도 같은 charPoseIdx 기반 미세 스윙 (스킨 3포즈 시전 중에만)
             const _sw = Math.sin((1 - Math.max(0, Math.min(1, player.castAnim / 0.22))) * Math.PI);
             ctx.rotate(_sw * ([0.05, -0.045, 0.06][charPoseIdx] || 0));
             ctx.translate(0, -_sw * 1.2);
